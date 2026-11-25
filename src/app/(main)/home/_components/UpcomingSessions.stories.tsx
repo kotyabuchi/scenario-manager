@@ -4,7 +4,7 @@ import { UpcomingSessions } from './UpcomingSessions';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Dashboard/UpcomingSessions',
+  title: 'Pages/Home/ホーム/Components/UpcomingSessions',
   component: UpcomingSessions,
   tags: ['autodocs'],
   parameters: {

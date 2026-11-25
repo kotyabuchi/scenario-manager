@@ -1,0 +1,521 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  getCalendarSessions,
+  getHistorySessions,
+  getUpcomingSessions,
+  searchPublicSessions,
+} from '../adapter';
+
+vi.mock('@/lib/supabase/server', () => ({
+  createDbClient: vi.fn(),
+  createClient: vi.fn(),
+}));
+
+import { createDbClient } from '@/lib/supabase/server';
+
+type Row = Record<string, unknown>;
+type Call = {
+  table: string;
+  selection: string;
+  filters: [string, string, unknown][];
+  orders: [string, boolean][];
+  range?: [number, number];
+};
+
+const data: Record<string, Row[]> = {};
+const calls: Call[] = [];
+let failTable = '';
+
+class Query {
+  private call: Call;
+  private head = false;
+  constructor(table: string) {
+    this.call = { table, selection: '', filters: [], orders: [] };
+    calls.push(this.call);
+  }
+  select(selection: string, options?: { head?: boolean }) {
+    this.call.selection = selection;
+    this.head = options?.head ?? false;
+    return this;
+  }
+  filter(op: string, column: string, value: unknown) {
+    this.call.filters.push([op, column, value]);
+    return this;
+  }
+  eq(column: string, value: unknown) {
+    return this.filter('eq', column, value);
+  }
+  neq(column: string, value: unknown) {
+    return this.filter('neq', column, value);
+  }
+  in(column: string, value: unknown[]) {
+    return this.filter('in', column, value);
+  }
+  is(column: string, value: unknown) {
+    return this.filter('is', column, value);
+  }
+  not(column: string, _operator: string, value: unknown) {
+    return this.filter('not', column, value);
+  }
+  lt(column: string, value: unknown) {
+    return this.filter('lt', column, value);
+  }
+  gt(column: string, value: unknown) {
+    return this.filter('gt', column, value);
+  }
+  gte(column: string, value: unknown) {
+    return this.filter('gte', column, value);
+  }
+  or(value: string) {
+    return this.filter('or', '', value);
+  }
+  order(column: string, options: { ascending: boolean }) {
+    this.call.orders.push([column, options.ascending]);
+    return this;
+  }
+  range(start: number, end: number) {
+    this.call.range = [start, end];
+    return this;
+  }
+  // biome-ignore lint/suspicious/noThenProperty: Supabase の await 可能なクエリを模擬する
+  then(
+    resolve: (result: {
+      data: Row[] | null;
+      count: number | null;
+      error: { message: string } | null;
+    }) => unknown,
+  ) {
+    if (this.call.table === failTable)
+      return Promise.resolve(
+        resolve({
+          data: null,
+          count: null,
+          error: { message: 'query failed' },
+        }),
+      );
+    let rows = (data[this.call.table] ?? []).filter((row) =>
+      this.call.filters.every(([op, column, value]) => {
+        const current = row[column];
+        if (op === 'or')
+          return (
+            typeof value === 'string' &&
+            ((value.includes('created_by_id.eq.viewer') &&
+              row.created_by_id === 'viewer') ||
+              (value.includes('keeper_id.eq.viewer') &&
+                row.keeper_id === 'viewer'))
+          );
+        if (op === 'eq' || op === 'is') return current === value;
+        if (op === 'neq' || op === 'not') return current !== value;
+        if (op === 'in') return Array.isArray(value) && value.includes(current);
+        if (typeof current !== 'string' || typeof value !== 'string')
+          return false;
+        if (op === 'lt') return current < value;
+        if (op === 'gt') return current > value;
+        return current >= value;
+      }),
+    );
+    const count = rows.length;
+    rows = [...rows].sort((a, b) => {
+      for (const [column, ascending] of this.call.orders) {
+        const left = a[column];
+        const right = b[column];
+        if (left === right) continue;
+        if (left === null || left === undefined) return 1;
+        if (right === null || right === undefined) return -1;
+        const comparison = String(left).localeCompare(String(right));
+        if (comparison !== 0) return ascending ? comparison : -comparison;
+      }
+      return 0;
+    });
+    if (this.call.range)
+      rows = rows.slice(this.call.range[0], this.call.range[1] + 1);
+    // Supabase の明示 SELECT を再現し、非公開列を返さない。
+    if (this.call.table === 'game_sessions') {
+      const selected = this.call.selection;
+      rows = rows.map((row) =>
+        Object.fromEntries(
+          Object.entries(row).filter(
+            ([key]) =>
+              selected.includes(key) ||
+              (key === 'scenario' && selected.includes('scenario:')) ||
+              (key === 'participants' && selected.includes('participants:')),
+          ),
+        ),
+      );
+    }
+    return Promise.resolve(
+      resolve({ data: this.head ? null : rows, count, error: null }),
+    );
+  }
+}
+
+const session = (
+  id: string,
+  phase: string,
+  date: string | null,
+  host = false,
+  created = '2026-01-01',
+) => ({
+  game_session_id: id,
+  session_name: id,
+  session_phase: phase,
+  schedule_date: date,
+  created_at: created,
+  created_by_id: host ? 'viewer' : 'other',
+  keeper_id: 'other',
+  scenario_id: 'scenario',
+  scenario: { name: 'Scenario', system: { name: 'System' } },
+  participants: [],
+  max_participant_count: 4,
+  remaining_seat_count: 2,
+  schedule_phase: null,
+  gm_memo: 'private',
+});
+const participant = (id: string, role = 'PLAYER', status = 'CONFIRMED') => ({
+  session_id: id,
+  user_id: 'viewer',
+  participant_type: role,
+  participant_status: status,
+});
+
+beforeEach(() => {
+  for (const key of Object.keys(data)) delete data[key];
+  calls.length = 0;
+  failTable = '';
+  vi.mocked(createDbClient).mockResolvedValue({
+    from: (table: string) => new Query(table),
+    auth: { getUser: async () => ({ data: { user: null } }) },
+  } as never);
+});
+
+describe('セッション一覧の取得契約', () => {
+  it('主催と非辞退参加の和集合を重複なく返し、日程別の件数とページ境界を保つ', async () => {
+    data.game_sessions = [
+      session('a', 'RECRUITING', '2026-11-01', true),
+      session('b', 'PREPARATION', '2026-11-01'),
+      session('c', 'RECRUITING', null, true),
+      { ...session('d', 'RECRUITING', null), keeper_id: 'viewer' },
+      session('withdrawn', 'RECRUITING', null),
+    ];
+    data.session_participants = [
+      participant('a'),
+      participant('b'),
+      participant('withdrawn', 'PLAYER', 'WITHDRAWN'),
+    ];
+    const scheduled = await getUpcomingSessions(
+      'viewer',
+      'date_asc',
+      1,
+      1,
+      'scheduled',
+    );
+    const unscheduled = await getUpcomingSessions(
+      'viewer',
+      'date_asc',
+      1,
+      0,
+      'unscheduled',
+    );
+    expect(scheduled.success && scheduled.data).toMatchObject({
+      totalCount: 2,
+      sessions: [{ gameSessionId: 'b', myRole: 'PLAYER', isHost: false }],
+    });
+    expect(unscheduled.success && unscheduled.data).toMatchObject({
+      totalCount: 2,
+      sessions: [
+        {
+          gameSessionId: 'c',
+          myRole: null,
+          myParticipantStatus: null,
+          isHost: true,
+        },
+      ],
+    });
+    const lists = calls.filter(
+      (call) =>
+        call.table === 'game_sessions' &&
+        call.selection.includes('session_name'),
+    );
+    expect(lists.map((call) => [call.orders, call.range])).toEqual([
+      [
+        [
+          ['schedule_date', true],
+          ['game_session_id', true],
+        ],
+        [0, 1],
+      ],
+      [
+        [
+          ['created_at', true],
+          ['game_session_id', true],
+        ],
+        [0, 0],
+      ],
+    ]);
+    const created = await getUpcomingSessions(
+      'viewer',
+      'created_desc',
+      1,
+      0,
+      'unscheduled',
+    );
+    expect(created.success && created.data.sessions[0]?.gameSessionId).toBe(
+      'c',
+    );
+    expect(
+      calls
+        .filter(
+          (call) =>
+            call.table === 'game_sessions' &&
+            call.selection.includes('session_name'),
+        )
+        .at(-1)?.orders,
+    ).toEqual([
+      ['created_at', false],
+      ['game_session_id', true],
+    ]);
+  });
+
+  it('100件を超える主催IDを分割しても、チャンクを跨ぐ同値の後ページと件数を保つ', async () => {
+    data.game_sessions = Array.from({ length: 205 }, (_, index) => {
+      const id = `s${String(index).padStart(3, '0')}`;
+      const date = [98, 101, 202].includes(index)
+        ? null
+        : [0, 99, 100].includes(index)
+          ? '2026-11-01'
+          : '2026-11-02';
+      const created = [1, 100, 200].includes(index)
+        ? '2027-01-01'
+        : '2026-01-01';
+      return session(id, 'RECRUITING', date, true, created);
+    });
+    // 主催と参加の重複はチャンクを増やさない。
+    data.session_participants = [participant('s100')];
+    const dated = await getUpcomingSessions(
+      'viewer',
+      'date_asc',
+      2,
+      1,
+      'scheduled',
+    );
+    const undated = await getUpcomingSessions(
+      'viewer',
+      'date_asc',
+      2,
+      1,
+      'unscheduled',
+    );
+    const created = await getUpcomingSessions(
+      'viewer',
+      'created_desc',
+      2,
+      1,
+      'scheduled',
+    );
+    expect(dated.success && dated.data).toMatchObject({
+      totalCount: 202,
+      sessions: [{ gameSessionId: 's099' }, { gameSessionId: 's100' }],
+    });
+    expect(undated.success && undated.data).toMatchObject({
+      totalCount: 3,
+      sessions: [{ gameSessionId: 's101' }, { gameSessionId: 's202' }],
+    });
+    expect(created.success && created.data).toMatchObject({
+      totalCount: 202,
+      sessions: [{ gameSessionId: 's100' }, { gameSessionId: 's200' }],
+    });
+    const pageCalls = calls.filter(
+      (call) =>
+        call.table === 'game_sessions' &&
+        call.selection.includes('session_name'),
+    );
+    expect(pageCalls).toHaveLength(9);
+    expect(
+      pageCalls.every((call) => call.range?.[0] === 0 && call.range?.[1] === 2),
+    ).toBe(true);
+    const idFilters = calls.flatMap((call) =>
+      call.filters.filter(
+        ([op, column]) =>
+          op === 'in' &&
+          (column === 'game_session_id' || column === 'session_id'),
+      ),
+    );
+    expect(
+      idFilters.some(([, , ids]) => Array.isArray(ids) && ids.length === 100),
+    ).toBe(true);
+    expect(
+      idFilters.every(([, , ids]) => Array.isArray(ids) && ids.length <= 100),
+    ).toBe(true);
+  });
+
+  it('分割された履歴を日付の昇順と降順で統合し、NULLは末尾に置く', async () => {
+    data.game_sessions = Array.from({ length: 205 }, (_, index) => {
+      const id = `h${String(index).padStart(3, '0')}`;
+      const date = [98, 101, 202].includes(index)
+        ? null
+        : [0, 99, 100].includes(index)
+          ? '2026-11-01'
+          : '2026-11-02';
+      const created = [1, 100, 200].includes(index)
+        ? '2027-01-01'
+        : '2026-01-01';
+      return session(id, 'COMPLETED', date, true, created);
+    });
+    const ascending = await getHistorySessions(
+      'viewer',
+      [],
+      [],
+      [],
+      'date_asc',
+      2,
+      1,
+    );
+    const descending = await getHistorySessions(
+      'viewer',
+      [],
+      [],
+      [],
+      'date_desc',
+      2,
+      0,
+    );
+    const nullPage = await getHistorySessions(
+      'viewer',
+      [],
+      [],
+      [],
+      'date_desc',
+      2,
+      202,
+    );
+    expect(ascending.success && ascending.data).toMatchObject({
+      totalCount: 205,
+      sessions: [{ gameSessionId: 'h099' }, { gameSessionId: 'h100' }],
+    });
+    expect(descending.success && descending.data).toMatchObject({
+      totalCount: 205,
+      sessions: [{ gameSessionId: 'h001' }, { gameSessionId: 'h200' }],
+    });
+    expect(nullPage.success && nullPage.data).toMatchObject({
+      totalCount: 205,
+      sessions: [{ gameSessionId: 'h098' }, { gameSessionId: 'h101' }],
+    });
+    const idFilters = calls.flatMap((call) =>
+      call.filters.filter(
+        ([op, column]) =>
+          op === 'in' &&
+          (column === 'game_session_id' || column === 'session_id'),
+      ),
+    );
+    expect(
+      idFilters.every(([, , ids]) => Array.isArray(ids) && ids.length <= 100),
+    ).toBe(true);
+  });
+
+  it('履歴の主催とPLAYERをORで絞り、主催のみの完了と中止を含める', async () => {
+    data.game_sessions = [
+      session('host', 'COMPLETED', null, true),
+      session('both', 'CANCELLED', null, true),
+      session('player', 'COMPLETED', null),
+      session('withdrawn', 'COMPLETED', null),
+    ];
+    data.session_participants = [
+      participant('both'),
+      participant('player'),
+      participant('withdrawn', 'PLAYER', 'WITHDRAWN'),
+    ];
+    const all = await getHistorySessions('viewer');
+    const keeper = await getHistorySessions('viewer', ['keeper']);
+    const player = await getHistorySessions('viewer', ['player']);
+    const both = await getHistorySessions('viewer', ['keeper', 'player']);
+    const ids = (result: typeof all) =>
+      result.success
+        ? result.data.sessions.map((row) => row.gameSessionId)
+        : [];
+    expect(ids(all)).toEqual(['both', 'host', 'player']);
+    expect(ids(keeper)).toEqual(['both', 'host']);
+    expect(ids(player)).toEqual(['both', 'player']);
+    expect(ids(both)).toEqual(['both', 'host', 'player']);
+    expect(
+      all.success &&
+        all.data.sessions.find((row) => row.gameSessionId === 'host'),
+    ).toMatchObject({ isHost: true, myRole: null });
+  });
+
+  it('範囲外の最初の日程を持つセッションも後日のブロックで拾い、summary候補と重複させない', async () => {
+    data.game_sessions = [
+      session('later', 'RECRUITING', '2026-10-01', true),
+      session('both', 'RECRUITING', '2026-11-30', true),
+      session('fallback', 'RECRUITING', '2026-12-01T20:00:00', true),
+    ];
+    data.game_schedule_time_blocks = [
+      {
+        game_schedule_time_block_id: '1',
+        session_id: 'later',
+        start_at: '2026-10-01T10:00:00.000Z',
+        end_at: '2026-10-01T11:00:00.000Z',
+      },
+      {
+        game_schedule_time_block_id: '2',
+        session_id: 'later',
+        start_at: '2026-11-30T14:00:00.000Z',
+        end_at: '2026-11-30T15:00:00.000Z',
+      },
+      {
+        game_schedule_time_block_id: '3',
+        session_id: 'both',
+        start_at: '2026-11-30T12:00:00.000Z',
+        end_at: '2026-12-01T16:00:00.000Z',
+      },
+    ];
+    const result = await getCalendarSessions('viewer', 2026, 11);
+    expect(
+      result.success &&
+        result.data.sessions.map((row) => [
+          row.gameSessionId,
+          row.scheduleDate,
+        ]),
+    ).toEqual([
+      ['both', '2026-11-30'],
+      ['both', '2026-12-01'],
+      ['both', '2026-12-02'],
+      ['fallback', '2026-12-01'],
+      ['later', '2026-11-30'],
+    ]);
+    const overlap = calls.find(
+      (call) =>
+        call.table === 'game_schedule_time_blocks' &&
+        call.selection.includes('game_schedule_time_block_id'),
+    );
+    expect(overlap?.filters).toEqual(
+      expect.arrayContaining([
+        ['lt', 'start_at', '2026-12-12T15:00:00.000Z'],
+        ['gt', 'end_at', '2026-10-31T15:00:00.000Z'],
+      ]),
+    );
+  });
+
+  it('クエリ失敗は空一覧として扱わず、公開一覧に私有列を含めない', async () => {
+    data.game_sessions = [session('host', 'RECRUITING', '2026-11-01', true)];
+    failTable = 'session_participants';
+    const failed = await getUpcomingSessions('viewer');
+    expect(failed.success).toBe(false);
+    if (!failed.success) expect(failed.error.message).toBe('query failed');
+    failTable = '';
+    const result = await searchPublicSessions({});
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.sessions).toHaveLength(1);
+      expect(result.data.sessions[0]).not.toHaveProperty('gmMemo');
+      expect(result.data.sessions[0]).not.toHaveProperty('createdById');
+    }
+    const selection = calls.find(
+      (call) =>
+        call.table === 'game_sessions' &&
+        call.selection.includes('max_participant_count'),
+    )?.selection;
+    expect(selection).not.toContain('gm_memo');
+    expect(selection).not.toContain('created_by_id');
+  });
+});

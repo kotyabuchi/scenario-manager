@@ -1,4 +1,5 @@
 import { format } from 'date-fns';
+import { ja } from 'date-fns/locale';
 
 import { calcTotalTimeBlockMinutes } from '@/lib/availability/timeBlockUtils';
 
@@ -39,18 +40,22 @@ export const formatTimeBlockDateTimeRange = (
 ): {
   primary: string;
   secondary: string;
+  dateLabel: string;
+  timeLabel: string;
 } => {
   const start = toDate(timeBlock.startAt);
   const end = toDate(timeBlock.endAt);
   const sameDay = format(start, 'yyyy/MM/dd') === format(end, 'yyyy/MM/dd');
 
-  const primary = sameDay
-    ? `${format(start, 'M/d (E)')} ${format(start, 'HH:mm')} - ${format(end, 'HH:mm')}`
-    : `${format(start, 'M/d (E) HH:mm')} - ${format(end, 'M/d (E) HH:mm')}`;
+  const dateLabel = format(start, 'M/d (E)', { locale: ja });
+  const timeLabel = sameDay
+    ? `${format(start, 'HH:mm')} - ${format(end, 'HH:mm')}`
+    : `${format(start, 'HH:mm')} - ${format(end, 'M/d (E) HH:mm', { locale: ja })}`;
+  const primary = `${dateLabel} ${timeLabel}`;
 
   const secondary = sameDay
     ? formatMinutesLabel(calcTotalTimeBlockMinutes([timeBlock]))
     : `日跨ぎ / ${formatMinutesLabel(calcTotalTimeBlockMinutes([timeBlock]))}`;
 
-  return { primary, secondary };
+  return { primary, secondary, dateLabel, timeLabel };
 };

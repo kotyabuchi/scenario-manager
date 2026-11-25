@@ -6,6 +6,7 @@ import type { TimelineEvent } from '../../interface';
 
 type TimelineSectionProps = {
   events: TimelineEvent[];
+  embedded?: boolean;
 };
 
 /**
@@ -52,14 +53,20 @@ const getEventDisplay = (
   }
 };
 
-export const TimelineSection = ({ events }: TimelineSectionProps) => {
+export const TimelineSection = ({
+  events,
+  embedded = false,
+}: TimelineSectionProps) => {
   // 新しい順に並べ直す
   const sortedEvents = [...events].reverse();
 
   return (
-    <section className={styles.card}>
+    <section className={embedded ? styles.embeddedSection : styles.card}>
       {/* ヘッダー */}
-      <div className={styles.cardHeader}>
+      <div
+        className={styles.cardHeader}
+        data-section-heading={embedded || undefined}
+      >
         <div className={styles.cardTitle}>
           <h2>タイムライン</h2>
         </div>

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 
 import { ConfirmAvailabilityWorkspace } from './ConfirmAvailabilityWorkspace';
 import { SubmitAvailabilityWorkspace } from './SubmitAvailabilityWorkspace';
+import * as styles from './styles';
 
 import {
   BottomNavSlotProvider,
@@ -19,6 +20,9 @@ const BottomNavSlotTargetStub = () => {
   const ref = useBottomNavSlotTarget();
   return <div ref={ref} />;
 };
+
+// カレンダーの候補がStorybookの閲覧時点で過去にならないようにする。
+const STORY_YEAR = new Date().getFullYear() + 1;
 
 const makeIso = (
   year: number,
@@ -40,10 +44,10 @@ const workspaceDataBase: AvailabilityWorkspaceData = {
       availabilityTimeBlockId: '01JAVAIL000000000000000001',
       sessionId: '01JSESSIONAVAILTEST0000000001',
       userId: '01JUSERCURRENT0000000000001',
-      startAt: makeIso(2026, 3, 1, 12),
-      endAt: makeIso(2026, 3, 1, 15),
-      createdAt: makeIso(2026, 2, 1, 10),
-      updatedAt: makeIso(2026, 2, 1, 10),
+      startAt: makeIso(STORY_YEAR, 3, 1, 12),
+      endAt: makeIso(STORY_YEAR, 3, 1, 15),
+      createdAt: makeIso(STORY_YEAR, 2, 1, 10),
+      updatedAt: makeIso(STORY_YEAR, 2, 1, 10),
     },
   ],
   otherUserAvailabilityTimeBlocks: [
@@ -51,10 +55,10 @@ const workspaceDataBase: AvailabilityWorkspaceData = {
       availabilityTimeBlockId: '01JAVAIL000000000000000002',
       sessionId: '01JSESSIONAVAILTEST0000000001',
       userId: '01JUSERKEEPER0000000000001',
-      startAt: makeIso(2026, 3, 1, 12),
-      endAt: makeIso(2026, 3, 1, 15),
-      createdAt: makeIso(2026, 2, 1, 10),
-      updatedAt: makeIso(2026, 2, 1, 10),
+      startAt: makeIso(STORY_YEAR, 3, 1, 12),
+      endAt: makeIso(STORY_YEAR, 3, 1, 15),
+      createdAt: makeIso(STORY_YEAR, 2, 1, 10),
+      updatedAt: makeIso(STORY_YEAR, 2, 1, 10),
       userName: 'GM 佐藤',
       participantType: 'KEEPER',
       isHost: true,
@@ -63,10 +67,10 @@ const workspaceDataBase: AvailabilityWorkspaceData = {
       availabilityTimeBlockId: '01JAVAIL000000000000000003',
       sessionId: '01JSESSIONAVAILTEST0000000001',
       userId: '01JUSERPLAYER0000000000001',
-      startAt: makeIso(2026, 3, 1, 18),
-      endAt: makeIso(2026, 3, 1, 22),
-      createdAt: makeIso(2026, 2, 1, 10),
-      updatedAt: makeIso(2026, 2, 1, 10),
+      startAt: makeIso(STORY_YEAR, 3, 1, 18),
+      endAt: makeIso(STORY_YEAR, 3, 1, 22),
+      createdAt: makeIso(STORY_YEAR, 2, 1, 10),
+      updatedAt: makeIso(STORY_YEAR, 2, 1, 10),
       userName: 'PL 田中',
       participantType: 'PLAYER',
       isHost: false,
@@ -75,10 +79,10 @@ const workspaceDataBase: AvailabilityWorkspaceData = {
       availabilityTimeBlockId: '01JAVAIL000000000000000004',
       sessionId: '01JSESSIONAVAILTEST0000000001',
       userId: '01JUSERSPECT0000000000001',
-      startAt: makeIso(2026, 3, 1, 12),
-      endAt: makeIso(2026, 3, 1, 14),
-      createdAt: makeIso(2026, 2, 1, 10),
-      updatedAt: makeIso(2026, 2, 1, 10),
+      startAt: makeIso(STORY_YEAR, 3, 1, 12),
+      endAt: makeIso(STORY_YEAR, 3, 1, 14),
+      createdAt: makeIso(STORY_YEAR, 2, 1, 10),
+      updatedAt: makeIso(STORY_YEAR, 2, 1, 10),
       userName: '見学 鈴木',
       participantType: 'SPECTATOR',
       isHost: false,
@@ -87,10 +91,10 @@ const workspaceDataBase: AvailabilityWorkspaceData = {
       availabilityTimeBlockId: '01JAVAIL000000000000000005',
       sessionId: '01JSESSIONAVAILTEST0000000001',
       userId: '01JUSERPLAYER0000000000002',
-      startAt: makeIso(2026, 3, 2, 21),
-      endAt: makeIso(2026, 3, 3, 1),
-      createdAt: makeIso(2026, 2, 1, 10),
-      updatedAt: makeIso(2026, 2, 1, 10),
+      startAt: makeIso(STORY_YEAR, 3, 2, 21),
+      endAt: makeIso(STORY_YEAR, 3, 3, 1),
+      createdAt: makeIso(STORY_YEAR, 2, 1, 10),
+      updatedAt: makeIso(STORY_YEAR, 2, 1, 10),
       userName: 'PL 高橋',
       participantType: 'PLAYER',
       isHost: false,
@@ -100,11 +104,11 @@ const workspaceDataBase: AvailabilityWorkspaceData = {
     {
       gameScheduleTimeBlockId: '01JCONFIRMSLOT000000000001',
       sessionId: '01JSESSIONAVAILTEST0000000001',
-      startAt: makeIso(2026, 3, 1, 12),
-      endAt: makeIso(2026, 3, 1, 15),
+      startAt: makeIso(STORY_YEAR, 3, 1, 12),
+      endAt: makeIso(STORY_YEAR, 3, 1, 15),
       blockOrder: 1,
-      createdAt: makeIso(2026, 2, 3, 10),
-      updatedAt: makeIso(2026, 2, 3, 10),
+      createdAt: makeIso(STORY_YEAR, 2, 3, 10),
+      updatedAt: makeIso(STORY_YEAR, 2, 3, 10),
       createdBy: '01JUSERKEEPER0000000000001',
     },
   ],
@@ -120,7 +124,10 @@ const recommendationGroupsBase: RecommendationGroup[] = [
         kind: 'single',
         group: 'all_users',
         timeBlocks: [
-          { startAt: makeIso(2026, 3, 1, 12), endAt: makeIso(2026, 3, 1, 15) },
+          {
+            startAt: makeIso(STORY_YEAR, 3, 1, 12),
+            endAt: makeIso(STORY_YEAR, 3, 1, 15),
+          },
         ],
         totalMinutes: 180,
         meetsMinPlaytime: false,
@@ -149,7 +156,10 @@ const recommendationGroupsBase: RecommendationGroup[] = [
         kind: 'single',
         group: 'required_users_only',
         timeBlocks: [
-          { startAt: makeIso(2026, 3, 1, 18), endAt: makeIso(2026, 3, 1, 22) },
+          {
+            startAt: makeIso(STORY_YEAR, 3, 1, 18),
+            endAt: makeIso(STORY_YEAR, 3, 1, 22),
+          },
         ],
         totalMinutes: 240,
         meetsMinPlaytime: false,
@@ -171,8 +181,14 @@ const recommendationGroupsBase: RecommendationGroup[] = [
         kind: 'combo',
         group: 'required_users_only',
         timeBlocks: [
-          { startAt: makeIso(2026, 3, 1, 18), endAt: makeIso(2026, 3, 1, 22) },
-          { startAt: makeIso(2026, 3, 2, 21), endAt: makeIso(2026, 3, 3, 1) },
+          {
+            startAt: makeIso(STORY_YEAR, 3, 1, 18),
+            endAt: makeIso(STORY_YEAR, 3, 1, 22),
+          },
+          {
+            startAt: makeIso(STORY_YEAR, 3, 2, 21),
+            endAt: makeIso(STORY_YEAR, 3, 3, 1),
+          },
         ],
         totalMinutes: 480,
         meetsMinPlaytime: true,
@@ -194,7 +210,7 @@ const recommendationGroupsBase: RecommendationGroup[] = [
 ];
 
 const meta = {
-  title: 'Sessions/日程調整/AvailabilityWorkspaces',
+  title: 'Pages/Sessions/日程調整/Components/AvailabilityWorkspaces',
   tags: ['autodocs'],
   parameters: {
     layout: 'fullscreen',
@@ -202,14 +218,8 @@ const meta = {
   decorators: [
     (Story) => (
       <BottomNavSlotProvider>
-        <div
-          style={{
-            minHeight: '100vh',
-            padding: 24,
-            background: '#eef2f5',
-          }}
-        >
-          <div style={{ maxWidth: 1240, margin: '0 auto' }}>
+        <div className={styles.storyCanvas}>
+          <div className={styles.storyCanvas_content}>
             <Story />
           </div>
         </div>

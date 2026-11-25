@@ -1,19 +1,19 @@
 'use client';
 
-import { useCallback, useState, useTransition } from 'react';
-import { CaretDown } from '@phosphor-icons/react/ssr';
+import { useTransition } from 'react';
 import { useQueryStates } from 'nuqs';
 
 import { searchParamsParsers } from '../../searchParams';
 import { EmptyState } from '../EmptyState';
 import { FilterPanel } from '../FilterPanel';
 import { SessionList } from '../SessionList';
+import { SessionLoadMore } from '../SessionLoadMore/SessionLoadMore';
+import { useSessionResults } from '../useSessionResults';
 import * as styles from './styles';
 
-import { Button } from '@/components/elements/button/button';
 import { Select } from '@/components/elements/select/select';
-import { getAppLogger } from '@/lib/logger';
 
+import type { Route } from 'next';
 import type { SelectValueChangeDetails } from '@/components/elements/select/select';
 import type {
   HistorySortOption,
@@ -25,6 +25,8 @@ import type {
 } from '../../interface';
 
 type HistoryTabProps = {
+  viewerId?: string | null;
+  fetcher?: typeof fetch;
   systems: ScenarioSystem[];
   initialResult: SearchResult<MySessionWithRole>;
   initialRoles: RoleFilterValue[];
@@ -35,163 +37,65 @@ type HistoryTabProps = {
 export const HistoryTab = ({
   systems,
   initialResult,
-  initialRoles,
-  initialStatuses,
-  initialSystems,
+  viewerId,
+  fetcher,
 }: HistoryTabProps) => {
   const [isPending, startTransition] = useTransition();
 
   const [queryParams, setQueryParams] = useQueryStates(searchParamsParsers, {
     history: 'push',
     scroll: false,
-    shallow: false,
+    shallow: true,
     startTransition,
   });
 
-  const [searchResult, setSearchResult] =
-    useState<SearchResult<MySessionWithRole>>(initialResult);
-  const [currentRoles, setCurrentRoles] =
-    useState<RoleFilterValue[]>(initialRoles);
-  const [currentStatuses, setCurrentStatuses] =
-    useState<StatusFilterValue[]>(initialStatuses);
-  const [currentSystems, setCurrentSystems] =
-    useState<string[]>(initialSystems);
-  const [offset, setOffset] = useState(0);
-
-  const buildQueryString = useCallback(
-    (
-      roles: RoleFilterValue[],
-      statuses: StatusFilterValue[],
-      systemIds: string[],
-      sort: HistorySortOption,
-      limit: number,
-      offsetVal: number,
-    ) => {
-      const params = new URLSearchParams({
-        sort,
-        limit: String(limit),
-        offset: String(offsetVal),
-      });
-      if (roles.length > 0) {
-        params.set('roles', roles.join(','));
-      }
-      if (statuses.length > 0) {
-        params.set('statuses', statuses.join(','));
-      }
-      if (systemIds.length > 0) {
-        params.set('systems', systemIds.join(','));
-      }
-      return params.toString();
-    },
-    [],
+  const currentRoles = queryParams.roles.filter(
+    (role): role is RoleFilterValue =>
+      role === 'keeper' || role === 'player' || role === 'spectator',
   );
-
-  const handleFilterChange = useCallback(
-    async (
-      roles: RoleFilterValue[],
-      statuses: StatusFilterValue[],
-      systemIds: string[],
-    ) => {
-      setCurrentRoles(roles);
-      setCurrentStatuses(statuses);
-      setCurrentSystems(systemIds);
-      setOffset(0);
-
-      await setQueryParams({
-        roles: roles.length > 0 ? roles : [],
-        statuses: statuses.length > 0 ? statuses : [],
-        historySystems: systemIds.length > 0 ? systemIds : [],
-      });
-
-      try {
-        const query = buildQueryString(
-          roles,
-          statuses,
-          systemIds,
-          queryParams.historySort,
-          20,
-          0,
-        );
-        const response = await fetch(`/api/sessions/history?${query}`);
-        if (response.ok) {
-          const data =
-            (await response.json()) as SearchResult<MySessionWithRole>;
-          setSearchResult(data);
-        }
-      } catch (error) {
-        getAppLogger(['app', 'sessions']).error`Filter change failed: ${error}`;
-      }
-    },
-    [queryParams.historySort, setQueryParams, buildQueryString],
+  const currentStatuses = queryParams.statuses.filter(
+    (status): status is StatusFilterValue =>
+      status === 'completed' || status === 'cancelled',
   );
-
-  const handleSortChange = useCallback(
-    async (newSort: HistorySortOption) => {
-      await setQueryParams({ historySort: newSort });
-      setOffset(0);
-
-      try {
-        const query = buildQueryString(
-          currentRoles,
-          currentStatuses,
-          currentSystems,
-          newSort,
-          20,
-          0,
-        );
-        const response = await fetch(`/api/sessions/history?${query}`);
-        if (response.ok) {
-          const data =
-            (await response.json()) as SearchResult<MySessionWithRole>;
-          setSearchResult(data);
-        }
-      } catch (error) {
-        getAppLogger(['app', 'sessions']).error`Sort change failed: ${error}`;
-      }
-    },
-    [
-      currentRoles,
-      currentStatuses,
-      currentSystems,
-      setQueryParams,
-      buildQueryString,
-    ],
+  const currentSystems = queryParams.historySystems;
+  const params = new URLSearchParams({ sort: queryParams.historySort });
+  if (currentRoles.length) params.set('roles', currentRoles.join(','));
+  if (currentStatuses.length) params.set('statuses', currentStatuses.join(','));
+  if (currentSystems.length) params.set('systems', currentSystems.join(','));
+  const query = params.toString();
+  const {
+    result: searchResult,
+    isLoading,
+    error,
+    loadMore,
+    retry,
+  } = useSessionResults(
+    viewerId ?? 'anonymous',
+    `history:${query}`,
+    `/api/sessions/history?${query}`,
+    initialResult,
+    fetcher,
   );
-
-  const handleLoadMore = useCallback(async () => {
-    const newOffset = offset + 20;
-
-    try {
-      const query = buildQueryString(
-        currentRoles,
-        currentStatuses,
-        currentSystems,
-        queryParams.historySort,
-        20,
-        newOffset,
-      );
-      const response = await fetch(`/api/sessions/history?${query}`);
-      if (response.ok) {
-        const data = (await response.json()) as SearchResult<MySessionWithRole>;
-        setSearchResult((prev) => ({
-          sessions: [...prev.sessions, ...data.sessions],
-          totalCount: data.totalCount,
-        }));
-        setOffset(newOffset);
-      }
-    } catch (error) {
-      getAppLogger(['app', 'sessions']).error`Load more failed: ${error}`;
-    }
-  }, [
-    offset,
-    currentRoles,
-    currentStatuses,
-    currentSystems,
-    queryParams.historySort,
-    buildQueryString,
-  ]);
-
+  const handleFilterChange = async (
+    roles: RoleFilterValue[],
+    statuses: StatusFilterValue[],
+    historySystems: string[],
+  ) => {
+    await setQueryParams({ roles, statuses, historySystems });
+  };
+  const handleSortChange = async (historySort: HistorySortOption) => {
+    await setQueryParams({ historySort });
+  };
   const hasMore = searchResult.sessions.length < searchResult.totalCount;
+  const returnParams = new URLSearchParams();
+  if (currentRoles.length) returnParams.set('roles', currentRoles.join(','));
+  if (currentStatuses.length)
+    returnParams.set('statuses', currentStatuses.join(','));
+  if (currentSystems.length)
+    returnParams.set('historySystems', currentSystems.join(','));
+  if (queryParams.historySort !== 'date_desc')
+    returnParams.set('historySort', queryParams.historySort);
+  const returnTo = `/sessions/history${returnParams.size ? `?${returnParams}` : ''}`;
 
   return (
     <>
@@ -231,27 +135,34 @@ export const HistoryTab = ({
           </div>
         </div>
 
-        {searchResult.sessions.length === 0 ? (
+        {error && (
+          <div role="alert">
+            {error}
+            <button type="button" onClick={retry}>
+              再試行
+            </button>
+          </div>
+        )}
+        {isLoading && <output>読み込み中</output>}
+        {!isLoading && !error && searchResult.sessions.length === 0 ? (
           <EmptyState type="history" />
         ) : (
           <>
             <SessionList
               sessions={searchResult.sessions}
               variant="my"
+              getHref={(session) =>
+                `/sessions/${session.gameSessionId}?returnTo=${encodeURIComponent(returnTo)}` as Route
+              }
               showMeta
             />
 
             {hasMore && (
-              <div className={styles.moreButtonArea}>
-                <Button
-                  variant="outline"
-                  onClick={handleLoadMore}
-                  disabled={isPending}
-                >
-                  <CaretDown size={16} />
-                  もっと見る
-                </Button>
-              </div>
+              <SessionLoadMore
+                onClick={loadMore}
+                disabled={isPending}
+                isLoading={isLoading}
+              />
             )}
           </>
         )}

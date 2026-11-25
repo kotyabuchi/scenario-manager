@@ -10,6 +10,7 @@ import { withdrawFromSessionAction } from '../actions';
 import { type WithdrawValues, withdrawSchema } from '../schema';
 import * as styles from './styles';
 
+import { markSessionListsDirty } from '@/app/(main)/sessions/_components/SessionListSession';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
@@ -59,6 +60,7 @@ export const WithdrawDialog = ({
     startTransition(async () => {
       const result = await withdrawFromSessionAction(sessionId, data);
 
+      if (result.success) markSessionListsDirty();
       if (!result.success) {
         setServerError(result.error?.message ?? '辞退処理に失敗しました');
       } else {

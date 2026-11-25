@@ -1,17 +1,23 @@
 import { isNil } from 'ramda';
 
+import { getCalendarBlockDays, getCalendarRange } from './calendarRange';
+
 import {
   ParticipantStatuses,
   ParticipantTypes,
   SessionPhases,
 } from '@/db/enum';
 import { resolveCurrentAppUserIdByAuthUid } from '@/db/helpers';
+import { toSessionSchedule } from '@/lib/sessionSchedule';
 import { createClient, createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
 
+import type { QueryData } from '@supabase/supabase-js';
+import type { Database } from '@/db/types';
 import type {
   CalendarData,
+  GameScheduleTimeBlock,
   HistorySortOption,
   MySessionWithRole,
   PublicSearchParams,
@@ -55,6 +61,8 @@ export const searchPublicSessions = async (
   offset = 0,
 ): Promise<Result<SearchResult<PublicSession>>> => {
   try {
+    if ((params.systemIds?.length ?? 0) > QUERY_ID_CHUNK)
+      return err(new Error('システム条件が多すぎます'));
     const supabase = await createDbClient();
 
     const targetPhases = params.phases ?? [
@@ -68,9 +76,10 @@ export const searchPublicSessions = async (
       .select(
         `
         game_session_id, session_name, session_phase, scenario_id, created_at,
+        max_participant_count, remaining_seat_count,
         schedule_date, schedule_phase,
         scenario:scenarios!inner(
-          scenario_id, name, max_player, min_playtime, max_playtime,
+          scenario_id, name, min_playtime, max_playtime,
           scenario_system_id,
           system:scenario_systems!inner(name)
         )
@@ -95,20 +104,39 @@ export const searchPublicSessions = async (
       query = query.ilike('scenario.name' as string, `%${escaped}%`);
     }
 
+    if (params.dateFrom) {
+      query = query.gte(
+        'schedule_date',
+        params.dateFrom.toISOString().slice(0, 10),
+      );
+    }
+    if (params.dateTo) {
+      const nextDay = new Date(params.dateTo);
+      nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+      query = query.lt('schedule_date', nextDay.toISOString().slice(0, 10));
+    }
+
     // ソート
     switch (sort) {
       case 'date_asc':
-        query = query.order('created_at', { ascending: true });
+        query = query.order('schedule_date', {
+          ascending: true,
+          nullsFirst: false,
+        });
         break;
       case 'created_desc':
         query = query.order('created_at', { ascending: false });
         break;
       case 'seats_desc':
-        query = query.order('created_at', { ascending: false });
+        query = query
+          .order('remaining_seat_count', { ascending: false })
+          .order('created_at', { ascending: false });
         break;
     }
 
-    query = query.range(offset, offset + limit - 1);
+    query = query
+      .order('game_session_id', { ascending: true })
+      .range(offset, offset + limit - 1);
 
     const { data: result, error, count } = await query;
 
@@ -120,14 +148,24 @@ export const searchPublicSessions = async (
 
     // 各セッションのKeeperと参加者数を取得
     const sessionIds = (result ?? []).map((s) => s.game_session_id);
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    const blocksResult = user
+      ? await getScheduleBlocks(supabase, sessionIds)
+      : ok(
+          new Map<string, Pick<GameScheduleTimeBlock, 'startAt' | 'endAt'>[]>(),
+        );
+    if (!blocksResult.success) return blocksResult;
 
     // Keeper情報を一括取得
-    const { data: keepers } = await supabase
+    const { data: keepers, error: keepersError } = await supabase
       .from('session_participants')
       .select('session_id, user_id, user:users(nickname)')
       .in('session_id', sessionIds)
       .eq('participant_type', ParticipantTypes.KEEPER.value);
 
+    if (keepersError) return err(new Error(keepersError.message));
     const keeperMap = new Map(
       (keepers ?? []).map((k) => [
         k.session_id,
@@ -140,13 +178,18 @@ export const searchPublicSessions = async (
       ]),
     );
 
-    // 参加者数を一括取得（辞退者を除外）
-    const { data: participants } = await supabase
+    // カードの人数は定員に含まれる確定済みのGM・PLのみ数える
+    const { data: participants, error: participantsError } = await supabase
       .from('session_participants')
       .select('session_id')
       .in('session_id', sessionIds)
-      .neq('participant_status', ParticipantStatuses.WITHDRAWN.value);
+      .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
+      .in('participant_type', [
+        ParticipantTypes.KEEPER.value,
+        ParticipantTypes.PLAYER.value,
+      ]);
 
+    if (participantsError) return err(new Error(participantsError.message));
     const countMap = new Map<string, number>();
     for (const p of participants ?? []) {
       countMap.set(p.session_id, (countMap.get(p.session_id) ?? 0) + 1);
@@ -165,11 +208,26 @@ export const searchPublicSessions = async (
         scenarioName: (scenario?.name as string) ?? '',
         systemName: (system?.name as string) ?? '',
         scheduleDate: session.schedule_date ?? null,
+        scheduleTimeBlocks:
+          blocksResult.data.get(session.game_session_id) ?? [],
         schedulePhase: session.schedule_phase ?? null,
         keeperName: keeper?.keeperName ?? null,
         keeperUserId: keeper?.keeperUserId ?? null,
-        participantCount: countMap.get(session.game_session_id) ?? 0,
-        maxPlayer: (scenario?.max_player as number) ?? null,
+        participantCount:
+          session.max_participant_count === 0
+            ? (countMap.get(session.game_session_id) ?? 0)
+            : Math.max(
+                0,
+                session.max_participant_count - session.remaining_seat_count,
+              ),
+        maxPlayer:
+          session.max_participant_count === 0
+            ? null
+            : session.max_participant_count,
+        remainingSeatCount:
+          session.max_participant_count === 0
+            ? null
+            : session.remaining_seat_count,
         minPlaytime: (scenario?.min_playtime as number) ?? null,
         maxPlaytime: (scenario?.max_playtime as number) ?? null,
         createdAt: session.created_at,
@@ -185,11 +243,176 @@ export const searchPublicSessions = async (
 /**
  * 参加予定セッションを取得
  */
+const SCOPE_PAGE_SIZE = 1000;
+
+/** 閲覧者の主催・参加関係を上限に依存せず収集する。 */
+const getSessionScope = async (
+  supabase: Awaited<ReturnType<typeof createDbClient>>,
+  userId: string,
+) => {
+  const participants: Pick<
+    Database['public']['Tables']['session_participants']['Row'],
+    'session_id' | 'participant_type' | 'participant_status'
+  >[] = [];
+  const hostIds = new Set<string>();
+  for (let offset = 0; ; offset += SCOPE_PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from('session_participants')
+      .select('session_id, participant_type, participant_status')
+      .eq('user_id', userId)
+      .neq('participant_status', ParticipantStatuses.WITHDRAWN.value)
+      .order('session_id', { ascending: true })
+      .range(offset, offset + SCOPE_PAGE_SIZE - 1);
+    if (error) return err(new Error(error.message));
+    participants.push(...data);
+    if (data.length < SCOPE_PAGE_SIZE) break;
+  }
+  for (let offset = 0; ; offset += SCOPE_PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from('game_sessions')
+      .select('game_session_id')
+      .or(`created_by_id.eq.${userId},keeper_id.eq.${userId}`)
+      .order('game_session_id', { ascending: true })
+      .range(offset, offset + SCOPE_PAGE_SIZE - 1);
+    if (error) return err(new Error(error.message));
+    for (const row of data) hostIds.add(row.game_session_id);
+    if (data.length < SCOPE_PAGE_SIZE) break;
+  }
+  return ok({ participants, hostIds });
+};
+
+/** 表示対象の確定日程をRLSの範囲で一括取得する。 */
+const getScheduleBlocks = async (
+  supabase: Awaited<ReturnType<typeof createDbClient>>,
+  sessionIds: string[],
+) => {
+  const bySession = new Map<
+    string,
+    Pick<GameScheduleTimeBlock, 'startAt' | 'endAt'>[]
+  >();
+  for (const ids of chunkIds(sessionIds)) {
+    for (let offset = 0; ; offset += SCOPE_PAGE_SIZE) {
+      const { data, error } = await supabase
+        .from('game_schedule_time_blocks')
+        .select('session_id, start_at, end_at')
+        .in('session_id', ids)
+        .order('start_at', { ascending: true })
+        .order('game_schedule_time_block_id', { ascending: true })
+        .range(offset, offset + SCOPE_PAGE_SIZE - 1);
+      if (error) return err(new Error(error.message));
+      for (const row of data) {
+        const blocks = bySession.get(row.session_id) ?? [];
+        blocks.push({ startAt: row.start_at, endAt: row.end_at });
+        bySession.set(row.session_id, blocks);
+      }
+      if (data.length < SCOPE_PAGE_SIZE) break;
+    }
+  }
+  return ok(bySession);
+};
+
+const QUERY_ID_CHUNK = 100;
+
+const chunkIds = (ids: string[]) => {
+  const chunks: string[][] = [];
+  for (let i = 0; i < ids.length; i += QUERY_ID_CHUNK)
+    chunks.push(ids.slice(i, i + QUERY_ID_CHUNK));
+  return chunks;
+};
+
+/** ID分割ごとにDBで安定順に取得し、ページ境界前に全体順へマージする。 */
+const getScopedSessionPage = async (
+  supabase: Awaited<ReturnType<typeof createDbClient>>,
+  sessionIds: string[],
+  targetPhases: Database['public']['Enums']['session_phase'][],
+  sort: UpcomingSortOption | HistorySortOption,
+  group: 'scheduled' | 'unscheduled' | 'all',
+  history: boolean,
+  limit: number,
+  offset: number,
+) => {
+  const makeQuery = (ids: string[]) => {
+    let query = supabase
+      .from('game_sessions')
+      .select(`
+      game_session_id, session_name, session_phase, schedule_date, scenario_id, created_at,
+      scenario:scenarios(name, system:scenario_systems(name)),
+      participants:session_participants(session_id)
+    `)
+      .in('game_session_id', ids)
+      .in('session_phase', targetPhases);
+    if (group === 'scheduled') query = query.not('schedule_date', 'is', null);
+    if (group === 'unscheduled') query = query.is('schedule_date', null);
+    if (history) {
+      const ascending = sort === 'date_asc';
+      query = query
+        .order('schedule_date', { ascending, nullsFirst: false })
+        .order('created_at', { ascending });
+    } else if (sort === 'created_desc') {
+      query = query.order('created_at', { ascending: false });
+    } else if (group === 'unscheduled') {
+      query = query.order('created_at', { ascending: true });
+    } else {
+      query = query.order('schedule_date', {
+        ascending: true,
+        nullsFirst: false,
+      });
+    }
+    return query.order('game_session_id', { ascending: true });
+  };
+  type Rows = QueryData<ReturnType<typeof makeQuery>>;
+  const rows: Rows = [];
+  let totalCount = 0;
+  const needed = offset + limit;
+  for (const ids of chunkIds(sessionIds)) {
+    let countQuery = supabase
+      .from('game_sessions')
+      .select('game_session_id', { count: 'exact', head: true })
+      .in('game_session_id', ids)
+      .in('session_phase', targetPhases);
+    if (group === 'scheduled')
+      countQuery = countQuery.not('schedule_date', 'is', null);
+    if (group === 'unscheduled')
+      countQuery = countQuery.is('schedule_date', null);
+    const { count, error: countError } = await countQuery;
+    if (countError) return err(new Error(countError.message));
+    totalCount += count ?? 0;
+    for (let start = 0; start < needed; start += SCOPE_PAGE_SIZE) {
+      const end = Math.min(start + SCOPE_PAGE_SIZE, needed) - 1;
+      const { data, error } = await makeQuery(ids).range(start, end);
+      if (error) return err(new Error(error.message));
+      rows.push(...data);
+      if (data.length < end - start + 1) break;
+    }
+  }
+  const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+  rows.sort((a, b) => {
+    if (history || (sort === 'date_asc' && group !== 'unscheduled')) {
+      if (a.schedule_date === null && b.schedule_date !== null) return 1;
+      if (a.schedule_date !== null && b.schedule_date === null) return -1;
+      if (a.schedule_date !== null && b.schedule_date !== null) {
+        const compared = compareText(a.schedule_date, b.schedule_date);
+        if (compared) return sort === 'date_desc' ? -compared : compared;
+      }
+    }
+    if (history || sort === 'created_desc' || group === 'unscheduled') {
+      const compared = compareText(a.created_at, b.created_at);
+      if (compared)
+        return sort === 'created_desc' || sort === 'date_desc'
+          ? -compared
+          : compared;
+    }
+    return compareText(a.game_session_id, b.game_session_id);
+  });
+  return ok({ rows: rows.slice(offset, offset + limit), totalCount });
+};
+
 export const getUpcomingSessions = async (
   userId: string,
   sort: UpcomingSortOption = 'date_asc',
   limit = 20,
   offset = 0,
+  group: 'scheduled' | 'unscheduled' | 'all' = 'all',
 ): Promise<Result<SearchResult<MySessionWithRole>>> => {
   try {
     const supabase = await createDbClient();
@@ -200,78 +423,47 @@ export const getUpcomingSessions = async (
       SessionPhases.IN_PROGRESS.value,
     ];
 
-    // ユーザーが参加しているセッションIDを取得（辞退者を除外）
-    const { data: userSessions, error: participantError } = await supabase
-      .from('session_participants')
-      .select('session_id, participant_type')
-      .eq('user_id', userId)
-      .neq('participant_status', ParticipantStatuses.WITHDRAWN.value);
-
-    if (participantError) {
-      return err(new Error(participantError.message));
-    }
-
-    if (!userSessions || userSessions.length === 0) {
-      return ok({ sessions: [], totalCount: 0 });
-    }
-
-    const sessionIds = userSessions.map((s) => s.session_id);
+    const scope = await getSessionScope(supabase, userId);
+    if (!scope.success) return scope;
+    const { participants: userSessions, hostIds } = scope.data;
+    const sessionIds = [
+      ...new Set([...hostIds, ...userSessions.map((s) => s.session_id)]),
+    ];
+    if (sessionIds.length === 0) return ok({ sessions: [], totalCount: 0 });
     const roleMap = new Map(
       userSessions.map((s) => [s.session_id, s.participant_type]),
     );
 
-    // 件数取得
-    const { count, error: countError } = await supabase
-      .from('game_sessions')
-      .select('game_session_id', { count: 'exact', head: true })
-      .in('game_session_id', sessionIds)
-      .in('session_phase', targetPhases);
+    const pageResult = await getScopedSessionPage(
+      supabase,
+      sessionIds,
+      targetPhases,
+      sort,
+      group,
+      false,
+      limit,
+      offset,
+    );
+    if (!pageResult.success) return pageResult;
+    const { rows: result, totalCount } = pageResult.data;
 
-    if (countError) {
-      return err(new Error(countError.message));
-    }
-
-    const totalCount = count ?? 0;
-
-    // セッション取得
-    let query = supabase
-      .from('game_sessions')
-      .select(`
-        *,
-        scenario:scenarios(
-          *,
-          system:scenario_systems(*)
-        ),
-        participants:session_participants(
-          *,
-          user:users(*)
-        )
-      `)
-      .in('game_session_id', sessionIds)
-      .in('session_phase', targetPhases);
-
-    if (sort === 'date_asc') {
-      query = query.order('created_at', { ascending: true });
-    } else {
-      query = query.order('created_at', { ascending: false });
-    }
-
-    query = query.range(offset, offset + limit - 1);
-
-    const { data: result, error } = await query;
-
-    if (error) {
-      return err(new Error(error.message));
-    }
-
+    const blocksResult = await getScheduleBlocks(
+      supabase,
+      (result ?? []).map((session) => session.game_session_id),
+    );
+    if (!blocksResult.success) return blocksResult;
     const sessions: MySessionWithRole[] = (result ?? []).map((session) => {
       const s = camelCaseKeys(session as Record<string, unknown>);
       return {
         ...s,
-        myRole: roleMap.get(session.game_session_id) as
-          | 'KEEPER'
-          | 'PLAYER'
-          | 'SPECTATOR',
+        scheduleTimeBlocks:
+          blocksResult.data.get(session.game_session_id) ?? [],
+        myRole: roleMap.get(session.game_session_id) ?? null,
+        isHost: hostIds.has(session.game_session_id),
+        myParticipantStatus:
+          userSessions.find(
+            (participant) => participant.session_id === session.game_session_id,
+          )?.participant_status ?? null,
       } as MySessionWithRole;
     });
 
@@ -305,108 +497,84 @@ export const getHistorySessions = async (
               : SessionPhases.CANCELLED.value,
           );
 
-    // ユーザーが参加しているセッション取得（役割フィルタ付き、辞退者を除外）
-    let participantQuery = supabase
-      .from('session_participants')
-      .select('session_id, participant_type')
-      .eq('user_id', userId)
-      .neq('participant_status', ParticipantStatuses.WITHDRAWN.value);
-
-    if (roles.length > 0) {
-      const roleValues = roles.map((r) =>
-        r === 'keeper'
-          ? ParticipantTypes.KEEPER.value
-          : r === 'player'
-            ? ParticipantTypes.PLAYER.value
-            : ParticipantTypes.SPECTATOR.value,
-      );
-      participantQuery = participantQuery.in('participant_type', roleValues);
-    }
-
-    const { data: userSessions, error: participantError } =
-      await participantQuery;
-
-    if (participantError) {
-      return err(new Error(participantError.message));
-    }
-
-    if (!userSessions || userSessions.length === 0) {
-      return ok({ sessions: [], totalCount: 0 });
-    }
-
-    let sessionIds = userSessions.map((s) => s.session_id);
+    const scope = await getSessionScope(supabase, userId);
+    if (!scope.success) return scope;
+    const { participants: userSessions, hostIds } = scope.data;
+    const selectedParticipants =
+      roles.length === 0
+        ? userSessions
+        : userSessions.filter((participant) =>
+            roles.some(
+              (role) =>
+                participant.participant_type ===
+                (role === 'keeper'
+                  ? ParticipantTypes.KEEPER.value
+                  : role === 'player'
+                    ? ParticipantTypes.PLAYER.value
+                    : ParticipantTypes.SPECTATOR.value),
+            ),
+          );
+    const matchingHosts =
+      roles.length === 0 || roles.includes('keeper') ? [...hostIds] : [];
+    let sessionIds = [
+      ...new Set([
+        ...matchingHosts,
+        ...selectedParticipants.map((s) => s.session_id),
+      ]),
+    ];
+    if (sessionIds.length === 0) return ok({ sessions: [], totalCount: 0 });
     const roleMap = new Map(
       userSessions.map((s) => [s.session_id, s.participant_type]),
     );
 
-    // システムIDフィルタ
+    // システムIDフィルタの候補は応答上限を超えてページングする。
     if (systemIds.length > 0) {
-      const { data: scenariosWithSystems } = await supabase
-        .from('scenarios')
-        .select('scenario_id')
-        .in('scenario_system_id', systemIds);
-
-      const scenarioIdSet = new Set(
-        (scenariosWithSystems ?? []).map((s) => s.scenario_id),
-      );
-
-      const { data: sessionsWithScenarios } = await supabase
-        .from('game_sessions')
-        .select('game_session_id, scenario_id')
-        .in('game_session_id', sessionIds);
-
-      sessionIds = (sessionsWithScenarios ?? [])
-        .filter((s) => s.scenario_id && scenarioIdSet.has(s.scenario_id))
-        .map((s) => s.game_session_id);
-
-      if (sessionIds.length === 0) {
-        return ok({ sessions: [], totalCount: 0 });
+      const scenarioIdSet = new Set<string>();
+      for (const systems of chunkIds(systemIds)) {
+        for (let page = 0; ; page += SCOPE_PAGE_SIZE) {
+          const { data, error } = await supabase
+            .from('scenarios')
+            .select('scenario_id')
+            .in('scenario_system_id', systems)
+            .order('scenario_id', { ascending: true })
+            .range(page, page + SCOPE_PAGE_SIZE - 1);
+          if (error) return err(new Error(error.message));
+          for (const scenario of data) scenarioIdSet.add(scenario.scenario_id);
+          if (data.length < SCOPE_PAGE_SIZE) break;
+        }
       }
+      const matchingIds: string[] = [];
+      for (const ids of chunkIds(sessionIds)) {
+        for (let page = 0; ; page += SCOPE_PAGE_SIZE) {
+          const { data, error } = await supabase
+            .from('game_sessions')
+            .select('game_session_id, scenario_id')
+            .in('game_session_id', ids)
+            .order('game_session_id', { ascending: true })
+            .range(page, page + SCOPE_PAGE_SIZE - 1);
+          if (error) return err(new Error(error.message));
+          for (const item of data)
+            if (item.scenario_id && scenarioIdSet.has(item.scenario_id))
+              matchingIds.push(item.game_session_id);
+          if (data.length < SCOPE_PAGE_SIZE) break;
+        }
+      }
+      sessionIds = matchingIds;
+      if (sessionIds.length === 0) return ok({ sessions: [], totalCount: 0 });
     }
 
-    // 件数取得
-    const { count, error: countError } = await supabase
-      .from('game_sessions')
-      .select('game_session_id', { count: 'exact', head: true })
-      .in('game_session_id', sessionIds)
-      .in('session_phase', targetPhases);
-
-    if (countError) {
-      return err(new Error(countError.message));
-    }
-
-    const totalCount = count ?? 0;
-
-    // セッション取得
-    let query = supabase
-      .from('game_sessions')
-      .select(`
-        *,
-        scenario:scenarios(
-          *,
-          system:scenario_systems(*)
-        ),
-        participants:session_participants(
-          *,
-          user:users(*)
-        )
-      `)
-      .in('game_session_id', sessionIds)
-      .in('session_phase', targetPhases);
-
-    if (sort === 'date_desc') {
-      query = query.order('created_at', { ascending: false });
-    } else {
-      query = query.order('created_at', { ascending: true });
-    }
-
-    query = query.range(offset, offset + limit - 1);
-
-    const { data: result, error } = await query;
-
-    if (error) {
-      return err(new Error(error.message));
-    }
+    const pageResult = await getScopedSessionPage(
+      supabase,
+      sessionIds,
+      targetPhases,
+      sort,
+      'all',
+      true,
+      limit,
+      offset,
+    );
+    if (!pageResult.success) return pageResult;
+    const { rows: result, totalCount } = pageResult.data;
 
     // レビュー済み・動画あり情報を追加
     const gameSessionIds = (result ?? []).map((s) => s.game_session_id);
@@ -415,18 +583,19 @@ export const getHistorySessions = async (
       .filter((id): id is string => !isNil(id));
 
     // レビュー情報を一括取得
-    const { data: reviewData } = await supabase
+    const { data: reviewData, error: reviewError } = await supabase
       .from('user_reviews')
       .select('scenario_id')
       .eq('user_id', userId)
       .in('scenario_id', scenarioIds.length > 0 ? scenarioIds : ['__none__']);
 
+    if (reviewError) return err(new Error(reviewError.message));
     const reviewedScenarioIds = new Set(
       (reviewData ?? []).map((r) => r.scenario_id),
     );
 
     // 動画リンク情報を一括取得
-    const { data: videoData } = await supabase
+    const { data: videoData, error: videoError } = await supabase
       .from('video_links')
       .select('session_id')
       .in(
@@ -434,18 +603,28 @@ export const getHistorySessions = async (
         gameSessionIds.length > 0 ? gameSessionIds : ['__none__'],
       );
 
+    if (videoError) return err(new Error(videoError.message));
     const sessionsWithVideo = new Set(
       (videoData ?? []).map((v) => v.session_id),
     );
 
+    const blocksResult = await getScheduleBlocks(
+      supabase,
+      (result ?? []).map((session) => session.game_session_id),
+    );
+    if (!blocksResult.success) return blocksResult;
     const sessions: MySessionWithRole[] = (result ?? []).map((session) => {
       const s = camelCaseKeys(session as Record<string, unknown>);
       return {
         ...s,
-        myRole: roleMap.get(session.game_session_id) as
-          | 'KEEPER'
-          | 'PLAYER'
-          | 'SPECTATOR',
+        scheduleTimeBlocks:
+          blocksResult.data.get(session.game_session_id) ?? [],
+        myRole: roleMap.get(session.game_session_id) ?? null,
+        isHost: hostIds.has(session.game_session_id),
+        myParticipantStatus:
+          userSessions.find(
+            (participant) => participant.session_id === session.game_session_id,
+          )?.participant_status ?? null,
         isReviewed: session.scenario_id
           ? reviewedScenarioIds.has(session.scenario_id)
           : false,
@@ -468,86 +647,122 @@ export const getCalendarSessions = async (
   month: number,
 ): Promise<Result<CalendarData>> => {
   try {
+    if (
+      !Number.isInteger(year) ||
+      year < 1900 ||
+      year > 2100 ||
+      !Number.isInteger(month) ||
+      month < 1 ||
+      month > 12
+    ) {
+      return err(new Error('表示月が不正です'));
+    }
     const supabase = await createDbClient();
+    const scope = await getSessionScope(supabase, userId);
+    if (!scope.success) return scope;
+    const { participants, hostIds } = scope.data;
+    const ids = [
+      ...new Set([...hostIds, ...participants.map((p) => p.session_id)]),
+    ];
+    if (ids.length === 0) return ok({ sessions: [], unscheduledSessions: [] });
+
+    const { wallStart, wallEnd, instantStart, instantEnd } = getCalendarRange(
+      year,
+      month,
+    );
+    const candidateIds = new Set<string>();
+
+    for (const chunk of chunkIds(ids)) {
+      for (let offset = 0; ; offset += SCOPE_PAGE_SIZE) {
+        const { data, error } = await supabase
+          .from('game_schedule_time_blocks')
+          .select('game_schedule_time_block_id, session_id')
+          .in('session_id', chunk)
+          .lt('start_at', instantEnd)
+          .gt('end_at', instantStart)
+          .order('game_schedule_time_block_id', { ascending: true })
+          .range(offset, offset + SCOPE_PAGE_SIZE - 1);
+        if (error) return err(new Error(error.message));
+        for (const block of data) candidateIds.add(block.session_id);
+        if (data.length < SCOPE_PAGE_SIZE) break;
+      }
+      for (let offset = 0; ; offset += SCOPE_PAGE_SIZE) {
+        const { data, error } = await supabase
+          .from('game_sessions')
+          .select('game_session_id')
+          .in('game_session_id', chunk)
+          .gte('schedule_date', wallStart)
+          .lt('schedule_date', wallEnd)
+          .order('game_session_id', { ascending: true })
+          .range(offset, offset + SCOPE_PAGE_SIZE - 1);
+        if (error) return err(new Error(error.message));
+        for (const session of data) candidateIds.add(session.game_session_id);
+        if (data.length < SCOPE_PAGE_SIZE) break;
+      }
+    }
+    if (candidateIds.size === 0)
+      return ok({ sessions: [], unscheduledSessions: [] });
 
     const targetPhases = [
       SessionPhases.RECRUITING.value,
       SessionPhases.PREPARATION.value,
       SessionPhases.IN_PROGRESS.value,
     ];
-
-    // ユーザーが参加しているセッションを取得（辞退者を除外）
-    const { data: userSessions, error: participantError } = await supabase
-      .from('session_participants')
-      .select('session_id, participant_type')
-      .eq('user_id', userId)
-      .neq('participant_status', ParticipantStatuses.WITHDRAWN.value);
-
-    if (participantError) {
-      return err(new Error(participantError.message));
+    const rows = [];
+    const candidates = [...candidateIds];
+    for (const chunk of chunkIds(candidates)) {
+      for (let offset = 0; ; offset += SCOPE_PAGE_SIZE) {
+        const { data, error } = await supabase
+          .from('game_sessions')
+          .select(
+            'game_session_id, session_name, session_phase, schedule_date, scenario:scenarios(name)',
+          )
+          .in('game_session_id', chunk)
+          .in('session_phase', targetPhases)
+          .order('game_session_id', { ascending: true })
+          .range(offset, offset + SCOPE_PAGE_SIZE - 1);
+        if (error) return err(new Error(error.message));
+        rows.push(...data);
+        if (data.length < SCOPE_PAGE_SIZE) break;
+      }
     }
-
-    if (!userSessions || userSessions.length === 0) {
-      return ok({ sessions: [], unscheduledSessions: [] });
-    }
-
-    const sessionIds = userSessions.map((s) => s.session_id);
-    const roleMap = new Map(
-      userSessions.map((s) => [s.session_id, s.participant_type]),
+    const blockResult = await getScheduleBlocks(
+      supabase,
+      rows.map((row) => row.game_session_id),
     );
-
-    // 月の開始日と終了日
-    const startDate = new Date(year, month - 1, 1).toISOString();
-    const endDate = new Date(year, month, 0, 23, 59, 59, 999).toISOString();
-
-    // 日程確定済みセッション
-    const { data: scheduledSessions } = await supabase
-      .from('game_sessions')
-      .select(`
-        game_session_id, session_name, session_phase, schedule_date,
-        scenario:scenarios!inner(name)
-      `)
-      .in('game_session_id', sessionIds)
-      .in('session_phase', targetPhases)
-      .not('schedule_date', 'is', null)
-      .gte('schedule_date', startDate)
-      .lte('schedule_date', endDate);
-
-    // 日程未確定セッション
-    const { data: allSessionsForPhase } = await supabase
-      .from('game_sessions')
-      .select(`
-        game_session_id, session_name, session_phase, schedule_date,
-        scenario:scenarios!inner(name)
-      `)
-      .in('game_session_id', sessionIds)
-      .in('session_phase', targetPhases)
-      .is('schedule_date', null);
-
-    return ok({
-      sessions: (scheduledSessions ?? []).map((s) => ({
-        gameSessionId: s.game_session_id,
-        sessionName: s.session_name,
-        sessionPhase: s.session_phase,
-        scenarioName: (s.scenario as Record<string, unknown>)?.name as string,
-        scheduleDate: s.schedule_date as string,
-        myRole: roleMap.get(s.game_session_id) as
-          | 'KEEPER'
-          | 'PLAYER'
-          | 'SPECTATOR',
-      })),
-      unscheduledSessions: (allSessionsForPhase ?? []).map((s) => ({
-        gameSessionId: s.game_session_id,
-        sessionName: s.session_name,
-        sessionPhase: s.session_phase,
-        scenarioName: (s.scenario as Record<string, unknown>)?.name as string,
-        scheduleDate: null,
-        myRole: roleMap.get(s.game_session_id) as
-          | 'KEEPER'
-          | 'PLAYER'
-          | 'SPECTATOR',
-      })),
-    });
+    if (!blockResult.success) return blockResult;
+    const roleMap = new Map(
+      participants.map((p) => [p.session_id, p.participant_type]),
+    );
+    const sessions: CalendarData['sessions'] = [];
+    for (const row of rows) {
+      const days = new Set<string>();
+      const blocks = blockResult.data.get(row.game_session_id) ?? [];
+      for (const block of blocks) {
+        for (const day of getCalendarBlockDays(
+          block.startAt,
+          block.endAt,
+          instantStart,
+          instantEnd,
+        ))
+          days.add(day);
+      }
+      if (blocks.length === 0 && row.schedule_date) {
+        const day = toSessionSchedule([], row.schedule_date)[0]?.date;
+        if (day && day >= wallStart && day < wallEnd) days.add(day);
+      }
+      for (const day of days)
+        sessions.push({
+          gameSessionId: row.game_session_id,
+          sessionName: row.session_name,
+          sessionPhase: row.session_phase,
+          scenarioName: row.scenario?.name ?? '',
+          scheduleDate: day,
+          myRole: roleMap.get(row.game_session_id) ?? null,
+          isHost: hostIds.has(row.game_session_id),
+        });
+    }
+    return ok({ sessions, unscheduledSessions: [] });
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }

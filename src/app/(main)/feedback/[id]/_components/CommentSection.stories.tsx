@@ -14,7 +14,7 @@ const mockUser = {
 };
 
 const meta = {
-  title: 'Feedback/Detail/CommentSection',
+  title: 'Pages/Feedback/詳細/Components/CommentSection',
   component: CommentSection,
   parameters: {
     layout: 'padded',

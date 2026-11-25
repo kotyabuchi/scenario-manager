@@ -34,6 +34,46 @@ test.describe('グローバルナビゲーション', () => {
     await expect(page).toHaveURL(/\/sessions/);
   });
 
+  test('募集への入口が公開募集へ遷移する', async ({ page }) => {
+    await page.goto('/scenarios');
+    const direct = navLink(page, '募集');
+    if (await direct.count()) {
+      await direct.click();
+    } else {
+      await page.getByRole('button', { name: 'メニューを開く' }).click();
+      await page
+        .getByRole('region', { name: 'クイック操作' })
+        .getByRole('button', { name: '募集を探す' })
+        .click();
+    }
+    await expect(page).toHaveURL(/\/recruitments$/);
+    await expect(
+      page.getByRole('heading', { name: '募集', level: 1 }),
+    ).toBeVisible();
+  });
+
+  test('モバイルのクイック操作には既存の検索・ログインも残る', async ({
+    page,
+  }) => {
+    await page.goto('/scenarios');
+    if ((page.viewportSize()?.width ?? 1280) < 768) {
+      await page.getByRole('button', { name: 'メニューを開く' }).click();
+      const menu = page.getByRole('region', { name: 'クイック操作' });
+      await expect(
+        menu.getByRole('button', { name: '募集を探す' }),
+      ).toBeVisible();
+      await expect(
+        menu.getByRole('button', { name: 'シナリオ検索' }),
+      ).toBeVisible();
+      await expect(
+        menu.getByRole('button', { name: 'ログイン' }),
+      ).toBeVisible();
+    } else {
+      await expect(navLink(page, 'スケジュール')).toBeVisible();
+      await expect(navLink(page, '募集')).toBeVisible();
+    }
+  });
+
   test('未認証時にログインボタンが表示される', async ({ page }) => {
     await page.goto('/scenarios');
     await page.waitForLoadState('domcontentloaded');

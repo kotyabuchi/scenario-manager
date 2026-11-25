@@ -6,6 +6,7 @@ import { Check, Quotes } from '@phosphor-icons/react/ssr';
 import { approveApplicationAction, rejectApplicationAction } from '../actions';
 import * as styles from '../styles';
 
+import { markSessionListsDirty } from '@/app/(main)/sessions/_components/SessionListSession';
 import { Avatar } from '@/components/elements/avatar';
 import { Tooltip } from '@/components/elements/tooltip';
 import { formatRelativeTime } from '@/lib/formatters';
@@ -82,6 +83,7 @@ export const ApplicationCard = ({
         sessionId,
         application.userId,
       );
+      if (result.success) markSessionListsDirty();
       if (!result.success) {
         setError(result.error.message);
       }
@@ -99,6 +101,7 @@ export const ApplicationCard = ({
         sessionId,
         application.userId,
       );
+      if (result.success) markSessionListsDirty();
       if (!result.success) {
         setError(result.error.message);
       }

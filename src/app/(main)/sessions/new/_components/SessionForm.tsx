@@ -128,25 +128,14 @@ export const SessionForm = ({
           <div className={styles.form_body}>
             {/* サーバー側エラー優先、なければクライアントバリデーション(formState)を表示 */}
             <BasicInfoSection errors={externalErrors ?? formState.errors} />
-
-            <hr className={styles.form_divider} />
-
             <ParticipantsSection />
-
-            <hr className={styles.form_divider} />
-
             <ScenarioSelectSection
               systems={systems}
               selectedScenario={selectedScenario}
               onSelect={handleScenarioSelect}
               invitedMembers={invitedMembersWithCreator}
             />
-
-            <hr className={styles.form_divider} />
-
             <OtherSection />
-
-            <hr className={styles.form_divider} />
 
             {/* 送信ボタン */}
             <div className={styles.form_submitArea}>

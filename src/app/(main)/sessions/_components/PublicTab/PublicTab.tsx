@@ -1,20 +1,20 @@
 'use client';
 
-import { useCallback, useState, useTransition } from 'react';
-import { CaretDown } from '@phosphor-icons/react/ssr';
+import { useTransition } from 'react';
 import { useQueryStates } from 'nuqs';
 import { isNil } from 'ramda';
 
-import { searchParamsParsers } from '../../searchParams';
+import { DEFAULT_PUBLIC_PHASES, searchParamsParsers } from '../../searchParams';
 import { EmptyState } from '../EmptyState';
 import { SearchPanel } from '../SearchPanel';
 import { SessionList } from '../SessionList';
+import { SessionLoadMore } from '../SessionLoadMore/SessionLoadMore';
+import { useSessionResults } from '../useSessionResults';
 import * as styles from './styles';
 
-import { Button } from '@/components/elements/button/button';
 import { Select } from '@/components/elements/select/select';
-import { getAppLogger } from '@/lib/logger';
 
+import type { Route } from 'next';
 import type { SelectValueChangeDetails } from '@/components/elements/select/select';
 import type {
   PublicSearchResult,
@@ -24,6 +24,8 @@ import type {
 import type { SearchFormValues } from '../SearchPanel/schema';
 
 type PublicTabProps = {
+  viewerId?: string | null;
+  fetcher?: typeof fetch;
   systems: ScenarioSystem[];
   initialResult: PublicSearchResult;
   isLoggedIn?: boolean;
@@ -80,7 +82,8 @@ const buildApiQueryString = (
 export const PublicTab = ({
   systems,
   initialResult,
-  initialParams,
+  viewerId,
+  fetcher,
   isLoggedIn = false,
 }: PublicTabProps) => {
   const [isPending, startTransition] = useTransition();
@@ -89,107 +92,72 @@ export const PublicTab = ({
   const [queryParams, setQueryParams] = useQueryStates(searchParamsParsers, {
     history: 'push',
     scroll: false,
-    shallow: false,
+    shallow: true,
     startTransition,
   });
 
-  const [searchResult, setSearchResult] =
-    useState<PublicSearchResult>(initialResult);
-  const [currentParams, setCurrentParams] = useState(initialParams);
-  const [offset, setOffset] = useState(0);
-
-  const handleSearch = useCallback(
-    async (formValues: SearchFormValues) => {
-      const params = {
-        systems: formValues.systems,
-        phases: formValues.phases,
-        dateFrom: formValues.dateFrom ?? '',
-        dateTo: formValues.dateTo ?? '',
-        q: formValues.q ?? '',
-      };
-
-      setCurrentParams(params);
-      setOffset(0);
-
-      // nuqsでURL更新
-      await setQueryParams({
-        systems: params.systems,
-        phases: params.phases,
-        dateFrom: params.dateFrom ?? null,
-        dateTo: params.dateTo ?? null,
-        q: params.q,
-      });
-
-      // サーバーから検索結果を取得
-      try {
-        const queryString = buildApiQueryString(params, queryParams.publicSort);
-        const response = await fetch(
-          `/api/sessions/search${queryString}&limit=20&offset=0`,
-        );
-        if (response.ok) {
-          const data = (await response.json()) as PublicSearchResult;
-          setSearchResult(data);
-        }
-      } catch (error) {
-        getAppLogger(['app', 'sessions']).error`Search failed: ${error}`;
-      }
-    },
-    [queryParams.publicSort, setQueryParams],
+  const currentParams = {
+    systems: queryParams.systems,
+    phases: queryParams.phases,
+    dateFrom: queryParams.dateFrom ?? '',
+    dateTo: queryParams.dateTo ?? '',
+    q: queryParams.q,
+  };
+  const query = buildApiQueryString(currentParams, queryParams.publicSort);
+  const {
+    result: searchResult,
+    isLoading,
+    error,
+    loadMore,
+    retry,
+  } = useSessionResults(
+    viewerId ?? 'anonymous',
+    `public:${query}`,
+    `/api/sessions/search${query}`,
+    initialResult,
+    fetcher,
   );
-
-  const handleSortChange = useCallback(
-    async (newSort: PublicSortOption) => {
-      setOffset(0);
-
-      // nuqsでソート更新
-      await setQueryParams({ publicSort: newSort });
-
-      // サーバーから検索結果を取得
-      try {
-        const queryString = buildApiQueryString(currentParams, newSort);
-        const response = await fetch(
-          `/api/sessions/search${queryString}&limit=20&offset=0`,
-        );
-        if (response.ok) {
-          const data = (await response.json()) as PublicSearchResult;
-          setSearchResult(data);
-        }
-      } catch (error) {
-        getAppLogger(['app', 'sessions']).error`Sort failed: ${error}`;
-      }
-    },
-    [currentParams, setQueryParams],
-  );
-
-  const handleLoadMore = useCallback(async () => {
-    const newOffset = offset + 20;
-
-    try {
-      const queryString = buildApiQueryString(
-        currentParams,
-        queryParams.publicSort,
-      );
-      const response = await fetch(
-        `/api/sessions/search${queryString}&limit=20&offset=${newOffset}`,
-      );
-      if (response.ok) {
-        const data = (await response.json()) as PublicSearchResult;
-        setSearchResult((prev) => ({
-          sessions: [...prev.sessions, ...data.sessions],
-          totalCount: data.totalCount,
-        }));
-        setOffset(newOffset);
-      }
-    } catch (error) {
-      getAppLogger(['app', 'sessions']).error`Load more failed: ${error}`;
-    }
-  }, [currentParams, queryParams.publicSort, offset]);
-
+  const handleSearch = async (values: SearchFormValues) => {
+    await setQueryParams({
+      systems: values.systems,
+      phases: values.phases,
+      dateFrom: values.dateFrom || null,
+      dateTo: values.dateTo || null,
+      q: values.q ?? '',
+    });
+  };
+  const handleSortChange = async (publicSort: PublicSortOption) => {
+    await setQueryParams({ publicSort });
+  };
   const hasMore = searchResult.sessions.length < searchResult.totalCount;
+  const returnParams = new URLSearchParams(query);
+  if (returnParams.has('sort')) {
+    returnParams.set('publicSort', returnParams.get('sort') ?? 'date_asc');
+    returnParams.delete('sort');
+  }
+  const returnTo = `/recruitments${returnParams.size ? `?${returnParams}` : ''}`;
+  const hasActiveSearch =
+    currentParams.systems.length > 0 ||
+    currentParams.phases.length !== DEFAULT_PUBLIC_PHASES.length ||
+    DEFAULT_PUBLIC_PHASES.some(
+      (phase) => !currentParams.phases.includes(phase),
+    ) ||
+    currentParams.dateFrom !== '' ||
+    currentParams.dateTo !== '' ||
+    currentParams.q !== '';
+
+  const handleReset = () => {
+    void handleSearch({
+      systems: [],
+      phases: DEFAULT_PUBLIC_PHASES,
+      dateFrom: '',
+      dateTo: '',
+      q: '',
+    });
+  };
 
   return (
-    <>
-      {/* 検索パネルはタブバー直下（コンテンツエリアの外） */}
+    <div className={styles.publicWorkspace}>
       <SearchPanel
         systems={systems}
         selectedSystems={currentParams.systems}
@@ -203,53 +171,75 @@ export const PublicTab = ({
       <div className={styles.contentArea_public}>
         <div className={styles.resultHeader}>
           <span className={styles.resultHeader_count}>
-            {searchResult.totalCount}件のセッションが見つかりました
+            {searchResult.totalCount}件の募集
           </span>
-          <div className={styles.resultHeader_sortArea}>
-            <span className={styles.resultHeader_sortLabel}>並び替え</span>
-            <Select
-              items={[
-                { value: 'date_asc', label: '開催日順' },
-                { value: 'created_desc', label: '新着順' },
-                { value: 'seats_desc', label: '残り席順' },
-              ]}
-              value={[queryParams.publicSort]}
-              onValueChange={(
-                details: SelectValueChangeDetails<{
-                  label: string;
-                  value: string;
-                }>,
-              ) => {
-                const val = details.value[0] as PublicSortOption | undefined;
-                if (val) handleSortChange(val);
-              }}
-              variant="minimal"
-              aria-label="並び替え"
-            />
-          </div>
+          {searchResult.totalCount > 0 && (
+            <div className={styles.resultHeader_sortArea}>
+              <span className={styles.resultHeader_sortLabel}>並び替え</span>
+              <Select
+                items={[
+                  { value: 'date_asc', label: '開催日順' },
+                  { value: 'created_desc', label: '新着順' },
+                  { value: 'seats_desc', label: '残り席順' },
+                ]}
+                value={[queryParams.publicSort]}
+                onValueChange={(
+                  details: SelectValueChangeDetails<{
+                    label: string;
+                    value: string;
+                  }>,
+                ) => {
+                  const val = details.value[0] as PublicSortOption | undefined;
+                  if (val) handleSortChange(val);
+                }}
+                variant="minimal"
+                aria-label="並び替え"
+              />
+            </div>
+          )}
         </div>
 
-        {searchResult.sessions.length === 0 ? (
-          <EmptyState type="public" isLoggedIn={isLoggedIn} />
+        {error && (
+          <div role="alert">
+            {error}
+            <button type="button" onClick={retry}>
+              再試行
+            </button>
+          </div>
+        )}
+        {isLoading && <output>読み込み中</output>}
+        {!isLoading && !error && searchResult.sessions.length === 0 ? (
+          <EmptyState
+            type="public"
+            isLoggedIn={isLoggedIn}
+            {...(hasActiveSearch ? { onReset: handleReset } : {})}
+          />
         ) : (
           <>
-            <SessionList sessions={searchResult.sessions} variant="public" />
+            <SessionList
+              sessions={searchResult.sessions}
+              variant="public"
+              getHref={(session) =>
+                `/recruitments/${session.gameSessionId}?returnTo=${encodeURIComponent(returnTo)}` as Route
+              }
+            />
 
+            {!hasMore &&
+              searchResult.sessions.length > 0 &&
+              !isLoading &&
+              !error && (
+                <p className={styles.resultEnd}>すべての募集を表示しました</p>
+              )}
             {hasMore && (
-              <div className={styles.moreButtonArea}>
-                <Button
-                  variant="outline"
-                  onClick={handleLoadMore}
-                  disabled={isPending}
-                >
-                  <CaretDown size={16} />
-                  もっと見る
-                </Button>
-              </div>
+              <SessionLoadMore
+                onClick={loadMore}
+                disabled={isPending}
+                isLoading={isLoading}
+              />
             )}
           </>
         )}
       </div>
-    </>
+    </div>
   );
 };

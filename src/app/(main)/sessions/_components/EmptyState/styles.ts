@@ -6,22 +6,24 @@ export const emptyState = css({
   alignItems: 'center',
   justifyContent: 'center',
   flex: '[1]',
-  minH: '[400px]',
-  gap: '4',
+  minH: { base: '[240px]', md: '[400px]' },
+  gap: '3',
+  py: '6',
+  textAlign: 'center',
 });
 
 export const emptyState_icon = css({
   w: '[48px]',
   h: '12',
-  color: 'gray.300',
+  color: 'icon.muted',
 });
 
 export const emptyState_title = css({
   fontSize: '[16px]',
-  color: 'gray.500',
+  color: 'text.body',
 });
 
 export const emptyState_subtitle = css({
   fontSize: '[13px]',
-  color: 'gray.400',
+  color: 'text.secondary',
 });

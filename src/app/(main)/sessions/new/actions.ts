@@ -1,6 +1,5 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { isNil } from 'ramda';
 
@@ -12,6 +11,7 @@ import {
 import { createSession } from './adapter';
 import { sessionFormSchema } from './schema';
 
+import { revalidateSession } from '@/app/(main)/sessions/revalidateSession';
 import { createClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
 
@@ -78,7 +78,7 @@ export const createSessionAction = async (
   }
 
   // キャッシュの再検証
-  revalidatePath('/sessions');
+  revalidateSession(createResult.data.gameSessionId);
 
   return ok({ gameSessionId: createResult.data.gameSessionId });
 };

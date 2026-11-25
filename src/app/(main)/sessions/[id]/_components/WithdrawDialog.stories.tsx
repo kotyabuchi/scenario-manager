@@ -5,7 +5,7 @@ import { WithdrawDialog } from './WithdrawDialog';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Sessions/詳細/ダイアログ/WithdrawDialog',
+  title: 'Pages/Sessions/詳細/Components/ダイアログ/WithdrawDialog',
   component: WithdrawDialog,
   tags: ['autodocs'],
   parameters: {

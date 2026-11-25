@@ -72,10 +72,13 @@ export const SelectedTimeBlocksPanel = ({
               >
                 <div className={styles.timeBlockListItemMain}>
                   <p className={styles.timeBlockListItemLabel}>
-                    {label.primary}
-                  </p>
-                  <p className={styles.timeBlockListItemSub}>
-                    {label.secondary}
+                    <span>{label.dateLabel}</span>
+                    <span className={styles.timeBlockListItemTimeGroup}>
+                      <span>{label.timeLabel}</span>
+                      <span className={styles.timeBlockListItemSub}>
+                        （{label.secondary}）
+                      </span>
+                    </span>
                   </p>
                 </div>
 

@@ -1,8 +1,9 @@
 'use client';
 
+import { useEffect, useId, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { MagnifyingGlass } from '@phosphor-icons/react/ssr';
+import { CaretDown, MagnifyingGlass } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import { type SearchFormValues, searchFormSchema } from './schema';
@@ -75,10 +76,20 @@ export const SearchPanel = ({
   scenarioName,
   onSearch,
 }: SearchPanelProps) => {
+  const advancedId = useId();
+  const [isExpanded, setIsExpanded] = useState(
+    selectedSystems.length > 0 ||
+      Boolean(dateFrom || dateTo) ||
+      selectedPhases.length !== 2 ||
+      !selectedPhases.includes('RECRUITING') ||
+      !selectedPhases.includes('PREPARATION'),
+  );
   const {
     register,
     handleSubmit,
     control,
+    reset,
+    watch,
     formState: { errors },
   } = useForm<SearchFormValues>({
     resolver: zodResolver(searchFormSchema),
@@ -91,6 +102,31 @@ export const SearchPanel = ({
     },
   });
 
+  useEffect(() => {
+    reset({
+      systems: selectedSystems,
+      phases: selectedPhases,
+      dateFrom,
+      dateTo,
+      q: scenarioName,
+    });
+  }, [dateFrom, dateTo, reset, scenarioName, selectedPhases, selectedSystems]);
+
+  const [draftSystems, draftPhases, draftFrom, draftTo] = watch([
+    'systems',
+    'phases',
+    'dateFrom',
+    'dateTo',
+  ]);
+  const filterCount =
+    draftSystems.length +
+    Number(Boolean(draftFrom)) +
+    Number(Boolean(draftTo)) +
+    Number(
+      draftPhases.length !== 2 ||
+        !draftPhases.includes('RECRUITING') ||
+        !draftPhases.includes('PREPARATION'),
+    );
   const systemItems = systems.map((s) => ({
     label: s.name,
     value: s.systemId,
@@ -101,115 +137,151 @@ export const SearchPanel = ({
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className={styles.searchPanel}>
-      <div className={styles.searchPanel_row}>
-        {/* システム: width 200 */}
-        <div
-          className={`${styles.searchPanel_field} ${styles.searchPanel_systemField}`}
-        >
-          <span className={styles.searchPanel_label}>システム</span>
-          <Controller
-            name="systems"
-            control={control}
-            render={({ field }) => (
-              <Select
-                items={systemItems}
-                value={field.value ?? []}
-                onValueChange={(details) => field.onChange(details.value)}
-                placeholder="すべて"
-                multiple
-                variant="form"
-                aria-label="システム"
-              />
-            )}
-          />
+    <form
+      onSubmit={handleSubmit(onSubmit, () => setIsExpanded(true))}
+      className={styles.searchPanel}
+    >
+      <label
+        htmlFor={`${advancedId}-keyword`}
+        className={styles.searchPanel_keywordLabel}
+      >
+        シナリオ名
+      </label>
+      <div className={styles.searchPanel_keyword}>
+        <MagnifyingGlass size={18} aria-hidden="true" />
+        <Input
+          id={`${advancedId}-keyword`}
+          type="search"
+          {...register('q')}
+          placeholder="シナリオ名で検索..."
+          className={styles.searchPanel_keywordInput}
+        />
+      </div>
+      <button
+        type="button"
+        className={styles.searchPanel_toggle}
+        aria-expanded={isExpanded}
+        aria-controls={advancedId}
+        onClick={() => setIsExpanded((value) => !value)}
+      >
+        詳細フィルター
+        {filterCount > 0 && (
+          <span className={styles.searchPanel_filterCount}>{filterCount}</span>
+        )}
+        <CaretDown size={16} aria-hidden="true" />
+      </button>
+      <div id={advancedId} hidden={!isExpanded}>
+        <div className={styles.searchPanel_filterHeader}>
+          <h2>絞り込み</h2>
+          <button
+            type="button"
+            className={styles.searchPanel_reset}
+            onClick={() =>
+              reset({
+                systems: [],
+                phases: ['RECRUITING', 'PREPARATION'],
+                dateFrom: '',
+                dateTo: '',
+                q: '',
+              })
+            }
+          >
+            リセット
+          </button>
         </div>
-
-        {/* 開催日: width 280 */}
-        <div
-          className={`${styles.searchPanel_field} ${styles.searchPanel_dateField}`}
-        >
-          <span className={styles.searchPanel_label}>開催日</span>
-          <div className={styles.searchPanel_dateRow}>
+        <div className={styles.searchPanel_row}>
+          {/* システム: width 200 */}
+          <div
+            className={`${styles.searchPanel_field} ${styles.searchPanel_systemField}`}
+          >
+            <span className={styles.searchPanel_label}>システム</span>
             <Controller
-              name="dateFrom"
+              name="systems"
               control={control}
               render={({ field }) => (
-                <DatePicker
-                  value={toDateValue(field.value ?? '')}
-                  onValueChange={(details) =>
-                    field.onChange(fromDateValue(details))
-                  }
-                  placeholder="開始日"
-                />
-              )}
-            />
-            <span className={styles.searchPanel_dateSep}>〜</span>
-            <Controller
-              name="dateTo"
-              control={control}
-              render={({ field }) => (
-                <DatePicker
-                  value={toDateValue(field.value ?? '')}
-                  onValueChange={(details) =>
-                    field.onChange(fromDateValue(details))
-                  }
-                  placeholder="終了日"
+                <Select
+                  items={systemItems}
+                  value={field.value ?? []}
+                  onValueChange={(details) => field.onChange(details.value)}
+                  placeholder="すべて"
+                  multiple
+                  variant="form"
+                  aria-label="システム"
                 />
               )}
             />
           </div>
-          <FieldError error={errors.dateFrom} />
-          <FieldError error={errors.dateTo} />
-        </div>
 
-        {/* ステータス: width 160 */}
-        <div
-          className={`${styles.searchPanel_field} ${styles.searchPanel_statusField}`}
-        >
-          <span className={styles.searchPanel_label}>ステータス</span>
-          <Controller
-            name="phases"
-            control={control}
-            render={({ field }) => (
-              <Select
-                items={phaseItems}
-                value={field.value ?? []}
-                onValueChange={(details) => field.onChange(details.value)}
-                placeholder="すべて"
-                multiple
-                variant="form"
-                aria-label="ステータス"
-              />
-            )}
-          />
-        </div>
-
-        {/* シナリオ名: fill */}
-        <div
-          className={`${styles.searchPanel_field} ${styles.searchPanel_scenarioField}`}
-        >
-          <label htmlFor="scenarioName" className={styles.searchPanel_label}>
-            シナリオ名
-          </label>
-          <Input
-            id="scenarioName"
-            {...register('q')}
-            placeholder="シナリオ名で検索..."
-          />
-        </div>
-
-        {/* 検索ボタン: width 100 */}
-        <div className={styles.searchPanel_fieldSearchButton}>
-          <Button
-            type="submit"
-            status="primary"
-            className={styles.searchPanel_submitButton}
+          {/* 開催日: width 280 */}
+          <div
+            className={`${styles.searchPanel_field} ${styles.searchPanel_dateField}`}
           >
-            <MagnifyingGlass size={16} />
-            検索
-          </Button>
+            <span className={styles.searchPanel_label}>開催日</span>
+            <div className={styles.searchPanel_dateRow}>
+              <Controller
+                name="dateFrom"
+                control={control}
+                render={({ field }) => (
+                  <DatePicker
+                    value={toDateValue(field.value ?? '')}
+                    onValueChange={(details) =>
+                      field.onChange(fromDateValue(details))
+                    }
+                    placeholder="開始日"
+                  />
+                )}
+              />
+              <span className={styles.searchPanel_dateSep}>〜</span>
+              <Controller
+                name="dateTo"
+                control={control}
+                render={({ field }) => (
+                  <DatePicker
+                    value={toDateValue(field.value ?? '')}
+                    onValueChange={(details) =>
+                      field.onChange(fromDateValue(details))
+                    }
+                    placeholder="終了日"
+                  />
+                )}
+              />
+            </div>
+            <FieldError error={errors.dateFrom} />
+            <FieldError error={errors.dateTo} />
+          </div>
+
+          {/* ステータス: width 160 */}
+          <div
+            className={`${styles.searchPanel_field} ${styles.searchPanel_statusField}`}
+          >
+            <span className={styles.searchPanel_label}>ステータス</span>
+            <Controller
+              name="phases"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  items={phaseItems}
+                  value={field.value ?? []}
+                  onValueChange={(details) => field.onChange(details.value)}
+                  placeholder="すべて"
+                  multiple
+                  variant="form"
+                  aria-label="ステータス"
+                />
+              )}
+            />
+          </div>
         </div>
+      </div>
+      <div className={styles.searchPanel_fieldSearchButton}>
+        <Button
+          type="submit"
+          status="primary"
+          className={styles.searchPanel_submitButton}
+        >
+          <MagnifyingGlass size={16} />
+          この条件で検索
+        </Button>
       </div>
     </form>
   );

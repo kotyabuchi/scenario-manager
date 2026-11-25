@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import type { ParticipantWithUser, SessionDetail } from '../../../interface';
 
 const meta = {
-  title: 'Sessions/詳細/BasicInfoSection',
+  title: 'Pages/Sessions/詳細/Components/BasicInfoSection',
   component: BasicInfoSection,
   tags: ['autodocs'],
 } satisfies Meta<typeof BasicInfoSection>;
@@ -101,6 +101,7 @@ const mockSession: SessionDetail = {
     system: {
       systemId: '01HSYSTEM00000000000000001',
       name: 'クトゥルフ神話TRPG',
+      color: 'oklch(0.674 0.103 245)',
       createdAt: '2026-01-01T00:00:00Z',
       updatedAt: '2026-01-01T00:00:00Z',
     },
@@ -118,10 +119,12 @@ const mockSystems = [
   createScenarioSystem({
     systemId: '01HSYSTEM00000000000000001',
     name: 'クトゥルフ神話TRPG',
+    color: 'oklch(0.674 0.103 245)',
   }),
   createScenarioSystem({
     systemId: '01HSYSTEM00000000000000002',
     name: 'ダブルクロス',
+    color: 'oklch(0.674 0.103 245)',
   }),
 ];
 
@@ -161,3 +164,5 @@ export const WithoutScenario: Story = {
     systems: mockSystems,
   },
 };
+
+export const Embedded: Story = { args: { ...Default.args, embedded: true } };

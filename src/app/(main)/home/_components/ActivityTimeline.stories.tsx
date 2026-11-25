@@ -4,7 +4,7 @@ import { ActivityTimeline } from './ActivityTimeline';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Dashboard/ActivityTimeline',
+  title: 'Pages/Home/ホーム/Components/ActivityTimeline',
   component: ActivityTimeline,
   tags: ['autodocs'],
   parameters: {

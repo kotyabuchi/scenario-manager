@@ -63,7 +63,7 @@ const otherUserTimeBlocks: AvailabilityTimeBlockWithUser[] = [
 ];
 
 const meta = {
-  title: 'Sessions/日程調整/SubmitSidebarContent',
+  title: 'Pages/Sessions/日程調整/Components/SubmitSidebarContent',
   component: SubmitSidebarContent,
   tags: ['autodocs'],
   parameters: {

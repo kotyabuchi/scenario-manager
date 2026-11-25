@@ -1,17 +1,21 @@
-import { css } from '@/styled-system/css';
+import { css, cx } from '@/styled-system/css';
+import { sectionSurface } from '@/styles/sectionSurface';
 
-export const filterPanel = css({
-  bg: 'white',
-  shadow: '[0 2px 4px rgba(0, 0, 0, 0.05)]',
-  py: '6',
-  px: '8',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '4',
-});
+export const filterPanel = cx(
+  sectionSurface,
+  css({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '4',
+  }),
+);
 
 export const filterPanel_row = css({
-  display: 'flex',
+  display: 'grid',
+  gridTemplateColumns: {
+    base: 'repeat(2, minmax(0, 1fr))',
+    lg: 'repeat(3, minmax(0, 1fr))',
+  },
   gap: '4',
   alignItems: 'flex-end',
   flexWrap: 'wrap',
@@ -21,25 +25,29 @@ export const filterPanel_fieldSystem = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '1.5',
-  w: '[180px]',
+  w: 'full',
+  minW: '0',
+  gridColumn: { base: '1 / -1', lg: 'auto' },
 });
 
 export const filterPanel_fieldRole = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '1.5',
-  w: '[140px]',
+  w: 'full',
+  minW: '0',
 });
 
 export const filterPanel_fieldStatus = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '1.5',
-  w: '[140px]',
+  w: 'full',
+  minW: '0',
 });
 
 export const filterPanel_label = css({
   fontSize: '[13px]',
   fontWeight: 'medium',
-  color: 'gray.500',
+  color: 'text.secondary',
 });

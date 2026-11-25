@@ -43,6 +43,7 @@ const categoryOptions = [
 
 type FeedbackContentProps = {
   initialResult: FeedbackSearchResult;
+  fetcher?: typeof fetch;
 };
 
 const buildApiUrl = (params: {
@@ -83,7 +84,10 @@ const searchParamsParsers = {
   statuses: parseAsArrayOf(parseAsString, ',').withDefault(DEFAULT_STATUSES),
 };
 
-export const FeedbackContent = ({ initialResult }: FeedbackContentProps) => {
+export const FeedbackContent = ({
+  initialResult,
+  fetcher = fetch,
+}: FeedbackContentProps) => {
   const [params, setParams] = useQueryStates(searchParamsParsers);
   const { category, q, mine, sort, statuses } = params;
 
@@ -117,7 +121,7 @@ export const FeedbackContent = ({ initialResult }: FeedbackContentProps) => {
           limit: 20,
           offset: 0,
         });
-        const response = await fetch(url, { signal: abortController.signal });
+        const response = await fetcher(url, { signal: abortController.signal });
         if (response.ok) {
           const data = (await response.json()) as FeedbackSearchResult;
           setResult(data);
@@ -137,7 +141,7 @@ export const FeedbackContent = ({ initialResult }: FeedbackContentProps) => {
       abortController.abort();
       loadMoreAbortRef.current?.abort();
     };
-  }, [category, debouncedQ, mine, statuses, sort]);
+  }, [category, debouncedQ, mine, statuses, sort, fetcher]);
 
   const handleSortChange = useCallback(
     (details: SelectValueChangeDetails<SelectItem>) => {
@@ -164,7 +168,7 @@ export const FeedbackContent = ({ initialResult }: FeedbackContentProps) => {
         limit: 20,
         offset: newOffset,
       });
-      const response = await fetch(url, { signal: controller.signal });
+      const response = await fetcher(url, { signal: controller.signal });
       if (response.ok) {
         const data = (await response.json()) as FeedbackSearchResult;
         setResult((prev) => ({
@@ -179,7 +183,7 @@ export const FeedbackContent = ({ initialResult }: FeedbackContentProps) => {
     } finally {
       setIsLoadingMore(false);
     }
-  }, [category, debouncedQ, mine, statuses, sort, offset]);
+  }, [category, debouncedQ, mine, statuses, sort, offset, fetcher]);
 
   const handleReset = useCallback(() => {
     setParams({ category: '', q: '', mine: false });
@@ -270,6 +274,7 @@ export const FeedbackContent = ({ initialResult }: FeedbackContentProps) => {
           <div className={styles.loadMoreContainer}>
             <Button
               variant="outline"
+              status="secondary"
               onClick={handleLoadMore}
               loading={isLoadingMore}
               loadingText="読み込み中..."

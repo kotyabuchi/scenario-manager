@@ -5,7 +5,7 @@ import { CancelApplicationDialog } from './CancelApplicationDialog';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Sessions/詳細/ダイアログ/CancelApplicationDialog',
+  title: 'Pages/Sessions/詳細/Components/ダイアログ/CancelApplicationDialog',
   component: CancelApplicationDialog,
   tags: ['autodocs'],
   parameters: {

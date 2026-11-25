@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   getAvailableSessionActions,
-  getResponsiveSessionActionsLayout,
+  getSessionActionGroups,
 } from '../sessionActionsModel';
 
 import { SchedulePhases, SessionPhases } from '@/db/enum';
@@ -20,7 +20,6 @@ describe('sessionActionsModel', () => {
 
       expect(actions.map((action) => action.id)).toEqual([
         'close-recruiting',
-        'manage-applications',
         'schedule',
         'cancel-session',
       ]);
@@ -44,13 +43,12 @@ describe('sessionActionsModel', () => {
 
       expect(actions.map((action) => action.id)).toEqual([
         'schedule-summary',
-        'manage-applications',
         'schedule',
         'cancel-session',
       ]);
       expect(actions[0]?.label).toBe('日程を確定する');
       expect(actions[0]?.href).toBe('/sessions/session-1/schedule/confirm');
-      expect(actions[2]?.href).toBe(
+      expect(actions[1]?.href).toBe(
         '/sessions/session-1/schedule/availability',
       );
     });
@@ -66,7 +64,6 @@ describe('sessionActionsModel', () => {
 
       expect(actions.map((action) => action.id)).toEqual([
         'schedule',
-        'manage-applications',
         'cancel-session',
       ]);
       expect(actions[0]).toMatchObject({
@@ -151,8 +148,8 @@ describe('sessionActionsModel', () => {
     });
   });
 
-  describe('getResponsiveSessionActionsLayout', () => {
-    it('モバイル用メニューに補助CTAとその他メニュー項目を集約する', () => {
+  describe('getSessionActionGroups', () => {
+    it('フェーズ操作とその他メニューの操作を分離し、申請管理を重複表示しない', () => {
       const actions = getAvailableSessionActions(
         SessionPhases.RECRUITING.value,
         SchedulePhases.ADJUSTING.value,
@@ -161,23 +158,46 @@ describe('sessionActionsModel', () => {
         'session-1',
       );
 
-      const layout = getResponsiveSessionActionsLayout(actions);
+      const groups = getSessionActionGroups(actions);
 
-      expect(layout.primaryAction?.id).toBe('close-recruiting');
-      expect(layout.desktopSecondaryActions.map((action) => action.id)).toEqual(
-        ['manage-applications', 'schedule'],
-      );
-      expect(layout.desktopSecondaryActions[1]).toMatchObject({
+      expect(groups.phaseActions.map((action) => action.id)).toEqual([
+        'close-recruiting',
+      ]);
+      expect(groups.menuActions.map((action) => action.id)).toEqual([
+        'schedule',
+        'cancel-session',
+      ]);
+      expect(groups.menuActions[0]).toMatchObject({
         label: 'スケジュールを提出',
         href: '/sessions/session-1/schedule/availability',
       });
-      expect(layout.desktopMenuActions.map((action) => action.id)).toEqual([
-        'cancel-session',
+    });
+
+    it('日程確定と完了操作もフェーズ側に置く', () => {
+      const preparation = getSessionActionGroups(
+        getAvailableSessionActions(
+          SessionPhases.PREPARATION.value,
+          SchedulePhases.ADJUSTING.value,
+          'manager',
+          undefined,
+          'session-1',
+        ),
+      );
+      const inProgress = getSessionActionGroups(
+        getAvailableSessionActions(
+          SessionPhases.IN_PROGRESS.value,
+          SchedulePhases.CONFIRMED.value,
+          'manager',
+          undefined,
+          'session-1',
+        ),
+      );
+
+      expect(preparation.phaseActions.map((action) => action.id)).toEqual([
+        'schedule-summary',
       ]);
-      expect(layout.mobileMenuActions.map((action) => action.id)).toEqual([
-        'manage-applications',
-        'schedule',
-        'cancel-session',
+      expect(inProgress.phaseActions.map((action) => action.id)).toEqual([
+        'complete',
       ]);
     });
   });

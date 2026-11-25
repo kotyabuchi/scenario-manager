@@ -151,6 +151,16 @@ describe('Session Detail Adapter', () => {
       }
     });
 
+    it('匿名表示では確定日程枠を取得せず公開詳細を返す', async () => {
+      const result = await getSessionDetail(sessionId, false);
+
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(result.data.gameSessionId).toBe(sessionId);
+        expect(result.data.scheduleTimeBlocks).toEqual([]);
+      }
+    });
+
     // T-SD-005: WITHDRAWN参加者が除外される
     it('WITHDRAWN参加者が除外される', async () => {
       const result = await getSessionDetail(sessionId);

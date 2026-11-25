@@ -3,7 +3,7 @@ import { VoteButton } from './VoteButton';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Feedback/VoteButton',
+  title: 'Pages/Feedback/一覧/Components/VoteButton',
   component: VoteButton,
   parameters: {
     layout: 'centered',

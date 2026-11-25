@@ -59,6 +59,7 @@ export const ScenarioSelectedCard = ({
           aria-label="シナリオの選択を解除"
           onClick={onClear}
           variant="ghost"
+          status="secondary"
           size="sm"
         >
           <X size={16} />

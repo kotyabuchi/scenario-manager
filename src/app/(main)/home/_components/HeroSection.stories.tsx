@@ -4,7 +4,7 @@ import { HeroSection } from './HeroSection';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Dashboard/HeroSection',
+  title: 'Pages/Home/ホーム/Components/HeroSection',
   component: HeroSection,
   tags: ['autodocs'],
   parameters: {

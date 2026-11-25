@@ -5,7 +5,7 @@ import { CompleteSessionDialog } from './CompleteSessionDialog';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Sessions/詳細/ダイアログ/CompleteSessionDialog',
+  title: 'Pages/Sessions/詳細/Components/ダイアログ/CompleteSessionDialog',
   component: CompleteSessionDialog,
   tags: ['autodocs'],
   parameters: {

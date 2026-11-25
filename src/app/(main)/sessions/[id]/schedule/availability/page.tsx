@@ -12,6 +12,7 @@ import { saveAvailabilityTimeBlocksAction } from './actions';
 import { getAvailabilityWorkspaceData } from './adapter';
 import * as styles from './styles';
 
+import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
 import { PageHeader } from '@/components/blocks/PageHeader';
 import { ParticipantStatuses } from '@/db/enum';
 import { createDbClient } from '@/lib/supabase/server';
@@ -25,6 +26,7 @@ export const metadata = {
 
 type PageProps = {
   params: Promise<{ id: string }>;
+  searchParams?: Promise<{ detailReturnTo?: string | string[] }>;
 };
 
 const canViewAvailabilityPage = async (
@@ -47,8 +49,16 @@ const canViewAvailabilityPage = async (
   return !isNil(participant) || isManager;
 };
 
-export default async function AvailabilityPage({ params }: PageProps) {
+export default async function AvailabilityPage({
+  params,
+  searchParams,
+}: PageProps) {
   const { id } = await params;
+  const query = await searchParams;
+  const detailReturnTo = resolveSessionDetailReturnTo(
+    query?.detailReturnTo,
+    id,
+  );
   if (!id) {
     notFound();
   }
@@ -60,7 +70,7 @@ export default async function AvailabilityPage({ params }: PageProps) {
 
   const hasPermission = await canViewAvailabilityPage(id, currentUserId);
   if (!hasPermission) {
-    redirect(`/sessions/${id}`);
+    redirect(detailReturnTo);
   }
 
   const phasesResult = await getSchedulingPhases(id);
@@ -73,7 +83,7 @@ export default async function AvailabilityPage({ params }: PageProps) {
       phasesResult.data.schedulePhase,
     )
   ) {
-    redirect(`/sessions/${id}`);
+    redirect(detailReturnTo);
   }
 
   const workspaceResult = await getAvailabilityWorkspaceData(id, currentUserId);
@@ -90,10 +100,7 @@ export default async function AvailabilityPage({ params }: PageProps) {
 
   return (
     <div className={styles.pageContainer}>
-      <PageHeader
-        backHref={`/sessions/${id}` as Route}
-        title="スケジュールを提出"
-      />
+      <PageHeader backHref={detailReturnTo} title="スケジュールを提出" />
 
       <div className={styles.mainContent}>
         <SubmitAvailabilityWorkspace

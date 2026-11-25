@@ -5,11 +5,11 @@ import * as styles from '../../styles';
 import { CharacterSheetEdit } from './CharacterSheetEdit';
 
 import type { ReactNode } from 'react';
-import type { ParticipantWithUser } from '../../../interface';
+import type { SessionParticipantView } from '../../../interface';
 
 type ParticipantCardProps = {
   sessionId: string;
-  participant: ParticipantWithUser;
+  participant: SessionParticipantView;
   isCurrentUser: boolean;
   isSessionCreator: boolean;
 };
@@ -34,11 +34,11 @@ const getRoleLabel = (participantType: string): string => {
  * キャラクターシートのステータスバッジ
  */
 const CharacterSheetStatus = ({
-  characterSheetUrl,
+  hasCharacterSheet,
   participantType,
   isSessionCreator,
 }: {
-  characterSheetUrl: string | null;
+  hasCharacterSheet: boolean;
   participantType: string;
   isSessionCreator: boolean;
 }) => {
@@ -58,7 +58,7 @@ const CharacterSheetStatus = ({
     ) : null;
   }
 
-  if (characterSheetUrl) {
+  if (hasCharacterSheet) {
     labels.push(
       <span
         key="cs-submitted"
@@ -119,7 +119,9 @@ export const ParticipantCard = ({
   const roleLabel = getRoleLabel(participant.participantType);
   const isMuted =
     participant.participantType === 'SPECTATOR' &&
-    !participant.characterSheetUrl &&
+    !(
+      participant.hasCharacterSheet ?? Boolean(participant.characterSheetUrl)
+    ) &&
     participant.participantStatus !== 'CONFIRMED';
 
   return (
@@ -183,7 +185,10 @@ export const ParticipantCard = ({
           />
         ) : (
           <CharacterSheetStatus
-            characterSheetUrl={participant.characterSheetUrl}
+            hasCharacterSheet={
+              participant.hasCharacterSheet ??
+              Boolean(participant.characterSheetUrl)
+            }
             participantType={participant.participantType}
             isSessionCreator={isSessionCreator}
           />

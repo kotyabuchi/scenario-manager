@@ -4,23 +4,45 @@ import { expect, test } from '@playwright/test';
  * 認証済みナビゲーションのE2Eテスト
  */
 test.describe('認証済みナビゲーション', () => {
-  const profileControl = (page: import('@playwright/test').Page) =>
+  // PC=ヘッダー右上のユーザーメニュー / モバイル=ヘッダーのプロフィールボタン（可視な方を選ぶ）
+  const userControl = (page: import('@playwright/test').Page) =>
     page
-      .getByRole('link', { name: /プロフィール/ })
-      .or(page.getByRole('button', { name: 'プロフィール' }))
+      .getByRole('button', { name: /^ユーザーメニュー: / })
+      .or(page.getByRole('button', { name: 'プロフィール', exact: true }))
       .filter({ visible: true });
 
-  test('プロフィールアバターが表示される', async ({ page }) => {
+  test('ログイン中のユーザー導線が表示される', async ({ page }) => {
     await page.goto('/scenarios');
     await page.waitForLoadState('domcontentloaded');
-    await expect(profileControl(page)).toBeVisible();
+    await expect(userControl(page)).toBeVisible();
   });
 
-  test('アバタークリックでプロフィールに遷移する', async ({ page }) => {
+  test('アバターからマイページ（プロフィール）に遷移する', async ({ page }) => {
     await page.goto('/scenarios');
     await page.waitForLoadState('domcontentloaded');
-    await profileControl(page).click();
+    const control = userControl(page);
+    const isUserMenu = (
+      (await control.getAttribute('aria-label')) ?? ''
+    ).startsWith('ユーザーメニュー');
+    await control.click();
+    if (isUserMenu) {
+      await page.getByRole('menuitem', { name: 'マイページ' }).click();
+    }
     await expect(page).toHaveURL(/\/profile/);
+  });
+
+  test('PCのユーザーメニューにログアウトがある', async ({ page }) => {
+    test.skip(
+      (page.viewportSize()?.width ?? 1280) < 1024,
+      'ユーザーメニューはPC（lg以上）のヘッダーのみ',
+    );
+    await page.goto('/scenarios');
+    await page.getByRole('button', { name: /^ユーザーメニュー: / }).click();
+    await expect(
+      page.getByRole('menuitem', { name: 'ログアウト' }),
+    ).toBeVisible();
+    // 共有のテストユーザーのセッションを壊さないよう、ログアウトは実行しない
+    await page.keyboard.press('Escape');
   });
 
   test('ログインボタンの代わりにアバターが表示される', async ({ page }) => {
@@ -30,7 +52,31 @@ test.describe('認証済みナビゲーション', () => {
     await expect(
       page.getByRole('button', { name: 'ログイン' }),
     ).not.toBeVisible();
-    // PCのサイドメニューまたはモバイルのヘッダーにプロフィール導線がある
-    await expect(profileControl(page)).toBeVisible();
+    // PCのヘッダー右上またはモバイルのヘッダーにユーザー導線がある
+    await expect(userControl(page)).toBeVisible();
+  });
+
+  test('認証済みでも募集を探す導線と既存の募集作成が使える', async ({
+    page,
+  }) => {
+    await page.goto('/scenarios');
+    const nav = page
+      .getByRole('navigation')
+      .getByRole('link', { name: '募集', exact: true })
+      .filter({ visible: true });
+    if (await nav.count()) {
+      await nav.click();
+    } else {
+      await page.getByRole('button', { name: 'メニューを開く' }).click();
+      const menu = page.getByRole('region', { name: 'クイック操作' });
+      await expect(
+        menu.getByRole('button', { name: 'セッション募集' }),
+      ).toBeVisible();
+      await menu.getByRole('button', { name: '募集を探す' }).click();
+    }
+    await expect(page).toHaveURL(/\/recruitments$/);
+    await expect(
+      page.getByRole('heading', { name: '募集', level: 1 }),
+    ).toBeVisible();
   });
 });

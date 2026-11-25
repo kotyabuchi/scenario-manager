@@ -40,6 +40,62 @@ test.afterAll(async () => {
   await cleanupE2ESession(sessionId);
 });
 
+test('公開・個人の詳細URLを直接開いて同じセッションを確認できる', async ({
+  page,
+}) => {
+  for (const base of ['/recruitments', '/sessions'] as const) {
+    await page.goto(`${base}/${sessionId}`);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'subpages',
+    );
+    await expect(page.getByRole('navigation', { name: '目次' })).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: '一覧に戻る' }),
+    ).toHaveAttribute('href', base);
+  }
+});
+
+test('未認証の公開詳細ではGMメモと編集操作が表示されない', async ({
+  browser,
+}) => {
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    await page.goto(`/recruitments/${sessionId}`);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'subpages',
+    );
+    await expect(page.getByRole('heading', { name: 'GMメモ' })).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: '基本情報を編集' }),
+    ).toHaveCount(0);
+    await expect(page.getByRole('link', { name: '申請管理' })).toHaveCount(0);
+  } finally {
+    await context.close();
+  }
+});
+
+test('個人一覧から申請管理を経由して検索条件とカードのフォーカスへ戻る', async ({
+  page,
+}) => {
+  await page.goto('/sessions?upcomingSort=created_desc');
+  const card = page.locator(`a[href^="/sessions/${sessionId}?"]`);
+  await expect(card).toBeVisible();
+  await card.click();
+  await expect(page).toHaveURL(new RegExp(`/sessions/${sessionId}\\?`));
+  await expect(page.getByRole('navigation', { name: '目次' })).toBeVisible();
+  await page.getByRole('link', { name: '申請管理' }).click();
+  await expect(page).toHaveURL(
+    new RegExp(`/sessions/${sessionId}/applications\\?`),
+  );
+  await page.getByRole('link', { name: '戻る', exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/sessions/${sessionId}\\?`));
+  await page.getByRole('link', { name: '一覧に戻る' }).click();
+  await expect(page).toHaveURL(/\/sessions\?upcomingSort=created_desc$/);
+  await expect(card).toBeVisible();
+  await expect(card).toBeFocused();
+});
+
 test.describe('申請管理ページ', () => {
   let applicationsPage: ApplicationsPage;
 

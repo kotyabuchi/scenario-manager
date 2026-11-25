@@ -30,6 +30,15 @@ describe('SubmitAvailabilityWorkspace', () => {
     expect(screen.getByText('1件')).toBeInTheDocument();
   });
 
+  it('自分のスケジュールに日本語の曜日と括弧付きの所要時間を表示する', () => {
+    render(<Submit />);
+
+    expect(
+      screen.getAllByText(/3\/1 \([日月火水木金土]\)/).length,
+    ).toBeGreaterThan(0);
+    expect(screen.getByText(/（(?:日跨ぎ \/ )?3時間）/)).toBeInTheDocument();
+  });
+
   it('保存ボタンが表示される', () => {
     render(<Submit />);
 

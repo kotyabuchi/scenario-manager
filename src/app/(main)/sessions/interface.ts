@@ -46,19 +46,61 @@ type SessionDetail = GameSession & {
 };
 
 // セッション（リレーション込み）
-type SessionWithRelations = GameSession & {
+// クライアントへ渡せる詳細列。管理者のみメモを追加する。
+type SessionDetailView = Pick<
+  GameSession,
+  | 'gameSessionId'
+  | 'sessionName'
+  | 'sessionPhase'
+  | 'schedulePhase'
+  | 'scheduleDate'
+  | 'sessionDescription'
+  | 'isBeginnerFriendly'
+  | 'maxParticipantCount'
+  | 'updatedAt'
+> & {
+  sessionMemo?: GameSession['sessionMemo'];
   scenario:
-    | (Scenario & {
-        system: ScenarioSystem;
+    | (Pick<Scenario, 'scenarioId' | 'name' | 'minPlaytime' | 'maxPlaytime'> & {
+        system: Pick<ScenarioSystem, 'name'> | null;
       })
     | null;
-  scheduleTimeBlocks: GameScheduleTimeBlock[];
-  participants: ParticipantWithUser[];
+  scheduleTimeBlocks: Pick<GameScheduleTimeBlock, 'startAt' | 'endAt'>[];
+  participants: SessionParticipantView[];
+  links: SessionLink[];
+  keeper: Pick<User, 'userId' | 'userName'> | null;
+  creator: Pick<User, 'userId' | 'userName'>;
+};
+
+type SessionParticipantView = Pick<
+  SessionParticipant,
+  'userId' | 'participantType' | 'participantStatus' | 'characterSheetUrl'
+> & {
+  hasCharacterSheet?: boolean;
+  user: Pick<User, 'userId' | 'userName' | 'nickname' | 'image'>;
+};
+
+type SessionWithRelations = Pick<
+  GameSession,
+  | 'gameSessionId'
+  | 'sessionName'
+  | 'sessionPhase'
+  | 'scheduleDate'
+  | 'scenarioId'
+  | 'createdAt'
+> & {
+  scenario:
+    | (Pick<Scenario, 'name'> & { system: Pick<ScenarioSystem, 'name'> | null })
+    | null;
+  scheduleTimeBlocks: Pick<GameScheduleTimeBlock, 'startAt' | 'endAt'>[];
+  participants: Pick<SessionParticipant, 'sessionId'>[];
 };
 
 // 自分のセッション（役割付き）
 type MySessionWithRole = SessionWithRelations & {
-  myRole: 'KEEPER' | 'PLAYER' | 'SPECTATOR';
+  myRole: 'KEEPER' | 'PLAYER' | 'SPECTATOR' | null;
+  isHost?: boolean;
+  myParticipantStatus?: string | null;
   isReviewed?: boolean;
   hasVideo?: boolean;
 };
@@ -72,11 +114,13 @@ type PublicSession = {
   scenarioName: string;
   systemName: string;
   scheduleDate: string | null;
+  scheduleTimeBlocks?: Pick<GameScheduleTimeBlock, 'startAt' | 'endAt'>[];
   schedulePhase: string | null;
   keeperName: string | null;
   keeperUserId: string | null;
   participantCount: number;
   maxPlayer: number | null;
+  remainingSeatCount: number | null;
   minPlaytime: number | null;
   maxPlaytime: number | null;
   createdAt: string;
@@ -131,7 +175,8 @@ type CalendarSession = {
   sessionPhase: string;
   scenarioName: string;
   scheduleDate: string | null;
-  myRole: 'KEEPER' | 'PLAYER' | 'SPECTATOR';
+  myRole: 'KEEPER' | 'PLAYER' | 'SPECTATOR' | null;
+  isHost?: boolean;
 };
 
 type CalendarData = {
@@ -150,6 +195,8 @@ export type {
   ParticipantWithUser,
   TimelineEvent,
   SessionDetail,
+  SessionDetailView,
+  SessionParticipantView,
   SessionWithRelations,
   MySessionWithRole,
   PublicSession,

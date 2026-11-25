@@ -3,7 +3,7 @@ import { AdminSection } from './AdminSection';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Feedback/Detail/AdminSection',
+  title: 'Pages/Feedback/詳細/Components/AdminSection',
   component: AdminSection,
   parameters: {
     layout: 'padded',

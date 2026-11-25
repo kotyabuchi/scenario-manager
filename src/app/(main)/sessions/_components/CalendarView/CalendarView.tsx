@@ -1,15 +1,26 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CaretLeft, CaretRight } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { parseAsString, useQueryStates } from 'nuqs';
 
+import { useSessionListSession } from '../SessionListSession';
 import * as styles from './styles';
 
-import type { MySessionWithRole } from '../../interface';
+import type { Route } from 'next';
+import type { CalendarData, CalendarSession } from '../../interface';
 
+type CalendarItem = Pick<
+  CalendarSession,
+  'gameSessionId' | 'sessionName' | 'sessionPhase' | 'scheduleDate'
+>;
 type CalendarViewProps = {
-  sessions: MySessionWithRole[];
+  sessions: CalendarItem[];
+  remote?: boolean;
+  fetcher?: typeof fetch;
+  viewerId?: string | null;
 };
 
 const getDaysInMonth = (year: number, month: number): number => {
@@ -34,26 +45,120 @@ const isSameDay = (date1: Date, date2: Date): boolean => {
   );
 };
 
-export const CalendarView = ({ sessions }: CalendarViewProps) => {
-  const today = new Date();
-  const [currentYear, setCurrentYear] = useState(today.getFullYear());
-  const [currentMonth, setCurrentMonth] = useState(today.getMonth());
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+export const CalendarView = ({
+  sessions,
+  remote = false,
+  fetcher = fetch,
+  viewerId = null,
+}: CalendarViewProps) => {
+  const todayParts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Tokyo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+  const parts = Object.fromEntries(
+    todayParts.map((part) => [part.type, part.value]),
+  );
+  const today = new Date(
+    Number(parts.year),
+    Number(parts.month) - 1,
+    Number(parts.day),
+  );
+  const revision = useSessionListSession()?.version ?? 0;
+  const searchParams = useSearchParams();
+  const returnParams = new URLSearchParams();
+  for (const key of ['upcomingSort', 'view', 'month', 'day']) {
+    const value = searchParams.get(key);
+    if (value) returnParams.set(key, value);
+  }
+  const returnTo = `/sessions${returnParams.size ? `?${returnParams}` : ''}`;
+  const [calendarQuery, setCalendarQuery] = useQueryStates(
+    { month: parseAsString, day: parseAsString },
+    { history: 'replace', scroll: false },
+  );
+  const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(calendarQuery.month ?? '');
+  const currentYear = match ? Number(match[1]) : today.getFullYear();
+  const currentMonth = match ? Number(match[2]) - 1 : today.getMonth();
+  const selectedDate = calendarQuery.day;
+  const setSelectedDate = (day: string | null) => {
+    void setCalendarQuery({ day });
+  };
+  const [events, setEvents] = useState<{
+    viewerId: string | null;
+    year: number;
+    month: number;
+    items: CalendarItem[];
+  } | null>(null);
+  const [error, setError] = useState<{
+    viewerId: string | null;
+    year: number;
+    month: number;
+  } | null>(null);
+  const [loading, setLoading] = useState(remote);
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    if (!remote) return;
+    void retry;
+    void revision;
+    const controller = new AbortController();
+    setLoading(true);
+    setError(null);
+    fetcher(
+      `/api/sessions/calendar?year=${currentYear}&month=${currentMonth + 1}`,
+      { signal: controller.signal, cache: 'no-store' },
+    )
+      .then(async (response) => {
+        if (!response.ok) throw new Error('calendar');
+        return response.json() as Promise<CalendarData>;
+      })
+      .then((data) => {
+        if (!controller.signal.aborted)
+          setEvents({
+            viewerId,
+            year: currentYear,
+            month: currentMonth,
+            items: data.sessions,
+          });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setError({ viewerId, year: currentYear, month: currentMonth });
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [remote, viewerId, currentYear, currentMonth, retry, revision, fetcher]);
+
+  const isCurrentError =
+    error?.viewerId === viewerId &&
+    error.year === currentYear &&
+    error.month === currentMonth;
+  const isCurrentResult =
+    events?.viewerId === viewerId &&
+    events.year === currentYear &&
+    events.month === currentMonth;
+  const isCurrentLoading =
+    remote && (loading || (!isCurrentResult && !isCurrentError));
 
   // セッションを日付ごとにグループ化
   const { scheduledSessions, unscheduledSessions } = useMemo(() => {
-    const scheduled: Map<string, MySessionWithRole[]> = new Map();
-    const unscheduled: MySessionWithRole[] = [];
+    const scheduled: Map<string, CalendarItem[]> = new Map();
+    const unscheduled: CalendarItem[] = [];
 
-    for (const session of sessions) {
+    const visibleEvents =
+      !loading &&
+      !isCurrentError &&
+      events?.viewerId === viewerId &&
+      events.year === currentYear &&
+      events.month === currentMonth
+        ? events.items
+        : [];
+    for (const session of remote ? visibleEvents : sessions) {
       const scheduleDate = session.scheduleDate;
       if (scheduleDate) {
-        const date = new Date(scheduleDate);
-        const dateKey = formatDate(
-          date.getFullYear(),
-          date.getMonth(),
-          date.getDate(),
-        );
+        const dateKey = scheduleDate.slice(0, 10);
         const existing = scheduled.get(dateKey) ?? [];
         existing.push(session);
         scheduled.set(dateKey, existing);
@@ -63,7 +168,16 @@ export const CalendarView = ({ sessions }: CalendarViewProps) => {
     }
 
     return { scheduledSessions: scheduled, unscheduledSessions: unscheduled };
-  }, [sessions]);
+  }, [
+    sessions,
+    remote,
+    events,
+    loading,
+    isCurrentError,
+    viewerId,
+    currentYear,
+    currentMonth,
+  ]);
 
   // カレンダーの日付を生成
   const calendarDays = useMemo(() => {
@@ -118,27 +232,19 @@ export const CalendarView = ({ sessions }: CalendarViewProps) => {
     return days;
   }, [currentYear, currentMonth, today]);
 
-  const handlePrevMonth = () => {
-    if (currentMonth === 0) {
-      setCurrentYear(currentYear - 1);
-      setCurrentMonth(11);
-    } else {
-      setCurrentMonth(currentMonth - 1);
-    }
-    setSelectedDate(null);
+  const changeMonth = (delta: number) => {
+    const next = new Date(Date.UTC(currentYear, currentMonth + delta, 1));
+    const month = `${next.getUTCFullYear()}-${String(next.getUTCMonth() + 1).padStart(2, '0')}`;
+    void setCalendarQuery({ month, day: null });
   };
-
-  const handleNextMonth = () => {
-    if (currentMonth === 11) {
-      setCurrentYear(currentYear + 1);
-      setCurrentMonth(0);
-    } else {
-      setCurrentMonth(currentMonth + 1);
-    }
-    setSelectedDate(null);
-  };
+  const handlePrevMonth = () => changeMonth(-1);
+  const handleNextMonth = () => changeMonth(1);
 
   const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+  const calendarWeeks = Array.from(
+    { length: calendarDays.length / 7 },
+    (_, week) => calendarDays.slice(week * 7, week * 7 + 7),
+  );
 
   // 選択された日付のセッション
   const selectedSessions = selectedDate
@@ -148,6 +254,25 @@ export const CalendarView = ({ sessions }: CalendarViewProps) => {
   return (
     <div>
       <div className={styles.calendarContainer}>
+        {isCurrentLoading && <output>カレンダーを読み込み中</output>}
+        {isCurrentError && (
+          <p role="alert">
+            カレンダーを取得できませんでした。
+            <button
+              type="button"
+              onClick={() => setRetry((value) => value + 1)}
+            >
+              再試行
+            </button>
+          </p>
+        )}
+        {remote &&
+          !isCurrentLoading &&
+          !isCurrentError &&
+          isCurrentResult &&
+          (events?.items.length ?? 0) === 0 && (
+            <p>この期間に予定はありません</p>
+          )}
         <div className={styles.calendarHeader}>
           <button
             type="button"
@@ -179,55 +304,66 @@ export const CalendarView = ({ sessions }: CalendarViewProps) => {
             ))}
           </div>
 
-          {calendarDays.map((dayInfo, index) => {
-            const daySessions = scheduledSessions.get(dayInfo.dateKey) ?? [];
-            const isSelected = selectedDate === dayInfo.dateKey;
+          {calendarWeeks.map((week) => (
+            <div className={styles.calendarWeek} key={week[0]?.dateKey ?? ''}>
+              {week.map((dayInfo, dayIndex) => {
+                const daySessions =
+                  scheduledSessions.get(dayInfo.dateKey) ?? [];
+                const isSelected = selectedDate === dayInfo.dateKey;
 
-            return (
-              <button
-                key={`${dayInfo.dateKey}-${index}`}
-                type="button"
-                className={styles.calendarDay({
-                  isCurrentMonth: dayInfo.isCurrentMonth,
-                  isToday: dayInfo.isToday,
-                })}
-                onClick={() =>
-                  setSelectedDate(isSelected ? null : dayInfo.dateKey)
-                }
-                style={{
-                  outline: isSelected
-                    ? '2px solid var(--colors-primary-500)'
-                    : 'none',
-                }}
-              >
-                <span
-                  className={styles.calendarDayNumber({
-                    isCurrentMonth: dayInfo.isCurrentMonth,
-                    isToday: dayInfo.isToday,
-                  })}
-                >
-                  {dayInfo.day}
-                </span>
-                {daySessions.length > 0 && (
-                  <div className={styles.calendar_sessionDots}>
-                    {daySessions.slice(0, 2).map((session) => (
-                      <span
-                        key={session.gameSessionId}
-                        className={styles.calendarSessionDot}
-                      >
-                        {session.sessionName.slice(0, 4)}
-                      </span>
-                    ))}
-                    {daySessions.length > 2 && (
-                      <span className={styles.calendarSessionDot}>
-                        +{daySessions.length - 2}
-                      </span>
+                return (
+                  <button
+                    key={dayInfo.dateKey}
+                    type="button"
+                    className={styles.calendarDay({
+                      isCurrentMonth: dayInfo.isCurrentMonth,
+                      isToday: dayInfo.isToday,
+                      isSelected,
+                    })}
+                    data-join-prev={
+                      !dayInfo.isCurrentMonth &&
+                      dayIndex > 0 &&
+                      !week[dayIndex - 1]?.isCurrentMonth
+                    }
+                    data-join-next={
+                      !dayInfo.isCurrentMonth &&
+                      dayIndex < 6 &&
+                      !week[dayIndex + 1]?.isCurrentMonth
+                    }
+                    onClick={() =>
+                      setSelectedDate(isSelected ? null : dayInfo.dateKey)
+                    }
+                  >
+                    <span
+                      className={styles.calendarDayNumber({
+                        isCurrentMonth: dayInfo.isCurrentMonth,
+                        isToday: dayInfo.isToday,
+                      })}
+                    >
+                      {dayInfo.day}
+                    </span>
+                    {daySessions.length > 0 && (
+                      <div className={styles.calendar_sessionDots}>
+                        {daySessions.slice(0, 2).map((session) => (
+                          <span
+                            key={session.gameSessionId}
+                            className={styles.calendarSessionDot}
+                          >
+                            {session.sessionName.slice(0, 4)}
+                          </span>
+                        ))}
+                        {daySessions.length > 2 && (
+                          <span className={styles.calendarSessionDot}>
+                            +{daySessions.length - 2}
+                          </span>
+                        )}
+                      </div>
                     )}
-                  </div>
-                )}
-              </button>
-            );
-          })}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </div>
 
         {/* 選択した日付のセッション一覧 */}
@@ -240,7 +376,9 @@ export const CalendarView = ({ sessions }: CalendarViewProps) => {
               {selectedSessions.map((session) => (
                 <Link
                   key={session.gameSessionId}
-                  href={`/sessions/${session.gameSessionId}`}
+                  href={
+                    `/sessions/${session.gameSessionId}?returnTo=${encodeURIComponent(returnTo)}` as Route
+                  }
                   className={styles.calendarSessionDot}
                 >
                   {session.sessionName}
@@ -260,7 +398,9 @@ export const CalendarView = ({ sessions }: CalendarViewProps) => {
               {unscheduledSessions.map((session) => (
                 <Link
                   key={session.gameSessionId}
-                  href={`/sessions/${session.gameSessionId}`}
+                  href={
+                    `/sessions/${session.gameSessionId}?returnTo=${encodeURIComponent(returnTo)}` as Route
+                  }
                   className={styles.calendarUnscheduledItem}
                 >
                   {session.sessionName}（

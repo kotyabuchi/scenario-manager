@@ -1,25 +1,28 @@
-import { css, cva } from '@/styled-system/css';
+import { css, cva, cx } from '@/styled-system/css';
+import { sectionSurface } from '@/styles/sectionSurface';
 
-export const calendarContainer = css({
-  bg: 'white',
-  borderRadius: 'xl',
-  shadow: '[0 4px 16px 0 rgba(0, 0, 0, 0.06)]',
-  overflow: 'hidden',
-});
+export const calendarContainer = cx(
+  sectionSurface,
+  css({
+    overflow: 'hidden',
+  }),
+);
 
 export const calendarHeader = css({
-  display: 'flex',
-  justifyContent: 'space-between',
+  display: 'grid',
+  gridTemplateColumns: '1fr auto 1fr',
   alignItems: 'center',
   py: '4',
   px: '6',
-  borderBottom: '[1px solid #E5E7EB]',
+  borderBottomWidth: '1px',
+  borderBottomStyle: 'solid',
+  borderBottomColor: 'border.subtle',
 });
 
 export const calendarTitle = css({
   fontSize: '[18px]',
   fontWeight: 'semibold',
-  color: 'gray.800',
+  color: 'text.title',
 });
 
 export const calendarNavButton = css({
@@ -32,22 +35,37 @@ export const calendarNavButton = css({
   border: 'none',
   bg: 'transparent',
   cursor: 'pointer',
-  color: 'gray.500',
+  color: 'icon.default',
   transitionProperty: 'common',
   transitionDuration: 'normal',
   _hover: {
-    bg: 'gray.100',
-    color: 'gray.800',
+    bg: 'primary.subtleHover',
+    color: 'primary.text',
   },
+  _last: { justifySelf: 'end' },
 });
 
 export const calendarGrid = css({
-  display: 'grid',
-  gridTemplateColumns: '[repeat(7, 1fr)]',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '0.5',
+  p: '2',
 });
 
 export const calendarWeekHeader = css({
-  display: 'contents',
+  display: 'grid',
+  gridTemplateColumns: '[repeat(7, minmax(0, 1fr))]',
+  gap: '0.5',
+});
+
+export const calendarWeek = css({
+  display: 'grid',
+  gridTemplateColumns: '[repeat(7, minmax(0, 1fr))]',
+  gap: '0.5',
+  borderTopWidth: '1px',
+  borderTopStyle: 'solid',
+  borderTopColor: 'primary.100',
+  pt: '0.5',
 });
 
 export const calendarWeekDay = css({
@@ -55,32 +73,58 @@ export const calendarWeekDay = css({
   textAlign: 'center',
   fontSize: '[13px]',
   fontWeight: 'medium',
-  color: 'gray.500',
-  borderBottom: '[1px solid #E5E7EB]',
+  color: 'text.secondary',
 });
 
 export const calendarDay = cva({
   base: {
-    minH: '[80px]',
+    position: 'relative',
+    minH: { base: '[60px]', md: '[80px]' },
     p: '2',
-    borderRight: '[1px solid #E5E7EB]',
-    borderBottom: '[1px solid #E5E7EB]',
-    _last: {
-      borderRight: '[none]',
+    border: 'none',
+    borderRadius: 'sm',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    textAlign: 'center',
+    cursor: 'pointer',
+    '&[data-join-next=true]': {
+      borderTopRightRadius: '0',
+      borderBottomRightRadius: '0',
+      _after: {
+        content: '""',
+        position: 'absolute',
+        top: '0',
+        bottom: '0',
+        right: '[-2px]',
+        w: '0.5',
+        bg: 'bg.page',
+      },
+    },
+    '&[data-join-prev=true]': {
+      borderTopLeftRadius: '0',
+      borderBottomLeftRadius: '0',
     },
   },
   variants: {
     isCurrentMonth: {
       true: {
-        bg: 'white',
+        bg: 'card.bg',
       },
       false: {
-        bg: 'gray.50',
+        bg: 'bg.page',
       },
     },
     isToday: {
       true: {
-        bg: 'indigo.50',
+        bg: 'primary.subtleHover',
+      },
+    },
+    isSelected: {
+      true: {
+        outline: '[2px solid]',
+        outlineColor: 'border.focus',
+        outlineOffset: '[-2px]',
       },
     },
   },
@@ -95,7 +139,7 @@ export const calendarDayNumber = cva({
   variants: {
     isCurrentMonth: {
       true: {
-        color: 'gray.800',
+        color: 'text.body',
       },
       false: {
         color: 'gray.400',
@@ -109,8 +153,8 @@ export const calendarDayNumber = cva({
         w: '[24px]',
         h: '6',
         borderRadius: 'full',
-        bg: 'indigo.600',
-        color: 'white',
+        bg: 'primary.default',
+        color: 'primary.textOnPrimary',
       },
     },
   },
@@ -123,8 +167,8 @@ export const calendarSessionDot = css({
   px: '[6px]',
   py: '[2px]',
   fontSize: '[11px]',
-  bg: 'indigo.50',
-  color: 'indigo.600',
+  bg: 'primary.subtle',
+  color: 'primary.text',
   borderRadius: 'sm',
   overflow: 'hidden',
   textOverflow: 'ellipsis',
@@ -132,14 +176,16 @@ export const calendarSessionDot = css({
   cursor: 'pointer',
   mb: '[2px]',
   _hover: {
-    bg: 'indigo.100',
+    bg: 'primary.subtleHover',
   },
 });
 
 export const calendarUnscheduledSection = css({
   px: '6',
   py: '4',
-  borderTop: '[1px solid #E5E7EB]',
+  borderTopWidth: '1px',
+  borderTopStyle: 'solid',
+  borderTopColor: 'border.subtle',
 });
 
 export const calendarUnscheduledTitle = css({

@@ -33,7 +33,7 @@ export const FeedbackList = ({
             条件に一致するフィードバックが見つかりませんでした
           </span>
           <div className={styles.listEmptyActions}>
-            <Button variant="outline" status="primary" onClick={onReset}>
+            <Button variant="outline" status="secondary" onClick={onReset}>
               <ArrowCounterClockwise size={16} />
               条件をリセット
             </Button>

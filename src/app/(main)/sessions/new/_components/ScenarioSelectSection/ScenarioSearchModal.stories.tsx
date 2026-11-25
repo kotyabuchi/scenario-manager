@@ -5,7 +5,7 @@ import { ScenarioSearchModal } from './ScenarioSearchModal';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Sessions/作成フォーム/ScenarioSearchModal',
+  title: 'Pages/Sessions/作成/Components/ScenarioSearchModal',
   component: ScenarioSearchModal,
   tags: ['autodocs'],
   parameters: {

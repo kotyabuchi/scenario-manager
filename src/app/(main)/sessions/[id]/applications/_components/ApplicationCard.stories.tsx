@@ -23,7 +23,7 @@ const baseApplication: ApplicationWithUser = {
 };
 
 const meta = {
-  title: 'Sessions/参加申請管理/ApplicationCard',
+  title: 'Pages/Sessions/参加申請管理/Components/ApplicationCard',
   component: ApplicationCard,
   tags: ['autodocs'],
   args: {

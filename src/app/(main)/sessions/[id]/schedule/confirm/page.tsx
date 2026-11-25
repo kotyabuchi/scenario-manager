@@ -13,6 +13,7 @@ import { confirmScheduleTimeBlocksAction } from './actions';
 import { getScheduleRecommendations } from './adapter';
 import * as styles from './styles';
 
+import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
 import { PageHeader } from '@/components/blocks/PageHeader';
 
 import type { Route } from 'next';
@@ -24,10 +25,19 @@ export const metadata = {
 
 type PageProps = {
   params: Promise<{ id: string }>;
+  searchParams?: Promise<{ detailReturnTo?: string | string[] }>;
 };
 
-export default async function ScheduleConfirmPage({ params }: PageProps) {
+export default async function ScheduleConfirmPage({
+  params,
+  searchParams,
+}: PageProps) {
   const { id } = await params;
+  const query = await searchParams;
+  const detailReturnTo = resolveSessionDetailReturnTo(
+    query?.detailReturnTo,
+    id,
+  );
   if (!id) {
     notFound();
   }
@@ -39,7 +49,7 @@ export default async function ScheduleConfirmPage({ params }: PageProps) {
 
   const isManager = await isSessionManager(id, currentUserId);
   if (!isManager) {
-    redirect(`/sessions/${id}`);
+    redirect(detailReturnTo);
   }
 
   const phasesResult = await getSchedulingPhases(id);
@@ -47,7 +57,7 @@ export default async function ScheduleConfirmPage({ params }: PageProps) {
     notFound();
   }
   if (!canConfirmScheduleInCurrentPhase(phasesResult.data.sessionPhase)) {
-    redirect(`/sessions/${id}`);
+    redirect(detailReturnTo);
   }
 
   const [workspaceResult, recommendationsResult] = await Promise.all([
@@ -71,10 +81,7 @@ export default async function ScheduleConfirmPage({ params }: PageProps) {
 
   return (
     <div className={styles.pageContainer}>
-      <PageHeader
-        backHref={`/sessions/${id}` as Route}
-        title="日程を確定する"
-      />
+      <PageHeader backHref={detailReturnTo} title="日程を確定する" />
 
       <div className={styles.mainContent}>
         <ConfirmAvailabilityWorkspace

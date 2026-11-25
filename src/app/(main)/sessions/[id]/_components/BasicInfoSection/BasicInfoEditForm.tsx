@@ -13,6 +13,7 @@ import {
 } from '../../schema';
 import * as styles from '../../styles';
 
+import { markSessionListsDirty } from '@/app/(main)/sessions/_components/SessionListSession';
 import { ScenarioSearchModal } from '@/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal';
 import { Button } from '@/components/elements/button/button';
 import { FormField } from '@/components/elements/form-field/form-field';
@@ -22,7 +23,7 @@ import { Switch } from '@/components/elements/switch';
 import { Textarea } from '@/components/elements/textarea/textarea';
 
 import type { ScenarioSummary } from '@/app/(main)/sessions/new/interface';
-import type { ScenarioSystem, SessionDetail } from '../../../interface';
+import type { ScenarioSystem, SessionDetailView } from '../../../interface';
 
 type BasicInfoEditFormProps = {
   sessionId: string;
@@ -32,7 +33,7 @@ type BasicInfoEditFormProps = {
   onCancel: () => void;
   onOptimisticUpdate: (data: SessionBasicInfoValues) => void;
   /** 現在のシナリオ情報 */
-  scenario?: SessionDetail['scenario'];
+  scenario?: SessionDetailView['scenario'];
   /** シナリオ変更可能な場合にシステム一覧を渡す */
   systems?: ScenarioSystem[] | undefined;
 };
@@ -100,6 +101,7 @@ export const BasicInfoEditForm = ({
           expectedUpdatedAt,
           data,
         );
+        if (result.success) markSessionListsDirty();
         if (!result.success) {
           setServerError(
             result.error?.message ?? '基本情報の更新に失敗しました',
@@ -129,7 +131,7 @@ export const BasicInfoEditForm = ({
                 type="button"
                 size="sm"
                 variant="ghost"
-                status="primary"
+                status="secondary"
                 prefix={<MagnifyingGlass size={14} />}
                 onClick={() => setIsScenarioModalOpen(true)}
                 aria-label="シナリオを変更"
@@ -230,6 +232,7 @@ export const BasicInfoEditForm = ({
         <Button
           type="button"
           variant="ghost"
+          status="secondary"
           size="sm"
           disabled={isPending}
           onClick={handleCancel}

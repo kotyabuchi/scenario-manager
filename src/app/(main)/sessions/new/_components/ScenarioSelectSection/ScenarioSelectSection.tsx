@@ -3,9 +3,9 @@ import {
   BookOpenTextIcon,
   MagnifyingGlassIcon,
 } from '@phosphor-icons/react/ssr';
-import dynamic from 'next/dynamic';
 
 import * as styles from '../styles';
+import { ScenarioSearchModal } from './ScenarioSearchModal';
 import { ScenarioSelectedCard } from './ScenarioSelectedCard';
 
 import { Button } from '@/components/elements/button/button';
@@ -14,11 +14,6 @@ import { useToggleState } from '@/hooks/use-toggle-state';
 import type { ScenarioSummary, SystemSummary } from '../../interface';
 import type { SessionFormInput } from '../../schema';
 import type { ParticipantType } from '../ParticipantsSection/MemberListItem';
-
-const ScenarioSearchModal = dynamic(
-  () => import('./ScenarioSearchModal').then((mod) => mod.ScenarioSearchModal),
-  { ssr: false },
-);
 
 type ScenarioSelectSectionProps = {
   systems: SystemSummary[];
@@ -64,6 +59,7 @@ export const ScenarioSelectSection = ({
           <Button
             type="button"
             variant="subtle"
+            status="secondary"
             onClick={toggleSearchModalOpen}
             prefix={<MagnifyingGlassIcon size={18} />}
           >

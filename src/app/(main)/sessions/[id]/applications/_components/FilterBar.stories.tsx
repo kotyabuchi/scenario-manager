@@ -3,7 +3,7 @@ import { FilterBar } from './FilterBar';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Sessions/参加申請管理/FilterBar',
+  title: 'Pages/Sessions/参加申請管理/Components/FilterBar',
   component: FilterBar,
   parameters: {
     layout: 'padded',

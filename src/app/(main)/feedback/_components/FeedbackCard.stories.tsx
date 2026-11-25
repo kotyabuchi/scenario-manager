@@ -9,7 +9,7 @@ import { FeedbackCard } from './FeedbackCard';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Feedback/FeedbackCard',
+  title: 'Pages/Feedback/一覧/Components/FeedbackCard',
   component: FeedbackCard,
   parameters: {
     layout: 'padded',

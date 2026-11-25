@@ -27,7 +27,7 @@ const SessionTabsPreview = (args: {
 };
 
 const meta = {
-  title: 'Sessions/SessionTabs',
+  title: 'Pages/Sessions/一覧/Components/SessionTabs',
   component: SessionTabs,
   tags: ['autodocs'],
   render: (args) => <SessionTabsPreview {...args} />,

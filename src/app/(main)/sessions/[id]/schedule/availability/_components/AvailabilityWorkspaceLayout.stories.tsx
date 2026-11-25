@@ -62,7 +62,7 @@ const sidebarContent = (title: string) => (
 );
 
 const meta = {
-  title: 'Sessions/日程調整/AvailabilityWorkspaceLayout',
+  title: 'Pages/Sessions/日程調整/Components/AvailabilityWorkspaceLayout',
   component: AvailabilityWorkspaceLayout,
   tags: ['autodocs'],
   parameters: {

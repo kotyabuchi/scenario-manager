@@ -4,7 +4,7 @@ export const pageContainer = css({
   display: 'flex',
   flexDirection: 'column',
   minH: 'screen',
-  bg: 'gray.50',
+  bg: { base: 'card.bg', md: 'bg.page' },
 });
 
 export const mainContent = css({

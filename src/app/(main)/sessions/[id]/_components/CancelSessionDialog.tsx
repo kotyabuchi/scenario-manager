@@ -10,6 +10,7 @@ import { cancelSessionAction } from '../actions';
 import { type CancelSessionValues, cancelSessionSchema } from '../schema';
 import * as styles from './styles';
 
+import { markSessionListsDirty } from '@/app/(main)/sessions/_components/SessionListSession';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
@@ -58,6 +59,7 @@ export const CancelSessionDialog = ({
     startTransition(async () => {
       const result = await cancelSessionAction(sessionId, data);
 
+      if (result.success) markSessionListsDirty();
       if (!result.success) {
         setServerError(result.error?.message ?? 'キャンセルに失敗しました');
       } else {

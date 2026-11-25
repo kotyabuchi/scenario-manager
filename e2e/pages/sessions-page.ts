@@ -6,12 +6,7 @@ import type { Locator, Page } from '@playwright/test';
  * セッション一覧ページのPage Object
  */
 export class SessionsPage extends BasePage {
-  // タブ
-  readonly publicTabButton: Locator;
-  readonly upcomingTabButton: Locator;
-  readonly historyTabButton: Locator;
-
-  // 公開卓タブのコンテンツ
+  // 公開募集のコンテンツ
   readonly sessionCards: Locator;
   readonly resultCount: Locator;
   readonly sortTrigger: Locator;
@@ -22,18 +17,10 @@ export class SessionsPage extends BasePage {
   constructor(page: Page) {
     super(page);
 
-    // タブボタン
-    this.publicTabButton = page.getByRole('button', { name: '公開卓を探す' });
-    this.upcomingTabButton = page.getByRole('button', { name: '参加予定' });
-    this.historyTabButton = page.getByRole('button', { name: '参加履歴' });
-
-    // 公開卓タブのコンテンツ
-    // ULID形式のIDは01で始まるため、/sessions/new等を除外できる
-    this.sessionCards = page.locator('a[href^="/sessions/0"]');
+    // 募集詳細へのリンクはULIDで始まる。
+    this.sessionCards = page.locator('a[href^="/recruitments/0"]');
     // レスポンシブ重複（可視/不可視の2要素）に備え可視要素に限定
-    this.resultCount = page
-      .getByText(/\d+件のセッションが見つかりました/)
-      .filter({ visible: true });
+    this.resultCount = page.getByText(/\d+件の募集/).filter({ visible: true });
     // ソートのArkUI Select（「並び替え」ラベルの隣にあるSelectに限定し、フィルタ用Selectと区別）
     const sortArea = page.getByText('並び替え').locator('..');
     this.sortTrigger = sortArea.locator(
@@ -44,14 +31,14 @@ export class SessionsPage extends BasePage {
     this.loginPromptText = page.getByText(/ログインが必要です/);
   }
 
-  /** セッション一覧ページに遷移 */
+  /** 公開募集一覧に遷移 */
   async goto() {
-    await this.navigate('/sessions');
+    await this.navigate('/recruitments');
   }
 
-  /** 指定タブに遷移 */
-  async gotoTab(tab: 'public' | 'upcoming' | 'history') {
-    await this.navigate(`/sessions?tab=${tab}`);
+  /** 個人の一覧または履歴に遷移 */
+  async gotoPersonal(view: 'upcoming' | 'history') {
+    await this.navigate(view === 'history' ? '/sessions/history' : '/sessions');
   }
 
   /** ソートオプションを選択（ArkUI Select経由） */

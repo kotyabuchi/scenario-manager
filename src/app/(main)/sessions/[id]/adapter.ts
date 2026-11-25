@@ -66,11 +66,29 @@ const transformLinks = (rawLinks: unknown): SessionLink[] =>
 /**
  * セッション詳細を取得する
  */
+export class SessionNotFoundError extends Error {
+  constructor() {
+    super('セッションが見つかりません');
+  }
+}
+
 export const getSessionDetail = async (
   sessionId: string,
+  includeScheduleTimeBlocks = true,
 ): Promise<Result<SessionDetail>> => {
   try {
     const supabase = await createDbClient();
+
+    // 匿名ロールに確定日程テーブルの参照権限はない。公開詳細は
+    // game_sessions.schedule_date を表示する。認証済みの閲覧では
+    // RLSで許可された詳細枠だけを取得する。
+    const scheduleTimeBlocksQuery = includeScheduleTimeBlocks
+      ? supabase
+          .from('game_schedule_time_blocks')
+          .select('*')
+          .eq('session_id', sessionId)
+          .order('block_order', { ascending: true })
+      : Promise.resolve({ data: [], error: null });
 
     const [
       { data, error },
@@ -88,11 +106,7 @@ export const getSessionDetail = async (
         `)
         .eq('game_session_id', sessionId)
         .maybeSingle(),
-      supabase
-        .from('game_schedule_time_blocks')
-        .select('*')
-        .eq('session_id', sessionId)
-        .order('block_order', { ascending: true }),
+      scheduleTimeBlocksQuery,
     ]);
 
     if (error) {
@@ -105,7 +119,7 @@ export const getSessionDetail = async (
     }
 
     if (isNil(data)) {
-      return err(new Error('セッションが見つかりません'));
+      return err(new SessionNotFoundError());
     }
 
     const creator = transformUserRef(data.creator);

@@ -1,3 +1,4 @@
+import { PageStoryFrame } from '../../../../../.storybook/components/PageStoryFrame';
 import * as styles from '../styles';
 import {
   mockActivities,
@@ -50,11 +51,19 @@ const DashboardPage = ({
 );
 
 const meta = {
-  title: 'Dashboard/Page',
+  title: 'Pages/Home/ホーム',
   component: DashboardPage,
   tags: ['autodocs'],
+  decorators: [
+    (Story) => (
+      <PageStoryFrame>
+        <Story />
+      </PageStoryFrame>
+    ),
+  ],
   parameters: {
     layout: 'fullscreen',
+    nextjs: { navigation: { pathname: '/home' } },
   },
 } satisfies Meta<typeof DashboardPage>;
 

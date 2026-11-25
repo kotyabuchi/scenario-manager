@@ -6,7 +6,7 @@ import { SearchPanel } from './SearchPanel';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Sessions/一覧/SearchPanel',
+  title: 'Pages/Recruitments/一覧/Components/SearchPanel',
   component: SearchPanel,
   tags: ['autodocs'],
 } satisfies Meta<typeof SearchPanel>;

@@ -1,46 +1,65 @@
-import { css, cva } from '@/styled-system/css';
+import { css, cva, cx } from '@/styled-system/css';
+import { pageSurface } from '@/styles/sectionSurface';
 
 export const pageContainer = css({
-  bg: 'bg.page',
+  bg: { base: 'card.bg', md: 'bg.page' },
   minH: '[100vh]',
 });
 
 export const pageLayout = css({
   display: 'flex',
   flexDirection: 'column',
+  w: 'full',
+  maxW: '[1440px]',
+  mx: 'auto',
+  p: { base: '4', md: '8' },
 });
 
+export const pagePanel = cx(
+  pageSurface,
+  css({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '4',
+    minW: '0',
+  }),
+);
+
 export const tabBar = css({
-  bg: 'white',
-  h: '[56px]',
   display: 'flex',
   justifyContent: 'center',
   alignItems: 'center',
-  px: '8',
-  shadow: '[0 2px 4px rgba(0, 0, 0, 0.05)]',
+  minW: '0',
 });
 
 export const tabContainer = css({
   display: 'flex',
-  bg: 'gray.100',
+  maxW: 'full',
+  bg: 'tab.bg',
+  borderWidth: '1px',
+  borderStyle: 'solid',
+  borderColor: 'border.paper',
   borderRadius: 'md',
   p: '1',
+  shadow: 'input.default',
 });
 
 export const tabButton = cva({
   base: {
     border: 'none',
     borderRadius: 'md',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    textAlign: 'center',
+    lineHeight: '[1]',
     fontSize: '[14px]',
     fontFamily: 'body',
-    px: '4',
+    px: { base: '2', md: '4' },
     h: '9',
     cursor: 'pointer',
     transitionProperty: 'common',
     transitionDuration: 'fast',
-    _hover: {
-      color: 'gray.800',
-    },
     _disabled: {
       opacity: '[0.5]',
       cursor: 'not-allowed',
@@ -49,16 +68,24 @@ export const tabButton = cva({
   variants: {
     active: {
       true: {
-        bg: 'white',
-        color: 'gray.800',
-        fontWeight: 'medium',
-        shadow: '[0 1px 2px rgba(0, 0, 0, 0.05)]',
+        bg: 'primary.default',
+        color: 'primary.textOnPrimary',
+        fontWeight: 'semibold',
+        shadow: '[none]',
+        _hover: {
+          bg: 'primary.default',
+          color: 'primary.textOnPrimary',
+        },
       },
       false: {
         bg: 'transparent',
-        color: 'gray.500',
+        color: 'text.secondary',
         fontWeight: 'normal',
         shadow: '[none]',
+        _hover: {
+          bg: 'primary.subtleHover',
+          color: 'primary.default',
+        },
       },
     },
   },

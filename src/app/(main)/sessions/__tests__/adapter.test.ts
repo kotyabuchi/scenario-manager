@@ -223,6 +223,57 @@ describe('Session List Adapter', () => {
       expect(dateResult.success).toBe(true);
     });
 
+    it('残り席順を全件に適用してからページ分割する', async () => {
+      const manySeats = await createTestSession({
+        keeperUserId: userId,
+        scenario_id: scenarioId,
+        max_participant_count: 6,
+        remaining_seat_count: 5,
+      });
+      const fewSeats = await createTestSession({
+        keeperUserId: userId,
+        scenario_id: scenarioId,
+        max_participant_count: 3,
+        remaining_seat_count: 1,
+      });
+
+      try {
+        const firstPage = await searchPublicSessions(
+          { systemIds: [systemId] },
+          'seats_desc',
+          2,
+          0,
+        );
+        const secondPage = await searchPublicSessions(
+          { systemIds: [systemId] },
+          'seats_desc',
+          2,
+          2,
+        );
+
+        expect(firstPage.success).toBe(true);
+        expect(secondPage.success).toBe(true);
+        if (!firstPage.success || !secondPage.success) return;
+
+        const allSessions = [
+          ...firstPage.data.sessions,
+          ...secondPage.data.sessions,
+        ];
+        expect(
+          allSessions.map((session) => session.remainingSeatCount),
+        ).toEqual([null, 5, 1]);
+        expect(allSessions[1]?.gameSessionId).toBe(manySeats.game_session_id);
+        expect(allSessions[2]?.gameSessionId).toBe(fewSeats.game_session_id);
+        expect(allSessions[1]?.maxPlayer).toBe(6);
+        expect(allSessions[1]?.participantCount).toBe(1);
+      } finally {
+        await cleanupSessions([
+          manySeats.game_session_id,
+          fewSeats.game_session_id,
+        ]);
+      }
+    });
+
     // T-PS-006: ページネーションが正しく動作する
     it('ページネーションが正しく動作する', async () => {
       const page1 = await searchPublicSessions({}, 'date_asc', 5, 0);

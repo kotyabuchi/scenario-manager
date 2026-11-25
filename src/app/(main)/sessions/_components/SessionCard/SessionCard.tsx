@@ -1,42 +1,42 @@
 'use client';
 
-import { Calendar, Check, FilmSlate, Users } from '@phosphor-icons/react/ssr';
+import {
+  Calendar,
+  CaretRight,
+  Check,
+  FilmSlate,
+} from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 import { isNil } from 'ramda';
 
 import { getSeatWarning } from './seatWarning';
 import * as styles from './styles';
 
+import { SessionSchedule } from '@/components/blocks/SessionSchedule';
 import { SessionPhases } from '@/db/enum';
+import { toSessionSchedule } from '@/lib/sessionSchedule';
 
+import type { Route } from 'next';
 import type { MySessionWithRole, PublicSession } from '../../interface';
 
 type PublicSessionCardProps = {
   session: PublicSession;
   variant: 'public';
+  href?: Route<string> | undefined;
+  isSelected?: boolean;
 };
 
 type MySessionCardProps = {
   session: MySessionWithRole;
   variant: 'my';
   showMeta?: boolean;
+  href?: Route<string> | undefined;
+  isSelected?: boolean;
 };
 
 type SessionCardProps = PublicSessionCardProps | MySessionCardProps;
 
 // --- ヘルパー関数 ---
-
-const formatDateTime = (date: string | null): string => {
-  if (isNil(date)) return '日程調整中';
-  const d = new Date(date);
-  const month = d.getMonth() + 1;
-  const day = d.getDate();
-  const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
-  const weekday = weekdays[d.getDay()];
-  const hours = d.getHours().toString().padStart(2, '0');
-  const minutes = d.getMinutes().toString().padStart(2, '0');
-  return `${month}/${day} (${weekday}) ${hours}:${minutes}`;
-};
 
 const formatPlaytime = (min: number | null, max: number | null): string => {
   if (isNil(min) && isNil(max)) return '';
@@ -70,68 +70,91 @@ const getRoleLabel = (role: string): string => {
 
 export const SessionCard = (props: SessionCardProps) => {
   if (props.variant === 'public') {
-    return <PublicSessionCard session={props.session} />;
+    return (
+      <PublicSessionCard
+        session={props.session}
+        href={props.href}
+        isSelected={props.isSelected ?? false}
+      />
+    );
   }
   return (
-    <MySessionCard session={props.session} showMeta={props.showMeta ?? false} />
+    <MySessionCard
+      session={props.session}
+      showMeta={props.showMeta ?? false}
+      href={props.href}
+      isSelected={props.isSelected ?? false}
+    />
   );
 };
 
-const PublicSessionCard = ({ session }: { session: PublicSession }) => {
+const PublicSessionCard = ({
+  session,
+  href,
+  isSelected,
+}: {
+  session: PublicSession;
+  href?: Route<string> | undefined;
+  isSelected: boolean;
+}) => {
   const seatWarning = getSeatWarning({
     participantCount: session.participantCount,
     maxPlayer: session.maxPlayer,
   });
-
+  const duration = formatPlaytime(session.minPlaytime, session.maxPlaytime);
+  const seats =
+    session.maxPlayer === null || session.maxPlayer <= 0
+      ? `${session.participantCount}人参加`
+      : session.remainingSeatCount === null
+        ? `参加者 ${session.participantCount}/${session.maxPlayer}人`
+        : session.remainingSeatCount > 0
+          ? `あと${session.remainingSeatCount}人`
+          : '満席';
   return (
     <Link
-      href={`/sessions/${session.gameSessionId}`}
-      className={styles.publicCard}
+      href={href ?? `/recruitments/${session.gameSessionId}`}
+      className={`${styles.publicCard} ${isSelected ? styles.publicCard_selected : ''}`}
+      aria-current={isSelected ? 'page' : undefined}
     >
-      <div className={styles.publicCard_thumbnail}>
-        <span className={styles.publicCard_systemBadge}>
-          {session.systemName}
-        </span>
-      </div>
-
-      <div className={styles.publicCard_content}>
-        <h3 className={styles.publicCard_title}>{session.scenarioName}</h3>
-
-        <div className={styles.publicCard_meta}>
-          <span className={styles.publicCard_metaItem}>
-            <Calendar className={styles.publicCard_metaIcon} />
-            {formatDateTime(session.scheduleDate)}
-          </span>
-          <span className={styles.publicCard_metaItem}>
-            <Users className={styles.publicCard_metaIcon} />
-            {session.participantCount}/{session.maxPlayer ?? '?'}人
-          </span>
-        </div>
-
-        <div className={styles.publicCard_tags}>
-          <span
-            className={styles.publicCard_phaseTag({
-              phase: session.sessionPhase as
-                | 'RECRUITING'
-                | 'PREPARATION'
-                | 'IN_PROGRESS'
-                | 'COMPLETED'
-                | 'CANCELLED',
-            })}
-          >
-            {getPhaseLabel(session.sessionPhase)}
-          </span>
-          {!isNil(seatWarning) ? (
-            <span className={styles.publicCard_seatWarning}>
-              {seatWarning.label}
+      <div className={styles.myCard_content}>
+        <div>
+          <span className={styles.myCard_system}>{session.systemName}</span>
+          <h3 className={styles.myCard_title}>
+            {session.sessionName || session.scenarioName}
+          </h3>
+          <div className={styles.myCard_meta}>
+            {session.keeperName && <span>GM：{session.keeperName}</span>}
+            {duration && <span className={styles.myCard_role}>{duration}</span>}
+            <span className={styles.myCard_role}>
+              {getPhaseLabel(session.sessionPhase)}
             </span>
-          ) : (
-            (session.minPlaytime || session.maxPlaytime) && (
-              <span className={styles.publicCard_tag}>
-                {formatPlaytime(session.minPlaytime, session.maxPlaytime)}
+            {seatWarning && (
+              <span className={styles.publicCard_seatWarning}>
+                {seatWarning.label}
               </span>
-            )
-          )}
+            )}
+          </div>
+        </div>
+        <div className={styles.myCard_schedule}>
+          <Calendar size={16} aria-hidden="true" />
+          <SessionSchedule
+            rows={toSessionSchedule(
+              session.scheduleTimeBlocks ?? [],
+              session.scheduleDate,
+            )}
+          />
+        </div>
+        <hr className={styles.myCard_divider} />
+        <div className={styles.myCard_footer}>
+          <span className={styles.publicCard_seats}>
+            {session.sessionPhase === 'RECRUITING'
+              ? seats
+              : getPhaseLabel(session.sessionPhase)}
+          </span>
+          <span className={styles.myCard_action}>
+            募集内容
+            <CaretRight size={14} aria-hidden="true" />
+          </span>
         </div>
       </div>
     </Link>
@@ -141,105 +164,78 @@ const PublicSessionCard = ({ session }: { session: PublicSession }) => {
 const MySessionCard = ({
   session,
   showMeta = false,
+  href,
+  isSelected,
 }: {
   session: MySessionWithRole;
   showMeta?: boolean;
+  href?: Route<string> | undefined;
+  isSelected: boolean;
 }) => {
-  const scheduleDate = session.scheduleDate ?? null;
-  const isHistory = showMeta;
-  const cardType = isHistory ? 'history' : 'upcoming';
-
-  // 日付パーツ
-  const dateInfo = (() => {
-    if (isNil(scheduleDate)) return null;
-    const d = new Date(scheduleDate);
-    const weekdays = [
-      '日曜日',
-      '月曜日',
-      '火曜日',
-      '水曜日',
-      '木曜日',
-      '金曜日',
-      '土曜日',
-    ];
-    return {
-      month: `${d.getMonth() + 1}月`,
-      day: `${d.getDate()}`,
-      weekday: weekdays[d.getDay()] ?? '',
-    };
-  })();
-
   const systemName = session.scenario?.system?.name ?? '';
   const displayTitle = session.sessionName || session.scenario?.name || '';
-
-  // 時刻
-  const timeStr = (() => {
-    if (isNil(scheduleDate)) return '日程調整中';
-    const d = new Date(scheduleDate);
-    return `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}〜`;
-  })();
-
+  const schedule = toSessionSchedule(
+    session.scheduleTimeBlocks,
+    session.scheduleDate,
+  );
+  const actionLabel =
+    schedule.length > 0
+      ? '卓を開く'
+      : session.sessionPhase === 'RECRUITING' &&
+          (session.isHost || session.myRole === 'KEEPER')
+        ? '募集を管理'
+        : '日程を確認';
   return (
     <Link
-      href={`/sessions/${session.gameSessionId}`}
-      className={styles.sessionCard_horizontal}
+      href={href ?? `/sessions/${session.gameSessionId}`}
+      className={`${styles.publicCard} ${isSelected ? styles.publicCard_selected : ''}`}
+      aria-current={isSelected ? 'page' : undefined}
     >
-      {/* 日付エリア */}
-      <div className={styles.sessionCard_dateArea}>
-        {dateInfo ? (
-          <>
-            <span className={styles.sessionCard_month({ type: cardType })}>
-              {dateInfo.month}
-            </span>
-            <span className={styles.sessionCard_day({ type: cardType })}>
-              {dateInfo.day}
-            </span>
-            <span className={styles.sessionCard_weekday({ type: cardType })}>
-              {dateInfo.weekday}
-            </span>
-          </>
-        ) : (
-          <span className={styles.sessionCard_time}>日程未定</span>
-        )}
-      </div>
-
-      {/* 情報エリア */}
-      <div className={styles.sessionCard_infoArea}>
-        <h3 className={styles.sessionCard_title}>{displayTitle}</h3>
-        <div className={styles.sessionCard_metaRow}>
+      <div className={styles.myCard_content}>
+        <div>
           {systemName && (
-            <span className={styles.sessionCard_systemBadgeInline}>
-              {systemName}
-            </span>
+            <span className={styles.myCard_system}>{systemName}</span>
           )}
-          <span className={styles.sessionCard_time}>{timeStr}</span>
-          <span className={styles.sessionCard_players}>
-            参加者: {session.participants.length}人
-          </span>
-        </div>
-
-        {showMeta && (session.isReviewed || session.hasVideo) && (
-          <div className={styles.sessionCard_badges}>
-            {session.isReviewed && (
-              <span className={styles.sessionCard_badge}>
-                <Check size={12} />
+          <h3 className={styles.myCard_title}>{displayTitle}</h3>
+          <div className={styles.myCard_meta}>
+            {session.isHost && <span className={styles.myCard_role}>主催</span>}
+            {session.myRole && (
+              <span className={styles.myCard_role}>
+                {getRoleLabel(session.myRole)}
+              </span>
+            )}
+            <span>参加者 {session.participants.length}人</span>
+            {showMeta && session.isReviewed && (
+              <span className={styles.myCard_extra}>
+                <Check size={12} aria-hidden="true" />
                 レビュー済み
               </span>
             )}
-            {session.hasVideo && (
-              <span className={styles.sessionCard_badge}>
-                <FilmSlate size={12} />
+            {showMeta && session.hasVideo && (
+              <span className={styles.myCard_extra}>
+                <FilmSlate size={12} aria-hidden="true" />
                 動画あり
               </span>
             )}
           </div>
-        )}
+        </div>
+        <div className={styles.myCard_schedule}>
+          <Calendar size={16} aria-hidden="true" />
+          <SessionSchedule rows={schedule} />
+        </div>
+        <hr className={styles.myCard_divider} />
+        <div className={styles.myCard_footer}>
+          <span
+            className={styles.myCard_phase({ phase: session.sessionPhase })}
+          >
+            {getPhaseLabel(session.sessionPhase)}
+          </span>
+          <span className={styles.myCard_action}>
+            {actionLabel}
+            <CaretRight size={14} aria-hidden="true" />
+          </span>
+        </div>
       </div>
-
-      {/* 役割バッジ */}
-      <span className={styles.sessionCard_roleBadge({ role: session.myRole })}>
-        {getRoleLabel(session.myRole)}
-      </span>
     </Link>
   );
 };

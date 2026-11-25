@@ -6,7 +6,7 @@ import { FeedbackList } from './FeedbackList';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Feedback/FeedbackList',
+  title: 'Pages/Feedback/一覧/Components/FeedbackList',
   component: FeedbackList,
   parameters: {
     layout: 'padded',

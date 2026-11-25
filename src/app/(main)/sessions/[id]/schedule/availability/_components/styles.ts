@@ -1,4 +1,16 @@
-import { css, cva } from '@/styled-system/css';
+import { css, cva, cx } from '@/styled-system/css';
+import { sectionSurface } from '@/styles/sectionSurface';
+
+export const storyCanvas = css({
+  minH: 'screen',
+  p: { base: '4', md: '6' },
+  bg: { base: 'card.bg', md: 'bg.page' },
+});
+
+export const storyCanvas_content = css({
+  maxW: '[1240px]',
+  mx: 'auto',
+});
 
 export const workspace = css({
   display: 'grid',
@@ -17,21 +29,20 @@ export const leftColumn = css({
   gap: '4',
 });
 
-export const card = css({
-  bg: 'white',
-  borderRadius: '2xl',
-  borderWidth: '1px',
-  borderStyle: 'solid',
-  borderColor: 'gray.100',
-  boxShadow: 'sm',
-});
+export const card = cx(
+  sectionSurface,
+  css({
+    p: '0',
+    pb: '0',
+  }),
+);
 
 export const cardHeader = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: '3',
-  px: '4',
+  px: { base: '0', md: '4' },
   py: '3',
   borderBottomWidth: '1px',
   borderBottomStyle: 'solid',
@@ -41,11 +52,12 @@ export const cardHeader = css({
 export const cardTitle = css({
   fontSize: 'sm',
   fontWeight: 'semibold',
-  color: 'gray.800',
+  color: 'text.title',
 });
 
 export const cardBody = css({
-  p: '4',
+  px: { base: '0', md: '4' },
+  py: '4',
 });
 
 export const desktopSidebar = css({
@@ -281,15 +293,28 @@ export const timeBlockListItemMain = css({
 });
 
 export const timeBlockListItemLabel = css({
+  display: 'grid',
+  gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'auto minmax(0, 1fr)' },
+  alignItems: 'baseline',
+  columnGap: '3',
+  rowGap: '1',
   fontSize: 'sm',
   fontWeight: 'semibold',
   color: 'gray.900',
   lineHeight: '[1.3]',
 });
 
+export const timeBlockListItemTimeGroup = css({
+  display: 'flex',
+  alignItems: 'baseline',
+  flexWrap: 'wrap',
+  columnGap: '2',
+  rowGap: '0.5',
+});
+
 export const timeBlockListItemSub = css({
   fontSize: 'xs',
-  color: 'gray.600',
+  color: 'text.secondary',
 });
 
 export const timeBlockListItemActions = css({

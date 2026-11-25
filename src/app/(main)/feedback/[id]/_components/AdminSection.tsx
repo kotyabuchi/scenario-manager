@@ -133,6 +133,7 @@ export const AdminSection = ({
             <Button
               type="button"
               variant="outline"
+              status="secondary"
               size="sm"
               disabled
               className={styles.adminSection_mergeButton}

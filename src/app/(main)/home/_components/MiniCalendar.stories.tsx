@@ -4,7 +4,7 @@ import { MiniCalendar } from './MiniCalendar';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Dashboard/MiniCalendar',
+  title: 'Pages/Home/ホーム/Components/MiniCalendar',
   component: MiniCalendar,
   tags: ['autodocs'],
   parameters: {

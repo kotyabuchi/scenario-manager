@@ -1,0 +1,34 @@
+import { SessionSchedule } from './SessionSchedule';
+
+import type { Meta, StoryObj } from '@storybook/react';
+
+const meta = {
+  title: 'Components/Blocks/SessionSchedule',
+  component: SessionSchedule,
+} satisfies Meta<typeof SessionSchedule>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+export const MultipleDates: Story = {
+  args: {
+    rows: [
+      {
+        date: '2026-11-01',
+        startTime: '20:00',
+        endTime: '23:00',
+        endDate: null,
+      },
+      { date: '2026-11-02', startTime: '20:00', endTime: null, endDate: null },
+      { date: '2026-11-03', startTime: null, endTime: '18:00', endDate: null },
+      { date: '2026-11-04', startTime: null, endTime: null, endDate: null },
+    ],
+  },
+};
+export const Empty: Story = { args: { rows: [] } };
+
+export const DetailDates: Story = {
+  args: {
+    ...MultipleDates.args,
+    rows: MultipleDates.args.rows,
+    size: 'detail',
+  },
+};

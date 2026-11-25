@@ -6,7 +6,7 @@ import { FilterPanel } from './FilterPanel';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Sessions/一覧/FilterPanel',
+  title: 'Pages/Sessions/履歴/Components/FilterPanel',
   component: FilterPanel,
   tags: ['autodocs'],
 } satisfies Meta<typeof FilterPanel>;

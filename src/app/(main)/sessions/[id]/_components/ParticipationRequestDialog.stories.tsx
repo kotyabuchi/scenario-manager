@@ -7,7 +7,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 // --- Meta ---
 
 const meta = {
-  title: 'Sessions/詳細/ダイアログ/ParticipationRequestDialog',
+  title: 'Pages/Sessions/詳細/Components/ダイアログ/ParticipationRequestDialog',
   component: ParticipationRequestDialog,
   tags: ['autodocs'],
   parameters: {

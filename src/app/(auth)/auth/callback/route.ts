@@ -75,6 +75,7 @@ type AuthMessage =
 
 const createPopupResponse = (message: AuthMessage) => {
   const serializedMessage = JSON.stringify(message).replaceAll('<', '\\u003c');
+  const serializedBackslash = JSON.stringify('\\');
   const html = `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"><title>認証中...</title></head>
@@ -96,7 +97,7 @@ const createPopupResponse = (message: AuthMessage) => {
       const key = 'scenario-manager:auth-return-to';
       const saved = window.sessionStorage.getItem(key);
       window.sessionStorage.removeItem(key);
-      if (saved && saved.startsWith('/') && !saved.startsWith('//') && !saved.includes('\\') && !saved.startsWith('/auth/')) {
+      if (saved && saved.startsWith('/') && !saved.startsWith('//') && !saved.includes(${serializedBackslash}) && !saved.startsWith('/auth/')) {
         returnTo = saved;
       }
     } catch {

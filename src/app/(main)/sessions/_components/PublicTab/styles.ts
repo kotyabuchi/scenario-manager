@@ -1,12 +1,8 @@
 import { css } from '@/styled-system/css';
 
 export const contentArea_public = css({
-  maxW: '[1440px]',
-  mx: 'auto',
   w: 'full',
-  pt: '6',
-  px: '8',
-  pb: '8',
+  minW: '0',
   display: 'flex',
   flexDirection: 'column',
   gap: '5',
@@ -16,6 +12,8 @@ export const resultHeader = css({
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
+  flexWrap: 'wrap',
+  gap: '2',
 });
 
 export const resultHeader_count = css({
@@ -27,6 +25,7 @@ export const resultHeader_sortArea = css({
   display: 'flex',
   gap: '2',
   alignItems: 'center',
+  ml: 'auto',
 });
 
 export const resultHeader_sortLabel = css({
@@ -36,8 +35,22 @@ export const resultHeader_sortLabel = css({
   flexShrink: 0,
 });
 
-export const moreButtonArea = css({
+export const resultEnd = css({
+  fontSize: 'xs',
+  color: 'text.secondary',
+});
+
+export const publicWorkspace = css({
   display: 'flex',
-  justifyContent: 'center',
-  pt: '4',
+  flexDirection: 'column',
+  gap: '4',
+  minW: '0',
+  p: { base: '3', md: '4' },
+  borderWidth: '1px',
+  borderStyle: 'solid',
+  borderColor: 'lightGreen.border',
+  borderRadius: '2xl',
+  bg: 'bg.card',
+  shadow: 'card.default',
+  containerType: 'inline-size',
 });

@@ -64,6 +64,7 @@ export const MemberListItem = ({
           aria-label={`${user.nickname}を削除`}
           onClick={onRemove}
           variant="ghost"
+          status="secondary"
           size="sm"
         >
           <Trash size={16} />

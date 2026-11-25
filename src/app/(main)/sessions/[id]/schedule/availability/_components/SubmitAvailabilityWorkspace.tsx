@@ -11,6 +11,7 @@ import { SelectedTimeBlocksStickyBar } from './SelectedTimeBlocksStickyBar';
 import { SubmitSidebarContent } from './SubmitSidebarContent';
 import * as styles from './styles';
 
+import { markSessionListsDirty } from '@/app/(main)/sessions/_components/SessionListSession';
 import { Button } from '@/components/elements/button/button';
 import {
   isOverlappingTimeBlock,
@@ -190,6 +191,7 @@ export const SubmitAvailabilityWorkspace = ({
         setMessage({ tone: 'error', text: result.error.message });
         return;
       }
+      markSessionListsDirty();
       setMessage({ tone: 'success', text: 'スケジュールを保存しました。' });
     });
   };

@@ -7,6 +7,7 @@ import { ApplicationApprovalContent } from './_components/ApplicationApprovalCon
 import { getApplications, getSessionBasicInfo } from './adapter';
 import * as styles from './styles';
 
+import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
 import { PageHeader } from '@/components/blocks/PageHeader';
 
 import type { Route } from 'next';
@@ -17,10 +18,19 @@ export const metadata = {
 
 type PageProps = {
   params: Promise<{ id: string }>;
+  searchParams?: Promise<{ detailReturnTo?: string | string[] }>;
 };
 
-export default async function ApplicationsPage({ params }: PageProps) {
+export default async function ApplicationsPage({
+  params,
+  searchParams,
+}: PageProps) {
   const { id } = await params;
+  const query = await searchParams;
+  const detailReturnTo = resolveSessionDetailReturnTo(
+    query?.detailReturnTo,
+    id,
+  );
 
   if (!id) {
     notFound();
@@ -35,7 +45,7 @@ export default async function ApplicationsPage({ params }: PageProps) {
   // 認可チェック（GM/作成者のみアクセス可能）
   const isManager = await isSessionManager(id, currentUserId);
   if (!isManager) {
-    redirect(`/sessions/${id}`);
+    redirect(detailReturnTo);
   }
 
   // データ並列取得
@@ -57,7 +67,7 @@ export default async function ApplicationsPage({ params }: PageProps) {
 
   return (
     <div className={styles.pageContainer}>
-      <PageHeader backHref={`/sessions/${id}` as Route} title="参加申請管理" />
+      <PageHeader backHref={detailReturnTo} title="参加申請管理" />
 
       <div className={styles.mainContent}>
         <ApplicationApprovalContent

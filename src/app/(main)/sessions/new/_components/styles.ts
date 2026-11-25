@@ -1,32 +1,26 @@
-import { css } from '@/styled-system/css';
+import { css, cx } from '@/styled-system/css';
+import { sectionSurface } from '@/styles/sectionSurface';
 
-// フォームカード（maxW: 800px, overflow hidden でフッターの hr がカード端まで伸びる）
 export const form_card = css({
-  bg: 'white',
-  borderRadius: '0',
-  shadow: '[none]',
   w: 'full',
   maxW: '[800px]',
-  overflow: 'hidden',
-  lg: {
-    borderRadius: '2xl',
-    shadow: 'card.default',
-  },
 });
 
-// カード内部のコンテンツエリア
 export const form_body = css({
-  p: '8',
   display: 'flex',
   flexDirection: 'column',
-  gap: '8',
+  gap: { base: '6', md: '5' },
 });
 
-export const form_section = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '5',
-});
+export const form_section = cx(
+  sectionSurface,
+  css({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '5',
+    minW: '0',
+  }),
+);
 
 export const form_sectionHeader = css({
   display: 'flex',
@@ -40,12 +34,6 @@ export const form_sectionHeader = css({
 export const form_sectionIcon = css({
   color: 'primary.default',
   fontSize: 'xl',
-});
-
-export const form_divider = css({
-  border: 'none',
-  h: '[1px]',
-  bg: 'gray.200',
 });
 
 export const form_charCount = css({
@@ -216,6 +204,14 @@ export const form_membersEmpty = css({
 export const form_submitArea = css({
   display: 'flex',
   justifyContent: 'flex-end',
+});
+
+export const form_storyCanvas = css({
+  bg: { base: 'card.bg', md: 'bg.page' },
+  minH: 'screen',
+  p: { base: '4', md: '8' },
+  display: 'flex',
+  justifyContent: 'center',
 });
 
 export const scenario_select_divider = css({

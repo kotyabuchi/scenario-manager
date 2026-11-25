@@ -1,21 +1,26 @@
-import { UsersThreeIcon } from '@phosphor-icons/react/ssr';
+'use client';
 
+import { Users, UsersThreeIcon } from '@phosphor-icons/react/ssr';
+import { usePathname, useSearchParams } from 'next/navigation';
+
+import { sessionSubpageHref } from '../../../routeState';
 import * as styles from '../../styles';
 import { ParticipantCard } from './ParticipantCard';
 
 import { LinkButton } from '@/components/elements/link-button';
 import { SessionPhases } from '@/db/enum';
 
-import type { ParticipantWithUser, UserRole } from '../../../interface';
+import type { SessionParticipantView, UserRole } from '../../../interface';
 
 type ParticipantsSectionProps = {
-  participants: ParticipantWithUser[];
+  participants: SessionParticipantView[];
   userRole: UserRole;
   currentUserId: string | null;
   maxPlayer: number | null;
   creatorUserId: string;
   sessionId: string;
   sessionPhase: string;
+  embedded?: boolean;
 };
 
 export const ParticipantsSection = ({
@@ -26,7 +31,10 @@ export const ParticipantsSection = ({
   creatorUserId,
   sessionId,
   sessionPhase,
+  embedded = false,
 }: ParticipantsSectionProps) => {
+  const pathname = usePathname();
+  const search = useSearchParams();
   const confirmedParticipants = participants.filter(
     (participant) => participant.participantStatus === 'CONFIRMED',
   );
@@ -51,9 +59,12 @@ export const ParticipantsSection = ({
   });
 
   return (
-    <section className={styles.card}>
+    <section className={embedded ? styles.embeddedSection : styles.card}>
       {/* ヘッダー */}
-      <div className={styles.cardHeader}>
+      <div
+        className={styles.cardHeader}
+        data-section-heading={embedded || undefined}
+      >
         <div className={styles.cardTitle}>
           <UsersThreeIcon
             size={20}
@@ -63,19 +74,25 @@ export const ParticipantsSection = ({
           <h2>参加者</h2>
         </div>
         <div className={styles.sessionActions_secondaryGroup}>
+          <span className={styles.participants_count}>{countLabel}</span>
           {userRole === 'manager' &&
             (sessionPhase === SessionPhases.RECRUITING.value ||
               sessionPhase === SessionPhases.PREPARATION.value) && (
               <LinkButton
-                href={`/sessions/${sessionId}/applications`}
+                href={sessionSubpageHref(
+                  'applications',
+                  sessionId,
+                  pathname,
+                  new URLSearchParams(search.toString()),
+                )}
                 variant="outline"
-                status="primary"
+                status="secondary"
                 size="sm"
               >
+                <Users size={16} aria-hidden="true" />
                 申請管理
               </LinkButton>
             )}
-          <span className={styles.participants_count}>{countLabel}</span>
         </div>
       </div>
 

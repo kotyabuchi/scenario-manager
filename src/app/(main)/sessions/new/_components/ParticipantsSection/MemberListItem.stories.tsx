@@ -5,7 +5,7 @@ import { MemberListItem } from './MemberListItem';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Sessions/作成フォーム/MemberListItem',
+  title: 'Pages/Sessions/作成/Components/MemberListItem',
   component: MemberListItem,
   tags: ['autodocs'],
   parameters: {

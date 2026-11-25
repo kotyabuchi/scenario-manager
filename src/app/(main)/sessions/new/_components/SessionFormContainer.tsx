@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { createSessionAction } from '../actions';
 import { SessionForm } from './SessionForm';
 
+import { markSessionListsDirty } from '@/app/(main)/sessions/_components/SessionListSession';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
 
 import type { SystemSummary } from '../interface';
@@ -28,6 +29,7 @@ export const SessionFormContainer = ({
     startTransition(async () => {
       const result = await createSessionAction(data);
 
+      if (result.success) markSessionListsDirty();
       if (!result.success) {
         addMessage('danger', result.error?.message ?? '作成に失敗しました');
       } else {

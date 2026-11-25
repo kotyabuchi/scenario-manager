@@ -1,57 +1,65 @@
 import { css, cva } from '@/styled-system/css';
 
 export const publicCard = css({
-  w: '[320px]',
-  bg: 'white',
-  borderRadius: 'xl',
-  shadow: '[0 4px 16px 0 rgba(0, 0, 0, 0.06)]',
-  overflow: 'hidden',
+  w: 'full',
+  display: 'flex',
+  minW: '0',
+  bg: 'card.bg',
+  borderWidth: '1px',
+  borderStyle: 'solid',
+  borderColor: 'lightGreen.border',
+  borderRadius: '2xl',
+  shadow: 'card.default',
   cursor: 'pointer',
   transitionProperty: 'common',
   transitionDuration: 'normal',
   _hover: {
-    shadow: '[0 8px 24px 0 rgba(0, 0, 0, 0.12)]',
+    shadow: 'card.hover',
     transform: '[translateY(-2px)]',
   },
 });
 
-export const publicCard_thumbnail = css({
-  h: '[100px]',
-  bg: '[linear-gradient(135deg, #667eea 0%, #764ba2 100%)]',
-  position: 'relative',
+export const publicCard_selected = css({
+  bg: 'primary.subtleHover',
+  borderColor: 'border.focus',
+  boxShadow: 'card.hover',
 });
 
 export const publicCard_systemBadge = css({
-  position: 'absolute',
-  bottom: '0',
-  right: '0',
-  bg: 'primary.500',
-  color: 'white',
-  fontSize: '[11px]',
+  alignSelf: 'flex-start',
+  maxW: 'full',
+  bg: 'primary.subtle',
+  color: 'primary.text',
+  fontSize: 'xs',
   fontWeight: 'semibold',
+  px: '2.5',
   py: '1',
-  px: '2',
-  borderRadius: '[0 0 8px 0]',
+  borderRadius: 'md',
+  truncate: true,
 });
 
 export const publicCard_content = css({
   p: '4',
   display: 'flex',
+  flex: '1',
   flexDirection: 'column',
-  gap: '3',
+  gap: '2.5',
 });
 
 export const publicCard_title = css({
   fontSize: '[16px]',
   fontWeight: 'semibold',
-  color: 'gray.800',
+  color: 'text.title',
   lineClamp: 2,
 });
 
 export const publicCard_meta = css({
   display: 'flex',
+  order: '1',
+  mt: 'auto',
   gap: '4',
   alignItems: 'center',
+  flexWrap: 'wrap',
 });
 
 export const publicCard_metaItem = css({
@@ -59,13 +67,13 @@ export const publicCard_metaItem = css({
   alignItems: 'center',
   gap: '1',
   fontSize: '[13px]',
-  color: 'gray.500',
+  color: 'text.secondary',
 });
 
 export const publicCard_metaIcon = css({
   w: '[14px]',
   h: '[14px]',
-  color: 'gray.500',
+  color: 'icon.default',
 });
 
 export const publicCard_tags = css({
@@ -135,27 +143,37 @@ export const publicCard_seatWarning = css({
 });
 
 export const sessionCard_horizontal = css({
-  bg: 'white',
-  borderRadius: 'xl',
-  shadow: '[0 4px 16px 0 rgba(0, 0, 0, 0.06)]',
-  display: 'flex',
+  bg: 'card.bg',
+  borderWidth: '1px',
+  borderStyle: 'solid',
+  borderColor: 'lightGreen.border',
+  borderRadius: '2xl',
+  shadow: 'card.default',
+  display: 'grid',
+  gridTemplateColumns: {
+    base: 'minmax(0, 1fr) auto',
+    md: '80px minmax(0, 1fr) auto',
+  },
   gap: '4',
-  p: '5',
+  p: { base: '4', md: '5' },
   alignItems: 'center',
   cursor: 'pointer',
   transitionProperty: 'common',
   transitionDuration: 'normal',
   _hover: {
-    shadow: '[0 8px 24px 0 rgba(0, 0, 0, 0.12)]',
+    shadow: 'card.hover',
     transform: '[translateY(-2px)]',
   },
 });
 
 export const sessionCard_dateArea = css({
-  w: '[80px]',
+  gridColumn: '1',
+  gridRow: '1',
+  w: { base: 'auto', md: '[80px]' },
   display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
+  flexDirection: { base: 'row', md: 'column' },
+  alignItems: { base: 'baseline', md: 'center' },
+  gap: { base: '1', md: '0' },
   flexShrink: 0,
 });
 
@@ -177,7 +195,7 @@ export const sessionCard_month = cva({
 
 export const sessionCard_day = cva({
   base: {
-    fontSize: '[32px]',
+    fontSize: { base: 'md', md: '[32px]' },
     fontWeight: 'bold',
   },
   variants: {
@@ -209,7 +227,10 @@ export const sessionCard_weekday = cva({
 });
 
 export const sessionCard_infoArea = css({
+  gridColumn: { base: '1 / -1', md: '2' },
+  gridRow: { base: '2', md: '1' },
   flex: '[1]',
+  minW: '0',
   display: 'flex',
   flexDirection: 'column',
   gap: '2',
@@ -218,23 +239,25 @@ export const sessionCard_infoArea = css({
 export const sessionCard_title = css({
   fontSize: '[16px]',
   fontWeight: 'semibold',
-  color: 'gray.800',
+  color: 'text.title',
 });
 
 export const sessionCard_metaRow = css({
   display: 'flex',
-  gap: '4',
+  gap: '2',
   alignItems: 'center',
+  flexWrap: 'wrap',
 });
 
 export const sessionCard_systemBadgeInline = css({
-  bg: 'primary.500',
-  color: 'white',
+  bg: 'primary.subtle',
+  color: 'primary.text',
   fontSize: '[11px]',
   fontWeight: 'semibold',
-  borderRadius: 'sm',
+  borderRadius: 'md',
   py: '1',
   px: '2',
+  maxW: 'full',
 });
 
 export const sessionCard_time = css({
@@ -249,6 +272,8 @@ export const sessionCard_players = css({
 
 export const sessionCard_roleBadge = cva({
   base: {
+    gridColumn: { base: '2', md: '3' },
+    gridRow: '1',
     borderRadius: 'md',
     py: '1.5',
     px: '3',
@@ -277,6 +302,7 @@ export const sessionCard_roleBadge = cva({
 export const sessionCard_badges = css({
   display: 'flex',
   gap: '2',
+  flexWrap: 'wrap',
   mt: '[4px]',
 });
 
@@ -290,4 +316,109 @@ export const sessionCard_badge = css({
   color: 'gray.500',
   bg: 'gray.100',
   borderRadius: 'sm',
+});
+
+export const myCard_content = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2.5',
+  p: '3',
+  flex: '1',
+  minW: '0',
+});
+export const myCard_system = css({
+  display: 'block',
+  fontSize: 'xs',
+  fontWeight: 'medium',
+  color: 'primary.text',
+  mb: '1',
+  overflowWrap: 'anywhere',
+});
+export const myCard_title = css({
+  fontSize: '[17px]',
+  fontWeight: 'semibold',
+  lineHeight: 'normal',
+  color: 'text.title',
+  overflowWrap: 'anywhere',
+});
+export const myCard_meta = css({
+  display: 'flex',
+  alignItems: 'center',
+  flexWrap: 'wrap',
+  gap: '1.5',
+  mt: '2',
+  fontSize: 'xs',
+  color: 'text.secondary',
+});
+export const myCard_role = css({
+  borderRadius: 'full',
+  bg: 'button.subtleBg',
+  color: 'text.secondary',
+  px: '2',
+  py: '0.5',
+  fontSize: 'xs',
+});
+export const myCard_extra = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '1',
+});
+export const myCard_schedule = css({
+  display: 'flex',
+  alignItems: 'flex-end',
+  gap: '2',
+  color: 'primary.text',
+  fontSize: 'sm',
+  mt: 'auto',
+  minW: '0',
+  '& > svg': { flexShrink: '0', color: 'icon.default', mb: '0.5' },
+});
+export const myCard_divider = css({
+  border: 'none',
+  borderTopWidth: '1px',
+  borderTopStyle: 'solid',
+  borderTopColor: 'border.subtle',
+  m: '0',
+});
+export const myCard_footer = css({
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  flexWrap: 'wrap',
+  gap: '2',
+  minW: '0',
+});
+export const myCard_action = css({
+  display: 'inline-flex',
+  gap: '1',
+  alignItems: 'center',
+  fontSize: 'xs',
+  color: 'primary.text',
+  textDecoration: 'underline',
+  textUnderlineOffset: '4px',
+  ml: 'auto',
+});
+export const myCard_phase = cva({
+  base: {
+    borderRadius: 'full',
+    px: '2',
+    py: '1',
+    fontSize: 'xs',
+    fontWeight: 'medium',
+  },
+  variants: {
+    phase: {
+      RECRUITING: { bg: 'primary.subtle', color: 'primary.text' },
+      PREPARATION: { bg: 'primary.subtleHover', color: 'primary.text' },
+      IN_PROGRESS: { bg: 'info.subtle', color: 'info.text' },
+      COMPLETED: { bg: 'button.subtleBg', color: 'text.secondary' },
+      CANCELLED: { bg: 'error.subtle', color: 'error.text' },
+    },
+  },
+});
+
+export const publicCard_seats = css({
+  fontSize: 'md',
+  fontWeight: 'semibold',
+  color: 'primary.text',
 });

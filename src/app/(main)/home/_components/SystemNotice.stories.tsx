@@ -3,7 +3,7 @@ import { SystemNotice } from './SystemNotice';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Dashboard/SystemNotice',
+  title: 'Pages/Home/ホーム/Components/SystemNotice',
   component: SystemNotice,
   tags: ['autodocs'],
   parameters: {

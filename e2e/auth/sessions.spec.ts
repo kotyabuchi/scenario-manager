@@ -11,31 +11,54 @@ test.describe('セッション認証済み機能', () => {
 
   test.beforeEach(async ({ page }) => {
     sessionsPage = new SessionsPage(page);
-    await sessionsPage.goto();
+    await sessionsPage.gotoPersonal('upcoming');
   });
 
-  test('「参加予定」タブがクリック可能', async () => {
-    await expect(sessionsPage.upcomingTabButton).toBeEnabled();
+  test('個人セッション一覧に参加予定と日程調整が表示される', async ({
+    page,
+  }) => {
+    await expect(page.getByRole('heading', { name: '参加予定' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: '日程調整・募集中' }),
+    ).toBeVisible();
   });
 
-  test('「参加予定」タブ切替でコンテンツが表示される', async ({ page }) => {
-    await sessionsPage.upcomingTabButton.click();
-    await expect(page).toHaveURL(/tab=upcoming/);
-    // タブコンテンツが読み込まれる（ローディング後に表示）
-    await page.waitForLoadState('domcontentloaded');
+  test('個人一覧に履歴への導線がある', async ({ page }) => {
+    await expect(page.getByRole('link', { name: '履歴を見る' })).toBeVisible();
+    await expect(page.getByRole('tablist')).toHaveCount(0);
   });
 
-  test('「参加履歴」タブ切替でコンテンツが表示される', async ({ page }) => {
-    await sessionsPage.historyTabButton.click();
-    await expect(page).toHaveURL(/tab=history/);
-    await page.waitForLoadState('domcontentloaded');
+  test('履歴へ移動して個人一覧に戻れる', async ({ page }) => {
+    await page.getByRole('link', { name: '履歴を見る' }).click();
+    await expect(page).toHaveURL(/\/sessions\/history$/);
+    await expect(
+      page.getByRole('heading', { name: 'セッション履歴', level: 1 }),
+    ).toBeVisible();
+    await page.getByRole('link', { name: 'セッション一覧に戻る' }).click();
+    await expect(page).toHaveURL(/\/sessions$/);
   });
 
-  test('「参加予定」タブでソートが変更可能', async ({ page }) => {
-    await sessionsPage.gotoTab('upcoming');
-    // ソートUIが存在する
-    const sortArea = page.getByText('並び替え');
-    await expect(sortArea).toBeVisible();
+  test('個人一覧のソートを変更するとURLに反映される', async ({ page }) => {
+    await page
+      .getByRole('combobox', { name: '各グループ内の並び替え' })
+      .click();
+    await page.getByRole('option', { name: '登録日順' }).click();
+    await expect(page).toHaveURL(/upcomingSort=created_desc/);
+  });
+
+  test('旧履歴URLからフィルターを保持して履歴へ移行する', async ({ page }) => {
+    await page.goto(
+      '/sessions?tab=history&roles=player&statuses=completed&historySort=date_asc',
+    );
+    await expect(page).toHaveURL(/\/sessions\/history\?/);
+    const query = new URL(page.url()).searchParams;
+    expect(query.get('roles')).toBe('player');
+    expect(query.get('statuses')).toBe('completed');
+    expect(query.get('historySort')).toBe('date_asc');
+    expect(query.has('tab')).toBe(false);
+    await expect(
+      page.getByRole('heading', { name: 'セッション履歴', level: 1 }),
+    ).toBeVisible();
   });
 
   test('セッション作成ページが表示される', async ({ page }) => {

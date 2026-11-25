@@ -5,7 +5,7 @@ import { ScenarioSelectedCard } from './ScenarioSelectedCard';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Sessions/作成フォーム/ScenarioSelectedCard',
+  title: 'Pages/Sessions/作成/Components/ScenarioSelectedCard',
   component: ScenarioSelectedCard,
   tags: ['autodocs'],
   parameters: {

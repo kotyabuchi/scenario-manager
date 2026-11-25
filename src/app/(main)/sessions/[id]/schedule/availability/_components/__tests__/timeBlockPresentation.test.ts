@@ -69,16 +69,15 @@ describe('calcSelectedTimeBlocksTotalMinutes', () => {
 });
 
 describe('formatTimeBlockDateTimeRange', () => {
-  it('同一日のタイムブロックは「M/d (E) HH:mm - HH:mm」形式で表示する', () => {
+  it('同一日のタイムブロックは日本語の曜日と時間帯を分けて表示する', () => {
     // 2時間差のタイムブロック（どのタイムゾーンでも同一日になる）
     const result = formatTimeBlockDateTimeRange({
       startAt: '2025-03-15T10:00:00+09:00',
       endAt: '2025-03-15T12:00:00+09:00',
     });
 
-    expect(result.primary).toMatch(
-      /\d{1,2}\/\d{1,2} \(\w+\) \d{2}:\d{2} - \d{2}:\d{2}/,
-    );
+    expect(result.dateLabel).toMatch(/\d{1,2}\/\d{1,2} \([日月火水木金土]\)/);
+    expect(result.timeLabel).toMatch(/\d{2}:\d{2} - \d{2}:\d{2}/);
     expect(result.secondary).toBe('2時間');
   });
 
@@ -91,7 +90,7 @@ describe('formatTimeBlockDateTimeRange', () => {
 
     // 開始と終了それぞれに「日付 (曜日) 時刻」が含まれる
     expect(result.primary).toMatch(
-      /\d{1,2}\/\d{1,2} \(\w+\) \d{2}:\d{2} - \d{1,2}\/\d{1,2} \(\w+\) \d{2}:\d{2}/,
+      /\d{1,2}\/\d{1,2} \([日月火水木金土]\) \d{2}:\d{2} - \d{1,2}\/\d{1,2} \([日月火水木金土]\) \d{2}:\d{2}/,
     );
   });
 

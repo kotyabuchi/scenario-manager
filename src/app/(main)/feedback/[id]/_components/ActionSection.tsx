@@ -76,7 +76,7 @@ export const ActionSection = ({
         <>
           <Button
             variant="outline"
-            status="primary"
+            status="secondary"
             size="sm"
             onClick={() => setIsEditModalOpen(true)}
             aria-label="このフィードバックを編集"

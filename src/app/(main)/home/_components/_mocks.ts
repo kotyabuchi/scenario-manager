@@ -86,6 +86,7 @@ export const mockUpcomingSessions: UpcomingSession[] = [
       system: {
         systemId: 'system-1',
         name: 'クトゥルフ神話TRPG',
+        color: 'oklch(0.674 0.103 245)',
         createdAt: '2025-01-01T00:00:00Z',
         updatedAt: '2025-01-01T00:00:00Z',
       },
@@ -153,6 +154,7 @@ export const mockUpcomingSessions: UpcomingSession[] = [
       system: {
         systemId: 'system-2',
         name: 'エモクロアTRPG',
+        color: 'oklch(0.674 0.103 245)',
         createdAt: '2025-01-01T00:00:00Z',
         updatedAt: '2025-01-01T00:00:00Z',
       },
@@ -191,6 +193,7 @@ export const mockUpcomingSessions: UpcomingSession[] = [
       system: {
         systemId: 'system-1',
         name: 'クトゥルフ神話TRPG',
+        color: 'oklch(0.674 0.103 245)',
         createdAt: '2025-01-01T00:00:00Z',
         updatedAt: '2025-01-01T00:00:00Z',
       },
@@ -275,6 +278,7 @@ export const mockCompletedSession: UpcomingSession = {
     system: {
       systemId: 'system-1',
       name: 'クトゥルフ神話TRPG',
+      color: 'oklch(0.674 0.103 245)',
       createdAt: '2025-01-01T00:00:00Z',
       updatedAt: '2025-01-01T00:00:00Z',
     },
@@ -361,6 +365,7 @@ export const mockNewScenarios: NewScenario[] = [
     system: {
       systemId: 'system-1',
       name: 'クトゥルフ神話TRPG',
+      color: 'oklch(0.674 0.103 245)',
       createdAt: '2025-01-01T00:00:00Z',
       updatedAt: '2025-01-01T00:00:00Z',
     },
@@ -383,6 +388,7 @@ export const mockNewScenarios: NewScenario[] = [
     system: {
       systemId: 'system-2',
       name: 'エモクロアTRPG',
+      color: 'oklch(0.674 0.103 245)',
       createdAt: '2025-01-01T00:00:00Z',
       updatedAt: '2025-01-01T00:00:00Z',
     },
@@ -404,6 +410,7 @@ export const mockNewScenarios: NewScenario[] = [
     system: {
       systemId: 'system-1',
       name: 'クトゥルフ神話TRPG',
+      color: 'oklch(0.674 0.103 245)',
       createdAt: '2025-01-01T00:00:00Z',
       updatedAt: '2025-01-01T00:00:00Z',
     },

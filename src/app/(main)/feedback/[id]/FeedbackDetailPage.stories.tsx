@@ -1,3 +1,4 @@
+import { PageStoryFrame } from '../../../../../.storybook/components/PageStoryFrame';
 import {
   mockComments,
   mockFeedbackDetail,
@@ -10,7 +11,6 @@ import { FeedbackDetailContent } from './_components/FeedbackDetailContent';
 import * as styles from './styles';
 
 import { PageHeader } from '@/components/blocks/PageHeader/PageHeader';
-import { AuthProvider } from '@/context';
 
 import type { Meta, StoryObj } from '@storybook/react';
 import type { Route } from 'next';
@@ -78,19 +78,20 @@ const FeedbackDetailPageLayout = ({
 );
 
 const meta = {
-  title: 'Feedback/Page/FeedbackDetailPage',
+  title: 'Pages/Feedback/詳細',
   component: FeedbackDetailPageLayout,
   parameters: {
     layout: 'fullscreen',
     nextjs: {
       appDirectory: true,
+      navigation: { pathname: '/feedback/01ARZ3NDEKTSV4RRFFQ69G5FAV' },
     },
   },
   decorators: [
-    (Story) => (
-      <AuthProvider initialUser={mockUser}>
+    (Story, context) => (
+      <PageStoryFrame user={context.args.isLoggedIn ? mockUser : null}>
         <Story />
-      </AuthProvider>
+      </PageStoryFrame>
     ),
   ],
 } satisfies Meta<typeof FeedbackDetailPageLayout>;

@@ -4,7 +4,7 @@ import { CalendarView } from './CalendarView';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Sessions/一覧/CalendarView',
+  title: 'Pages/Sessions/一覧/Components/CalendarView',
   component: CalendarView,
   tags: ['autodocs'],
 } satisfies Meta<typeof CalendarView>;
@@ -19,21 +19,18 @@ const mockSessions = [
     sessionName: '深淵の呼び声',
     myRole: 'KEEPER',
     scheduleDate: '2026-03-20T14:00:00Z',
-    scheduledAt: '2026-03-20T14:00:00Z',
   }),
   createMySession({
     gameSessionId: '01HSESSION0000000000000002',
     sessionName: '星辰の間',
     myRole: 'PLAYER',
     scheduleDate: '2026-03-25T14:00:00Z',
-    scheduledAt: '2026-03-25T14:00:00Z',
   }),
   createMySession({
     gameSessionId: '01HSESSION0000000000000003',
     sessionName: '霧の彼方',
     myRole: 'PLAYER',
     scheduleDate: null,
-    scheduledAt: null,
     sessionPhase: 'RECRUITING',
   }),
   createMySession({
@@ -41,7 +38,6 @@ const mockSessions = [
     sessionName: '闇の儀式',
     myRole: 'KEEPER',
     scheduleDate: '2026-03-20T18:00:00Z',
-    scheduledAt: '2026-03-20T18:00:00Z',
   }),
 ];
 

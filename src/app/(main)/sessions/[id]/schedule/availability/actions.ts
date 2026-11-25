@@ -12,6 +12,7 @@ import {
 import { replaceAvailabilityTimeBlocks } from './adapter';
 import { saveAvailabilityTimeBlocksSchema } from './schema';
 
+import { revalidateSession } from '@/app/(main)/sessions/revalidateSession';
 import { ParticipantStatuses } from '@/db/enum';
 import { getAppLogger } from '@/lib/logger';
 import { createDbClient } from '@/lib/supabase/server';
@@ -90,7 +91,7 @@ export const saveAvailabilityTimeBlocksAction = async (
       return err(result.error);
     }
 
-    revalidatePath(`/sessions/${sessionId}`);
+    revalidateSession(sessionId);
     revalidatePath(`/sessions/${sessionId}/schedule/availability`);
     revalidatePath(`/sessions/${sessionId}/schedule/confirm`);
 

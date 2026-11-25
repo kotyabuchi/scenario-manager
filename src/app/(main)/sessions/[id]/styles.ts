@@ -1,4 +1,5 @@
-import { css, cva } from '@/styled-system/css';
+import { css, cva, cx } from '@/styled-system/css';
+import { sectionSurface } from '@/styles/sectionSurface';
 
 // ========================================
 // ページレイアウト
@@ -7,7 +8,7 @@ export const pageContainer = css({
   display: 'flex',
   flexDirection: 'column',
   minH: 'screen',
-  bg: 'gray.50',
+  bg: { base: 'card.bg', md: 'bg.page' },
 });
 
 export const mainContent = css({
@@ -18,22 +19,20 @@ export const mainContent = css({
   py: { base: '6', md: '8' },
 });
 
-export const phaseOverview = css({
-  bg: 'bg.card',
-  borderRadius: 'xl',
-  borderWidth: '[1px]',
-  borderStyle: 'solid',
-  borderColor: 'gray.100',
-  shadow: 'card.default',
-  p: { base: '4', md: '5' },
-  mb: '6',
-});
+export const phaseOverview = cx(
+  sectionSurface,
+  css({
+    mb: '6',
+  }),
+);
 
 export const phaseOverview_header = css({
+  position: 'relative',
   display: 'flex',
-  alignItems: 'center',
+  alignItems: 'flex-start',
   justifyContent: 'space-between',
   gap: '3',
+  pr: '12',
   mb: '4',
   flexWrap: 'wrap',
 });
@@ -51,42 +50,14 @@ export const phaseOverview_title = css({
   color: 'text.body',
 });
 
-export const phaseOverview_statusBadge = cva({
-  base: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '1.5',
-    px: '3',
-    py: '1',
-    borderRadius: 'full',
-    fontSize: 'xs',
-    fontWeight: 'medium',
-    color: 'primary.default',
-    bg: 'primary.50',
-    borderWidth: '[1px]',
-    borderStyle: 'solid',
-    borderColor: 'primary.100',
-  },
-  variants: {
-    cancelled: {
-      true: {
-        color: 'red.700',
-        bg: 'red.50',
-        borderColor: 'red.100',
-      },
-    },
-  },
-});
-
 export const phaseOverview_trackWrap = css({
-  overflowX: 'auto',
   pb: '1',
 });
 
 export const phaseOverview_track = css({
   display: 'grid',
   gridTemplateColumns: '[repeat(4,minmax(0,1fr))]',
-  minW: '[680px]',
+  minW: '0',
   gap: '0',
 });
 
@@ -253,17 +224,10 @@ export const pageTitle = css({
   letterSpacing: 'tight',
 });
 
-export const headerActions = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-  alignSelf: { base: 'stretch', md: 'auto' },
-  minW: '0',
-  justifyContent: 'flex-end',
-});
-
 export const pageGrid = css({
   display: 'grid',
+  minW: '0',
+  gridTemplateColumns: 'minmax(0, 1fr)',
   gap: '6',
   lg: {
     gridTemplateColumns: '[repeat(12, 1fr)]',
@@ -272,6 +236,7 @@ export const pageGrid = css({
 
 export const mainColumn = css({
   display: 'flex',
+  minW: '0',
   flexDirection: 'column',
   gap: '6',
   order: '[1]',
@@ -282,6 +247,7 @@ export const mainColumn = css({
 
 export const sidebarColumn = css({
   display: 'flex',
+  minW: '0',
   flexDirection: 'column',
   gap: '6',
   order: '[2]',
@@ -293,20 +259,66 @@ export const sidebarColumn = css({
 // ========================================
 // カード共通
 // ========================================
-export const card = css({
-  position: 'relative',
-  overflow: 'hidden',
+export const card = cx(
+  sectionSurface,
+  css({
+    position: 'relative',
+    overflow: 'hidden',
+  }),
+);
+
+export const embeddedSection = css({
+  py: '5',
+  minW: '0',
+  '& [data-section-heading]': {
+    p: '3',
+    bg: 'lightGreen.bg',
+    borderRadius: '0',
+    borderLeftWidth: '3px',
+    borderLeftStyle: 'solid',
+    borderLeftColor: 'primary.default',
+    mb: '4',
+  },
+  '& [data-section-heading] h2': {
+    fontSize: { base: 'md', md: 'lg' },
+    fontWeight: 'semibold',
+    whiteSpace: 'normal',
+    overflowWrap: 'anywhere',
+  },
+  '& [data-section-heading] > div:first-child > svg': { display: 'none' },
+});
+
+export const detailFrame = css({
   bg: 'bg.card',
-  borderRadius: 'xl',
-  p: '6',
   shadow: 'card.default',
-  borderWidth: '[1px]',
+  borderWidth: '1px',
   borderStyle: 'solid',
-  borderColor: 'gray.100',
+  borderColor: 'lightGreen.border',
+  borderRadius: '2xl',
+  minW: '0',
+  position: 'relative',
+});
+
+export const detailSectionHeading = css({
+  borderLeftWidth: '4px',
+  borderLeftStyle: 'solid',
+  borderLeftColor: 'border.focus',
+  pl: '3',
+  fontWeight: 'bold',
+});
+
+export const detailToc = css({ mb: '1', minW: '0' });
+
+export const info_sectionLabel = css({
+  fontSize: 'xs',
+  fontWeight: 'medium',
+  color: 'text.secondary',
+  mb: '1',
 });
 
 export const cardHeader = css({
   display: 'flex',
+  flexWrap: 'wrap',
   alignItems: 'center',
   justifyContent: 'space-between',
   mb: '4',
@@ -443,8 +455,8 @@ export const info_scenarioError = css({
 
 export const info_details = css({
   display: 'grid',
-  gridTemplateColumns: { base: '[1fr]', sm: '[repeat(2, minmax(0, 1fr))]' },
-  gap: '5',
+  gridTemplateColumns: '[repeat(2, minmax(0, 1fr))]',
+  gap: { base: '4', md: '5' },
   mt: '0',
 });
 
@@ -468,13 +480,16 @@ export const info_detailLabel = css({
 export const info_gm = css({
   display: 'flex',
   alignItems: 'center',
-  gap: '3',
+  gap: { base: '2', md: '3' },
+  minW: '0',
   mt: '0',
+  '& > div:last-child': { minW: '0', overflowWrap: 'anywhere' },
 });
 
 export const info_gmAvatar = css({
-  w: '10',
-  h: '10',
+  w: { base: '8', md: '10' },
+  h: { base: '8', md: '10' },
+  flexShrink: '0',
   borderRadius: 'full',
   bg: 'avatar.bg',
   objectFit: 'cover',
@@ -701,6 +716,7 @@ export const participants_csSubmitted = css({
   bg: 'badge.successBg',
   color: 'badge.successText',
   borderColor: 'green.200',
+  whiteSpace: 'nowrap',
 });
 
 export const participants_csNone = css({
@@ -826,6 +842,7 @@ export const memo_badge = css({
 
 export const memo_header = css({
   display: 'flex',
+  flexWrap: 'wrap',
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: '3',
@@ -986,50 +1003,6 @@ export const tools_list = css({
   gap: '3',
 });
 
-export const tools_linkButton = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-  justifyContent: 'space-between',
-  w: 'full',
-  px: '4',
-  py: '3',
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  borderRadius: 'lg',
-  textDecoration: 'none',
-  cursor: 'pointer',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  _focusVisible: {
-    outline: 'focusRing',
-    outlineOffset: '[2px]',
-  },
-});
-
-export const tools_linkContent = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '2',
-  minW: '0',
-});
-
-export const tools_linkPrimary = css({
-  bg: '[linear-gradient(135deg,#6272ff,#4f46e5)]',
-  color: 'white',
-  _hover: {
-    opacity: '[0.92]',
-  },
-});
-
-export const tools_linkSecondary = css({
-  bg: '[#1f2937]',
-  color: 'white',
-  _hover: {
-    opacity: '[0.92]',
-  },
-});
-
 export const tools_calendarLink = css({
   display: 'flex',
   alignItems: 'center',
@@ -1156,114 +1129,6 @@ export const timeline_empty = css({
 });
 
 // ========================================
-// ヘルプ情報（サイドバー）
-// ========================================
-export const helpInfo = css({
-  bg: '[rgba(5,149,104,0.06)]',
-  p: '4',
-  borderRadius: 'lg',
-  borderWidth: '[1px]',
-  borderStyle: 'solid',
-  borderColor: '[rgba(5,149,104,0.15)]',
-});
-
-export const helpInfo_row = css({
-  display: 'flex',
-  alignItems: 'flex-start',
-  gap: '3',
-});
-
-export const helpInfo_iconBox = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  flexShrink: '0',
-  color: 'primary.default',
-  pt: '0.5',
-});
-
-export const helpInfo_content = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '1',
-  minW: '0',
-});
-
-export const helpInfo_title = css({
-  fontSize: 'sm',
-  fontWeight: 'bold',
-  color: 'primary.default',
-  lineHeight: 'tight',
-});
-
-export const helpInfo_message = css({
-  fontSize: 'xs',
-  color: 'text.secondary',
-  lineHeight: 'relaxed',
-});
-
-// ========================================
-// 共通ボタン
-// ========================================
-export const editButton = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '2',
-  px: '4',
-  py: '2',
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  color: 'text.body',
-  bg: 'bg.card',
-  borderRadius: 'lg',
-  shadow: 'xs',
-  cursor: 'pointer',
-  borderWidth: '[1px]',
-  borderStyle: 'solid',
-  borderColor: 'gray.100',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  _hover: {
-    bg: 'bg.input',
-  },
-  _focusVisible: {
-    outline: 'focusRing',
-    outlineOffset: '[2px]',
-  },
-  _disabled: {
-    cursor: 'not-allowed',
-    opacity: '[0.56]',
-    _hover: {
-      bg: 'bg.card',
-    },
-  },
-});
-
-export const moreButton = css({
-  shadow: 'xs',
-  borderWidth: '[1px]',
-  borderStyle: 'solid',
-  borderColor: 'gray.100',
-  color: 'text.secondary',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  _hover: {
-    bg: 'bg.input',
-  },
-  _focusVisible: {
-    outline: 'focusRing',
-    outlineOffset: '[2px]',
-  },
-  _disabled: {
-    cursor: 'not-allowed',
-    opacity: '[0.56]',
-    _hover: {
-      bg: 'bg.card',
-    },
-  },
-});
-
-// ========================================
 // コンポーネント固有スタイル
 // ========================================
 
@@ -1371,31 +1236,31 @@ export const sessionActions_inline = css({
   display: 'flex',
   alignItems: 'center',
   gap: '2',
-  flexWrap: 'wrap',
+  flexWrap: 'nowrap',
   justifyContent: 'flex-end',
+  ml: 'auto',
   minW: '0',
+});
+
+export const sessionActions_menuWrap = css({
+  position: 'absolute',
+  top: '0',
+  right: '0',
+});
+
+export const sessionActions_menuTrigger = css({
+  '&[data-pointer-dismissed="true"]:focus-visible': {
+    outline: 'none',
+  },
 });
 
 export const sessionActions_secondaryGroup = css({
   display: 'flex',
   alignItems: 'center',
+  justifyContent: 'flex-end',
   gap: '2',
   flexWrap: 'wrap',
-});
-
-export const sessionActions_headerSecondaryGroup = css({
-  display: { base: 'none', md: 'flex' },
-  alignItems: 'center',
-  gap: '2',
-  flexWrap: 'wrap',
-});
-
-export const sessionActions_desktopMenuWrap = css({
-  display: { base: 'none', md: 'block' },
-});
-
-export const sessionActions_mobileMenuWrap = css({
-  display: { base: 'block', md: 'none' },
+  ml: 'auto',
 });
 
 // ========================================
@@ -1407,25 +1272,56 @@ export const loading_skeleton = css({
   animation: 'pulse',
 });
 
-export const loading_titleBar = css({
-  h: '8',
-  w: '[60%]',
-  mb: '2',
+export const loading_status = css({ srOnly: true });
+
+export const loading_phaseSkeleton = cx(sectionSurface, css({ mb: '6' }));
+
+export const loading_phaseHeader = css({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '4',
+  mb: '5',
 });
 
-export const loading_subtitleBar = css({
-  h: '4',
-  w: '[40%]',
-  mb: '6',
+export const loading_phaseTitleGroup = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2',
+  minW: '0',
+  flex: '1',
 });
 
-export const loading_cardSkeleton = css({
-  bg: 'bg.card',
-  borderRadius: '2xl',
-  p: '6',
-  shadow: 'card.default',
-  mb: '4',
+export const loading_phaseLabel = css({ h: '3', w: '[100px]' });
+export const loading_phaseTitle = css({ h: '4', w: '[140px]' });
+export const loading_phaseAction = css({
+  h: '9',
+  w: { base: '24', md: '32' },
+  flexShrink: '0',
 });
+
+export const loading_phaseSteps = css({
+  display: 'grid',
+  gridTemplateColumns: '[repeat(4,minmax(0,1fr))]',
+  gap: '2',
+});
+
+export const loading_phaseStep = css({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  gap: '2',
+  minW: '0',
+});
+
+export const loading_phaseCircle = css({
+  w: '10',
+  h: '10',
+  borderRadius: 'full',
+});
+export const loading_phaseStepLabel = css({ h: '3', w: '[48px]' });
+
+export const loading_cardSkeleton = cx(sectionSurface, css({ minW: '0' }));
 
 export const loading_line = css({
   h: '4',
@@ -1437,4 +1333,104 @@ export const loading_lineShort = css({
   h: '4',
   w: '[70%]',
   mb: '3',
+});
+
+export const detailContent = cva({
+  base: { maxW: '[1120px]', w: 'full', mx: 'auto', minW: '0' },
+  variants: {
+    standalone: {
+      true: { px: { base: '3', md: '6' }, py: '6' },
+      false: { p: '0' },
+    },
+  },
+});
+export const detailBar = css({
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  gap: '3',
+  px: { base: '4', md: '6' },
+  py: '3',
+  fontSize: 'sm',
+  color: 'text.secondary',
+  borderBottomWidth: '1px',
+  borderBottomStyle: 'solid',
+  borderColor: 'lightGreen.border',
+});
+export const detailBackLink = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '1',
+  minH: '8',
+  color: 'text.secondary',
+  textDecoration: 'none',
+  _hover: { color: 'primary.text', textDecoration: 'underline' },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+});
+export const detailBody = css({ p: { base: '4', md: '6' }, minW: '0' });
+export const detailIntro = css({ mb: '6' });
+export const detailSystem = css({
+  fontSize: 'sm',
+  fontWeight: 'medium',
+  color: 'primary.text',
+  mb: '2',
+});
+export const detailTitle = css({
+  fontSize: { base: '[22px]', md: '[26px]' },
+  lineHeight: 'normal',
+  fontWeight: 'semibold',
+  color: 'text.title',
+  overflowWrap: 'anywhere',
+  mb: '3',
+});
+export const detailChips = css({ display: 'flex', flexWrap: 'wrap', gap: '2' });
+export const detailChip = css({
+  px: '2.5',
+  py: '1',
+  borderRadius: 'full',
+  fontSize: 'xs',
+  bg: 'button.subtleBg',
+  color: 'text.secondary',
+});
+export const detailPhase = css({
+  px: '2.5',
+  py: '1',
+  borderRadius: 'full',
+  fontSize: 'xs',
+  bg: 'primary.subtle',
+  color: 'primary.text',
+});
+export const info_scheduleBlock = css({
+  mb: '6',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2',
+  color: 'text.body',
+});
+export const detailFooter = css({
+  pr: { base: '4', md: '20' },
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '3',
+  p: '4',
+  bg: 'bg.card',
+  borderTopWidth: '1px',
+  borderTopStyle: 'solid',
+  borderColor: 'lightGreen.border',
+  borderBottomRadius: '2xl',
+  position: 'sticky',
+  bottom: { base: '[calc(104px + env(safe-area-inset-bottom))]', md: '0' },
+  zIndex: 'sticky',
+  shadow: 'header.default',
+});
+export const detailFooter_title = css({
+  fontSize: 'md',
+  fontWeight: 'semibold',
+  color: 'primary.text',
+});
+export const detailFooter_note = css({
+  mt: '1',
+  fontSize: 'xs',
+  color: 'text.secondary',
 });

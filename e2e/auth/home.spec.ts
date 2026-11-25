@@ -33,7 +33,7 @@ test.describe('ホームダッシュボード', () => {
   test('「すべて見る」リンクがセッション一覧に遷移する', async () => {
     // 最初の「すべて見る」リンクはセッション一覧への遷移
     const link = homePage.viewAllSessionsLink.first();
-    await expect(link).toHaveAttribute('href', /\/sessions\?tab=upcoming/);
+    await expect(link).toHaveAttribute('href', '/sessions');
   });
 
   test('アクセシビリティ違反がない', async ({ page }) => {

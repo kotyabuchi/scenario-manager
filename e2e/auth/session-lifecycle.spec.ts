@@ -67,27 +67,12 @@ test.describe('セッションライフサイクル', () => {
     });
 
     test('「申請管理」「スケジュールを提出」が利用可能', async ({ page }) => {
-      const isMobile = (page.viewportSize()?.width ?? 1280) < 768;
-
-      if (isMobile) {
-        // モバイルではsecondaryアクションはメニュー内に配置される
-        await sessionDetailPage.clickMoreActionsMenu();
-        await expect(
-          page.getByRole('menuitem', { name: '申請管理' }),
-        ).toBeVisible();
-        await expect(
-          page.getByRole('menuitem', { name: /スケジュールを提出/ }),
-        ).toBeVisible();
-        await page.keyboard.press('Escape');
-      } else {
-        // デスクトップではリンクとして表示される（同名リンクがメニュー内にもあるため first に限定）
-        await expect(
-          page.getByRole('link', { name: '申請管理' }).first(),
-        ).toBeVisible();
-        await expect(
-          page.getByRole('link', { name: /スケジュールを提出/ }).first(),
-        ).toBeVisible();
-      }
+      await expect(page.getByRole('link', { name: '申請管理' })).toBeVisible();
+      await sessionDetailPage.clickMoreActionsMenu();
+      await expect(
+        page.getByRole('menuitem', { name: 'スケジュールを提出' }),
+      ).toBeVisible();
+      await page.keyboard.press('Escape');
     });
 
     test('「キャンセル」がメニュー内に表示される', async ({ page }) => {

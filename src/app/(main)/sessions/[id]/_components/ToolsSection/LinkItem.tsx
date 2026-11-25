@@ -93,6 +93,7 @@ export const LinkItem = ({
             type="button"
             size="sm"
             variant="outline"
+            status="secondary"
             onClick={handleCancelDelete}
           >
             キャンセル
@@ -144,6 +145,7 @@ export const LinkItem = ({
             type="button"
             size="sm"
             variant="ghost"
+            status="secondary"
             aria-label={`${displayLabel}を編集`}
             onClick={() => onEdit(link)}
             disabled={isPending}
@@ -154,6 +156,7 @@ export const LinkItem = ({
             type="button"
             size="sm"
             variant="ghost"
+            status="secondary"
             aria-label={`${displayLabel}を削除`}
             onClick={() => setIsConfirmingDelete(true)}
             disabled={isPending}

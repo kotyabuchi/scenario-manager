@@ -20,7 +20,11 @@ type EmptyStateProps = {
   isLoggedIn?: boolean;
 };
 
-export const EmptyState = ({ type, isLoggedIn = false }: EmptyStateProps) => {
+export const EmptyState = ({
+  type,
+  onReset,
+  isLoggedIn = false,
+}: EmptyStateProps) => {
   const openAuthPrompt = useAuthPrompt();
   if (type === 'upcoming') {
     return (
@@ -64,27 +68,38 @@ export const EmptyState = ({ type, isLoggedIn = false }: EmptyStateProps) => {
     <div className={styles.emptyState}>
       <MagnifyingGlassMinus className={styles.emptyState_icon} />
       <p className={styles.emptyState_title}>
-        条件に一致するセッションが見つかりませんでした
+        {onReset
+          ? '条件に一致するセッションが見つかりませんでした'
+          : '公開中のセッションはまだありません'}
       </p>
       <p className={styles.emptyState_subtitle}>
-        検索条件を変更するか、新しいセッションを作成してみましょう
+        {onReset
+          ? '検索条件を見直して、もう一度探してみましょう'
+          : '新しいセッションを作成してみましょう'}
       </p>
-      <Button status="primary" asChild>
-        <Link
-          href="/sessions/new"
-          onClick={(event) => {
-            if (isLoggedIn) return;
-            event.preventDefault();
-            openAuthPrompt({
-              message: 'セッションを作成するにはログインが必要です。',
-              returnTo: '/sessions/new',
-            });
-          }}
-        >
-          <Plus size={16} />
-          セッションを作成する
-        </Link>
-      </Button>
+      {onReset && (
+        <Button type="button" status="primary" onClick={onReset}>
+          検索条件をクリア
+        </Button>
+      )}
+      {!onReset && (
+        <Button status="primary" asChild>
+          <Link
+            href="/sessions/new"
+            onClick={(event) => {
+              if (isLoggedIn) return;
+              event.preventDefault();
+              openAuthPrompt({
+                message: 'セッションを作成するにはログインが必要です。',
+                returnTo: '/sessions/new',
+              });
+            }}
+          >
+            <Plus size={16} />
+            セッションを作成する
+          </Link>
+        </Button>
+      )}
     </div>
   );
 };

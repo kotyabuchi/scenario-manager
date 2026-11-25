@@ -13,6 +13,7 @@ import {
 } from '../schema';
 import * as styles from './styles';
 
+import { markSessionListsDirty } from '@/app/(main)/sessions/_components/SessionListSession';
 import { Button } from '@/components/elements/button/button';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
 
@@ -50,6 +51,7 @@ export const CancelApplicationDialog = ({
     startTransition(async () => {
       const result = await cancelApplicationAction(sessionId, _data);
 
+      if (result.success) markSessionListsDirty();
       if (!result.success) {
         setServerError(result.error?.message ?? '申請の取り消しに失敗しました');
       } else {

@@ -29,7 +29,7 @@ const EmptyStatePreview = (args: {
 };
 
 const meta = {
-  title: 'Sessions/一覧/EmptyState',
+  title: 'Pages/Sessions/一覧/Components/EmptyState',
   component: EmptyState,
   tags: ['autodocs'],
   render: (args) => <EmptyStatePreview {...args} />,

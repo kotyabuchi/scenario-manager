@@ -21,7 +21,7 @@ const sampleTimeBlocks: AvailabilityTimeBlockInput[] = [
 ];
 
 const meta = {
-  title: 'Sessions/日程調整/SelectedTimeBlocksPanel',
+  title: 'Pages/Sessions/日程調整/Components/SelectedTimeBlocksPanel',
   component: SelectedTimeBlocksPanel,
   tags: ['autodocs'],
   args: {

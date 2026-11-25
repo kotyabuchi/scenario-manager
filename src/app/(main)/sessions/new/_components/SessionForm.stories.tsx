@@ -1,13 +1,21 @@
 import { SessionForm } from './SessionForm';
+import * as styles from './styles';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Sessions/作成フォーム/SessionForm',
+  title: 'Pages/Sessions/作成/Components/SessionForm',
   component: SessionForm,
   parameters: {
-    layout: 'centered',
+    layout: 'fullscreen',
   },
+  decorators: [
+    (Story) => (
+      <div className={styles.form_storyCanvas}>
+        <Story />
+      </div>
+    ),
+  ],
   tags: ['autodocs'],
 } satisfies Meta<typeof SessionForm>;
 

@@ -41,6 +41,7 @@ const createPublicSession = (
   keeperUserId: '01HKEEPER00000000000000001',
   participantCount: 2,
   maxPlayer: 4,
+  remainingSeatCount: 2,
   minPlaytime: 180,
   maxPlaytime: 240,
   createdAt: '2026-02-01T10:00:00Z',
@@ -52,6 +53,7 @@ const createScenarioSystem = (
 ): ScenarioSystem => ({
   systemId: '01HSYSTEM00000000000000001',
   name: 'クトゥルフ神話TRPG',
+  color: 'oklch(0.674 0.103 245)',
   createdAt: '2026-01-01T00:00:00Z',
   updatedAt: '2026-01-01T00:00:00Z',
   ...overrides,

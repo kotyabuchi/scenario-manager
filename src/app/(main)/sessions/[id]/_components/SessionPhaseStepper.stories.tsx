@@ -5,7 +5,7 @@ import { SessionPhases } from '@/db/enum';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Sessions/詳細/SessionPhaseStepper',
+  title: 'Pages/Sessions/詳細/Components/SessionPhaseStepper',
   component: SessionPhaseStepper,
   tags: ['autodocs'],
   parameters: {

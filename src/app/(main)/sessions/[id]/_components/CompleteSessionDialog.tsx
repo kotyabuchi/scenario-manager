@@ -17,6 +17,7 @@ import { completeSessionAction } from '../actions';
 import { type CompleteSessionValues, completeSessionSchema } from '../schema';
 import * as styles from './styles';
 
+import { markSessionListsDirty } from '@/app/(main)/sessions/_components/SessionListSession';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
@@ -88,6 +89,7 @@ export const CompleteSessionDialog = ({
         data,
       );
 
+      if (result.success) markSessionListsDirty();
       if (!result.success) {
         setServerError(
           result.error?.message ?? 'セッションの完了処理に失敗しました',

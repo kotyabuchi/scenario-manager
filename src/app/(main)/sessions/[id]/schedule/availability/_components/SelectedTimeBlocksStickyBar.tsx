@@ -67,7 +67,7 @@ export const SelectedTimeBlocksStickyBar = ({
               <Button
                 type="button"
                 variant="outline"
-                status="primary"
+                status="secondary"
                 onClick={onToggleSidebar}
                 aria-expanded={sidebarOpen}
                 size="sm"

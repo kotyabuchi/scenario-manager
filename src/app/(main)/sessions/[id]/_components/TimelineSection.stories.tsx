@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import type { TimelineEvent } from '../../interface';
 
 const meta = {
-  title: 'Sessions/詳細/TimelineSection',
+  title: 'Pages/Sessions/詳細/Components/TimelineSection',
   component: TimelineSection,
   tags: ['autodocs'],
 } satisfies Meta<typeof TimelineSection>;
@@ -73,3 +73,5 @@ export const Empty: Story = {
     events: [],
   },
 };
+
+export const Embedded: Story = { args: { ...Default.args, embedded: true } };

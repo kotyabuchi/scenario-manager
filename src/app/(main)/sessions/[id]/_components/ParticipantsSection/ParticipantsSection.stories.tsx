@@ -4,7 +4,7 @@ import { ParticipantsSection } from './ParticipantsSection';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Sessions/詳細/ParticipantsSection',
+  title: 'Pages/Sessions/詳細/Components/ParticipantsSection',
   component: ParticipantsSection,
   tags: ['autodocs'],
 } satisfies Meta<typeof ParticipantsSection>;
@@ -87,3 +87,5 @@ export const Empty: Story = {
     sessionPhase: 'RECRUITING',
   },
 };
+
+export const Embedded: Story = { args: { ...Default.args, embedded: true } };

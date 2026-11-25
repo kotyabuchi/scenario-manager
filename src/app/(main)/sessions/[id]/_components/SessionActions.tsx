@@ -1,19 +1,19 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useContext, useState, useTransition } from 'react';
 import {
   Calendar,
   CheckCircle,
-  DotsThree,
+  DotsThreeVertical,
   Prohibit,
   SignOut,
   UserPlus,
-  Users,
   XCircle,
 } from '@phosphor-icons/react/ssr';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { isNil } from 'ramda';
 
+import { sessionSubpageHref } from '../../routeState';
 import { updateSessionPhaseAction } from '../actions';
 import * as styles from '../styles';
 import { CancelApplicationDialog } from './CancelApplicationDialog';
@@ -22,10 +22,12 @@ import { CompleteSessionDialog } from './CompleteSessionDialog';
 import { ParticipationRequestDialog } from './ParticipationRequestDialog';
 import {
   getAvailableSessionActions,
-  getResponsiveSessionActionsLayout,
+  getSessionActionGroups,
 } from './sessionActionsModel';
 import { WithdrawDialog } from './WithdrawDialog';
 
+import { markSessionListsDirty } from '@/app/(main)/sessions/_components/SessionListSession';
+import { AuthPromptContext } from '@/components/blocks/AuthPrompt/authPromptContext';
 import { Button } from '@/components/elements/button/button';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
 import { LinkButton } from '@/components/elements/link-button';
@@ -33,13 +35,14 @@ import { Menu } from '@/components/elements/menu/menu';
 import { ParticipantStatuses, SchedulePhases } from '@/db/enum';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
 
-import type { SessionDetail, UserRole } from '../../interface';
+import type { Route } from 'next';
+import type { SessionDetailView, UserRole } from '../../interface';
 import type { SessionActionDescriptor } from './sessionActionsModel';
 
 const ACTION_MENU_ICON_SIZE = 18;
 
 /** セッションの日程ラベルを導出する */
-const getScheduleLabel = (session: SessionDetail): string => {
+const getScheduleLabel = (session: SessionDetailView): string => {
   if (!isNil(session.scheduleDate)) {
     return new Date(session.scheduleDate).toLocaleDateString('ja-JP');
   }
@@ -50,7 +53,8 @@ const getScheduleLabel = (session: SessionDetail): string => {
 };
 
 type SessionActionsProps = {
-  session: SessionDetail;
+  placement?: 'phase' | 'footer';
+  session: SessionDetailView;
   userRole: UserRole;
   currentUserId: string | null;
   /** 参加者の申請ステータス（guest以外で取得可能な場合） */
@@ -70,8 +74,6 @@ const renderActionIcon = (action: SessionActionDescriptor) => {
       return <SignOut size={ACTION_MENU_ICON_SIZE} />;
     case 'user-plus':
       return <UserPlus size={ACTION_MENU_ICON_SIZE} />;
-    case 'users':
-      return <Users size={ACTION_MENU_ICON_SIZE} />;
     case 'x-circle':
       return <XCircle size={ACTION_MENU_ICON_SIZE} />;
     default:
@@ -82,13 +84,29 @@ const renderActionIcon = (action: SessionActionDescriptor) => {
 export const SessionActions = ({
   session,
   userRole,
-  currentUserId: _currentUserId,
+  currentUserId,
+  placement = 'phase',
   participantStatus,
   hasAvailabilitySubmission = false,
 }: SessionActionsProps) => {
+  const openAuthPrompt = useContext(AuthPromptContext);
   const [openDialog, setOpenDialog] = useState<string | null>(null);
+  const [isPointerDismissed, setIsPointerDismissed] = useState(false);
   const [isPhaseUpdatePending, startPhaseUpdateTransition] = useTransition();
   const router = useRouter();
+  const pathname = usePathname();
+  const search = useSearchParams();
+  const resolveActionHref = (href: string) => {
+    const prefix = `/sessions/${session.gameSessionId}/`;
+    return href.startsWith(prefix)
+      ? sessionSubpageHref(
+          href.slice(prefix.length),
+          session.gameSessionId,
+          pathname,
+          new URLSearchParams(search.toString()),
+        )
+      : (href as Route);
+  };
   const { addMessage } = useSystemMessageActions();
 
   const actions = getAvailableSessionActions(
@@ -102,12 +120,21 @@ export const SessionActions = ({
 
   if (actions.length === 0 && openDialog === null) return null;
 
-  const layout =
-    actions.length > 0 ? getResponsiveSessionActionsLayout(actions) : null;
+  const actionGroups =
+    placement === 'footer'
+      ? {
+          phaseActions: actions.filter(
+            (action) => action.placement === 'primary',
+          ),
+          menuActions: actions.filter(
+            (action) => action.placement !== 'primary',
+          ),
+        }
+      : getSessionActionGroups(actions);
 
   const handleActionSelect = (action: SessionActionDescriptor) => {
     if (action.type === 'link' && action.href) {
-      router.push(action.href);
+      router.push(resolveActionHref(action.href));
       return;
     }
 
@@ -121,6 +148,7 @@ export const SessionActions = ({
           session.updatedAt,
         );
 
+        if (result.success) markSessionListsDirty();
         if (!result.success) {
           addMessage(
             'danger',
@@ -135,6 +163,13 @@ export const SessionActions = ({
       return;
     }
 
+    if (action.dialog === 'participate' && currentUserId === null) {
+      openAuthPrompt({
+        message: '参加申請にはログインが必要です。',
+        returnTo: `${pathname}${search.size ? `?${search.toString()}` : ''}`,
+      });
+      return;
+    }
     if (action.dialog) {
       setOpenDialog(action.dialog);
     }
@@ -145,10 +180,10 @@ export const SessionActions = ({
       return (
         <LinkButton
           key={action.id}
-          href={action.href}
+          href={resolveActionHref(action.href)}
           size="sm"
           variant={action.variant === 'primary' ? 'solid' : 'outline'}
-          status={action.variant === 'danger' ? 'danger' : 'primary'}
+          status={action.variant}
           aria-disabled={isPhaseUpdatePending || undefined}
           tabIndex={isPhaseUpdatePending ? -1 : undefined}
           onClick={
@@ -176,7 +211,7 @@ export const SessionActions = ({
         type="button"
         size="sm"
         variant={action.variant === 'primary' ? 'solid' : 'outline'}
-        status={action.variant === 'danger' ? 'danger' : 'primary'}
+        status={action.variant}
         prefix={renderActionIcon(action)}
         onClick={() => handleActionSelect(action)}
         loading={isPhaseAction && isPhaseUpdatePending}
@@ -188,41 +223,38 @@ export const SessionActions = ({
     );
   };
 
-  const renderMenu = (
-    menuId: 'desktop' | 'mobile',
-    menuLabel: string,
-    menuItems: SessionActionDescriptor[],
-  ) => {
-    if (menuItems.length === 0) return null;
+  const renderActionsMenu = () => {
+    if (actionGroups.menuActions.length === 0) return null;
 
     return (
-      <div
-        className={
-          menuId === 'desktop'
-            ? styles.sessionActions_desktopMenuWrap
-            : styles.sessionActions_mobileMenuWrap
-        }
-      >
-        <Menu.Root positioning={{ placement: 'bottom-end' }} size="sm">
+      <div className={styles.sessionActions_menuWrap}>
+        <Menu.Root
+          positioning={{ placement: 'bottom-end' }}
+          size="sm"
+          onPointerDownOutside={() => setIsPointerDismissed(true)}
+        >
           <Menu.Trigger asChild>
             <IconButton
               type="button"
               size="sm"
               variant="outline"
-              status="primary"
-              className={styles.moreButton}
-              aria-label={menuLabel}
+              status="secondary"
+              className={styles.sessionActions_menuTrigger}
+              aria-label="セッションの操作"
+              data-pointer-dismissed={isPointerDismissed ? 'true' : undefined}
+              onKeyDown={() => setIsPointerDismissed(false)}
+              onBlur={() => setIsPointerDismissed(false)}
               disabled={isPhaseUpdatePending}
             >
-              <DotsThree size={22} weight="bold" />
+              <DotsThreeVertical size={18} weight="bold" />
             </IconButton>
           </Menu.Trigger>
           <Menu.Positioner>
             <Menu.Content className={styles.sessionActions_menuContent}>
-              {menuItems.map((action) => (
+              {actionGroups.menuActions.map((action) => (
                 <Menu.Item
-                  key={`${menuId}-${action.id}`}
-                  value={`${menuId}-${action.id}`}
+                  key={action.id}
+                  value={action.id}
                   onClick={() => handleActionSelect(action)}
                   className={styles.sessionActions_menuItem({
                     danger: action.variant === 'danger',
@@ -241,22 +273,10 @@ export const SessionActions = ({
 
   return (
     <>
-      {layout && (
-        <div className={styles.sessionActions_inline}>
-          {layout.primaryAction && renderActionButton(layout.primaryAction)}
-
-          {layout.desktopSecondaryActions.length > 0 && (
-            <div className={styles.sessionActions_headerSecondaryGroup}>
-              {layout.desktopSecondaryActions.map((action) =>
-                renderActionButton(action),
-              )}
-            </div>
-          )}
-
-          {renderMenu('desktop', 'その他の操作', layout.desktopMenuActions)}
-          {renderMenu('mobile', 'その他の操作', layout.mobileMenuActions)}
-        </div>
-      )}
+      <div className={styles.sessionActions_inline}>
+        {actionGroups.phaseActions.map(renderActionButton)}
+        {renderActionsMenu()}
+      </div>
 
       <ParticipationRequestDialog
         sessionId={session.gameSessionId}

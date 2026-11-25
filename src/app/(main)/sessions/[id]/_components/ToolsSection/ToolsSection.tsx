@@ -8,6 +8,7 @@ import * as pageStyles from '../../styles';
 import { LinkFormDialog } from './LinkFormDialog';
 import { LinkItem } from './LinkItem';
 
+import { markSessionListsDirty } from '@/app/(main)/sessions/_components/SessionListSession';
 import { Button } from '@/components/elements/button/button';
 
 import type { SessionLink, UserRole } from '../../../interface';
@@ -17,6 +18,7 @@ type ToolsSectionProps = {
   links: SessionLink[];
   userRole: UserRole;
   sessionId: string;
+  embedded?: boolean;
 };
 
 type OptimisticAction =
@@ -45,6 +47,7 @@ export const ToolsSection = ({
   links,
   userRole,
   sessionId,
+  embedded = false,
 }: ToolsSectionProps) => {
   const isManager = userRole === 'manager';
   const [isPending, startTransition] = useTransition();
@@ -108,6 +111,7 @@ export const ToolsSection = ({
 
       const result = await upsertLinkAction(sessionId, data);
 
+      if (result.success) markSessionListsDirty();
       if (!result.success) {
         setServerError(result.error?.message ?? '保存に失敗しました');
       } else {
@@ -123,6 +127,7 @@ export const ToolsSection = ({
 
       const result = await deleteLinkAction(linkId, sessionId);
 
+      if (result.success) markSessionListsDirty();
       if (!result.success) {
         // ロールバックは useOptimistic が自動で行う
         setServerError(result.error?.message ?? '削除に失敗しました');
@@ -131,9 +136,14 @@ export const ToolsSection = ({
   };
 
   return (
-    <section className={pageStyles.card}>
+    <section
+      className={embedded ? pageStyles.embeddedSection : pageStyles.card}
+    >
       {/* ヘッダー */}
-      <div className={pageStyles.cardHeader}>
+      <div
+        className={pageStyles.cardHeader}
+        data-section-heading={embedded || undefined}
+      >
         <div className={pageStyles.cardTitle}>
           <h2>会場・ツール</h2>
         </div>
@@ -142,7 +152,7 @@ export const ToolsSection = ({
             type="button"
             size="sm"
             variant="outline"
-            status="primary"
+            status="secondary"
             onClick={handleOpenAdd}
             disabled={isPending}
             prefix={<Plus size={16} />}

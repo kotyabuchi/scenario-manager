@@ -64,7 +64,7 @@ const SessionListPageMock = ({ variant, isEmpty }: PageMockProps) => {
 };
 
 const meta = {
-  title: 'Sessions/一覧/PageMock',
+  title: 'Pages/Sessions/一覧/Components/PageMock',
   component: SessionListPageMock,
   tags: ['autodocs'],
   parameters: {

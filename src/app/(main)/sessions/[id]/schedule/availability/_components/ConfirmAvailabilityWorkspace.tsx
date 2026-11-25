@@ -15,6 +15,7 @@ import {
   formatMinutesLabel,
 } from './timeBlockPresentation';
 
+import { markSessionListsDirty } from '@/app/(main)/sessions/_components/SessionListSession';
 import {
   isOverlappingTimeBlock,
   isSameTimeBlock,
@@ -260,6 +261,7 @@ export const ConfirmAvailabilityWorkspace = ({
         setMessage({ tone: 'error', text: result.error.message });
         return;
       }
+      markSessionListsDirty();
       setMessage({ tone: 'success', text: '確定日程を保存しました。' });
     });
   };

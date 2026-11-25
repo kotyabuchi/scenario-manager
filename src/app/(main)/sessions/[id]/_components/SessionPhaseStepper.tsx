@@ -4,7 +4,6 @@ import { useEffect, useRef } from 'react';
 import {
   CheckCircleIcon,
   MegaphoneIcon,
-  Prohibit,
   SpinnerIcon,
   WrenchIcon,
 } from '@phosphor-icons/react/ssr';
@@ -15,6 +14,7 @@ import { SessionPhases } from '@/db/enum';
 
 type SessionPhaseStepperProps = {
   phase: string;
+  actions?: React.ReactNode;
 };
 
 const FLOW_STEPS = [
@@ -23,23 +23,6 @@ const FLOW_STEPS = [
   SessionPhases.IN_PROGRESS,
   SessionPhases.COMPLETED,
 ] as const;
-
-const getPhaseLabel = (phase: string): string => {
-  switch (phase) {
-    case SessionPhases.RECRUITING.value:
-      return SessionPhases.RECRUITING.label;
-    case SessionPhases.PREPARATION.value:
-      return SessionPhases.PREPARATION.label;
-    case SessionPhases.IN_PROGRESS.value:
-      return SessionPhases.IN_PROGRESS.label;
-    case SessionPhases.COMPLETED.value:
-      return SessionPhases.COMPLETED.label;
-    case SessionPhases.CANCELLED.value:
-      return SessionPhases.CANCELLED.label;
-    default:
-      return phase;
-  }
-};
 
 const StepIcon = ({
   phase,
@@ -89,10 +72,12 @@ const StepIcon = ({
   }
 };
 
-export const SessionPhaseStepper = ({ phase }: SessionPhaseStepperProps) => {
+export const SessionPhaseStepper = ({
+  phase,
+  actions,
+}: SessionPhaseStepperProps) => {
   const currentIndex = FLOW_STEPS.findIndex((step) => step.value === phase);
   const isCancelled = phase === SessionPhases.CANCELLED.value;
-  const currentLabel = getPhaseLabel(phase);
   const currentStepRef = useRef<HTMLLIElement>(null);
 
   useEffect(() => {
@@ -112,14 +97,7 @@ export const SessionPhaseStepper = ({ phase }: SessionPhaseStepperProps) => {
           <p className={styles.phaseOverview_label}>セッション進行</p>
           <p className={styles.phaseOverview_title}>現在のフェーズ</p>
         </div>
-        <span
-          className={styles.phaseOverview_statusBadge({
-            cancelled: isCancelled,
-          })}
-        >
-          {isCancelled && <Prohibit size={14} weight="fill" />}
-          {currentLabel}
-        </span>
+        {actions}
       </div>
 
       <div className={styles.phaseOverview_trackWrap}>

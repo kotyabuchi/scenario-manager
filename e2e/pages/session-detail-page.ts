@@ -44,7 +44,7 @@ export class SessionDetailPage extends BasePage {
 
     // ヘッダー
     this.pageTitle = page.getByRole('heading', { level: 1 });
-    this.backLink = page.getByRole('link', { name: '戻る' });
+    this.backLink = page.getByRole('link', { name: '一覧に戻る' });
     this.editButton = page.getByRole('button', { name: '基本情報を編集' });
 
     // アクションボタン
@@ -53,11 +53,21 @@ export class SessionDetailPage extends BasePage {
     );
 
     // セクション
-    this.basicInfoSection = page.getByText('基本情報').locator('..');
-    this.participantsSection = page.getByText('参加者').first().locator('..');
-    this.gmNotesSection = page.getByText('GMメモ').locator('..');
-    this.toolsSection = page.getByText('ツール・リンク').locator('..');
-    this.timelineSection = page.getByText('タイムライン').locator('..');
+    this.basicInfoSection = page
+      .getByRole('heading', { name: '基本情報' })
+      .locator('xpath=ancestor::section[1]');
+    this.participantsSection = page
+      .getByRole('heading', { name: '参加者' })
+      .locator('xpath=ancestor::section[1]');
+    this.gmNotesSection = page
+      .getByRole('heading', { name: 'GMメモ' })
+      .locator('xpath=ancestor::section[1]');
+    this.toolsSection = page
+      .getByRole('heading', { name: '会場・ツール' })
+      .locator('xpath=ancestor::section[1]');
+    this.timelineSection = page
+      .getByRole('heading', { name: 'タイムライン' })
+      .locator('xpath=ancestor::section[1]');
 
     // フェーズ
     this.phaseSection = page.locator(
@@ -66,7 +76,7 @@ export class SessionDetailPage extends BasePage {
 
     // メニュー
     this.moreActionsButton = page.getByRole('button', {
-      name: 'その他の操作',
+      name: 'セッションの操作',
     });
 
     // ダイアログ
@@ -88,7 +98,8 @@ export class SessionDetailPage extends BasePage {
 
   /** キャンセルボタンをクリック */
   async clickCancelSessionButton() {
-    await this.page.getByRole('button', { name: 'キャンセル' }).click();
+    await this.clickMoreActionsMenu();
+    await this.page.getByRole('menuitem', { name: 'キャンセル' }).click();
   }
 
   /** 完了ボタンをクリック */
@@ -103,7 +114,10 @@ export class SessionDetailPage extends BasePage {
 
   /** 日程調整リンクをクリック */
   async clickScheduleLink() {
-    await this.page.getByRole('link', { name: '日程調整' }).click();
+    await this.clickMoreActionsMenu();
+    await this.page
+      .getByRole('menuitem', { name: /スケジュールを提出|スケジュールを更新/ })
+      .click();
   }
 
   /** その他の操作メニューを開く */

@@ -1,157 +1,70 @@
-import { Suspense } from 'react';
-import { isNil } from 'ramda';
+import { redirect } from 'next/navigation';
 
-import { HistoryTab } from './_components/HistoryTab';
 import { LoginPrompt } from './_components/LoginPrompt';
-import { PublicTab } from './_components/PublicTab';
-import { SessionTabs } from './_components/SessionTabs';
-import * as styles from './_components/styles';
+import { SessionPagePanel } from './_components/SessionPagePanel';
 import { UpcomingTab } from './_components/UpcomingTab';
-import {
-  getAllSystems,
-  getCurrentUserId,
-  getHistorySessions,
-  getUpcomingSessions,
-  searchPublicSessions,
-} from './adapter';
-import { searchParamsCache, toPublicSearchParams } from './searchParams';
+import { getCurrentUserId, getUpcomingSessions } from './adapter';
+import { resolveLegacySessionUrl, resolveSessionReturnTo } from './routeState';
+import { searchParamsCache } from './searchParams';
 
-import { Spinner } from '@/components/elements';
-import { getAppLogger } from '@/lib/logger';
+import type { SearchParams } from 'nuqs/server';
+import type { UpcomingSortOption } from './interface';
 
-import type { SearchParams as NuqsSearchParams } from 'nuqs/server';
-import type {
-  HistorySortOption,
-  RoleFilterValue,
-  StatusFilterValue,
-  UpcomingSortOption,
-} from './interface';
-
-export const metadata = {
-  title: 'セッション',
-  description: 'TRPGセッションを探す・管理する',
-};
-
-type PageProps = {
-  searchParams: Promise<NuqsSearchParams>;
-};
-
-const SessionsLoading = () => (
-  <div className={styles.emptyState}>
-    <Spinner size="lg" />
-    <span className={styles.emptyState_title}>読み込み中...</span>
-  </div>
-);
-
-export default async function SessionsPage({ searchParams }: PageProps) {
-  const parsed = await searchParamsCache.parse(searchParams);
-  const tab = parsed.tab;
-  const publicParams = toPublicSearchParams(parsed);
-  const publicSort = parsed.publicSort;
-  const upcomingSort = parsed.upcomingSort as UpcomingSortOption;
-  const historySort = parsed.historySort as HistorySortOption;
-  const rolesFilter = (parsed.roles ?? []) as RoleFilterValue[];
-  const statusesFilter = (parsed.statuses ?? []) as StatusFilterValue[];
-
-  const userId = await getCurrentUserId();
-  const isLoggedIn = !isNil(userId);
-
-  const systemsResult = await getAllSystems();
-
-  if (!systemsResult.success) {
-    getAppLogger(['app', 'sessions'])
-      .error`Systems fetch error: ${systemsResult.error}`;
-    return (
-      <div className={styles.pageContainer}>
-        <div className={styles.emptyState}>
-          <span className={styles.emptyState_title}>
-            データの取得に失敗しました
-          </span>
-        </div>
-      </div>
-    );
+export const metadata = { title: 'セッション' };
+export default async function SessionsPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  const raw = await searchParams;
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(raw)) {
+    for (const item of Array.isArray(value)
+      ? value
+      : value === undefined
+        ? []
+        : [value])
+      query.append(key, item);
   }
-
-  const publicResult = await searchPublicSessions(
-    publicParams,
-    publicSort,
-    20,
-    0,
-  );
-  const publicInitialResult = publicResult.success
-    ? publicResult.data
-    : { sessions: [], totalCount: 0 };
-
-  const publicInitialParams = {
-    systems: parsed.systems ?? [],
-    phases: parsed.phases ?? ['RECRUITING', 'PREPARATION'],
-    dateFrom: parsed.dateFrom ?? '',
-    dateTo: parsed.dateTo ?? '',
-    q: parsed.q ?? '',
+  const legacy = resolveLegacySessionUrl(query);
+  if (legacy) redirect(legacy);
+  const parsed = await searchParamsCache.parse(raw);
+  const userId = await getCurrentUserId();
+  if (!userId)
+    return (
+      <LoginPrompt
+        message="参加予定を確認するにはログインが必要です"
+        returnTo={resolveSessionReturnTo(`/sessions?${query}`)}
+      />
+    );
+  const sort = parsed.upcomingSort as UpcomingSortOption;
+  const [scheduled, unscheduled] = await Promise.all([
+    getUpcomingSessions(userId, sort, 20, 0, 'scheduled'),
+    getUpcomingSessions(userId, sort, 20, 0, 'unscheduled'),
+  ]);
+  if (!scheduled.success) throw scheduled.error;
+  if (!unscheduled.success) throw unscheduled.error;
+  const initialResult = {
+    sessions: [...scheduled.data.sessions, ...unscheduled.data.sessions],
+    totalCount: scheduled.data.totalCount + unscheduled.data.totalCount,
   };
-
-  const upcomingResult =
-    isLoggedIn && userId
-      ? await getUpcomingSessions(userId, upcomingSort, 20, 0)
-      : null;
-  const upcomingInitialResult =
-    upcomingResult?.success === true
-      ? upcomingResult.data
-      : { sessions: [], totalCount: 0 };
-
-  const historySystems = parsed.historySystems ?? [];
-
-  const historyResult =
-    isLoggedIn && userId
-      ? await getHistorySessions(
-          userId,
-          rolesFilter,
-          statusesFilter,
-          historySystems,
-          historySort,
-          20,
-          0,
-        )
-      : null;
-  const historyInitialResult =
-    historyResult?.success === true
-      ? historyResult.data
-      : { sessions: [], totalCount: 0 };
-
   return (
-    <div className={styles.pageContainer}>
-      <div className={styles.pageLayout}>
-        <SessionTabs activeTab={tab} isLoggedIn={isLoggedIn} />
-
-        <Suspense fallback={<SessionsLoading />}>
-          {tab === 'public' && (
-            <PublicTab
-              isLoggedIn={isLoggedIn}
-              systems={systemsResult.data}
-              initialResult={publicInitialResult}
-              initialParams={publicInitialParams}
-            />
-          )}
-          {tab === 'upcoming' && isLoggedIn && (
-            <UpcomingTab initialResult={upcomingInitialResult} />
-          )}
-          {tab === 'upcoming' && !isLoggedIn && (
-            <LoginPrompt message="参加予定を確認するにはログインが必要です" />
-          )}
-          {tab === 'history' && isLoggedIn && (
-            <HistoryTab
-              systems={systemsResult.data}
-              initialResult={historyInitialResult}
-              initialRoles={rolesFilter}
-              initialStatuses={statusesFilter}
-              initialSystems={historySystems}
-            />
-          )}
-          {tab === 'history' && !isLoggedIn && (
-            <LoginPrompt message="参加履歴を確認するにはログインが必要です" />
-          )}
-        </Suspense>
-      </div>
-    </div>
+    <SessionPagePanel
+      title="セッション"
+      description="参加・主催しているセッション"
+      createAction={{
+        href: '/sessions/new',
+        label: 'セッションを作成',
+        compactLabel: '新規作成',
+      }}
+      link={{ href: '/sessions/history', label: '過去のセッション' }}
+    >
+      <UpcomingTab
+        initialResult={initialResult}
+        initialScheduledResult={scheduled.data}
+        initialUnscheduledResult={unscheduled.data}
+        viewerId={userId}
+      />
+    </SessionPagePanel>
   );
 }

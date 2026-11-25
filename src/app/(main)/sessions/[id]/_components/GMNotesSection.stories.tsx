@@ -3,7 +3,7 @@ import { GMNotesSection } from './GMNotesSection';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Sessions/詳細/GMNotesSection',
+  title: 'Pages/Sessions/詳細/Components/GMNotesSection',
   component: GMNotesSection,
   tags: ['autodocs'],
 } satisfies Meta<typeof GMNotesSection>;
@@ -43,4 +43,8 @@ export const WithEditButton: Story = {
     sessionId: '01HSESSION0000000000000001',
     showEditButton: true,
   },
+};
+
+export const Embedded: Story = {
+  args: { ...WithEditButton.args, embedded: true },
 };

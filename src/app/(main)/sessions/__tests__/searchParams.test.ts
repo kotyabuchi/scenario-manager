@@ -103,3 +103,16 @@ describe('toPublicSearchParams', () => {
     expect(result.phases).toEqual(['RECRUITING']);
   });
 });
+
+it('不正なフェーズと日付をDB条件へ渡さない', () => {
+  const result = toPublicSearchParams({
+    systems: [],
+    phases: ['INVALID', 'RECRUITING'],
+    dateFrom: '2026-02-30',
+    dateTo: 'invalid',
+    q: '',
+  });
+  expect(result.phases).toEqual(['RECRUITING']);
+  expect(result.dateFrom).toBeUndefined();
+  expect(result.dateTo).toBeUndefined();
+});

@@ -9,13 +9,22 @@ import {
 } from '../__mocks__/detailMocks';
 import { SessionDetailContent } from './SessionDetailContent';
 
+import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
+
 import type { Meta, StoryObj } from '@storybook/react';
 
 // --- Meta ---
 
 const meta = {
-  title: 'Sessions/詳細/SessionDetailContent',
+  title: 'Pages/Sessions/詳細/Components/SessionDetailContent',
   component: SessionDetailContent,
+  decorators: [
+    (Story) => (
+      <AuthPromptProvider>
+        <Story />
+      </AuthPromptProvider>
+    ),
+  ],
   tags: ['autodocs'],
   parameters: {
     layout: 'fullscreen',
@@ -82,6 +91,23 @@ export const Empty: Story = {
 export const Preparation: Story = {
   args: {
     session: preparationSession,
+    timeline: mockTimeline,
+    userRole: 'manager',
+    currentUserId: '01HKEEPER00000000000000001',
+  },
+};
+
+/** 複数日に分かれる確定日程をページ全体で確認する。 */
+export const MultipleDates: Story = {
+  args: {
+    session: {
+      ...mockSession,
+      scheduleDate: '2026-11-08T11:00:00Z',
+      scheduleTimeBlocks: [
+        { startAt: '2026-11-08T11:00:00Z', endAt: '2026-11-08T14:00:00Z' },
+        { startAt: '2026-11-10T11:00:00Z', endAt: '2026-11-10T14:00:00Z' },
+      ],
+    },
     timeline: mockTimeline,
     userRole: 'manager',
     currentUserId: '01HKEEPER00000000000000001',

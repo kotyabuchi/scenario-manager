@@ -10,6 +10,7 @@ import { updateMemoAction } from '../actions';
 import { type SessionMemoValues, sessionMemoSchema } from '../schema';
 import * as styles from '../styles';
 
+import { markSessionListsDirty } from '@/app/(main)/sessions/_components/SessionListSession';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { Textarea } from '@/components/elements/textarea/textarea';
@@ -18,12 +19,14 @@ type GMNotesSectionProps = {
   memo: string | null;
   sessionId: string;
   showEditButton?: boolean;
+  embedded?: boolean;
 };
 
 export const GMNotesSection = ({
   memo,
   sessionId,
   showEditButton = false,
+  embedded = false,
 }: GMNotesSectionProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -52,6 +55,7 @@ export const GMNotesSection = ({
       setOptimisticMemo(data.memo || null);
       try {
         const result = await updateMemoAction(sessionId, data.memo);
+        if (result.success) markSessionListsDirty();
         if (!result.success) {
           setServerError(result.error?.message ?? 'メモの更新に失敗しました');
         } else {
@@ -71,9 +75,12 @@ export const GMNotesSection = ({
   };
 
   return (
-    <section className={styles.card}>
+    <section className={embedded ? styles.embeddedSection : styles.card}>
       {/* ヘッダー */}
-      <div className={styles.memo_header}>
+      <div
+        className={styles.memo_header}
+        data-section-heading={embedded || undefined}
+      >
         <div className={styles.cardTitle}>
           <Notepad
             size={20}
@@ -83,13 +90,13 @@ export const GMNotesSection = ({
           <h2>GMメモ</h2>
         </div>
         <div className={styles.sessionActions_secondaryGroup}>
+          <span className={styles.memo_badge}>GMのみ閲覧可</span>
           {showEditButton && !isEditing && (
             <Button
               type="button"
               size="sm"
               variant="outline"
-              status="primary"
-              className={styles.editButton}
+              status="secondary"
               prefix={<PencilSimple size={16} />}
               aria-label="GMメモを編集"
               onClick={() => setIsEditing(true)}
@@ -97,7 +104,6 @@ export const GMNotesSection = ({
               編集
             </Button>
           )}
-          <span className={styles.memo_badge}>GMのみ閲覧可</span>
         </div>
       </div>
       <hr className={styles.subtleHr} />
@@ -126,6 +132,7 @@ export const GMNotesSection = ({
             <Button
               type="button"
               variant="ghost"
+              status="secondary"
               size="sm"
               disabled={isPending}
               onClick={handleCancel}

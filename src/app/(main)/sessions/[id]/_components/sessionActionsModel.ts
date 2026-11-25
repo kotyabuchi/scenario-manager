@@ -11,7 +11,6 @@ type SessionActionIcon =
   | 'prohibit'
   | 'sign-out'
   | 'user-plus'
-  | 'users'
   | 'x-circle';
 
 type SessionActionDescriptor = {
@@ -31,11 +30,9 @@ type SessionActionDescriptor = {
   nextPhase?: 'PREPARATION';
 };
 
-type ResponsiveSessionActionsLayout = {
-  primaryAction: SessionActionDescriptor | undefined;
-  desktopSecondaryActions: SessionActionDescriptor[];
-  desktopMenuActions: SessionActionDescriptor[];
-  mobileMenuActions: SessionActionDescriptor[];
+type SessionActionGroups = {
+  phaseActions: SessionActionDescriptor[];
+  menuActions: SessionActionDescriptor[];
 };
 
 const getManagerActions = (
@@ -58,15 +55,6 @@ const getManagerActions = (
       icon: 'check-circle',
       variant: 'primary',
       nextPhase: 'PREPARATION',
-    });
-    actions.push({
-      id: 'manage-applications',
-      placement: 'secondary',
-      type: 'link',
-      label: '申請管理',
-      icon: 'users',
-      variant: 'secondary',
-      href: `/sessions/${sessionId}/applications` as Route,
     });
     actions.push({
       id: 'schedule',
@@ -101,16 +89,6 @@ const getManagerActions = (
         href: `/sessions/${sessionId}/schedule/confirm` as Route,
       });
     }
-
-    actions.push({
-      id: 'manage-applications',
-      placement: 'secondary',
-      type: 'link',
-      label: '申請管理',
-      icon: 'users',
-      variant: 'secondary',
-      href: `/sessions/${sessionId}/applications` as Route,
-    });
 
     if (schedulePhase === SchedulePhases.ADJUSTING.value) {
       actions.push({
@@ -266,24 +244,19 @@ const getAvailableSessionActions = (
   }
 };
 
-const getResponsiveSessionActionsLayout = (
+const getSessionActionGroups = (
   actions: SessionActionDescriptor[],
-): ResponsiveSessionActionsLayout => {
-  const primaryAction = actions.find(
-    (action) => action.placement === 'primary',
-  );
-  const secondaryActions = actions.filter(
-    (action) => action.placement === 'secondary',
-  );
-  const menuActions = actions.filter((action) => action.placement === 'menu');
-
+): SessionActionGroups => {
+  const phaseActionIds = new Set([
+    'close-recruiting',
+    'schedule-summary',
+    'complete',
+  ]);
   return {
-    primaryAction,
-    desktopSecondaryActions: secondaryActions,
-    desktopMenuActions: menuActions,
-    mobileMenuActions: [...secondaryActions, ...menuActions],
+    phaseActions: actions.filter((action) => phaseActionIds.has(action.id)),
+    menuActions: actions.filter((action) => !phaseActionIds.has(action.id)),
   };
 };
 
-export { getAvailableSessionActions, getResponsiveSessionActionsLayout };
-export type { SessionActionDescriptor, ResponsiveSessionActionsLayout };
+export { getAvailableSessionActions, getSessionActionGroups };
+export type { SessionActionDescriptor, SessionActionGroups };

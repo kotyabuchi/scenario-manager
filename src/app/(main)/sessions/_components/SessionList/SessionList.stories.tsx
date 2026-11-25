@@ -7,7 +7,7 @@ import { SessionList } from './SessionList';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Sessions/一覧/SessionList',
+  title: 'Pages/Sessions/一覧/Components/SessionList',
   component: SessionList,
   tags: ['autodocs'],
 } satisfies Meta<typeof SessionList>;

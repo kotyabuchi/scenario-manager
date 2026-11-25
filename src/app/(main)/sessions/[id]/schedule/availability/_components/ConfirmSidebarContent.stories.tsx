@@ -119,7 +119,7 @@ const recommendationGroups: RecommendationGroup[] = [
 ];
 
 const meta = {
-  title: 'Sessions/日程調整/ConfirmSidebarContent',
+  title: 'Pages/Sessions/日程調整/Components/ConfirmSidebarContent',
   component: ConfirmSidebarContent,
   tags: ['autodocs'],
   parameters: {

@@ -1,18 +1,19 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('未ログイン操作の認証案内', () => {
-  test('参加予定を押すとページを離れずに認証案内を表示する', async ({
-    page,
-  }) => {
+  test('個人セッションのログイン案内を開閉できる', async ({ page }) => {
     await page.goto('/sessions');
-    await page.getByRole('button', { name: '参加予定' }).click();
+    await expect(
+      page.getByText('参加予定を確認するにはログインが必要です'),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'ログイン / 新規登録' }).click();
 
     const dialog = page.getByRole('dialog', { name: 'ログイン / 新規登録' });
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText(
-      '参加予定を確認するにはログインが必要です。',
+      '参加予定を確認するにはログインが必要です',
     );
-    await expect(page).toHaveURL(/\/sessions(?:\?tab=public)?$/);
+    await expect(page).toHaveURL(/\/sessions$/);
 
     const viewport = page.viewportSize();
     if (viewport && viewport.width < 768) {

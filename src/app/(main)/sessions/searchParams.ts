@@ -5,6 +5,8 @@ import {
   parseAsStringLiteral,
 } from 'nuqs/server';
 
+import { Constants } from '@/db/types';
+
 import type {
   HistorySortOption,
   PublicSearchParams,
@@ -28,32 +30,43 @@ const upcomingSortOptions = ['date_asc', 'created_desc'] as const;
 // 履歴ソートオプション
 const historySortOptions = ['date_desc', 'date_asc'] as const;
 
-// 検索パラメータのパーサー定義
-export const searchParamsParsers = {
-  // 共通
-  tab: parseAsStringLiteral(tabOptions).withDefault('public'),
+export const DEFAULT_PUBLIC_PHASES: SessionPhase[] = [
+  'RECRUITING',
+  'PREPARATION',
+];
 
-  // 参加予定タブ
+// 検索パラメータのパーサー定義
+export const publicSearchParamsParsers = {
+  systems: parseAsArrayOf(parseAsString, ',').withDefault([]),
+  phases: parseAsArrayOf(parseAsString, ',').withDefault(DEFAULT_PUBLIC_PHASES),
+  dateFrom: parseAsString,
+  dateTo: parseAsString,
+  q: parseAsString.withDefault(''),
+  publicSort: parseAsStringLiteral(publicSortOptions).withDefault('date_asc'),
+};
+
+export const upcomingSearchParamsParsers = {
   upcomingSort:
     parseAsStringLiteral(upcomingSortOptions).withDefault('date_asc'),
+  view: parseAsStringLiteral(['list', 'calendar'] as const).withDefault('list'),
+  month: parseAsString,
+  day: parseAsString,
+};
 
-  // 履歴タブ
+export const historySearchParamsParsers = {
   roles: parseAsArrayOf(parseAsString, ',').withDefault([]),
   statuses: parseAsArrayOf(parseAsString, ',').withDefault([]),
   historySystems: parseAsArrayOf(parseAsString, ',').withDefault([]),
   historySort:
     parseAsStringLiteral(historySortOptions).withDefault('date_desc'),
+};
 
-  // 公開卓タブ
-  systems: parseAsArrayOf(parseAsString, ',').withDefault([]),
-  phases: parseAsArrayOf(parseAsString, ',').withDefault([
-    'RECRUITING',
-    'PREPARATION',
-  ]),
-  dateFrom: parseAsString,
-  dateTo: parseAsString,
-  q: parseAsString.withDefault(''),
-  publicSort: parseAsStringLiteral(publicSortOptions).withDefault('date_asc'),
+// 旧URLと既存呼び出しの互換性を維持する
+export const searchParamsParsers = {
+  tab: parseAsStringLiteral(tabOptions).withDefault('public'),
+  ...publicSearchParamsParsers,
+  ...upcomingSearchParamsParsers,
+  ...historySearchParamsParsers,
 };
 
 // サーバーコンポーネント用のキャッシュ
@@ -73,17 +86,23 @@ export const toPublicSearchParams = (parsed: {
     params.systemIds = parsed.systems;
   }
 
-  if (parsed.phases.length > 0) {
-    params.phases = parsed.phases as SessionPhase[];
-  }
+  const phases = parsed.phases.filter((phase): phase is SessionPhase =>
+    Constants.public.Enums.session_phase.some((valid) => valid === phase),
+  );
+  if (phases.length > 0) params.phases = phases;
 
-  if (parsed.dateFrom) {
-    params.dateFrom = new Date(parsed.dateFrom);
-  }
-
-  if (parsed.dateTo) {
-    params.dateTo = new Date(parsed.dateTo);
-  }
+  const parseDate = (value: string | null): Date | undefined => {
+    if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+    const date = new Date(`${value}T00:00:00.000Z`);
+    return !Number.isNaN(date.getTime()) &&
+      date.toISOString().slice(0, 10) === value
+      ? date
+      : undefined;
+  };
+  const dateFrom = parseDate(parsed.dateFrom);
+  const dateTo = parseDate(parsed.dateTo);
+  if (dateFrom) params.dateFrom = dateFrom;
+  if (dateTo && (!dateFrom || dateTo >= dateFrom)) params.dateTo = dateTo;
 
   if (parsed.q !== '') {
     params.scenarioName = parsed.q;

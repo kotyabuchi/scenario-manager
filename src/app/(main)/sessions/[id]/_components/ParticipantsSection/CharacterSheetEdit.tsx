@@ -10,6 +10,7 @@ import { updateCharacterSheetAction } from '../../actions';
 import { type CharacterSheetValues, characterSheetSchema } from '../../schema';
 import * as styles from '../../styles';
 
+import { markSessionListsDirty } from '@/app/(main)/sessions/_components/SessionListSession';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
@@ -53,6 +54,7 @@ export const CharacterSheetEdit = ({
       setOptimisticUrl(normalizedUrl);
       try {
         const result = await updateCharacterSheetAction(sessionId, data.url);
+        if (result.success) markSessionListsDirty();
         if (!result.success) {
           setServerError(result.error?.message ?? '更新に失敗しました');
         } else {
@@ -94,6 +96,7 @@ export const CharacterSheetEdit = ({
           <Button
             type="button"
             variant="ghost"
+            status="secondary"
             size="sm"
             onClick={handleCancel}
             prefix={<X size={14} />}
@@ -151,6 +154,7 @@ export const CharacterSheetEdit = ({
         key="cs-edit"
         type="button"
         variant="ghost"
+        status="secondary"
         size="sm"
         aria-label="キャラクターシートURLを編集"
         onClick={() => setIsEditing(true)}

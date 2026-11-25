@@ -13,15 +13,16 @@ test.describe('セッション公開卓', () => {
     await sessionsPage.goto();
   });
 
-  test('セッション一覧ページが表示される', async ({ page }) => {
-    await expect(page).toHaveTitle(/セッション/);
+  test('募集一覧ページが表示される', async ({ page }) => {
+    await expect(page).toHaveTitle(/募集/);
   });
 
-  test('デフォルトで「公開卓を探す」タブがアクティブ', async () => {
-    // 公開卓タブのコンテンツ（件数表示）がデフォルトで表示される
+  test('募集の見出しと検索結果が表示される', async ({ page }) => {
     await expect(sessionsPage.resultCount).toBeVisible();
-    // 公開卓タブボタンが表示されている
-    await expect(sessionsPage.publicTabButton).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: '募集', level: 1 }),
+    ).toBeVisible();
+    await expect(page.getByRole('tablist')).toHaveCount(0);
   });
 
   test('セッションカードまたは空メッセージが表示される', async ({ page }) => {
@@ -32,7 +33,9 @@ test.describe('セッション公開卓', () => {
 
     if (isZero) {
       await expect(
-        page.getByText('条件に一致するセッションが見つかりませんでした'),
+        page.getByText(
+          /条件に一致するセッションが見つかりませんでした|公開中のセッションはまだありません/,
+        ),
       ).toBeVisible();
     } else {
       await expect(sessionsPage.sessionCards.first()).toBeVisible();

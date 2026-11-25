@@ -16,7 +16,7 @@ const baseLink: SessionLink = {
 };
 
 const meta = {
-  title: 'Sessions/詳細/LinkItem',
+  title: 'Pages/Sessions/詳細/Components/LinkItem',
   component: LinkItem,
   tags: ['autodocs'],
   args: {

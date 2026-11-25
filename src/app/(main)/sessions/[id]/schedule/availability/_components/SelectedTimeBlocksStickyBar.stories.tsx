@@ -26,7 +26,7 @@ const sampleTimeBlocks: AvailabilityTimeBlockInput[] = [
 ];
 
 const meta = {
-  title: 'Sessions/日程調整/SelectedTimeBlocksStickyBar',
+  title: 'Pages/Sessions/日程調整/Components/SelectedTimeBlocksStickyBar',
   component: SelectedTimeBlocksStickyBar,
   tags: ['autodocs'],
   parameters: {

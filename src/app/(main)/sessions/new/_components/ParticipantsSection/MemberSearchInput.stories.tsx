@@ -5,7 +5,7 @@ import { MemberSearchInput } from './MemberSearchInput';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Sessions/作成フォーム/MemberSearchInput',
+  title: 'Pages/Sessions/作成/Components/MemberSearchInput',
   component: MemberSearchInput,
   tags: ['autodocs'],
   parameters: {

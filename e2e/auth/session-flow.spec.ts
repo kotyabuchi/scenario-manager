@@ -85,12 +85,12 @@ test.describe('セッションフロー', () => {
       // 申請管理リンク
       await expect(page.getByRole('link', { name: '申請管理' })).toBeVisible();
 
-      // 日程調整リンク
-      await expect(page.getByRole('link', { name: '日程調整' })).toBeVisible();
-
-      // キャンセルボタン
+      await page.getByRole('button', { name: 'セッションの操作' }).click();
       await expect(
-        page.getByRole('button', { name: 'キャンセル' }),
+        page.getByRole('menuitem', { name: 'スケジュールを提出' }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('menuitem', { name: 'キャンセル' }),
       ).toBeVisible();
     });
 
@@ -133,7 +133,7 @@ test.describe('セッションフロー', () => {
       const detailPage = new SessionDetailPage(page);
       await detailPage.goto(createdSessionId ?? '');
       await detailPage.clickScheduleLink();
-      await expect(page).toHaveURL(/\/schedule$/);
+      await expect(page).toHaveURL(/\/schedule\/availability(?:\?.*)?$/);
     });
   });
 

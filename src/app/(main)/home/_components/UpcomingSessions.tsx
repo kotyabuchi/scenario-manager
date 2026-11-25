@@ -51,7 +51,7 @@ export const UpcomingSessions = ({ sessions }: UpcomingSessionsProps) => {
           予定されているセッション
         </h2>
         {sessions.length > 0 && (
-          <Link href="/sessions?tab=upcoming" className={styles.sectionLink}>
+          <Link href="/sessions" className={styles.sectionLink}>
             すべて見る
             <CaretRight size={16} />
           </Link>
@@ -66,7 +66,7 @@ export const UpcomingSessions = ({ sessions }: UpcomingSessionsProps) => {
             <br />
             公開卓を探してみませんか？
           </p>
-          <Link href="/sessions?tab=public" className={styles.sectionLink}>
+          <Link href="/recruitments" className={styles.sectionLink}>
             公開卓を探す
             <CaretRight size={16} />
           </Link>
