@@ -1,6 +1,7 @@
+import { createRef } from 'react';
 import { composeStories } from '@storybook/react';
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { SectionToc } from './SectionToc';
 import * as stories from './SectionToc.stories';
@@ -33,6 +34,25 @@ describe('SectionToc', () => {
     render(<Controlled />);
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
     expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+  });
+
+  it('指定したペインだけをスクロールする', () => {
+    const ref = createRef<HTMLDivElement>();
+    const { container } = render(
+      <div ref={ref}>
+        <SectionToc
+          sections={[{ id: 'pane-target', label: '対象' }]}
+          scrollContainerRef={ref}
+        />
+        <section id="pane-target">内容</section>
+      </div>,
+    );
+    const root = container.firstElementChild;
+    if (!(root instanceof HTMLElement)) throw new Error('ペインがありません');
+    const scrollTo = vi.fn();
+    root.scrollTo = scrollTo;
+    fireEvent.click(screen.getByRole('link', { name: '対象' }));
+    expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }));
   });
 
   it('セクションが空なら何も描画しない', () => {

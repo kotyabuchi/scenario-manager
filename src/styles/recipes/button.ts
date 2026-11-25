@@ -4,8 +4,8 @@ import { defineRecipe } from '@pandacss/dev';
  * ボタンレシピ - 画面設計準拠
  *
  * バリアント:
- * - variant: solid, subtle, ghost, outline
- * - status: primary, danger (色のセマンティクス)
+ * - variant: solid, subtle, ghost, outline（塗り方）
+ * - status: primary（ブランド色）, secondary（ニュートラル）, danger（危険）
  */
 export const button = defineRecipe({
   className: 'button',
@@ -63,12 +63,13 @@ export const button = defineRecipe({
       outline: {
         borderWidth: '[1px]',
         borderStyle: 'solid',
-        borderColor: 'gray.100',
+        borderColor: 'border.paper',
       },
     },
     /** カラーステータス */
     status: {
       primary: {},
+      secondary: {},
       danger: {},
     },
     /** サイズ */
@@ -114,10 +115,23 @@ export const button = defineRecipe({
         bg: 'button.primaryBg',
         color: 'button.primaryText',
         fontWeight: '600',
-        boxShadow: 'sm',
         _hover: {
           '&:not([disabled])': {
             bg: 'button.primaryBgHover',
+          },
+        },
+      },
+    },
+    // Solid + Secondary
+    {
+      variant: 'solid',
+      status: 'secondary',
+      css: {
+        bg: 'button.secondaryBg',
+        color: 'button.secondaryText',
+        _hover: {
+          '&:not([disabled])': {
+            bg: 'button.secondaryBgHover',
           },
         },
       },
@@ -130,7 +144,6 @@ export const button = defineRecipe({
         bg: 'button.destructiveBg',
         color: 'button.destructiveText',
         fontWeight: '600',
-        boxShadow: 'sm',
         _hover: {
           '&:not([disabled])': {
             bg: 'button.destructiveBgHover',
@@ -142,6 +155,20 @@ export const button = defineRecipe({
     {
       variant: 'subtle',
       status: 'primary',
+      css: {
+        bg: 'primary.50',
+        color: 'primary.default',
+        _hover: {
+          '&:not([disabled])': {
+            bg: 'primary.100',
+          },
+        },
+      },
+    },
+    // Subtle + Secondary
+    {
+      variant: 'subtle',
+      status: 'secondary',
       css: {
         bg: 'button.subtleBg',
         color: 'button.subtleText',
@@ -172,6 +199,20 @@ export const button = defineRecipe({
       status: 'primary',
       css: {
         bg: 'transparent',
+        color: 'primary.default',
+        _hover: {
+          '&:not([disabled])': {
+            color: 'primary.hover',
+          },
+        },
+      },
+    },
+    // Ghost + Secondary
+    {
+      variant: 'ghost',
+      status: 'secondary',
+      css: {
+        bg: 'transparent',
         color: 'button.ghostText',
         _hover: {
           '&:not([disabled])': {
@@ -200,8 +241,23 @@ export const button = defineRecipe({
       status: 'primary',
       css: {
         bg: 'button.secondaryBg',
+        color: 'primary.default',
+        borderColor: 'border.primary',
+        _hover: {
+          '&:not([disabled])': {
+            bg: 'primary.50',
+            borderColor: 'border.primaryHover',
+          },
+        },
+      },
+    },
+    // Outline + Secondary
+    {
+      variant: 'outline',
+      status: 'secondary',
+      css: {
+        bg: 'button.secondaryBg',
         color: 'button.secondaryText',
-        boxShadow: 'sm',
         _hover: {
           '&:not([disabled])': {
             bg: 'button.secondaryBgHover',
@@ -216,7 +272,6 @@ export const button = defineRecipe({
       css: {
         bg: 'white',
         color: 'error.text',
-        boxShadow: 'sm',
         _hover: {
           '&:not([disabled])': {
             bg: 'error.subtleHover',

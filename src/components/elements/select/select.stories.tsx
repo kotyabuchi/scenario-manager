@@ -9,6 +9,7 @@ const meta: Meta<typeof Select> = {
   component: Select,
   tags: ['autodocs'],
   argTypes: {
+    variant: { control: 'select', options: ['form', 'minimal', 'ghost'] },
     placeholder: {
       control: 'text',
       description: 'プレースホルダー',

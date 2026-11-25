@@ -14,7 +14,8 @@ import {
   filterParsers,
 } from '@/app/(main)/scenarios/searchParams';
 
-const DEFAULT_FILTER: FilterParams = {
+/** 条件なし（すべて解除）の状態 */
+export const DEFAULT_FILTER: FilterParams = {
   systems: [],
   tags: [],
   minPlayer: null,
@@ -41,20 +42,9 @@ export const useFilterDraft = () => {
     startTransition,
   });
 
-  // ドラフト状態（ローカルのみ）
-  const [draft, setDraft] = useState<FilterParams>({
-    systems: committed.systems,
-    tags: committed.tags,
-    minPlayer: committed.minPlayer,
-    maxPlayer: committed.maxPlayer,
-    minPlaytime: committed.minPlaytime,
-    maxPlaytime: committed.maxPlaytime,
-    q: committed.q,
-  });
-
-  // URL 変更時にドラフトを同期（ブラウザ戻る/進む対応）
-  useEffect(() => {
-    setDraft({
+  // 確定状態のうちフィルター条件だけを取り出した値
+  const committedParams = useMemo<FilterParams>(
+    () => ({
       systems: committed.systems,
       tags: committed.tags,
       minPlayer: committed.minPlayer,
@@ -62,16 +52,30 @@ export const useFilterDraft = () => {
       minPlaytime: committed.minPlaytime,
       maxPlaytime: committed.maxPlaytime,
       q: committed.q,
-    });
-  }, [
-    committed.systems,
-    committed.tags,
-    committed.minPlayer,
-    committed.maxPlayer,
-    committed.minPlaytime,
-    committed.maxPlaytime,
-    committed.q,
-  ]);
+    }),
+    [
+      committed.systems,
+      committed.tags,
+      committed.minPlayer,
+      committed.maxPlayer,
+      committed.minPlaytime,
+      committed.maxPlaytime,
+      committed.q,
+    ],
+  );
+
+  // ドラフト状態（ローカルのみ）
+  const [draft, setDraft] = useState<FilterParams>(committedParams);
+
+  // URL 変更時にドラフトを同期（ブラウザ戻る/進む対応）。
+  // キーワードは入力中の値を守るため、確定済みのキーワードが変わったときだけ同期する
+  useEffect(() => {
+    setDraft((prev) => ({ ...committedParams, q: prev.q }));
+  }, [committedParams]);
+
+  useEffect(() => {
+    setDraft((prev) => ({ ...prev, q: committed.q }));
+  }, [committed.q]);
 
   // --- ドラフト操作（ローカルのみ） ---
 
@@ -122,16 +126,27 @@ export const useFilterDraft = () => {
   // --- 確定操作 ---
 
   const commit = useCallback(() => {
-    setCommitted({
-      systems: draft.systems,
-      tags: draft.tags,
-      minPlayer: draft.minPlayer,
-      maxPlayer: draft.maxPlayer,
-      minPlaytime: draft.minPlaytime,
-      maxPlaytime: draft.maxPlaytime,
-      q: draft.q,
-    });
+    setCommitted(draft);
   }, [draft, setCommitted]);
+
+  /**
+   * 確定済みの条件に差分を当てて即座に確定する（適用中の条件チップを外す等）。
+   * 絞り込みパネルで編集中の未確定の条件は破棄するが、patch に q を含めない限り、
+   * 検索欄に入力中のキーワード（ドラフトの q）は保持する。
+   */
+  const commitWith = useCallback(
+    (patch: Partial<FilterParams>) => {
+      const next: FilterParams = { ...committedParams, ...patch };
+      setDraft((prev) => ({ ...next, q: patch.q ?? prev.q }));
+      setCommitted(next);
+    },
+    [committedParams, setCommitted],
+  );
+
+  /** 未確定のドラフトを捨て、確定済みの条件に戻す（絞り込みパネルを適用せず閉じたとき） */
+  const revert = useCallback(() => {
+    setDraft(committedParams);
+  }, [committedParams]);
 
   // --- 算出値 ---
 
@@ -175,6 +190,8 @@ export const useFilterDraft = () => {
     draft,
     committed,
     commit,
+    commitWith,
+    revert,
     isDirty,
   };
 };

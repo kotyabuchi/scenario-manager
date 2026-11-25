@@ -18,7 +18,13 @@ export const PageHeader = ({ backHref, title, actions }: PageHeaderProps) => {
   return (
     <header className={styles.header}>
       <div className={styles.header_left}>
-        <IconButton variant="ghost" size="sm" fontSize="xl" asChild>
+        <IconButton
+          variant="ghost"
+          status="secondary"
+          size="sm"
+          fontSize="xl"
+          asChild
+        >
           <Link href={backHref} aria-label="戻る">
             <ArrowLeft />
           </Link>

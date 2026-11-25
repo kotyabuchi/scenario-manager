@@ -1,0 +1,124 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { DesktopHeader } from './DesktopHeader';
+
+import type { AuthContextType } from '@/context/auth-context';
+
+const mockPathname = vi.fn(() => '/scenarios');
+vi.mock('next/navigation', () => ({
+  usePathname: () => mockPathname(),
+}));
+
+const loggedOutAuth: AuthContextType = {
+  user: null,
+  discordMeta: null,
+  isLoading: false,
+  isAuthenticated: false,
+  isNewUser: false,
+  setUser: vi.fn(),
+  clearUser: vi.fn(),
+};
+
+const loggedInAuth: AuthContextType = {
+  ...loggedOutAuth,
+  user: {
+    userId: 'u_1',
+    discordId: 'd_1',
+    nickname: 'はるか',
+    avatar: null,
+    role: 'MEMBER',
+  },
+  isAuthenticated: true,
+};
+
+const mockUseAuth = vi.fn<() => AuthContextType>(() => loggedOutAuth);
+vi.mock('@/context', () => ({
+  useAuth: () => mockUseAuth(),
+}));
+
+const mockLogin = vi.fn();
+vi.mock('@/hooks/useDiscordAuth', () => ({
+  useDiscordAuth: () => ({ login: mockLogin }),
+}));
+
+describe('DesktopHeader', () => {
+  beforeEach(() => {
+    mockPathname.mockReturnValue('/scenarios');
+    mockUseAuth.mockReturnValue(loggedOutAuth);
+    mockLogin.mockClear();
+  });
+
+  it('header 要素にサービス名と現在のセクション名を出す', () => {
+    mockPathname.mockReturnValue('/scenarios/01HKEEPER00000000000000001');
+    render(<DesktopHeader onLogout={vi.fn()} />);
+    const banner = screen.getByRole('banner');
+    expect(banner).toHaveTextContent('シナプレ管理くん');
+    expect(screen.getByText('シナリオ', { selector: 'strong' })).toBeVisible();
+  });
+
+  it('ナビ項目に無いページではサービス名だけを出す', () => {
+    mockPathname.mockReturnValue('/profile');
+    render(<DesktopHeader onLogout={vi.fn()} />);
+    expect(screen.getByText('シナプレ管理くん')).toHaveTextContent(
+      /^シナプレ管理くん$/,
+    );
+    expect(screen.queryByRole('strong')).not.toBeInTheDocument();
+  });
+
+  describe('未ログイン時', () => {
+    it('ログインボタンを出し、押すとログインを始める', async () => {
+      const user = userEvent.setup();
+      render(<DesktopHeader onLogout={vi.fn()} />);
+      await user.click(screen.getByRole('button', { name: 'ログイン' }));
+      expect(mockLogin).toHaveBeenCalledTimes(1);
+      expect(
+        screen.queryByRole('button', { name: /ユーザーメニュー/ }),
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  describe('ログイン時', () => {
+    beforeEach(() => {
+      mockUseAuth.mockReturnValue(loggedInAuth);
+    });
+
+    it('ログインボタンの代わりにユーザーメニューのアバターを出す', () => {
+      render(<DesktopHeader onLogout={vi.fn()} />);
+      expect(
+        screen.getByRole('button', { name: 'ユーザーメニュー: はるか' }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: 'ログイン' }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('アバターを押すとマイページとログアウトのメニューが開く', async () => {
+      const user = userEvent.setup();
+      render(<DesktopHeader onLogout={vi.fn()} />);
+      await user.click(
+        screen.getByRole('button', { name: 'ユーザーメニュー: はるか' }),
+      );
+      expect(
+        await screen.findByRole('menuitem', { name: 'マイページ' }),
+      ).toHaveAttribute('href', '/profile');
+      expect(
+        screen.getByRole('menuitem', { name: 'ログアウト' }),
+      ).toBeInTheDocument();
+    });
+
+    it('ログアウトを選ぶとログアウト処理を呼ぶ', async () => {
+      const onLogout = vi.fn(async () => {});
+      const user = userEvent.setup();
+      render(<DesktopHeader onLogout={onLogout} />);
+      await user.click(
+        screen.getByRole('button', { name: 'ユーザーメニュー: はるか' }),
+      );
+      await user.click(
+        await screen.findByRole('menuitem', { name: 'ログアウト' }),
+      );
+      expect(onLogout).toHaveBeenCalledTimes(1);
+    });
+  });
+});

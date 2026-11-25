@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 
 import * as styles from './styles';
 
+import { underlineLabel } from '@/styles/interaction';
+
 export type TocSection = {
   /** 対応するセクション要素の id（アンカー先） */
   id: string;
@@ -15,10 +17,12 @@ export type SectionTocProps = {
   sections: TocSection[];
   /** 並び @default 'vertical' */
   orientation?: 'vertical' | 'horizontal';
+  appearance?: 'default' | 'surfaceLinks';
   /**
    * 現在地を外部制御する場合に指定。未指定なら IntersectionObserver で自動追従。
    */
   activeId?: string;
+  scrollContainerRef?: React.RefObject<HTMLElement | null> | undefined;
 };
 
 /**
@@ -31,7 +35,9 @@ export type SectionTocProps = {
 export const SectionToc = ({
   sections,
   orientation = 'vertical',
+  appearance = 'default',
   activeId,
+  scrollContainerRef,
 }: SectionTocProps) => {
   const [autoActive, setAutoActive] = useState<string | undefined>(
     sections[0]?.id,
@@ -65,7 +71,11 @@ export const SectionToc = ({
         timer = setTimeout(() => setAutoActive(next), 140);
       },
       // 下側を大きく除外して「上端付近のセクション」を選ぶ
-      { rootMargin: '0px 0px -70% 0px', threshold: [0, 1] },
+      {
+        root: scrollContainerRef?.current ?? null,
+        rootMargin: '0px 0px -70% 0px',
+        threshold: [0, 1],
+      },
     );
 
     for (const el of elements) observer.observe(el);
@@ -73,7 +83,7 @@ export const SectionToc = ({
       clearTimeout(timer);
       observer.disconnect();
     };
-  }, [sections, activeId]);
+  }, [sections, activeId, scrollContainerRef]);
 
   if (sections.length === 0) return null;
 
@@ -81,12 +91,31 @@ export const SectionToc = ({
     const el = document.getElementById(id);
     if (el) {
       e.preventDefault();
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const behavior = 'smooth';
+      const root = scrollContainerRef?.current;
+      if (root) {
+        root.scrollTo({
+          top:
+            root.scrollTop +
+            el.getBoundingClientRect().top -
+            root.getBoundingClientRect().top,
+          behavior,
+        });
+      } else {
+        el.scrollIntoView({ behavior, block: 'start' });
+      }
     }
   };
 
   return (
-    <nav aria-label="目次" className={styles.nav({ orientation })}>
+    <nav
+      aria-label="目次"
+      className={
+        appearance === 'surfaceLinks'
+          ? styles.surfaceNav
+          : styles.nav({ orientation })
+      }
+    >
       {sections.map((section) => {
         const isActive = section.id === active;
         return (
@@ -94,10 +123,22 @@ export const SectionToc = ({
             key={section.id}
             href={`#${section.id}`}
             aria-current={isActive ? 'location' : undefined}
-            className={styles.item({ orientation, active: isActive })}
+            className={
+              appearance === 'surfaceLinks'
+                ? styles.surfaceItem({ active: isActive })
+                : styles.itemClassName({ orientation, active: isActive })
+            }
             onClick={(e) => handleClick(e, section.id)}
           >
-            {section.label}
+            {appearance === 'surfaceLinks' ? (
+              section.label
+            ) : (
+              <span
+                className={isActive ? styles.itemLabelActive : underlineLabel}
+              >
+                {section.label}
+              </span>
+            )}
           </a>
         );
       })}

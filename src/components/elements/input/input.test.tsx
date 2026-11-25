@@ -283,4 +283,41 @@ describe('Input', () => {
       expect(input).toHaveValue('500');
     });
   });
+
+  describe('prefix / suffix の外枠', () => {
+    it('prefix をクリックすると入力欄にフォーカスする', async () => {
+      const user = userEvent.setup();
+      render(<Input aria-label="検索" prefix={<span>前</span>} />);
+
+      await user.click(screen.getByText('前'));
+
+      expect(screen.getByRole('textbox', { name: '検索' })).toHaveFocus();
+    });
+
+    it('suffix 内のボタンのクリックはボタンに届く', async () => {
+      const user = userEvent.setup();
+      const handleClick = vi.fn();
+      render(
+        <Input
+          aria-label="検索"
+          suffix={
+            <button type="button" onClick={handleClick}>
+              消去
+            </button>
+          }
+        />,
+      );
+
+      await user.click(screen.getByRole('button', { name: '消去' }));
+
+      expect(handleClick).toHaveBeenCalled();
+    });
+
+    it('外から渡した ref にも入力欄が入る', () => {
+      const ref = createRef<HTMLInputElement>();
+      render(<Input aria-label="検索" prefix={<span>前</span>} ref={ref} />);
+
+      expect(ref.current).toBe(screen.getByRole('textbox', { name: '検索' }));
+    });
+  });
 });

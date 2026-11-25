@@ -1,0 +1,246 @@
+import { expect, test } from '@playwright/test';
+
+import type { Page } from '@playwright/test';
+
+const openPageStory = async (page: Page, id: string) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`/iframe.html?id=${encodeURIComponent(id)}&viewMode=story`);
+  await expect(page.locator('main')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('.sb-errordisplay')).toBeHidden();
+};
+
+for (const viewport of [
+  { width: 1920, height: 1080 },
+  { width: 390, height: 844 },
+]) {
+  for (const [id, heading] of [
+    ['pages-sessions-一覧--default', 'セッション'],
+    ['pages-sessions-履歴--default', 'セッション履歴'],
+    ['pages-recruitments-一覧--default', '募集'],
+    ['pages-sessions-詳細--default', '深淵の呼び声 - 第1回セッション'],
+    ['pages-recruitments-詳細--default', '深淵の呼び声 - 第1回セッション'],
+  ]) {
+    test(`${id} ${viewport.width}pxでアプリの枠を含めて表示できる`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      const dataRequests: string[] = [];
+      page.on('request', (request) => {
+        if (/\/auth\/v1|\/rest\/v1/.test(request.url()))
+          dataRequests.push(request.url());
+      });
+      await openPageStory(page, id ?? '');
+      await expect(
+        page.getByRole('heading', { name: heading, level: 1, exact: true }),
+      ).toBeVisible();
+      const sideMenu = page.getByRole('complementary', {
+        name: 'メインナビゲーション',
+      });
+      const bottomNav = page.getByRole('navigation', {
+        name: 'モバイルナビゲーション',
+      });
+      if (viewport.width > 1000) {
+        await expect(sideMenu).toBeVisible();
+        await expect(bottomNav).toBeHidden();
+      } else {
+        await expect(sideMenu).toBeHidden();
+        await expect(bottomNav).toBeVisible();
+      }
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(viewport.width + 1);
+      expect(dataRequests).toEqual([]);
+    });
+  }
+
+  test(`全画面2ペイン ${viewport.width}pxで詳細内の目次が動く`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await openPageStory(page, 'pages-sessions-一覧--detail-open');
+    const list = page.locator('section[aria-label="セッション一覧"]');
+    const detail = page.locator('section[aria-label="セッション詳細"]');
+    await expect(detail).toBeVisible();
+    if (viewport.width > 1000) {
+      await expect(list).toBeVisible();
+      await expect(list.locator('a[aria-current="page"]')).toHaveCount(1);
+    } else {
+      await expect(list).toBeHidden();
+    }
+    const before = await page.evaluate(() => scrollY);
+    await detail
+      .getByRole('navigation', { name: '目次' })
+      .getByRole('link', { name: 'タイムライン' })
+      .click();
+    await expect
+      .poll(() => detail.evaluate((element) => element.scrollTop))
+      .toBeGreaterThan(0);
+    expect(await page.evaluate(() => scrollY)).toBe(before);
+  });
+}
+
+test('ゲストは実認証を開始せずログイン案内を開ける', async ({ page }) => {
+  const authRequests: string[] = [];
+  page.on('request', (request) => {
+    if (/\/auth\/v1|\/rest\/v1/.test(request.url()))
+      authRequests.push(request.url());
+  });
+  await openPageStory(page, 'pages-sessions-一覧--guest');
+  await page
+    .getByRole('button', { name: 'ログイン / 新規登録', exact: true })
+    .click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  expect(authRequests).toEqual([]);
+});
+
+test('一覧の取得失敗を全画面で確認できる', async ({ page }) => {
+  await openPageStory(page, 'pages-sessions-一覧--failed');
+  await expect(page.getByText('一覧を取得できませんでした。')).toBeVisible();
+});
+
+test('カレンダー切り替えもStoryのモックで完結する', async ({ page }) => {
+  const apiRequests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/api/sessions/'))
+      apiRequests.push(request.url());
+  });
+  await openPageStory(page, 'pages-sessions-一覧--default');
+  await page.getByRole('radio', { name: 'カレンダー表示' }).click();
+  await expect(page.getByRole('button', { name: '次月' })).toBeVisible();
+  await expect(
+    page.getByText('カレンダーを読み込み中', { exact: true }),
+  ).toBeHidden();
+  await expect(page.getByText('カレンダーを取得できませんでした')).toHaveCount(
+    0,
+  );
+  expect(apiRequests).toEqual([]);
+});
+
+test('ホームのページStoryはホームナビを選択中として表示する', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await openPageStory(page, 'pages-home-ホーム--default');
+  await expect(
+    page
+      .getByRole('navigation', { name: 'メインメニュー' })
+      .getByRole('link', { name: 'ホーム', exact: true }),
+  ).toHaveAttribute('aria-current', 'page');
+});
+
+test('フィードバックのゲストStoryは共有ナビも未ログインになる', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await openPageStory(page, 'pages-feedback-詳細--as-guest');
+  const menu = page.getByRole('complementary', {
+    name: 'メインナビゲーション',
+  });
+  await expect(
+    menu.getByRole('button', { name: 'ログイン', exact: true }),
+  ).toBeVisible();
+  await expect(menu.locator('a[href="/profile"]')).toHaveCount(0);
+});
+
+test('フィードバック全画面Storyは実際の検索・カテゴリ・新規投稿を操作できる', async ({
+  page,
+}) => {
+  const apiRequests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/api/feedback/'))
+      apiRequests.push(request.url());
+  });
+  await openPageStory(page, 'pages-feedback-一覧--default');
+  const search = page.getByRole('searchbox', { name: 'フィードバックを検索' });
+  await search.fill('存在しない固有のフィードバック');
+  await expect(
+    page.getByText('0件のフィードバック', { exact: true }),
+  ).toBeVisible();
+  await search.clear();
+  const bugCategory = page.getByRole('button', {
+    name: 'バグ報告',
+    exact: true,
+  });
+  await bugCategory.click();
+  await expect(bugCategory).toHaveAttribute('aria-pressed', 'true');
+  await expect(
+    page.getByText('2件のフィードバック', { exact: true }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: '新規投稿', exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  expect(apiRequests).toEqual([]);
+});
+
+for (const viewport of [
+  { width: 1920, height: 1080 },
+  { width: 390, height: 844 },
+]) {
+  test(`セッション一覧はサンプルの見出し・作成導線・独立セクション面を保つ ${viewport.width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await openPageStory(page, 'pages-sessions-一覧--default');
+    const title = page.getByRole('heading', {
+      name: 'セッション',
+      level: 1,
+      exact: true,
+    });
+    expect(
+      await title.evaluate((element) =>
+        Number.parseFloat(getComputedStyle(element).fontSize),
+      ),
+    ).toBeGreaterThanOrEqual(24);
+    const create = page.getByRole('link', {
+      name: 'セッションを作成',
+      exact: true,
+    });
+    await expect(create).toBeVisible();
+    await expect(create).toHaveAttribute('href', '/sessions/new');
+    const scheduled = page.locator(
+      'section[aria-labelledby="scheduled-title"]',
+    );
+    const unscheduled = page.locator(
+      'section[aria-labelledby="unscheduled-title"]',
+    );
+    for (const section of [scheduled, unscheduled]) {
+      const surface = await section.evaluate((element) => ({
+        radius: Number.parseFloat(getComputedStyle(element).borderRadius),
+        shadow: getComputedStyle(element).boxShadow,
+      }));
+      expect(surface.radius).toBeGreaterThanOrEqual(12);
+      expect(surface.shadow).not.toBe('none');
+    }
+    const cards = scheduled.getByRole('link');
+    await expect(cards).toHaveCount(2);
+    const first = await cards.nth(0).boundingBox();
+    const second = await cards.nth(1).boundingBox();
+    if (!first || !second) throw new Error('カードが表示されていません');
+    if (viewport.width > 1000) {
+      expect(Math.abs(first.y - second.y)).toBeLessThan(2);
+      expect(second.x).toBeGreaterThan(first.x);
+    } else {
+      expect(Math.abs(first.x - second.x)).toBeLessThan(2);
+      expect(second.y).toBeGreaterThan(first.y);
+    }
+    const more = scheduled.getByRole('button', {
+      name: 'もっと見る',
+      exact: true,
+    });
+    const appearance = await more.evaluate((element) => ({
+      background: getComputedStyle(element).backgroundColor,
+      border: getComputedStyle(element).borderWidth,
+      shadow: getComputedStyle(element).boxShadow,
+    }));
+    expect(appearance).toEqual({
+      background: 'rgba(0, 0, 0, 0)',
+      border: '0px',
+      shadow: 'none',
+    });
+    await more.click();
+    await expect(cards).toHaveCount(3);
+    await expect(unscheduled.getByRole('link')).toHaveCount(2);
+    await expect(
+      scheduled.getByRole('button', { name: 'もっと見る', exact: true }),
+    ).toHaveCount(0);
+  });
+}

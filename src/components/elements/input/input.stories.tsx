@@ -186,3 +186,40 @@ export const PrefixDisabled: Story = {
     disabled: true,
   },
 };
+
+/**
+ * 置き場所に合わせた見た目。
+ * onCard（既定）は白い面の上、onPanel は暗めの背景の上に置く
+ */
+export const Appearances: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: '16px', maxWidth: '520px' }}>
+      <div
+        style={{
+          padding: '20px',
+          borderRadius: '16px',
+          background: 'var(--colors-bg-card)',
+        }}
+      >
+        <Input
+          appearance="onCard"
+          prefix={<MagnifyingGlass size={16} />}
+          placeholder="onCard: 白い面の上（灰色の地）"
+        />
+      </div>
+      <div
+        style={{
+          padding: '20px',
+          borderRadius: '16px',
+          background: 'var(--colors-bg-page)',
+        }}
+      >
+        <Input
+          appearance="onPanel"
+          prefix={<MagnifyingGlass size={16} />}
+          placeholder="onPanel: 暗めの背景の上（白い地）"
+        />
+      </div>
+    </div>
+  ),
+};

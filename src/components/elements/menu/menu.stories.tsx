@@ -38,7 +38,9 @@ export const Basic: Story = {
   render: (args) => (
     <Menu.Root {...args}>
       <Menu.Trigger asChild>
-        <Button variant="subtle">メニューを開く</Button>
+        <Button variant="subtle" status="secondary">
+          メニューを開く
+        </Button>
       </Menu.Trigger>
       <Menu.Positioner>
         <Menu.Content>
@@ -72,7 +74,9 @@ export const WithGroups: Story = {
   render: (args) => (
     <Menu.Root {...args}>
       <Menu.Trigger asChild>
-        <Button variant="subtle">アカウント</Button>
+        <Button variant="subtle" status="secondary">
+          アカウント
+        </Button>
       </Menu.Trigger>
       <Menu.Positioner>
         <Menu.Content>
@@ -113,7 +117,9 @@ export const WithDisabledItems: Story = {
   render: (args) => (
     <Menu.Root {...args}>
       <Menu.Trigger asChild>
-        <Button variant="subtle">操作</Button>
+        <Button variant="subtle" status="secondary">
+          操作
+        </Button>
       </Menu.Trigger>
       <Menu.Positioner>
         <Menu.Content>
@@ -142,7 +148,7 @@ export const SmallSize: Story = {
   render: (args) => (
     <Menu.Root {...args}>
       <Menu.Trigger asChild>
-        <Button variant="subtle" size="sm">
+        <Button variant="subtle" status="secondary" size="sm">
           Small Menu
         </Button>
       </Menu.Trigger>
@@ -170,7 +176,7 @@ export const LargeSize: Story = {
   render: (args) => (
     <Menu.Root {...args}>
       <Menu.Trigger asChild>
-        <Button variant="subtle" size="lg">
+        <Button variant="subtle" status="secondary" size="lg">
           Large Menu
         </Button>
       </Menu.Trigger>

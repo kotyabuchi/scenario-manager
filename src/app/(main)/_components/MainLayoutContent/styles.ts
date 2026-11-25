@@ -1,0 +1,27 @@
+import { css } from '@/styled-system/css';
+
+// PC（lg以上）は四辺に余白を取り、その内側に SideMenu・ヘッダー・メイン領域を置く。
+// 余白・ヘッダー高・間隔を変えたら sizes.desktopContentHeight（semanticTokens.ts）も揃える
+export const mainLayout_container = css({
+  display: 'flex',
+  minH: '[100dvh]',
+  bg: 'bg.page',
+  lg: {
+    gap: '6',
+    p: '6',
+  },
+});
+export const mainLayout_column = css({
+  display: 'flex',
+  flexDirection: 'column',
+  flex: '1',
+  minW: '0',
+  lg: { gap: '5' },
+});
+export const mainLayout_content = css({
+  flex: '1',
+  minW: '0',
+  display: 'flex',
+  flexDirection: 'column',
+  pb: { base: '[calc(104px + env(safe-area-inset-bottom))]', md: '0' },
+});

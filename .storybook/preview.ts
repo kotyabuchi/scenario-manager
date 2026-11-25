@@ -19,6 +19,12 @@ const notoSansJP = Noto_Sans_JP({
   preload: false,
 });
 
+// Portal先もアプリと同じフォントを継承する。ラッパーだけではbody直下のメニューに届かない。
+if (typeof document !== 'undefined') {
+  document.documentElement.classList.add(notoSansJP.variable);
+  document.body?.classList.add(notoSansJP.className);
+}
+
 const preview: Preview = {
   decorators: [
     (Story, context) =>
@@ -38,6 +44,16 @@ const preview: Preview = {
       ),
   ],
   parameters: {
+    options: {
+      storySort: {
+        order: [
+          'Pages',
+          ['Home', 'Scenarios', 'Recruitments', 'Sessions', 'Feedback'],
+          'Components',
+          '*',
+        ],
+      },
+    },
     nextjs: {
       appDirectory: true,
     },
@@ -45,6 +61,16 @@ const preview: Preview = {
     viewport: {
       options: {
         ...MINIMAL_VIEWPORTS,
+        desktop1920: {
+          name: 'PC 1920 × 1080',
+          styles: { width: '1920px', height: '1080px' },
+          type: 'desktop',
+        },
+        smartphone390: {
+          name: 'スマホ 390 × 844',
+          styles: { width: '390px', height: '844px' },
+          type: 'mobile',
+        },
         // パネル幅の検証用プリセット。
         // 高さを控えめ(700px)にしてキャンバスに収め、外側スクロールを防ぐ
         // （端末プリセットは実機サイズ再現が目的のため、画面より背が高いと外側スクロールが出るのは仕様）

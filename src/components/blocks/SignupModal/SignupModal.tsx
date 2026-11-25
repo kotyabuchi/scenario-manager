@@ -322,6 +322,7 @@ export const SignupModal = ({
                       <Button
                         type="button"
                         variant="ghost"
+                        status="secondary"
                         onClick={() => setStep(1)}
                       >
                         戻る
@@ -329,6 +330,7 @@ export const SignupModal = ({
                       <Button
                         type="button"
                         variant="outline"
+                        status="secondary"
                         flex="1"
                         onClick={handleSkip}
                         disabled={isSubmitting}

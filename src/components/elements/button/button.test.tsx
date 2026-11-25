@@ -49,6 +49,11 @@ describe('Button', () => {
       expect(screen.getByRole('button')).toBeInTheDocument();
     });
 
+    it('status="secondary"がレンダリングできる', () => {
+      render(<Default variant="outline" status="secondary" />);
+      expect(screen.getByRole('button')).toBeInTheDocument();
+    });
+
     // BTN-07: status="danger"が正しく表示される
     it('status="danger"がレンダリングできる', () => {
       render(<Default status="danger" />);

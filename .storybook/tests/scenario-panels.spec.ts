@@ -4,7 +4,9 @@ import type { Page } from '@playwright/test';
 
 const openStory = async (page: Page, id: string) => {
   await page.goto(`/iframe.html?id=${id}&viewMode=story`);
-  await expect(page.locator('#storybook-root')).not.toBeEmpty();
+  await expect(page.locator('#storybook-root')).not.toBeEmpty({
+    timeout: 30_000,
+  });
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
 };
 
@@ -19,7 +21,10 @@ const expectNoHorizontalOverflow = async (page: Page) => {
 for (const width of [320, 390, 600, 1280]) {
   test(`詳細の戻る・操作ボタンが${width}px幅で収まる`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await openStory(page, 'scenarios-scenariodetailpanel--page-variant');
+    await openStory(
+      page,
+      'pages-scenarios-詳細-components-scenariodetailpanel--page-variant',
+    );
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(
       page.getByRole('link', { name: 'シナリオ一覧に戻る', exact: true }),
@@ -37,11 +42,14 @@ for (const width of [320, 390, 600, 1280]) {
 
 test('モバイルでも検索を入力・実行・リセットできる', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await openStory(page, 'scenarios-scenariolistpanel--default');
+  await openStory(
+    page,
+    'pages-scenarios-一覧-components-scenariolistpanel--default',
+  );
   const search = page.getByRole('searchbox', { name: 'フリーワード検索' });
   await search.fill('検索に一致しない固有語');
   await expect(search).toHaveValue('検索に一致しない固有語');
-  await page.getByRole('button', { name: 'この条件で検索' }).click();
+  await search.press('Enter');
   await expect(page.getByText('検索結果：0件', { exact: true })).toBeVisible();
   await page
     .getByRole('button', { name: '条件をリセット', exact: true })
@@ -51,14 +59,12 @@ test('モバイルでも検索を入力・実行・リセットできる', async
   await expectNoHorizontalOverflow(page);
 });
 
-test('2ペインの下限幅で左右1:1と検索結果行を保つ', async ({ page }) => {
+test('2ペインの下限幅で左ペインをコンパクトに保ち、絞り込みを重ねて開ける', async ({
+  page,
+}) => {
   // Storyの左右余白48pxを除いた740pxが2ペインの利用可能幅。
   await page.setViewportSize({ width: 788, height: 900 });
-  await openStory(page, 'scenarios-twopane--default');
-  await page.getByRole('button', { name: '詳細フィルター' }).click();
-  await expect(
-    page.getByText('プレイ人数', { exact: true }).first(),
-  ).toBeVisible();
+  await openStory(page, 'pages-scenarios-一覧-components-twopane--default');
 
   const paneWidths = await page
     .locator('#storybook-root > div > div > div')
@@ -66,23 +72,29 @@ test('2ペインの下限幅で左右1:1と検索結果行を保つ', async ({ p
       Array.from(grid.children, (pane) => pane.getBoundingClientRect().width),
     );
   expect(paneWidths).toHaveLength(2);
-  expect(paneWidths[0]).toBeCloseTo(paneWidths[1], 0);
-  expect(paneWidths[0]).toBeGreaterThanOrEqual(358);
+  expect(paneWidths[0]).toBeGreaterThanOrEqual(280);
+  expect(paneWidths[0]).toBeLessThanOrEqual(330);
 
-  const sortLabelLines = await page
-    .getByText('並び替え：', { exact: true })
-    .evaluate((label) => {
-      const range = document.createRange();
-      range.selectNodeContents(label);
-      return range.getClientRects().length;
-    });
-  expect(sortLabelLines).toBe(1);
+  await expect(
+    page.getByRole('link', { name: /海辺の町の怪奇譚/ }),
+  ).toHaveAttribute('aria-current', 'page');
+
+  const trigger = page.getByRole('button', { name: '絞り込み', exact: true });
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: '絞り込み' });
+  await expect(dialog.getByText('プレイ人数', { exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
   await expectNoHorizontalOverflow(page);
 });
 
 test('お気に入りの保存失敗を通知して再操作できる', async ({ page }) => {
   await page.setViewportSize({ width: 600, height: 900 });
-  await openStory(page, 'scenarios-scenariodetailpanel--favorite-failure');
+  await openStory(
+    page,
+    'pages-scenarios-詳細-components-scenariodetailpanel--favorite-failure',
+  );
   const favorite = page.getByRole('button', { name: 'お気に入り' });
   await expect(page.getByRole('alert')).toHaveCount(0);
   await favorite.click();
@@ -100,7 +112,10 @@ test('お気に入りの保存失敗を通知して再操作できる', async ({
 
 test('空白のない長文でも詳細のタイトルが欠けない', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 });
-  await openStory(page, 'scenarios-scenariodetailpanel--long-unbroken-content');
+  await openStory(
+    page,
+    'pages-scenarios-詳細-components-scenariodetailpanel--long-unbroken-content',
+  );
   const heading = page.getByRole('heading', { level: 1 });
   await expect(heading).toBeVisible();
   const sizes = await heading.evaluate((element) => {

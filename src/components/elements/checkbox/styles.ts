@@ -21,7 +21,9 @@ export const checkboxControl = cva({
   base: {
     width: '[20px]',
     height: '[20px]',
-    borderRadius: 'xs',
+    borderRadius: '1.5',
+    borderWidth: '1.5px',
+    borderStyle: 'solid',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -36,14 +38,16 @@ export const checkboxControl = cva({
     },
   },
   variants: {
+    // グリーントーン: 影なし。チェック時は深緑の塗り、未チェックは白地に枠
     checked: {
       true: {
-        backgroundColor: 'primary.500',
-        color: 'white',
+        backgroundColor: 'toggle.checkedBg',
+        borderColor: 'toggle.checkedBg',
+        color: 'primary.textOnPrimary',
       },
       false: {
-        backgroundColor: 'white',
-        boxShadow: '[0 1px 2px rgba(0,0,0,0.08)]',
+        backgroundColor: 'toggle.uncheckedBg',
+        borderColor: 'toggle.uncheckedBorder',
       },
     },
     disabled: {
@@ -73,7 +77,7 @@ export const checkboxLabel = cva({
         color: 'gray.400',
       },
       false: {
-        color: 'gray.700',
+        color: 'text.body',
       },
     },
   },

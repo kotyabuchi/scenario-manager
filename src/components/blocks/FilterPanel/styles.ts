@@ -1,21 +1,4 @@
-import { css, cva } from '@/styled-system/css';
-
-// サイドバー（デスクトップ）— レイアウト責務は SearchSidebar に委譲
-export const sidebar = css({
-  display: 'flex',
-  flexDirection: 'column',
-  width: 'full',
-  gap: '5',
-});
-
-// ボトムシート内
-export const bottomsheet = css({
-  display: 'flex',
-  flexDirection: 'column',
-  width: 'full',
-  gap: '5',
-  padding: '0',
-});
+import { css, cva, cx } from '@/styled-system/css';
 
 // フィルターパネルのvariant
 export const filterPanel = cva({
@@ -33,6 +16,11 @@ export const filterPanel = cva({
         width: 'full',
         gap: '5',
         padding: '0',
+      },
+      // PC の常設絞り込みパネル（モックの .panel 内: 縦並び gap 28px）
+      panel: {
+        width: 'full',
+        gap: '7',
       },
     },
   },
@@ -67,7 +55,7 @@ export const filterSection = css({
 export const filterSection_label = css({
   fontSize: 'sm',
   fontWeight: 'semibold',
-  color: 'gray.700',
+  color: 'text.body',
 });
 
 export const filterSection_content = css({
@@ -83,36 +71,46 @@ export const chipContainer = css({
   gap: '2',
 });
 
-// 選択可能チップ
+// 選択可能チップ（モック準拠: 影なし・動かさない。ホバーは面を白に寄せる／選択中は深緑の塗り）
 export const selectableChip = cva({
   base: {
     display: 'flex',
     alignItems: 'center',
     gap: '1.5',
-    height: '7',
-    paddingX: '2.5',
-    borderRadius: 'md',
+    height: '8',
+    paddingX: '3',
+    borderRadius: '2.5',
+    borderWidth: '1px',
+    borderStyle: 'solid',
     fontSize: 'xs',
     fontWeight: 'medium',
     cursor: 'pointer',
-    transition: 'all',
+    transitionProperty: '[background-color, border-color, color]',
     transitionDuration: 'fast',
-    _hover: {
-      transform: 'translateY(-1px)',
+    transitionTimingFunction: 'default',
+    _focusVisible: {
+      outline: 'focusRing',
+      outlineOffset: '0.5',
     },
   },
   variants: {
     selected: {
       true: {
-        bg: 'primary.100',
-        color: 'primary.800',
+        bg: 'primary.default',
+        borderColor: 'primary.default',
+        color: 'primary.textOnPrimary',
+        _hover: {
+          bg: 'primary.hover',
+          borderColor: 'primary.hover',
+        },
       },
       false: {
-        bg: 'white',
-        color: 'gray.600',
-        boxShadow: '[inset 0 0 0 1px token(colors.gray.50)]',
+        bg: 'card.bg',
+        borderColor: 'border.paper',
+        color: 'text.body',
         _hover: {
-          bg: 'gray.50',
+          bg: 'bg.cardHover',
+          borderColor: 'border.paperStrong',
         },
       },
     },
@@ -122,13 +120,13 @@ export const selectableChip = cva({
   },
 });
 
+// 親 group のホバーでラベル下線を出すため group を付ける
+export const selectableChipClassName = (selected: boolean) =>
+  cx('group', selectableChip({ selected }));
+
 // チップの×アイコン
 export const chipRemoveIcon = css({
-  cursor: 'pointer',
-  opacity: '[0.7]',
-  _hover: {
-    opacity: '[1]',
-  },
+  opacity: '[0.8]',
 });
 
 // 「すべて表示」ボタン（未選択チップと同じ見た目に揃える）
@@ -136,42 +134,27 @@ export const showAllButton = css({
   display: 'flex',
   alignItems: 'center',
   gap: '1',
-  height: '7',
-  paddingX: '2.5',
+  height: '8',
+  paddingX: '3',
   fontSize: 'xs',
   fontWeight: 'medium',
-  color: 'gray.600',
-  bg: 'white',
-  boxShadow: '[inset 0 0 0 1px token(colors.gray.50)]',
-  borderRadius: 'md',
+  color: 'text.body',
+  bg: 'bg.sunken',
+  borderWidth: '1px',
+  borderStyle: 'solid',
+  borderColor: 'transparent',
+  borderRadius: '2.5',
   cursor: 'pointer',
+  transitionProperty: '[background-color, border-color]',
+  transitionDuration: 'fast',
+  transitionTimingFunction: 'default',
   _hover: {
-    bg: 'gray.50',
+    bg: 'card.bg',
+    borderColor: 'border.paper',
   },
-});
-
-// 展開エリア
-export const expandableArea = cva({
-  base: {
-    overflow: 'hidden',
-    transition: 'all',
-    transitionDuration: 'normal',
-  },
-  variants: {
-    expanded: {
-      true: {
-        maxHeight: '[200px]',
-        overflowY: 'auto',
-        opacity: '[1]',
-      },
-      false: {
-        maxHeight: '0',
-        opacity: '[0]',
-      },
-    },
-  },
-  defaultVariants: {
-    expanded: false,
+  _focusVisible: {
+    outline: 'focusRing',
+    outlineOffset: '0.5',
   },
 });
 
@@ -184,10 +167,10 @@ export const clearButton = css({
   paddingY: '2',
   fontSize: 'sm',
   fontWeight: 'normal',
-  color: 'gray.500',
+  color: 'text.secondary',
   cursor: 'pointer',
   _hover: {
-    color: 'gray.700',
+    color: 'text.title',
   },
 });
 
@@ -196,10 +179,106 @@ export const sliderContainer = css({
   paddingX: '1',
 });
 
-// セパレーター（hrの代わりに視覚的区切り）
-export const separator = css({
-  borderTopWidth: '1px',
-  borderTopStyle: 'solid',
-  borderColor: 'gray.100',
-  marginY: '2',
+// ===== panel バリアント（PC の常設絞り込みパネル） =====
+
+// 「条件」カード（カード面。影・境界線なしで、パネルとの明るさの差で分ける）
+export const conditionSurface = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4.5',
+  p: '5',
+  bg: 'card.bg',
+  borderRadius: '6',
 });
+
+export const conditionTitle = css({
+  fontSize: 'xs',
+  fontWeight: 'semibold',
+  color: 'text.body',
+});
+
+export const rangeField = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2.5',
+});
+
+// ラベル（左）と現在の範囲（右・太字）
+export const rangeField_header = css({
+  display: 'flex',
+  alignItems: 'baseline',
+  justifyContent: 'space-between',
+  gap: '2',
+});
+
+export const rangeField_label = css({
+  fontSize: 'xs',
+  color: 'text.secondary',
+});
+
+export const rangeField_value = css({
+  fontSize: 'md',
+  fontWeight: 'semibold',
+  color: 'text.title',
+});
+
+// システム・タグのチェックボックスの縦リスト
+export const checkboxList = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '0.5',
+  minWidth: '0',
+  m: '0',
+  p: '0',
+  border: 'none',
+});
+
+export const checkboxList_legend = css({
+  p: '0',
+  pb: '2.5',
+  fontSize: 'md',
+  fontWeight: 'medium',
+  color: 'text.body',
+});
+
+// 行全体がラベル。ホバーで地を明るくし（bg.hover）、名前に下線を出す（group）
+const checkboxRow = css({
+  width: 'full',
+  px: '2',
+  py: '2',
+  borderRadius: '2.5',
+  transitionProperty: '[background-color]',
+  transitionDuration: 'fast',
+  transitionTimingFunction: 'default',
+  _hover: { bg: 'bg.hover' },
+});
+
+export const checkboxRowClassName = cx('group', checkboxRow);
+
+// 「他N件を表示／閉じる」
+const checkboxListMoreButton = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '2',
+  width: 'full',
+  px: '2',
+  py: '2',
+  borderRadius: '2.5',
+  fontSize: 'xs',
+  color: 'text.secondary',
+  textAlign: 'left',
+  cursor: 'pointer',
+  transitionProperty: '[background-color]',
+  transitionDuration: 'fast',
+  transitionTimingFunction: 'default',
+  _hover: { bg: 'bg.hover', color: 'text.body' },
+  _focusVisible: {
+    outline: 'focusRing',
+    outlineOffset: '0.5',
+  },
+});
+
+export const checkboxList_moreButtonClassName = cx(
+  'group',
+  checkboxListMoreButton,
+);

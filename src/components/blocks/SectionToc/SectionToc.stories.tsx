@@ -60,7 +60,7 @@ export const Vertical: Story = {
         display: 'flex',
         gap: 24,
         padding: 24,
-        background: 'var(--colors-canvas)',
+        background: 'var(--colors-bg-page)',
         alignItems: 'flex-start',
       }}
     >
@@ -78,12 +78,12 @@ export const Vertical: Story = {
 export const Horizontal: Story = {
   args: { sections, orientation: 'horizontal' },
   render: (args) => (
-    <div style={{ background: 'var(--colors-canvas)', minHeight: '100dvh' }}>
+    <div style={{ background: 'var(--colors-bg-page)', minHeight: '100dvh' }}>
       <div
         style={{
           position: 'sticky',
           top: 0,
-          background: 'var(--colors-canvas)',
+          background: 'var(--colors-bg-page)',
           padding: '12px 24px',
           zIndex: 1,
         }}
@@ -129,4 +129,10 @@ export const FewSections: Story = {
       </div>
     ),
   ],
+};
+
+/** セッション詳細用の囲み付きアンカー。狭幅では折り返す。 */
+export const SurfaceLinks: Story = {
+  ...Horizontal,
+  args: { sections, orientation: 'horizontal', appearance: 'surfaceLinks' },
 };

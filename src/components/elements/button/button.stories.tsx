@@ -9,7 +9,7 @@ const meta = {
   argTypes: {
     status: {
       control: 'select',
-      options: ['primary', 'danger'],
+      options: ['primary', 'secondary', 'danger'],
       defaultValue: 'primary',
     },
     variant: {
@@ -47,5 +47,15 @@ export const Default: Story = {
     loadingText: 'Loading...',
     disabled: false,
   },
-  render: (args) => <Button {...args}>Button</Button>,
+  render: (args) => <Button {...args}>{args.children ?? 'Button'}</Button>,
+};
+
+export const PrimaryOutline: Story = {
+  args: { variant: 'outline', status: 'primary' },
+  render: (args) => <Button {...args}>Primary Outline</Button>,
+};
+
+export const SecondaryOutline: Story = {
+  args: { variant: 'outline', status: 'secondary' },
+  render: (args) => <Button {...args}>Secondary Outline</Button>,
 };

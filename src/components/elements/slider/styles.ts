@@ -85,29 +85,22 @@ export const slider_thumb = css({
   w: '5',
   h: '5',
   borderRadius: 'full',
+  // グリーントーン: 影なし・白地に深緑の枠。ホバーでは動かさない
   bg: 'slider.thumb',
-  boxShadow: 'slider.thumb',
+  borderWidth: '2px',
+  borderStyle: 'solid',
+  borderColor: 'slider.fill',
   cursor: 'grab',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  transitionTimingFunction: 'ease-out',
-  _hover: {
-    transform: '[scale(1.1)]',
-  },
   _active: {
     cursor: 'grabbing',
-    transform: '[scale(1.15)]',
   },
   _focusVisible: {
     outline: '[2px solid]',
     outlineColor: 'border.focus',
-    outlineOffset: '[-1px]',
+    outlineOffset: '[2px]',
   },
   _disabled: {
     cursor: 'not-allowed',
-    _hover: {
-      transform: 'none',
-    },
   },
 });
 

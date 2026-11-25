@@ -174,6 +174,7 @@ export const ScheduleCalendar = ({
         <DayPicker
           mode="multiple"
           selected={selectedDates}
+          {...(selectedDates[0] ? { defaultMonth: selectedDates[0] } : {})}
           onSelect={(dates) => onSelect(dates ?? [])}
           locale={ja}
           navLayout="around"
@@ -189,6 +190,7 @@ export const ScheduleCalendar = ({
         <DayPicker
           mode="single"
           selected={selectedDates[0]}
+          {...(selectedDates[0] ? { defaultMonth: selectedDates[0] } : {})}
           onSelect={(date) => onSelect(date ? [date] : [])}
           locale={ja}
           navLayout="around"

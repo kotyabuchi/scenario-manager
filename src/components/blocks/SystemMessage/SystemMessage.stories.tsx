@@ -133,6 +133,7 @@ const InteractiveWrapper = () => {
         </Button>
         <Button
           variant="outline"
+          status="secondary"
           colorPalette="gray"
           size="sm"
           onClick={clearAll}

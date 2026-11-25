@@ -7,22 +7,18 @@
  * 設計: 全ファミリーで同一の L/C ランプを共有し、色相(H)だけ変える同一トーン。
  * 詳細・ランプ値は colors.ts のヘッダコメントを参照。
  */
+import { accentColorValues, mistColorValues } from './tone';
+
 export const colorValues = {
   white: { value: 'oklch(1 0 0)' },
 
-  // Canvas（ページ背景。ごく淡い緑みの白）
-  canvas: { value: 'oklch(0.975 0.004 150)' },
+  // Mist（淡い緑のニュートラル。背景・面・境界線・本文色の土台）
+  // 値は `./tone.ts` の TONE（色相・彩度倍率・明度の持ち上げ）から生成する。調整は tone.ts で行う
+  mist: mistColorValues,
 
-  // Paper（カード・パネル面。純白ではなく僅かに緑みのある白。モック実測 #FAFBF6〜#FBFCF9）
-  paper: { value: 'oklch(0.988 0.005 120)' },
-
-  // Paper border（カード面用の緑みグレーのボーダー。grayと同一Lランプ・色相のみ緑。
-  // モックのボックス枠実測 ≈ oklch(0.94 0.006-0.007 120)）
-  paperBorder: {
-    50: { value: 'oklch(0.965 0.006 120)' },
-    100: { value: 'oklch(0.935 0.009 120)' },
-    200: { value: 'oklch(0.875 0.012 120)' },
-  },
+  // Accent（深緑。主ボタン・選択中・チェック・スライダー。semantic の primary が参照）
+  // 値は `./tone.ts` の TONE.accent から生成する
+  accent: accentColorValues,
 
   // Light green surface（ほぼ白の極淡グリーン。モックのボックス内側相当。
   // 通常の green スケール=primary.50 より淡く、ボックス背景/枠に使う）
@@ -194,6 +190,9 @@ export const colorValues = {
   whiteA: {
     10: { value: 'oklch(1 0 0 / 0.10)' },
     20: { value: 'oklch(1 0 0 / 0.20)' },
+    45: { value: 'oklch(1 0 0 / 0.45)' },
+    50: { value: 'oklch(1 0 0 / 0.50)' },
+    60: { value: 'oklch(1 0 0 / 0.60)' },
     85: { value: 'oklch(1 0 0 / 0.85)' },
     90: { value: 'oklch(1 0 0 / 0.90)' },
   },

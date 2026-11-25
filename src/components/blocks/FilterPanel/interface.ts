@@ -10,6 +10,12 @@ export type TagItem = {
   name: string;
 };
 
+/** チップ・チェックボックスに並べる選択肢（システム・タグ共通） */
+export type FilterOption = {
+  id: string;
+  name: string;
+};
+
 /**
  * FilterPanel が依存する共通インターフェース
  * useFilterState / useFilterDraft の両方がこの型を満たす
@@ -29,7 +35,8 @@ export type FilterStateBase = {
   commit?: () => void;
 };
 
-export type FilterPanelVariant = 'sidebar' | 'bottomsheet';
+/** sidebar: 一覧上部・重ねて開くパネル用のチップ表示 / bottomsheet: モバイルのシート / panel: PC の常設絞り込みパネル（チェックボックスの縦リスト） */
+export type FilterPanelVariant = 'sidebar' | 'bottomsheet' | 'panel';
 
 export type FilterPanelProps = {
   /** 表示バリアント */

@@ -9,6 +9,7 @@ import * as styles from './styles';
 
 import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
 import { ScenarioRegisterDialog } from '@/components/blocks/ScenarioRegisterDialog';
+import { ToneToggle } from '@/components/blocks/ToneToggle';
 import { useAuth } from '@/context';
 import { useDiscordAuth } from '@/hooks/useDiscordAuth';
 
@@ -28,6 +29,12 @@ const navItems: NavItem[] = [
   { href: '/users', label: 'ユーザー' },
 ];
 
+/**
+ * GlobalHeader - モバイル・タブレット（lg未満）のヘッダー
+ *
+ * ロゴ・（md以上で）主要ナビ・ログイン/プロフィール導線を持つ。
+ * PC（lg以上）では非表示にし、SideMenu と DesktopHeader が同じ役割を担う（二重表示しない）。
+ */
 export const GlobalHeader = () => {
   const pathname = usePathname();
   const router = useRouter();
@@ -96,6 +103,7 @@ export const GlobalHeader = () => {
 
       {/* ユーザー操作 */}
       <div className={styles.userArea}>
+        <ToneToggle />
         {isLoggedIn ? (
           <>
             {showScenarioRegisterButton && (

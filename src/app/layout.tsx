@@ -1,9 +1,11 @@
 import { Noto_Sans_JP } from 'next/font/google';
+import Script from 'next/script';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 
 import { DevTools } from './_components/DevTools';
 
 import { SystemMessage } from '@/components/blocks/SystemMessage';
+import { toneInitScript } from '@/components/blocks/ToneToggle';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
 
 import type { Metadata } from 'next';
@@ -33,7 +35,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ja" className={notoSansJP.variable}>
+    // 保存済みの配色を描画前に data-panda-theme で当てるため、html の属性はサーバーとずれてよい
+    <html lang="ja" className={notoSansJP.variable} suppressHydrationWarning>
+      <head>
+        <Script id="tone-init" strategy="beforeInteractive">
+          {toneInitScript}
+        </Script>
+      </head>
       <body className={bodyStyle}>
         <JotaiProvider>
           <NuqsAdapter>

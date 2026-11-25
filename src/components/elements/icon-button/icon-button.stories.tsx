@@ -11,7 +11,7 @@ const meta = {
   argTypes: {
     status: {
       control: { type: 'select' },
-      options: ['primary', 'danger'],
+      options: ['primary', 'secondary', 'danger'],
     },
     variant: {
       control: { type: 'select' },

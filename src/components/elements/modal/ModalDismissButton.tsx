@@ -16,7 +16,7 @@ export const ModalDismissButton = ({
   <Button
     type="button"
     variant="ghost"
-    status="primary"
+    status="secondary"
     onClick={onClick}
     disabled={disabled}
   >

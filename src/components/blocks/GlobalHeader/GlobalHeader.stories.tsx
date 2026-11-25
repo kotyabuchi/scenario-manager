@@ -17,6 +17,10 @@ const meta = {
       },
     },
   },
+  // lg 以上では非表示（PC は SideMenu + DesktopHeader）のため、スマホ幅で描画する
+  globals: {
+    viewport: { value: 'smartphone390', isRotated: false },
+  },
   decorators: [
     (Story) => (
       <AuthProvider initialUser={null} initialDiscordMeta={null}>

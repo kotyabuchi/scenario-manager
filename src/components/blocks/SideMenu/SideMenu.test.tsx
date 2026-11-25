@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -12,8 +12,7 @@ vi.mock('next/navigation', () => ({
   usePathname: () => mockPathname(),
 }));
 
-// useAuth をモック（デフォルト: 未ログイン）
-const mockUseAuth = vi.fn<() => AuthContextType>(() => ({
+const loggedOutAuth: AuthContextType = {
   user: null,
   discordMeta: null,
   isLoading: false,
@@ -21,15 +20,29 @@ const mockUseAuth = vi.fn<() => AuthContextType>(() => ({
   isNewUser: false,
   setUser: vi.fn(),
   clearUser: vi.fn(),
-}));
+};
+
+const loggedInAuth: AuthContextType = {
+  ...loggedOutAuth,
+  user: {
+    userId: 'u_1',
+    discordId: 'd_1',
+    nickname: 'はるか',
+    avatar: null,
+    role: 'MEMBER',
+  },
+  isAuthenticated: true,
+};
+
+// useAuth をモック（デフォルト: 未ログイン）
+const mockUseAuth = vi.fn<() => AuthContextType>(() => loggedOutAuth);
 vi.mock('@/context', () => ({
   useAuth: () => mockUseAuth(),
 }));
 
-// useDiscordAuth をモック
-const mockLogin = vi.fn();
-vi.mock('@/hooks/useDiscordAuth', () => ({
-  useDiscordAuth: () => ({ login: mockLogin }),
+const mockOpenAuthPrompt = vi.fn();
+vi.mock('@/components/blocks/AuthPrompt', () => ({
+  useAuthPrompt: () => mockOpenAuthPrompt,
 }));
 
 // ScenarioRegisterDialog をモック（Portal 回避）
@@ -38,117 +51,71 @@ vi.mock('@/components/blocks/ScenarioRegisterDialog', () => ({
     children,
 }));
 
-const loggedInAuth: AuthContextType = {
-  user: {
-    userId: 'u_1',
-    discordId: 'd_1',
-    nickname: 'はるか',
-    avatar: null,
-    role: 'MEMBER',
-  },
-  discordMeta: null,
-  isLoading: false,
-  isAuthenticated: true,
-  isNewUser: false,
-  setUser: vi.fn(),
-  clearUser: vi.fn(),
-};
-
 describe('SideMenu', () => {
   beforeEach(() => {
     mockPathname.mockReturnValue('/home');
-    mockLogin.mockClear();
-    mockUseAuth.mockReturnValue({
-      user: null,
-      discordMeta: null,
-      isLoading: false,
-      isAuthenticated: false,
-      isNewUser: false,
-      setUser: vi.fn(),
-      clearUser: vi.fn(),
-    });
+    mockUseAuth.mockReturnValue(loggedOutAuth);
+    mockOpenAuthPrompt.mockClear();
   });
 
   describe('レンダリング', () => {
-    it('閉じるとリンクをアイコンだけにし、サービス情報を隠して再び開ける', async () => {
-      const user = userEvent.setup();
+    it('メインナビゲーションの中にメインメニューの nav がある', () => {
       render(<SideMenu />);
-
-      await user.click(
-        screen.getByRole('button', { name: 'サイドメニューを閉じる' }),
-      );
-      const home = screen.getByRole('link', { name: 'ホーム' });
-      expect(home).toHaveAttribute('href', '/home');
-      expect(home).not.toHaveTextContent('ホーム');
-      expect(home.querySelector('svg')).not.toBeNull();
-      const logo = screen.getByRole('link', { name: 'シナプレ管理くん' });
-      expect(logo).toHaveAttribute('href', '/home');
-      expect(logo.querySelector('svg')).not.toBeNull();
-      expect(screen.getByRole('link', { name: 'シナリオ' })).toHaveAttribute(
-        'href',
-        '/scenarios',
-      );
+      const aside = screen.getByRole('complementary', {
+        name: 'メインナビゲーション',
+      });
       expect(
-        screen.queryByRole('link', { name: 'サービスについて' }),
-      ).not.toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'ログイン' })).toBeVisible();
-      await user.click(
-        screen.getByRole('button', { name: 'サイドメニューを開く' }),
-      );
-      expect(screen.getByRole('navigation')).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: 'ホーム' })).toHaveTextContent(
-        'ホーム',
-      );
-      expect(
-        screen.getByRole('link', { name: 'サービスについて' }),
-      ).toBeVisible();
+        within(aside).getByRole('navigation', { name: 'メインメニュー' }),
+      ).toBeInTheDocument();
     });
 
-    it('ロゴがホームへのリンクになっている', () => {
+    it('ブランドタイルがホームへのリンクで、名前はサービス名になる', () => {
       render(<SideMenu />);
-      expect(
-        screen.getByRole('link', { name: /シナプレ管理くん/i }),
-      ).toHaveAttribute('href', '/home');
+      const brand = screen.getByRole('link', { name: 'シナプレ管理くん' });
+      expect(brand).toHaveAttribute('href', '/home');
+      expect(brand.querySelector('svg')).not.toBeNull();
     });
 
-    it('主要ナビが正しい href を持つ', () => {
+    it('アイコンだけの列でも各リンクはラベルをアクセシブル名に持つ', () => {
       render(<SideMenu />);
       const expected: [string, string][] = [
         ['ホーム', '/home'],
         ['シナリオ', '/scenarios'],
+        ['募集', '/recruitments'],
         ['セッション', '/sessions'],
         ['スケジュール', '/schedules'],
         ['ユーザー', '/users'],
       ];
+      const nav = screen.getByRole('navigation', { name: 'メインメニュー' });
       for (const [name, href] of expected) {
-        expect(screen.getByRole('link', { name })).toHaveAttribute(
-          'href',
-          href,
-        );
+        const link = within(nav).getByRole('link', { name });
+        expect(link).toHaveAttribute('href', href);
+        expect(link.querySelector('svg')).not.toBeNull();
       }
     });
 
-    it('nav 要素が使用されている', () => {
+    it('下端にサービスについてへのリンクがある', () => {
       render(<SideMenu />);
-      expect(screen.getByRole('navigation')).toBeInTheDocument();
+      expect(
+        screen.getByRole('link', { name: 'サービスについて' }),
+      ).toHaveAttribute('href', '/about');
+    });
+
+    it('開閉トグルとユーザー情報・ログインボタンを持たない', () => {
+      render(<SideMenu />);
+      expect(
+        screen.queryByRole('button', { name: /サイドメニュー/ }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: 'ログイン' }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('link', { name: /プロフィール/ }),
+      ).not.toBeInTheDocument();
     });
   });
 
   describe('アクティブ状態', () => {
-    it('詳細ルートでも親のシナリオだけが現在地になる', () => {
-      mockPathname.mockReturnValue('/scenarios/scenario-1');
-      render(<SideMenu />);
-      expect(screen.getByRole('link', { current: 'page' })).toHaveTextContent(
-        'シナリオ',
-      );
-    });
-
-    it('パスの先頭が似ている別ルートを現在地にしない', () => {
-      mockPathname.mockReturnValue('/scenarios-archive');
-      render(<SideMenu />);
-      expect(screen.queryByRole('link', { current: 'page' })).toBeNull();
-    });
-
     it('現在パスのリンクに aria-current=page が付く', () => {
       mockPathname.mockReturnValue('/scenarios');
       render(<SideMenu />);
@@ -160,60 +127,48 @@ describe('SideMenu', () => {
         'aria-current',
       );
     });
+
+    it('詳細ルートでも親の項目だけが現在地になる', () => {
+      mockPathname.mockReturnValue('/recruitments/example');
+      render(<SideMenu />);
+      const current = screen.getAllByRole('link', { current: 'page' });
+      expect(current).toHaveLength(1);
+      expect(current[0]).toHaveAccessibleName('募集');
+    });
+
+    it('パスの先頭が似ている別ルートを現在地にしない', () => {
+      mockPathname.mockReturnValue('/scenarios-archive');
+      render(<SideMenu />);
+      expect(screen.queryByRole('link', { current: 'page' })).toBeNull();
+    });
   });
 
   describe('未ログイン時', () => {
-    it('キーボードでログインを開始でき、登録導線は表示しない', async () => {
-      const user = userEvent.setup();
+    it('シナリオ登録の導線を表示しない', () => {
       render(<SideMenu />);
-      screen.getByRole('button', { name: 'ログイン' }).focus();
-      await user.keyboard('{Enter}');
-      expect(mockLogin).toHaveBeenCalledTimes(1);
       expect(
-        screen.queryByRole('button', { name: /シナリオを登録/ }),
+        screen.queryByRole('button', { name: 'シナリオを登録' }),
       ).not.toBeInTheDocument();
     });
 
-    it('ログインボタンが表示される', () => {
-      mockUseAuth.mockReturnValue({
-        user: null,
-        discordMeta: null,
-        isLoading: false,
-        isAuthenticated: false,
-        isNewUser: false,
-        setUser: vi.fn(),
-        clearUser: vi.fn(),
-      });
+    it('ホームを開こうとするとログインを促す', async () => {
+      const user = userEvent.setup();
       render(<SideMenu />);
-      expect(
-        screen.getByRole('button', { name: /ログイン/i }),
-      ).toBeInTheDocument();
+      await user.click(screen.getByRole('link', { name: 'ホーム' }));
+      expect(mockOpenAuthPrompt).toHaveBeenCalledWith({
+        message: 'ホームを見るにはログインが必要です。',
+        returnTo: '/home',
+      });
     });
   });
 
   describe('ログイン時', () => {
-    it('認証状態が変わるとログイン導線からプロフィール導線に切り替わる', () => {
-      const { rerender } = render(<SideMenu />);
-      expect(screen.getByRole('button', { name: 'ログイン' })).toBeVisible();
-      mockUseAuth.mockReturnValue(loggedInAuth);
-      rerender(<SideMenu />);
-      expect(screen.queryByRole('button', { name: 'ログイン' })).toBeNull();
-      expect(
-        screen.getByRole('link', { name: 'プロフィール: はるか' }),
-      ).toHaveAttribute('href', '/profile');
-    });
-
-    it('シナリオ登録ボタンとユーザー名が表示される', () => {
+    it('下端にシナリオ登録のボタンが表示される', () => {
       mockUseAuth.mockReturnValue(loggedInAuth);
       render(<SideMenu />);
       expect(
-        screen.getByRole('button', { name: /シナリオを登録/i }),
+        screen.getByRole('button', { name: 'シナリオを登録' }),
       ).toBeInTheDocument();
-      expect(screen.getByText('はるか')).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: /はるか/i })).toHaveAttribute(
-        'href',
-        '/profile',
-      );
     });
   });
 });

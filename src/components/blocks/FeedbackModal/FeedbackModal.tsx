@@ -353,7 +353,7 @@ export const FeedbackModal = ({
                   <Button
                     type="button"
                     variant="subtle"
-                    status="primary"
+                    status="secondary"
                     size="sm"
                   >
                     <Camera size={16} />

@@ -46,7 +46,7 @@ describe('BottomNav', () => {
 
     await user.click(screen.getByRole('button', { name: 'メニューを開く' }));
     const actions = screen.getByRole('region', { name: 'クイック操作' });
-    expect(within(actions).getAllByRole('button')).toHaveLength(4);
+    expect(within(actions).getAllByRole('button')).toHaveLength(5);
     expect(
       within(actions).getByRole('button', { name: 'ログイン' }),
     ).toBeInTheDocument();

@@ -1,6 +1,6 @@
 export { FilterPanel } from './FilterPanel';
 export { FilterSection } from './FilterSection';
-export { useFilterDraft } from './useFilterDraft';
+export { DEFAULT_FILTER, useFilterDraft } from './useFilterDraft';
 export { useFilterState } from './useFilterState';
 
 export type {
