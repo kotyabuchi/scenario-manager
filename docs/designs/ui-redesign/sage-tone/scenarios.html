@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>シナリオ一覧 — セージトーン</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="tone.css" />
+    <style>
+      .workspace {
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+      }
+      .page {
+        padding: 32px 40px 40px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+      .pageHeader {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+      }
+      .pageHeader_title {
+        margin: 0;
+        font-size: 24px;
+        line-height: 32px;
+        font-weight: 700;
+        color: var(--fg-heading);
+      }
+      .pageHeader_desc {
+        margin: 4px 0 0;
+        color: var(--fg-muted);
+      }
+
+      /* 検索: 常設3項目＋詳細条件（展開式） */
+      .search {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 240px 240px auto auto;
+        align-items: end;
+        gap: 12px;
+      }
+      .search .select {
+        width: 100%;
+      }
+      .search_more {
+        position: relative;
+      }
+      .countBadge {
+        display: inline-grid;
+        place-items: center;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 6px;
+        border-radius: 10px;
+        background: var(--bg-selected);
+        color: var(--fg-heading);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .conditions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: -8px;
+      }
+      .conditions_label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--fg-muted);
+        margin-right: 4px;
+      }
+      .conditions_clear {
+        margin-left: 4px;
+        min-height: 32px;
+        padding: 0 8px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--fg-body);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        background: none;
+        border: none;
+        cursor: pointer;
+      }
+
+      /* 件数・ソート・表示切替を結果の直前に揃える */
+      .resultBar {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .resultBar_count {
+        font-size: 16px;
+        line-height: 24px;
+        font-weight: 600;
+        color: var(--fg-heading);
+      }
+      .resultBar_count .num {
+        font-size: 20px;
+        font-weight: 700;
+      }
+      .resultBar_range {
+        color: var(--fg-muted);
+        font-size: 13px;
+      }
+      .resultBar_spacer {
+        flex: 1;
+      }
+      .resultBar_sort {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--fg-muted);
+        font-size: 13px;
+      }
+      .resultBar_sort .select {
+        min-width: 168px;
+      }
+
+      /* 比較しやすい行表示。行は浮かせず区切り線とhover面で扱う */
+      .table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+      .table th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        height: 40px;
+        padding: 0 12px;
+        background: var(--bg-surface);
+        border-bottom: 1px solid var(--border-divider);
+        text-align: left;
+        font-size: 12px;
+        line-height: 18px;
+        font-weight: 600;
+        color: var(--fg-muted);
+        white-space: nowrap;
+      }
+      .table td {
+        padding: 12px;
+        border-bottom: 1px solid var(--border-divider);
+        vertical-align: middle;
+      }
+      .table tbody tr:hover td {
+        background: oklch(from var(--bg-subtle) l c h / 0.6);
+      }
+      .table .is-right {
+        text-align: right;
+      }
+      .col-thumb {
+        width: 112px;
+      }
+      .col-system {
+        width: 280px;
+      }
+      .col-player {
+        width: 104px;
+      }
+      .col-time {
+        width: 128px;
+      }
+      .col-ho {
+        width: 120px;
+      }
+      .col-rating {
+        width: 136px;
+      }
+      .col-fav {
+        width: 64px;
+      }
+      .table td.cell-thumb {
+        padding-left: 0;
+      }
+      .table th.cell-thumb {
+        padding-left: 0;
+      }
+      .row_thumb {
+        width: 96px;
+        height: 64px;
+      }
+      .row_title {
+        display: block;
+        font-size: 15px;
+        line-height: 22px;
+        font-weight: 600;
+        color: var(--fg-heading);
+        text-decoration: none;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .row_title:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .row_author {
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--fg-muted);
+      }
+      .row_tags {
+        display: flex;
+        gap: 6px;
+        margin-top: 6px;
+        overflow: hidden;
+      }
+      .row_meta {
+        color: var(--fg-heading);
+        font-weight: 500;
+      }
+      .row_meta .unit {
+        margin-left: 2px;
+        font-size: 12px;
+        font-weight: 400;
+        color: var(--fg-muted);
+      }
+      .row_none {
+        color: var(--fg-muted);
+      }
+      .row_system {
+        color: var(--fg-body);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .pager {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding-top: 8px;
+      }
+      .pager_item {
+        display: grid;
+        place-items: center;
+        min-width: 40px;
+        height: 40px;
+        border-radius: var(--r-control);
+        text-decoration: none;
+        font-weight: 600;
+        color: var(--fg-body);
+      }
+      .pager_item:hover {
+        background: var(--bg-subtle);
+      }
+      .pager_item[aria-current='page'] {
+        background: var(--brand-solid);
+        color: var(--fg-inverse);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <!-- ================= SideMenu ================= -->
+      <aside class="sideMenu" aria-label="メインメニュー">
+        <a class="sideMenu_brand" href="#">
+          <span class="sideMenu_logo"
+            ><svg class="icon icon--20"><use href="#i-book" /></svg
+          ></span>
+          <span>
+            <span class="sideMenu_name">シナプレ管理くん</span><br />
+            <span class="sideMenu_tagline">TRPGを、もっと楽しく。</span>
+          </span>
+        </a>
+        <nav class="sideMenu_nav">
+          <a class="sideMenu_item" href="#"
+            ><svg class="icon icon--20"><use href="#i-house" /></svg>ホーム</a
+          >
+          <a class="sideMenu_item" href="#" aria-current="page"
+            ><svg class="icon icon--20"><use href="#i-book" /></svg>シナリオ</a
+          >
+          <a class="sideMenu_item" href="#"
+            ><svg class="icon icon--20"><use href="#i-calendarCheck" /></svg
+            >セッション</a
+          >
+          <a class="sideMenu_item" href="#"
+            ><svg class="icon icon--20"><use href="#i-calendar" /></svg
+            >スケジュール</a
+          >
+          <a class="sideMenu_item" href="#"
+            ><svg class="icon icon--20"><use href="#i-users" /></svg>ユーザー</a
+          >
+        </nav>
+        <div class="sideMenu_footer">
+          <div class="sideMenu_user">
+            <span class="avatar">ゆ</span>
+            <span>
+              <span style="font-weight: 600; color: var(--fg-heading)">ゆずき</span
+              ><br />
+              <span class="sideMenu_link">@yuzuki_trpg</span>
+            </span>
+          </div>
+          <a class="sideMenu_link" href="#">サービスについて</a>
+        </div>
+      </aside>
+
+      <!-- ================= 主作業面 ================= -->
+      <main class="workspace">
+        <div class="page">
+          <header class="pageHeader">
+            <div>
+              <h1 class="pageHeader_title">シナリオ</h1>
+              <p class="pageHeader_desc">
+                遊びたいシナリオを探して、条件を比べられます。
+              </p>
+            </div>
+            <a class="btn btn--secondary" href="#"
+              ><svg class="icon"><use href="#i-plus" /></svg>シナリオを登録</a
+            >
+          </header>
+
+          <!-- 検索: キーワード・システム・カテゴリは常設 -->
+          <form class="search" role="search" aria-label="シナリオ検索">
+            <div>
+              <label class="label" for="q">キーワード</label>
+              <div class="field">
+                <svg class="icon"><use href="#i-search" /></svg>
+                <input
+                  id="q"
+                  type="search"
+                  value="洋館"
+                  placeholder="シナリオ名・作者名"
+                />
+              </div>
+            </div>
+            <div>
+              <span class="label" id="lbl-system">システム</span>
+              <button
+                type="button"
+                class="select"
+                aria-labelledby="lbl-system"
+                aria-haspopup="listbox"
+              >
+                クトゥルフ神話TRPG
+                <svg class="icon icon--16"><use href="#i-caretDown" /></svg>
+              </button>
+            </div>
+            <div>
+              <span class="label" id="lbl-tag">カテゴリ</span>
+              <button
+                type="button"
+                class="select"
+                aria-labelledby="lbl-tag"
+                aria-haspopup="listbox"
+              >
+                ホラー
+                <svg class="icon icon--16"><use href="#i-caretDown" /></svg>
+              </button>
+            </div>
+            <button
+              type="button"
+              class="btn btn--secondary search_more"
+              aria-expanded="false"
+            >
+              <svg class="icon"><use href="#i-funnel" /></svg>詳細条件
+              <span class="countBadge num" aria-label="1件指定中">1</span>
+            </button>
+            <button type="submit" class="btn btn--primary">
+              <svg class="icon"><use href="#i-search" /></svg>検索
+            </button>
+          </form>
+
+          <div class="conditions" aria-label="選択中の条件">
+            <span class="conditions_label">選択中の条件</span>
+            <span class="chip"
+              ><span class="chip_key">キーワード</span>洋館
+              <button class="chip_remove" aria-label="キーワード「洋館」を外す">
+                <svg class="icon icon--16"><use href="#i-x" /></svg></button
+            ></span>
+            <span class="chip"
+              ><span class="chip_key">システム</span>クトゥルフ神話TRPG
+              <button class="chip_remove" aria-label="システムの条件を外す">
+                <svg class="icon icon--16"><use href="#i-x" /></svg></button
+            ></span>
+            <span class="chip"
+              ><span class="chip_key">カテゴリ</span>ホラー
+              <button class="chip_remove" aria-label="カテゴリの条件を外す">
+                <svg class="icon icon--16"><use href="#i-x" /></svg></button
+            ></span>
+            <span class="chip"
+              ><span class="chip_key">人数</span><span class="num">2〜4人</span>
+              <button class="chip_remove" aria-label="人数の条件を外す">
+                <svg class="icon icon--16"><use href="#i-x" /></svg></button
+            ></span>
+            <button class="conditions_clear" type="button">すべて解除</button>
+          </div>
+
+          <hr class="divider" />
+
+          <section aria-labelledby="result-heading">
+            <div class="resultBar" style="margin-bottom: 8px">
+              <h2 class="resultBar_count" id="result-heading">
+                検索結果 <span class="num">128</span> 件
+              </h2>
+              <span class="resultBar_range num">1〜20件を表示</span>
+              <span class="resultBar_spacer"></span>
+              <div class="resultBar_sort">
+                <svg class="icon icon--16"><use href="#i-sort" /></svg>並び替え
+                <button
+                  class="select"
+                  aria-haspopup="listbox"
+                  aria-label="並び替え"
+                >
+                  新着順
+                  <svg class="icon icon--16"><use href="#i-caretDown" /></svg>
+                </button>
+              </div>
+              <div class="segmented" role="group" aria-label="表示方式">
+                <button class="segmented_item" aria-pressed="true">
+                  <svg class="icon icon--16"><use href="#i-rows" /></svg>行
+                </button>
+                <button class="segmented_item" aria-pressed="false">
+                  <svg class="icon icon--16"><use href="#i-grid" /></svg>カード
+                </button>
+              </div>
+            </div>
+
+            <table class="table">
+              <colgroup>
+                <col class="col-thumb" />
+                <col />
+                <col class="col-system" />
+                <col class="col-player" />
+                <col class="col-time" />
+                <col class="col-ho" />
+                <col class="col-rating" />
+                <col class="col-fav" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th class="cell-thumb"><span class="visually-hidden">画像</span></th>
+                  <th>タイトル</th>
+                  <th>システム</th>
+                  <th class="is-right">人数</th>
+                  <th class="is-right">プレイ時間</th>
+                  <th>ハンドアウト</th>
+                  <th class="is-right">評価</th>
+                  <th><span class="visually-hidden">お気に入り</span></th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+
+            <nav class="pager" aria-label="ページ送り" style="margin-top: 24px">
+              <a class="pager_item" href="#" aria-label="前のページ"
+                ><svg class="icon"><use href="#i-caretLeft" /></svg
+              ></a>
+              <a class="pager_item num" href="#" aria-current="page">1</a>
+              <a class="pager_item num" href="#">2</a>
+              <a class="pager_item num" href="#">3</a>
+              <span class="pager_item">…</span>
+              <a class="pager_item num" href="#">7</a>
+              <a class="pager_item" href="#" aria-label="次のページ"
+                ><svg class="icon"><use href="#i-caretRight" /></svg
+              ></a>
+            </nav>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script src="mock.js"></script>
+    <script>
+      // モック用固定データ（実データではない）
+      const scenarios = [
+        { t: '霧の洋館と七つの鍵', a: 'しろくま工房', h: 155, sys: 'クトゥルフ神話TRPG（第7版）', p: [2, 4], m: [3, 4], ho: '公開HO', r: 4.6, rc: 38, tags: ['ホラー', '探索', 'クローズド'], fav: true },
+        { t: '洋館の夜会 —— 招かれざる客は誰だったのか、あるいは誰でもなかったのか', a: '夜鷹書房', h: 20, sys: 'クトゥルフ神話TRPG（第6版）', p: [3, 4], m: [5, 6], ho: '秘匿HO', r: 4.8, rc: 112, tags: ['ホラー', 'シリアス', 'ロスト率高', 'ロールプレイ重視', '長編'] },
+        { t: '雨音の洋館', a: 'みずたまり', h: 230, sys: 'クトゥルフ神話TRPG（第6版）', p: [1, 1], m: [2, 3], ho: 'HOなし', r: 4.1, rc: 9, tags: ['ホラー', 'タイマン'] },
+        { t: '旧校舎の洋館標本室', a: '午前三時', h: 300, sys: 'クトゥルフ神話TRPG（第7版）', p: [2, 3], m: [4, 4], ho: '公開HO', r: null, rc: 0, tags: ['ホラー', '学園'], noImage: true },
+        { t: '鏡写しの洋館で、もう一度', a: 'ねむの木', h: 80, sys: 'クトゥルフ神話TRPG（第6版）', p: [2, 2], m: [3, 5], ho: '秘匿HO', r: 4.4, rc: 21, tags: ['ホラー', 'エモ', '継続可'] },
+        { t: 'ブラックウッド洋館事件', a: 'Studio Ash', h: 40, sys: 'クトゥルフ神話TRPG（第7版）', p: [3, 5], m: [6, 8], ho: '公開HO', r: 3.9, rc: 14, tags: ['ホラー', '推理', '戦闘あり'] },
+        { t: '洋館は眠らない', a: 'しろくま工房', h: 190, sys: 'クトゥルフ神話TRPG（第6版）', p: [2, 4], m: null, ho: 'HOなし', r: 4.2, rc: 6, tags: ['ホラー'] },
+        { t: '薔薇と洋館の二重奏', a: '夜鷹書房', h: 350, sys: 'クトゥルフ神話TRPG（第6版）', p: [2, 2], m: [4, 5], ho: '秘匿HO', r: 4.7, rc: 55, tags: ['ホラー', 'エモ', 'ロールプレイ重視', '耽美'] },
+        { t: '廃洋館ライブ配信', a: 'ぱちぱち', h: 120, sys: 'クトゥルフ神話TRPG（第7版）', p: [3, 4], m: [3, 3], ho: '公開HO', r: 4.0, rc: 11, tags: ['ホラー', 'コメディ', '現代'] },
+        { t: '白い洋館の住人たち', a: 'ねむの木', h: 260, sys: 'クトゥルフ神話TRPG（第6版）', p: [4, 5], m: [8, 10], ho: '秘匿HO', r: 4.5, rc: 27, tags: ['ホラー', '長編', '探索'] },
+      ]
+
+      const range = (v, unit) =>
+        v === null
+          ? '<span class="row_none" aria-label="未設定">—</span>'
+          : `<span class="row_meta num">${v[0] === v[1] ? v[0] : `${v[0]}〜${v[1]}`}<span class="unit">${unit}</span></span>`
+
+      const MAX_TAGS = 3
+      document.getElementById('rows').innerHTML = scenarios
+        .map((s) => {
+          const shown = s.tags.slice(0, MAX_TAGS)
+          const rest = s.tags.length - shown.length
+          const thumb = s.noImage
+            ? `<span class="thumb thumb--empty row_thumb" aria-label="画像なし"><svg class="icon icon--20"><use href="#i-image"/></svg></span>`
+            : `<span class="thumb row_thumb" style="--h:${s.h}" aria-hidden="true"></span>`
+          const rating =
+            s.r === null
+              ? '<span class="row_none">未評価</span>'
+              : `<span class="rating num"><svg class="icon icon--16 icon--fill"><use href="#i-star"/></svg>${s.r.toFixed(1)}<span class="rating_count">(${s.rc})</span></span>`
+          return `<tr>
+            <td class="cell-thumb">${thumb}</td>
+            <td>
+              <a class="row_title" href="scenario-detail.html" title="${s.t}">${s.t}</a>
+              <div class="row_author">${s.a}</div>
+              <div class="row_tags">${shown.map((t) => `<span class="tag">${t}</span>`).join('')}${
+                rest > 0
+                  ? `<button class="tag tag--more num" aria-label="ほか${rest}件のタグを表示">+${rest}</button>`
+                  : ''
+              }</div>
+            </td>
+            <td><div class="row_system">${s.sys}</div></td>
+            <td class="is-right">${range(s.p, '人')}</td>
+            <td class="is-right">${range(s.m, '時間')}</td>
+            <td>${s.ho}</td>
+            <td class="is-right">${rating}</td>
+            <td><button class="iconBtn" aria-pressed="${!!s.fav}" aria-label="${s.t}をお気に入り${s.fav ? 'から外す' : 'に追加'}"><svg class="icon icon--20 ${s.fav ? 'icon--fill' : ''}"><use href="#i-star"/></svg></button></td>
+          </tr>`
+        })
+        .join('')
+    </script>
+  </body>
+</html>

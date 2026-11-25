@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>シナリオ詳細（淡い緑）</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0;background:#e3e8e5}
+a{color:#303d34;text-decoration:none}a:hover{color:#151e18}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit}
+:focus-visible{outline:2px solid #151f18;outline-offset:2px}
+
+/* 面の明度差: パネル(暗め) < カード(明るめ) */
+.panel{background:rgba(255,255,255,.2);box-shadow:0 0 0 1px rgba(255,255,255,.5) inset}
+.surface{background:#fafbfa;border:1px solid #dfe4e0}
+
+/* 斜線: 選択中だけ */
+.hatch{position:relative;isolation:isolate}
+.hatch::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
+  background-image:repeating-linear-gradient(135deg,rgba(176, 188, 180,.22) 0 1px,transparent 1px 7px)}
+
+/* ホバー下線 */
+.u{text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:1px;text-underline-offset:3px;transition:text-decoration-color 140ms ease}
+.u-host:hover .u{text-decoration-color:#b7c0ba}
+.u-host.on-dark:hover .u{text-decoration-color:rgba(255,255,255,.6)}
+
+/* 行（一覧・目次・カテゴリ） */
+.row{background:transparent;border:1px solid transparent;transition:background-color 140ms ease,border-color 140ms ease}
+.row:hover{background:rgba(255,255,255,.45)}
+.row[aria-current],.row[aria-pressed="true"]{background:#fafbfa;border-color:#dfe4e0}
+
+/* カード型リンク */
+.card{background:#fafbfa;border:1px solid #dfe4e0;transition:background-color 140ms ease,border-color 140ms ease}
+.card:hover{background:#ffffff;border-color:#cad2cc}
+
+/* 補助ボタン */
+.ghost{background:#f3f6f4;border:1px solid transparent;transition:background-color 140ms ease,border-color 140ms ease}
+.ghost:hover{background:#fafbfa;border-color:#dfe4e0}
+.ghost[aria-expanded="true"]{background:#fafbfa;border-color:#151f18}
+
+/* 絞り込み中の条件チップ */
+.chip{background:#f3f6f4;border:1px solid #dfe4e0;transition:background-color 140ms ease}
+.chip:hover{background:#fafbfa}
+.sys{border-radius:12px;transition:background-color 140ms ease}
+.sys:hover{background:#f3f6f4}
+/* 絞り込みパネル内は面が明るいので、選択・ホバーを一段暗く */
+#filter-panel .row:hover{background:#f3f6f4}
+#filter-panel .row[aria-pressed="true"]{background:#edf1ee;border-color:#d7ddd9}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; overflow: hidden; box-sizing: border-box; padding: 24px; background: #e3e8e5; font-family: Inter, 'Noto Sans JP', sans-serif; color: #151e18; display: flex; gap: 24px; align-items: stretch">
+
+  <!-- SideMenu -->
+  <nav aria-label="メインメニュー" style="flex: 0 0 88px; box-sizing: border-box; padding: 14px 12px; border-radius: 30px; background: #f8faf9; box-shadow: 0 1px 0 #ffffff inset, 0 18px 40px rgba(74, 89, 78, 0.14); display: flex; flex-direction: column; align-items: center; gap: 10px">
+    <a href="MainGreen.dc.html" aria-label="シナプレ管理くん ホーム" style="width: 64px; height: 64px; border-radius: 20px; background: {{accent}}; color: #ffffff; display: flex; align-items: center; justify-content: center; margin-bottom: 14px">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"></path><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3"></path><path d="M9 8h6M9 11.5h4"></path></svg>
+    </a>
+    <a href="#" aria-label="ホーム" style="width: 56px; height: 56px; border-radius: 18px; color: #303d34; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>
+    </a>
+    <a href="MainGreen.dc.html" aria-label="シナリオ" aria-current="page" style="width: 56px; height: 56px; border-radius: 18px; background: #e6ebe8; color: #151e18; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"></path><path d="m3 13 9 5 9-5"></path></svg>
+    </a>
+    <a href="#" aria-label="セッション" style="width: 56px; height: 56px; border-radius: 18px; color: #303d34; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>
+    </a>
+    <a href="#" aria-label="募集" style="width: 56px; height: 56px; border-radius: 18px; color: #303d34; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"></path><path d="M17 9a4 4 0 0 1 0 6"></path></svg>
+    </a>
+    <a href="#" aria-label="通知" style="width: 56px; height: 56px; border-radius: 18px; color: #303d34; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg>
+    </a>
+    <a href="#" aria-label="マイページ" style="width: 56px; height: 56px; border-radius: 18px; color: #303d34; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+    </a>
+    <div style="flex-grow: 1"></div>
+    <a href="#" aria-label="設定" style="width: 56px; height: 56px; border-radius: 18px; color: #303d34; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"></circle><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"></path></svg>
+    </a>
+  </nav>
+
+  <div style="flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 20px">
+    <header style="display: flex; align-items: center; gap: 16px; padding: 10px 8px 0">
+      <p style="margin: 0; font-size: 22px; color: #5f6962">シナプレ管理くん <strong style="color: #151e18; font-weight: 700">シナリオ</strong></p>
+      <div style="flex-grow: 1"></div>
+      <span aria-label="ログイン中のユーザー" role="img" style="width: 44px; height: 44px; border-radius: 50%; background: #f8faf9; box-shadow: 0 6px 18px rgba(74, 89, 78, 0.16); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #303d34">あ</span>
+    </header>
+
+    <div style="display: flex; gap: 24px; flex-grow: 1; min-height: 0; align-items: stretch">
+
+      <!-- 左ペイン: 一覧（＋一時的な絞り込み） -->
+      <div style="flex: 0 0 380px; position: relative; display: flex; min-height: 0">
+        <aside aria-label="シナリオ一覧" class="panel" style="flex: 1 1 0; overflow-y: auto; box-sizing: border-box; padding: 20px 20px 28px; border-radius: 32px; display: flex; flex-direction: column; gap: 16px">
+
+          <a href="MainGreen.dc.html" class="u-host" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 6px 6px; font-size: 14px; color: #3f4942">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+            <span class="u">一覧に戻る</span>
+          </a>
+
+          <div style="display: flex; align-items: center; gap: 10px; padding: 0 6px">
+            <h2 style="margin: 0; font-size: 24px; font-weight: 600">シナリオ</h2>
+            <span style="padding: 2px 9px; border-radius: 8px; background: #e5eae7; font-size: 14px; font-weight: 600">52</span>
+            <div style="flex-grow: 1"></div>
+            <button type="button" class="ghost u-host" aria-expanded="{{filterExpanded}}" aria-controls="filter-panel" onClick="{{openFilter}}" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 12px; font-size: 14px; color: #303d34">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>
+              <span class="u">絞り込み</span>
+              <span style="min-width: 20px; padding: 1px 6px; border-radius: 7px; background: {{accent}}; color: #ffffff; font-size: 12px; font-weight: 600; text-align: center">4</span>
+            </button>
+          </div>
+
+          <ul aria-label="適用中の条件" style="list-style: none; margin: 0; padding: 0 2px; display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{chips}}" as="cp" hint-placeholder-count="4">
+              <li>
+                <button type="button" class="chip" aria-label="{{cp.label}}" style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-radius: 9px; font-size: 12px; color: #303d34">
+                  {{cp.name}}
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+                </button>
+              </li>
+            </sc-for>
+          </ul>
+
+          <label class="surface" style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 16px; color: #3f4942">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+            <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">シナリオを検索</span>
+            <input type="search" placeholder="検索" style="flex-grow: 1; min-width: 0; border: 0; background: transparent; font-size: 15px; color: #151e18">
+          </label>
+
+          <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px">
+            <sc-for list="{{list}}" as="r" hint-placeholder-count="7">
+              <li>
+                <sc-if value="{{r.selected}}" hint-placeholder-val="{{ false }}">
+                  <a href="#" aria-current="page" class="row hatch" style="display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 18px; color: #151e18">
+                    <span aria-hidden="true" style="flex: 0 0 48px; height: 48px; border-radius: 14px; background-color: {{r.tint}}; background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0 1px, transparent 1px 6px)"></span>
+                    <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+                      <span style="font-size: 15px; font-weight: 700">{{r.title}}</span>
+                      <span style="font-size: 12px; color: #5f6962">{{r.sub}}</span>
+                    </span>
+                  </a>
+                </sc-if>
+                <sc-if value="{{r.unselected}}" hint-placeholder-val="{{ true }}">
+                  <a href="#" class="row u-host" style="display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 18px; color: #303d34">
+                    <span aria-hidden="true" style="flex: 0 0 48px; height: 48px; border-radius: 14px; background-color: {{r.tint}}; background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0 1px, transparent 1px 6px)"></span>
+                    <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+                      <span class="u" style="font-size: 15px; font-weight: 500">{{r.title}}</span>
+                      <span style="font-size: 12px; color: #5f6962">{{r.sub}}</span>
+                    </span>
+                  </a>
+                </sc-if>
+              </li>
+            </sc-for>
+          </ul>
+        </aside>
+
+        <!-- 一時的な絞り込みパネル（一覧ペインの上に重ねる） -->
+        <sc-if value="{{filterOpen}}" hint-placeholder-val="{{ false }}">
+          <section id="filter-panel" role="dialog" aria-label="絞り込み" class="surface" style="position: absolute; inset: 0; box-sizing: border-box; border-radius: 32px; display: flex; flex-direction: column; overflow: hidden">
+            <div style="display: flex; align-items: center; gap: 10px; padding: 22px 20px 14px 26px">
+              <h2 style="margin: 0; font-size: 22px; font-weight: 600">絞り込み</h2>
+              <div style="flex-grow: 1"></div>
+              <button type="button" class="ghost" aria-label="絞り込みを閉じる" onClick="{{closeFilter}}" style="width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #303d34">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+              </button>
+            </div>
+
+            <div style="flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 4px 20px 20px; display: flex; flex-direction: column; gap: 24px">
+              <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px">
+                <sc-for list="{{cats}}" as="ct" hint-placeholder-count="4">
+                  <li>
+                    <button type="button" class="row u-host" aria-pressed="{{ct.pressed}}" onClick="{{ct.pick}}" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; font-size: 15px; text-align: left; color: #151e18">
+                      <span style="flex-grow: 1"><span class="u">{{ct.name}}</span></span>
+                      <span style="min-width: 28px; padding: 2px 8px; border-radius: 8px; background: #e5eae7; font-size: 13px; font-weight: 600; text-align: center">{{ct.count}}</span>
+                    </button>
+                  </li>
+                </sc-for>
+              </ul>
+
+              <div style="display: flex; flex-direction: column; gap: 20px; padding: 0 6px">
+                <div style="display: flex; flex-direction: column; gap: 12px">
+                  <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #5f6962">プレイ人数</span><strong style="font-size: 16px; font-weight: 600">2〜4人</strong></div>
+                  <div aria-hidden="true" style="position: relative; height: 6px; border-radius: 3px; background: #e5eae7">
+                    <div style="position: absolute; left: 14%; right: 43%; top: 0; bottom: 0; border-radius: 3px; background: {{accent}}"></div>
+                    <div style="position: absolute; left: 14%; top: -7px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; box-sizing: border-box; background: #ffffff; border: 2px solid {{accent}}"></div>
+                    <div style="position: absolute; left: 57%; top: -7px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; box-sizing: border-box; background: #ffffff; border: 2px solid {{accent}}"></div>
+                  </div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 12px">
+                  <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #5f6962">想定時間</span><strong style="font-size: 16px; font-weight: 600">3〜6時間</strong></div>
+                  <div aria-hidden="true" style="position: relative; height: 6px; border-radius: 3px; background: #e5eae7">
+                    <div style="position: absolute; left: 25%; right: 25%; top: 0; bottom: 0; border-radius: 3px; background: {{accent}}"></div>
+                    <div style="position: absolute; left: 25%; top: -7px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; box-sizing: border-box; background: #ffffff; border: 2px solid {{accent}}"></div>
+                    <div style="position: absolute; left: 75%; top: -7px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; box-sizing: border-box; background: #ffffff; border: 2px solid {{accent}}"></div>
+                  </div>
+                </div>
+              </div>
+
+              <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 2px">
+                <legend style="padding: 0 6px 10px; font-size: 16px; font-weight: 500; color: #303d34">システム</legend>
+                <sc-for list="{{systems}}" as="s" hint-placeholder-count="5">
+                  <label class="sys u-host" style="display: flex; align-items: center; gap: 12px; padding: 9px 8px; font-size: 14px; color: #303d34; cursor: pointer">
+                    <sc-if value="{{s.checked}}" hint-placeholder-val="{{ true }}">
+                      <span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 6px; background: {{accent}}; display: flex; align-items: center; justify-content: center">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg>
+                      </span>
+                    </sc-if>
+                    <sc-if value="{{s.unchecked}}" hint-placeholder-val="{{ false }}">
+                      <span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 6px; box-sizing: border-box; background: #ffffff; border: 1.5px solid #bec6c0"></span>
+                    </sc-if>
+                    <input type="checkbox" checked="{{s.checked}}" style="position: absolute; opacity: 0; width: 1px; height: 1px">
+                    <span style="flex-grow: 1"><span class="u">{{s.name}}</span></span>
+                    <span style="padding: 2px 8px; border-radius: 8px; background: #e5eae7; font-size: 12px; font-weight: 600; color: #3f4942">{{s.count}}</span>
+                  </label>
+                </sc-for>
+              </fieldset>
+            </div>
+
+            <div style="display: flex; gap: 10px; padding: 16px 20px 20px; border-top: 1px solid #dfe4e0">
+              <button type="button" class="ghost u-host" style="height: 46px; padding: 0 16px; border-radius: 14px; font-size: 14px; color: #303d34"><span class="u">リセット</span></button>
+              <button type="button" class="u-host on-dark" onClick="{{closeFilter}}" style="flex-grow: 1; height: 46px; border: 0; border-radius: 14px; background: {{accent}}; color: #ffffff; font-size: 14px; font-weight: 600"><span class="u">52件を表示</span></button>
+            </div>
+          </section>
+        </sc-if>
+      </div>
+
+      <!-- 右ペイン: 詳細 -->
+      <main class="panel" style="flex: 1 1 0; min-width: 0; overflow-y: auto; box-sizing: border-box; padding: 40px; border-radius: 32px; display: flex; gap: 48px; align-items: flex-start">
+
+        <article style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 32px">
+
+          <div style="display: flex; flex-direction: column; gap: 20px">
+            <div style="height: 200px; border-radius: 26px; background-color: #cddce3; background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0 1px, transparent 1px 9px); display: flex; align-items: flex-end; padding: 18px; box-sizing: border-box">
+              <span style="padding: 5px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.85); font-size: 13px; font-weight: 600; color: #303d34">クトゥルフ神話TRPG</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <h1 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.01em">深海より還る声</h1>
+              <p style="margin: 0; font-size: 14px; color: #5f6962">作者: 潮見ルカ ・ 2026年10月 登録</p>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px">
+              <a href="#" class="u-host on-dark" style="display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 20px; border-radius: 14px; background: {{accent}}; color: #ffffff; font-weight: 600; font-size: 14px">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"></path><path d="M17 9a4 4 0 0 1 0 6"></path></svg>
+                <span class="u">このシナリオで募集する</span>
+              </a>
+              <button type="button" class="ghost u-host" aria-pressed="true" style="display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 500">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.4-7.5 10-7.5 10z"></path></svg>
+                <span class="u">お気に入り</span>
+              </button>
+              <button type="button" class="ghost u-host" aria-pressed="false" style="display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 500">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m8 12 3 3 5-6"></path></svg>
+                <span class="u">プレイ済みにする</span>
+              </button>
+              <a href="#" class="ghost" aria-label="配布ページを開く" style="box-sizing: border-box; width: 46px; height: 46px; border-radius: 14px; color: #303d34; display: inline-flex; align-items: center; justify-content: center">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg>
+              </a>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px">
+            <sc-for list="{{stats}}" as="st" hint-placeholder-count="4">
+              <div class="surface" style="padding: 20px; border-radius: 24px; display: flex; flex-direction: column; gap: 6px">
+                <span style="font-size: 13px; color: #5f6962">{{st.label}}</span>
+                <strong style="font-size: 26px; font-weight: 600; letter-spacing: -0.01em">{{st.value}}</strong>
+              </div>
+            </sc-for>
+          </div>
+
+          <section id="overview" aria-labelledby="h-overview" style="display: flex; flex-direction: column; gap: 12px">
+            <h2 id="h-overview" style="margin: 0; font-size: 20px; font-weight: 600">概要</h2>
+            <p style="margin: 0; font-size: 15px; line-height: 1.9; color: #303d34">嵐の夜、海辺の町に打ち上げられた古いラジオ。そこから流れるのは、十年前に沈んだ観測船の乗組員の声だった。探索者たちは声の主を追い、町に隠された「還ってきたもの」の正体に迫る。</p>
+          </section>
+
+          <hr style="margin: 0; border: 0; height: 1px; background: #d7ddd9">
+
+          <section id="info" aria-labelledby="h-info" style="display: flex; flex-direction: column; gap: 14px">
+            <h2 id="h-info" style="margin: 0; font-size: 20px; font-weight: 600">基本情報</h2>
+            <dl style="margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px">
+              <sc-for list="{{info}}" as="i" hint-placeholder-count="6">
+                <div style="padding: 14px 18px; border-radius: 16px; background: #f3f6f4; display: flex; flex-direction: column; gap: 4px">
+                  <dt style="font-size: 12px; color: #5f6962">{{i.k}}</dt>
+                  <dd style="margin: 0; font-size: 15px; font-weight: 500">{{i.v}}</dd>
+                </div>
+              </sc-for>
+            </dl>
+          </section>
+
+          <section id="tags" aria-labelledby="h-tags" style="display: flex; flex-direction: column; gap: 14px">
+            <h2 id="h-tags" style="margin: 0; font-size: 20px; font-weight: 600">タグ</h2>
+            <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px">
+              <sc-for list="{{tags}}" as="t" hint-placeholder-count="5">
+                <li style="padding: 7px 14px; border-radius: 12px; background: #edf1ee; font-size: 13px; color: #303d34">{{t}}</li>
+              </sc-for>
+            </ul>
+          </section>
+
+          <hr style="margin: 0; border: 0; height: 1px; background: #d7ddd9">
+
+          <section id="reviews" aria-labelledby="h-reviews" style="display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; align-items: center; gap: 10px">
+              <h2 id="h-reviews" style="margin: 0; font-size: 20px; font-weight: 600">レビュー</h2>
+              <span style="padding: 2px 9px; border-radius: 8px; background: #e5eae7; font-size: 14px; font-weight: 600">18</span>
+            </div>
+            <sc-for list="{{reviews}}" as="rv" hint-placeholder-count="2">
+              <div class="surface" style="padding: 20px 22px; border-radius: 22px; display: flex; flex-direction: column; gap: 10px">
+                <div style="display: flex; align-items: center; gap: 12px">
+                  <span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 12px; background: #edf1ee; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700">{{rv.initial}}</span>
+                  <span style="font-size: 14px; font-weight: 600">{{rv.name}}</span>
+                  <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: #3f4942"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"></path></svg>{{rv.score}}</span>
+                  <span style="padding: 3px 9px; border-radius: 8px; background: #f3f6f4; font-size: 12px; color: #5f6962">{{rv.role}}</span>
+                </div>
+                <p style="margin: 0; font-size: 14px; line-height: 1.8; color: #303d34">{{rv.body}}</p>
+              </div>
+            </sc-for>
+          </section>
+
+          <section id="sessions" aria-labelledby="h-sessions" style="display: flex; flex-direction: column; gap: 12px">
+            <h2 id="h-sessions" style="margin: 0; font-size: 20px; font-weight: 600">関連セッション</h2>
+            <sc-for list="{{sessions}}" as="se" hint-placeholder-count="2">
+              <a href="#" class="card u-host" style="display: flex; align-items: center; gap: 16px; padding: 12px; border-radius: 20px; color: #151e18">
+                <sc-if value="{{se.upcoming}}" hint-placeholder-val="{{ true }}">
+                  <span style="flex: 0 0 60px; height: 60px; border-radius: 16px; background: {{accent}}; color: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1"><strong style="font-size: 20px">{{se.day}}</strong><span style="font-size: 11px">{{se.month}}</span></span>
+                </sc-if>
+                <sc-if value="{{se.past}}" hint-placeholder-val="{{ false }}">
+                  <span style="flex: 0 0 60px; height: 60px; border-radius: 16px; background: #e6ebe8; color: #303d34; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1"><strong style="font-size: 20px">{{se.day}}</strong><span style="font-size: 11px">{{se.month}}</span></span>
+                </sc-if>
+                <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                  <span class="u" style="font-size: 15px; font-weight: 600">{{se.title}}</span>
+                  <span style="font-size: 13px; color: #5f6962">{{se.meta}}</span>
+                </span>
+                <span style="padding: 5px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; background: {{se.badgeBg}}; color: {{se.badgeFg}}">{{se.status}}</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5f6962" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+              </a>
+            </sc-for>
+          </section>
+        </article>
+
+        <!-- 目次 -->
+        <div style="flex: 0 0 280px; position: sticky; top: 0; display: flex; flex-direction: column; gap: 20px">
+          <nav aria-labelledby="toc-title" style="display: flex; flex-direction: column; gap: 4px">
+            <h2 id="toc-title" style="margin: 0 0 6px; padding: 0 14px; font-size: 13px; font-weight: 600; color: #5f6962">目次</h2>
+            <a href="#overview" aria-current="location" class="row hatch" style="padding: 11px 14px; border-radius: 14px; color: #151e18; font-size: 14px; font-weight: 600">概要</a>
+            <a href="#info" class="row u-host" style="padding: 11px 14px; border-radius: 14px; color: #3f4942; font-size: 14px"><span class="u">基本情報</span></a>
+            <a href="#tags" class="row u-host" style="padding: 11px 14px; border-radius: 14px; color: #3f4942; font-size: 14px"><span class="u">タグ</span></a>
+            <a href="#reviews" class="row u-host" style="padding: 11px 14px; border-radius: 14px; color: #3f4942; font-size: 14px"><span class="u">レビュー</span></a>
+            <a href="#sessions" class="row u-host" style="padding: 11px 14px; border-radius: 14px; color: #3f4942; font-size: 14px"><span class="u">関連セッション</span></a>
+          </nav>
+
+          <section aria-labelledby="next-title" class="surface" style="padding: 22px; border-radius: 26px; display: flex; flex-direction: column; gap: 10px">
+            <h2 id="next-title" style="margin: 0; font-size: 13px; font-weight: 600; color: #5f6962">次回の開催</h2>
+            <strong style="font-size: 30px; font-weight: 600; letter-spacing: -0.01em">20:00</strong>
+            <span style="font-size: 15px; color: #3f4942">12月7日（土）</span>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 6px; font-size: 13px; color: #5f6962">
+              <span>参加者</span><strong style="font-size: 14px; color: #151e18">3 / 4人</strong>
+            </div>
+            <div aria-hidden="true" style="height: 6px; border-radius: 3px; background: #e5eae7"><div style="width: 75%; height: 6px; border-radius: 3px; background: {{accent}}"></div></div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#151f18","options":["#151f18","#29362d","#3a2f52"]},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { filterOpen: false, cat: 'all' };
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#151f18';
+    const filterOpen = this.state.filterOpen;
+    const openFilter = () => this.setState({ filterOpen: !this.state.filterOpen });
+    const closeFilter = () => this.setState({ filterOpen: false });
+    const chips = ['クトゥルフ神話TRPG', 'エモクロアTRPG', '2〜4人', '3〜6時間'].map((name) => ({
+      name,
+      label: `条件「${name}」を外す`,
+    }));
+    const cats = [
+      { id: 'all', name: 'すべて', count: 128 },
+      { id: 'fav', name: 'お気に入り', count: 12 },
+      { id: 'played', name: 'プレイ済み', count: 34 },
+      { id: 'unplayed', name: '未プレイ', count: 94 },
+    ].map((c) => ({
+      ...c,
+      pressed: this.state.cat === c.id ? 'true' : 'false',
+      pick: () => this.setState({ cat: c.id }),
+    }));
+    const systems = [
+      { name: 'クトゥルフ神話TRPG', count: 52, checked: true },
+      { name: 'エモクロアTRPG', count: 31, checked: true },
+      { name: 'マーダーミステリー', count: 18, checked: false },
+      { name: 'シノビガミ', count: 11, checked: false },
+      { name: 'その他', count: 16, checked: false },
+    ].map((s) => ({ ...s, unchecked: !s.checked }));
+    const list = [
+      { title: '深海より還る声', sub: 'CoC ・ 2〜3人 ・ 4〜5時間', tint: '#cddce3', selected: true },
+      { title: '夜明けのない図書館', sub: 'エモクロア ・ 1〜2人 ・ 3時間', tint: '#dad7ea' },
+      { title: '廃線ラストトレイン', sub: 'CoC ・ 2〜4人 ・ 5〜6時間', tint: '#cddce3' },
+      { title: 'ひだまり喫茶の七不思議', sub: 'エモクロア ・ 2人 ・ 2〜3時間', tint: '#dad7ea' },
+      { title: '鏡写しの終電', sub: 'CoC ・ 1〜2人 ・ 2時間', tint: '#cddce3' },
+      { title: '灯台守の最後の夜', sub: 'CoC ・ 2〜3人 ・ 4時間', tint: '#cddce3' },
+      { title: '花冷えの約束', sub: 'エモクロア ・ 2人 ・ 3時間', tint: '#dad7ea' },
+    ].map((r) => ({ ...r, selected: !!r.selected, unselected: !r.selected }));
+    const stats = [
+      { label: 'プレイ人数', value: '2〜3人' },
+      { label: '想定時間', value: '4〜5時間' },
+      { label: '平均評価', value: '4.6' },
+      { label: 'プレイ済み', value: '42人' },
+    ];
+    const info = [
+      { k: 'システム', v: 'クトゥルフ神話TRPG（7版）' },
+      { k: 'ロスト率', v: '中' },
+      { k: '推奨技能', v: '目星・図書館・聞き耳' },
+      { k: '舞台', v: '現代日本・海辺の町' },
+      { k: '形式', v: 'クローズド' },
+      { k: '配布', v: 'BOOTH（有料）' },
+    ];
+    const tags = ['現代', 'クローズド', 'シリアス', '海', '探索重視', '継続可'];
+    const reviews = [
+      { initial: '雨', name: '雨宮', score: '5.0', role: 'PL', body: '序盤の何気ない描写が終盤で一気に繋がる構成が見事でした。ラジオの演出はぜひBGM付きで。' },
+      { initial: 'k', name: 'kuro', score: '4.5', role: 'KP', body: '情報量は多めですが整理されていて回しやすいです。クライマックスの分岐は事前に把握推奨。' },
+    ];
+    const sessions = [
+      { day: '7', month: '12月', title: '深海卓 第2回', meta: 'KP: 雨宮 ・ 20:00〜', status: '募集中', badgeBg: '#f3dde6', badgeFg: '#7d2a4c', upcoming: true },
+      { day: '19', month: '10月', title: '深海卓 第1回', meta: 'KP: kuro ・ 4人参加', status: '終了', badgeBg: '#e6ebe8', badgeFg: '#3f4942', upcoming: false },
+    ].map((s) => ({ ...s, past: !s.upcoming }));
+    return {
+      accent, filterOpen, filterExpanded: filterOpen ? 'true' : 'false', openFilter, closeFilter,
+      chips, cats, systems, list, stats, info, tags, reviews, sessions,
+    };
+  }
+}
+</script>
+</body>
+</html>

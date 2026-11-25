@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>UI-07 Before / After | セッション画面</title>
+    <style>
+      :root {
+        font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+        color: #203a2b;
+        background: #f4f8f2;
+        font-synthesis: none;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; }
+      button { font: inherit; }
+      button:focus-visible, a:focus-visible { outline: 3px solid #62a86c; outline-offset: 3px; }
+
+      .hero {
+        padding: clamp(28px, 5vw, 64px) max(24px, calc((100vw - 1440px) / 2));
+        background: #e8f1e6;
+        border-bottom: 1px solid #d5e4d3;
+      }
+      .eyebrow { margin: 0 0 12px; color: #4e895b; font-size: 13px; font-weight: 800; letter-spacing: .13em; }
+      h1 { margin: 0; font-size: clamp(30px, 4vw, 52px); line-height: 1.18; letter-spacing: -.04em; }
+      .lead { max-width: 72ch; margin: 18px 0 0; color: #526a57; line-height: 1.85; }
+      .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+      .hero-meta span { padding: 6px 11px; border-radius: 999px; background: #f9fcf7; color: #43634a; font-size: 12px; font-weight: 700; }
+
+      .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: clamp(24px, 3vw, 48px); max-width: 1512px; margin: 0 auto; padding: 32px 24px 96px; }
+      .sidebar { position: sticky; top: 24px; height: fit-content; }
+      .sidebar-label { margin: 0 0 12px 14px; color: #78907c; font-size: 11px; font-weight: 800; letter-spacing: .16em; }
+      .sidebar nav { display: grid; gap: 4px; }
+      .sidebar a { display: block; padding: 10px 14px; border-radius: 12px; color: #46634c; text-decoration: none; font-size: 14px; font-weight: 700; }
+      .sidebar a:hover { background: #e7f0e5; }
+      .sidebar a:last-child { margin-top: 12px; border-top: 1px solid #d7e3d5; border-radius: 0; }
+
+      main { min-width: 0; }
+      .toolbar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; background: #f4f8f2ed; backdrop-filter: blur(14px); }
+      .toolbar-text { color: #5a715f; font-size: 13px; font-weight: 700; }
+      .filters { display: inline-flex; gap: 3px; padding: 4px; border: 1px solid #d7e5d6; border-radius: 12px; background: #eaf2e8; }
+      .filter { min-height: 36px; padding: 6px 14px; border: 0; border-radius: 9px; background: transparent; color: #56715c; cursor: pointer; font-size: 13px; font-weight: 700; }
+      .filter[aria-pressed="true"] { background: #fff; color: #377449; box-shadow: 0 2px 7px #27442b17; }
+      .group { padding-top: 34px; scroll-margin-top: 76px; }
+      .group-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+      .group-index { color: #64a46c; font-size: 13px; font-weight: 800; letter-spacing: .08em; }
+      h2 { margin: 0; font-size: clamp(22px, 2.5vw, 29px); letter-spacing: -.035em; }
+      .group-note { margin: 0; color: #728777; font-size: 13px; line-height: 1.65; }
+      .group-intro { margin: 0 0 18px; color: #728777; font-size: 13px; line-height: 1.65; }
+      .comparisons { display: grid; gap: 24px; }
+      .comparison { overflow: hidden; border: 1px solid #d9e8d8; border-radius: 22px; background: #fbfdf9; box-shadow: 0 12px 36px #31543912; }
+      .comparison-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px; border-bottom: 1px solid #e4ede2; }
+      .comparison-head h3 { margin: 0; font-size: 16px; }
+      .viewport { color: #78917b; font-size: 12px; font-weight: 700; white-space: nowrap; }
+      .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 16px; }
+      .frame { min-width: 0; overflow: hidden; border: 1px solid #e1e9df; border-radius: 15px; background: #fff; }
+      .frame-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #e9eee7; }
+      .frame-label { color: #68796b; font-size: 11px; font-weight: 900; letter-spacing: .12em; }
+      .frame.after .frame-label { color: #3c8d53; }
+      .frame-source { color: #94a397; font-size: 11px; }
+      .image-button { display: flex; align-items: flex-start; justify-content: center; width: 100%; min-height: 180px; padding: 0; border: 0; background: #f7faf6; cursor: zoom-in; }
+      .image-button img { display: block; width: 100%; max-height: 560px; object-fit: contain; object-position: top center; }
+      .comparison[data-device="mobile"] .image-button img { width: auto; max-width: 100%; height: 560px; }
+      .image-button:hover img { filter: brightness(.98); }
+      .hint { margin: 0; padding: 0 22px 17px; color: #8ca08f; font-size: 11px; }
+
+      .extras { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+      .extra { overflow: hidden; border: 1px solid #d9e8d8; border-radius: 16px; background: #fbfdf9; }
+      .extra .image-button img { max-height: 330px; }
+      .extra h3 { margin: 0; padding: 12px 14px; font-size: 13px; }
+
+      dialog { width: min(96vw, 1600px); max-height: 96vh; padding: 0; border: 0; border-radius: 18px; background: #fbfdf9; box-shadow: 0 28px 80px #17301d66; }
+      dialog::backdrop { background: #102419cc; }
+      .lightbox-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 16px; border-bottom: 1px solid #dfe9dc; }
+      .lightbox-title { margin: 0; font-size: 14px; font-weight: 800; }
+      .lightbox-close { width: 38px; height: 38px; border: 0; border-radius: 10px; background: #e7f0e5; color: #315d3a; cursor: pointer; font-size: 24px; line-height: 1; }
+      .lightbox-body { display: flex; justify-content: center; max-height: calc(96vh - 64px); overflow: auto; padding: 16px; }
+      .lightbox-body img { display: block; max-width: 100%; height: max-content; }
+      [data-device][hidden], .group[hidden] { display: none; }
+
+      @media (max-width: 920px) {
+        .layout { display: block; }
+        .sidebar { position: static; margin-bottom: 20px; }
+        .sidebar-label { display: none; }
+        .sidebar nav { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 4px; }
+        .sidebar a { flex: none; white-space: nowrap; }
+        .sidebar a:last-child { margin-top: 0; border: 0; border-radius: 12px; }
+      }
+      @media (max-width: 640px) {
+        .hero { padding: 30px 20px; }
+        .layout { padding: 20px 12px 64px; }
+        .toolbar { align-items: flex-start; flex-direction: column; gap: 8px; }
+        .pair { gap: 7px; padding: 7px; }
+        .comparison-head { padding: 14px; }
+        .frame-head { align-items: flex-start; flex-direction: column; min-height: 51px; padding: 8px; }
+        .frame-source { font-size: 10px; }
+        .image-button { min-height: 100px; }
+        .comparison[data-device="mobile"] .image-button img { height: auto; max-height: 390px; width: 100%; }
+        .hint { padding: 5px 12px 14px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <p class="eyebrow">SCENARIO MANAGER · UI REDESIGN / 07</p>
+      <h1>セッション画面<br />Before / After</h1>
+      <p class="lead">一覧から日程調整まで、変更前後の実画面を一括で比較できます。画像を選ぶと元の大きさで確認できます。変更前には実アプリとStorybookの撮影が混在するため、各画像に撮影元を記載しました。</p>
+      <div class="hero-meta"><span>2026.09.30</span><span>1440 × 900 / 390 × 844</span><span>UI-07 · 実装中</span></div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" aria-label="画面への移動">
+        <p class="sidebar-label">CONTENTS</p>
+        <nav>
+          <a href="#list">公開卓一覧</a><a href="#detail">セッション詳細</a><a href="#form">作成フォーム</a><a href="#availability">日程提出</a><a href="#upcoming">参加予定</a><a href="#calendar">カレンダー</a><a href="#extras">追加の状態</a>
+        </nav>
+      </aside>
+      <main>
+        <div class="toolbar">
+          <span class="toolbar-text" id="count" aria-live="polite">比較画面 10件</span>
+          <div class="filters" role="group" aria-label="表示する画面幅">
+            <button class="filter" type="button" data-filter="all" aria-pressed="true">すべて</button>
+            <button class="filter" type="button" data-filter="desktop" aria-pressed="false">PC</button>
+            <button class="filter" type="button" data-filter="mobile" aria-pressed="false">スマホ</button>
+          </div>
+        </div>
+        <div id="comparisons"></div>
+        <section class="group" id="extras" aria-labelledby="extras-title">
+          <div class="group-heading"><span class="group-index">MORE</span><h2 id="extras-title">追加で確認した状態</h2></div>
+          <p class="group-intro">一対一の比較以外に撮影した状態もまとめています。</p>
+          <div class="extras" id="extra-images"></div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="lightbox" aria-labelledby="lightbox-title">
+      <div class="lightbox-head"><p class="lightbox-title" id="lightbox-title"></p><button class="lightbox-close" id="lightbox-close" type="button" aria-label="拡大表示を閉じる">×</button></div>
+      <div class="lightbox-body"><img id="lightbox-image" alt="" /></div>
+    </dialog>
+
+    <script>
+      const groups = [
+        { id: 'list', title: '公開卓一覧', note: 'シナリオ一覧と同じ紙色の面に揃え、タブの背景を白、選択状態をブランドグリーンに変更。', pairs: [
+          { device: 'desktop', before: 'baseline/session-list-app-desktop.png', after: 'after/session-list-app-desktop.png', beforeSource: '実アプリ', afterSource: '実アプリ' },
+          { device: 'mobile', before: 'baseline/session-list-app-mobile.png', after: 'after/session-list-app-mobile.png', beforeSource: '実アプリ', afterSource: '実アプリ' },
+        ] },
+        { id: 'detail', title: 'セッション詳細', note: '管理者表示で比較。独立ヘッダーを廃止し、フェーズ操作は進行セクション、その他の操作は右下へ移動。', pairs: [
+          { device: 'desktop', before: 'baseline/session-detail-desktop.png', after: 'after/session-detail-story-desktop.png', beforeSource: 'Storybook・管理者', afterSource: 'Storybook・管理者' },
+          { device: 'mobile', before: 'baseline/session-detail-mobile.png', after: 'after/session-detail-story-mobile.png', beforeSource: 'Storybook・管理者', afterSource: 'Storybook・管理者' },
+        ] },
+        { id: 'form', title: '作成フォーム', note: '読み順どおりの縦並びに統一。スマホでは紙色の面をつなげ、区切り線でセクションを分ける。', pairs: [
+          { device: 'desktop', before: 'baseline/session-form-desktop.png', after: 'after/session-form-desktop.png', beforeSource: 'Storybook', afterSource: 'Storybook' },
+          { device: 'mobile', before: 'baseline/session-form-mobile.png', after: 'after/session-form-mobile.png', beforeSource: 'Storybook', afterSource: 'Storybook' },
+        ] },
+        { id: 'availability', title: '日程提出', note: '自分の予定は日本語の曜日と、時間帯の右に括弧付きの所要時間を表示。', pairs: [
+          { device: 'desktop', before: 'baseline/availability-submit-desktop.png', after: 'after/availability-submit-desktop.png', beforeSource: 'Storybook', afterSource: 'Storybook' },
+          { device: 'mobile', before: 'baseline/availability-submit-mobile.png', after: 'after/availability-submit-mobile.png', beforeSource: 'Storybook', afterSource: 'Storybook' },
+        ] },
+        { id: 'upcoming', title: '参加予定', note: '狭い幅でも日付・役割・タイトルを読みやすく配置。', pairs: [
+          { device: 'mobile', before: 'baseline/upcoming-mobile.png', after: 'after/upcoming-mobile.png', beforeSource: 'Storybook', afterSource: 'Storybook' },
+        ] },
+        { id: 'calendar', title: 'カレンダー', note: '週の横線を薄い緑に変更し、隣り合う前後月の日付背景をつなげる。', pairs: [
+          { device: 'desktop', before: 'baseline/upcoming-calendar-desktop.png', after: 'after/upcoming-calendar-desktop.png', beforeSource: 'Storybook', afterSource: 'Storybook' },
+        ] },
+      ];
+
+      const extras = [
+        { title: '公開卓一覧 Storybook · PC · Before', src: 'baseline/session-list-story-desktop.png', device: 'desktop' },
+        { title: '公開卓一覧 Storybook · スマホ · Before', src: 'baseline/session-list-story-mobile.png', device: 'mobile' },
+        { title: '詳細 実アプリ · 未ログイン · スマホ', src: 'after/session-detail-app-mobile.png', device: 'mobile' },
+        { title: '詳細 実アプリ · 未ログイン · PC', src: 'after/session-detail-app-desktop.png', device: 'desktop' },
+        { title: '自分のスケジュール · スマホ', src: 'after/availability-own-schedule-mobile.png', device: 'mobile' },
+        { title: '日程確定 · PC', src: 'after/availability-confirm-desktop.png', device: 'desktop' },
+        { title: '日程確定 · スマホ', src: 'after/availability-confirm-mobile.png', device: 'mobile' },
+        { title: '参加予定カード · PC', src: 'after/upcoming-desktop.png', device: 'desktop' },
+        { title: 'カレンダー · スマホ', src: 'after/upcoming-calendar-mobile.png', device: 'mobile' },
+        { title: '検索0件 · スマホ', src: 'after/session-list-filtered-empty-mobile.png', device: 'mobile' },
+      ];
+
+      const comparisons = document.querySelector('#comparisons');
+      const extraImages = document.querySelector('#extra-images');
+      const lightbox = document.querySelector('#lightbox');
+      const lightboxImage = document.querySelector('#lightbox-image');
+      const lightboxTitle = document.querySelector('#lightbox-title');
+
+      function imageButton(src, title) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'image-button';
+        button.setAttribute('aria-label', `${title}を拡大`);
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = title;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        button.append(img);
+        button.addEventListener('click', () => {
+          lightboxImage.src = src;
+          lightboxImage.alt = title;
+          lightboxTitle.textContent = title;
+          lightbox.showModal();
+        });
+        return button;
+      }
+
+      groups.forEach((group, groupIndex) => {
+        const section = document.createElement('section');
+        section.className = 'group';
+        section.id = group.id;
+        const heading = document.createElement('div');
+        heading.className = 'group-heading';
+        heading.innerHTML = `<span class="group-index">${String(groupIndex + 1).padStart(2, '0')}</span><h2>${group.title}</h2><p class="group-note">${group.note}</p>`;
+        section.append(heading);
+        const list = document.createElement('div');
+        list.className = 'comparisons';
+        group.pairs.forEach((pair) => {
+          const deviceLabel = pair.device === 'desktop' ? 'PC' : 'スマホ';
+          const viewport = pair.device === 'desktop' ? '1440 × 900' : '390 × 844';
+          const card = document.createElement('article');
+          card.className = 'comparison';
+          card.dataset.device = pair.device;
+          card.innerHTML = `<div class="comparison-head"><h3>${deviceLabel}</h3><span class="viewport">${viewport}</span></div><div class="pair"></div><p class="hint">画像を選ぶと拡大できます</p>`;
+          const pairContainer = card.querySelector('.pair');
+          [
+            { label: 'BEFORE', src: pair.before, source: pair.beforeSource, className: 'before' },
+            { label: 'AFTER', src: pair.after, source: pair.afterSource, className: 'after' },
+          ].forEach((frameData) => {
+            const frame = document.createElement('div');
+            frame.className = `frame ${frameData.className}`;
+            frame.innerHTML = `<div class="frame-head"><span class="frame-label">${frameData.label}</span><span class="frame-source">${frameData.source}</span></div>`;
+            frame.append(imageButton(frameData.src, `${group.title}・${deviceLabel}・${frameData.label}`));
+            pairContainer.append(frame);
+          });
+          list.append(card);
+        });
+        section.append(list);
+        comparisons.append(section);
+      });
+
+      extras.forEach((extra) => {
+        const card = document.createElement('article');
+        card.className = 'extra';
+        card.dataset.device = extra.device;
+        card.append(imageButton(extra.src, extra.title));
+        const title = document.createElement('h3');
+        title.textContent = extra.title;
+        card.append(title);
+        extraImages.append(card);
+      });
+
+      document.querySelectorAll('.filter').forEach((button) => {
+        button.addEventListener('click', () => {
+          const selected = button.dataset.filter;
+          document.querySelectorAll('.filter').forEach((item) => {
+            item.setAttribute('aria-pressed', String(item === button));
+          });
+          document.querySelectorAll('[data-device]').forEach((item) => {
+            item.hidden = selected !== 'all' && item.dataset.device !== selected;
+          });
+          document.querySelectorAll('.group:not(#extras)').forEach((section) => {
+            section.hidden = !section.querySelector('.comparison:not([hidden])');
+          });
+          const visible = document.querySelectorAll('.comparison:not([hidden])').length;
+          document.querySelector('#count').textContent = `比較画面 ${visible}件`;
+        });
+      });
+
+      document.querySelector('#lightbox-close').addEventListener('click', () => lightbox.close());
+      lightbox.addEventListener('click', (event) => {
+        if (event.target === lightbox) lightbox.close();
+      });
+    </script>
+  </body>
+</html>
