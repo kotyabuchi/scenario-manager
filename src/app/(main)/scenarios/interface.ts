@@ -1,4 +1,5 @@
 import type { ScenarioRow, ScenarioSystemRow, TagRow } from '@/db/helpers';
+import type { ScenarioCategory } from './searchParams';
 
 // 基本型
 type Scenario = ScenarioRow;
@@ -21,15 +22,28 @@ type SearchParams = {
   playtime?: { min: number; max: number };
   tagIds?: string[];
   scenarioName?: string;
+  authorName?: string;
+  category?: ScenarioCategory;
+  userId?: string;
+  hasUnmatched?: boolean;
 };
 
 // ソートオプション
 type SortOption = 'newest' | 'oldest' | 'playtime_asc' | 'playtime_desc';
 
+// 分類ごとの件数。取得できなかった値（未ログインの個人の分類、取得の失敗）は null
+type ScenarioCategoryCounts = {
+  all: number | null;
+  fav: number | null;
+  played: number | null;
+  unplayed: number | null;
+};
+
 // 検索結果
 type SearchResult = {
   scenarios: ScenarioWithRelations[];
   totalCount: number;
+  categoryCounts: ScenarioCategoryCounts;
 };
 
 // シナリオ作成入力
@@ -72,6 +86,7 @@ export type {
   ScenarioWithRelations,
   SearchParams,
   SortOption,
+  ScenarioCategoryCounts,
   SearchResult,
   CreateScenarioInput,
   ScenarioCardProps,

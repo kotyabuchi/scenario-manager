@@ -1,7 +1,15 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { isNil } from 'ramda';
 
-import { searchScenarios } from '@/app/(main)/scenarios/adapter';
+import {
+  getScenarioCategoryCounts,
+  getUserByAuthUserId,
+  searchScenarios,
+  UNKNOWN_CATEGORY_COUNTS,
+} from '@/app/(main)/scenarios/adapter';
+import { scenarioCategories } from '@/app/(main)/scenarios/searchParams';
+import { getAppLogger } from '@/lib/logger';
+import { createClient } from '@/lib/supabase/server';
 
 import type {
   SearchParams,
@@ -49,6 +57,41 @@ export async function GET(request: NextRequest) {
     params.scenarioName = scenarioName;
   }
 
+  const authorName = searchParams.get('author');
+  if (!isNil(authorName) && authorName !== '') {
+    params.authorName = authorName;
+  }
+
+  const requestedCategory = searchParams.get('is');
+  const category = scenarioCategories.find(
+    (candidate) => candidate === requestedCategory,
+  );
+  if (!isNil(category)) {
+    params.category = category;
+  }
+
+  const unmatched = searchParams
+    .get('unmatched')
+    ?.split(',')
+    .filter((value) => value !== '');
+  if (!isNil(unmatched) && unmatched.length > 0) {
+    params.hasUnmatched = true;
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user: authUser },
+  } = await supabase.auth.getUser();
+
+  let userId: string | null = null;
+  if (!isNil(authUser)) {
+    const userResult = await getUserByAuthUserId(authUser.id);
+    if (userResult.success && !isNil(userResult.data)) {
+      userId = userResult.data.userId;
+      params.userId = userId;
+    }
+  }
+
   const sort = (searchParams.get('sort') as SortOption) ?? 'newest';
   const limit = Number.parseInt(searchParams.get('limit') ?? '20', 10);
   const offset = Number.parseInt(searchParams.get('offset') ?? '0', 10);
@@ -59,5 +102,17 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: result.error.message }, { status: 500 });
   }
 
-  return NextResponse.json(result.data);
+  // 件数は補助的な表示なので、取得に失敗しても検索結果は返す
+  const categoryCountsResult = await getScenarioCategoryCounts(userId);
+  if (!categoryCountsResult.success) {
+    getAppLogger(['app', 'scenarios'])
+      .error`Category counts fetch error: ${categoryCountsResult.error}`;
+  }
+
+  return NextResponse.json({
+    ...result.data,
+    categoryCounts: categoryCountsResult.success
+      ? categoryCountsResult.data
+      : UNKNOWN_CATEGORY_COUNTS,
+  });
 }

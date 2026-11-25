@@ -1,12 +1,21 @@
 import { Suspense } from 'react';
+import { isNil } from 'ramda';
 
 import { ScenariosContent } from './_components/ScenariosContent';
 import * as styles from './_components/styles';
-import { getAllSystems, getAllTags, searchScenarios } from './adapter';
+import {
+  getAllSystems,
+  getAllTags,
+  getScenarioCategoryCounts,
+  getUserByAuthUserId,
+  searchScenarios,
+  UNKNOWN_CATEGORY_COUNTS,
+} from './adapter';
 import { searchParamsCache, toSearchParams } from './searchParams';
 
 import { Spinner } from '@/components/elements';
 import { getAppLogger } from '@/lib/logger';
+import { createClient } from '@/lib/supabase/server';
 
 import type { SearchParams as NuqsSearchParams } from 'nuqs/server';
 
@@ -32,12 +41,35 @@ export default async function ScenariosPage({ searchParams }: PageProps) {
   const params = toSearchParams(parsed);
   const sort = parsed.sort;
 
+  const supabase = await createClient();
+  const {
+    data: { user: authUser },
+  } = await supabase.auth.getUser();
+
+  let userId: string | null = null;
+  if (!isNil(authUser)) {
+    const userResult = await getUserByAuthUserId(authUser.id);
+    if (userResult.success && !isNil(userResult.data)) {
+      userId = userResult.data.userId;
+      params.userId = userId;
+    }
+  }
+
   // 並行してデータ取得
   const [systemsResult, tagsResult, scenariosResult] = await Promise.all([
     getAllSystems(),
     getAllTags(),
     searchScenarios(params, sort, 20, 0),
   ]);
+  const categoryCountsResult = await getScenarioCategoryCounts(userId);
+  // 件数は補助的な表示なので、取得に失敗しても一覧は表示する
+  if (!categoryCountsResult.success) {
+    getAppLogger(['app', 'scenarios'])
+      .error`Category counts fetch error: ${categoryCountsResult.error}`;
+  }
+  const categoryCounts = categoryCountsResult.success
+    ? categoryCountsResult.data
+    : UNKNOWN_CATEGORY_COUNTS;
 
   if (!systemsResult.success || !tagsResult.success) {
     // エラーの詳細をログ出力
@@ -61,8 +93,8 @@ export default async function ScenariosPage({ searchParams }: PageProps) {
   }
 
   const initialResult = scenariosResult.success
-    ? scenariosResult.data
-    : { scenarios: [], totalCount: 0 };
+    ? { ...scenariosResult.data, categoryCounts }
+    : { scenarios: [], totalCount: 0, categoryCounts };
 
   return (
     <div className={styles.pageContainer}>

@@ -1,12 +1,15 @@
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
+import { scenarioCategories } from './searchParams';
+
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
 
 import type {
   CreateScenarioInput,
+  ScenarioCategoryCounts,
   ScenarioSystem,
   ScenarioWithRelations,
   SearchParams,
@@ -14,6 +17,45 @@ import type {
   SortOption,
   Tag,
 } from './interface';
+
+type SearchScenariosResult = Omit<SearchResult, 'categoryCounts'>;
+
+const [FAVORITE_CATEGORY, , UNPLAYED_CATEGORY] = scenarioCategories;
+
+const PREFERENCE_COLUMNS = {
+  scenarioId: 'scenario_id',
+  userId: 'user_id',
+  isLike: 'is_like',
+  isPlayed: 'is_played',
+} as const;
+
+const SCENARIO_ID_COLUMN = 'scenario_id';
+
+/** 件数を取得できなかったときの値。件数は補助的な表示なので、一覧の表示は止めない */
+export const UNKNOWN_CATEGORY_COUNTS: ScenarioCategoryCounts = {
+  all: null,
+  fav: null,
+  played: null,
+  unplayed: null,
+};
+
+const emptySearchResult = (): SearchScenariosResult => ({
+  scenarios: [],
+  totalCount: 0,
+});
+
+const escapeLikePattern = (value: string): string =>
+  value.replace(/[\\%_]/g, '\\$&');
+
+const intersectScenarioIds = (
+  left: string[] | null,
+  right: string[],
+): string[] => {
+  if (isNil(left)) return right;
+
+  const rightIds = new Set(right);
+  return left.filter((scenarioId) => rightIds.has(scenarioId));
+};
 
 /**
  * タグANDフィルタ: 全タグを持つシナリオIDを取得
@@ -51,13 +93,15 @@ const applyFilters = <
   T extends {
     in: (col: string, values: string[]) => T;
     ilike: (col: string, pattern: string) => T;
+    not: (col: string, operator: string, value: string) => T;
     lte: (col: string, value: number) => T;
     gte: (col: string, value: number) => T;
   },
 >(
   query: T,
   params: SearchParams,
-  tagFilteredScenarioIds: string[] | null,
+  includedScenarioIds: string[] | null,
+  excludedScenarioIds: string[] | null,
 ): T => {
   let q = query;
 
@@ -67,6 +111,10 @@ const applyFilters = <
 
   if (!isNil(params.scenarioName) && params.scenarioName.trim() !== '') {
     q = q.ilike('name', `%${params.scenarioName}%`);
+  }
+
+  if (!isNil(params.authorName) && params.authorName.trim() !== '') {
+    q = q.ilike('author', `%${escapeLikePattern(params.authorName.trim())}%`);
   }
 
   if (!isNil(params.playerCount)) {
@@ -81,8 +129,12 @@ const applyFilters = <
     q = q.lte('min_playtime', maxMinutes).gte('max_playtime', minMinutes);
   }
 
-  if (tagFilteredScenarioIds) {
-    q = q.in('scenario_id', tagFilteredScenarioIds);
+  if (!isNil(includedScenarioIds)) {
+    q = q.in(SCENARIO_ID_COLUMN, includedScenarioIds);
+  }
+
+  if (!isNil(excludedScenarioIds) && excludedScenarioIds.length > 0) {
+    q = q.not(SCENARIO_ID_COLUMN, 'in', `(${excludedScenarioIds.join(',')})`);
   }
 
   return q;
@@ -96,8 +148,16 @@ export const searchScenarios = async (
   sort: SortOption = 'newest',
   limit = 20,
   offset = 0,
-): Promise<Result<SearchResult>> => {
+): Promise<Result<SearchScenariosResult>> => {
   try {
+    if (params.hasUnmatched === true) {
+      return ok(emptySearchResult());
+    }
+
+    if (!isNil(params.category) && isNil(params.userId)) {
+      return ok(emptySearchResult());
+    }
+
     const supabase = await createDbClient();
 
     // タグANDフィルタ
@@ -105,20 +165,114 @@ export const searchScenarios = async (
     if (!isNil(params.tagIds) && params.tagIds.length > 0) {
       const ids = await getTagFilteredIds(supabase, params.tagIds);
       if (ids !== null && ids.length === 0) {
-        return ok({ scenarios: [], totalCount: 0 });
+        return ok(emptySearchResult());
       }
       tagFilteredScenarioIds = ids;
+    }
+
+    let includedScenarioIds = tagFilteredScenarioIds;
+    let excludedScenarioIds: string[] | null = null;
+
+    if (!isNil(params.category) && !isNil(params.userId)) {
+      let preferenceQuery = supabase
+        .from('user_scenario_preferences')
+        .select(PREFERENCE_COLUMNS.scenarioId)
+        .eq(PREFERENCE_COLUMNS.userId, params.userId);
+
+      preferenceQuery =
+        params.category === FAVORITE_CATEGORY
+          ? preferenceQuery.eq(PREFERENCE_COLUMNS.isLike, true)
+          : preferenceQuery.eq(PREFERENCE_COLUMNS.isPlayed, true);
+
+      const { data: preferenceData, error: preferenceError } =
+        await preferenceQuery;
+
+      if (preferenceError) {
+        return err(new Error(preferenceError.message));
+      }
+
+      const preferenceScenarioIds = (preferenceData ?? []).map(
+        (preference) => preference.scenario_id,
+      );
+
+      if (params.category === UNPLAYED_CATEGORY) {
+        excludedScenarioIds =
+          preferenceScenarioIds.length > 0 ? preferenceScenarioIds : null;
+      } else {
+        if (preferenceScenarioIds.length === 0) {
+          return ok(emptySearchResult());
+        }
+
+        includedScenarioIds = intersectScenarioIds(
+          tagFilteredScenarioIds,
+          preferenceScenarioIds,
+        );
+        if (includedScenarioIds.length === 0) {
+          return ok(emptySearchResult());
+        }
+      }
     }
 
     // 全ソートオプションはDB側ソート＋ページネーション
     return searchWithDbSort(
       supabase,
       params,
-      tagFilteredScenarioIds,
+      includedScenarioIds,
+      excludedScenarioIds,
       sort,
       limit,
       offset,
     );
+  } catch (e) {
+    return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
+};
+
+/**
+ * シナリオ分類ごとの全体件数を取得する
+ */
+export const getScenarioCategoryCounts = async (
+  userId: string | null,
+): Promise<Result<ScenarioCategoryCounts>> => {
+  try {
+    const supabase = await createDbClient();
+    const { count: allCount, error: allError } = await supabase
+      .from('scenarios')
+      .select('*', { count: 'exact', head: true });
+
+    if (allError) {
+      return err(new Error(allError.message));
+    }
+
+    const all = allCount ?? 0;
+    if (isNil(userId)) {
+      return ok({ all, fav: null, played: null, unplayed: null });
+    }
+
+    const [favoriteResult, playedResult] = await Promise.all([
+      supabase
+        .from('user_scenario_preferences')
+        .select('*', { count: 'exact', head: true })
+        .eq(PREFERENCE_COLUMNS.userId, userId)
+        .eq(PREFERENCE_COLUMNS.isLike, true),
+      supabase
+        .from('user_scenario_preferences')
+        .select('*', { count: 'exact', head: true })
+        .eq(PREFERENCE_COLUMNS.userId, userId)
+        .eq(PREFERENCE_COLUMNS.isPlayed, true),
+    ]);
+
+    if (favoriteResult.error) {
+      return err(new Error(favoriteResult.error.message));
+    }
+
+    if (playedResult.error) {
+      return err(new Error(playedResult.error.message));
+    }
+
+    const fav = favoriteResult.count ?? 0;
+    const played = playedResult.count ?? 0;
+    return ok({ all, fav, played, unplayed: all - played });
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }
@@ -130,11 +284,12 @@ export const searchScenarios = async (
 const searchWithDbSort = async (
   supabase: Awaited<ReturnType<typeof createDbClient>>,
   params: SearchParams,
-  tagFilteredScenarioIds: string[] | null,
+  includedScenarioIds: string[] | null,
+  excludedScenarioIds: string[] | null,
   sort: SortOption,
   limit: number,
   offset: number,
-): Promise<Result<SearchResult>> => {
+): Promise<Result<SearchScenariosResult>> => {
   let query = supabase
     .from('scenarios')
     .select(
@@ -142,7 +297,7 @@ const searchWithDbSort = async (
       { count: 'exact' },
     );
 
-  query = applyFilters(query, params, tagFilteredScenarioIds);
+  query = applyFilters(query, params, includedScenarioIds, excludedScenarioIds);
 
   // ソート（生成カラムで COALESCE 済みの値を使用、scenario_id をタイブレーカーに）
   switch (sort) {

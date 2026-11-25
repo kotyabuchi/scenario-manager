@@ -240,6 +240,7 @@ export const ScenariosContent = ({
           result: {
             scenarios: [...previous.result.scenarios, ...data.scenarios],
             totalCount: data.totalCount,
+            categoryCounts: data.categoryCounts,
           },
           offset: newOffset,
         }));

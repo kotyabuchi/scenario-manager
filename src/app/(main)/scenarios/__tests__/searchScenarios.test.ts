@@ -1,15 +1,18 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { searchScenarios } from '../adapter';
+import { getScenarioCategoryCounts, searchScenarios } from '../adapter';
 
 import {
   cleanupScenarios,
   cleanupSystems,
   cleanupTags,
+  cleanupUsers,
+  createTestPreference,
   createTestScenario,
   createTestScenarioTag,
   createTestSystem,
   createTestTag,
+  createTestUser,
 } from '@/__tests__/helpers/fixtures';
 
 /**
@@ -32,11 +35,20 @@ describe('searchScenarios', () => {
   let systemSw25Id: string;
   let tagHorrorId: string;
   let tagMysteryId: string;
+  let userId: string;
+  let favScenarioId: string;
+  let playedScenarioId: string;
+  let authorWithWildcards: string;
+  const authorSearchTerm = '[TEST]作者';
   const scenarioIds: string[] = [];
 
   beforeAll(async () => {
     // テスト一意性のためサフィックスを付与
     const suffix = Date.now().toString(36);
+    authorWithWildcards = `${authorSearchTerm}%_\\${suffix}`;
+
+    const user = await createTestUser();
+    userId = user.user_id;
 
     // システム作成
     const systemCoc7 = await createTestSystem(`[TEST]CoC7版_${suffix}`);
@@ -54,11 +66,13 @@ describe('searchScenarios', () => {
     const s1 = await createTestScenario({
       systemId: systemCoc7Id,
       name: '狂気の山脈',
+      author: authorWithWildcards,
       min_player: 3,
       max_player: 5,
       min_playtime: 180,
       max_playtime: 300,
     });
+    favScenarioId = s1.scenario_id;
     scenarioIds.push(s1.scenario_id);
     await createTestScenarioTag({
       scenarioId: s1.scenario_id,
@@ -69,11 +83,13 @@ describe('searchScenarios', () => {
     const s2 = await createTestScenario({
       systemId: systemCoc7Id,
       name: 'クトゥルフの呼び声',
+      author: `[TEST]別作者_${suffix}`,
       min_player: 2,
       max_player: 4,
       min_playtime: 120,
       max_playtime: 240,
     });
+    playedScenarioId = s2.scenario_id;
     scenarioIds.push(s2.scenario_id);
     await createTestScenarioTag({
       scenarioId: s2.scenario_id,
@@ -82,6 +98,17 @@ describe('searchScenarios', () => {
     await createTestScenarioTag({
       scenarioId: s2.scenario_id,
       tagId: tagMysteryId,
+    });
+
+    await createTestPreference({
+      userId,
+      scenarioId: s1.scenario_id,
+      is_like: true,
+    });
+    await createTestPreference({
+      userId,
+      scenarioId: s2.scenario_id,
+      is_played: true,
     });
 
     // シナリオ3: 蒼白の城（SW2.5, 4-6人, 60-120分）
@@ -165,6 +192,7 @@ describe('searchScenarios', () => {
 
   afterAll(async () => {
     await cleanupScenarios(scenarioIds);
+    await cleanupUsers([userId]);
     await cleanupSystems([systemCoc7Id, systemSw25Id]);
     await cleanupTags([tagHorrorId, tagMysteryId]);
   });
@@ -356,6 +384,168 @@ describe('searchScenarios', () => {
     });
   });
 
+  describe('作者フィルタ', () => {
+    it('作者名で部分一致検索できる', async () => {
+      const result = await searchScenarios({
+        systemIds: [systemCoc7Id],
+        authorName: authorSearchTerm,
+      });
+
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(
+          result.data.scenarios.map((scenario) => scenario.scenarioId),
+        ).toEqual([favScenarioId]);
+      }
+    });
+
+    it('ilikeの特殊文字を作者名の文字として検索できる', async () => {
+      const result = await searchScenarios({
+        systemIds: [systemCoc7Id],
+        authorName: '%_\\',
+      });
+
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(
+          result.data.scenarios.map((scenario) => scenario.scenarioId),
+        ).toEqual([favScenarioId]);
+      }
+    });
+
+    it('空白のみの作者名は無視する', async () => {
+      const [withBlankAuthor, withoutAuthor] = await Promise.all([
+        searchScenarios({
+          systemIds: [systemCoc7Id],
+          authorName: '   ',
+        }),
+        searchScenarios({ systemIds: [systemCoc7Id] }),
+      ]);
+
+      expect(withBlankAuthor.success).toBe(true);
+      expect(withoutAuthor.success).toBe(true);
+      if (withBlankAuthor.success && withoutAuthor.success) {
+        expect(withBlankAuthor.data.totalCount).toBe(
+          withoutAuthor.data.totalCount,
+        );
+      }
+    });
+  });
+
+  describe('分類フィルタ', () => {
+    it('hasUnmatchedがtrueなら0件を返す', async () => {
+      const result = await searchScenarios({
+        systemIds: [systemCoc7Id],
+        hasUnmatched: true,
+      });
+
+      expect(result).toEqual({
+        success: true,
+        data: { scenarios: [], totalCount: 0 },
+      });
+    });
+
+    it('お気に入りのシナリオだけを返す', async () => {
+      const result = await searchScenarios({
+        systemIds: [systemCoc7Id],
+        category: 'fav',
+        userId,
+      });
+
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(
+          result.data.scenarios.map((scenario) => scenario.scenarioId),
+        ).toEqual([favScenarioId]);
+      }
+    });
+
+    it('プレイ済みのシナリオだけを返す', async () => {
+      const result = await searchScenarios({
+        systemIds: [systemCoc7Id],
+        category: 'played',
+        userId,
+      });
+
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(
+          result.data.scenarios.map((scenario) => scenario.scenarioId),
+        ).toEqual([playedScenarioId]);
+      }
+    });
+
+    it('未プレイのシナリオだけを返す', async () => {
+      const result = await searchScenarios({
+        systemIds: [systemCoc7Id],
+        category: 'unplayed',
+        userId,
+      });
+
+      expect(result.success).toBe(true);
+      if (result.success) {
+        const resultIds = result.data.scenarios.map(
+          (scenario) => scenario.scenarioId,
+        );
+        expect(resultIds).toContain(favScenarioId);
+        expect(resultIds).not.toContain(playedScenarioId);
+        expect(result.data.totalCount).toBe(7);
+      }
+    });
+
+    it('分類がありuserIdがなければ0件を返す', async () => {
+      const result = await searchScenarios({
+        systemIds: [systemCoc7Id],
+        category: 'fav',
+      });
+
+      expect(result).toEqual({
+        success: true,
+        data: { scenarios: [], totalCount: 0 },
+      });
+    });
+
+    it('タグANDの結果と分類のシナリオIDを積集合にする', async () => {
+      const result = await searchScenarios({
+        tagIds: [tagMysteryId],
+        category: 'fav',
+        userId,
+      });
+
+      expect(result).toEqual({
+        success: true,
+        data: { scenarios: [], totalCount: 0 },
+      });
+    });
+  });
+
+  describe('分類件数', () => {
+    it('ログイン中は全分類の件数を返す', async () => {
+      const result = await getScenarioCategoryCounts(userId);
+
+      expect(result.success).toBe(true);
+      if (result.success) {
+        const { all } = result.data;
+        expect(all).toBeGreaterThanOrEqual(scenarioIds.length);
+        expect(result.data.fav).toBe(1);
+        expect(result.data.played).toBe(1);
+        expect(result.data.unplayed).toBe((all ?? 0) - 1);
+      }
+    });
+
+    it('未ログインではすべて以外の件数をnullで返す', async () => {
+      const result = await getScenarioCategoryCounts(null);
+
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(result.data.all).toBeGreaterThanOrEqual(scenarioIds.length);
+        expect(result.data.fav).toBeNull();
+        expect(result.data.played).toBeNull();
+        expect(result.data.unplayed).toBeNull();
+      }
+    });
+  });
+
   describe('US-205: ソート', () => {
     it('T-205-1: 新着順でソートできる', async () => {
       const result = await searchScenarios({}, 'newest');
@@ -452,15 +642,16 @@ describe('searchScenarios', () => {
     });
 
     it('T-LIMIT-2: offsetで追加読み込みできる', async () => {
-      const firstPage = await searchScenarios({}, 'newest', 10, 0);
-      const secondPage = await searchScenarios({}, 'newest', 10, 10);
+      const params = { systemIds: [systemCoc7Id, systemSw25Id] };
+      const firstPage = await searchScenarios(params, 'newest', 5, 0);
+      const secondPage = await searchScenarios(params, 'newest', 5, 5);
 
       expect(firstPage.success).toBe(true);
       expect(secondPage.success).toBe(true);
 
       if (firstPage.success && secondPage.success) {
         // 異なるシナリオが返されること（totalCountが20以上の場合）
-        if (firstPage.data.totalCount > 10) {
+        if (firstPage.data.totalCount > 5) {
           const firstIds = firstPage.data.scenarios.map((s) => s.scenarioId);
           const secondIds = secondPage.data.scenarios.map((s) => s.scenarioId);
           // 重複がないこと

@@ -34,6 +34,52 @@ describe('toSearchParams', () => {
       expect(result.scenarioName).toBe('狂気山脈');
     });
 
+    it('作者・分類・未解決条件を検索条件へ変換できる', () => {
+      const parsed = {
+        systems: [],
+        tags: [],
+        minPlayer: null,
+        maxPlayer: null,
+        minPlaytime: null,
+        maxPlaytime: null,
+        q: '',
+        author: '山田',
+        is: 'fav' as const,
+        unmatched: ['tags:存在しない'],
+        sort: 'newest' as const,
+      };
+
+      const result = toSearchParams(parsed);
+
+      expect(result.authorName).toBe('山田');
+      expect(result.category).toBe('fav');
+      expect(result.hasUnmatched).toBe(true);
+      expect(result.userId).toBeUndefined();
+    });
+
+    it('空の作者・分類・未解決条件は検索条件へ追加しない', () => {
+      const parsed = {
+        systems: [],
+        tags: [],
+        minPlayer: null,
+        maxPlayer: null,
+        minPlaytime: null,
+        maxPlaytime: null,
+        q: '',
+        author: '',
+        is: null,
+        unmatched: [],
+        sort: 'newest' as const,
+      };
+
+      const result = toSearchParams(parsed);
+
+      expect(result.authorName).toBeUndefined();
+      expect(result.category).toBeUndefined();
+      expect(result.hasUnmatched).toBeUndefined();
+      expect(result.userId).toBeUndefined();
+    });
+
     it('空のパラメータは変換されない', () => {
       const parsed = {
         systems: [],

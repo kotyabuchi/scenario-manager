@@ -7,7 +7,7 @@ import {
 } from 'nuqs/server';
 import { isNotNil } from 'ramda';
 
-import type { SortOption } from './interface';
+import type { SearchParams, SortOption } from './interface';
 
 // ソートオプションの定義
 export const sortOptions = [
@@ -62,14 +62,8 @@ export const toSearchParams = (
   parsed: FilterParams & {
     sort: SortOption;
   },
-) => {
-  const params: {
-    systemIds?: string[];
-    tagIds?: string[];
-    playerCount?: { min: number; max: number };
-    playtime?: { min: number; max: number };
-    scenarioName?: string;
-  } = {};
+): SearchParams => {
+  const params: SearchParams = {};
 
   if (parsed.systems.length > 0) {
     params.systemIds = parsed.systems;
@@ -95,6 +89,18 @@ export const toSearchParams = (
 
   if (parsed.q !== '') {
     params.scenarioName = parsed.q;
+  }
+
+  if (parsed.author !== '') {
+    params.authorName = parsed.author;
+  }
+
+  if (isNotNil(parsed.is)) {
+    params.category = parsed.is;
+  }
+
+  if (parsed.unmatched.length > 0) {
+    params.hasUnmatched = true;
   }
 
   return params;
