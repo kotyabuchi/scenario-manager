@@ -17,6 +17,10 @@ export const sortOptions = [
   'playtime_desc',
 ] as const;
 
+export const scenarioCategories = ['fav', 'played', 'unplayed'] as const;
+
+export type ScenarioCategory = (typeof scenarioCategories)[number];
+
 // フィルターUI用パーサー（Client Component で useQueryStates に使用）
 export const filterParsers = {
   systems: parseAsArrayOf(parseAsString, ',').withDefault([]),
@@ -26,6 +30,9 @@ export const filterParsers = {
   minPlaytime: parseAsInteger,
   maxPlaytime: parseAsInteger,
   q: parseAsString.withDefault(''),
+  author: parseAsString.withDefault(''),
+  is: parseAsStringLiteral(scenarioCategories),
+  unmatched: parseAsArrayOf(parseAsString, ',').withDefault([]),
 };
 
 export type FilterParams = {
@@ -36,6 +43,9 @@ export type FilterParams = {
   minPlaytime: number | null;
   maxPlaytime: number | null;
   q: string;
+  author: string;
+  is: ScenarioCategory | null;
+  unmatched: string[];
 };
 
 // Server Component 用パーサー（filterParsers + sort）
@@ -48,16 +58,11 @@ export const searchParamsParsers = {
 export const searchParamsCache = createSearchParamsCache(searchParamsParsers);
 
 // URLパラメータから SearchParams 型に変換
-export const toSearchParams = (parsed: {
-  systems: string[];
-  tags: string[];
-  minPlayer: number | null;
-  maxPlayer: number | null;
-  minPlaytime: number | null;
-  maxPlaytime: number | null;
-  q: string;
-  sort: SortOption;
-}) => {
+export const toSearchParams = (
+  parsed: FilterParams & {
+    sort: SortOption;
+  },
+) => {
   const params: {
     systemIds?: string[];
     tagIds?: string[];

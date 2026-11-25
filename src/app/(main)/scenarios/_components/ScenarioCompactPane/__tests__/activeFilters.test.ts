@@ -12,6 +12,9 @@ const empty: FilterParams = {
   minPlaytime: null,
   maxPlaytime: null,
   q: '',
+  author: '',
+  is: null,
+  unmatched: [],
 };
 
 const systems = [

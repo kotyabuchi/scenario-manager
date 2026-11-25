@@ -23,6 +23,9 @@ export const DEFAULT_FILTER: FilterParams = {
   minPlaytime: null,
   maxPlaytime: null,
   q: '',
+  author: '',
+  is: null,
+  unmatched: [],
 };
 
 /**
@@ -52,6 +55,9 @@ export const useFilterDraft = () => {
       minPlaytime: committed.minPlaytime,
       maxPlaytime: committed.maxPlaytime,
       q: committed.q,
+      author: committed.author,
+      is: committed.is,
+      unmatched: committed.unmatched,
     }),
     [
       committed.systems,
@@ -61,6 +67,9 @@ export const useFilterDraft = () => {
       committed.minPlaytime,
       committed.maxPlaytime,
       committed.q,
+      committed.author,
+      committed.is,
+      committed.unmatched,
     ],
   );
 
@@ -169,7 +178,11 @@ export const useFilterDraft = () => {
       draft.maxPlayer !== committed.maxPlayer ||
       draft.minPlaytime !== committed.minPlaytime ||
       draft.maxPlaytime !== committed.maxPlaytime ||
-      draft.q !== committed.q
+      draft.q !== committed.q ||
+      draft.author !== committed.author ||
+      draft.is !== committed.is ||
+      JSON.stringify([...draft.unmatched].sort()) !==
+        JSON.stringify([...committed.unmatched].sort())
     );
   }, [draft, committed]);
 

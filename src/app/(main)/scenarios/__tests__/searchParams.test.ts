@@ -19,6 +19,9 @@ describe('toSearchParams', () => {
         minPlaytime: 2,
         maxPlaytime: 4,
         q: '狂気山脈',
+        author: '',
+        is: null,
+        unmatched: [],
         sort: 'newest' as const,
       };
 
@@ -40,6 +43,9 @@ describe('toSearchParams', () => {
         minPlaytime: null,
         maxPlaytime: null,
         q: '',
+        author: '',
+        is: null,
+        unmatched: [],
         sort: 'newest' as const,
       };
 
@@ -61,6 +67,9 @@ describe('toSearchParams', () => {
         minPlaytime: null,
         maxPlaytime: null,
         q: '',
+        author: '',
+        is: null,
+        unmatched: [],
         sort: 'newest' as const,
       };
 
@@ -78,6 +87,9 @@ describe('toSearchParams', () => {
         minPlaytime: null,
         maxPlaytime: null,
         q: '',
+        author: '',
+        is: null,
+        unmatched: [],
         sort: 'newest' as const,
       };
 
@@ -95,6 +107,9 @@ describe('toSearchParams', () => {
         minPlaytime: 3,
         maxPlaytime: null,
         q: '',
+        author: '',
+        is: null,
+        unmatched: [],
         sort: 'newest' as const,
       };
 
@@ -112,6 +127,9 @@ describe('toSearchParams', () => {
         minPlaytime: null,
         maxPlaytime: 6,
         q: '',
+        author: '',
+        is: null,
+        unmatched: [],
         sort: 'newest' as const,
       };
 
@@ -129,6 +147,9 @@ describe('toSearchParams', () => {
         minPlaytime: 48,
         maxPlaytime: null,
         q: '',
+        author: '',
+        is: null,
+        unmatched: [],
         sort: 'newest' as const,
       };
 
@@ -148,6 +169,9 @@ describe('toSearchParams', () => {
         minPlaytime: null,
         maxPlaytime: null,
         q: '',
+        author: '',
+        is: null,
+        unmatched: [],
         sort: 'newest' as const,
       };
 
@@ -169,6 +193,9 @@ describe('toSearchParams', () => {
         minPlaytime: null,
         maxPlaytime: null,
         q: 'クトゥルフ',
+        author: '',
+        is: null,
+        unmatched: [],
         sort: 'newest' as const,
       };
 
@@ -189,6 +216,9 @@ describe('toSearchParams', () => {
         minPlaytime: null,
         maxPlaytime: null,
         q: '',
+        author: '',
+        is: null,
+        unmatched: [],
         sort: 'newest' as const,
       };
 
@@ -207,6 +237,9 @@ describe('toSearchParams', () => {
         minPlaytime: null,
         maxPlaytime: null,
         q: '',
+        author: '',
+        is: null,
+        unmatched: [],
         sort: 'newest' as const,
       };
 
@@ -225,6 +258,9 @@ describe('toSearchParams', () => {
         minPlaytime: null,
         maxPlaytime: null,
         q: '',
+        author: '',
+        is: null,
+        unmatched: [],
         sort: 'newest' as const,
       };
 
