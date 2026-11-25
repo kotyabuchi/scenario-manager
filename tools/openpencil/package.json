@@ -1,0 +1,12 @@
+{
+  "name": "scenario-manager-openpencil-toolchain",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@open-pencil/cli": "0.16.0",
+    "@open-pencil/mcp": "0.16.0",
+    "culori": "4.0.2",
+    "pixelmatch": "7.2.0",
+    "pngjs": "7.0.0"
+  }
+}

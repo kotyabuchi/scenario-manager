@@ -36,6 +36,7 @@
   ],
   "exclude": [
     "node_modules",
+    "tools",
     "styled-system/**/*.d.ts",
     "styled-system/**/*.js",
     "styled-system/**/*.mjs"

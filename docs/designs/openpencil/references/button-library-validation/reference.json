@@ -1,0 +1,14 @@
+{
+  "approvalReason": "",
+  "captureKey": "Button/solid-primary-md-default/desktop",
+  "compatibilitySha256": "c59797244c93f597f2de5a01e3a9306cb682602b2e05efdbd1d4e4605108b817",
+  "contractSha256": "187dbd9b069b74658bbecc557761a23278722a294568d7ddae9ae25fbbd1ff01",
+  "fig": "docs/designs/openpencil/references/button-library-validation/fd2af06f5c3596ba196c2dbb9ee16c849d5509abf20233f3632dc3ae7663a776.fig",
+  "figSha256": "fd2af06f5c3596ba196c2dbb9ee16c849d5509abf20233f3632dc3ae7663a776",
+  "nodeId": "0:7",
+  "png": "docs/designs/openpencil/references/button-library-validation/fd2af06f5c3596ba196c2dbb9ee16c849d5509abf20233f3632dc3ae7663a776.png",
+  "pngSha256": "bb00a237295a3fdfbb1d18ed7ddbdd1443795dc63447f18f51591edbb95f3010",
+  "renderer": "chromium-from-saved-layers",
+  "schemaVersion": 1,
+  "status": "draft"
+}

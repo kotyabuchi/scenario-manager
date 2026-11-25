@@ -1,0 +1,13 @@
+{
+  "approvalReason": "",
+  "captureKey": "Button/default/desktop",
+  "compatibilitySha256": "9426caedad2e1cb9abb8302176965ee2f5ecc461c38d99a955c0b2c7948cac78",
+  "contractSha256": "8662cb9ebbed349cc373e73ef72b3cab9d7ffa94afe9f9bc2b6edd8692b7c988",
+  "fig": "docs/designs/openpencil/references/button-import-validation/2d3cb7ed6eef866d53521c7ca72712a1f54e59c97a346aca87a95db453f269ca.fig",
+  "figSha256": "2d3cb7ed6eef866d53521c7ca72712a1f54e59c97a346aca87a95db453f269ca",
+  "nodeId": "0:5",
+  "png": "docs/designs/openpencil/references/button-import-validation/2d3cb7ed6eef866d53521c7ca72712a1f54e59c97a346aca87a95db453f269ca.png",
+  "pngSha256": "036af7e0e704ebfbb2da394b504cd7ff47a880a7e204c09f235ad44d0ad37533",
+  "schemaVersion": 1,
+  "status": "draft"
+}

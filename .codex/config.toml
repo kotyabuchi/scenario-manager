@@ -4,3 +4,12 @@
 command = "cmd"
 args = ["/c", "npx", "-y", "agentation-mcp@1.2.0", "server"]
 startup_timeout_sec = 30
+
+# BEGIN scenario-manager OpenPencil
+[mcp_servers.openpencil]
+command = "node"
+args = ["C:\\Development\\Nextjs\\scenario-manager\\tools\\openpencil\\mcp.mjs"]
+cwd = "C:\\Development\\Nextjs\\scenario-manager"
+startup_timeout_sec = 30
+tool_timeout_sec = 120
+# END scenario-manager OpenPencil

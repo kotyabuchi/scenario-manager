@@ -1,0 +1,362 @@
+[
+  {
+    "name": "animations.backdrop-in",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "animations.backdrop-out",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "animations.bounce",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "animations.collapse-in",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "animations.collapse-out",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "animations.dialog-in",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "animations.dialog-out",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "animations.drawer-in-left",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "animations.drawer-in-right",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "animations.drawer-out-left",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "animations.drawer-out-right",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "animations.fade-in",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "animations.ping",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "animations.pulse",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "animations.skeleton-pulse",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "animations.spin",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "aspectRatios.golden",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "aspectRatios.landscape",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "aspectRatios.portrait",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "aspectRatios.square",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "aspectRatios.ultrawide",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "aspectRatios.wide",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "borders.focusRing",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "borders.focusRingDashed",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "borders.none",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "borders.soft",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "breakpoints.2xl",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "breakpoints.lg",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "breakpoints.md",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "breakpoints.sm",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "breakpoints.xl",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "colors.current",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "easings.default",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "easings.ease-in",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "easings.ease-in-out",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "easings.ease-in-out-cubic",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "easings.ease-out",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "easings.emphasized-in",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "easings.emphasized-out",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "easings.in",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "easings.in-out",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "easings.linear",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "easings.out",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "easings.pulse",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "letterSpacings.normal",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "letterSpacings.tight",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "letterSpacings.tighter",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "letterSpacings.wide",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "letterSpacings.wider",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "letterSpacings.widest",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.2xl",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.2xs",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.button.destructive",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.button.primary",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.button.primaryHover",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.button.secondary",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.card.default",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.card.hover",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.dialog.default",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.fab.default",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.header.default",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.input.default",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.inset-2xs",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.inset-sm",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.inset-xs",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.landing.browseBtn",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.landing.ctaBtn",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.landing.featureCard",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.landing.heroCta",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.lg",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.lg",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.md",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.md",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.menu.default",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.panel.default",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.scrollButton.default",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.slider.thumb",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.sm",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.sm",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.subHeader.default",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.switch.thumb",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.toast.default",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.xl",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.xl",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "shadows.xs",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "sizes.fit",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "sizes.full",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "sizes.max",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "sizes.min",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  },
+  {
+    "name": "sizes.prose",
+    "reason": "複合値・相対値・未対応型。panda.contract.jsonに原本を保持。"
+  }
+]

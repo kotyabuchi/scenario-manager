@@ -1,0 +1,14 @@
+{
+  "compatibilitySha256": "5894bee1c0a0483bd963e104e3aaa9626ea484a26314bf8fcb0d930fddcdeca8",
+  "contractSha256": "fb2865f65ad8703468102f64769920e4b72f3c63458dbafff562525d4f6a8611",
+  "files": {
+    "import-tokens.json": "5fd13b6982fefe2c7e442ae5ce98ad584fae981fdaa16a1fd3c2830029fc7d89",
+    "panda.contract.json": "fb2865f65ad8703468102f64769920e4b72f3c63458dbafff562525d4f6a8611",
+    "tokens/Panda/Base.tokens.json": "b06592b621346bc3122b9855a8c15ce914e0aa9dcb175d09331f98caf2ad36bf",
+    "unsupported-tokens.json": "b30c38032cbed2e8baaab8d004981776d080c90f8a7fe3acbbee6560b11c04a4"
+  },
+  "portableTokenCount": 719,
+  "schemaVersion": 1,
+  "tokenCount": 809,
+  "unsupportedTokenCount": 90
+}

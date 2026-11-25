@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpenPencil部品の追加・更新"
+  short_description: "既存UI部品をOpenPencilへ追加し、保存後のインスタンスまで検証する"
+  default_prompt: "$scenario-manager-openpencil-components を使い、既存UI部品をOpenPencilライブラリへ追加して保存後の再利用まで検証してください。"
