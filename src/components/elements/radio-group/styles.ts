@@ -32,6 +32,10 @@ export const radioGroup_item = css({
   transitionTimingFunction: 'ease-out',
   bg: 'toggle.uncheckedBg',
   boxShadow: 'input.default',
+  '&:has(input:focus-visible)': {
+    outline: 'focusRing',
+    outlineOffset: '0.5',
+  },
   _hover: {
     bg: 'primary.subtleHover',
     transform: '[translateY(-1px)]',

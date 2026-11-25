@@ -6,18 +6,19 @@ import {
   ArrowLeft,
   CaretDown,
   FadersHorizontal,
-  MagnifyingGlass,
   X,
 } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
+import { isNil } from 'ramda';
 
+import { serializeSearchQuery } from '../../searchQuery';
+import { ScenarioKeywordSearch } from '../ScenarioListPanel/ScenarioKeywordSearch';
 import { getActiveFilterChips } from './activeFilters';
 import { ScenarioFilterDialog } from './ScenarioFilterDialog';
 import { ScenarioListRow } from './ScenarioListRow';
 import * as styles from './styles';
 
 import { Button } from '@/components/elements/button/button';
-import { Input } from '@/components/elements/input';
 import { ScrollArea } from '@/components/elements/scroll-area';
 import { Skeleton } from '@/components/elements/skeleton';
 import { underlineLabel } from '@/styles/interaction';
@@ -28,14 +29,20 @@ import type {
   TagItem,
   UseFilterDraftReturn,
 } from '@/components/blocks/FilterPanel';
-import type { ScenarioWithRelations } from '../../interface';
+import type {
+  ScenarioCategoryCounts,
+  ScenarioWithRelations,
+} from '../../interface';
+import type { UseSearchQueryTextReturn } from '../useSearchQueryText';
 
 export type ScenarioCompactPaneProps = {
   systems: SystemItem[];
   tags: TagItem[];
   draftState: UseFilterDraftReturn;
+  searchQueryText: UseSearchQueryTextReturn;
   scenarios: ScenarioWithRelations[];
   totalCount: number;
+  categoryCounts?: ScenarioCategoryCounts;
   /** 詳細を開いているシナリオ（行を aria-current にする） */
   selectedScenarioId?: string;
   /** 「一覧に戻る」の遷移先（検索条件付きの一覧URL） */
@@ -47,6 +54,7 @@ export type ScenarioCompactPaneProps = {
   onResetFilters?: () => void;
   returnTo?: string;
   onScenarioOpen?: (scenarioId: string) => void;
+  onRequireLogin?: () => void;
   /** 絞り込みパネルの初期展開（Storybook 用） @default false */
   defaultFilterOpen?: boolean;
 };
@@ -63,8 +71,10 @@ export const ScenarioCompactPane = ({
   systems,
   tags,
   draftState,
+  searchQueryText,
   scenarios,
   totalCount,
+  categoryCounts,
   selectedScenarioId,
   backHref = '/scenarios',
   isLoading = false,
@@ -74,6 +84,7 @@ export const ScenarioCompactPane = ({
   onResetFilters,
   returnTo,
   onScenarioOpen,
+  onRequireLogin,
   defaultFilterOpen = false,
 }: ScenarioCompactPaneProps) => {
   const [isFilterOpen, setIsFilterOpen] = useState(defaultFilterOpen);
@@ -90,6 +101,10 @@ export const ScenarioCompactPane = ({
 
   const chips = getActiveFilterChips(draftState.committed, systems, tags);
   const chipKeys = chips.map((chip) => chip.key).join('|');
+  const requiresLogin =
+    !isNil(draftState.committed.is) &&
+    !isNil(categoryCounts) &&
+    isNil(categoryCounts[draftState.committed.is]);
 
   // 選択中の行が見える位置までスクロールする（別の行を選んだときも追従）
   useEffect(() => {
@@ -107,6 +122,9 @@ export const ScenarioCompactPane = ({
 
   const handleApply = () => {
     isApplyingRef.current = true;
+    searchQueryText.setValue(
+      serializeSearchQuery(draftState.params, { systems, tags }),
+    );
     draftState.commit();
     handleOpenChange({ open: false });
   };
@@ -194,26 +212,14 @@ export const ScenarioCompactPane = ({
             </ul>
           )}
 
-          <search>
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                draftState.commitWith({ q: draftState.params.q });
-              }}
-            >
-              <Input
-                type="search"
-                enterKeyHint="search"
-                appearance="onPanel"
-                size="sm"
-                placeholder="シナリオ名で検索"
-                value={draftState.params.q}
-                onChange={(event) => draftState.setKeyword(event.target.value)}
-                aria-label="フリーワード検索"
-                prefix={<MagnifyingGlass size={16} aria-hidden="true" />}
-              />
-            </form>
-          </search>
+          <ScenarioKeywordSearch
+            value={searchQueryText.value}
+            onChange={searchQueryText.setValue}
+            onSubmit={searchQueryText.submit}
+            unmatched={draftState.committed.unmatched}
+            size="sm"
+            showSubmitHint={false}
+          />
         </div>
 
         <ScrollArea
@@ -239,12 +245,28 @@ export const ScenarioCompactPane = ({
           ) : scenarios.length === 0 ? (
             <div className={styles.empty}>
               <span>条件に一致するシナリオが見つかりませんでした</span>
+              {requiresLogin && (
+                <span>ログインするとお気に入りやプレイ記録で絞り込めます</span>
+              )}
+              {requiresLogin && (
+                <Button
+                  variant="outline"
+                  status="secondary"
+                  size="sm"
+                  onClick={onRequireLogin}
+                >
+                  ログイン
+                </Button>
+              )}
               {onResetFilters && (
                 <Button
                   variant="outline"
                   status="secondary"
                   size="sm"
-                  onClick={onResetFilters}
+                  onClick={() => {
+                    searchQueryText.setValue('');
+                    onResetFilters();
+                  }}
                 >
                   条件をリセット
                 </Button>
@@ -291,6 +313,8 @@ export const ScenarioCompactPane = ({
           tags={tags}
           draftState={draftState}
           totalCount={totalCount}
+          {...(categoryCounts ? { categoryCounts } : {})}
+          {...(onRequireLogin ? { onRequireLogin } : {})}
           onApply={handleApply}
         />
       </div>

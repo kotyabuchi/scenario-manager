@@ -14,6 +14,7 @@ import type {
   TagItem,
   UseFilterDraftReturn,
 } from '@/components/blocks/FilterPanel';
+import type { ScenarioCategoryCounts } from '../../interface';
 
 type ScenarioFilterDialogProps = {
   systems: SystemItem[];
@@ -21,6 +22,8 @@ type ScenarioFilterDialogProps = {
   draftState: UseFilterDraftReturn;
   /** 確定済みの条件での件数（未確定の変更がないときのボタン表記に使う） */
   totalCount: number;
+  categoryCounts?: ScenarioCategoryCounts;
+  onRequireLogin?: () => void;
   /** 適用して閉じる */
   onApply: () => void;
 };
@@ -37,6 +40,8 @@ export const ScenarioFilterDialog = ({
   tags,
   draftState,
   totalCount,
+  categoryCounts,
+  onRequireLogin,
   onApply,
 }: ScenarioFilterDialogProps) => {
   // 未確定の変更がある間は件数が分からないため、件数ではなく「適用」と表記する
@@ -68,6 +73,8 @@ export const ScenarioFilterDialog = ({
             tags={tags}
             filterState={draftState}
             showClear={false}
+            {...(categoryCounts ? { categoryCounts } : {})}
+            {...(onRequireLogin ? { onRequireLogin } : {})}
           />
         </ScrollArea>
 

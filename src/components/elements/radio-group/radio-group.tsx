@@ -8,10 +8,17 @@ import {
 
 import * as styles from './styles';
 
+import type { ComponentProps } from 'react';
+
 type RadioGroupItem = {
   label: string;
   value: string;
   disabled?: boolean;
+  /**
+   * 選ぼうとしたときに先に呼ぶ。event.preventDefault() すると選択を取り消し、
+   * 値も本物のラジオの checked も変えない（ログインを促すなど、条件付きで選ばせない項目に使う）
+   */
+  onClickCapture?: ComponentProps<typeof ArkRadioGroup.Item>['onClickCapture'];
 };
 
 type RadioGroupProps = {
@@ -76,6 +83,7 @@ export const RadioGroup = ({
             key={item.value}
             value={item.value}
             disabled={item.disabled}
+            onClickCapture={item.onClickCapture}
             className={styles.radioGroup_item}
           >
             <ArkRadioGroup.ItemControl

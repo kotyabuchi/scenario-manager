@@ -85,6 +85,29 @@ export class ScenariosPage extends BasePage {
     await this.filters.waitFor({ state: 'visible' });
   }
 
+  /** 狭い幅で開いた絞り込みシートだけを閉じる。 */
+  async closeFilters() {
+    const closeButton = this.filters.getByRole('button', {
+      name: /^\d+件を表示$/,
+    });
+    if (await closeButton.isVisible()) {
+      await closeButton.click();
+    }
+  }
+
+  /** 画面に表示されている先頭のタグ名とチェックボックスを返す。 */
+  async getFirstTagFilter() {
+    const root = this.filters
+      .getByRole('group', { name: 'タグ' })
+      .locator('[data-scope="checkbox"][data-part="root"]')
+      .first();
+    return {
+      name: (await root.innerText()).trim(),
+      root,
+      checkbox: root.getByRole('checkbox'),
+    };
+  }
+
   async clickScenarioCard(index = 0) {
     await this.scenarioCards.nth(index).click();
   }

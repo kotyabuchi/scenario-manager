@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { parseAsString, parseAsStringLiteral, useQueryState } from 'nuqs';
 import { isNil } from 'ramda';
@@ -25,6 +25,7 @@ import type {
   SortOption,
   Tag,
 } from '../interface';
+import type { ScenarioCategory } from '../searchParams';
 
 /** 詳細（インターセプト）を開いているときのパス。一覧は並列ルートに残ったまま描画される */
 const SCENARIO_DETAIL_PATH = /^\/scenarios\/([0-9A-HJKMNP-TV-Z]{26})$/i;
@@ -44,6 +45,9 @@ const buildApiQueryString = (params: {
   minPlaytime: number | null;
   maxPlaytime: number | null;
   q: string;
+  author: string;
+  is: ScenarioCategory | null;
+  unmatched: string[];
   sort: SortOption;
 }): string => {
   const query = new URLSearchParams();
@@ -74,6 +78,18 @@ const buildApiQueryString = (params: {
 
   if (params.q !== '') {
     query.set('q', params.q);
+  }
+
+  if (params.author !== '') {
+    query.set('author', params.author);
+  }
+
+  if (!isNil(params.is)) {
+    query.set('is', params.is);
+  }
+
+  if (params.unmatched.length > 0) {
+    query.set('unmatched', params.unmatched.join(','));
   }
 
   if (params.sort !== 'newest') {
@@ -112,6 +128,9 @@ export const ScenariosContent = ({
     minPlaytime: draftState.committed.minPlaytime,
     maxPlaytime: draftState.committed.maxPlaytime,
     q: draftState.committed.q,
+    author: draftState.committed.author,
+    is: draftState.committed.is,
+    unmatched: draftState.committed.unmatched,
     sort,
   });
 
@@ -128,6 +147,17 @@ export const ScenariosContent = ({
   );
   const [isLoadingMore, setIsLoadingMore] = useState(false);
 
+  // router.refresh() で認証状態だけが変わった場合も、個人分類の件数を更新する。
+  useEffect(() => {
+    setResultState((previous) => ({
+      ...previous,
+      result: {
+        ...previous.result,
+        categoryCounts: initialResult.categoryCounts,
+      },
+    }));
+  }, [initialResult.categoryCounts]);
+
   // 詳細表示中に条件を変えたとき、詳細側の「戻る」も最新の一覧URLを指すように returnTo を追従させる
   const [returnToParam, setReturnToParam] = useQueryState(
     'returnTo',
@@ -139,15 +169,23 @@ export const ScenariosContent = ({
   );
 
   // FilterPanel の選択肢へ変換
-  const systemItems = systems.map((s) => ({
-    systemId: s.systemId,
-    name: s.name,
-  }));
+  const systemItems = useMemo(
+    () =>
+      systems.map((system) => ({
+        systemId: system.systemId,
+        name: system.name,
+      })),
+    [systems],
+  );
 
-  const tagItems = tags.map((t) => ({
-    tagId: t.tagId,
-    name: t.name,
-  }));
+  const tagItems = useMemo(
+    () =>
+      tags.map((tag) => ({
+        tagId: tag.tagId,
+        name: tag.name,
+      })),
+    [tags],
+  );
 
   useEffect(() => {
     listSession.snapshot = resultState;
@@ -272,6 +310,7 @@ export const ScenariosContent = ({
       filterState={filterState}
       scenarios={resultState.result.scenarios}
       totalCount={resultState.result.totalCount}
+      categoryCounts={resultState.result.categoryCounts}
       sort={sort}
       onSortChange={handleSortChange}
       isLoading={draftState.isPending || filterState.isPending}

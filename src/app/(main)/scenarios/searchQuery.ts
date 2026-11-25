@@ -40,6 +40,11 @@ type NumericRange = {
   max: number | null;
 };
 
+type UnmatchedSearchQuery = {
+  kind: 'tag' | 'system';
+  name: string;
+};
+
 const createDefaultParams = (): FilterParams => ({
   systems: [],
   tags: [],
@@ -128,6 +133,36 @@ const decodeQuotedValue = (value: string): string => {
   }
 
   return decoded;
+};
+
+/** 解決できなかったタグ・システム指定を表示用の構造へ変換する。 */
+export const parseUnmatchedSearchQuery = (
+  unmatched: string,
+): UnmatchedSearchQuery | null => {
+  const separatorIndex = unmatched.indexOf(KEY_SEPARATOR);
+  if (separatorIndex < 0) return null;
+
+  const key = unmatched.slice(0, separatorIndex);
+  const name = decodeQuotedValue(
+    unmatched.slice(separatorIndex + KEY_SEPARATOR.length),
+  );
+  if (key === SEARCH_KEYS.tags) return { kind: 'tag', name };
+  if (key === SEARCH_KEYS.systems) return { kind: 'system', name };
+  return null;
+};
+
+const UNMATCHED_TARGET_LABELS = {
+  tag: 'タグ',
+  system: 'システム',
+} as const satisfies Record<UnmatchedSearchQuery['kind'], string>;
+
+/**
+ * 見つからない指定（例 `tags:XXX`）を「タグ『XXX』」の形の表示名にする。解釈できない値は null
+ */
+export const formatUnmatchedTarget = (unmatched: string): string | null => {
+  const parsed = parseUnmatchedSearchQuery(unmatched);
+  if (isNil(parsed)) return null;
+  return `${UNMATCHED_TARGET_LABELS[parsed.kind]}『${parsed.name}』`;
 };
 
 const parseList = (value: string): string[] => {
@@ -413,3 +448,5 @@ export const serializeSearchQuery = (
   parts.push(...params.unmatched);
   return parts.join(OUTPUT_SEPARATOR);
 };
+
+export type { UnmatchedSearchQuery };

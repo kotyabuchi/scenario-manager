@@ -122,14 +122,73 @@ describe('ScenarioListPanel', () => {
   it('キーワードは入力中はURLを変えず、Enterで確定する', async () => {
     const { user, onUrlUpdate } = setup({}, '?systems=coc7&sort=oldest');
     const search = screen.getByRole('searchbox', { name: 'フリーワード検索' });
+    await user.clear(search);
     await user.type(search, '海辺');
     expect(onUrlUpdate).not.toHaveBeenCalled();
     await user.keyboard('{Enter}');
     await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
     const update = onUrlUpdate.mock.calls[0]?.[0];
     expect(update?.searchParams.get('q')).toBe('海辺');
-    expect(update?.searchParams.get('systems')).toBe('coc7');
+    expect(update?.searchParams.has('systems')).toBe(false);
     expect(update?.searchParams.get('sort')).toBe('oldest');
+  });
+
+  it('検索構文で絞り込み全体を置き換え、左の選択と同期する', async () => {
+    const { user, onUrlUpdate } = setup(
+      {},
+      '?systems=coc7&author=変更前&is=fav',
+    );
+    const search = screen.getByRole('searchbox', { name: 'フリーワード検索' });
+
+    await user.clear(search);
+    await user.type(search, 'tags:ホラー author:海 is:played');
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled());
+    const update = onUrlUpdate.mock.lastCall?.[0];
+    expect(update?.searchParams.get('tags')).toBe('horror');
+    expect(update?.searchParams.get('author')).toBe('海');
+    expect(update?.searchParams.get('is')).toBe('played');
+    expect(update?.searchParams.has('systems')).toBe(false);
+
+    const panel = screen.getByRole('complementary', { name: '絞り込み' });
+    await waitFor(
+      () =>
+        expect(
+          within(panel).getByRole('checkbox', { name: 'ホラー' }),
+        ).toBeChecked(),
+      { timeout: 5000 },
+    );
+  });
+
+  it('左でタグを外すと検索欄の構文からもタグ指定が消える', async () => {
+    const { user } = setup({}, '?tags=horror');
+    const search = screen.getByRole('searchbox', { name: 'フリーワード検索' });
+    const panel = screen.getByRole('complementary', { name: '絞り込み' });
+
+    expect(search).toHaveValue('tags:ホラー');
+    await user.click(within(panel).getByRole('checkbox', { name: 'ホラー' }));
+
+    await waitFor(() => expect(search).toHaveValue(''));
+  });
+
+  it('検索構文のヒントと見つからない名前を検索欄に関連付けて通知する', () => {
+    setup({}, '?unmatched=tags%3A存在しないタグ,systems%3A存在しないシステム');
+    const search = screen.getByRole('searchbox', { name: 'フリーワード検索' });
+    const descriptionIds = search.getAttribute('aria-describedby')?.split(' ');
+
+    expect(
+      screen.getByText(/author:作者名 tags:タグ1,タグ2 is:fav/),
+    ).toBeVisible();
+    expect(descriptionIds).toEqual(
+      expect.arrayContaining([expect.any(String)]),
+    );
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'タグ『存在しないタグ』は見つかりません',
+    );
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'システム『存在しないシステム』は見つかりません',
+    );
   });
 
   it('絞り込みパネルのクリアで条件と入力中のキーワードをまとめて外す', async () => {
@@ -181,6 +240,27 @@ describe('ScenarioListPanel', () => {
     expect(
       within(dialog).getByRole('link', { name: '手動で入力' }),
     ).toHaveAttribute('href', '/scenarios/new');
+  });
+
+  it('未ログインで個人の分類がURLにある空状態はログイン導線を出す', () => {
+    setup(
+      {
+        scenarios: [],
+        totalCount: 0,
+        categoryCounts: {
+          all: 12,
+          fav: null,
+          played: null,
+          unplayed: null,
+        },
+      },
+      '?is=fav',
+    );
+
+    expect(
+      screen.getByText('ログインするとお気に入りやプレイ記録で絞り込めます'),
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: 'ログイン' })).toBeVisible();
   });
 
   it('画像と人数・時間がなくても長いタイトルと詳細リンクを保持する', () => {

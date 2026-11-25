@@ -31,6 +31,8 @@ export const ScenarioFilterSheet = ({
   onClear,
   resetKey = 0,
   totalCount,
+  categoryCounts,
+  onRequireLogin,
 }: ScenarioFilterSheetProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const { activeFilterCount } = filterState;
@@ -87,6 +89,8 @@ export const ScenarioFilterSheet = ({
           tags={tags}
           filterState={filterState}
           showClear={false}
+          categoryCounts={categoryCounts}
+          onRequireLogin={onRequireLogin}
         />
       </Modal>
     </>

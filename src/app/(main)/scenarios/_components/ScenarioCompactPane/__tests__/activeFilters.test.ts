@@ -80,4 +80,55 @@ describe('getActiveFilterChips', () => {
     );
     expect(chips[0]?.label).toBe('unknown');
   });
+
+  it('作者と分類を利用者向けの表示名でチップにする', () => {
+    const chips = getActiveFilterChips(
+      { ...empty, author: '山田太郎', is: 'fav' },
+      systems,
+      tags,
+    );
+
+    expect(chips.map((chip) => chip.label)).toEqual([
+      '作者：山田太郎',
+      'お気に入り',
+    ]);
+    expect(chips.map((chip) => chip.patch)).toEqual([
+      { author: '' },
+      { is: null },
+    ]);
+  });
+
+  it.each([
+    ['played', 'プレイ済み'],
+    ['unplayed', '未プレイ'],
+  ] as const)('分類 %s を「%s」と表示する', (category, label) => {
+    const chips = getActiveFilterChips(
+      { ...empty, is: category },
+      systems,
+      tags,
+    );
+
+    expect(chips[0]?.label).toBe(label);
+    expect(chips[0]?.patch).toEqual({ is: null });
+  });
+
+  it('見つからないタグとシステムを個別のチップにする（「見つかりません」は検索欄の下で伝える）', () => {
+    const chips = getActiveFilterChips(
+      {
+        ...empty,
+        unmatched: ['tags:"海 \\"外\\""', 'systems:"未知 システム"'],
+      },
+      systems,
+      tags,
+    );
+
+    expect(chips.map((chip) => chip.label)).toEqual([
+      'タグ『海 "外"』',
+      'システム『未知 システム』',
+    ]);
+    expect(chips.map((chip) => chip.patch)).toEqual([
+      { unmatched: ['systems:"未知 システム"'] },
+      { unmatched: ['tags:"海 \\"外\\""'] },
+    ]);
+  });
 });

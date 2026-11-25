@@ -2,6 +2,7 @@ import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 
 import { scenarios, systems, tags } from '../ScenarioListPanel/fixtures';
 import { useScenarioListFixture } from '../ScenarioListPanel/useScenarioListFixture';
+import { useSearchQueryText } from '../useSearchQueryText';
 import { ScenarioCompactPane } from './ScenarioCompactPane';
 
 import type { Meta, StoryObj } from '@storybook/react';
@@ -25,12 +26,19 @@ const Preview = ({
 }: PreviewProps) => {
   const listProps = useScenarioListFixture(items, paginated);
   const selected = items[selectedIndex];
+  const searchQueryText = useSearchQueryText({
+    committed: listProps.draftState.committed,
+    systems,
+    tags,
+    commitWith: listProps.draftState.commitWith,
+  });
 
   return (
     <div style={{ width: 330 }}>
       <ScenarioCompactPane
         systems={systems}
         tags={tags}
+        searchQueryText={searchQueryText}
         {...listProps}
         isLoading={isLoading}
         defaultFilterOpen={defaultFilterOpen}
@@ -70,7 +78,8 @@ export const Default: Story = {};
 /** 適用中の条件がある状態。チップから条件を外せる */
 export const WithActiveFilters: Story = {
   parameters: {
-    searchParams: '?systems=coc7,emo&minPlayer=2&maxPlayer=4&minPlaytime=3',
+    searchParams:
+      '?systems=coc7,emo&minPlayer=2&maxPlayer=4&minPlaytime=3&author=海&is=fav&unmatched=tags%3A未登録',
   },
   args: { selectedIndex: -1 },
 };

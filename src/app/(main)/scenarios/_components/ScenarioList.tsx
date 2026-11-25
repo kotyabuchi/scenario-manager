@@ -15,12 +15,17 @@ import type { ScenarioListProps } from '../interface';
 
 type ScenarioListWithActionsProps = ScenarioListProps & {
   onReset?: () => void;
+  /** 未ログインで個人の分類がURLに指定されている空状態 */
+  requiresLogin?: boolean;
+  onRequireLogin?: () => void;
 };
 
 export const ScenarioList = ({
   scenarios,
   isLoading,
   onReset,
+  requiresLogin = false,
+  onRequireLogin,
   returnTo,
   onScenarioOpen,
 }: ScenarioListWithActionsProps) => {
@@ -43,7 +48,9 @@ export const ScenarioList = ({
 
         {/* サブテキスト */}
         <span className={styles.scenarioListEmptySubtext}>
-          検索条件を変更するか、新しいシナリオを登録してみませんか？
+          {requiresLogin
+            ? 'ログインするとお気に入りやプレイ記録で絞り込めます'
+            : '検索条件を変更するか、新しいシナリオを登録してみませんか？'}
         </span>
 
         {/* アクションボタン */}
@@ -57,12 +64,18 @@ export const ScenarioList = ({
             <ArrowCounterClockwise size={14} />
             条件をリセット
           </Button>
-          <ScenarioRegisterDialog>
-            <Button status="primary" size="sm">
-              <Plus size={16} />
-              シナリオを登録する
+          {requiresLogin ? (
+            <Button status="primary" size="sm" onClick={onRequireLogin}>
+              ログイン
             </Button>
-          </ScenarioRegisterDialog>
+          ) : (
+            <ScenarioRegisterDialog>
+              <Button status="primary" size="sm">
+                <Plus size={16} />
+                シナリオを登録する
+              </Button>
+            </ScenarioRegisterDialog>
+          )}
         </div>
       </div>
     );

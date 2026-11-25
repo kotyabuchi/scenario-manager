@@ -1,16 +1,74 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NuqsTestingAdapter, type UrlUpdateEvent } from 'nuqs/adapters/testing';
 import { describe, expect, it, vi } from 'vitest';
 
 import { FilterPanel } from './FilterPanel';
+import { useFilterDraft } from './useFilterDraft';
 import { useFilterState } from './useFilterState';
 
-const ImmediateFilters = () => (
-  <FilterPanel systems={[]} tags={[]} filterState={useFilterState()} />
+import type { ScenarioCategoryCounts } from '@/app/(main)/scenarios/interface';
+
+const LOGGED_IN_CATEGORY_COUNTS: ScenarioCategoryCounts = {
+  all: 128,
+  fav: 12,
+  played: 34,
+  unplayed: 94,
+};
+
+const LOGGED_OUT_CATEGORY_COUNTS: ScenarioCategoryCounts = {
+  all: 128,
+  fav: null,
+  played: null,
+  unplayed: null,
+};
+
+const ImmediateFilters = () => {
+  const filterState = useFilterState();
+  return (
+    <>
+      <output data-testid="active-filter-count">
+        {filterState.activeFilterCount}
+      </output>
+      <FilterPanel systems={[]} tags={[]} filterState={filterState} />
+    </>
+  );
+};
+
+const ImmediateCategoryFilters = ({
+  categoryCounts,
+  onRequireLogin,
+}: {
+  categoryCounts: ScenarioCategoryCounts;
+  onRequireLogin?: (() => void) | undefined;
+}) => (
+  <FilterPanel
+    systems={[]}
+    tags={[]}
+    filterState={useFilterState()}
+    categoryCounts={categoryCounts}
+    onRequireLogin={onRequireLogin}
+  />
 );
 
-const setup = (query: string) => {
+const DraftCategoryFilters = () => {
+  const filterState = useFilterDraft();
+  return (
+    <>
+      <output data-testid="active-filter-count">
+        {filterState.activeFilterCount}
+      </output>
+      <FilterPanel
+        systems={[]}
+        tags={[]}
+        filterState={filterState}
+        categoryCounts={LOGGED_IN_CATEGORY_COUNTS}
+      />
+    </>
+  );
+};
+
+const setup = (query = '') => {
   const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
   const view = (searchParams: string) => (
     <NuqsTestingAdapter
@@ -30,6 +88,97 @@ const setup = (query: string) => {
 };
 
 describe('FilterPanelの即時適用モード', () => {
+  it('分類を先頭に件数付きのラジオとして表示し、選択を即時にURLへ反映する', async () => {
+    const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
+    const user = userEvent.setup();
+    render(
+      <NuqsTestingAdapter hasMemory onUrlUpdate={onUrlUpdate}>
+        <ImmediateCategoryFilters categoryCounts={LOGGED_IN_CATEGORY_COUNTS} />
+      </NuqsTestingAdapter>,
+    );
+
+    const category = screen.getByRole('radiogroup', { name: '分類' });
+    expect(
+      within(category).getByRole('radio', { name: 'すべて 128件' }),
+    ).toBeChecked();
+    expect(
+      within(category).getByRole('radio', { name: 'お気に入り 12件' }),
+    ).toBeVisible();
+    expect(
+      within(category).getByRole('radio', { name: 'プレイ済み 34件' }),
+    ).toBeVisible();
+    expect(
+      within(category).getByRole('radio', { name: '未プレイ 94件' }),
+    ).toBeVisible();
+
+    await user.click(
+      within(category).getByRole('radio', { name: 'お気に入り 12件' }),
+    );
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
+    expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('is')).toBe('fav');
+  });
+
+  it('分類件数がない選択肢では条件を変えずログインを促す', async () => {
+    const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
+    const onRequireLogin = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <NuqsTestingAdapter hasMemory onUrlUpdate={onUrlUpdate}>
+        <ImmediateCategoryFilters
+          categoryCounts={LOGGED_OUT_CATEGORY_COUNTS}
+          onRequireLogin={onRequireLogin}
+        />
+      </NuqsTestingAdapter>,
+    );
+
+    const category = screen.getByRole('radiogroup', { name: '分類' });
+    expect(
+      within(category).getByRole('radio', { name: 'お気に入り' }),
+    ).toBeVisible();
+    expect(within(category).queryByText('12件')).not.toBeInTheDocument();
+
+    const favorite = within(category).getByRole('radio', {
+      name: 'お気に入り',
+    });
+    favorite.focus();
+    await user.keyboard(' ');
+    expect(onRequireLogin).toHaveBeenCalledTimes(1);
+    expect(onUrlUpdate).not.toHaveBeenCalled();
+    expect(favorite).toHaveFocus();
+    // jsdom は取り消した選択で本物のラジオの checked を戻さないため、選択状態は Ark の状態で確かめる
+    // （本物のラジオが戻ることは E2E の「未ログインでお気に入りを選ぶとログインを促す」で確かめる）
+    const items = category.querySelectorAll<HTMLElement>('[data-part="item"]');
+    expect(Array.from(items, (item) => item.dataset.state)).toEqual([
+      'checked',
+      'unchecked',
+      'unchecked',
+      'unchecked',
+    ]);
+  });
+
+  it('categoryCountsがないと分類を表示しない', () => {
+    setup();
+    expect(
+      screen.queryByRole('radiogroup', { name: '分類' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('分類と作者を適用数に数え、クリアでis・author・unmatchedも外す', async () => {
+    const { user, onUrlUpdate } = setup(
+      '?is=played&author=%E5%B1%B1%E7%94%B0&unmatched=tags%3A%E4%B8%8D%E6%98%8E',
+    );
+    expect(
+      screen.getByRole('button', { name: 'フィルターをクリア' }),
+    ).toBeVisible();
+    expect(screen.getByTestId('active-filter-count')).toHaveTextContent('2');
+
+    await user.click(
+      screen.getByRole('button', { name: 'フィルターをクリア' }),
+    );
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
+    expect(onUrlUpdate.mock.lastCall?.[0].queryString).toBe('');
+  });
+
   it.each([
     ['プレイ人数', '2人 ～ 10人+', '1人 ～ 10人+'],
     ['プレイ時間', '2h ～ 20h+', '1h ～ 20h+'],
@@ -105,5 +254,21 @@ describe('FilterPanelの即時適用モード', () => {
     navigate('?minPlayer=2&maxPlayer=4&minPlaytime=2&maxPlaytime=6');
     await waitFor(() => expect(screen.getByText('2人 ～ 4人')).toBeVisible());
     expect(screen.getByText('2h ～ 6h')).toBeVisible();
+  });
+});
+
+describe('FilterPanelのドラフトモード', () => {
+  it('分類をドラフトに保持し、適用数へ数える', async () => {
+    const user = userEvent.setup();
+    render(
+      <NuqsTestingAdapter hasMemory>
+        <DraftCategoryFilters />
+      </NuqsTestingAdapter>,
+    );
+
+    expect(screen.getByTestId('active-filter-count')).toHaveTextContent('0');
+    await user.click(screen.getByRole('radio', { name: '未プレイ 94件' }));
+    expect(screen.getByRole('radio', { name: '未プレイ 94件' })).toBeChecked();
+    expect(screen.getByTestId('active-filter-count')).toHaveTextContent('1');
   });
 });

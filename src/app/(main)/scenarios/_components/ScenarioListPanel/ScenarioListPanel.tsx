@@ -1,14 +1,17 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { CaretDown } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
 import { ScenarioCompactPane } from '../ScenarioCompactPane';
 import { ScenarioFilterSheet, ScenarioFilters } from '../ScenarioFilters';
 import { ScenarioList } from '../ScenarioList';
+import { useSearchQueryText } from '../useSearchQueryText';
 import { ScenarioKeywordSearch } from './ScenarioKeywordSearch';
 import * as styles from './styles';
 
+import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
 import { Button } from '@/components/elements/button/button';
 import { ScrollArea } from '@/components/elements/scroll-area';
 import {
@@ -24,7 +27,11 @@ import type {
   TagItem,
   UseFilterDraftReturn,
 } from '@/components/blocks/FilterPanel';
-import type { ScenarioWithRelations, SortOption } from '../../interface';
+import type {
+  ScenarioCategoryCounts,
+  ScenarioWithRelations,
+  SortOption,
+} from '../../interface';
 
 // ソートオプションの表示ラベル
 const sortSelectItems: SelectItem[] = [
@@ -43,6 +50,7 @@ export type ScenarioListPanelProps = {
   filterState: FilterStateBase;
   scenarios: ScenarioWithRelations[];
   totalCount: number;
+  categoryCounts?: ScenarioCategoryCounts;
   sort: SortOption;
   onSortChange: (sort: SortOption) => void;
   isLoading?: boolean;
@@ -83,6 +91,7 @@ export const ScenarioListPanel = ({
   filterState,
   scenarios,
   totalCount,
+  categoryCounts,
   sort,
   onSortChange,
   isLoading = false,
@@ -97,8 +106,25 @@ export const ScenarioListPanel = ({
   backHref,
   listScrollRef,
 }: ScenarioListPanelProps) => {
+  const openAuthPrompt = useAuthPrompt();
   // クリアのたびに増やし、絞り込みパネルのスライダー表示を作り直す（反映待ちの操作の表示も残さない）
   const [filterResetKey, setFilterResetKey] = useState(0);
+  const searchQueryText = useSearchQueryText({
+    committed: draftState.committed,
+    systems,
+    tags,
+    commitWith: draftState.commitWith,
+  });
+  const handleRequireLogin = useCallback(() => {
+    openAuthPrompt({
+      message: 'お気に入りやプレイ記録で絞り込むにはログインが必要です。',
+      ...(returnTo ? { returnTo } : {}),
+    });
+  }, [openAuthPrompt, returnTo]);
+  const requiresLogin =
+    !isNil(draftState.committed.is) &&
+    !isNil(categoryCounts) &&
+    isNil(categoryCounts[draftState.committed.is]);
 
   if (variant === 'compact') {
     return (
@@ -106,8 +132,10 @@ export const ScenarioListPanel = ({
         systems={systems}
         tags={tags}
         draftState={draftState}
+        searchQueryText={searchQueryText}
         scenarios={scenarios}
         totalCount={totalCount}
+        {...(categoryCounts ? { categoryCounts } : {})}
         isLoading={isLoading}
         hasMore={hasMore}
         isLoadingMore={isLoadingMore}
@@ -117,20 +145,19 @@ export const ScenarioListPanel = ({
         {...(onResetFilters ? { onResetFilters } : {})}
         {...(returnTo ? { returnTo } : {})}
         {...(onScenarioOpen ? { onScenarioOpen } : {})}
+        onRequireLogin={handleRequireLogin}
       />
     );
   }
 
   const canClear =
-    filterState.activeFilterCount > 0 ||
-    filterState.params.q !== '' ||
-    draftState.params.q !== '';
+    filterState.activeFilterCount > 0 || searchQueryText.value !== '';
 
   // 条件とキーワード（確定済み・入力中とも）をまとめて解除する。
   // clearAll は反映待ちのスライダー操作も取り消す
   const handleClear = () => {
     filterState.clearAll();
-    draftState.setKeyword('');
+    searchQueryText.setValue('');
     setFilterResetKey((key) => key + 1);
   };
 
@@ -141,6 +168,8 @@ export const ScenarioListPanel = ({
     canClear,
     onClear: handleClear,
     resetKey: filterResetKey,
+    onRequireLogin: handleRequireLogin,
+    ...(categoryCounts ? { categoryCounts } : {}),
   };
 
   return (
@@ -180,15 +209,18 @@ export const ScenarioListPanel = ({
             </div>
 
             <ScenarioKeywordSearch
-              value={draftState.params.q}
-              onChange={draftState.setKeyword}
-              onSubmit={() => draftState.commitWith({ q: draftState.params.q })}
+              value={searchQueryText.value}
+              onChange={searchQueryText.setValue}
+              onSubmit={searchQueryText.submit}
+              unmatched={draftState.committed.unmatched}
             />
 
             <ScenarioList
               scenarios={scenarios}
               isLoading={isLoading}
               onReset={handleClear}
+              requiresLogin={requiresLogin}
+              onRequireLogin={handleRequireLogin}
               {...(returnTo ? { returnTo } : {})}
               {...(onScenarioOpen ? { onScenarioOpen } : {})}
             />

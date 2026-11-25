@@ -8,6 +8,8 @@ import { ScenarioFilters } from './ScenarioFilters';
 
 import { useFilterState } from '@/components/blocks/FilterPanel';
 
+import type { ScenarioCategoryCounts } from '../../interface';
+
 const systems = [
   { systemId: 'coc7', name: 'CoC 7版' },
   { systemId: 'sw25', name: 'ソード・ワールド2.5' },
@@ -19,7 +21,13 @@ const systems = [
 const tags = [{ tagId: 'horror', name: 'ホラー' }];
 
 // ScenarioListPanel と同じく、クリアのたびに resetKey を増やす
-const Filters = () => {
+const Filters = ({
+  categoryCounts,
+  onRequireLogin,
+}: {
+  categoryCounts?: ScenarioCategoryCounts | undefined;
+  onRequireLogin?: (() => void) | undefined;
+}) => {
   const filterState = useFilterState();
   const [resetKey, setResetKey] = useState(0);
   return (
@@ -33,6 +41,8 @@ const Filters = () => {
         setResetKey((key) => key + 1);
       }}
       resetKey={resetKey}
+      categoryCounts={categoryCounts}
+      onRequireLogin={onRequireLogin}
     />
   );
 };
@@ -62,6 +72,28 @@ const waitDebounce = () =>
   });
 
 describe('ScenarioFilters（常設の絞り込みパネル）', () => {
+  it('分類件数とログイン要求をFilterPanelへ渡す', async () => {
+    const onRequireLogin = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <NuqsTestingAdapter hasMemory>
+        <Filters
+          categoryCounts={{
+            all: 128,
+            fav: null,
+            played: null,
+            unplayed: null,
+          }}
+          onRequireLogin={onRequireLogin}
+        />
+      </NuqsTestingAdapter>,
+    );
+
+    expect(screen.getByRole('radiogroup', { name: '分類' })).toBeVisible();
+    await user.click(screen.getByRole('radio', { name: 'お気に入り' }));
+    expect(onRequireLogin).toHaveBeenCalledTimes(1);
+  });
+
   it('「絞り込み」の見出しを持つ補足領域で、確定ボタンを置かない', () => {
     setup();
     const panel = screen.getByRole('complementary', { name: '絞り込み' });

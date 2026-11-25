@@ -1,9 +1,17 @@
 import { isNil } from 'ramda';
 
+import { formatUnmatchedTarget } from '../../searchQuery';
+
 import { formatPlayerCount } from '@/lib/formatters';
 
 import type { SystemItem, TagItem } from '@/components/blocks/FilterPanel';
-import type { FilterParams } from '../../searchParams';
+import type { FilterParams, ScenarioCategory } from '../../searchParams';
+
+const CATEGORY_LABELS: Record<ScenarioCategory, string> = {
+  fav: 'お気に入り',
+  played: 'プレイ済み',
+  unplayed: '未プレイ',
+};
 
 /** 適用中の条件チップ1件。`patch` を確定条件に当てるとその条件が外れる */
 export type ActiveFilterChip = {
@@ -19,6 +27,10 @@ const formatPlaytimeHours = (min: number | null, max: number | null) => {
   if (min === max) return `${min}時間`;
   return `${min}〜${max}時間`;
 };
+
+/** 見つからない検索指定のチップ名。「見つかりません」は検索欄の下のメッセージで伝える */
+const formatUnmatchedLabel = (unmatched: string): string =>
+  formatUnmatchedTarget(unmatched) ?? unmatched;
 
 /**
  * 確定済みの検索条件から、外せる条件チップの一覧を作る。
@@ -69,5 +81,46 @@ export const getActiveFilterChips = (
       ]
     : [];
 
-  return [...systemChips, ...tagChips, ...playerChips, ...playtimeChips];
+  const authorChips: ActiveFilterChip[] =
+    committed.author === ''
+      ? []
+      : [
+          {
+            key: 'author',
+            label: `作者：${committed.author}`,
+            patch: { author: '' },
+          },
+        ];
+
+  const categoryChips: ActiveFilterChip[] = isNil(committed.is)
+    ? []
+    : [
+        {
+          key: 'category',
+          label: CATEGORY_LABELS[committed.is],
+          patch: { is: null },
+        },
+      ];
+
+  const unmatchedChips: ActiveFilterChip[] = committed.unmatched.map(
+    (unmatched, index) => ({
+      key: `unmatched:${index}:${unmatched}`,
+      label: formatUnmatchedLabel(unmatched),
+      patch: {
+        unmatched: committed.unmatched.filter(
+          (_value, currentIndex) => currentIndex !== index,
+        ),
+      },
+    }),
+  );
+
+  return [
+    ...systemChips,
+    ...tagChips,
+    ...playerChips,
+    ...playtimeChips,
+    ...authorChips,
+    ...categoryChips,
+    ...unmatchedChips,
+  ];
 };

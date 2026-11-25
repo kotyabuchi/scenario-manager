@@ -13,6 +13,7 @@ import type {
   SystemItem,
   TagItem,
 } from '@/components/blocks/FilterPanel';
+import type { ScenarioCategoryCounts } from '../../interface';
 
 export type ScenarioFiltersProps = {
   systems: SystemItem[];
@@ -28,6 +29,10 @@ export type ScenarioFiltersProps = {
    * クリア直後、反映待ちだった操作の表示が残らないようにする（呼び出し側がクリアのたびに増やす）
    */
   resetKey?: number;
+  /** 分類ごとの件数。指定時だけ分類セクションを表示する */
+  categoryCounts?: ScenarioCategoryCounts | undefined;
+  /** 個人の分類を利用できないときにログインを促す */
+  onRequireLogin?: (() => void) | undefined;
 };
 
 /**
@@ -44,6 +49,8 @@ export const ScenarioFilters = ({
   canClear,
   onClear,
   resetKey = 0,
+  categoryCounts,
+  onRequireLogin,
 }: ScenarioFiltersProps) => {
   const titleId = useId();
 
@@ -71,6 +78,8 @@ export const ScenarioFilters = ({
           tags={tags}
           filterState={filterState}
           showClear={false}
+          categoryCounts={categoryCounts}
+          onRequireLogin={onRequireLogin}
         />
       </ScrollArea>
     </aside>

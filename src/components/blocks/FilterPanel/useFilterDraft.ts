@@ -8,6 +8,7 @@ import {
   useTransition,
 } from 'react';
 import { useQueryStates } from 'nuqs';
+import { isNil } from 'ramda';
 
 import {
   type FilterParams,
@@ -77,14 +78,9 @@ export const useFilterDraft = () => {
   const [draft, setDraft] = useState<FilterParams>(committedParams);
 
   // URL 変更時にドラフトを同期（ブラウザ戻る/進む対応）。
-  // キーワードは入力中の値を守るため、確定済みのキーワードが変わったときだけ同期する
   useEffect(() => {
-    setDraft((prev) => ({ ...committedParams, q: prev.q }));
+    setDraft(committedParams);
   }, [committedParams]);
-
-  useEffect(() => {
-    setDraft((prev) => ({ ...prev, q: committed.q }));
-  }, [committed.q]);
 
   // --- ドラフト操作（ローカルのみ） ---
 
@@ -110,6 +106,10 @@ export const useFilterDraft = () => {
     }));
   }, []);
 
+  const setCategory = useCallback((category: FilterParams['is']) => {
+    setDraft((prev) => ({ ...prev, is: category }));
+  }, []);
+
   const setPlayerRange = useCallback(
     (min: number | null, max: number | null) => {
       setDraft((prev) => ({ ...prev, minPlayer: min, maxPlayer: max }));
@@ -124,10 +124,6 @@ export const useFilterDraft = () => {
     [],
   );
 
-  const setKeyword = useCallback((q: string) => {
-    setDraft((prev) => ({ ...prev, q }));
-  }, []);
-
   const clearAll = useCallback(() => {
     setDraft({ ...DEFAULT_FILTER });
   }, []);
@@ -140,13 +136,12 @@ export const useFilterDraft = () => {
 
   /**
    * 確定済みの条件に差分を当てて即座に確定する（適用中の条件チップを外す等）。
-   * 絞り込みパネルで編集中の未確定の条件は破棄するが、patch に q を含めない限り、
-   * 検索欄に入力中のキーワード（ドラフトの q）は保持する。
+   * 絞り込みパネルで編集中の未確定の条件は破棄する。
    */
   const commitWith = useCallback(
     (patch: Partial<FilterParams>) => {
       const next: FilterParams = { ...committedParams, ...patch };
-      setDraft((prev) => ({ ...next, q: patch.q ?? prev.q }));
+      setDraft(next);
       setCommitted(next);
     },
     [committedParams, setCommitted],
@@ -163,8 +158,10 @@ export const useFilterDraft = () => {
     let count = 0;
     if (draft.systems.length > 0) count += draft.systems.length;
     if (draft.tags.length > 0) count += draft.tags.length;
-    if (draft.minPlayer !== null || draft.maxPlayer !== null) count += 1;
-    if (draft.minPlaytime !== null || draft.maxPlaytime !== null) count += 1;
+    if (!isNil(draft.minPlayer) || !isNil(draft.maxPlayer)) count += 1;
+    if (!isNil(draft.minPlaytime) || !isNil(draft.maxPlaytime)) count += 1;
+    if (!isNil(draft.is)) count += 1;
+    if (draft.author !== '') count += 1;
     return count;
   }, [draft]);
 
@@ -195,9 +192,9 @@ export const useFilterDraft = () => {
     toggleSystem,
     setSystems,
     toggleTag,
+    setCategory,
     setPlayerRange,
     setPlaytimeRange,
-    setKeyword,
     clearAll,
     // ドラフト固有
     draft,

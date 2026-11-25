@@ -2,6 +2,7 @@
 
 import { useId } from 'react';
 
+import { FilterCategoryRadioGroup } from './FilterCategoryRadioGroup';
 import { FilterCheckboxList } from './FilterCheckboxList';
 import { FilterChipList } from './FilterChipList';
 import { FilterRangeField } from './FilterRangeField';
@@ -45,12 +46,15 @@ export const FilterPanel = ({
   filterState,
   showSystems = true,
   showClear = true,
+  categoryCounts,
+  onRequireLogin,
 }: FilterPanelProps) => {
   const {
     mode,
     params,
     toggleSystem,
     toggleTag,
+    setCategory,
     setPlayerRange,
     setPlaytimeRange,
     clearAll,
@@ -98,9 +102,21 @@ export const FilterPanel = ({
       </button>
     );
 
+  const categorySection = categoryCounts ? (
+    <FilterSection label="分類">
+      <FilterCategoryRadioGroup
+        category={params.is}
+        categoryCounts={categoryCounts}
+        onChange={setCategory}
+        onRequireLogin={onRequireLogin}
+      />
+    </FilterSection>
+  ) : null;
+
   if (variant === 'panel') {
     return (
       <div className={styles.filterPanel({ variant })}>
+        {categorySection}
         <section
           aria-labelledby={conditionTitleId}
           className={styles.conditionSurface}
@@ -153,6 +169,7 @@ export const FilterPanel = ({
 
   return (
     <div className={styles.filterPanel({ variant })}>
+      {categorySection}
       {/* システム選択 */}
       {showSystems && (
         <FilterSection label="システム">

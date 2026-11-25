@@ -75,6 +75,13 @@ export const LoadingMore: Story = {
 };
 export const Loading: Story = { args: { isLoading: true } };
 export const Empty: Story = { args: { items: [] } };
+/** 構文入りの検索欄と、名前から解決できなかったタグの通知 */
+export const UnmatchedSearch: Story = {
+  parameters: {
+    searchParams: '?author=海&tags=horror&unmatched=tags%3A存在しないタグ',
+  },
+  args: { items: [] },
+};
 export const LongContent: Story = {
   args: {
     width: 360,

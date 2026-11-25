@@ -111,6 +111,12 @@ export const sortSelectWrapper = css({
   width: '32',
 });
 
+export const searchArea = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '1.5',
+});
+
 // Enter キーのヒント（物理キーボードがある md 以上だけ）
 export const searchHint = css({
   display: 'none',
@@ -129,6 +135,19 @@ export const searchKey = css({
   bg: 'bg.muted',
   fontSize: 'xs',
   color: 'text.body',
+});
+
+export const searchSyntaxHint = css({
+  fontSize: 'xs',
+  color: 'text.secondary',
+});
+
+export const searchStatus = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '1',
+  fontSize: 'sm',
+  color: 'text.error',
 });
 
 export const loadMoreContainer = css({

@@ -1,4 +1,8 @@
-import type { FilterParams } from '@/app/(main)/scenarios/searchParams';
+import type { ScenarioCategoryCounts } from '@/app/(main)/scenarios/interface';
+import type {
+  FilterParams,
+  ScenarioCategory,
+} from '@/app/(main)/scenarios/searchParams';
 
 export type SystemItem = {
   systemId: string;
@@ -27,9 +31,9 @@ export type FilterStateBase = {
   activeFilterCount: number;
   toggleSystem: (systemId: string) => void;
   toggleTag: (tagId: string) => void;
+  setCategory: (category: ScenarioCategory | null) => void;
   setPlayerRange: (min: number | null, max: number | null) => void;
   setPlaytimeRange: (min: number | null, max: number | null) => void;
-  setKeyword: (q: string) => void;
   clearAll: () => void;
   /** ドラフトモード時のみ存在。検索ボタン押下でURLに一括反映 */
   commit?: () => void;
@@ -53,4 +57,8 @@ export type FilterPanelProps = {
   showSystems?: boolean;
   /** パネル内「フィルターをクリア」ボタンの表示制御（デフォルト: true） */
   showClear?: boolean;
+  /** 分類ごとの件数。指定時だけ分類セクションを表示する */
+  categoryCounts?: ScenarioCategoryCounts | undefined;
+  /** 個人の分類を利用できないときにログインを促す */
+  onRequireLogin?: (() => void) | undefined;
 };

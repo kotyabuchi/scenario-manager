@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useRef, useTransition } from 'react';
 import { useQueryStates } from 'nuqs';
+import { isNil } from 'ramda';
 
 import {
   type FilterParams,
@@ -13,7 +14,7 @@ export type { FilterParams } from '@/app/(main)/scenarios/searchParams';
 /**
  * フィルター状態管理フック（即時適用モード）
  * - URLクエリパラメータと同期
- * - 即時適用（チップ選択）とdebounce適用（スライダー、キーワード）をサポート
+ * - 即時適用（分類・チェック）とdebounce適用（スライダー）をサポート
  */
 export const useFilterState = () => {
   const [isPending, startTransition] = useTransition();
@@ -30,23 +31,6 @@ export const useFilterState = () => {
   const applyFilter = useCallback(
     <K extends keyof FilterParams>(key: K, value: FilterParams[K]) => {
       setParams({ [key]: value });
-    },
-    [setParams],
-  );
-
-  // debounce適用（スライダー、キーワード検索）
-  const applyFilterDebounced = useCallback(
-    <K extends keyof FilterParams>(
-      key: K,
-      value: FilterParams[K],
-      delay = 300,
-    ) => {
-      if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current);
-      }
-      debounceTimerRef.current = setTimeout(() => {
-        setParams({ [key]: value });
-      }, delay);
     },
     [setParams],
   );
@@ -71,6 +55,14 @@ export const useFilterState = () => {
       applyFilter('tags', newTags);
     },
     [params.tags, applyFilter],
+  );
+
+  // 分類の変更
+  const setCategory = useCallback(
+    (category: FilterParams['is']) => {
+      applyFilter('is', category);
+    },
+    [applyFilter],
   );
 
   // プレイ人数の変更（debounce）
@@ -99,14 +91,6 @@ export const useFilterState = () => {
     [setParams],
   );
 
-  // キーワード検索（debounce）
-  const setKeyword = useCallback(
-    (keyword: string) => {
-      applyFilterDebounced('q', keyword, 300);
-    },
-    [applyFilterDebounced],
-  );
-
   // 全フィルタークリア
   const clearAll = useCallback(() => {
     // クリア後に保留中の検索が古い条件を再適用しないよう取り消す。
@@ -122,6 +106,9 @@ export const useFilterState = () => {
       minPlaytime: null,
       maxPlaytime: null,
       q: '',
+      author: '',
+      is: null,
+      unmatched: [],
     });
   }, [setParams]);
 
@@ -130,8 +117,10 @@ export const useFilterState = () => {
     let count = 0;
     if (params.systems.length > 0) count += params.systems.length;
     if (params.tags.length > 0) count += params.tags.length;
-    if (params.minPlayer !== null || params.maxPlayer !== null) count += 1;
-    if (params.minPlaytime !== null || params.maxPlaytime !== null) count += 1;
+    if (!isNil(params.minPlayer) || !isNil(params.maxPlayer)) count += 1;
+    if (!isNil(params.minPlaytime) || !isNil(params.maxPlaytime)) count += 1;
+    if (!isNil(params.is)) count += 1;
+    if (params.author !== '') count += 1;
     return count;
   }, [params]);
 
@@ -143,10 +132,10 @@ export const useFilterState = () => {
     // 即時適用
     toggleSystem,
     toggleTag,
+    setCategory,
     // debounce適用
     setPlayerRange,
     setPlaytimeRange,
-    setKeyword,
     // その他
     applyFilter,
     clearAll,

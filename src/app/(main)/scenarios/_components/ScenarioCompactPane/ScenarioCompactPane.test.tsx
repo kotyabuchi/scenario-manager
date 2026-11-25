@@ -4,22 +4,34 @@ import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { describe, expect, it, vi } from 'vitest';
 
 import { scenarios, systems, tags } from '../ScenarioListPanel/fixtures';
+import { useSearchQueryText } from '../useSearchQueryText';
 import { ScenarioCompactPane } from './ScenarioCompactPane';
 
 import { useFilterDraft } from '@/components/blocks/FilterPanel';
 
-const Pane = ({ selectedScenarioId }: { selectedScenarioId?: string }) => (
-  <ScenarioCompactPane
-    systems={systems}
-    tags={tags}
-    draftState={useFilterDraft()}
-    scenarios={scenarios.slice(0, 3)}
-    totalCount={12}
-    backHref="/scenarios?systems=coc7"
-    returnTo="/scenarios?systems=coc7"
-    {...(selectedScenarioId ? { selectedScenarioId } : {})}
-  />
-);
+const Pane = ({ selectedScenarioId }: { selectedScenarioId?: string }) => {
+  const draftState = useFilterDraft();
+  const searchQueryText = useSearchQueryText({
+    committed: draftState.committed,
+    systems,
+    tags,
+    commitWith: draftState.commitWith,
+  });
+
+  return (
+    <ScenarioCompactPane
+      systems={systems}
+      tags={tags}
+      draftState={draftState}
+      searchQueryText={searchQueryText}
+      scenarios={scenarios.slice(0, 3)}
+      totalCount={12}
+      backHref="/scenarios?systems=coc7"
+      returnTo="/scenarios?systems=coc7"
+      {...(selectedScenarioId ? { selectedScenarioId } : {})}
+    />
+  );
+};
 
 const setup = (searchParams = '', selectedScenarioId?: string) => {
   const onUrlUpdate = vi.fn();
@@ -105,7 +117,7 @@ describe('ScenarioCompactPane', () => {
     );
   });
 
-  it('チップを外しても、検索欄に入力中のキーワードは消えず確定もされない', async () => {
+  it('チップを外すと、検索欄も更新後の確定条件へ同期する', async () => {
     const { user, onUrlUpdate } = setup('?systems=coc7');
     const search = screen.getByRole('searchbox', { name: 'フリーワード検索' });
     await user.type(search, '海辺');
@@ -115,13 +127,14 @@ describe('ScenarioCompactPane', () => {
     await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled());
     const { searchParams } = onUrlUpdate.mock.lastCall?.[0] ?? {};
     expect(searchParams?.has('q')).toBe(false);
-    expect(search).toHaveValue('海辺');
+    await waitFor(() => expect(search).toHaveValue(''));
   });
 
   it('検索欄は Enter で確定し、適用中の条件を保つ', async () => {
     const { user, onUrlUpdate } = setup('?systems=coc7');
     const search = screen.getByRole('searchbox', { name: 'フリーワード検索' });
-    await user.type(search, '海辺');
+    await user.clear(search);
+    await user.type(search, '海辺 system:クトゥルフ神話TRPG');
     expect(onUrlUpdate).not.toHaveBeenCalled();
     await user.keyboard('{Enter}');
     await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled());
@@ -131,6 +144,31 @@ describe('ScenarioCompactPane', () => {
     expect(
       screen.getByRole('button', { name: '条件「クトゥルフ神話TRPG」を外す' }),
     ).toBeVisible();
+  });
+
+  it('検索構文で既存条件を置き換え、確定後は構文を表示する', async () => {
+    const { user, onUrlUpdate } = setup('?systems=coc7&author=変更前');
+    const search = screen.getByRole('searchbox', { name: 'フリーワード検索' });
+
+    expect(search).toHaveValue('author:変更前 system:クトゥルフ神話TRPG');
+    await user.clear(search);
+    await user.type(search, 'tags:ホラー is:unplayed');
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled());
+    const { searchParams } = onUrlUpdate.mock.lastCall?.[0] ?? {};
+    expect(searchParams?.get('tags')).toBe('horror');
+    expect(searchParams?.get('is')).toBe('unplayed');
+    expect(searchParams?.has('systems')).toBe(false);
+    expect(searchParams?.has('author')).toBe(false);
+    await waitFor(() => expect(search).toHaveValue('tags:ホラー is:unplayed'));
+  });
+
+  it('見つからない指定を検索欄の下で通知する', () => {
+    setup('?unmatched=tags%3A存在しないタグ');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'タグ『存在しないタグ』は見つかりません',
+    );
   });
 
   it('条件がなければチップの一覧を出さない', () => {

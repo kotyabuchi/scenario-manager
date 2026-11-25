@@ -8,7 +8,10 @@ import { useFilterState } from '@/components/blocks/FilterPanel';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
-type PreviewProps = Pick<ScenarioFiltersProps, 'systems' | 'tags'>;
+type PreviewProps = Pick<
+  ScenarioFiltersProps,
+  'systems' | 'tags' | 'categoryCounts'
+>;
 
 /** 実際の即時適用フック（URL 同期）で操作できる常設パネル */
 const ImmediateFilters = (props: PreviewProps) => {
@@ -61,6 +64,25 @@ export const WithActiveFilters: Story = {
   parameters: {
     searchParams:
       '?systems=coc7,emo&tags=closed,horror&minPlayer=3&maxPlayer=5&minPlaytime=4&maxPlaytime=8',
+  },
+};
+
+/** ログイン中は個人の分類を件数付きで選べる */
+export const WithCategoryCounts: Story = {
+  args: {
+    categoryCounts: { all: 128, fav: 12, played: 34, unplayed: 94 },
+  },
+};
+
+/** 未ログイン時は「すべて」だけ件数を表示する */
+export const LoggedOutCategories: Story = {
+  args: {
+    categoryCounts: {
+      all: 128,
+      fav: null,
+      played: null,
+      unplayed: null,
+    },
   },
 };
 
