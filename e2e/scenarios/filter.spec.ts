@@ -2,7 +2,10 @@ import { expect, test } from '@playwright/test';
 
 import { ScenariosPage } from '../pages/scenarios-page';
 
-/** PC/SP共通のインラインフィルターを実画面で確認する。 */
+/**
+ * シナリオの検索条件を実画面で確認する。
+ * PC は左の常設パネル、狭い幅は「絞り込み」ボタンで開くシート。どちらも操作した時点で反映する。
+ */
 test.describe('シナリオの検索条件', () => {
   let scenariosPage: ScenariosPage;
 
@@ -11,43 +14,39 @@ test.describe('シナリオの検索条件', () => {
     await scenariosPage.goto();
   });
 
-  test('検索入力と確定ボタンを表示する', async () => {
+  test('検索入力と絞り込みを表示し、確定ボタンは置かない', async ({ page }) => {
     await expect(scenariosPage.searchInput).toBeVisible();
-    await expect(scenariosPage.searchButton).toBeVisible();
+    await scenariosPage.openFilters();
+    await expect(
+      scenariosPage.filters.getByRole('region', { name: '条件' }),
+    ).toBeVisible();
+    await expect(
+      scenariosPage.filters.getByRole('group', { name: 'システム' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'この条件で検索' }),
+    ).toHaveCount(0);
   });
 
-  test('詳細フィルターを開閉できる', async () => {
-    await expect(scenariosPage.detailedFilterButton).toHaveAttribute(
-      'aria-expanded',
-      'false',
-    );
-    await scenariosPage.detailedFilterButton.click();
-    await expect(scenariosPage.detailedFilterButton).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    );
-    await expect(
-      scenariosPage.filters.getByText('システム', { exact: true }),
-    ).toBeVisible();
-    await expect(
-      scenariosPage.filters.getByText('タグ', { exact: true }),
-    ).toBeVisible();
-    await scenariosPage.detailedFilterButton.click();
-    await expect(scenariosPage.detailedFilterButton).toHaveAttribute(
-      'aria-expanded',
-      'false',
-    );
+  test('システムをチェックした時点でURLへ反映する', async ({ page }) => {
+    await scenariosPage.openFilters();
+    const firstSystem = scenariosPage.filters
+      .getByRole('group', { name: 'システム' })
+      .getByRole('checkbox')
+      .first();
+    await firstSystem.check();
+    await expect(page).toHaveURL(/systems=/);
+    await firstSystem.uncheck();
+    await expect(page).not.toHaveURL(/systems=/);
   });
 
   test('入力したキーワードをクリアできる', async ({ page }) => {
-    await scenariosPage.searchInput.fill('存在しないシナリオ_E2E_12345');
-    await expect(scenariosPage.clearFiltersButton).toBeVisible();
-    await scenariosPage.searchButton.click();
+    await scenariosPage.search('存在しないシナリオ_E2E_12345');
     await expect(page).toHaveURL(/q=/);
 
+    await scenariosPage.openFilters();
     await scenariosPage.clearFiltersButton.click();
-    await expect(scenariosPage.searchInput).toHaveValue('');
-    await scenariosPage.searchButton.click();
     await expect(page).not.toHaveURL(/q=/);
+    await expect(scenariosPage.searchInput).toHaveValue('');
   });
 });

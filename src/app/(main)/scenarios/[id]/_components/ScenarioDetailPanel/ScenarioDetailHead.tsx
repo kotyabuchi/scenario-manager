@@ -14,8 +14,11 @@ import { isNil } from 'ramda';
 import * as styles from './styles';
 
 import { Badge, type BadgeVariant } from '@/components/elements/badge';
+import { Button } from '@/components/elements/button/button';
 import { Tag } from '@/components/elements/Tag';
 import { formatPlayerCount, formatPlaytime } from '@/lib/formatters';
+import { systemColorStyle } from '@/lib/systemColor';
+import { underlineLabel } from '@/styles/interaction';
 
 import type { ScenarioDetail } from '../../interface';
 
@@ -44,7 +47,7 @@ const StarRating = ({ rating }: { rating: number }) => (
     {[1, 2, 3, 4, 5].map((star) => (
       <Star
         key={star}
-        size={16}
+        size={14}
         weight={star <= rating ? 'fill' : 'regular'}
         className={styles.head_star({ filled: star <= rating })}
       />
@@ -96,8 +99,11 @@ export const ScenarioDetailHead = ({
           />
         </div>
       ) : (
-        <div className={styles.head_thumbnailPlaceholder}>
-          <ImageSquare size={48} />
+        <div
+          className={styles.head_thumbnailPlaceholderWithTint}
+          style={systemColorStyle(scenario.system.color)}
+        >
+          <ImageSquare size={40} />
         </div>
       )}
 
@@ -147,13 +153,13 @@ export const ScenarioDetailHead = ({
 
         <div className={styles.head_metaRow}>
           <MetaItem
-            icon={<Users size={18} />}
+            icon={<Users size={16} />}
             label="人数"
             value={formatPlayerCount(scenario.minPlayer, scenario.maxPlayer)}
           />
           <span className={styles.head_metaDivider} aria-hidden="true" />
           <MetaItem
-            icon={<Timer size={18} />}
+            icon={<Timer size={16} />}
             label="プレイ時間"
             value={formatPlaytime(scenario.minPlaytime, scenario.maxPlaytime)}
           />
@@ -161,7 +167,7 @@ export const ScenarioDetailHead = ({
             <>
               <span className={styles.head_metaDivider} aria-hidden="true" />
               <MetaItem
-                icon={<User size={18} />}
+                icon={<User size={16} />}
                 label="作者"
                 value={scenario.author}
               />
@@ -169,7 +175,7 @@ export const ScenarioDetailHead = ({
           )}
           <span className={styles.head_metaDivider} aria-hidden="true" />
           <MetaItem
-            icon={<FileText size={18} />}
+            icon={<FileText size={16} />}
             label="ハンドアウト"
             value={getHandoutText(scenario.handoutType)}
           />
@@ -184,15 +190,17 @@ export const ScenarioDetailHead = ({
                   {scenario.sourceType === 'booth' ? 'Booth' : 'TALTO'}
                 </Badge>
               )}
-            <a
-              href={scenario.distributeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.head_distribute}
-            >
-              <ArrowSquareOut size={16} />
-              配布ページを開く
-            </a>
+            <Button asChild variant="subtle" status="secondary" size="sm">
+              <a
+                href={scenario.distributeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group"
+              >
+                <ArrowSquareOut size={14} />
+                <span className={underlineLabel}>配布ページを開く</span>
+              </a>
+            </Button>
           </div>
         )}
       </div>

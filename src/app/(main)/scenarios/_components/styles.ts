@@ -1,50 +1,55 @@
-import { css, cva } from '@/styled-system/css';
+import { css, cx } from '@/styled-system/css';
+import { systemText, systemTint } from '@/styles/systemColor';
 
 /**
- * シナリオ一覧スタイル: Pencilデザイン準拠
+ * シナリオ一覧スタイル: グリーントーンのモック（docs/redegins/green-tone/mock）準拠
  */
 
-// ScenarioCard スタイル（Pencilデザイン準拠）
+// ScenarioCard スタイル（グリーントーンのモック準拠）
+// 影も境界線も使わず、カード面（card.bg）とパネルの明るさの差で分ける。
+// ホバーでは動かさず、面を白に寄せるだけ。
 export const scenarioCard = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '3',
-  // レイヤードカード: paper面 + 緑の薄ボーダー(lightGreen.border) + 影（styling-rules.md）
+  gap: '2.5',
   bg: 'card.bg',
-  borderWidth: '1px',
-  borderStyle: 'solid',
-  borderColor: 'lightGreen.border',
-  borderRadius: '2xl',
-  p: '3',
+  borderRadius: '[22px]',
+  p: '2',
+  pb: '3.5',
   cursor: 'pointer',
-  transitionProperty: 'common',
-  transitionDuration: 'normal',
-  transitionTimingFunction: '[cubic-bezier(0.4, 0, 0.2, 1)]',
-  shadow: 'card.default',
+  color: 'text.body',
+  textDecoration: 'none',
+  transitionProperty: '[background-color]',
+  transitionDuration: 'fast',
+  transitionTimingFunction: 'default',
   _hover: {
-    shadow: 'card.hover',
-    transform: 'translateY(-4px)',
+    bg: 'bg.cardHover',
+  },
+  _focusVisible: {
+    outline: 'focusRing',
+    outlineOffset: '[2px]',
   },
 });
 
 export const cardThumbnail = css({
   position: 'relative',
-  height: '[180px]',
-  bg: 'gray.100',
+  height: '[153px]',
+  bg: 'bg.subtle',
   overflow: 'hidden',
   borderTopLeftRadius: '0',
-  borderTopRightRadius: 'xl',
-  borderBottomLeftRadius: 'xl',
-  borderBottomRightRadius: 'xl',
+  borderTopRightRadius: '[17px]',
+  borderBottomLeftRadius: '[17px]',
+  borderBottomRightRadius: '[17px]',
 });
 
 export const cardThumbnailImage = css({
   objectFit: 'cover',
-  transitionProperty: 'common',
-  transitionDuration: 'normal',
+  // ホバーでは拡大せず、わずかに明るくするだけ
+  transitionProperty: '[filter]',
+  transitionDuration: 'fast',
+  transitionTimingFunction: 'default',
   _groupHover: {
-    transform: 'scale(1.05)',
-    filter: '[brightness(1.1)]',
+    filter: '[brightness(1.04)]',
   },
 });
 
@@ -56,23 +61,24 @@ export const cardThumbnailPlaceholder = css({
   alignItems: 'center',
   justifyContent: 'center',
   gap: '1.5',
-  // 淡色テーマに合わせたソフトなグラデ（緑みのある淡グレー）
-  bgGradient: 'to-br',
-  gradientFrom: 'gray.50',
-  gradientTo: 'gray.200',
-  color: 'icon.muted',
 });
 
+/** 画像の無いサムネイル: システムの色＋白の斜線 */
+// アイコンと「No Image」の文字は、システム名ラベルと同じ色（systemText）を継承する
+export const cardThumbnailPlaceholderWithTint = cx(
+  cardThumbnailPlaceholder,
+  systemTint,
+  systemText,
+);
+
 export const cardThumbnailPlaceholderIcon = css({
-  w: '7',
-  h: '7',
-  color: 'icon.muted',
+  w: '6',
+  h: '6',
 });
 
 export const cardThumbnailPlaceholderText = css({
   fontSize: 'xs',
   fontWeight: 'medium',
-  color: 'text.placeholder',
 });
 
 // システム名ラベル（CSS mask による逆角丸カットアウト）
@@ -87,60 +93,56 @@ export const cardSystemLabel = css({
   pr: '1',
   display: 'flex',
   alignItems: 'center',
-  // カード面（paper）と同色にしてカード角の切り欠きとして見せる
+  // カード面と同色にしてカード角の切り欠きとして見せる（ホバーで面と一緒に白へ）
   bg: 'card.bg',
-  borderBottomRightRadius: '2xl',
+  borderBottomRightRadius: '3.5',
+  transitionProperty: '[background-color]',
+  transitionDuration: 'fast',
+  transitionTimingFunction: 'default',
+  _groupHover: {
+    bg: 'bg.cardHover',
+  },
   _before: {
     content: '""',
     position: 'absolute',
     top: '0',
     left: '[100%]',
-    w: '[14px]',
-    h: '[14px]',
+    w: '[12px]',
+    h: '[12px]',
     bg: '[inherit]',
     maskImage:
-      '[radial-gradient(circle at 100% 100%, transparent 13.5px, black calc(13.5px + 1px))]',
+      '[radial-gradient(circle at 100% 100%, transparent 11.5px, black calc(11.5px + 1px))]',
   },
   _after: {
     content: '""',
     position: 'absolute',
     top: '[100%]',
     left: '0',
-    w: '[14px]',
-    h: '[14px]',
+    w: '[12px]',
+    h: '[12px]',
     bg: '[inherit]',
     maskImage:
-      '[radial-gradient(circle at 100% 100%, transparent 13.5px, black calc(13.5px + 1px))]',
+      '[radial-gradient(circle at 100% 100%, transparent 11.5px, black calc(11.5px + 1px))]',
   },
 });
 
 // システム名テキスト（色はシステム別）
-export const cardSystemLabelText = cva({
-  base: {
-    px: '2',
-    py: '0.5',
-    fontSize: 'xs',
-    fontWeight: 'bold',
-    truncate: true,
-  },
-  variants: {
-    system: {
-      coc7: { color: 'primary.600' },
-      sw25: { color: 'purple.600' },
-      coc6: { color: 'orange.600' },
-      default: { color: 'gray.600' },
-    },
-  },
-  defaultVariants: {
-    system: 'default',
-  },
+const cardSystemLabelTextBase = css({
+  px: '2',
+  py: '0.5',
+  fontSize: 'xs',
+  fontWeight: 'bold',
+  truncate: true,
 });
+
+/** システム名ラベルの文字。サムネイルの地と同じ系統の濃い色 */
+export const cardSystemLabelText = cx(cardSystemLabelTextBase, systemText);
 
 // お気に入りボタン - Pencilデザイン準拠
 export const cardFavoriteButton = css({
   position: 'absolute',
-  top: '3',
-  right: '3',
+  top: '2.5',
+  right: '2.5',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -158,35 +160,23 @@ export const cardFavoriteButton = css({
 });
 
 export const cardFavoriteIcon = css({
-  w: '4',
-  h: '4',
+  w: '3.5',
+  h: '3.5',
   color: 'icon.white',
-});
-
-export const cardFavoriteIconActive = css({
-  w: '4',
-  h: '4',
-  color: 'favorite.active',
-  fill: 'favorite.active',
-});
-
-export const cardFavoriteCount = css({
-  fontSize: 'xs',
-  fontWeight: 'semibold',
-  color: 'text.white',
 });
 
 export const cardContent = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '3',
+  gap: '2',
   flex: '1',
+  px: '2.5',
 });
 
 export const cardTitle = css({
-  fontSize: '[16px]',
-  fontWeight: 'semibold',
-  color: 'text.body',
+  fontSize: '[15px]',
+  fontWeight: 'bold',
+  color: 'text.title',
   lineClamp: 2,
   lineHeight: 'tight',
   textWrap: 'balance',
@@ -195,8 +185,8 @@ export const cardTitle = css({
 export const cardMeta = css({
   display: 'flex',
   alignItems: 'center',
-  gap: '4',
-  fontSize: '[13px]',
+  gap: '3.5',
+  fontSize: '[12px]',
   color: 'text.secondary',
 });
 
@@ -209,7 +199,7 @@ export const cardMetaItem = css({
 export const cardMetaIcon = css({
   w: '3.5',
   h: '3.5',
-  color: 'icon.default',
+  color: 'text.secondary',
 });
 
 export const cardTags = css({
@@ -230,21 +220,20 @@ export const cardDescription = css({
 export const cardAlt = css({
   display: 'flex',
   flexDirection: 'column',
-  // レイヤードカード: paper面 + 緑の薄ボーダー(lightGreen.border) + 影（styling-rules.md）
+  // ScenarioCard と同じ面の表現（影・境界線なし、ホバーで白へ）
   bg: 'card.bg',
-  borderWidth: '1px',
-  borderStyle: 'solid',
-  borderColor: 'lightGreen.border',
-  borderRadius: '2xl',
+  borderRadius: '[22px]',
   overflow: 'hidden',
   cursor: 'pointer',
-  boxShadow: 'card.default',
-  transitionProperty: 'common',
-  transitionDuration: 'normal',
-  transitionTimingFunction: '[cubic-bezier(0.4, 0, 0.2, 1)]',
+  transitionProperty: '[background-color]',
+  transitionDuration: 'fast',
+  transitionTimingFunction: 'default',
   _hover: {
-    boxShadow: 'card.hover',
-    transform: 'translateY(-4px)',
+    bg: 'bg.cardHover',
+  },
+  _focusVisible: {
+    outline: 'focusRing',
+    outlineOffset: '[2px]',
   },
 });
 
@@ -252,25 +241,25 @@ export const cardAlt_thumb = css({
   position: 'relative',
   width: 'full',
   aspectRatio: '[3/2]',
-  bg: 'gray.100',
+  bg: 'bg.subtle',
   overflow: 'hidden',
 });
 
 export const cardAlt_image = css({
   objectFit: 'cover',
-  transitionProperty: 'common',
-  transitionDuration: 'normal',
+  transitionProperty: '[filter]',
+  transitionDuration: 'fast',
+  transitionTimingFunction: 'default',
   _groupHover: {
-    transform: 'scale(1.05)',
+    filter: '[brightness(1.04)]',
   },
 });
 
 export const cardAlt_badge = css({
   position: 'absolute',
-  top: '2.5',
-  left: '2.5',
+  top: '2',
+  left: '2',
   zIndex: '[1]',
-  boxShadow: 'sm',
   borderRadius: 'full',
 });
 
@@ -278,20 +267,20 @@ export const cardAlt_content = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '2',
-  p: '3',
+  p: '2.5',
 });
 
 export const cardAlt_title = css({
-  fontSize: '[15px]',
-  fontWeight: 'semibold',
-  color: 'text.body',
+  fontSize: '[14px]',
+  fontWeight: 'bold',
+  color: 'text.title',
   lineHeight: 'tight',
   lineClamp: 2,
   textWrap: 'balance',
 });
 
 export const cardAlt_system = css({
-  fontSize: '[13px]',
+  fontSize: '[12px]',
   color: 'text.secondary',
 });
 
@@ -304,17 +293,17 @@ export const cardAlt_tags = css({
 export const cardAlt_meta = css({
   display: 'flex',
   alignItems: 'center',
-  gap: '4',
-  fontSize: '[13px]',
+  gap: '3.5',
+  fontSize: '[12px]',
   color: 'text.secondary',
 });
 
 // ScenarioList スタイル
 export const scenarioListContainer = css({
   display: 'grid',
-  // カードは250px以上を確保し、画面がそれより狭い場合だけ幅に収める。
-  gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 250px), 1fr))',
-  gap: '4',
+  // カードは212px以上を確保し、画面がそれより狭い場合だけ幅に収める。
+  gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))',
+  gap: '5',
 });
 
 // 空状態コンテナ（Pencilデザイン準拠）
@@ -324,8 +313,8 @@ export const scenarioListEmpty = css({
   alignItems: 'center',
   justifyContent: 'center',
   flex: '1',
-  py: '2xl',
-  gap: '6',
+  py: '10',
+  gap: '5',
 });
 
 // 空状態アイコンフレーム（80x80 円形）
@@ -333,34 +322,34 @@ export const scenarioListEmptyIconFrame = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  w: '20',
-  h: '20',
+  w: '16',
+  h: '16',
 });
 
 export const scenarioListEmptyIcon = css({
-  w: '9',
-  h: '9',
-  color: 'gray.400',
+  w: '8',
+  h: '8',
+  color: 'text.secondary',
 });
 
 export const scenarioListEmptyText = css({
-  fontSize: '[18px]',
+  fontSize: '[16px]',
   fontWeight: 'semibold',
-  color: 'gray.700',
+  color: 'text.title',
   textAlign: 'center',
 });
 
 export const scenarioListEmptySubtext = css({
-  fontSize: 'sm',
+  fontSize: 'xs',
   fontWeight: 'normal',
-  color: 'gray.500',
+  color: 'text.secondary',
   textAlign: 'center',
 });
 
 // 空状態アクションボタン群
 export const scenarioListEmptyActions = css({
   display: 'flex',
-  gap: '4',
+  gap: '3.5',
 });
 
 // ページスタイル
@@ -372,140 +361,17 @@ export const pageContainer = css({
 
 // ===== 共有スタイル =====
 
-// キーワード入力フィールド（MobileSearchBar から参照）
-export const keywordSearchInput = css({
-  flex: '1',
-  height: '[44px]',
-  minH: '[44px]',
-  px: '4',
-  border: 'none',
-  borderRadius: 'md',
-  bg: 'gray.100',
-  color: 'gray.800',
-  fontSize: 'sm',
-  outline: 'none',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  _hover: {
-    bg: 'gray.200',
-  },
-  _focus: {
-    bg: 'gray.100',
-  },
-  _focusVisible: {
-    outline: '[2px solid]',
-    outlineColor: 'primary.500',
-  },
-  _placeholder: {
-    color: 'gray.400',
-  },
-});
-
-// メインコンテンツエリア（サイドバー + 結果グリッド）
-export const mainContent = css({
-  display: 'flex',
-  flex: '1',
-  transitionProperty: '[all]',
-  transitionDuration: 'normal',
-  transitionTimingFunction: 'ease-in-out',
-});
-
-// 結果コンテンツエリア（ローディングオーバーレイの基準位置）
-export const resultsContent = css({
-  flex: '1',
-  position: 'relative',
-  minW: '0',
-  p: '6',
-});
-
-// モバイル用フィルターボタン（lg 未満のみ表示）
-export const mobileFilterRow = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '3',
-  py: '3',
-  px: '6',
-  bg: 'white',
-  borderBottomWidth: '1px',
-  borderBottomStyle: 'solid',
-  borderBottomColor: 'gray.100',
-  lg: {
-    display: 'none',
-  },
-});
-
-export const mobileFilterButton = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-  px: '4',
-  height: '[36px]',
-  bg: 'white',
-  borderRadius: 'md',
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  color: 'gray.700',
-  cursor: 'pointer',
-  _hover: {
-    bg: 'gray.50',
-  },
-});
-
-export const mobileFilterBadge = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  minW: '[20px]',
-  h: '[20px]',
-  px: '1.5',
-  borderRadius: 'full',
-  bg: 'primary.500',
-  color: 'white',
-  fontSize: 'xs',
-  fontWeight: 'semibold',
-});
-
-export const mobileFilterChips = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-  flex: '1',
-  overflow: 'hidden',
-});
-
-export const mobileFilterChip = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '1',
-  px: '2',
-  height: '[28px]',
-  bg: 'primary.100',
-  color: 'primary.800',
-  borderRadius: 'md',
-  fontSize: 'xs',
-  fontWeight: 'medium',
-  flexShrink: '0',
-});
-
-export const mobileFilterChipRemove = css({
-  cursor: 'pointer',
-  opacity: '[0.7]',
-  _hover: {
-    opacity: '[1]',
-  },
-});
-
 // 検索結果ヘッダー（件数 + ソート）
 export const resultHeader = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: '2',
-  mb: 'lg',
+  mb: '5',
 });
 
 export const resultCount = css({
-  fontSize: '[13px]',
+  fontSize: '[12px]',
   color: 'gray.500',
 });
 
@@ -517,32 +383,24 @@ export const sortArea = css({
 });
 
 export const sortLabel = css({
-  fontSize: '[13px]',
+  fontSize: '[12px]',
   color: 'gray.500',
 });
 
 export const sortSelectWrapper = css({
-  width: '[140px]',
+  width: '[119px]',
 });
 
 export const loadMoreContainer = css({
   display: 'flex',
   justifyContent: 'center',
-  pt: '4',
+  pt: '3.5',
 });
 
 export const loadMoreButton = css({
-  px: '8',
-  shadow: 'header.default',
+  px: '7',
 });
 
 export const loadMoreIcon = css({
   color: 'gray.500',
-});
-
-// ===== ユーティリティ =====
-
-// インラインスタイル禁止のため、width: 100% はクラスで定義
-export const fullWidthButton = css({
-  width: 'full',
 });

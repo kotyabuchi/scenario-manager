@@ -23,7 +23,7 @@ const baseScenario = {
 } as unknown as ScenarioWithRelations;
 
 const meta = {
-  title: 'Scenarios/ScenarioCard',
+  title: 'Pages/Scenarios/一覧/Components/ScenarioCard',
   component: ScenarioCard,
   tags: ['autodocs'],
   parameters: {
@@ -32,7 +32,14 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div style={{ width: 300 }}>
+      // カード面とパネルの明るさの差を確認できるよう、ページ背景の上に置く
+      <div
+        style={{
+          width: 300,
+          padding: 24,
+          background: 'var(--colors-bg-page)',
+        }}
+      >
         <Story />
       </div>
     ),
@@ -93,5 +100,26 @@ export const Minimal: Story = {
       description: null,
       tags: [],
     } as unknown as ScenarioWithRelations,
+  },
+};
+
+/**
+ * ホバー状態（面が白に寄り、境界線が一段濃くなり、タイトルに下線が出る。要素は動かない）
+ * PandaCSS の _hover / _groupHover は [data-hover] でも有効になるため、それで再現する。
+ */
+export const Hover: Story = {
+  args: { scenario: baseScenario },
+  play: ({ canvasElement }) => {
+    canvasElement.querySelector('a')?.setAttribute('data-hover', '');
+  },
+};
+
+/**
+ * キーボードフォーカス状態（2px のフォーカスリング＋境界線を primary に）
+ */
+export const FocusVisible: Story = {
+  args: { scenario: baseScenario },
+  play: ({ canvasElement }) => {
+    canvasElement.querySelector('a')?.focus();
   },
 };

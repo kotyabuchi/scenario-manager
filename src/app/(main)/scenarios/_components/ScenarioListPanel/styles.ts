@@ -1,68 +1,146 @@
 import { css } from '@/styled-system/css';
 
 /**
- * ScenarioListPanel（一覧ペイン）スタイル
+ * ScenarioListPanel（シナリオ一覧）スタイル
  *
- * 2ペイン左側の一覧ペイン。上部インラインフィルター（ScenarioFilters）＋
- * 検索結果ヘッダー（件数/並び替え）＋カードグリッド（ScenarioList）を
- * 縦に積む自己完結パネル。ScenarioDetailPanel と対になる粒度。
+ * 広いとき: 左に常設の絞り込みパネル（幅 sizes.sidePanelWidth）、右に一覧パネル。
+ * 狭いとき: 絞り込みパネルを隠し、一覧の見出し行の「絞り込み」ボタン（シート）に切り替える。
+ * 判定はこのパネル自身の幅（コンテナクエリ）。2ペインに切り替わる幅（1072px）と揃える。
+ * 面はモックの `.panel`（ページ背景に白を薄く重ねた面＋白の内側ヘアライン）。影は使わない。
  */
-export const panel = css({
+// コンテナクエリの基準。コンテナ自身にはクエリが効かないため、2列のグリッド（layout）とは要素を分ける
+export const container = css({
   containerType: 'inline-size',
+  containerName: 'scenario-list',
+  minWidth: '0',
+});
+
+export const layout = css({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  gap: '5',
+  alignItems: 'start',
+  minWidth: '0',
+  '@container scenario-list (min-width: 1072px)': {
+    gridTemplateColumns: 'token(sizes.sidePanelWidth) minmax(0, 1fr)',
+  },
+});
+
+// 絞り込みパネルの列。広いときだけ表示し、画面の高さに収める（超えた分はパネルの中でスクロールする）
+export const filterColumn = css({
+  display: 'none',
+  '@container scenario-list (min-width: 1072px)': {
+    display: 'flex',
+    flexDirection: 'column',
+    maxHeight: 'desktopContentHeight',
+  },
+});
+
+// 狭いときだけ出す「絞り込み」ボタン
+export const narrowOnly = css({
+  '@container scenario-list (min-width: 1072px)': { display: 'none' },
+});
+
+// 一覧パネル（ScrollArea の外枠）。面は外枠に付け、中身だけをスクロールさせて端をぼかす。
+// 広いときはパネルの中でスクロールし、狭いときはページ全体でスクロールさせる
+export const panel = css({
+  '--scroll-area-overflow-y': 'visible',
+  minWidth: '0',
+  bg: 'bg.panel',
+  boxShadow: '[inset 0 0 0 1px token(colors.whiteA.50)]',
+  borderRadius: '7',
+  // スクロールした中身を角丸の外へはみ出させない
+  overflow: 'hidden',
+  '@container scenario-list (min-width: 1072px)': {
+    '--scroll-area-overflow-y': 'auto',
+    maxHeight: 'desktopContentHeight',
+    // スクロール領域を角丸から離す（上下12px で角の曲線を避ける）。
+    // 左右は、つまみの透明な余白と合わせて面の端からつまみまで 6px にする
+    py: '3',
+    px: '[calc(token(spacing.1.5) - token(sizes.scrollbarThumbInset))]',
+  },
+});
+
+// 余白はスクロール領域の内側に置く（端のぼかしが中身にかかるようにする）。
+// パネル内でスクロールするときは、外枠の余白＋左右のスクロールバー幅の空きと合わせて 28px になるよう減らす
+export const panelViewport = css({
+  p: { base: '3.5', md: '7' },
+  '@container scenario-list (min-width: 1072px)': {
+    // 外枠で差し引いたつまみの余白の分を足し、合計 28px を保つ
+    px: '[calc(token(spacing.1.5) + token(sizes.scrollbarThumbInset))]',
+    py: '4',
+  },
+});
+
+export const panelBody = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '4',
-  minWidth: '0',
-  // 一覧ペインを1枚の面で囲む。ボーダーは詳細フィルターと同じ lightGreen.border、
-  // 影はカード/セクションと同じ card.default トークンで色・強さを統一する。
-  bg: 'card.bg',
-  borderWidth: '1px',
-  borderStyle: 'solid',
-  borderColor: 'lightGreen.border',
-  borderRadius: '2xl',
-  p: '4',
-  shadow: 'card.default',
+  gap: '5',
 });
 
-// 検索結果ヘッダー（件数 + 並び替え）
-export const resultHeader = css({
+// 見出し（シナリオ＋件数）・並び替え・（狭いとき）絞り込みボタン
+export const header = css({
   display: 'flex',
   alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: '2',
+  flexWrap: 'wrap',
+  gap: '2.5',
 });
 
-export const resultCount = css({
+export const title = css({
+  fontSize: 'md',
+  fontWeight: 'semibold',
+  letterSpacing: 'tight',
+  color: 'text.title',
+});
+
+export const countBadge = css({
+  px: '2',
+  py: '0.5',
+  borderRadius: '2',
+  bg: 'bg.muted',
   fontSize: 'sm',
-  color: 'text.secondary',
+  fontWeight: 'semibold',
+  color: 'text.title',
 });
 
-export const sortArea = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-});
+export const srOnly = css({ srOnly: true });
 
-export const sortLabel = css({
-  fontSize: 'sm',
-  color: 'text.secondary',
-});
+export const spacer = css({ flexGrow: '1' });
 
 export const sortSelectWrapper = css({
-  width: '[140px]',
+  width: '32',
+});
+
+// Enter キーのヒント（物理キーボードがある md 以上だけ）
+export const searchHint = css({
+  display: 'none',
+  flexShrink: '0',
+  alignItems: 'center',
+  gap: '1.5',
+  fontSize: 'xs',
+  color: 'text.secondary',
+  md: { display: 'inline-flex' },
+});
+
+export const searchKey = css({
+  px: '2',
+  py: '0.5',
+  borderRadius: '1.5',
+  bg: 'bg.muted',
+  fontSize: 'xs',
+  color: 'text.body',
 });
 
 export const loadMoreContainer = css({
   display: 'flex',
   justifyContent: 'center',
-  pt: '4',
+  pt: '3.5',
 });
 
 export const loadMoreButton = css({
-  px: '8',
-  shadow: 'header.default',
+  px: '7',
 });
 
 export const loadMoreIcon = css({
-  color: 'icon.muted',
+  color: 'text.secondary',
 });

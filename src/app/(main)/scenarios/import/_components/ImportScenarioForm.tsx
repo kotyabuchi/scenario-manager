@@ -544,7 +544,12 @@ export const ImportScenarioForm = ({
         {/* フッター */}
         <hr className={styles.form_divider} />
         <div className={styles.form_footer}>
-          <Button type="button" variant="ghost" onClick={onBack}>
+          <Button
+            type="button"
+            variant="ghost"
+            status="secondary"
+            onClick={onBack}
+          >
             戻る
           </Button>
           <Button

@@ -8,6 +8,8 @@ import * as styles from './styles';
 import { Badge, type BadgeVariant } from '@/components/elements/badge';
 import { Tag } from '@/components/elements/Tag';
 import { formatPlayerCount, formatPlaytime } from '@/lib/formatters';
+import { systemColorStyle } from '@/lib/systemColor';
+import { underlineLabel } from '@/styles/interaction';
 
 import type { ScenarioWithRelations } from '../interface';
 
@@ -50,7 +52,10 @@ export const ScenarioCardAlt = ({ scenario, badge }: ScenarioCardAltProps) => {
             className={styles.cardAlt_image}
           />
         ) : (
-          <div className={styles.cardThumbnailPlaceholder}>
+          <div
+            className={styles.cardThumbnailPlaceholderWithTint}
+            style={systemColorStyle(scenario.system.color)}
+          >
             <ImageSquare className={styles.cardThumbnailPlaceholderIcon} />
             <span className={styles.cardThumbnailPlaceholderText}>
               No Image
@@ -75,7 +80,9 @@ export const ScenarioCardAlt = ({ scenario, badge }: ScenarioCardAltProps) => {
 
       {/* コンテンツ: タイトル → システム → タグ → メタ */}
       <div className={styles.cardAlt_content}>
-        <h3 className={styles.cardAlt_title}>{scenario.name}</h3>
+        <h3 className={styles.cardAlt_title}>
+          <span className={underlineLabel}>{scenario.name}</span>
+        </h3>
 
         <span className={styles.cardAlt_system}>{scenario.system.name}</span>
 

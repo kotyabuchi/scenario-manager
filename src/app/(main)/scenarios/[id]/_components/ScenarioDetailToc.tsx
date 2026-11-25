@@ -45,7 +45,7 @@ export const ScenarioDetailToc = ({
         initialFocusEl={() => drawerRef.current}
       >
         <Dialog.Trigger className={styles.mobileTocTrigger}>
-          <ListBullets size={18} />
+          <ListBullets size={16} />
           目次
         </Dialog.Trigger>
         <Portal>

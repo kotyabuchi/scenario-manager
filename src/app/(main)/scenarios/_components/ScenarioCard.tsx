@@ -7,21 +7,11 @@ import * as styles from './styles';
 
 import { Tag } from '@/components/elements/Tag';
 import { formatPlayerCount, formatPlaytime } from '@/lib/formatters';
+import { systemColorStyle } from '@/lib/systemColor';
+import { underlineLabel } from '@/styles/interaction';
 
 import type { Route } from 'next';
 import type { ScenarioCardProps } from '../interface';
-
-// システムバリアントを決定
-const getSystemVariant = (
-  systemName: string,
-): 'coc7' | 'sw25' | 'coc6' | 'default' => {
-  const name = systemName.toLowerCase();
-  if (name.includes('coc') && name.includes('7')) return 'coc7';
-  if (name.includes('sw') && name.includes('2.5')) return 'sw25';
-  if (name.includes('coc') && name.includes('6')) return 'coc6';
-  if (name.includes('coc')) return 'coc7';
-  return 'default';
-};
 
 export const ScenarioCard = ({
   scenario,
@@ -34,7 +24,6 @@ export const ScenarioCard = ({
       ? scenario.scenarioTags.map((st) => st.tag).slice(0, 3)
       : [];
 
-  const systemVariant = getSystemVariant(scenario.system.name);
   const detailParams = new URLSearchParams(returnTo?.split('?')[1] ?? '');
   if (returnTo) detailParams.set('returnTo', returnTo);
   const detailQuery = detailParams.toString();
@@ -46,7 +35,8 @@ export const ScenarioCard = ({
       className={`group ${styles.scenarioCard}`}
       prefetch={false}
       data-scenario-id={scenario.scenarioId}
-      onClick={() => onOpen?.(scenario.scenarioId)}
+      style={systemColorStyle(scenario.system.color)}
+      {...(onOpen ? { onClick: () => onOpen(scenario.scenarioId) } : {})}
     >
       {/* サムネイル */}
       <div className={styles.cardThumbnail}>
@@ -59,7 +49,7 @@ export const ScenarioCard = ({
             className={styles.cardThumbnailImage}
           />
         ) : (
-          <div className={styles.cardThumbnailPlaceholder}>
+          <div className={styles.cardThumbnailPlaceholderWithTint}>
             <ImageSquare className={styles.cardThumbnailPlaceholderIcon} />
             <span className={styles.cardThumbnailPlaceholderText}>
               No Image
@@ -69,9 +59,7 @@ export const ScenarioCard = ({
 
         {/* システム名ラベル（逆角丸カットアウト） */}
         <div className={styles.cardSystemLabel}>
-          <span
-            className={styles.cardSystemLabelText({ system: systemVariant })}
-          >
+          <span className={styles.cardSystemLabelText}>
             {scenario.system.name}
           </span>
         </div>
@@ -85,7 +73,9 @@ export const ScenarioCard = ({
       {/* コンテンツ */}
       <div className={styles.cardContent}>
         {/* シナリオ名 */}
-        <h3 className={styles.cardTitle}>{scenario.name}</h3>
+        <h3 className={styles.cardTitle}>
+          <span className={underlineLabel}>{scenario.name}</span>
+        </h3>
 
         {/* メタ情報 */}
         <div className={styles.cardMeta}>

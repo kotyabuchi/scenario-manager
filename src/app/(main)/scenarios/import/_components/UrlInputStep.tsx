@@ -105,11 +105,11 @@ export const UrlInputStep = ({
 
         <div className={styles.urlStep_actions}>
           {isLoading ? (
-            <Button variant="ghost" disabled>
+            <Button variant="ghost" status="secondary" disabled>
               手動で入力する場合はこちら
             </Button>
           ) : (
-            <Button variant="ghost" asChild>
+            <Button variant="ghost" status="secondary" asChild>
               <Link href="/scenarios/new">手動で入力する場合はこちら</Link>
             </Button>
           )}

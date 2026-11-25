@@ -15,13 +15,16 @@ type PreviewProps = {
   width?: number | string;
 };
 
-/** 実際のドラフトフックと、通信なしの一覧データを組み合わせた操作用fixture。 */
+/**
+ * 実際のフィルターフック（即時適用・ドラフト）と、通信なしの一覧データを組み合わせた操作用fixture。
+ * 幅 1072px 以上で左に常設の絞り込みパネル、それ未満は見出し行の「絞り込み」ボタン（シート）になる。
+ */
 const InteractivePanel = ({
   paginated = false,
   isLoading = false,
   isLoadingMore = false,
   items = scenarios,
-  width = 680,
+  width = 1280,
 }: PreviewProps) => {
   const listProps = useScenarioListFixture(items, paginated);
 
@@ -39,13 +42,16 @@ const InteractivePanel = ({
 };
 
 const meta = {
-  title: 'Scenarios/ScenarioListPanel',
+  title: 'Pages/Scenarios/一覧/Components/ScenarioListPanel',
   component: InteractivePanel,
   parameters: { layout: 'fullscreen', nextjs: { appDirectory: true } },
   decorators: [
-    (Story) => (
-      <NuqsTestingAdapter hasMemory>
-        <div style={{ background: 'var(--colors-canvas)', padding: 24 }}>
+    (Story, { parameters }) => (
+      <NuqsTestingAdapter
+        hasMemory
+        searchParams={parameters.searchParams ?? ''}
+      >
+        <div style={{ background: 'var(--colors-bg-page)', padding: 24 }}>
           <Story />
         </div>
       </NuqsTestingAdapter>
@@ -57,13 +63,18 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+/** 条件を指定済み。チェック・スライダーを復元し、「フィルターをクリア」を出す */
+export const WithActiveFilters: Story = {
+  parameters: { searchParams: '?systems=coc7,emo&tags=horror&minPlayer=2' },
+};
+/** 常設パネルを置けない幅。「絞り込み」ボタンからシートで開く */
+export const Narrow: Story = { args: { width: 680 } };
 export const WithLoadMore: Story = { args: { paginated: true } };
 export const LoadingMore: Story = {
   args: { paginated: true, isLoadingMore: true },
 };
 export const Loading: Story = { args: { isLoading: true } };
 export const Empty: Story = { args: { items: [] } };
-export const Wide: Story = { args: { width: '100%' } };
 export const LongContent: Story = {
   args: {
     width: 360,

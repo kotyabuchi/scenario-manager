@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { useQueryStates } from 'nuqs';
 
-import { filterParsers } from '../../searchParams';
-
-import { useFilterDraft } from '@/components/blocks/FilterPanel';
+import {
+  DEFAULT_FILTER,
+  useFilterDraft,
+  useFilterState,
+} from '@/components/blocks/FilterPanel';
 
 import type { ScenarioWithRelations, SortOption } from '../../interface';
 
@@ -15,7 +16,7 @@ export const useScenarioListFixture = (
   paginated = false,
 ) => {
   const draftState = useFilterDraft();
-  const [, setParams] = useQueryStates(filterParsers);
+  const filterState = useFilterState();
   const [sort, setSort] = useState<SortOption>('newest');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const params = draftState.committed;
@@ -53,15 +54,13 @@ export const useScenarioListFixture = (
 
   return {
     draftState,
+    filterState,
     scenarios: paginated ? list.slice(0, visibleCount) : list,
     totalCount: list.length,
     sort,
     onSortChange: setSort,
     hasMore: paginated && visibleCount < list.length,
     onLoadMore: () => setVisibleCount((count) => count + PAGE_SIZE),
-    onResetFilters: () => {
-      draftState.clearAll();
-      setParams(null);
-    },
+    onResetFilters: () => draftState.commitWith(DEFAULT_FILTER),
   };
 };

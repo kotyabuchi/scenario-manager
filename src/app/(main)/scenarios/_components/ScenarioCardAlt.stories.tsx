@@ -23,7 +23,7 @@ const baseScenario = {
 } as unknown as ScenarioWithRelations;
 
 const meta = {
-  title: 'Scenarios/ScenarioCardAlt',
+  title: 'Pages/Scenarios/一覧/Components/ScenarioCardAlt',
   component: ScenarioCardAlt,
   tags: ['autodocs'],
   parameters: {

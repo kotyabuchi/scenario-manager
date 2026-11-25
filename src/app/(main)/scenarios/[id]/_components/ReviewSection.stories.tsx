@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import type { ReviewWithUser } from '../interface';
 
 const meta = {
-  title: 'Scenarios/Detail/ReviewSection',
+  title: 'Pages/Scenarios/詳細/Components/ReviewSection',
   component: ReviewSection,
   parameters: {
     layout: 'padded',

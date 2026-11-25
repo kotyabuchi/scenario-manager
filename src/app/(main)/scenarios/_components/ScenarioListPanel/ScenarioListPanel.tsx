@@ -1,26 +1,32 @@
 'use client';
 
+import { useState } from 'react';
 import { CaretDown } from '@phosphor-icons/react/ssr';
 
-import { ScenarioFilters } from '../ScenarioFilters';
+import { ScenarioCompactPane } from '../ScenarioCompactPane';
+import { ScenarioFilterSheet, ScenarioFilters } from '../ScenarioFilters';
 import { ScenarioList } from '../ScenarioList';
+import { ScenarioKeywordSearch } from './ScenarioKeywordSearch';
 import * as styles from './styles';
 
 import { Button } from '@/components/elements/button/button';
+import { ScrollArea } from '@/components/elements/scroll-area';
 import {
   Select,
   type SelectItem,
   type SelectValueChangeDetails,
 } from '@/components/elements/select/select';
 
+import type { Ref } from 'react';
 import type {
+  FilterStateBase,
   SystemItem,
   TagItem,
   UseFilterDraftReturn,
 } from '@/components/blocks/FilterPanel';
 import type { ScenarioWithRelations, SortOption } from '../../interface';
 
-// ソートオプションの表示ラベル（ScenariosContent と同一）
+// ソートオプションの表示ラベル
 const sortSelectItems: SelectItem[] = [
   { value: 'newest', label: '新着順' },
   { value: 'oldest', label: '古い順' },
@@ -31,7 +37,10 @@ const sortSelectItems: SelectItem[] = [
 export type ScenarioListPanelProps = {
   systems: SystemItem[];
   tags: TagItem[];
+  /** キーワード入力（Enter で確定）と、compact 時の絞り込みパネル（ドラフト式）に使う */
   draftState: UseFilterDraftReturn;
+  /** grid 時の絞り込み（即時適用。useFilterState） */
+  filterState: FilterStateBase;
   scenarios: ScenarioWithRelations[];
   totalCount: number;
   sort: SortOption;
@@ -40,24 +49,38 @@ export type ScenarioListPanelProps = {
   hasMore?: boolean;
   isLoadingMore?: boolean;
   onLoadMore?: () => void;
-  /** 空状態からの「条件をリセット」 */
+  /** compact 時: 空状態からの「条件をリセット」 */
   onResetFilters?: () => void;
   returnTo?: string;
   onScenarioOpen?: (scenarioId: string) => void;
+  /**
+   * 表示形式。詳細を開いている間（2ペイン時）は compact で左ペイン用のコンパクトな行一覧にする
+   * @default 'grid'
+   */
+  variant?: 'grid' | 'compact';
+  /** compact 時: 詳細を開いているシナリオ */
+  selectedScenarioId?: string;
+  /** compact 時: 「一覧に戻る」の遷移先 */
+  backHref?: string;
+  /** grid 時: カード一覧のスクロール要素。詳細を閉じた後のスクロール位置の復元に使う */
+  listScrollRef?: Ref<HTMLDivElement>;
 };
 
 /**
- * ScenarioListPanel - シナリオ一覧ペイン（2ペイン左側）
+ * ScenarioListPanel - シナリオ一覧
  *
- * 上部インラインフィルター（ScenarioFilters）＋検索結果ヘッダー（件数/並び替え）
- * ＋カードグリッド（ScenarioList）を積んだ自己完結パネル。ScenarioDetailPanel と
- * 横並びにして 2 ペインを構成する。データ取得は持たず、props で受け取る
- * プレゼンテーショナルコンポーネント。
+ * grid: 左に常設の「絞り込み」パネル（ScenarioFilters）、右に一覧パネル
+ * （見出し＋件数・並び替え・検索欄・カードグリッド）。広いときは両方が別々にスクロールし、
+ * それぞれ続きのある端をぼかす（ScrollArea）。幅が足りないときは
+ * 絞り込みパネルを隠し、一覧の見出し行の「絞り込み」ボタンからシートで開く。
+ * compact: 詳細を開いている間の左ペイン（ScenarioCompactPane）。
+ * データ取得は持たず、props で受け取るプレゼンテーショナルコンポーネント。
  */
 export const ScenarioListPanel = ({
   systems,
   tags,
   draftState,
+  filterState,
   scenarios,
   totalCount,
   sort,
@@ -69,57 +92,126 @@ export const ScenarioListPanel = ({
   onResetFilters,
   returnTo,
   onScenarioOpen,
+  variant = 'grid',
+  selectedScenarioId,
+  backHref,
+  listScrollRef,
 }: ScenarioListPanelProps) => {
-  return (
-    <div className={styles.panel} aria-busy={isLoading}>
-      {/* 上部インラインフィルター */}
-      <ScenarioFilters systems={systems} tags={tags} draftState={draftState} />
+  // クリアのたびに増やし、絞り込みパネルのスライダー表示を作り直す（反映待ちの操作の表示も残さない）
+  const [filterResetKey, setFilterResetKey] = useState(0);
 
-      {/* 検索結果ヘッダー */}
-      <div className={styles.resultHeader}>
-        <div className={styles.resultCount}>検索結果：{totalCount}件</div>
-
-        <div className={styles.sortArea}>
-          <span className={styles.sortLabel}>並び替え：</span>
-          <div className={styles.sortSelectWrapper}>
-            <Select
-              items={sortSelectItems}
-              value={[sort]}
-              onValueChange={(details: SelectValueChangeDetails<SelectItem>) =>
-                onSortChange(details.value[0] as SortOption)
-              }
-              variant="minimal"
-              aria-label="並び替え"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* カードグリッド */}
-      <ScenarioList
+  if (variant === 'compact') {
+    return (
+      <ScenarioCompactPane
+        systems={systems}
+        tags={tags}
+        draftState={draftState}
         scenarios={scenarios}
+        totalCount={totalCount}
         isLoading={isLoading}
-        {...(onResetFilters ? { onReset: onResetFilters } : {})}
+        hasMore={hasMore}
+        isLoadingMore={isLoadingMore}
+        {...(selectedScenarioId ? { selectedScenarioId } : {})}
+        {...(backHref ? { backHref } : {})}
+        {...(onLoadMore ? { onLoadMore } : {})}
+        {...(onResetFilters ? { onResetFilters } : {})}
         {...(returnTo ? { returnTo } : {})}
         {...(onScenarioOpen ? { onScenarioOpen } : {})}
       />
+    );
+  }
 
-      {/* もっと見る */}
-      {hasMore && (
-        <div className={styles.loadMoreContainer}>
-          <Button
-            variant="outline"
-            status="primary"
-            onClick={onLoadMore}
-            loading={isLoadingMore}
-            loadingText="読み込み中..."
-            className={styles.loadMoreButton}
-          >
-            <CaretDown size={18} className={styles.loadMoreIcon} />
-            もっと見る
-          </Button>
+  const canClear =
+    filterState.activeFilterCount > 0 ||
+    filterState.params.q !== '' ||
+    draftState.params.q !== '';
+
+  // 条件とキーワード（確定済み・入力中とも）をまとめて解除する。
+  // clearAll は反映待ちのスライダー操作も取り消す
+  const handleClear = () => {
+    filterState.clearAll();
+    draftState.setKeyword('');
+    setFilterResetKey((key) => key + 1);
+  };
+
+  const filterProps = {
+    systems,
+    tags,
+    filterState,
+    canClear,
+    onClear: handleClear,
+    resetKey: filterResetKey,
+  };
+
+  return (
+    <div className={styles.container}>
+      <div className={styles.layout}>
+        <div className={styles.filterColumn}>
+          <ScenarioFilters {...filterProps} />
         </div>
-      )}
+
+        <ScrollArea
+          className={styles.panel}
+          viewportClassName={styles.panelViewport}
+          {...(listScrollRef ? { viewportRef: listScrollRef } : {})}
+        >
+          <div className={styles.panelBody} aria-busy={isLoading}>
+            <div className={styles.header}>
+              <h1 className={styles.title}>シナリオ</h1>
+              <span className={styles.countBadge} aria-hidden="true">
+                {totalCount}
+              </span>
+              <span className={styles.srOnly}>検索結果：{totalCount}件</span>
+              <div className={styles.spacer} />
+              <div className={styles.sortSelectWrapper}>
+                <Select
+                  items={sortSelectItems}
+                  value={[sort]}
+                  onValueChange={(
+                    details: SelectValueChangeDetails<SelectItem>,
+                  ) => onSortChange(details.value[0] as SortOption)}
+                  variant="minimal"
+                  aria-label="並び替え"
+                />
+              </div>
+              <div className={styles.narrowOnly}>
+                <ScenarioFilterSheet {...filterProps} totalCount={totalCount} />
+              </div>
+            </div>
+
+            <ScenarioKeywordSearch
+              value={draftState.params.q}
+              onChange={draftState.setKeyword}
+              onSubmit={() => draftState.commitWith({ q: draftState.params.q })}
+            />
+
+            <ScenarioList
+              scenarios={scenarios}
+              isLoading={isLoading}
+              onReset={handleClear}
+              {...(returnTo ? { returnTo } : {})}
+              {...(onScenarioOpen ? { onScenarioOpen } : {})}
+            />
+
+            {hasMore && (
+              <div className={styles.loadMoreContainer}>
+                <Button
+                  variant="outline"
+                  status="secondary"
+                  size="sm"
+                  onClick={onLoadMore}
+                  loading={isLoadingMore}
+                  loadingText="読み込み中..."
+                  className={styles.loadMoreButton}
+                >
+                  <CaretDown size={16} className={styles.loadMoreIcon} />
+                  もっと見る
+                </Button>
+              </div>
+            )}
+          </div>
+        </ScrollArea>
+      </div>
     </div>
   );
 };

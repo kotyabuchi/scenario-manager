@@ -6,36 +6,42 @@ export const systems = [
   {
     systemId: 'coc7',
     name: 'クトゥルフ神話TRPG',
+    color: 'oklch(0.674 0.103 245)',
     createdAt: timestamp,
     updatedAt: timestamp,
   },
   {
     systemId: 'coc6',
     name: 'CoC 6版',
+    color: 'oklch(0.674 0.103 245)',
     createdAt: timestamp,
     updatedAt: timestamp,
   },
   {
     systemId: 'sw25',
     name: 'ソード・ワールド2.5',
+    color: 'oklch(0.674 0.103 245)',
     createdAt: timestamp,
     updatedAt: timestamp,
   },
   {
     systemId: 'emo',
     name: 'エモクロアTRPG',
+    color: 'oklch(0.674 0.103 245)',
     createdAt: timestamp,
     updatedAt: timestamp,
   },
   {
     systemId: 'ins',
     name: 'インセイン',
+    color: 'oklch(0.674 0.103 245)',
     createdAt: timestamp,
     updatedAt: timestamp,
   },
   {
     systemId: 'dx',
     name: 'ダブルクロス The 3rd',
+    color: 'oklch(0.674 0.103 245)',
     createdAt: timestamp,
     updatedAt: timestamp,
   },
@@ -71,6 +77,7 @@ export const createScenario = (
   system: {
     systemId: 'coc6',
     name: 'CoC 6版',
+    color: 'oklch(0.674 0.103 245)',
     createdAt: timestamp,
     updatedAt: timestamp,
   },
@@ -97,6 +104,7 @@ export const scenarios = [
     system: {
       systemId: 'coc7',
       name: 'クトゥルフ神話TRPG',
+      color: 'oklch(0.674 0.103 245)',
       createdAt: timestamp,
       updatedAt: timestamp,
     },
@@ -116,6 +124,7 @@ export const scenarios = [
     system: {
       systemId: 'emo',
       name: 'エモクロアTRPG',
+      color: 'oklch(0.674 0.103 245)',
       createdAt: timestamp,
       updatedAt: timestamp,
     },

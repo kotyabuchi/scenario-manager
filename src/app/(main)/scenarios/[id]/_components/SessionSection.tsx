@@ -7,7 +7,9 @@ import * as styles from './styles';
 
 import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
 import { Badge, type BadgeVariant } from '@/components/elements/badge';
+import { Button } from '@/components/elements/button/button';
 import { SessionPhases } from '@/db/enum';
+import { underlineLabel, underlineLabelOnDark } from '@/styles/interaction';
 
 import type { SessionWithKeeper } from '../interface';
 
@@ -54,9 +56,9 @@ const SessionRow = ({ session }: { session: SessionWithKeeper }) => {
         </Badge>
         <Link
           href={`/sessions/${session.gameSessionId}`}
-          className={styles.sessionRow_name}
+          className={`group ${styles.sessionRow_name}`}
         >
-          {session.sessionName}
+          <span className={underlineLabel}>{session.sessionName}</span>
         </Link>
       </div>
       <div className={styles.sessionRow_meta}>
@@ -65,9 +67,9 @@ const SessionRow = ({ session }: { session: SessionWithKeeper }) => {
           {!isNil(session.keeper) ? (
             <Link
               href={`/users/${session.keeper.userId}`}
-              className={styles.userLink}
+              className={`group ${styles.userLink}`}
             >
-              {session.keeper.nickname}
+              <span className={underlineLabel}>{session.keeper.nickname}</span>
             </Link>
           ) : (
             '未定'
@@ -101,23 +103,25 @@ export const SessionSection = ({
       {sessions.length === 0 ? (
         <div className={styles.section_empty}>
           <p className={styles.section_emptyText}>
-            <DiceFive size={16} />
+            <DiceFive size={14} />
             このシナリオで初めてのセッションを開催してみませんか？
           </p>
-          <Link
-            href={`/sessions/new?scenarioId=${scenarioId}` as '/sessions/new'}
-            className={styles.section_ctaButton}
-            onClick={(event) => {
-              if (isLoggedIn) return;
-              event.preventDefault();
-              openAuthPrompt({
-                message: 'セッションを作成するにはログインが必要です。',
-                returnTo: `/sessions/new?scenarioId=${scenarioId}`,
-              });
-            }}
-          >
-            セッションを作成する
-          </Link>
+          <Button asChild size="sm">
+            <Link
+              href={`/sessions/new?scenarioId=${scenarioId}` as '/sessions/new'}
+              className="group"
+              onClick={(event) => {
+                if (isLoggedIn) return;
+                event.preventDefault();
+                openAuthPrompt({
+                  message: 'セッションを作成するにはログインが必要です。',
+                  returnTo: `/sessions/new?scenarioId=${scenarioId}`,
+                });
+              }}
+            >
+              <span className={underlineLabelOnDark}>セッションを作成する</span>
+            </Link>
+          </Button>
         </div>
       ) : (
         <div className={styles.sessionList}>

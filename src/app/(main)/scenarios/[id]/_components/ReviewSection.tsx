@@ -17,6 +17,7 @@ import * as styles from './styles';
 import { Button } from '@/components/elements/button/button';
 import { Select } from '@/components/elements/select';
 import { Switch } from '@/components/elements/switch';
+import { underlineLabel } from '@/styles/interaction';
 
 import type { ReviewSortOption, ReviewWithUser } from '../interface';
 
@@ -62,7 +63,7 @@ const StarRating = ({ rating }: { rating: number | null }) => {
       {[1, 2, 3, 4, 5].map((star) => (
         <Star
           key={star}
-          size={16}
+          size={14}
           weight={star <= rating ? 'fill' : 'regular'}
           className={star <= rating ? '' : styles.reviewCard_starEmpty}
         />
@@ -114,24 +115,27 @@ const ReviewCard = ({
         </div>
         <div className={styles.reviewCard_actions}>
           {isOwner ? (
-            <button type="button" className={styles.reviewCard_actionText}>
-              編集
+            <button
+              type="button"
+              className={`group ${styles.reviewCard_actionText}`}
+            >
+              <span className={underlineLabel}>編集</span>
             </button>
           ) : isHidden ? (
             <button
               type="button"
-              className={styles.reviewCard_actionText}
+              className={`group ${styles.reviewCard_actionText}`}
               onClick={onShow}
             >
-              再表示
+              <span className={underlineLabel}>再表示</span>
             </button>
           ) : (
             <button
               type="button"
-              className={styles.reviewCard_actionText}
+              className={`group ${styles.reviewCard_actionText}`}
               onClick={onHide}
             >
-              非表示
+              <span className={underlineLabel}>非表示</span>
             </button>
           )}
         </div>
@@ -163,9 +167,9 @@ const ReviewCard = ({
             )}
             <Link
               href={`/users/${review.user.userId}`}
-              className={styles.reviewCard_nameGroup}
+              className={`group ${styles.reviewCard_nameGroup}`}
             >
-              <span>
+              <span className={underlineLabel}>
                 <span className={styles.reviewCard_userName}>
                   {review.user.nickname}
                 </span>
@@ -193,12 +197,12 @@ const ReviewCard = ({
               <>
                 <button
                   type="button"
-                  className={styles.reviewCard_spoilerToggle}
+                  className={`group ${styles.reviewCard_spoilerToggle}`}
                   data-expanded={isSpoilerExpanded ? '' : undefined}
                   onClick={onToggleSpoiler}
                 >
-                  <CaretDown size={14} />
-                  <span>
+                  <CaretDown size={12} />
+                  <span className={underlineLabel}>
                     {isSpoilerExpanded
                       ? 'ネタバレを非表示'
                       : 'ネタバレを表示する'}
@@ -325,7 +329,7 @@ export const ReviewSection = ({
               }
             }}
             variant="ghost"
-            prefix={<ArrowsDownUp size={16} />}
+            prefix={<ArrowsDownUp size={14} />}
             aria-label="コメントの並び順"
           />
         </div>
@@ -337,16 +341,16 @@ export const ReviewSection = ({
           {isPlayed ? (
             <>
               <p className={styles.section_emptyText}>
-                <Sparkle size={16} />
+                <Sparkle size={14} />
                 最初のレビュアーになりませんか？あなたの感想を共有してください！
               </p>
-              <button type="button" className={styles.section_ctaButton}>
+              <Button type="button" size="sm">
                 レビューを書く
-              </button>
+              </Button>
             </>
           ) : (
             <p className={styles.section_emptyText}>
-              <FileText size={16} />
+              <FileText size={14} />
               まだレビューがありません。プレイしたら感想を書いてみましょう！
             </p>
           )}
@@ -383,8 +387,8 @@ export const ReviewSection = ({
       {/* もっと見るボタン（今後のページネーション用） */}
       {totalCount > reviews.length && (
         <div className={styles.loadMore}>
-          <Button variant="subtle">
-            もっと見る <CaretDown size={16} />
+          <Button variant="subtle" status="secondary" size="sm">
+            もっと見る <CaretDown size={14} />
           </Button>
         </div>
       )}

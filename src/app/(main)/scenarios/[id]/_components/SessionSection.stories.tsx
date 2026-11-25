@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import type { SessionWithKeeper } from '../interface';
 
 const meta = {
-  title: 'Scenarios/Detail/SessionSection',
+  title: 'Pages/Scenarios/詳細/Components/SessionSection',
   component: SessionSection,
   parameters: {
     layout: 'padded',

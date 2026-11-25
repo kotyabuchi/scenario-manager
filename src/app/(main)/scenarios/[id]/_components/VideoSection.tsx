@@ -12,7 +12,9 @@ import Link from 'next/link';
 
 import * as styles from './styles';
 
+import { Button } from '@/components/elements/button/button';
 import { Switch } from '@/components/elements/switch';
+import { underlineLabel } from '@/styles/interaction';
 
 import type { VideoLinkWithSession } from '../interface';
 
@@ -100,7 +102,7 @@ const VideoRow = ({
             className={styles.videoRow_spoilerOverlay}
             onClick={onReveal}
           >
-            <EyeSlash size={16} />
+            <EyeSlash size={14} />
             <span>ネタバレ表示</span>
           </button>
         ) : (
@@ -119,11 +121,11 @@ const VideoRow = ({
                   sizes="120px"
                   className={styles.video_thumbnailImage}
                 />
-                <PlayCircle size={24} className={styles.videoRow_playIcon} />
+                <PlayCircle size={20} className={styles.videoRow_playIcon} />
               </>
             ) : (
               <div className={styles.videoRow_placeholder}>
-                <PlayCircle size={24} />
+                <PlayCircle size={20} />
               </div>
             )}
             <span className={styles.srOnly}>{getVideoTitle(video)}を開く</span>
@@ -135,9 +137,9 @@ const VideoRow = ({
           href={video.videoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className={styles.videoRow_title}
+          className={`group ${styles.videoRow_title}`}
         >
-          {getVideoTitle(video)}
+          <span className={underlineLabel}>{getVideoTitle(video)}</span>
         </a>
         <div className={styles.videoRow_meta}>
           <FilmSlate size={12} />
@@ -145,9 +147,9 @@ const VideoRow = ({
             投稿者:{' '}
             <Link
               href={`/users/${video.user.userId}`}
-              className={styles.userLink}
+              className={`group ${styles.userLink}`}
             >
-              {video.user.nickname}
+              <span className={underlineLabel}>{video.user.nickname}</span>
             </Link>
           </span>
         </div>
@@ -199,9 +201,9 @@ export const VideoSection = ({ videos, isPlayed }: VideoSectionProps) => {
             </Switch>
           )}
           {isPlayed && videos.length > 0 && (
-            <button type="button" className={styles.section_actionButton}>
-              <Plus size={14} /> 動画を登録
-            </button>
+            <Button type="button" size="sm" prefix={<Plus size={12} />}>
+              動画を登録
+            </Button>
           )}
         </div>
       </div>
@@ -210,16 +212,16 @@ export const VideoSection = ({ videos, isPlayed }: VideoSectionProps) => {
           {isPlayed ? (
             <>
               <p className={styles.section_emptyText}>
-                <FilmSlate size={16} />
+                <FilmSlate size={14} />
                 プレイ動画を投稿して、セッションの思い出を共有しましょう！
               </p>
-              <button type="button" className={styles.section_ctaButton}>
+              <Button type="button" size="sm">
                 動画を登録する
-              </button>
+              </Button>
             </>
           ) : (
             <p className={styles.section_emptyText}>
-              <FilmSlate size={16} /> まだプレイ動画がありません
+              <FilmSlate size={14} /> まだプレイ動画がありません
             </p>
           )}
         </div>

@@ -21,8 +21,9 @@ export const grid = css({
 
 export const twoPaneGrid = css({
   // 左右余白48px + ペイン間24px + ペイン幅合計1000px。
+  // 詳細表示中の左ペインはコンパクトな行一覧（ScenarioCompactPane）なので 280〜330px に抑え、残りを詳細へ。
   '@container scenario-shell (min-width: 1072px)': {
-    gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
+    gridTemplateColumns: 'minmax(280px, 330px) minmax(0, 1fr)',
     px: '6',
   },
 });
@@ -32,39 +33,19 @@ export const listPane = css({
   minWidth: '0',
 });
 
-export const scrollFade = css({
-  '&[data-can-scroll-up="true"]': {
-    maskImage:
-      '[linear-gradient(to bottom, transparent, black token(spacing.8))]',
-  },
-  '&[data-can-scroll-down="true"]': {
-    maskImage:
-      '[linear-gradient(to bottom, black calc(100% - token(spacing.8)), transparent)]',
-  },
-  '&[data-can-scroll-up="true"][data-can-scroll-down="true"]': {
-    maskImage:
-      '[linear-gradient(to bottom, transparent, black token(spacing.8), black calc(100% - token(spacing.8)), transparent)]',
-  },
-});
-
-export const scrollingListPane = css({
-  py: '6',
-  '@container scenario-shell (min-width: 1072px)': {
-    // 余白はスクロール領域の内側に置き、トラックはビューポート端まで伸ばす。
-    maxHeight: '[100dvh]',
-    overflowY: 'auto',
-    overscrollBehaviorY: 'contain',
-  },
-});
-
+// 一覧単独表示。PC（lg 以上）はアプリ外枠の余白の内側にパネルをそのまま置くので余白なし。
+// それより狭い画面は外枠に余白がないため、パネルの周りに余白を取る。
 export const singleListPane = css({
-  px: '6',
+  p: '6',
+  lg: { p: '0' },
 });
 
 export const listPaneWithDetail = css({
   display: 'none',
   '@container scenario-shell (min-width: 1072px)': {
     display: 'block',
+    // 余白はスクロール領域の内側に置く（詳細ペインの上下余白と揃える）
+    py: '6',
     pr: '2',
   },
 });
@@ -88,18 +69,28 @@ export const detailPaneHidden = css({
 
 export const detailPaneVisible = css({
   display: 'block',
+  '@container scenario-shell (min-width: 1072px)': {
+    animation:
+      '[slideInFromRight var(--durations-slowest) var(--easings-ease-in-out-cubic) both]',
+  },
+});
+
+// 詳細のスクロール領域。2ペインのときだけペイン内でスクロールし、
+// 狭い画面ではページ全体でスクロールさせる（目次の sticky をページに対して効かせる）
+export const detailScrollArea = css({
+  '--scroll-area-overflow-y': 'visible',
+  '@container scenario-shell (min-width: 1072px)': {
+    '--scroll-area-overflow-y': 'auto',
+    maxHeight: 'desktopContentHeight',
+  },
+});
+
+// 余白はスクロール領域の内側に置く（端のぼかしが中身にかかるようにする）
+export const detailScrollViewport = css({
   px: '6',
   py: '6',
   '@container scenario-shell (min-width: 1072px)': {
     pl: '0',
     pr: '2',
-    maxHeight: '[100dvh]',
-    overflowY: 'auto',
-    overscrollBehaviorY: 'contain',
-    animation:
-      '[slideInFromRight var(--durations-slowest) var(--easings-ease-in-out-cubic) both]',
-  },
-  '@media (prefers-reduced-motion: reduce)': {
-    animation: '[none]',
   },
 });

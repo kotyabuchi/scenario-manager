@@ -1,0 +1,299 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { Dialog } from '@ark-ui/react/dialog';
+import {
+  ArrowLeft,
+  CaretDown,
+  FadersHorizontal,
+  MagnifyingGlass,
+  X,
+} from '@phosphor-icons/react/ssr';
+import Link from 'next/link';
+
+import { getActiveFilterChips } from './activeFilters';
+import { ScenarioFilterDialog } from './ScenarioFilterDialog';
+import { ScenarioListRow } from './ScenarioListRow';
+import * as styles from './styles';
+
+import { Button } from '@/components/elements/button/button';
+import { Input } from '@/components/elements/input';
+import { ScrollArea } from '@/components/elements/scroll-area';
+import { Skeleton } from '@/components/elements/skeleton';
+import { underlineLabel } from '@/styles/interaction';
+
+import type { Route } from 'next';
+import type {
+  SystemItem,
+  TagItem,
+  UseFilterDraftReturn,
+} from '@/components/blocks/FilterPanel';
+import type { ScenarioWithRelations } from '../../interface';
+
+export type ScenarioCompactPaneProps = {
+  systems: SystemItem[];
+  tags: TagItem[];
+  draftState: UseFilterDraftReturn;
+  scenarios: ScenarioWithRelations[];
+  totalCount: number;
+  /** 詳細を開いているシナリオ（行を aria-current にする） */
+  selectedScenarioId?: string;
+  /** 「一覧に戻る」の遷移先（検索条件付きの一覧URL） */
+  backHref?: string;
+  isLoading?: boolean;
+  hasMore?: boolean;
+  isLoadingMore?: boolean;
+  onLoadMore?: () => void;
+  onResetFilters?: () => void;
+  returnTo?: string;
+  onScenarioOpen?: (scenarioId: string) => void;
+  /** 絞り込みパネルの初期展開（Storybook 用） @default false */
+  defaultFilterOpen?: boolean;
+};
+
+const SKELETON_ROW_COUNT = 6;
+
+/**
+ * ScenarioCompactPane - 詳細を開いている間の左ペイン（モック scenario-detail の左ペイン）
+ *
+ * 「一覧に戻る」＋見出しと件数＋「絞り込み」ボタン＋適用中の条件チップ＋検索欄＋
+ * コンパクトな行一覧。「絞り込み」でペインの上に絞り込みパネルを重ねて開く。
+ */
+export const ScenarioCompactPane = ({
+  systems,
+  tags,
+  draftState,
+  scenarios,
+  totalCount,
+  selectedScenarioId,
+  backHref = '/scenarios',
+  isLoading = false,
+  hasMore = false,
+  isLoadingMore = false,
+  onLoadMore,
+  onResetFilters,
+  returnTo,
+  onScenarioOpen,
+  defaultFilterOpen = false,
+}: ScenarioCompactPaneProps) => {
+  const [isFilterOpen, setIsFilterOpen] = useState(defaultFilterOpen);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const chipButtonRefs = useRef(new Map<string, HTMLButtonElement>());
+  // チップを外した直後のフォーカス移動先。再描画で条件が変わってから移す
+  const pendingFocusRef = useRef<{
+    keysBefore: string;
+    nextKey: string | null;
+  } | null>(null);
+  const selectedRowRef = useRef<HTMLAnchorElement>(null);
+  // 適用して閉じたときは、閉じる処理でドラフトを巻き戻さない
+  const isApplyingRef = useRef(false);
+
+  const chips = getActiveFilterChips(draftState.committed, systems, tags);
+  const chipKeys = chips.map((chip) => chip.key).join('|');
+
+  // 選択中の行が見える位置までスクロールする（別の行を選んだときも追従）
+  useEffect(() => {
+    if (!selectedScenarioId) return;
+    selectedRowRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [selectedScenarioId]);
+
+  const handleOpenChange = ({ open }: { open: boolean }) => {
+    if (!open && !isApplyingRef.current) {
+      draftState.revert();
+    }
+    isApplyingRef.current = false;
+    setIsFilterOpen(open);
+  };
+
+  const handleApply = () => {
+    isApplyingRef.current = true;
+    draftState.commit();
+    handleOpenChange({ open: false });
+  };
+
+  const handleRemoveChip = (index: number) => {
+    const chip = chips[index];
+    if (!chip) return;
+    // 外したチップの次（末尾なら前）のチップへ、なければ絞り込みボタンへフォーカスを移す
+    pendingFocusRef.current = {
+      keysBefore: chipKeys,
+      nextKey: (chips[index + 1] ?? chips[index - 1])?.key ?? null,
+    };
+    draftState.commitWith(chip.patch);
+  };
+
+  // チップの一覧が実際に更新されてから、消えたチップに代わるフォーカス先へ移す
+  useEffect(() => {
+    const pending = pendingFocusRef.current;
+    if (!pending || pending.keysBefore === chipKeys) return;
+    pendingFocusRef.current = null;
+    const next = pending.nextKey
+      ? chipButtonRefs.current.get(pending.nextKey)
+      : undefined;
+    (next ?? triggerRef.current)?.focus();
+  }, [chipKeys]);
+
+  return (
+    <Dialog.Root
+      open={isFilterOpen}
+      onOpenChange={handleOpenChange}
+      modal={false}
+      finalFocusEl={() => triggerRef.current}
+    >
+      <div className={styles.root} aria-busy={isLoading}>
+        <div className={styles.head}>
+          <Link href={backHref as Route} className={styles.backLinkClassName}>
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span className={underlineLabel}>一覧に戻る</span>
+          </Link>
+
+          <div className={styles.titleRow}>
+            <h2 className={styles.title}>シナリオ</h2>
+            <span className={styles.countBadge}>
+              {totalCount}
+              <span className={styles.srOnly}>件</span>
+            </span>
+            <div className={styles.spacer} />
+            <Dialog.Trigger
+              ref={triggerRef}
+              className={styles.filterTriggerClassName}
+            >
+              <FadersHorizontal size={14} aria-hidden="true" />
+              <span className={underlineLabel}>絞り込み</span>
+              {chips.length > 0 && (
+                <span className={styles.filterCountBadge}>
+                  {chips.length}
+                  <span className={styles.srOnly}>件適用中</span>
+                </span>
+              )}
+            </Dialog.Trigger>
+          </div>
+
+          {chips.length > 0 && (
+            <ul className={styles.chipList} aria-label="適用中の条件">
+              {chips.map((chip, index) => (
+                <li key={chip.key}>
+                  <button
+                    ref={(node) => {
+                      if (!node) return;
+                      chipButtonRefs.current.set(chip.key, node);
+                      return () => {
+                        chipButtonRefs.current.delete(chip.key);
+                      };
+                    }}
+                    type="button"
+                    className={styles.chip}
+                    aria-label={`条件「${chip.label}」を外す`}
+                    onClick={() => handleRemoveChip(index)}
+                  >
+                    {chip.label}
+                    <X size={12} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <search>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                draftState.commitWith({ q: draftState.params.q });
+              }}
+            >
+              <Input
+                type="search"
+                enterKeyHint="search"
+                appearance="onPanel"
+                size="sm"
+                placeholder="シナリオ名で検索"
+                value={draftState.params.q}
+                onChange={(event) => draftState.setKeyword(event.target.value)}
+                aria-label="フリーワード検索"
+                prefix={<MagnifyingGlass size={16} aria-hidden="true" />}
+              />
+            </form>
+          </search>
+        </div>
+
+        <ScrollArea
+          className={styles.body}
+          viewportClassName={styles.bodyViewport}
+        >
+          {isLoading ? (
+            // biome-ignore lint/a11y/useSemanticElements: ローディング表示は role="status" の div で通知する
+            <div role="status" aria-busy="true" aria-label="検索中">
+              {Array.from({ length: SKELETON_ROW_COUNT }).map((_, i) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: 固定数のスケルトンのためインデックスキーで十分
+                <div key={i} className={styles.skeletonRow} aria-hidden="true">
+                  <Skeleton
+                    variant="rectangle"
+                    width={48}
+                    height={48}
+                    withA11y={false}
+                  />
+                  <Skeleton width="60%" height={16} withA11y={false} />
+                </div>
+              ))}
+            </div>
+          ) : scenarios.length === 0 ? (
+            <div className={styles.empty}>
+              <span>条件に一致するシナリオが見つかりませんでした</span>
+              {onResetFilters && (
+                <Button
+                  variant="outline"
+                  status="secondary"
+                  size="sm"
+                  onClick={onResetFilters}
+                >
+                  条件をリセット
+                </Button>
+              )}
+            </div>
+          ) : (
+            <ul className={styles.rowList}>
+              {scenarios.map((scenario) => {
+                const isSelected = scenario.scenarioId === selectedScenarioId;
+                return (
+                  <li key={scenario.scenarioId}>
+                    <ScenarioListRow
+                      {...(isSelected ? { ref: selectedRowRef } : {})}
+                      scenario={scenario}
+                      isSelected={isSelected}
+                      {...(returnTo ? { returnTo } : {})}
+                      {...(onScenarioOpen ? { onOpen: onScenarioOpen } : {})}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {hasMore && !isLoading && (
+            <div className={styles.loadMore}>
+              <Button
+                variant="ghost"
+                status="secondary"
+                size="sm"
+                onClick={onLoadMore}
+                loading={isLoadingMore}
+                loadingText="読み込み中..."
+              >
+                <CaretDown size={14} aria-hidden="true" />
+                もっと見る
+              </Button>
+            </div>
+          )}
+        </ScrollArea>
+
+        <ScenarioFilterDialog
+          systems={systems}
+          tags={tags}
+          draftState={draftState}
+          totalCount={totalCount}
+          onApply={handleApply}
+        />
+      </div>
+    </Dialog.Root>
+  );
+};

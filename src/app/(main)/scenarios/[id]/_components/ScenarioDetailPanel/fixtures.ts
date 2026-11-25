@@ -29,6 +29,7 @@ export const scenarioFixture: ScenarioDetail = {
   system: {
     systemId: 'sys_01',
     name: 'クトゥルフ神話TRPG',
+    color: 'oklch(0.674 0.103 245)',
     createdAt: '2026-06-01T10:00:00Z',
     updatedAt: '2026-06-01T10:00:00Z',
   },

@@ -1,0 +1,93 @@
+'use client';
+
+import { Dialog } from '@ark-ui/react/dialog';
+import { X } from '@phosphor-icons/react/ssr';
+
+import * as styles from './styles';
+
+import { FilterPanel } from '@/components/blocks/FilterPanel';
+import { ScrollArea } from '@/components/elements/scroll-area';
+import { underlineLabel, underlineLabelOnDark } from '@/styles/interaction';
+
+import type {
+  SystemItem,
+  TagItem,
+  UseFilterDraftReturn,
+} from '@/components/blocks/FilterPanel';
+
+type ScenarioFilterDialogProps = {
+  systems: SystemItem[];
+  tags: TagItem[];
+  draftState: UseFilterDraftReturn;
+  /** 確定済みの条件での件数（未確定の変更がないときのボタン表記に使う） */
+  totalCount: number;
+  /** 適用して閉じる */
+  onApply: () => void;
+};
+
+/**
+ * ScenarioFilterDialog - 左ペインの上に重ねて開く絞り込みパネル
+ *
+ * Ark UI Dialog（非モーダル・Portal なし）の Positioner/Content。
+ * Dialog.Root と Trigger は親（ScenarioCompactPane）が持つ。
+ * Escape・閉じるボタン・外側の操作で閉じ、閉じるとトリガーへフォーカスを戻す（Ark 既定）。
+ */
+export const ScenarioFilterDialog = ({
+  systems,
+  tags,
+  draftState,
+  totalCount,
+  onApply,
+}: ScenarioFilterDialogProps) => {
+  // 未確定の変更がある間は件数が分からないため、件数ではなく「適用」と表記する
+  const applyLabel = draftState.isDirty
+    ? 'この条件で表示'
+    : `${totalCount}件を表示`;
+
+  return (
+    <Dialog.Positioner className={styles.dialogPositioner}>
+      <Dialog.Content className={styles.dialogContent}>
+        <div className={styles.dialogHeader}>
+          <Dialog.Title className={styles.dialogTitle}>絞り込み</Dialog.Title>
+          <div className={styles.spacer} />
+          <Dialog.CloseTrigger
+            className={styles.closeButtonClassName}
+            aria-label="絞り込みを閉じる"
+          >
+            <X size={16} aria-hidden="true" />
+          </Dialog.CloseTrigger>
+        </div>
+
+        <ScrollArea
+          className={styles.dialogBody}
+          viewportClassName={styles.dialogBodyViewport}
+        >
+          <FilterPanel
+            variant="sidebar"
+            systems={systems}
+            tags={tags}
+            filterState={draftState}
+            showClear={false}
+          />
+        </ScrollArea>
+
+        <div className={styles.dialogFooter}>
+          <button
+            type="button"
+            className={styles.resetButtonClassName}
+            onClick={draftState.clearAll}
+          >
+            <span className={underlineLabel}>リセット</span>
+          </button>
+          <button
+            type="button"
+            className={styles.applyButtonClassName}
+            onClick={onApply}
+          >
+            <span className={underlineLabelOnDark}>{applyLabel}</span>
+          </button>
+        </div>
+      </Dialog.Content>
+    </Dialog.Positioner>
+  );
+};

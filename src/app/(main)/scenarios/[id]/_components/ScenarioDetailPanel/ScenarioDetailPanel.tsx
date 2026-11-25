@@ -21,7 +21,7 @@ import * as styles from './styles';
 import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
 import { Alert } from '@/components/elements/alert/alert';
 import { Button } from '@/components/elements/button/button';
-import { buttonLabel } from '@/components/elements/button/styles';
+import { underlineLabel, underlineLabelOnDark } from '@/styles/interaction';
 
 import type { Route } from 'next';
 import type { MouseEvent } from 'react';
@@ -141,60 +141,61 @@ export const ScenarioDetailPanel = ({
                 <Link
                   href={listHref}
                   ref={wideBackRef}
-                  className={`${styles.headerBar_back} ${styles.headerBar_backWide}`}
+                  className={`group ${styles.headerBar_back} ${styles.headerBar_backWide}`}
                 >
-                  <X size={16} />
-                  <span>閉じる</span>
+                  <X size={14} />
+                  <span className={underlineLabel}>閉じる</span>
                 </Link>
                 <Link
                   href={listHref}
                   ref={narrowBackRef}
-                  className={`${styles.headerBar_back} ${styles.headerBar_backNarrow}`}
+                  className={`group ${styles.headerBar_back} ${styles.headerBar_backNarrow}`}
                 >
-                  <CaretLeft size={16} />
-                  <span>シナリオ一覧に戻る</span>
+                  <CaretLeft size={14} />
+                  <span className={underlineLabel}>シナリオ一覧に戻る</span>
                 </Link>
               </>
             ) : (
               // 単独ページ: 一覧は画面にないので常に「戻る」
-              <Link href={listHref} className={styles.headerBar_back}>
-                <CaretLeft size={16} />
-                <span>シナリオ一覧に戻る</span>
+              <Link
+                href={listHref}
+                className={`group ${styles.headerBar_back}`}
+              >
+                <CaretLeft size={14} />
+                <span className={underlineLabel}>シナリオ一覧に戻る</span>
               </Link>
             )}
             <div className={styles.headerBar_actions}>
               <Button
-                variant="outline"
+                type="button"
+                variant="subtle"
+                status="secondary"
                 size="sm"
+                className="group"
                 onClick={handleToggleFavorite}
                 disabled={isLoggedIn && (isNil(onToggleFavorite) || isPending)}
-                loading={isPending}
                 aria-pressed={optimisticFavorite}
                 aria-busy={isPending}
-                prefix={
-                  <Star
-                    size={16}
-                    weight={optimisticFavorite ? 'fill' : 'regular'}
-                    className={
-                      optimisticFavorite
-                        ? styles.headerBar_starActive
-                        : undefined
-                    }
-                  />
-                }
               >
-                お気に入り
+                <Star
+                  size={14}
+                  weight={optimisticFavorite ? 'fill' : 'regular'}
+                  className={
+                    optimisticFavorite ? styles.headerBar_starActive : undefined
+                  }
+                />
+                <span className={underlineLabel}>お気に入り</span>
               </Button>
-              <Button variant="solid" status="primary" size="sm" asChild>
+              <Button asChild size="sm">
                 <Link
                   href={
                     `/sessions/new?scenarioId=${scenarioId}` as '/sessions/new'
                   }
                   onClick={handleCreateSession}
+                  className="group"
                 >
-                  {/* asChild は Button の自動ラベルラップが効かないため、ラベルスタイルを直接適用 */}
-                  <NotePencil size={16} />
-                  <span className={buttonLabel}>セッションを作成</span>
+                  <NotePencil size={14} />
+                  <span className={underlineLabelOnDark}>セッションを作成</span>
                 </Link>
               </Button>
             </div>
@@ -213,6 +214,10 @@ export const ScenarioDetailPanel = ({
           >
             <ScenarioDetailHead scenario={scenario} />
           </section>
+
+          {!isNil(scenario.description) && (
+            <hr className={styles.mainCard_divider} />
+          )}
 
           {!isNil(scenario.description) && (
             <section

@@ -92,7 +92,7 @@ const badges: ({ label: string; variant: BadgeVariant } | undefined)[] = [
 ];
 
 const meta = {
-  title: 'Scenarios/ScenarioList',
+  title: 'Pages/Scenarios/一覧/Components/ScenarioList',
   parameters: {
     layout: 'fullscreen',
     nextjs: { appDirectory: true },

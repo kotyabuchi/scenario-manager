@@ -11,55 +11,55 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
     );
   });
 
-  test('一覧単独表示ではスクロールバーを右端に置き、余白はペイン内側に保つ', async ({
+  test('一覧単独表示では絞り込みとカード一覧がそれぞれスクロールし、続きのある端をぼかす', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1319, height: 954 });
     const list = new ScenariosPage(page);
     await list.goto();
+    await expect(list.scenarioCards.first()).toBeVisible();
 
-    const mainBox = await page.getByRole('main').boundingBox();
-    const listBox = await list.listPane.boundingBox();
-    expect(mainBox).not.toBeNull();
-    expect(listBox).not.toBeNull();
-    if (mainBox && listBox) {
-      expect(
-        Math.abs(listBox.x + listBox.width - mainBox.x - mainBox.width),
-      ).toBeLessThanOrEqual(1);
-    }
-    await expect(list.listPane).toHaveCSS('padding-top', '24px');
-    await expect(list.listPane).toHaveCSS('padding-bottom', '24px');
-    await expect(list.listPane).toHaveCSS('padding-right', '24px');
-    await expect(list.listPane).toHaveCSS('overflow-y', 'auto');
-    await expect(list.listPane).toHaveAttribute('data-can-scroll-up', 'false');
-    await expect(list.listPane).toHaveAttribute('data-can-scroll-down', 'true');
-    await expect(list.listPane).not.toHaveCSS('mask-image', 'none');
+    // 一覧の領域そのものはスクロールせず、ページ全体もはみ出さない
+    await expect(list.listPane).toHaveCSS('overflow-y', 'visible');
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => document.documentElement.scrollHeight - window.innerHeight,
+        ),
+      )
+      .toBeLessThanOrEqual(1);
+    await expect(list.filterScrollArea).toHaveCSS('overflow-y', 'auto');
+    await expect(list.cardScrollArea).toHaveCSS('overflow-y', 'auto');
 
-    await list.listPane.evaluate((element) => {
+    // カード一覧: 先頭では下端だけ、途中では上下、末尾では上端だけをぼかす
+    const cards = list.cardScrollArea;
+    await expect(cards).toHaveAttribute('data-can-scroll-up', 'false');
+    await expect(cards).toHaveAttribute('data-can-scroll-down', 'true');
+    await expect(cards).not.toHaveCSS('mask-image', 'none');
+
+    await cards.evaluate((element) => {
       element.scrollTop = (element.scrollHeight - element.clientHeight) / 2;
     });
-    await expect(list.listPane).toHaveAttribute('data-can-scroll-up', 'true');
-    await expect(list.listPane).toHaveAttribute('data-can-scroll-down', 'true');
+    await expect(cards).toHaveAttribute('data-can-scroll-up', 'true');
+    await expect(cards).toHaveAttribute('data-can-scroll-down', 'true');
 
-    await list.listPane.evaluate((element) => {
+    await cards.evaluate((element) => {
       element.scrollTop = element.scrollHeight;
     });
-    await expect(list.listPane).toHaveAttribute('data-can-scroll-up', 'true');
-    await expect(list.listPane).toHaveAttribute(
-      'data-can-scroll-down',
-      'false',
-    );
+    await expect(cards).toHaveAttribute('data-can-scroll-up', 'true');
+    await expect(cards).toHaveAttribute('data-can-scroll-down', 'false');
 
+    // 絞り込みはカード一覧と独立してスクロールする（カード一覧を動かしても先頭のまま）
+    await expect(list.filterScrollArea).toHaveJSProperty('scrollTop', 0);
+
+    // 中身が収まる高さではぼかさない
     await page.setViewportSize({ width: 1319, height: 4000 });
-    await expect(list.listPane).toHaveAttribute('data-can-scroll-up', 'false');
-    await expect(list.listPane).toHaveAttribute(
-      'data-can-scroll-down',
-      'false',
-    );
-    await expect(list.listPane).toHaveCSS('mask-image', 'none');
+    await expect(cards).toHaveAttribute('data-can-scroll-up', 'false');
+    await expect(cards).toHaveAttribute('data-can-scroll-down', 'false');
+    await expect(cards).toHaveCSS('mask-image', 'none');
   });
 
-  test('広い画面では左右1:1の2ペインで開き、閉じると一覧へ戻る', async ({
+  test('広い画面では左にコンパクトな一覧、右に詳細の2ペインで開き、閉じると一覧へ戻る', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1360, height: 900 });
@@ -103,8 +103,20 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
     expect(detailBox).not.toBeNull();
     if (listBox && detailBox) {
       expect(listBox.x + listBox.width).toBeLessThan(detailBox.x);
-      expect(Math.abs(listBox.width - detailBox.width)).toBeLessThanOrEqual(2);
+      // 左ペインは 280〜330px のコンパクトな行一覧、残りを詳細に充てる
+      expect(listBox.width).toBeGreaterThanOrEqual(280);
+      expect(listBox.width).toBeLessThanOrEqual(330);
+      expect(detailBox.width).toBeGreaterThan(listBox.width);
     }
+    await expect(
+      list.listPane.getByRole('link', { name: '一覧に戻る' }),
+    ).toBeVisible();
+    await expect(
+      list.listPane.getByRole('button', { name: '絞り込み', exact: true }),
+    ).toBeVisible();
+    await expect(list.listPane.locator('a[aria-current="page"]')).toHaveCount(
+      1,
+    );
 
     // 各ペインは独立してスクロールでき、ページ全体ははみ出さない。
     await expect(page.locator('footer')).toHaveCount(0);
@@ -115,17 +127,27 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
         ),
       )
       .toBeLessThanOrEqual(1);
-    await expect(list.listPane).toHaveCSS('overflow-y', 'auto');
-    await expect(detail.pane).toHaveCSS('overflow-y', 'auto');
+    await expect(list.compactScrollArea).toHaveCSS('overflow-y', 'auto');
+    await expect(detail.scrollArea).toHaveCSS('overflow-y', 'auto');
     await expect(list.listPane).toHaveCSS('padding-right', '8px');
-    await expect(detail.pane).toHaveCSS('padding-right', '8px');
-    await expect(detail.pane).toHaveAttribute('data-can-scroll-down', 'true');
-    await expect(detail.pane).not.toHaveCSS('mask-image', 'none');
-    await detail.pane.evaluate((element) => {
+    await expect(detail.scrollArea).toHaveCSS('padding-right', '8px');
+    // 左の行一覧は続きがあるので下端をぼかす
+    await expect(list.compactScrollArea).toHaveAttribute(
+      'data-can-scroll-down',
+      'true',
+    );
+    await expect(list.compactScrollArea).not.toHaveCSS('mask-image', 'none');
+    await list.compactScrollArea.evaluate((element) => {
       element.scrollTop = element.scrollHeight;
     });
-    await expect(detail.pane).toHaveAttribute('data-can-scroll-up', 'true');
-    await expect(detail.pane).toHaveAttribute('data-can-scroll-down', 'false');
+    await expect(list.compactScrollArea).toHaveAttribute(
+      'data-can-scroll-up',
+      'true',
+    );
+    await expect(list.compactScrollArea).toHaveAttribute(
+      'data-can-scroll-down',
+      'false',
+    );
 
     await detail.closeControl.click();
     await expect(page).toHaveURL(/\/scenarios(?:\?.*)?$/);
@@ -133,7 +155,8 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
     await expect(detail.pane).not.toBeVisible();
   });
 
-  test('動きを抑える設定では詳細ペインをスライドさせない', async ({ page }) => {
+  // OS の低モーション設定でもアニメーションは止めない（グローバル方針）
+  test('動きを抑える設定でも詳細ペインをスライドさせる', async ({ page }) => {
     await page.setViewportSize({ width: 1360, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const list = new ScenariosPage(page);
@@ -142,7 +165,7 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
     await list.clickScenarioCard();
 
     await expect(detail.pane).toBeVisible();
-    await expect(detail.pane).toHaveCSS('animation-name', 'none');
+    await expect(detail.pane).not.toHaveCSS('animation-name', 'none');
   });
 
   test('狭い画面では詳細を単独表示し、戻ると一覧を表示する', async ({
@@ -167,7 +190,7 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
     await expect(list.listPane).toBeVisible();
   });
 
-  test('2ペイン合計1000pxを境に切り替わり、サイドメニューを畳むと再び2ペインになる', async ({
+  test('2ペイン合計1000pxを境に切り替わり、サイドメニューのホバー展開ではペイン幅が変わらない', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1360, height: 900 });
@@ -177,47 +200,12 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
     const sideMenu = page.getByRole('complementary', {
       name: 'メインナビゲーション',
     });
-    const toggle = sideMenu.getByRole('button', {
-      name: 'サイドメニューを閉じる',
-    });
-    const logo = sideMenu.getByRole('link', { name: /シナプレ管理くん/ });
-    const menuContent = sideMenu.locator(':scope > div').first();
-    await expect(menuContent).toHaveCSS('padding-top', '16px');
-    await expect(menuContent).toHaveCSS('padding-left', '16px');
-    await expect(menuContent).toHaveCSS('overflow-y', 'auto');
-    await expect(logo).toHaveCSS('padding-left', '0px');
-    await expect(logo).toHaveCSS('padding-right', '0px');
-    const toggleBox = await toggle.boundingBox();
-    const logoBox = await logo.boundingBox();
-    const sideMenuBox = await sideMenu.boundingBox();
-    const loginBox = await sideMenu
-      .getByRole('button', { name: 'ログイン' })
-      .boundingBox();
-    const navIcons = sideMenu.locator('nav a svg');
-    const iconBoxesBefore = await navIcons.evaluateAll((icons) =>
-      icons.map((icon) => {
-        const { x, y } = icon.getBoundingClientRect();
-        return { x, y };
-      }),
-    );
-    expect(toggleBox).not.toBeNull();
-    expect(logoBox).not.toBeNull();
-    expect(sideMenuBox).not.toBeNull();
-    if (toggleBox && sideMenuBox) {
-      const menuRight = sideMenuBox.x + sideMenuBox.width;
-      expect(Math.abs(toggleBox.x - menuRight)).toBeLessThanOrEqual(1);
-      expect(toggleBox.x + toggleBox.width).toBeGreaterThan(menuRight);
-      expect(toggleBox.height).toBe(112);
-      const menuCenterY = sideMenuBox.y + sideMenuBox.height / 2;
-      const toggleCenterY = toggleBox.y + toggleBox.height / 2;
-      expect(Math.abs(toggleCenterY - menuCenterY)).toBeLessThanOrEqual(1);
-    }
-    for (const label of ['シナプレ管理くん', 'TRPGを、もっと楽しく。']) {
-      const textFits = await sideMenu
-        .getByText(label, { exact: true })
-        .evaluate((element) => element.scrollWidth <= element.clientWidth);
-      expect(textFits).toBe(true);
-    }
+    // 開閉トグルは廃止し、ホバー・キーボードフォーカスで展開する
+    await expect(
+      sideMenu.getByRole('button', { name: /サイドメニュー/ }),
+    ).toHaveCount(0);
+    expect((await sideMenu.boundingBox())?.width).toBe(68);
+
     await list.clickScenarioCard();
 
     await expect(list.listPane).toBeVisible();
@@ -234,104 +222,43 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
       )
       .toBeLessThanOrEqual(1);
 
-    const outerWidth = 1360 - (sideMenuBox?.width ?? 0) - paneWidth;
-    const twoPaneBreakpoint = Math.ceil(
-      (sideMenuBox?.width ?? 0) + outerWidth + 1000,
-    );
+    // ホバーで展開したパネルはメイン領域の上に重なり、列の幅・ペイン幅は変わらない
+    const panel = sideMenu.locator(':scope > div').first();
+    await sideMenu.getByRole('link', { name: 'ホーム' }).hover();
+    await expect.poll(async () => (await panel.boundingBox())?.width).toBe(240);
+    expect((await sideMenu.boundingBox())?.width).toBe(68);
+    expect((await list.listPane.boundingBox())?.width).toBe(leftWidth);
+    expect((await detail.pane.boundingBox())?.width).toBe(rightWidth);
+    await page.mouse.move(1300, 450);
+    await expect.poll(async () => (await panel.boundingBox())?.width).toBe(68);
+
+    // 余白・SideMenu を含む外側の幅から、2ペイン合計がちょうど1000pxになる画面幅を求める
+    const twoPaneBreakpoint = Math.ceil(1360 - paneWidth + 1000);
     await page.setViewportSize({ width: twoPaneBreakpoint, height: 900 });
     await expect(list.listPane).toBeVisible();
     await page.setViewportSize({ width: twoPaneBreakpoint - 1, height: 900 });
     await expect(list.listPane).not.toBeVisible();
     await expect(detail.backControl).toBeVisible();
+  });
 
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await expect(list.listPane).not.toBeVisible();
-    await expect(detail.pane).toBeVisible();
-    await expect(detail.backControl).toBeVisible();
-
-    await page.getByRole('button', { name: 'サイドメニューを閉じる' }).click();
-    await expect(menuContent).toHaveCSS('padding-top', '16px');
-    await expect(menuContent).toHaveCSS('padding-left', '16px');
-    const homeIconLink = sideMenu.getByRole('link', { name: 'ホーム' });
-    await expect(homeIconLink).toBeVisible();
-    await expect(homeIconLink).toHaveText('');
-    await expect(homeIconLink).toHaveCSS('justify-content', 'flex-start');
-    await expect(homeIconLink).toHaveCSS('padding-left', '12px');
-    await expect(homeIconLink).toHaveCSS('padding-right', '12px');
-    const collapsedMenuBox = await sideMenu.boundingBox();
-    const collapsedNavLinkBox = await homeIconLink.boundingBox();
-    if (collapsedMenuBox && collapsedNavLinkBox) {
-      expect(collapsedNavLinkBox.width).toBeGreaterThanOrEqual(44);
-      expect(collapsedMenuBox.width).toBeGreaterThanOrEqual(
-        collapsedNavLinkBox.width + 32,
-      );
-    }
-    await expect(logo).toBeVisible();
-    await expect(logo).toHaveText('');
-    const collapsedLogoBox = await logo.boundingBox();
-    expect(collapsedLogoBox).not.toBeNull();
-    if (logoBox && collapsedLogoBox) {
-      expect(Math.abs(collapsedLogoBox.y - logoBox.y)).toBeLessThanOrEqual(1);
-    }
-    const collapsedLoginBox = await sideMenu
-      .getByRole('button', { name: 'ログイン' })
-      .boundingBox();
-    if (loginBox && collapsedLoginBox) {
-      expect(Math.abs(collapsedLoginBox.y - loginBox.y)).toBeLessThanOrEqual(1);
-    }
-    const openToggle = sideMenu.getByRole('button', {
-      name: 'サイドメニューを開く',
+  test('サイドメニューはキーボードフォーカスで展開し、閉じた列ではアイコンだけでリンク名を保つ', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1360, height: 900 });
+    const list = new ScenariosPage(page);
+    await list.goto();
+    const sideMenu = page.getByRole('complementary', {
+      name: 'メインナビゲーション',
     });
-    await expect(openToggle).toHaveCSS('margin-top', '0px');
-    await expect(openToggle).toHaveCSS('width', '24px');
-    await expect(openToggle).toHaveCSS('height', '112px');
-    await expect(openToggle).toHaveCSS('position', 'absolute');
-    await expect(openToggle.locator('svg')).toHaveCount(1);
-    const logoIconBox = await logo.locator('svg').boundingBox();
-    const openToggleBox = await openToggle.boundingBox();
-    const collapsedContentBox = await menuContent.boundingBox();
-    expect(logoIconBox).not.toBeNull();
-    expect(openToggleBox).not.toBeNull();
-    expect(collapsedContentBox).not.toBeNull();
-    if (logoIconBox && collapsedContentBox) {
-      const logoCenterX = logoIconBox.x + logoIconBox.width / 2;
-      const menuCenterX = collapsedContentBox.x + collapsedContentBox.width / 2;
-      expect(Math.abs(logoCenterX - menuCenterX)).toBeLessThanOrEqual(1);
-    }
-    if (openToggleBox && collapsedMenuBox) {
-      const menuRight = collapsedMenuBox.x + collapsedMenuBox.width;
-      expect(Math.abs(openToggleBox.x - menuRight)).toBeLessThanOrEqual(1);
-      expect(openToggleBox.x + openToggleBox.width).toBeGreaterThan(menuRight);
-    }
-    const iconBoxesAfter = await navIcons.evaluateAll((icons) =>
-      icons.map((icon) => {
-        const { x, y } = icon.getBoundingClientRect();
-        return { x, y };
-      }),
-    );
-    expect(iconBoxesAfter).toHaveLength(iconBoxesBefore.length);
-    for (const [index, after] of iconBoxesAfter.entries()) {
-      const before = iconBoxesBefore[index];
-      expect(before).toBeDefined();
-      if (before) {
-        expect(Math.abs(after.x - before.x)).toBeLessThanOrEqual(1);
-        expect(Math.abs(after.y - before.y)).toBeLessThanOrEqual(1);
-      }
-    }
-    await expect(
-      sideMenu.getByRole('link', { name: 'サービスについて' }),
-    ).toHaveCount(0);
-    await expect(list.listPane).toBeVisible();
-    await expect(detail.closeControl).toBeVisible();
-    const expandedLeftWidth = (await list.listPane.boundingBox())?.width;
-    const expandedRightWidth = (await detail.pane.boundingBox())?.width;
-    expect(
-      (expandedLeftWidth ?? 0) + (expandedRightWidth ?? 0),
-    ).toBeGreaterThanOrEqual(1000);
+    const panel = sideMenu.locator(':scope > div').first();
+    const scenarioLink = sideMenu.getByRole('link', { name: 'シナリオ' });
+    await expect(scenarioLink).toHaveAttribute('aria-current', 'page');
+    await expect(panel).toHaveCSS('box-shadow', 'none');
 
-    await page.getByRole('button', { name: 'サイドメニューを開く' }).click();
-    await expect(list.listPane).not.toBeVisible();
-    await expect(detail.backControl).toBeVisible();
+    await scenarioLink.focus();
+    await page.keyboard.press('Tab');
+    await expect(sideMenu.getByRole('link', { name: '募集' })).toBeFocused();
+    await expect.poll(async () => (await panel.boundingBox())?.width).toBe(240);
   });
 
   test('直URLとリロードでは単独ページを表示する', async ({ page }) => {
@@ -463,29 +390,23 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
     await expect(list.scenarioCards).toHaveCount(40);
     const sourceCard = list.scenarioCards.nth(5);
     await sourceCard.scrollIntoViewIfNeeded();
-    const scrollTop = await list.listPane.evaluate(
+    const scrollTop = await list.cardScrollArea.evaluate(
       (element) => element.scrollTop,
     );
     expect(scrollTop).toBeGreaterThan(0);
 
     await sourceCard.click();
     await expect(detail.pane).toBeVisible();
+    // 詳細表示中の左ペインはコンパクトな行一覧になり、開いた行を選択中として見える位置に出す
     await expect(list.scenarioCards).toHaveCount(40);
-    await expect
-      .poll(async () =>
-        list.listPane.evaluate(
-          (element, expectedScrollTop) =>
-            Math.abs(element.scrollTop - expectedScrollTop),
-          scrollTop,
-        ),
-      )
-      .toBeLessThan(5);
+    await expect(sourceCard).toHaveAttribute('aria-current', 'page');
+    await expect(sourceCard).toBeInViewport();
     await detail.closeControl.click();
     await expect(page).toHaveURL(listUrl);
     await expect(list.scenarioCards).toHaveCount(40);
     await expect
       .poll(async () =>
-        list.listPane.evaluate(
+        list.cardScrollArea.evaluate(
           (element, expectedScrollTop) =>
             Math.abs(element.scrollTop - expectedScrollTop),
           scrollTop,

@@ -3,25 +3,25 @@ import { css } from '@/styled-system/css';
 export const pageContainer = css({
   minH: 'screen',
   bg: 'bg.page',
-  px: '4',
-  md: { px: '6' },
-  xl: { px: '8' },
+  px: '3.5',
+  md: { px: '5' },
+  xl: { px: '7' },
 });
 
 export const pageLayout = css({
   display: 'grid',
   maxW: '[1440px]',
   mx: 'auto',
-  py: '6',
-  gap: '6',
+  py: '5',
+  gap: '5',
   alignItems: 'start',
-  xl: { gridTemplateColumns: 'minmax(0, 1fr) 200px' },
+  xl: { gridTemplateColumns: 'minmax(0, 1fr) 172px' },
 });
 
 export const pageMain = css({
   minW: '0',
   display: 'grid',
-  gap: '4',
+  gap: '3.5',
 });
 
 export const desktopToc = css({
@@ -31,18 +31,15 @@ export const desktopToc = css({
 
 export const tocSticky = css({
   position: 'sticky',
-  top: '6',
-  bg: 'card.bg',
-  borderRadius: 'xl',
-  p: '4',
-  shadow: 'card.default',
+  top: '5',
 });
 
 export const tocTitle = css({
-  fontSize: 'sm',
-  fontWeight: 'bold',
-  color: 'text.body',
-  mb: '3',
+  fontSize: 'xs',
+  fontWeight: 'semibold',
+  color: 'text.secondary',
+  mb: '1.5',
+  px: '3',
 });
 
 export const mobileToc = css({
@@ -59,14 +56,19 @@ export const mobileTocTrigger = css({
   alignItems: 'center',
   gap: '2',
   py: '2',
-  px: '3',
+  px: '2.5',
   borderRadius: 'lg',
-  bg: 'card.bg',
+  bg: 'bg.card',
+  borderWidth: '1px',
+  borderStyle: 'solid',
+  borderColor: 'border.paper',
   color: 'text.body',
-  shadow: 'card.default',
-  fontSize: 'sm',
+  fontSize: 'xs',
   fontWeight: 'semibold',
   cursor: 'pointer',
+  transitionProperty: '[background-color, border-color]',
+  transitionDuration: 'fast',
+  _hover: { borderColor: 'border.paperStrong' },
   _focusVisible: {
     outline: '[2px solid]',
     outlineColor: 'border.focus',
@@ -102,9 +104,9 @@ export const drawerContent = css({
   maxH: '[85dvh]',
   overflowY: 'auto',
   bg: 'card.bg',
-  borderTopLeftRadius: '2xl',
-  borderTopRightRadius: '2xl',
-  p: '5',
+  borderTopLeftRadius: '3.5',
+  borderTopRightRadius: '3.5',
+  p: '4.5',
   shadow: 'dialog.default',
   _open: {
     animation: '[slideInUp var(--durations-normal) ease-out]',
@@ -118,6 +120,6 @@ export const drawerHeader = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  gap: '3',
-  mb: '4',
+  gap: '2.5',
+  mb: '3.5',
 });

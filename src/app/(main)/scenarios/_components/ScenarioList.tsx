@@ -48,13 +48,18 @@ export const ScenarioList = ({
 
         {/* アクションボタン */}
         <div className={styles.scenarioListEmptyActions}>
-          <Button variant="outline" status="primary" onClick={onReset}>
-            <ArrowCounterClockwise size={16} />
+          <Button
+            variant="outline"
+            status="secondary"
+            size="sm"
+            onClick={onReset}
+          >
+            <ArrowCounterClockwise size={14} />
             条件をリセット
           </Button>
           <ScenarioRegisterDialog>
-            <Button status="primary">
-              <Plus size={18} />
+            <Button status="primary" size="sm">
+              <Plus size={16} />
               シナリオを登録する
             </Button>
           </ScenarioRegisterDialog>

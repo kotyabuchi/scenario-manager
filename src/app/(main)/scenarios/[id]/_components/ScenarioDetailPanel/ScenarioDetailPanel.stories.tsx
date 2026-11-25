@@ -154,7 +154,7 @@ const InteractivePanel = (args: ScenarioDetailPanelProps) => {
 };
 
 const meta = {
-  title: 'Scenarios/ScenarioDetailPanel',
+  title: 'Pages/Scenarios/詳細/Components/ScenarioDetailPanel',
   component: ScenarioDetailPanel,
   tags: ['autodocs'],
   render: (args) => <InteractivePanel {...args} />,

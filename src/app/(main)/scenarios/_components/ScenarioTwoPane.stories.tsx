@@ -228,19 +228,24 @@ const TwoPane = () => {
     systems,
     tags,
     ...listFixture,
+    // 詳細を開いている間の左ペインはコンパクトな行一覧（ScenariosContent と同じ切り替え）
+    variant: 'compact',
+    selectedScenarioId: 'scn_01',
+    backHref: '/scenarios',
   };
 
   return (
     <div
       style={{
         display: 'grid',
-        gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
+        // 実画面（scenarios/styles.ts の twoPaneGrid）と同じ列幅
+        gridTemplateColumns: 'minmax(280px, 330px) minmax(0, 1fr)',
         gap: 24,
         minWidth: 740,
       }}
     >
-      {/* 一覧ペインは自身で面（枠+影）を持つ（ScenarioListPanel.styles.panel）。
-          詳細ペインは枠で囲まない。minWidth:0 は grid 縮小のためのみ。 */}
+      {/* 左ペインは自身で面（パネル）を持つ（ScenarioCompactPane.styles.root）。
+          minWidth:0 は grid 縮小のためのみ。 */}
       <div style={{ minWidth: 0 }}>
         <ScenarioListPanel {...listPanelProps} />
       </div>
@@ -258,7 +263,7 @@ const TwoPane = () => {
 };
 
 const meta = {
-  title: 'Scenarios/TwoPane',
+  title: 'Pages/Scenarios/一覧/Components/TwoPane',
   parameters: {
     layout: 'fullscreen',
     nextjs: { appDirectory: true },
@@ -266,7 +271,13 @@ const meta = {
   decorators: [
     (Story) => (
       <NuqsTestingAdapter hasMemory>
-        <div style={{ background: '#f5f9f1', padding: 24, overflowX: 'auto' }}>
+        <div
+          style={{
+            background: 'var(--colors-bg-page)',
+            padding: 24,
+            overflowX: 'auto',
+          }}
+        >
           <Story />
         </div>
       </NuqsTestingAdapter>

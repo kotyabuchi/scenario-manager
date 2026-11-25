@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import type { VideoLinkWithSession } from '../interface';
 
 const meta = {
-  title: 'Scenarios/Detail/VideoSection',
+  title: 'Pages/Scenarios/詳細/Components/VideoSection',
   component: VideoSection,
   parameters: {
     layout: 'padded',

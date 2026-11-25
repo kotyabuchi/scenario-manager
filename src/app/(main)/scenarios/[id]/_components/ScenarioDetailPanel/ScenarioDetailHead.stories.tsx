@@ -30,7 +30,7 @@ const base = {
 } as unknown as ScenarioDetail;
 
 const meta = {
-  title: 'Scenarios/ScenarioDetailHead',
+  title: 'Pages/Scenarios/詳細/Components/ScenarioDetailHead',
   component: ScenarioDetailHead,
   tags: ['autodocs'],
   parameters: { layout: 'padded' },

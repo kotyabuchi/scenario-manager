@@ -6,10 +6,17 @@ import type { Locator, Page } from '@playwright/test';
 export class ScenariosPage extends BasePage {
   readonly listPane: Locator;
   readonly detailPane: Locator;
+  /** カード一覧のスクロール領域（PC の一覧単独表示。ScrollArea のスクロール要素） */
+  readonly cardScrollArea: Locator;
+  /** 常設の絞り込みパネルのスクロール領域（PC の一覧単独表示） */
+  readonly filterScrollArea: Locator;
+  /** 詳細を開いている間の、左ペインの行一覧のスクロール領域 */
+  readonly compactScrollArea: Locator;
+  /** 絞り込み（PC は常設パネル、狭い幅は「絞り込み」ボタンで開くシート） */
   readonly filters: Locator;
+  /** 狭い幅で絞り込みシートを開くボタン（PC では非表示） */
+  readonly filterButton: Locator;
   readonly searchInput: Locator;
-  readonly searchButton: Locator;
-  readonly detailedFilterButton: Locator;
   readonly clearFiltersButton: Locator;
   readonly scenarioCards: Locator;
   readonly emptyMessage: Locator;
@@ -22,17 +29,26 @@ export class ScenariosPage extends BasePage {
 
     this.listPane = page.getByRole('region', { name: 'シナリオ一覧' });
     this.detailPane = page.getByRole('region', { name: 'シナリオ詳細' });
-    this.filters = this.listPane.getByRole('region', {
-      name: 'シナリオ検索フィルター',
+    // ScrollArea のスクロール要素（続きの有無を data-can-scroll-* で持つ）
+    const scrollViewport = '[data-can-scroll-down]';
+    this.cardScrollArea = this.listPane.locator(scrollViewport).filter({
+      has: page.getByRole('heading', { name: 'シナリオ', level: 1 }),
     });
-    this.searchInput = this.filters.getByRole('searchbox', {
+    this.filterScrollArea = page
+      .getByRole('complementary', { name: '絞り込み' })
+      .locator(scrollViewport);
+    this.compactScrollArea = this.listPane.locator(scrollViewport).filter({
+      has: page.locator('a[aria-current="page"]'),
+    });
+    // 非表示の側はアクセシビリティツリーから外れるため、見えている方だけに解決する。
+    this.filters = page
+      .getByRole('complementary', { name: '絞り込み' })
+      .or(page.getByRole('dialog', { name: '絞り込み' }));
+    this.filterButton = this.listPane.getByRole('button', {
+      name: /^絞り込み/,
+    });
+    this.searchInput = this.listPane.getByRole('searchbox', {
       name: 'フリーワード検索',
-    });
-    this.searchButton = this.filters.getByRole('button', {
-      name: 'この条件で検索',
-    });
-    this.detailedFilterButton = this.filters.getByRole('button', {
-      name: /詳細フィルター/,
     });
     this.clearFiltersButton = this.filters.getByRole('button', {
       name: 'フィルターをクリア',
@@ -55,9 +71,18 @@ export class ScenariosPage extends BasePage {
     await this.navigate(`/scenarios${query}`);
   }
 
+  /** キーワードは Enter で確定する */
   async search(keyword: string) {
     await this.searchInput.fill(keyword);
-    await this.searchButton.click();
+    await this.searchInput.press('Enter');
+  }
+
+  /** 絞り込みを操作できる状態にする（狭い幅ではシートを開く） */
+  async openFilters() {
+    if (await this.filterButton.isVisible()) {
+      await this.filterButton.click();
+    }
+    await this.filters.waitFor({ state: 'visible' });
   }
 
   async clickScenarioCard(index = 0) {

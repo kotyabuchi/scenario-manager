@@ -1,4 +1,5 @@
-import { css, cva } from '@/styled-system/css';
+import { css, cva, cx } from '@/styled-system/css';
+import { systemText, systemTint } from '@/styles/systemColor';
 
 /**
  * ScenarioDetailPanel（詳細ペイン）スタイル
@@ -10,7 +11,7 @@ export const panel = css({
   containerType: 'inline-size',
   display: 'flex',
   flexDirection: 'column',
-  gap: '4',
+  gap: '3.5',
 });
 
 // --- ヘッダーバー（戻るリンク＋お気に入り/セッション作成） ---
@@ -20,7 +21,7 @@ export const headerBar = css({
   flexWrap: 'wrap',
   alignItems: 'center',
   justifyContent: 'space-between',
-  columnGap: '3',
+  columnGap: '2.5',
   rowGap: '2',
 });
 
@@ -28,14 +29,10 @@ export const headerBar_back = css({
   display: 'inline-flex',
   alignItems: 'center',
   gap: '1',
-  fontSize: 'sm',
+  fontSize: 'xs',
   fontWeight: 'medium',
-  color: 'primary.600',
+  color: 'text.body',
   textDecoration: 'none',
-  _hover: {
-    color: 'primary.700',
-    textDecoration: 'underline',
-  },
   // ラベルのハーフレディングを刈り取り、CaretLeftと光学中央揃え
   '& > span': {
     textTrim: true,
@@ -73,47 +70,54 @@ export const headerBar_starActive = css({
 export const mainCard = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '5',
-  bg: 'card.bg',
+  gap: '4.5',
+  bg: 'bg.card',
   borderWidth: '1px',
   borderStyle: 'solid',
-  borderColor: 'lightGreen.border',
-  borderRadius: '2xl',
-  p: '5',
-  shadow: 'card.default',
+  borderColor: 'border.paper',
+  borderRadius: '3.5',
+  p: '4.5',
+});
+
+// 主カード内のセクション区切り（<hr>）
+export const mainCard_divider = css({
+  border: 'none',
+  h: '[1px]',
+  w: 'full',
+  m: '0',
+  bg: 'border.paper',
 });
 
 export const overview_title = css({
-  fontSize: 'lg',
-  fontWeight: 'bold',
-  color: 'text.body',
+  fontSize: 'md',
+  fontWeight: 'semibold',
+  color: 'text.title',
   mb: '2',
 });
 
 export const overview_text = css({
-  fontSize: 'sm',
+  fontSize: 'xs',
   lineHeight: 'relaxed',
-  color: 'text.secondary',
+  color: 'text.body',
   whiteSpace: 'pre-wrap',
 });
 
 export const main = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '4',
+  gap: '3.5',
   minWidth: '0',
 });
 
 // 関連セッション/プレイ動画/コメントの独立カード
 export const sectionCard = css({
-  bg: 'card.bg',
+  bg: 'bg.card',
   borderWidth: '1px',
   borderStyle: 'solid',
-  borderColor: 'lightGreen.border',
-  borderRadius: '2xl',
-  p: '5',
+  borderColor: 'border.paper',
+  borderRadius: '3.5',
+  p: '4.5',
   minWidth: '0',
-  shadow: 'card.default',
 });
 
 // セクションカード群の配置。狭い時は縦積み、
@@ -121,7 +125,7 @@ export const sectionCard = css({
 export const sectionsGrid = css({
   display: 'grid',
   gridTemplateColumns: '1fr',
-  gap: '4',
+  gap: '3.5',
   '@container (min-width: 900px)': {
     gridTemplateColumns: '[repeat(2, 1fr)]',
     '& > :first-child': {
@@ -132,7 +136,7 @@ export const sectionsGrid = css({
 
 // アンカースクロール時に上端へ余白を確保
 export const sectionAnchor = css({
-  scrollMarginTop: '6',
+  scrollMarginTop: '5',
 });
 
 // --- ScenarioDetailHead（上部情報群 / first-view）---
@@ -145,7 +149,7 @@ export const head = css({
   flexWrap: 'wrap',
   // mainCard 内のブロックとして扱う。mainCard との二重ボーダーを避けるため
   // 独自ボーダーは持たず、サムネの角丸クリップのため radius + overflow のみ残す
-  borderRadius: 'xl',
+  borderRadius: '2.5',
   overflow: 'hidden',
 });
 
@@ -156,10 +160,10 @@ export const head_thumbnail = css({
   flexShrink: 0,
   // 広い時は左に固定幅で縦に伸ばす（カード端まで余白なし）
   '@container (min-width: 560px)': {
-    width: '[300px]',
+    width: '[255px]',
     aspectRatio: '[auto]',
     alignSelf: 'stretch',
-    minHeight: '[220px]',
+    minHeight: '[187px]',
   },
 });
 
@@ -169,26 +173,29 @@ export const head_thumbnailPlaceholder = css({
   width: 'full',
   aspectRatio: '[16/9]',
   flexShrink: 0,
-  bgGradient: 'to-br',
-  gradientFrom: 'gray.50',
-  gradientTo: 'gray.200',
-  color: 'icon.muted',
   '@container (min-width: 560px)': {
-    width: '[300px]',
+    width: '[255px]',
     aspectRatio: '[auto]',
     alignSelf: 'stretch',
-    minHeight: '[220px]',
+    minHeight: '[187px]',
   },
 });
 
+/** 画像の無いカバー: システムの色＋白の斜線 */
+export const head_thumbnailPlaceholderWithTint = cx(
+  head_thumbnailPlaceholder,
+  systemTint,
+  systemText,
+);
+
 export const head_content = css({
   flex: '1',
-  minWidth: '[240px]',
+  minWidth: '[204px]',
   display: 'flex',
   flexDirection: 'column',
-  gap: '3',
+  gap: '2.5',
   // padding は content 側に持たせる（サムネは余白なし）
-  p: '5',
+  p: '4.5',
 });
 
 // シナリオ名の上の行。
@@ -201,7 +208,7 @@ export const head_topRow = css({
   '@container (min-width: 560px)': {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: '3',
+    gap: '2.5',
   },
 });
 
@@ -222,14 +229,14 @@ export const head_titleGroup = css({
 });
 
 export const head_title = css({
-  fontSize: '2xl',
+  fontSize: 'lg',
   fontWeight: 'bold',
   lineHeight: 'tight',
-  color: 'text.body',
+  color: 'text.title',
 });
 
 export const head_system = css({
-  fontSize: 'sm',
+  fontSize: 'xs',
   fontWeight: 'medium',
   color: 'text.secondary',
 });
@@ -241,7 +248,7 @@ export const head_tags = css({
 });
 
 export const head_description = css({
-  fontSize: 'sm',
+  fontSize: 'xs',
   lineHeight: 'relaxed',
   color: 'text.secondary',
 });
@@ -250,8 +257,8 @@ export const head_metaRow = css({
   display: 'flex',
   flexWrap: 'wrap',
   alignItems: 'center',
-  columnGap: '4',
-  rowGap: '3',
+  columnGap: '3.5',
+  rowGap: '2.5',
   mt: '1',
 });
 
@@ -259,7 +266,7 @@ export const head_metaRow = css({
 export const head_metaDivider = css({
   alignSelf: 'stretch',
   width: '[1px]',
-  bg: 'paperBorder.100',
+  bg: 'border.paper',
   flexShrink: 0,
 });
 
@@ -286,7 +293,7 @@ export const head_metaLabel = css({
 });
 
 export const head_metaValue = css({
-  fontSize: 'sm',
+  fontSize: 'xs',
   fontWeight: 'medium',
   color: 'text.body',
 });
@@ -321,20 +328,8 @@ export const head_thumbnailImage = css({
 });
 
 export const head_ratingText = css({
-  fontSize: 'sm',
+  fontSize: 'xs',
   color: 'text.secondary',
-});
-
-export const head_distribute = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  alignSelf: 'flex-start',
-  gap: '1',
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  color: 'primary.text',
-  textDecoration: 'none',
-  _hover: { textDecoration: 'underline' },
 });
 
 export const head_sourceRow = css({

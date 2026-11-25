@@ -437,7 +437,7 @@ export const ScenarioForm = ({ systems, tags }: ScenarioFormProps) => {
                   このサイトで配布されているシナリオはインポートから登録してください
                 </span>
               </div>
-              <Button variant="outline" status="primary" asChild>
+              <Button variant="outline" status="secondary" asChild>
                 <Link
                   href={`/scenarios/import?url=${encodeURIComponent(distributeUrl ?? '')}`}
                 >
@@ -451,7 +451,12 @@ export const ScenarioForm = ({ systems, tags }: ScenarioFormProps) => {
         {/* フッター */}
         <hr className={styles.form_divider} />
         <div className={styles.form_footer}>
-          <Button type="button" variant="ghost" onClick={handleCancel}>
+          <Button
+            type="button"
+            variant="ghost"
+            status="secondary"
+            onClick={handleCancel}
+          >
             キャンセル
           </Button>
           <Button

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 
 import { InterceptedDetailPresenceContext } from './_components/InterceptedDetailPresence';
@@ -8,8 +8,9 @@ import {
   type ScenarioListSession,
   ScenarioListSessionContext,
 } from './_components/ScenarioListSession';
-import { observeScrollFade } from './scrollFade';
 import * as styles from './styles';
+
+import { ScrollArea } from '@/components/elements/scroll-area';
 
 import type { ReactNode } from 'react';
 
@@ -26,26 +27,16 @@ export default function ScenariosLayout({
 }: ScenariosLayoutProps) {
   const pathname = usePathname();
   const [hasInterceptedDetail, setHasInterceptedDetail] = useState(false);
-  const detailPaneRef = useRef<HTMLElement>(null);
   const listSessionRef = useRef<ScenarioListSession>({
     snapshot: null,
     openedScenarioId: null,
     scrollTop: 0,
-    listPaneElement: null,
+    listScrollElement: null,
   });
   const listSession = listSessionRef.current;
   const isScenarioDetail = SCENARIO_DETAIL_PATH.test(pathname);
   const isPaneOpen = isScenarioDetail && hasInterceptedDetail;
   const isStandalone = pathname !== '/scenarios' && !isPaneOpen;
-
-  useEffect(() => {
-    const stopListFade = observeScrollFade(listSession.listPaneElement);
-    const stopDetailFade = observeScrollFade(detailPaneRef.current);
-    return () => {
-      stopListFade();
-      stopDetailFade();
-    };
-  }, [listSession]);
 
   return (
     <ScenarioListSessionContext.Provider value={listSession}>
@@ -57,10 +48,8 @@ export default function ScenariosLayout({
             className={`${styles.grid} ${isPaneOpen ? styles.twoPaneGrid : ''}`}
             data-pane-open={isPaneOpen}
           >
+            {/* 一覧の section 自体はスクロールさせない。スクロールは中の各領域（絞り込み・一覧・行一覧）が持つ */}
             <section
-              ref={(element) => {
-                listSession.listPaneElement = element;
-              }}
               aria-label={
                 isStandalone
                   ? isScenarioDetail
@@ -68,22 +57,24 @@ export default function ScenariosLayout({
                     : 'シナリオページ'
                   : 'シナリオ一覧'
               }
-              className={`${styles.listPane} ${styles.scrollFade} ${
-                isStandalone ? '' : styles.scrollingListPane
-              } ${
+              className={`${styles.listPane} ${
                 isStandalone || isPaneOpen ? '' : styles.singleListPane
               } ${isPaneOpen ? styles.listPaneWithDetail : ''}`}
             >
               {children}
             </section>
             <section
-              ref={detailPaneRef}
               aria-label="シナリオ詳細"
-              className={`${styles.detailPane} ${styles.scrollFade} ${
+              className={`${styles.detailPane} ${
                 isPaneOpen ? styles.detailPaneVisible : styles.detailPaneHidden
               }`}
             >
-              {detail}
+              <ScrollArea
+                className={styles.detailScrollArea}
+                viewportClassName={styles.detailScrollViewport}
+              >
+                {detail}
+              </ScrollArea>
             </section>
           </div>
         </div>

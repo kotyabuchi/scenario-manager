@@ -15,12 +15,15 @@ export class ScenarioDetailPage extends BasePage {
   readonly videoHeading: Locator;
   readonly reviewHeading: Locator;
   readonly toc: Locator;
+  /** 詳細ペインのスクロール領域（2ペイン時。ScrollArea のスクロール要素） */
+  readonly scrollArea: Locator;
   readonly tocTrigger: Locator;
 
   constructor(page: Page) {
     super(page);
 
     this.pane = page.getByRole('region', { name: 'シナリオ詳細' });
+    this.scrollArea = this.pane.locator('[data-can-scroll-down]').first();
     this.title = this.pane.getByRole('heading', { level: 1 });
     this.closeControl = this.pane
       .getByRole('button', { name: '閉じる' })
