@@ -136,6 +136,64 @@ GitHub の Issue 検索のように、検索欄に `author:山田 tags:ホラー
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成
 
+## Batch 4: 検索欄の補完とフィルター要素の強調表示
+
+Batch 3 の検索欄（一覧・2ペイン左の両方）に、キーと値の補完と、フィルター要素の見た目の区別を足す。
+
+決定事項（ユーザー確認済み）:
+
+| 項目 | 方針 |
+|------|------|
+| 補完の対象 | キー（`author:` `tags:` `system:` `players:` `time:` `is:`）と、候補が分かっている値（`tags:` → タグ名、`system:` → システム名、`is:` → `fav` `played` `unplayed`） |
+| 候補の表示 | 入力欄の下に一覧で出す。既定で一番上を選択 |
+| キー操作 | ↑↓ で選択（端で先頭・末尾へ回る）、Tab と Enter で補完、Esc で候補を閉じる。候補がないときの Enter は検索 |
+| 強調表示 | 文字の背景に色を敷く（GitHub の検索と同じ方式）。入力欄は普通の文字入力のまま |
+| 見た目の正典 | `docs/redegins/green-tone/mock/search-completion.mock.html`。候補の選択中の行は淡い背景だけで示す（左の線は付けない） |
+
+### Step 4-1. 補完候補の算出（純関数）
+
+- 対象ファイル: `src/app/(main)/scenarios/searchQuery.ts`（または同階層の `searchCompletion.ts`）, テスト
+- 変更内容:
+  - `getSearchCompletions(text, caret, { systems, tags }): { range: [start, end]; items: { label; insertText; description? }[] }` … カーソル位置の語を見て候補を返す。
+    - `:` を含まない語で、いずれかのキーの先頭と一致（大文字小文字を区別しない、1文字以上）→ キーの候補（説明付き。例「author: 作者名」）。`insertText` は `author:` のようにコロンまで。
+    - `tags:` `system:` の後ろ（カンマ区切りの最後の項目）→ 名前の候補。NFKC＋小文字化して前方一致を先に、部分一致を後に並べ、最大8件。既に同じ語に書いた名前は除く。空白・カンマを含む名前は `"..."` で囲んで挿入。
+    - `is:` の後ろ → `fav` `played` `unplayed`（説明: お気に入り・プレイ済み・未プレイ）。
+    - `author:` `players:` `time:` の値は候補なし。
+  - 候補を適用した結果を返す `applySearchCompletion(text, completion, item): { text; caret }`。キーを補完したらカーソルはコロンの直後（値の候補が続けて出る）。値を補完したら後ろに空白を1つ足す。
+  - テスト: キーの前方一致、別名、値の前方・部分一致の順序、カンマ区切りの途中、引用符が要る名前、`is:`、候補なしのキー、カーソルが語の途中にある場合。
+
+### Step 4-2. 候補の一覧とキー操作
+
+- 対象ファイル: Batch 3 の検索欄のコンポーネント（`ScenarioKeywordSearch.tsx`、2ペイン左の検索欄）, 必要なら共通化した `SearchQueryInput`（`_components/` 配下。2画面で使うため）
+- 変更内容:
+  - ARIA の combobox パターン: 入力に `role="combobox"` `aria-expanded` `aria-controls` `aria-activedescendant`、候補は `role="listbox"` / `role="option"`。アクセシブル名「フリーワード検索」は維持。
+  - 日本語入力の変換中（`isComposing`）はキー操作を横取りしない。
+  - 候補はマウスでも選べる（クリックで補完、フォーカスは入力欄に残す）。入力欄からフォーカスが外れたら閉じる。
+  - 既存の部品で賄えるか先に確認する（Ark UI の Combobox は「値を1つ選ぶ」部品で、文中の語の補完には合わない見込み。合わなければ ARIA パターンで自作し、その理由をコメントに残す）。
+
+### Step 4-3. フィルター要素の強調表示
+
+- 変更内容:
+  - 入力欄の背後に、同じ文字・余白・フォントの「写し」を重ね、Batch 1 の字句解析でフィルター要素と判定した範囲に角丸の背景色を敷く（写しの文字は透明。入力欄の背景は透明にし、文字とカーソルは入力欄のものを見せる）。
+  - 入力欄の横スクロールに写しを追従させる。
+  - 色はセマンティックトークン（例: 通常の要素は `bg.subtle` 系、見つからない名前は `bg.error` 系）。文字位置がずれるため、ブロックの左右に余白は付けない。
+  - 写しは `aria-hidden`。
+
+### Step 4-4. Story とテスト
+
+- コンポーネントテスト: ↑↓・Tab・Enter・Esc、変換中の Enter を横取りしない、クリックで補完、キー補完後に値の候補が出る。
+- Story: 候補一覧が開いた状態（キー・タグ・`is:`）、強調表示（通常・見つからない名前）。
+- E2E: `ta` と入力 → Tab で `tags:` → 既存タグの先頭文字 → Enter で補完 → Enter で検索、左のタグにチェックが付く。
+
+### Review Checkpoint: Batch 4
+
+- [ ] `pnpm check` 通過
+- [ ] `pnpm vitest` 関連テスト通過
+- [ ] `pnpm test:e2e:dev e2e/scenarios` 通過
+- [ ] `/review-diff` 実行
+- [ ] 指摘修正
+- [ ] レビュー通過後にコミット作成
+
 ## ファイル一覧
 
 | ファイル | 種別 | Batch |

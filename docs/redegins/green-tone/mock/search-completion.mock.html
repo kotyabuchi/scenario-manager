@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>検索欄の補完と強調表示（モック）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap">
+<style>
+/* 値はアプリのトークン（緑のトーン, tone.ts）から求めた近似値 */
+:root {
+  --page: oklch(0.913 0.0072 155);       /* bg.page = mist.150 */
+  --panel: oklch(1 0 0 / 0.45);          /* bg.panel = whiteA.45 */
+  --card: oklch(0.987 0.0017 155);       /* bg.card = mist.0 */
+  --subtle: oklch(0.954 0.005 155);      /* bg.subtle = mist.75 */
+  --muted: oklch(0.936 0.0068 155);      /* bg.muted = mist.100 */
+  --paper: oklch(0.914 0.0077 155);      /* border.paper = mist.200 */
+  --title: oklch(0.221 0.017 155);       /* text.title = mist.900 */
+  --body: oklch(0.347 0.023 155);        /* text.body = mist.800 */
+  --secondary: oklch(0.51 0.016 155);    /* text.secondary = mist.600 */
+  --accent: oklch(0.38 0.055 155);       /* primary.default = accent.500 */
+  --accent-soft: oklch(0.38 0.055 155 / 0.1);
+  --token-key: oklch(0.38 0.055 155 / 0.16);
+  --token-value: oklch(0.38 0.055 155 / 0.08);
+  --error-bg: oklch(0.965 0.018 20);     /* bg.error = red.50 */
+  --error-key: oklch(0.875 0.055 20 / 0.7);
+  --error-line: oklch(0.585 0.097 20);
+  --menu-shadow: 0 4px 16px oklch(0 0 0 / 0.08);
+  --font: "Noto Sans JP", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 40px 48px 64px;
+  background: var(--page);
+  font-family: var(--font);
+  color: var(--body);
+}
+h1 { margin: 0 0 6px; font-size: 20px; color: var(--title); }
+.lead { margin: 0 0 28px; font-size: 13px; color: var(--secondary); line-height: 1.7; }
+h2 { margin: 0 0 4px; font-size: 14px; color: var(--title); }
+.note { margin: 0 0 14px; font-size: 12px; color: var(--secondary); line-height: 1.6; }
+
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 560px)); gap: 28px; }
+.live { max-width: 1148px; margin-bottom: 36px; }
+
+/* 一覧パネル（実画面の panel） */
+.panel {
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.5);
+  border-radius: 28px;
+  padding: 28px;
+  min-height: 300px;
+}
+
+/* 検索欄（Input appearance="onPanel" size="lg"） */
+.search { position: relative; }
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--paper);
+}
+.field.focus { box-shadow: inset 0 0 0 1px var(--paper), 0 0 0 2px var(--accent); }
+.field svg { flex-shrink: 0; color: var(--secondary); }
+.box { position: relative; flex: 1; min-width: 0; height: 100%; }
+
+/* 強調表示: 背後の「写し」に背景だけを描き、文字は入力欄のものを見せる */
+/* flex にすると要素間の空白だけのテキストが消えて位置がずれるため、block＋行の高さで中央に置く */
+.mirror, .text {
+  position: absolute;
+  inset: 0;
+  display: block;
+  font: 400 14px/48px var(--font);
+  letter-spacing: normal;
+  white-space: pre;
+  overflow: hidden;
+}
+.mirror { color: transparent; pointer-events: none; }
+.text { color: var(--body); }
+.text .caret {
+  display: inline-block;
+  width: 1px;
+  height: 18px;
+  margin: 0 -0.5px;
+  background: var(--title);
+  vertical-align: middle;
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+.placeholder { color: var(--secondary); }
+
+/* 文字位置をずらさないため、余白は付けず背景と角丸だけ */
+.tk-key, .tk-val { box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 3px 0; }
+.tk-key { background: var(--token-key); border-radius: 4px 0 0 4px; }
+.tk-val { background: var(--token-value); border-radius: 0 4px 4px 0; }
+.tk-key.solo { border-radius: 4px; }
+.tk-err.tk-key { background: var(--error-key); }
+.tk-err.tk-val {
+  background: var(--error-bg);
+  text-decoration: underline wavy var(--error-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.live-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  font: 400 14px/1 var(--font);
+  letter-spacing: normal;
+  color: var(--body);
+  outline: none;
+}
+.live-input::placeholder { color: var(--secondary); }
+
+.hint-kbd { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--secondary); white-space: nowrap; }
+kbd {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--muted);
+  font: 500 12px var(--font);
+  color: var(--body);
+}
+
+/* 構文のヒント（aria-describedby） */
+.syntax { margin: 8px 2px 0; font-size: 12px; color: var(--secondary); }
+.syntax code { font-family: var(--font); color: var(--body); background: var(--muted); padding: 1px 5px; border-radius: 4px; }
+
+/* 見つからない名前のメッセージ（role="status"） */
+.status { display: flex; align-items: center; gap: 6px; margin: 8px 2px 0; font-size: 12px; color: var(--error-line); }
+
+/* 候補の一覧（role="listbox"） */
+.list {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 6px);
+  left: 0;
+  width: min(100%, 360px);
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: var(--menu-shadow);
+}
+.list-head { padding: 6px 10px 4px; font-size: 11px; font-weight: 600; color: var(--secondary); letter-spacing: 0.04em; }
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--body);
+  cursor: pointer;
+}
+/* 選択中は淡い背景だけで示す（左の線は付けない） */
+.opt[aria-selected="true"] { background: var(--subtle); }
+.opt:hover:not([aria-selected="true"]) { background: oklch(0.954 0.005 155 / 0.6); }
+.opt .label { font-weight: 600; color: var(--title); }
+.opt .label mark { background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.opt .desc { margin-left: auto; font-size: 12px; color: var(--secondary); white-space: nowrap; }
+.opt .tab { margin-left: 6px; opacity: 0; }
+.opt[aria-selected="true"] .tab { opacity: 1; }
+.list-foot {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+  padding: 8px 10px 4px;
+  border-top: 1px solid var(--paper);
+  font-size: 11px;
+  color: var(--secondary);
+}
+.list-foot kbd { font-size: 11px; padding: 1px 5px; }
+
+/* 下に並ぶ一覧の気配（モックの文脈用） */
+.ghost { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 22px; }
+.ghost div { height: 72px; border-radius: 16px; background: var(--card); opacity: 0.7; }
+</style>
+</head>
+<body>
+<h1>検索欄の補完とフィルター要素の強調表示</h1>
+<p class="lead">
+  一覧パネルの検索欄（2ペイン左の検索欄も同じ見た目）。候補は入力欄の下に出し、既定で一番上を選ぶ。↑↓ で選択、Tab / Enter で補完、Esc で閉じる。<br>
+  フィルター要素は文字の背景に色を敷く（キー部分は濃く、値部分は淡く）。見つからない名前は赤系の背景と波線。文字位置がずれるため、左右に余白は付けない。
+</p>
+
+<section class="live">
+  <h2>操作できる見本</h2>
+  <p class="note">実際に入力できます。<code>ta</code> → Tab、<code>tags:ホ</code>、<code>is:</code>、<code>tags:存在しない</code> などを試してください（タグ・システムは架空のデータ）。</p>
+  <div class="panel" style="min-height: 360px">
+    <div class="search" id="live">
+      <div class="field" id="liveField">
+        <svg width="18" height="18" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg>
+        <div class="box">
+          <div class="mirror" id="liveMirror" aria-hidden="true"></div>
+          <input class="live-input" id="liveInput" role="combobox" aria-label="フリーワード検索" aria-autocomplete="list" aria-expanded="false" aria-controls="liveList" aria-describedby="liveSyntax" placeholder="シナリオ名・作者・タグで検索" autocomplete="off" spellcheck="false">
+        </div>
+        <span class="hint-kbd"><kbd>Enter</kbd>で検索</span>
+      </div>
+      <p class="syntax" id="liveSyntax">例: <code>author:作者名</code> <code>tags:タグ1,タグ2</code> <code>is:fav</code></p>
+      <div class="status" id="liveStatus" role="status"></div>
+      <div class="list" id="liveList" role="listbox" hidden></div>
+    </div>
+    <div class="ghost" aria-hidden="true"><div></div><div></div></div>
+  </div>
+</section>
+
+<div class="grid">
+  <!-- 1. キーの補完 -->
+  <section>
+    <h2>1. キーの補完</h2>
+    <p class="note">「ta」まで入力。キーの候補を説明付きで出す。Tab で <code>tags:</code> になり、続けて値の候補が出る。</p>
+    <div class="panel">
+      <div class="search">
+        <div class="field focus">
+          <svg width="18" height="18" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg>
+          <div class="box"><div class="text">深海 ta<span class="caret"></span></div></div>
+          <span class="hint-kbd"><kbd>Enter</kbd>で検索</span>
+        </div>
+        <div class="list" role="listbox">
+          <div class="list-head">絞り込み</div>
+          <div class="opt" aria-selected="true"><span class="label"><mark>ta</mark>gs:</span><span class="desc">タグ名（カンマで複数）</span><kbd class="tab">Tab</kbd></div>
+          <div class="list-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 選択</span><span><kbd>Tab</kbd> 補完</span><span><kbd>Esc</kbd> 閉じる</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 値の補完（タグ） -->
+  <section>
+    <h2>2. 値の補完（タグ）</h2>
+    <p class="note"><code>tags:ホ</code> まで入力。前方一致を先に、部分一致を後に並べる（最大8件）。既に書いたタグは除く。</p>
+    <div class="panel">
+      <div class="search">
+        <div class="field focus">
+          <svg width="18" height="18" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg>
+          <div class="box">
+            <div class="mirror" aria-hidden="true">深海 <span class="tk-key">tags:</span><span class="tk-val">探索,ホ</span></div>
+            <div class="text">深海 tags:探索,ホ<span class="caret"></span></div>
+          </div>
+          <span class="hint-kbd"><kbd>Enter</kbd>で検索</span>
+        </div>
+        <div class="list" role="listbox">
+          <div class="list-head">タグ</div>
+          <div class="opt" aria-selected="true"><span class="label"><mark>ホ</mark>ラー</span><span class="desc">42件</span><kbd class="tab">Tab</kbd></div>
+          <div class="opt" aria-selected="false"><span class="label"><mark>ホ</mark>ラー（軽め）</span><span class="desc">9件</span><kbd class="tab">Tab</kbd></div>
+          <div class="opt" aria-selected="false"><span class="label">サイコ<mark>ホ</mark>ラー</span><span class="desc">6件</span><kbd class="tab">Tab</kbd></div>
+          <div class="opt" aria-selected="false"><span class="label">和風<mark>ホ</mark>ラー</span><span class="desc">4件</span><kbd class="tab">Tab</kbd></div>
+          <div class="list-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 選択</span><span><kbd>Tab</kbd> 補完</span><span><kbd>Esc</kbd> 閉じる</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 値の補完（is:） -->
+  <section>
+    <h2>3. 値の補完（分類）</h2>
+    <p class="note"><code>is:</code> を確定した時点で、選べる値を説明付きで出す。</p>
+    <div class="panel">
+      <div class="search">
+        <div class="field focus">
+          <svg width="18" height="18" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg>
+          <div class="box">
+            <div class="mirror" aria-hidden="true"><span class="tk-key">author:</span><span class="tk-val">山田</span> <span class="tk-key solo">is:</span></div>
+            <div class="text">author:山田 is:<span class="caret"></span></div>
+          </div>
+          <span class="hint-kbd"><kbd>Enter</kbd>で検索</span>
+        </div>
+        <div class="list" role="listbox">
+          <div class="list-head">分類</div>
+          <div class="opt" aria-selected="false"><span class="label">fav</span><span class="desc">お気に入り</span><kbd class="tab">Tab</kbd></div>
+          <div class="opt" aria-selected="true"><span class="label">played</span><span class="desc">プレイ済み</span><kbd class="tab">Tab</kbd></div>
+          <div class="opt" aria-selected="false"><span class="label">unplayed</span><span class="desc">未プレイ</span><kbd class="tab">Tab</kbd></div>
+          <div class="list-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 選択</span><span><kbd>Tab</kbd> 補完</span><span><kbd>Esc</kbd> 閉じる</span></div>
+        </div>
+      </div>
+      <p class="note" style="margin-top: 150px">↓ を1回押して「played」を選んだ状態。</p>
+    </div>
+  </section>
+
+  <!-- 4. 確定後の強調表示 -->
+  <section>
+    <h2>4. 確定後の強調表示</h2>
+    <p class="note">検索後（候補なし）。フィルター要素は背景で区切り、自由文字列は普通の文字のまま。見つからない名前は赤系＋波線と、下にメッセージ。</p>
+    <div class="panel">
+      <div class="search">
+        <div class="field">
+          <svg width="18" height="18" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg>
+          <div class="box">
+            <div class="mirror" aria-hidden="true">深海 <span class="tk-key">tags:</span><span class="tk-val">ホラー,探索</span> <span class="tk-key">players:</span><span class="tk-val">2-4</span> <span class="tk-key tk-err">tags:</span><span class="tk-val tk-err">深淵系</span></div>
+            <div class="text">深海 tags:ホラー,探索 players:2-4 tags:深淵系</div>
+          </div>
+          <span class="hint-kbd"><kbd>Enter</kbd>で検索</span>
+        </div>
+        <p class="syntax">例: <code>author:作者名</code> <code>tags:タグ1,タグ2</code> <code>is:fav</code></p>
+        <div class="status" role="status">
+          <svg width="14" height="14" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm-8-80V80a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,172Z"/></svg>
+          タグ『深淵系』は見つかりません
+        </div>
+      </div>
+      <div class="ghost" aria-hidden="true"><div></div><div></div></div>
+    </div>
+  </section>
+</div>
+
+<script>
+// ===== 操作できる見本（モック用の簡易実装。本実装は searchQuery.ts の字句解析を使う） =====
+const KEYS = [
+  { key: 'author', desc: '作者名（部分一致）' },
+  { key: 'tags', desc: 'タグ名（カンマで複数）' },
+  { key: 'system', desc: 'システム名' },
+  { key: 'players', desc: '人数（例 2-4）' },
+  { key: 'time', desc: '時間（例 2-4）' },
+  { key: 'is', desc: '分類' },
+];
+const VALUES = {
+  tags: [['ホラー', 42], ['ホラー（軽め）', 9], ['サイコホラー', 6], ['和風ホラー', 4], ['探索', 38], ['推理', 27], ['シティ', 31], ['ほのぼの', 12], ['戦闘あり', 18], ['ロールプレイ重視', 22]],
+  system: [['クトゥルフ神話TRPG', 52], ['エモクロアTRPG', 31], ['マーダーミステリー', 18], ['インセイン', 14], ['シノビガミ', 9]],
+  is: [['fav', 'お気に入り'], ['played', 'プレイ済み'], ['unplayed', '未プレイ']],
+};
+const ALIAS = { tag: 'tags', systems: 'system' };
+const KNOWN = { tags: new Set(VALUES.tags.map((v) => v[0])), system: new Set(VALUES.system.map((v) => v[0])) };
+
+const input = document.getElementById('liveInput');
+const mirror = document.getElementById('liveMirror');
+const list = document.getElementById('liveList');
+const field = document.getElementById('liveField');
+const status = document.getElementById('liveStatus');
+let items = [];
+let active = 0;
+let range = [0, 0];
+
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+const norm = (s) => s.normalize('NFKC').toLowerCase();
+
+const renderMirror = () => {
+  const missing = [];
+  const html = input.value.split(/(\s+)/).map((part) => {
+    const m = /^([A-Za-z]+):(.*)$/.exec(part);
+    if (!m) return esc(part);
+    const key = ALIAS[m[1].toLowerCase()] ?? m[1].toLowerCase();
+    if (!KEYS.some((k) => k.key === key)) return esc(part);
+    const names = m[2].split(',').filter(Boolean);
+    const bad = KNOWN[key] && names.some((n) => !KNOWN[key].has(n));
+    if (bad) names.filter((n) => !KNOWN[key].has(n)).forEach((n) => missing.push(`${key === 'tags' ? 'タグ' : 'システム'}『${n}』`));
+    const cls = bad ? ' tk-err' : '';
+    return m[2] === ''
+      ? `<span class="tk-key solo${cls}">${esc(m[1])}:</span>`
+      : `<span class="tk-key${cls}">${esc(m[1])}:</span><span class="tk-val${cls}">${esc(m[2])}</span>`;
+  }).join('');
+  mirror.innerHTML = html;
+  mirror.scrollLeft = input.scrollLeft;
+  status.textContent = missing.length ? `${missing.join('・')}は見つかりません` : '';
+};
+
+const highlight = (label, q) => {
+  const i = norm(label).indexOf(norm(q));
+  if (!q || i < 0) return esc(label);
+  return `${esc(label.slice(0, i))}<mark>${esc(label.slice(i, i + q.length))}</mark>${esc(label.slice(i + q.length))}`;
+};
+
+const compute = () => {
+  const caret = input.selectionStart ?? input.value.length;
+  const before = input.value.slice(0, caret);
+  const start = before.search(/\S+$/);
+  if (start < 0) return [];
+  const word = before.slice(start);
+  const m = /^([A-Za-z]+):(.*)$/.exec(word);
+  if (!m) {
+    range = [start, caret];
+    return KEYS.filter((k) => k.key.startsWith(word.toLowerCase())).map((k) => ({
+      head: '絞り込み', html: highlight(`${k.key}:`, word), desc: k.desc, insert: `${k.key}:`, chain: true,
+    }));
+  }
+  const key = ALIAS[m[1].toLowerCase()] ?? m[1].toLowerCase();
+  const pool = VALUES[key];
+  if (!pool) return [];
+  const parts = m[2].split(',');
+  const q = parts[parts.length - 1];
+  const used = new Set(parts.slice(0, -1));
+  range = [caret - q.length, caret];
+  const cand = pool.filter(([name]) => !used.has(name) && norm(name).includes(norm(q)));
+  // 前方一致を先に、部分一致を後に（同じ順位は元の並びを保つ）
+  const rank = (name) => (norm(name).startsWith(norm(q)) ? 0 : 1);
+  cand.sort((a, b) => rank(a[0]) - rank(b[0]));
+  return cand.slice(0, 8).map(([name, extra]) => ({
+    head: key === 'tags' ? 'タグ' : key === 'system' ? 'システム' : '分類',
+    html: highlight(name, q), desc: typeof extra === 'number' ? `${extra}件` : extra, insert: `${name} `, chain: false,
+  }));
+};
+
+const renderList = () => {
+  if (!items.length) { list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); return; }
+  list.hidden = false;
+  input.setAttribute('aria-expanded', 'true');
+  list.innerHTML = `<div class="list-head">${items[0].head}</div>` + items.map((it, i) =>
+    `<div class="opt" role="option" id="opt-${i}" aria-selected="${i === active}" data-i="${i}"><span class="label">${it.html}</span><span class="desc">${esc(String(it.desc))}</span><kbd class="tab">Tab</kbd></div>`
+  ).join('') + `<div class="list-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 選択</span><span><kbd>Tab</kbd> 補完</span><span><kbd>Esc</kbd> 閉じる</span></div>`;
+  input.setAttribute('aria-activedescendant', `opt-${active}`);
+};
+
+const refresh = () => { items = compute(); active = 0; renderList(); renderMirror(); };
+
+const apply = (i) => {
+  const it = items[i];
+  const v = input.value;
+  input.value = v.slice(0, range[0]) + it.insert + v.slice(range[1]);
+  const caret = range[0] + it.insert.length;
+  input.setSelectionRange(caret, caret);
+  refresh();
+  if (!it.chain) { items = []; renderList(); }
+};
+
+input.addEventListener('input', refresh);
+input.addEventListener('click', refresh);
+input.addEventListener('scroll', () => { mirror.scrollLeft = input.scrollLeft; });
+input.addEventListener('focus', () => field.classList.add('focus'));
+input.addEventListener('blur', () => { field.classList.remove('focus'); setTimeout(() => { items = []; renderList(); }, 100); });
+input.addEventListener('keydown', (e) => {
+  if (e.isComposing) return;
+  if (!items.length) { if (e.key === 'Enter') { e.preventDefault(); renderMirror(); } return; }
+  if (e.key === 'ArrowDown') { e.preventDefault(); active = (active + 1) % items.length; renderList(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); active = (active - 1 + items.length) % items.length; renderList(); }
+  else if (e.key === 'Tab' || e.key === 'Enter') { e.preventDefault(); apply(active); }
+  else if (e.key === 'Escape') { e.preventDefault(); items = []; renderList(); }
+});
+list.addEventListener('mousedown', (e) => {
+  const opt = e.target.closest('.opt');
+  if (!opt) return;
+  e.preventDefault();
+  apply(Number(opt.dataset.i));
+});
+renderMirror();
+</script>
+</body>
+</html>
