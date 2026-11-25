@@ -28,6 +28,7 @@ const PREAMBLE = '.claude/harness/agents-preamble.md';
 // Claude 運用系（plan-mode / agent-strategy / tdd-workflow）と
 // Claude ツール固有（bash-rules）は Codex には無関係なため意図的に除外する。
 const RULES = [
+  'engineering-principles.md',
   'coding-standards.md',
   'typescript-rules.md',
   'react-rules.md',

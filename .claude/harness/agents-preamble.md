@@ -6,6 +6,18 @@ This file provides guidance to Codex agents working with code in this repository
 
 TRPG（テーブルトークRPG）のシナリオとセッションを管理するWebアプリケーション。
 
+## OpenPencilでのデザイン作業
+
+UIの新規作成・見た目の改修では `docs/designs/openpencil/README.md` と `project.json` を参照する。
+OpenPencilライブラリへの部品追加・更新・取り込み不具合の修正には `$scenario-manager-openpencil-components`（`.codex/skills/scenario-manager-openpencil-components/SKILL.md`）を使用する。正本は `.claude/skills/openpencil-components/`。既存インスタンスの文字編集・配置だけでは追加用の全件再生成を始めない。
+OpenPencilの並列作業では、親が専用コピー・担当範囲・統合を管理し、サブエージェントは割り当てられたコピーだけを編集・提出する。共有契約・完成ライブラリ・共通設定は親だけが統合ロック内で更新する。手順は上記スキルの `references/parallel-work.md` に従う。
+実装部品はStorybook、トークンはPanda設定を正本とし、`pnpm design:check` で生成した契約が最新か確認する。
+Button・Selectは `docs/designs/openpencil/library/scenario-manager-ui.fig` の部品セットからインスタンス化し、`pnpm design:library:check` で契約・生成元・検証結果を確認する。文字はLabel・LoadingText・Valueプロパティ、見た目は登録済みバリアントで変更し、部品を切り離して描き直さない。
+部品の対応・バリアント・参照トークンをAIの推測で作り直さない。未変換値は `unsupported-tokens.json` を確認する。
+採取した現状画面は承認済みデザインではない。採用する `.fig`・フレームID・PNG・画面幅を固定し、実装後に画像比較する。
+ユーザーが採用した基準画像・承認状態・比較閾値を、検証を通す目的で変更しない。
+OpenPencilの出力コードを既存のArk UI・PandaCSSの代わりに導入せず、登録済みコンポーネントへ対応付ける。
+
 ## Communication Style
 
 - ユーザーの提案や意見に対して、技術的に問題がある場合は明確に反論すること

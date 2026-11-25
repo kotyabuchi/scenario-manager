@@ -75,6 +75,7 @@ src/
 
 | ルールファイル | 内容 |
 |---------------|------|
+| `engineering-principles.md` | 開発の原則（後方互換を残さない、最小実装、段階的成長、暫定案禁止、既存依存・成熟ライブラリ優先）。他のルールより優先 |
 | `coding-standards.md` | 命名規則、Import順序、コメント、Git |
 | `typescript-rules.md` | 型厳格さ、Single Source of Truth |
 | `react-rules.md` | コンポーネント定義、楽観的更新 |
