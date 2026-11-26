@@ -130,12 +130,29 @@ describe('検索欄の補完候補', () => {
   });
 
   it.each([
-    'tags:ホラー',
-    'tags:推理,ﾎﾗｰ',
     'system:CoC',
     'is:fav',
-  ])('%s の既知の値を書き終えた位置では候補を出さない', (text) => {
+  ])('%s の既知の値を書き終え、ほかに当てはまる名前がなければ候補を出さない', (text) => {
     expect(complete(text).items).toEqual([]);
+  });
+
+  it.each([
+    'tags:ホラー',
+    'tags:推理,ﾎﾗｰ',
+  ])('%s のように書き終えた名前は外し、それを含む長い名前は候補に残す', (text) => {
+    const completion = complete(text);
+    expect(completion.items.map(({ label }) => label)).toEqual([
+      'ホラー（軽め）',
+      'サイコホラー',
+    ]);
+    expect(completion.isComplete).toBe(true);
+  });
+
+  it('値の途中やキーの候補では書き終えた扱いにしない', () => {
+    expect(complete('tags:ホラ').isComplete).toBe(false);
+    expect(complete('tags:ホラー', 'tags:ホ'.length).isComplete).toBe(false);
+    expect(complete('is:pla').isComplete).toBe(false);
+    expect(complete('ta').isComplete).toBe(false);
   });
 
   it('既知の値の途中にカーソルを置くと補完候補を返す', () => {

@@ -97,6 +97,32 @@ describe('SearchQueryInput', () => {
     expect(onSubmit).toHaveBeenCalledOnce();
   });
 
+  it('キーの候補が出ていても Enter は補完せずに検索する（Tab だけで補完する）', async () => {
+    const { input, user, onSubmit } = setup();
+    await user.type(input, 'time');
+    expect(getSelected()).toHaveTextContent('time:');
+    await user.keyboard('{Enter}');
+    expect(input).toHaveValue('time');
+    expect(onSubmit).toHaveBeenCalledOnce();
+  });
+
+  it('書き終えた値では長い名前の候補を出したまま、Enter は補完せずに検索する', async () => {
+    const { input, user, onSubmit } = setup();
+    await user.type(input, 'is:played');
+    expect(getSelected()).toHaveTextContent('unplayed');
+    await user.keyboard('{Enter}');
+    expect(input).toHaveValue('is:played');
+    expect(onSubmit).toHaveBeenCalledOnce();
+  });
+
+  it('書き終えた値でも Tab なら選択中の長い名前に補完する', async () => {
+    const { input, user, onSubmit } = setup();
+    await user.type(input, 'is:played');
+    await user.keyboard('{Tab}');
+    expect(input).toHaveValue('is:unplayed ');
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it('Escape と blur で閉じ、候補が閉じていれば Tab はフォーカスを移す', async () => {
     const { input, user, onSubmit } = setup();
     await user.type(input, 'is:');

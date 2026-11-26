@@ -75,6 +75,11 @@ type SearchCompletion = {
   kind: CompletionKind | null;
   range: TextRange;
   items: SearchCompletionItem[];
+  /**
+   * カーソル位置の値が既知の名前と完全に一致し、書き終えている。
+   * このとき Enter は補完せずに検索する（長い名前の候補は Tab で選べる）
+   */
+  isComplete: boolean;
 };
 type SearchQueryHighlight = {
   key: TextRange;
@@ -521,7 +526,8 @@ const getNameCompletions = (
 
   for (const { name, description } of names) {
     const normalized = normalizeName(name);
-    if (shouldHideExact && normalized === prefix) return [];
+    // 書き終えた名前そのものは候補から外すが、それを含む長い名前（Cthulhu → Cthulhu神話）は残す
+    if (shouldHideExact && normalized === prefix) continue;
     const offset = normalized.indexOf(prefix);
     if (offset < 0 || seen.has(normalized)) continue;
     const matches = offset === 0 ? startsWith : includes;
@@ -533,7 +539,7 @@ const getNameCompletions = (
       match: getNameMatch(name, offset, prefix.length),
       ...(isNotNil(description) ? { description } : {}),
     });
-    if (startsWith.length === MAX_NAME_COMPLETIONS && !shouldHideExact) break;
+    if (startsWith.length === MAX_NAME_COMPLETIONS) break;
   }
 
   return [...startsWith, ...includes].slice(0, MAX_NAME_COMPLETIONS);
@@ -552,6 +558,7 @@ export const getSearchCompletions = (
     kind: null,
     range: [caret, caret],
     items: [],
+    isComplete: false,
   };
   if (isNil(tokenRange)) return empty;
 
@@ -562,6 +569,7 @@ export const getSearchCompletions = (
       kind: 'key',
       range: tokenRange,
       items: getKeyCompletions(token.slice(0, caret - start).toLowerCase()),
+      isComplete: false,
     };
   }
 
@@ -573,14 +581,16 @@ export const getSearchCompletions = (
 
   if (syntax.key === SEARCH_KEYS.is) {
     const partial = decodeQuotedValue(text.slice(valueStart, caret));
+    const isComplete = caret === end && isScenarioCategory(partial);
     return {
       kind: 'category',
       range: [valueStart, end],
       items: getNameCompletions(
         categoryNames,
         normalizeName(partial),
-        caret === end && isScenarioCategory(partial),
+        isComplete,
       ),
+      isComplete,
     };
   }
 
@@ -604,15 +614,16 @@ export const getSearchCompletions = (
       .map((range) => normalizeName(decodeQuotedValue(value.slice(...range)))),
   );
 
+  const names = isTag ? tags : systems;
+  const isAtItemEnd = valueCaret === itemEnd;
   return {
     kind: isTag ? 'tag' : 'system',
     range: [valueStart + itemStart, valueStart + itemEnd],
-    items: getNameCompletions(
-      isTag ? tags : systems,
-      prefix,
-      valueCaret === itemEnd,
-      selectedNames,
-    ),
+    items: getNameCompletions(names, prefix, isAtItemEnd, selectedNames),
+    isComplete:
+      isAtItemEnd &&
+      prefix !== '' &&
+      names.some(({ name }) => normalizeName(name) === prefix),
   };
 };
 

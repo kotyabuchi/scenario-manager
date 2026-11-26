@@ -156,6 +156,11 @@ export const useSearchCompletion = ({
         handleApply(activeItem);
         break;
       case 'Enter':
+        // 次の場合は補完せず、Enter をそのまま検索に回す（候補は Tab で選べる）
+        // - キーの候補（author: 等）: 自由な語として time や is を検索したいときに time: へ書き換わらないように
+        // - 値を書き終えている（is:played 等）: played を含む unplayed などの長い候補に書き換わらないように
+        if (completion?.kind === 'key' || completion?.isComplete === true)
+          break;
         event.preventDefault();
         handleApply(activeItem);
         break;
