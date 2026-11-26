@@ -32,7 +32,6 @@ export async function GET(request: NextRequest) {
     const userResult = await getUserByAuthUserId(authUser.id);
     if (userResult.success && !isNil(userResult.data)) {
       userId = userResult.data.userId;
-      params.userId = userId;
     }
   }
 

@@ -89,7 +89,7 @@ describe('toSearchParams', () => {
       expect(result.authorName).toBe('山田');
       expect(result.category).toBe('fav');
       expect(result.hasUnmatched).toBe(true);
-      expect(result.userId).toBeUndefined();
+      expect(result).not.toHaveProperty('userId');
     });
 
     it('空の作者・分類・未解決条件は検索条件へ追加しない', () => {
@@ -113,7 +113,7 @@ describe('toSearchParams', () => {
       expect(result.authorName).toBeUndefined();
       expect(result.category).toBeUndefined();
       expect(result.hasUnmatched).toBeUndefined();
-      expect(result.userId).toBeUndefined();
+      expect(result).not.toHaveProperty('userId');
     });
 
     it('空のパラメータは変換されない', () => {

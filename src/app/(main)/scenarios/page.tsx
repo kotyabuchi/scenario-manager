@@ -51,7 +51,6 @@ export default async function ScenariosPage({ searchParams }: PageProps) {
     const userResult = await getUserByAuthUserId(authUser.id);
     if (userResult.success && !isNil(userResult.data)) {
       userId = userResult.data.userId;
-      params.userId = userId;
     }
   }
 

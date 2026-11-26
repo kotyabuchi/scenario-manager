@@ -24,7 +24,6 @@ type SearchParams = {
   scenarioName?: string;
   authorName?: string;
   category?: ScenarioCategory;
-  userId?: string;
   hasUnmatched?: boolean;
   excludedSystemIds?: string[];
   excludedTagIds?: string[];

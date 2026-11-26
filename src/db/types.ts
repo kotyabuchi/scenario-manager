@@ -942,6 +942,7 @@ export type Database = {
         }[];
       };
       current_app_user_id: { Args: never; Returns: string };
+      escape_like_pattern: { Args: { p_value: string }; Returns: string };
       replace_availability_time_blocks: {
         Args: { p_session_id: string; p_time_blocks: Json; p_user_id: string };
         Returns: {
@@ -980,6 +981,54 @@ export type Database = {
         SetofOptions: {
           from: '*';
           to: 'game_schedule_time_blocks';
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      search_scenarios: {
+        Args: {
+          p_author?: string;
+          p_category?: string;
+          p_name?: string;
+          p_not_authors?: string[];
+          p_not_categories?: string[];
+          p_not_names?: string[];
+          p_not_system_ids?: string[];
+          p_not_tag_ids?: string[];
+          p_player_max?: number;
+          p_player_min?: number;
+          p_playtime_max_minutes?: number;
+          p_playtime_min_minutes?: number;
+          p_system_ids?: string[];
+          p_tag_ids?: string[];
+        };
+        Returns: {
+          author: string | null;
+          created_at: string;
+          created_by_id: string | null;
+          description: string | null;
+          distribute_url: string | null;
+          handout_type: Database['public']['Enums']['handout_type'];
+          max_player: number | null;
+          max_playtime: number | null;
+          min_player: number | null;
+          min_playtime: number | null;
+          name: string;
+          scenario_id: string;
+          scenario_image_url: string | null;
+          scenario_system_id: string;
+          sort_playtime_asc: number | null;
+          sort_playtime_desc: number | null;
+          source_fetched_at: string | null;
+          source_type:
+            | Database['public']['Enums']['scenario_source_type']
+            | null;
+          source_url: string | null;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: '*';
+          to: 'scenarios';
           isOneToOne: false;
           isSetofReturn: true;
         };
