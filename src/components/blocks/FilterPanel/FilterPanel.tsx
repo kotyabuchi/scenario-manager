@@ -1,7 +1,5 @@
 'use client';
 
-import { useId } from 'react';
-
 import { FilterCategoryRadioGroup } from './FilterCategoryRadioGroup';
 import { FilterCheckboxList } from './FilterCheckboxList';
 import { FilterRangeField } from './FilterRangeField';
@@ -58,7 +56,6 @@ export const FilterPanel = ({
     clearAll,
     activeFilterCount,
   } = filterState;
-  const conditionTitleId = useId();
   const commitOnEnd = mode === 'immediate';
 
   const player = useRangeSlider({
@@ -135,34 +132,26 @@ export const FilterPanel = ({
     return (
       <div className={styles.filterPanel({ variant })}>
         {categorySection}
-        <section
-          aria-labelledby={conditionTitleId}
-          className={styles.conditionSurface}
-        >
-          <h3 id={conditionTitleId} className={styles.conditionTitle}>
-            条件
-          </h3>
-          <FilterRangeField
-            label="プレイ人数"
-            valueText={formatRangeText(player.range, '人', PLAYER_MAX)}
-            value={player.range}
-            min={PLAYER_MIN}
-            max={PLAYER_MAX}
-            onValueChange={player.onValueChange}
-            onValueChangeEnd={player.onValueChangeEnd}
-            formatValue={formatPlayer}
-          />
-          <FilterRangeField
-            label="プレイ時間"
-            valueText={formatRangeText(playtime.range, '時間', PLAYTIME_MAX)}
-            value={playtime.range}
-            min={PLAYTIME_MIN}
-            max={PLAYTIME_MAX}
-            onValueChange={playtime.onValueChange}
-            onValueChangeEnd={playtime.onValueChangeEnd}
-            formatValue={formatPlaytime}
-          />
-        </section>
+        <FilterRangeField
+          label="プレイ人数"
+          valueText={formatRangeText(player.range, '人', PLAYER_MAX)}
+          value={player.range}
+          min={PLAYER_MIN}
+          max={PLAYER_MAX}
+          onValueChange={player.onValueChange}
+          onValueChangeEnd={player.onValueChangeEnd}
+          formatValue={formatPlayer}
+        />
+        <FilterRangeField
+          label="プレイ時間"
+          valueText={formatRangeText(playtime.range, '時間', PLAYTIME_MAX)}
+          value={playtime.range}
+          min={PLAYTIME_MIN}
+          max={PLAYTIME_MAX}
+          onValueChange={playtime.onValueChange}
+          onValueChangeEnd={playtime.onValueChangeEnd}
+          formatValue={formatPlaytime}
+        />
 
         {systemFilters}
         {tagFilters}

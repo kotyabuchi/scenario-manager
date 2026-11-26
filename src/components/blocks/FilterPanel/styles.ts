@@ -17,10 +17,10 @@ export const filterPanel = cva({
         gap: '5',
         padding: '0',
       },
-      // PC の常設絞り込みパネル（モックの .panel 内: 縦並び gap 28px）
+      // PC の常設絞り込みパネル（項目ごとの間隔 20px）
       panel: {
         width: 'full',
-        gap: '7',
+        gap: '5',
       },
     },
   },
@@ -116,26 +116,15 @@ export const sliderContainer = css({
 
 // ===== panel バリアント（PC の常設絞り込みパネル） =====
 
-// 「条件」カード（カード面。影・境界線なしで、パネルとの明るさの差で分ける）
-export const conditionSurface = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '4.5',
-  p: '5',
-  bg: 'card.bg',
-  borderRadius: '6',
-});
-
-export const conditionTitle = css({
-  fontSize: 'xs',
-  fontWeight: 'semibold',
-  color: 'text.body',
-});
-
+// fieldset の既定の余白・枠を消す（checkboxList と同じ）
 export const rangeField = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '2.5',
+  minWidth: '0',
+  m: '0',
+  p: '0',
+  border: 'none',
 });
 
 // ラベル（左）と現在の範囲（右・太字）
@@ -146,13 +135,15 @@ export const rangeField_header = css({
   gap: '2',
 });
 
+// 「条件」の枠を外したため、システム・タグの見出し（checkboxList_legend）と同じ見た目にそろえる
 export const rangeField_label = css({
-  fontSize: 'xs',
-  color: 'text.secondary',
+  fontSize: 'md',
+  fontWeight: 'medium',
+  color: 'text.body',
 });
 
 export const rangeField_value = css({
-  fontSize: 'md',
+  fontSize: 'sm',
   fontWeight: 'semibold',
   color: 'text.title',
 });

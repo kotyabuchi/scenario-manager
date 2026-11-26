@@ -1,5 +1,5 @@
 import { css, cva, cx } from '@/styled-system/css';
-import { hatchSelected, underlineLabel } from '@/styles/interaction';
+import { underlineLabel } from '@/styles/interaction';
 import { systemTint } from '@/styles/systemColor';
 
 /**
@@ -7,16 +7,17 @@ import { systemTint } from '@/styles/systemColor';
  *
  * モック scenario-detail.mock.html の左ペインに合わせる。
  * - 面: パネル（bg.panel＋白の内側ヘアライン）の中に、検索欄だけ surface（card.bg＋border.paper）
- * - 行: 透明地。ホバーで bg.hover、選択中は card.bg＋border.paper＋斜線（hatchSelected）
+ * - 行: 透明地。ホバーで bg.hover、選択中は bg.card の面だけ（絞り込みの分類の選択と同じ見た目）
  * - 絞り込みパネルは左ペインの上に重ねる surface。影は使わない
  */
 
-// ペイン全体。ビューポート高に収め、行一覧だけをスクロールさせる（重ねるパネルの基準にもなる）
+// ペイン全体。メイン領域の高さいっぱい（一覧の絞り込みパネルと同じ）に収め、
+// 行一覧だけをスクロールさせる（重ねるパネルの基準にもなる）
 export const root = css({
   position: 'relative',
   display: 'flex',
   flexDirection: 'column',
-  height: '[calc(token(sizes.desktopContentHeight) - token(spacing.12))]',
+  height: 'desktopContentHeight',
   minHeight: 'md',
   minWidth: '0',
   bg: 'bg.panel',
@@ -50,11 +51,11 @@ export const backLink = css({
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
+// 「シナリオ」見出しと絞り込みボタンの行。左右の端は検索欄とそろえる（独自の余白は持たない）
 export const titleRow = css({
   display: 'flex',
   alignItems: 'center',
   gap: '2',
-  px: '1.5',
 });
 
 export const title = css({
@@ -191,7 +192,8 @@ export const row = cva({
     alignItems: 'center',
     gap: '2.5',
     p: '2',
-    borderRadius: '4',
+    // 絞り込みの分類の行（RadioGroup の list）と同じ角丸
+    borderRadius: '3.5',
     borderWidth: '1px',
     borderStyle: 'solid',
     textDecoration: 'none',
@@ -201,10 +203,11 @@ export const row = cva({
     _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
   },
   variants: {
+    // 選択中は絞り込みの分類（RadioGroup の list）と同じく、カードの面だけで示す（境界線・斜線なし）
     selected: {
       true: {
-        bg: 'card.bg',
-        borderColor: 'border.paper',
+        bg: 'bg.card',
+        borderColor: 'transparent',
         color: 'text.title',
       },
       false: {
@@ -218,12 +221,16 @@ export const row = cva({
   defaultVariants: { selected: false },
 });
 
+// 淡いシステム色の地はパネルの地と見分けにくいので、白の縁取りで領域を示す
 export const rowThumb = css({
   position: 'relative',
   flexShrink: '0',
   width: '10',
   height: '10',
   borderRadius: '3',
+  borderWidth: '2px',
+  borderStyle: 'solid',
+  borderColor: 'bg.card',
   overflow: 'hidden',
 });
 
@@ -386,7 +393,7 @@ export const resetButtonClassName = cx('group', ghostButton, resetButton);
 export const applyButtonClassName = cx('group', applyButton);
 
 export const rowClassName = (selected: boolean) =>
-  cx('group', row({ selected }), selected && hatchSelected);
+  cx('group', row({ selected }));
 
 // 選択中のタイトルは下線を出さない
 export const rowTitleClassName = (selected: boolean) =>

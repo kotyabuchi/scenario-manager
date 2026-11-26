@@ -103,7 +103,12 @@ describe('ScenarioFilters（常設の絞り込みパネル）', () => {
     expect(
       within(panel).getByRole('group', { name: 'システム' }),
     ).toBeVisible();
-    expect(within(panel).getByRole('region', { name: '条件' })).toBeVisible();
+    expect(
+      within(panel).getByRole('group', { name: 'プレイ人数' }),
+    ).toBeVisible();
+    expect(
+      within(panel).queryByRole('region', { name: '条件' }),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'この条件で検索' }),
     ).not.toBeInTheDocument();

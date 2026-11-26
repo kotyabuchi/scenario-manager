@@ -4,7 +4,7 @@ import { css, cx } from '@/styled-system/css';
  * ScenarioFilters（PC の常設「絞り込み」パネル）スタイル
  *
  * モックの `.panel`（ページ背景に白を薄く重ねた面＋白の内側ヘアライン、影なし）。
- * 角丸 32、padding 32/24、中身は縦並び gap 28。
+ * 角丸 32、padding 32/24、中身は縦並び gap 20。
  * 面は外側（panel）に付け、中身（body）だけを列の高さの中でスクロールさせて端をぼかす。
  */
 export const panel = css({
@@ -31,12 +31,16 @@ export const scrollArea = css({
 // 余白はスクロール領域の内側に置く（端のぼかしが中身にかかるようにする）。
 // 外枠の余白＋左右のスクロールバー幅の空きと合わせ、左右 24px・上下 28px にする
 export const body = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '6',
   // 外枠で差し引いたつまみの余白の分を足す
   px: '[calc(token(spacing.0.5) + token(sizes.scrollbarThumbInset))]',
   py: '4',
+});
+
+// 見出し「絞り込み」と中身の縦並び。見出しの下の余白 20px
+export const stack = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '5',
 });
 
 export const header = css({

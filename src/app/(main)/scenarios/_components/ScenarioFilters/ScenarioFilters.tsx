@@ -57,30 +57,33 @@ export const ScenarioFilters = ({
   return (
     <aside aria-labelledby={titleId} className={styles.panel}>
       <ScrollArea className={styles.scrollArea} viewportClassName={styles.body}>
-        <div className={styles.header}>
-          <h2 id={titleId} className={styles.title}>
-            絞り込み
-          </h2>
-          {canClear && (
-            <button
-              type="button"
-              onClick={onClear}
-              className={styles.clearButtonClassName}
-            >
-              <span className={underlineLabel}>フィルターをクリア</span>
-            </button>
-          )}
+        {/* ScrollArea は中身を監視用の要素で包むため、縦並びの間隔はこの要素で取る */}
+        <div className={styles.stack}>
+          <div className={styles.header}>
+            <h2 id={titleId} className={styles.title}>
+              絞り込み
+            </h2>
+            {canClear && (
+              <button
+                type="button"
+                onClick={onClear}
+                className={styles.clearButtonClassName}
+              >
+                <span className={underlineLabel}>フィルターをクリア</span>
+              </button>
+            )}
+          </div>
+          <FilterPanel
+            key={resetKey}
+            variant="panel"
+            systems={systems}
+            tags={tags}
+            filterState={filterState}
+            showClear={false}
+            categoryCounts={categoryCounts}
+            onRequireLogin={onRequireLogin}
+          />
         </div>
-        <FilterPanel
-          key={resetKey}
-          variant="panel"
-          systems={systems}
-          tags={tags}
-          filterState={filterState}
-          showClear={false}
-          categoryCounts={categoryCounts}
-          onRequireLogin={onRequireLogin}
-        />
       </ScrollArea>
     </aside>
   );

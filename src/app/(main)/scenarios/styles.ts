@@ -8,6 +8,15 @@ export const shell = css({
   flexDirection: 'column',
   minWidth: '0',
   bg: 'bg.page',
+  // 詳細のスライドインで横にはみ出した分を切り取る
+  overflowX: 'clip',
+  // PC はアプリ外枠の余白の上へスクロールバー幅だけ箱を広げる。詳細のスクロールバーを
+  // 列の外（右）に置いても切り取られない。中身の幅は padding で元に戻すので、
+  // コンテナクエリ（中身の幅で判定）の結果は変わらない
+  lg: {
+    mx: '[calc(token(sizes.scrollbar) * -1)]',
+    px: '[token(sizes.scrollbar)]',
+  },
 });
 
 export const grid = css({
@@ -16,15 +25,14 @@ export const grid = css({
   gap: '6',
   width: 'full',
   minWidth: '0',
-  overflowX: 'clip',
 });
 
 export const twoPaneGrid = css({
-  // 左右余白48px + ペイン間24px + ペイン幅合計1000px。
-  // 詳細表示中の左ペインはコンパクトな行一覧（ScenarioCompactPane）なので 280〜330px に抑え、残りを詳細へ。
+  // 一覧（ScenarioListPanel の layout）と同じ列幅・間隔にし、外周の余白は取らない。
+  // 一覧と詳細を行き来しても、左の列と右の面の位置が変わらない
   '@container scenario-shell (min-width: 1072px)': {
-    gridTemplateColumns: 'minmax(280px, 330px) minmax(0, 1fr)',
-    px: '6',
+    gridTemplateColumns: 'token(sizes.sidePanelWidth) minmax(0, 1fr)',
+    gap: '5',
   },
 });
 
@@ -44,9 +52,6 @@ export const listPaneWithDetail = css({
   display: 'none',
   '@container scenario-shell (min-width: 1072px)': {
     display: 'block',
-    // 余白はスクロール領域の内側に置く（詳細ペインの上下余白と揃える）
-    py: '6',
-    pr: '2',
   },
 });
 
@@ -82,15 +87,18 @@ export const detailScrollArea = css({
   '@container scenario-shell (min-width: 1072px)': {
     '--scroll-area-overflow-y': 'auto',
     maxHeight: 'desktopContentHeight',
+    // ScrollArea は左右にスクロールバー幅の空きを取る。その空きを列の外（左はペイン間の間隔、
+    // 右はアプリ外枠の余白）へはみ出させ、詳細の面を列の端までそろえる
+    mx: '[calc(token(sizes.scrollbar) * -1)]',
   },
 });
 
-// 余白はスクロール領域の内側に置く（端のぼかしが中身にかかるようにする）
+// 狭い画面ではページ全体でスクロールするので、外周の余白をここで取る。広い画面は余白なし（一覧と揃える）
 export const detailScrollViewport = css({
   px: '6',
   py: '6',
   '@container scenario-shell (min-width: 1072px)': {
-    pl: '0',
-    pr: '2',
+    px: '0',
+    py: '0',
   },
 });

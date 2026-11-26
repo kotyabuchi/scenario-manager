@@ -20,7 +20,7 @@ test.describe('シナリオの検索条件', () => {
     await expect(scenariosPage.searchInput).toBeVisible();
     await scenariosPage.openFilters();
     await expect(
-      scenariosPage.filters.getByRole('region', { name: '条件' }),
+      scenariosPage.filters.getByRole('group', { name: 'プレイ人数' }),
     ).toBeVisible();
     await expect(
       scenariosPage.filters.getByRole('group', { name: 'システム' }),
