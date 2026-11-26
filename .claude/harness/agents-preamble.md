@@ -72,7 +72,7 @@ src/
 
 ## Key Patterns
 
-| パターン | 概要 | 詳細（下記ミラー） |
+| パターン | 概要 | 詳細（`.claude/rules/`） |
 |---------|------|---------|
 | DBアクセス | `createClient()` + Supabase生成型（`src/db/types.ts`） | - |
 | 型安全ルーティング | `typedRoutes: true` | - |

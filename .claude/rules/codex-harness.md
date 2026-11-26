@@ -2,7 +2,7 @@
 
 実装を **Codex CLI** に委ね、メインの Claude（Opus）を中心に **計画 → 指示 → 自動ゲート → レビュー → 差し戻し** を回すハーネス方式。異なるモデル（Codex 実装 / Claude レビュー）のクロスチェックで単一モデルの盲点を消す。
 
-> このルールは **Claude 運用系**（Codex には無関係）。`AGENTS.md` のミラー対象からは除外する。
+> このルールは **Claude 運用系**（Codex には無関係）。`AGENTS.md` の目次の対象からは除外する。
 
 ## 役割とモデル
 
@@ -13,9 +13,19 @@
 | オーケストレータ | メイン Claude | `orchestrator`（opus） | 計画・プロンプト作成・最終判断・**コミット** |
 | Codex ドライバー | Sonnet サブエージェント | `codexDriver`（sonnet） | Codex 起動・自動ゲート実行・レビュー起動・差し戻し・ループ運行 |
 | レビュアー | `/review-diff` の並列エージェント | `reviewer`（sonnet） | 6観点レビュー（品質判定の目） |
-| 実装 | Codex CLI | `implementer`（gpt-5.6-sol 他） | コード実装 |
+| 実装 | Codex CLI | `implementer`（`default` / `light` / `maxCoding`） | コード実装 |
 
 **ドライバーは「品質の判定者」ではなく「運行管理者」**。品質の目は決定論ツール（Biome/テスト）＋ `/review-diff` が担う。
+
+### モデルの世代確認（ハーネス起動のたびに必須）
+
+モデルは世代交代が速く、`models.json` が古いまま古い世代で実装を回しがちになる。**ハーネスを起動する前に毎回**、各 ID がその時点の最新世代かを確かめる。
+
+1. **Claude 側**（`orchestrator` / `codexDriver` / `reviewer`）: セッションの環境情報に示される最新の Claude モデル ID（Opus / Sonnet の最新版）と比べる。
+2. **Codex 側**（`implementer.*`）: Codex CLI が提供するモデルの一覧・リリース情報と比べ、同じ系列（`sol` / `terra` 等）の新しい版が出ていないか確かめる。
+3. 新しい世代があれば、**起動前に `models.json` を更新**し（`_updated` も更新）、ユーザーにどの ID からどの ID へ変えたかを伝える。確認できなかった ID（最新か判断できないもの）は推測で書き換えず、その旨をユーザーに伝える。
+4. サブエージェント（ドライバー）を `Agent` で起動するときの `model` は別名（`sonnet` / `opus`）しか指定できない。別名がその時点の最新版に解決されることを前提とし、`models.json` の ID は記録として揃えておく。
+5. 実行中の Codex セッション（`codex exec resume`）は起動時のモデルのまま続く。世代を変えたら、差し戻しではなく新しいセッションで実装し直すかをオーケストレータが判断する。
 
 ## いつ使う / 使わない
 
@@ -88,7 +98,8 @@ Codex に渡すプロンプトのテンプレート（Codex は `AGENTS.md` を�
 
 ### Step 3. ドライバー起動（Opus → Sonnet subagent）
 - `Agent` で Codex ドライバーを起動（model は `models.json` の `codexDriver`）。
-- 初回実装: `codex exec -s workspace-write -m <models.json.implementer.default> <prompt>`（`-s workspace-write` でワークスペース書込を許可。プロンプトは引数 or stdin）。
+- 初回実装: `codex exec -s workspace-write -m <models.json.implementer.default> -c model_reasoning_effort="<models.json.implementer.reasoningEffort>" <prompt>`（`-s workspace-write` でワークスペース書込を許可。プロンプトは引数 or stdin）。
+  - 起動時に「Loaded only N of M bytes from ... AGENTS.md」の警告が出ていないことを確かめる。出ていたら AGENTS.md が Codex の読み込み上限（`project_doc_max_bytes`、既定 32KB）を超えて切り捨てられている。上限を引き上げてしのがず、AGENTS.md（目次）を小さくする。
 - **差し戻し（同一セッション継続）**: `codex exec resume --last -c sandbox_mode="workspace-write" <prompt>` を使う。
   - 注意: `resume` サブコマンドは `-s` を受け付けない。sandbox は **`-c sandbox_mode="..."`** で指定する（`--last` は直近セッション、`SESSION_ID` 指定も可）。
   - resume はセッションの文脈（前回何を実装したか）を保持するため、レビュー/ゲートの指摘だけを渡せば足りる。
@@ -117,7 +128,8 @@ Codex に渡すプロンプトのテンプレート（Codex は `AGENTS.md` を�
 - **コミットは Opus が行う**（レビュー通過後にコミットする既存規約 `plan-mode.md` と一致）。Conventional Commits。
 
 ## Codex への規約供給
-- Codex はリポジトリルートの **`AGENTS.md`** を自動参照する。これは `.claude/rules/` の全文を埋め込んだ生成物（`scripts/gen-agents-md.mjs`、lefthook で自動同期）。
+- Codex はリポジトリルートの **`AGENTS.md`** を自動参照する。これは `.claude/rules/` の**目次**（各ルールの読むとき・ファイルの場所・節の見出し）を載せた生成物（`scripts/gen-agents-md.mjs`、lefthook で自動同期）。本文は載せず、Codex に該当ファイルを読ませる（全文を埋め込むと読み込み上限を超えて切り捨てられるため）。
+- コーディングプロンプトの「特に注意する規約」では、該当するルールファイルを名指しして読ませる。
 - 規約を変えるときは `.claude/rules/*.md` を編集 → `AGENTS.md` は自動再生成される。**Codex 用に別途規約を書かない**（単一ソース）。
 
 ## 実行環境
@@ -130,6 +142,6 @@ Codex に渡すプロンプトのテンプレート（Codex は `AGENTS.md` を�
 
 ## 参照
 - モデルID: `.claude/harness/models.json`
-- Codex 規約ミラー: `AGENTS.md`（生成器 `scripts/gen-agents-md.mjs` / `pnpm gen:agents`）
+- Codex 規約の目次: `AGENTS.md`（生成器 `scripts/gen-agents-md.mjs` / `pnpm gen:agents`）
 - レビュー: `/review-diff`（`.claude/skills/review-diff/`）
 - 計画・Batch: `plan-mode.md` / プロセス管理: `agent-strategy.md`
