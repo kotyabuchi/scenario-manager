@@ -1,6 +1,6 @@
 import { isNil, isNotNil } from 'ramda';
 
-import { scenarioCategories } from './searchParams';
+import { scenarioCategories, scenarioCategoryLabels } from './searchParams';
 
 import type {
   SystemItem,
@@ -19,6 +19,18 @@ const SEARCH_KEYS = {
   is: 'is',
 } as const;
 const SEARCH_KEY_VALUES = Object.values(SEARCH_KEYS);
+const SEARCH_KEY_ALIASES = {
+  [SEARCH_KEYS.tag]: SEARCH_KEYS.tags,
+  [SEARCH_KEYS.systems]: SEARCH_KEYS.system,
+} as const;
+const SEARCH_KEY_DESCRIPTIONS = {
+  [SEARCH_KEYS.author]: '作者名（部分一致）',
+  [SEARCH_KEYS.tags]: 'タグ名（カンマで複数）',
+  [SEARCH_KEYS.system]: 'システム名',
+  [SEARCH_KEYS.players]: '人数（例 2-4）',
+  [SEARCH_KEYS.time]: '時間（例 2-4）',
+  [SEARCH_KEYS.is]: '分類',
+} as const;
 
 const KEY_SEPARATOR = ':';
 const LIST_SEPARATOR = ',';
@@ -29,6 +41,12 @@ const QUOTE = '"';
 const ESCAPE = '\\';
 const SINGLE_NUMBER_PATTERN = /^\d+$/u;
 const RANGE_PATTERN = /^(\d*)-(\d*)$/u;
+const MAX_NAME_COMPLETIONS = 8;
+const graphemes = new Intl.Segmenter();
+const categoryNames = scenarioCategories.map((name) => ({
+  name,
+  description: scenarioCategoryLabels[name],
+}));
 
 type SearchQueryOptions = {
   systems: SystemItem[];
@@ -43,6 +61,25 @@ type NumericRange = {
 type UnmatchedSearchQuery = {
   kind: 'tag' | 'system';
   name: string;
+};
+
+type TextRange = [start: number, end: number];
+type CompletionKind = 'key' | 'tag' | 'system' | 'category';
+type SearchCompletionItem = {
+  label: string;
+  insertText: string;
+  description?: string;
+  match: TextRange | null;
+};
+type SearchCompletion = {
+  kind: CompletionKind | null;
+  range: TextRange;
+  items: SearchCompletionItem[];
+};
+type SearchQueryHighlight = {
+  key: TextRange;
+  value: TextRange;
+  isUnmatched: boolean;
 };
 
 const createDefaultParams = (): FilterParams => ({
@@ -60,48 +97,44 @@ const createDefaultParams = (): FilterParams => ({
 
 const normalizeName = (name: string) => name.normalize('NFKC').toLowerCase();
 
-const tokenize = (text: string): string[] => {
-  const tokens: string[] = [];
-  let current = '';
+/** 引用符の外にある区切りだけで分割し、元の文字列上の位置を返す。 */
+const splitUnquotedRanges = (
+  text: string,
+  isSeparator: (character: string) => boolean,
+): TextRange[] => {
+  const ranges: TextRange[] = [];
+  let start = 0;
   let isQuoted = false;
-  let isEscaped = false;
 
-  for (const character of text) {
-    if (isEscaped) {
-      current += character;
-      isEscaped = false;
-      continue;
-    }
-
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text.charAt(index);
     if (isQuoted && character === ESCAPE) {
-      current += character;
-      isEscaped = true;
+      index += 1;
       continue;
     }
 
     if (character === QUOTE) {
-      current += character;
       isQuoted = !isQuoted;
       continue;
     }
 
-    if (!isQuoted && TOKEN_SEPARATOR_PATTERN.test(character)) {
-      if (current !== '') {
-        tokens.push(current);
-        current = '';
-      }
-      continue;
+    if (!isQuoted && isSeparator(character)) {
+      ranges.push([start, index]);
+      start = index + 1;
     }
-
-    current += character;
   }
 
-  if (current !== '') {
-    tokens.push(current);
-  }
-
-  return tokens;
+  ranges.push([start, text.length]);
+  return ranges;
 };
+
+const getTokenRanges = (text: string) =>
+  splitUnquotedRanges(text, (character) =>
+    TOKEN_SEPARATOR_PATTERN.test(character),
+  ).filter(([start, end]) => start < end);
+
+const tokenize = (text: string) =>
+  getTokenRanges(text).map((range) => text.slice(...range));
 
 const decodeQuotedValue = (value: string): string => {
   let decoded = '';
@@ -165,46 +198,14 @@ export const formatUnmatchedTarget = (unmatched: string): string | null => {
   return `${UNMATCHED_TARGET_LABELS[parsed.kind]}『${parsed.name}』`;
 };
 
-const parseList = (value: string): string[] => {
-  const values: string[] = [];
-  let current = '';
-  let isQuoted = false;
-  let isEscaped = false;
+const getListItemRanges = (value: string) =>
+  splitUnquotedRanges(value, (character) => character === LIST_SEPARATOR);
 
-  for (const character of value) {
-    if (isEscaped) {
-      current += character;
-      isEscaped = false;
-      continue;
-    }
-
-    if (isQuoted && character === ESCAPE) {
-      isEscaped = true;
-      continue;
-    }
-
-    if (character === QUOTE) {
-      isQuoted = !isQuoted;
-      continue;
-    }
-
-    if (!isQuoted && character === LIST_SEPARATOR) {
-      values.push(current);
-      current = '';
-      continue;
-    }
-
-    current += character;
-  }
-
-  if (isEscaped) {
-    current += ESCAPE;
-  }
-  values.push(current);
-
+const parseList = (value: string): string[] =>
   // 入力途中の `tags:` や `tags:A,` の空の項目は、指定がないものとして捨てる
-  return values.filter((item) => item.trim() !== '');
-};
+  getListItemRanges(value)
+    .map((range) => decodeQuotedValue(value.slice(...range)))
+    .filter((item) => item.trim() !== '');
 
 const parseSafeInteger = (value: string): number | null => {
   if (!SINGLE_NUMBER_PATTERN.test(value)) return null;
@@ -250,11 +251,23 @@ const quoteValue = (value: string, shouldForce = false): string => {
   return `${QUOTE}${escaped}${QUOTE}`;
 };
 
-const isSearchSyntaxToken = (token: string): boolean => {
+const getCanonicalKey = (key: (typeof SEARCH_KEY_VALUES)[number]) => {
+  if (key === SEARCH_KEYS.tag || key === SEARCH_KEYS.systems) {
+    return SEARCH_KEY_ALIASES[key];
+  }
+  return key;
+};
+
+const getSearchSyntax = (token: string) => {
   const separatorIndex = token.indexOf(KEY_SEPARATOR);
-  if (separatorIndex < 0) return false;
-  const key = token.slice(0, separatorIndex).toLowerCase();
-  return SEARCH_KEY_VALUES.some((searchKey) => searchKey === key);
+  if (separatorIndex < 0) return null;
+  const prefix = token.slice(0, separatorIndex).toLowerCase();
+  const key = SEARCH_KEY_VALUES.find((searchKey) => searchKey === prefix);
+  if (isNil(key)) return null;
+  return {
+    key: getCanonicalKey(key),
+    valueStart: separatorIndex + KEY_SEPARATOR.length,
+  };
 };
 
 const serializeQuery = (query: string): string => {
@@ -265,7 +278,7 @@ const serializeQuery = (query: string): string => {
 
   return tokens
     .map((token) =>
-      isSearchSyntaxToken(token) ? quoteValue(token, true) : token,
+      isNotNil(getSearchSyntax(token)) ? quoteValue(token, true) : token,
     )
     .join(OUTPUT_SEPARATOR);
 };
@@ -304,22 +317,21 @@ export const parseSearchQuery = (
   const unmatched = new Set<string>();
 
   for (const token of tokenize(text)) {
-    const separatorIndex = token.indexOf(KEY_SEPARATOR);
-    if (separatorIndex < 0) {
+    const syntax = getSearchSyntax(token);
+    if (isNil(syntax)) {
       queryTerms.push(decodeQuotedValue(token));
       continue;
     }
 
-    const originalKey = token.slice(0, separatorIndex);
-    const key = originalKey.toLowerCase();
-    const rawValue = token.slice(separatorIndex + KEY_SEPARATOR.length);
+    const { key, valueStart } = syntax;
+    const rawValue = token.slice(valueStart);
 
     if (key === SEARCH_KEYS.author) {
       params.author = decodeQuotedValue(rawValue);
       continue;
     }
 
-    if (key === SEARCH_KEYS.tag || key === SEARCH_KEYS.tags) {
+    if (key === SEARCH_KEYS.tags) {
       for (const name of parseList(rawValue)) {
         const tag = tagByName.get(normalizeName(name));
         if (isNotNil(tag)) {
@@ -333,7 +345,7 @@ export const parseSearchQuery = (
       continue;
     }
 
-    if (key === SEARCH_KEYS.system || key === SEARCH_KEYS.systems) {
+    if (key === SEARCH_KEYS.system) {
       for (const name of parseList(rawValue)) {
         const system = systemByName.get(normalizeName(name));
         if (isNotNil(system)) {
@@ -449,4 +461,221 @@ export const serializeSearchQuery = (
   return parts.join(OUTPUT_SEPARATOR);
 };
 
-export type { UnmatchedSearchQuery };
+/** 確定条件を、末尾に語を足せる形で検索欄に表示する。 */
+export const formatCommittedSearchQuery = (
+  params: FilterParams,
+  options: SearchQueryOptions,
+): string => {
+  const query = serializeSearchQuery(params, options).trimEnd();
+  return query === '' ? query : query + OUTPUT_SEPARATOR;
+};
+
+const getKeyCompletions = (prefix: string): SearchCompletionItem[] => {
+  if (prefix === '') return [];
+  const keys = new Set(
+    SEARCH_KEY_VALUES.filter((key) => key.startsWith(prefix)).map(
+      getCanonicalKey,
+    ),
+  );
+
+  return [...keys].map((key) => {
+    const label = `${key}${KEY_SEPARATOR}`;
+    return {
+      label,
+      insertText: label,
+      description: SEARCH_KEY_DESCRIPTIONS[key],
+      match: [0, Math.min(prefix.length, key.length)],
+    };
+  });
+};
+
+/** 正規化で文字数が変わっても、元のラベルの書記素全体を強調する。 */
+const getNameMatch = (
+  name: string,
+  offset: number,
+  length: number,
+): TextRange | null => {
+  if (length === 0) return null;
+  const end = offset + length;
+  let normalizedOffset = 0;
+  let start = 0;
+
+  for (const { segment, index } of graphemes.segment(name)) {
+    if (normalizedOffset <= offset) start = index;
+    normalizedOffset += normalizeName(segment).length;
+    if (normalizedOffset >= end) return [start, index + segment.length];
+  }
+  return null;
+};
+
+const getNameCompletions = (
+  names: readonly { name: string; description?: string }[],
+  prefix: string,
+  isAtEnd: boolean,
+  selectedNames: Iterable<string> = [],
+): SearchCompletionItem[] => {
+  const startsWith: SearchCompletionItem[] = [];
+  const includes: SearchCompletionItem[] = [];
+  const seen = new Set(selectedNames);
+  const shouldHideExact = isAtEnd && prefix !== '';
+
+  for (const { name, description } of names) {
+    const normalized = normalizeName(name);
+    if (shouldHideExact && normalized === prefix) return [];
+    const offset = normalized.indexOf(prefix);
+    if (offset < 0 || seen.has(normalized)) continue;
+    const matches = offset === 0 ? startsWith : includes;
+    if (matches.length === MAX_NAME_COMPLETIONS) continue;
+    seen.add(normalized);
+    matches.push({
+      label: name,
+      insertText: quoteValue(name),
+      match: getNameMatch(name, offset, prefix.length),
+      ...(isNotNil(description) ? { description } : {}),
+    });
+    if (startsWith.length === MAX_NAME_COMPLETIONS && !shouldHideExact) break;
+  }
+
+  return [...startsWith, ...includes].slice(0, MAX_NAME_COMPLETIONS);
+};
+
+/** カーソル位置のキーまたは値の補完候補と、差し替える範囲を返す。 */
+export const getSearchCompletions = (
+  text: string,
+  caret: number,
+  { systems, tags }: SearchQueryOptions,
+): SearchCompletion => {
+  const tokenRange = getTokenRanges(text).find(
+    ([start, end]) => start <= caret && caret <= end,
+  );
+  const empty: SearchCompletion = {
+    kind: null,
+    range: [caret, caret],
+    items: [],
+  };
+  if (isNil(tokenRange)) return empty;
+
+  const [start, end] = tokenRange;
+  const token = text.slice(start, end);
+  if (!token.includes(KEY_SEPARATOR)) {
+    return {
+      kind: 'key',
+      range: tokenRange,
+      items: getKeyCompletions(token.slice(0, caret - start).toLowerCase()),
+    };
+  }
+
+  const syntax = getSearchSyntax(token);
+  if (isNil(syntax)) return empty;
+  const valueStart = start + syntax.valueStart;
+  if (caret < valueStart) return empty;
+  const value = text.slice(valueStart, end);
+
+  if (syntax.key === SEARCH_KEYS.is) {
+    const partial = decodeQuotedValue(text.slice(valueStart, caret));
+    return {
+      kind: 'category',
+      range: [valueStart, end],
+      items: getNameCompletions(
+        categoryNames,
+        normalizeName(partial),
+        caret === end && isScenarioCategory(partial),
+      ),
+    };
+  }
+
+  const isTag = syntax.key === SEARCH_KEYS.tags;
+  if (!isTag && syntax.key !== SEARCH_KEYS.system) return empty;
+
+  const valueCaret = caret - valueStart;
+  const ranges = getListItemRanges(value);
+  const itemRange = ranges.find(
+    ([itemStart, itemEnd]) => itemStart <= valueCaret && valueCaret <= itemEnd,
+  );
+  if (isNil(itemRange)) return empty;
+
+  const [itemStart, itemEnd] = itemRange;
+  const prefix = normalizeName(
+    decodeQuotedValue(value.slice(itemStart, valueCaret)),
+  );
+  const selectedNames = new Set(
+    ranges
+      .filter((range) => range !== itemRange)
+      .map((range) => normalizeName(decodeQuotedValue(value.slice(...range)))),
+  );
+
+  return {
+    kind: isTag ? 'tag' : 'system',
+    range: [valueStart + itemStart, valueStart + itemEnd],
+    items: getNameCompletions(
+      isTag ? tags : systems,
+      prefix,
+      valueCaret === itemEnd,
+      selectedNames,
+    ),
+  };
+};
+
+/** 候補を指定範囲に差し込み、次の入力位置を返す。 */
+export const applySearchCompletion = (
+  text: string,
+  { range: [start, end], kind }: SearchCompletion,
+  { insertText }: SearchCompletionItem,
+): { text: string; caret: number } => {
+  let suffix = text.slice(end);
+  let caret = start + insertText.length;
+  // 後ろに同じ語のリスト項目がある場合は構文を保ち、区切りのカンマを残す。
+  if (kind !== 'key' && !suffix.startsWith(LIST_SEPARATOR)) {
+    if (TOKEN_SEPARATOR_PATTERN.test(suffix.charAt(0)))
+      suffix = suffix.slice(1);
+    suffix = OUTPUT_SEPARATOR + suffix;
+    caret += OUTPUT_SEPARATOR.length;
+  }
+  return { text: text.slice(0, start) + insertText + suffix, caret };
+};
+
+/** 検索構文のキーと値の位置、および未登録の名前を含むかどうかを返す。 */
+export const getSearchQueryHighlights = (
+  text: string,
+  { systems, tags }: SearchQueryOptions,
+): SearchQueryHighlight[] => {
+  const ranges: SearchQueryHighlight[] = [];
+  const tagsByName = buildNameMap(tags);
+  const systemsByName = buildNameMap(systems);
+
+  for (const [start, end] of getTokenRanges(text)) {
+    const syntax = getSearchSyntax(text.slice(start, end));
+    if (isNil(syntax)) continue;
+
+    const valueStart = start + syntax.valueStart;
+    const value = text.slice(valueStart, end);
+    const { key } = syntax;
+    const names = key === SEARCH_KEYS.tags ? tagsByName : systemsByName;
+    const isUnmatched =
+      (key === SEARCH_KEYS.tags || key === SEARCH_KEYS.system) &&
+      parseList(value).some((name) => !names.has(normalizeName(name)));
+
+    if (value !== '') {
+      if (
+        key === SEARCH_KEYS.is &&
+        !isScenarioCategory(decodeQuotedValue(value))
+      ) {
+        continue;
+      }
+      if (
+        (key === SEARCH_KEYS.players || key === SEARCH_KEYS.time) &&
+        isNil(parseRange(decodeQuotedValue(value)))
+      ) {
+        continue;
+      }
+    }
+    ranges.push({
+      key: [start, valueStart],
+      value: [valueStart, end],
+      isUnmatched,
+    });
+  }
+  return ranges;
+};
+
+export type { SearchCompletionItem, SearchQueryOptions, UnmatchedSearchQuery };

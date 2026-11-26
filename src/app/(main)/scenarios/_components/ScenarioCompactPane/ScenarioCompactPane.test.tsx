@@ -119,7 +119,7 @@ describe('ScenarioCompactPane', () => {
 
   it('チップを外すと、検索欄も更新後の確定条件へ同期する', async () => {
     const { user, onUrlUpdate } = setup('?systems=coc7');
-    const search = screen.getByRole('searchbox', { name: 'フリーワード検索' });
+    const search = screen.getByRole('combobox', { name: 'フリーワード検索' });
     await user.type(search, '海辺');
     await user.click(
       screen.getByRole('button', { name: '条件「クトゥルフ神話TRPG」を外す' }),
@@ -132,7 +132,7 @@ describe('ScenarioCompactPane', () => {
 
   it('検索欄は Enter で確定し、適用中の条件を保つ', async () => {
     const { user, onUrlUpdate } = setup('?systems=coc7');
-    const search = screen.getByRole('searchbox', { name: 'フリーワード検索' });
+    const search = screen.getByRole('combobox', { name: 'フリーワード検索' });
     await user.clear(search);
     await user.type(search, '海辺 system:クトゥルフ神話TRPG');
     expect(onUrlUpdate).not.toHaveBeenCalled();
@@ -148,9 +148,9 @@ describe('ScenarioCompactPane', () => {
 
   it('検索構文で既存条件を置き換え、確定後は構文を表示する', async () => {
     const { user, onUrlUpdate } = setup('?systems=coc7&author=変更前');
-    const search = screen.getByRole('searchbox', { name: 'フリーワード検索' });
+    const search = screen.getByRole('combobox', { name: 'フリーワード検索' });
 
-    expect(search).toHaveValue('author:変更前 system:クトゥルフ神話TRPG');
+    expect(search).toHaveValue('author:変更前 system:クトゥルフ神話TRPG ');
     await user.clear(search);
     await user.type(search, 'tags:ホラー is:unplayed');
     await user.keyboard('{Enter}');
@@ -161,7 +161,7 @@ describe('ScenarioCompactPane', () => {
     expect(searchParams?.get('is')).toBe('unplayed');
     expect(searchParams?.has('systems')).toBe(false);
     expect(searchParams?.has('author')).toBe(false);
-    await waitFor(() => expect(search).toHaveValue('tags:ホラー is:unplayed'));
+    await waitFor(() => expect(search).toHaveValue('tags:ホラー is:unplayed '));
   });
 
   it('見つからない指定を検索欄の下で通知する', () => {

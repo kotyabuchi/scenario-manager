@@ -121,7 +121,7 @@ describe('ScenarioListPanel', () => {
 
   it('キーワードは入力中はURLを変えず、Enterで確定する', async () => {
     const { user, onUrlUpdate } = setup({}, '?systems=coc7&sort=oldest');
-    const search = screen.getByRole('searchbox', { name: 'フリーワード検索' });
+    const search = screen.getByRole('combobox', { name: 'フリーワード検索' });
     await user.clear(search);
     await user.type(search, '海辺');
     expect(onUrlUpdate).not.toHaveBeenCalled();
@@ -138,7 +138,7 @@ describe('ScenarioListPanel', () => {
       {},
       '?systems=coc7&author=変更前&is=fav',
     );
-    const search = screen.getByRole('searchbox', { name: 'フリーワード検索' });
+    const search = screen.getByRole('combobox', { name: 'フリーワード検索' });
 
     await user.clear(search);
     await user.type(search, 'tags:ホラー author:海 is:played');
@@ -163,10 +163,10 @@ describe('ScenarioListPanel', () => {
 
   it('左でタグを外すと検索欄の構文からもタグ指定が消える', async () => {
     const { user } = setup({}, '?tags=horror');
-    const search = screen.getByRole('searchbox', { name: 'フリーワード検索' });
+    const search = screen.getByRole('combobox', { name: 'フリーワード検索' });
     const panel = screen.getByRole('complementary', { name: '絞り込み' });
 
-    expect(search).toHaveValue('tags:ホラー');
+    expect(search).toHaveValue('tags:ホラー ');
     await user.click(within(panel).getByRole('checkbox', { name: 'ホラー' }));
 
     await waitFor(() => expect(search).toHaveValue(''));
@@ -174,12 +174,10 @@ describe('ScenarioListPanel', () => {
 
   it('検索構文のヒントと見つからない名前を検索欄に関連付けて通知する', () => {
     setup({}, '?unmatched=tags%3A存在しないタグ,systems%3A存在しないシステム');
-    const search = screen.getByRole('searchbox', { name: 'フリーワード検索' });
+    const search = screen.getByRole('combobox', { name: 'フリーワード検索' });
     const descriptionIds = search.getAttribute('aria-describedby')?.split(' ');
 
-    expect(
-      screen.getByText(/author:作者名 tags:タグ1,タグ2 is:fav/),
-    ).toBeVisible();
+    expect(screen.getByText('author:作者名')).toBeVisible();
     expect(descriptionIds).toEqual(
       expect.arrayContaining([expect.any(String)]),
     );
@@ -194,7 +192,7 @@ describe('ScenarioListPanel', () => {
   it('絞り込みパネルのクリアで条件と入力中のキーワードをまとめて外す', async () => {
     const { user, onUrlUpdate } = setup({}, '?systems=coc7&q=海辺&sort=oldest');
     const panel = screen.getByRole('complementary', { name: '絞り込み' });
-    const search = screen.getByRole('searchbox', { name: 'フリーワード検索' });
+    const search = screen.getByRole('combobox', { name: 'フリーワード検索' });
     await user.type(search, 'の続編');
     await user.click(
       within(panel).getByRole('button', { name: 'フィルターをクリア' }),
@@ -295,12 +293,12 @@ describe('操作用Story', () => {
     const user = userEvent.setup();
     render(<Empty />);
     await user.type(
-      screen.getByRole('searchbox', { name: 'フリーワード検索' }),
+      screen.getByRole('combobox', { name: 'フリーワード検索' }),
       '未確定の入力',
     );
     await user.click(screen.getByRole('button', { name: '条件をリセット' }));
     expect(
-      screen.getByRole('searchbox', { name: 'フリーワード検索' }),
+      screen.getByRole('combobox', { name: 'フリーワード検索' }),
     ).toHaveValue('');
   });
 
@@ -308,7 +306,7 @@ describe('操作用Story', () => {
     const user = userEvent.setup();
     render(<Default />);
     await user.type(
-      screen.getByRole('searchbox', { name: 'フリーワード検索' }),
+      screen.getByRole('combobox', { name: 'フリーワード検索' }),
       '存在しないタイトル',
     );
     expect(screen.getByText('検索結果：6件')).toBeVisible();
@@ -318,7 +316,7 @@ describe('操作用Story', () => {
     await screen.findByText('検索結果：6件');
     await waitFor(() =>
       expect(
-        screen.getByRole('searchbox', { name: 'フリーワード検索' }),
+        screen.getByRole('combobox', { name: 'フリーワード検索' }),
       ).toHaveValue(''),
     );
   });

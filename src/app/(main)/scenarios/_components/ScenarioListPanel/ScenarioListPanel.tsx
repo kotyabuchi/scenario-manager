@@ -209,6 +209,8 @@ export const ScenarioListPanel = ({
             </div>
 
             <ScenarioKeywordSearch
+              systems={systems}
+              tags={tags}
               value={searchQueryText.value}
               onChange={searchQueryText.setValue}
               onSubmit={searchQueryText.submit}

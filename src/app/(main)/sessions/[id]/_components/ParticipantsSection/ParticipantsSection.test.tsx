@@ -1,9 +1,15 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { ParticipantsSection } from './ParticipantsSection';
 
 import { SessionPhases } from '@/db/enum';
+
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  usePathname: () => '/sessions/session-1',
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 describe('ParticipantsSection', () => {
   it('manager かつ RECRUITING のとき申請管理ボタンを表示する', () => {

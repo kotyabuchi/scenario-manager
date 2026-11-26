@@ -117,29 +117,16 @@ export const searchArea = css({
   gap: '1.5',
 });
 
-// Enter キーのヒント（物理キーボードがある md 以上だけ）
-export const searchHint = css({
-  display: 'none',
-  flexShrink: '0',
-  alignItems: 'center',
-  gap: '1.5',
-  fontSize: 'xs',
-  color: 'text.secondary',
-  md: { display: 'inline-flex' },
-});
-
-export const searchKey = css({
-  px: '2',
-  py: '0.5',
-  borderRadius: '1.5',
-  bg: 'bg.muted',
-  fontSize: 'xs',
-  color: 'text.body',
-});
-
 export const searchSyntaxHint = css({
   fontSize: 'xs',
   color: 'text.secondary',
+  '& code': {
+    px: '1',
+    borderRadius: '1',
+    bg: 'bg.muted',
+    color: 'text.body',
+    fontFamily: 'body',
+  },
 });
 
 export const searchStatus = css({

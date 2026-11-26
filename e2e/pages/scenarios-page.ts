@@ -47,7 +47,7 @@ export class ScenariosPage extends BasePage {
     this.filterButton = this.listPane.getByRole('button', {
       name: /^絞り込み/,
     });
-    this.searchInput = this.listPane.getByRole('searchbox', {
+    this.searchInput = this.listPane.getByRole('combobox', {
       name: 'フリーワード検索',
     });
     this.clearFiltersButton = this.filters.getByRole('button', {
@@ -74,6 +74,9 @@ export class ScenariosPage extends BasePage {
   /** キーワードは Enter で確定する */
   async search(keyword: string) {
     await this.searchInput.fill(keyword);
+    if ((await this.searchInput.getAttribute('aria-expanded')) === 'true') {
+      await this.searchInput.press('Escape');
+    }
     await this.searchInput.press('Enter');
   }
 

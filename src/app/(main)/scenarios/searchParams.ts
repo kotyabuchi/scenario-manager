@@ -21,6 +21,12 @@ export const scenarioCategories = ['fav', 'played', 'unplayed'] as const;
 
 export type ScenarioCategory = (typeof scenarioCategories)[number];
 
+export const scenarioCategoryLabels = {
+  fav: 'お気に入り',
+  played: 'プレイ済み',
+  unplayed: '未プレイ',
+} satisfies Record<ScenarioCategory, string>;
+
 // フィルターUI用パーサー（Client Component で useQueryStates に使用）
 export const filterParsers = {
   systems: parseAsArrayOf(parseAsString, ',').withDefault([]),

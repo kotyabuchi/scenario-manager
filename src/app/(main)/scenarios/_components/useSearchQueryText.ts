@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { parseSearchQuery, serializeSearchQuery } from '../searchQuery';
+import { formatCommittedSearchQuery, parseSearchQuery } from '../searchQuery';
 
 import type {
   SystemItem,
@@ -27,18 +27,26 @@ export const useSearchQueryText = ({
   commitWith,
 }: UseSearchQueryTextOptions) => {
   const serializedCommitted = useMemo(
-    () => serializeSearchQuery(committed, { systems, tags }),
+    () => formatCommittedSearchQuery(committed, { systems, tags }),
     [committed, systems, tags],
   );
   const [value, setValue] = useState(serializedCommitted);
+  const submittedDisplay = useRef<string | null>(null);
 
   useEffect(() => {
-    setValue(serializedCommitted);
+    const wasAlreadyDisplayed =
+      serializedCommitted === submittedDisplay.current;
+    submittedDisplay.current = null;
+    // Enter ですでに表示した条件が URL に反映されたときは、その後の入力を上書きしない。
+    if (!wasAlreadyDisplayed) setValue(serializedCommitted);
   }, [serializedCommitted]);
 
   const submit = () => {
     const next = parseSearchQuery(value, { systems, tags });
-    setValue(serializeSearchQuery(next, { systems, tags }));
+    const nextDisplay = formatCommittedSearchQuery(next, { systems, tags });
+    submittedDisplay.current =
+      nextDisplay === serializedCommitted ? null : nextDisplay;
+    setValue(nextDisplay);
     commitWith(next);
   };
 

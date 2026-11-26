@@ -1,0 +1,200 @@
+import { inputInner } from '@/components/elements/input/styles';
+import { css, cva, cx } from '@/styled-system/css';
+
+export const field = css({ position: 'relative' });
+
+export const textArea = cva({
+  base: {
+    position: 'relative',
+    flex: '1',
+    minW: '0',
+    h: 'full',
+    fontFamily: 'body',
+    fontWeight: 'normal',
+    letterSpacing: 'normal',
+    lineHeight: '[var(--search-query-line-height)]',
+  },
+  variants: {
+    size: {
+      sm: { '--search-query-line-height': 'token(spacing.9)' },
+      lg: { '--search-query-line-height': 'token(spacing.12)' },
+    },
+  },
+});
+
+export const mirror = css({
+  position: 'absolute',
+  inset: '0',
+  display: 'block',
+  overflow: 'hidden',
+  whiteSpace: 'pre',
+  color: 'transparent',
+  pointerEvents: 'none',
+});
+
+export const textInput = cx(
+  inputInner,
+  css({
+    position: 'absolute',
+    inset: '0',
+    w: 'full',
+    appearance: 'none',
+    fontWeight: '[inherit]',
+    letterSpacing: '[inherit]',
+    lineHeight: '[inherit]',
+  }),
+);
+
+export const highlightKey = cva({
+  base: {
+    py: '0.5',
+    bg: 'primary.subtle',
+    borderLeftRadius: '1',
+    borderRightRadius: '1',
+  },
+  variants: {
+    hasValue: { true: { borderRightRadius: '0' } },
+    isUnmatched: { true: { bg: 'error.subtle' } },
+  },
+});
+
+export const highlightValue = cva({
+  base: { py: '0.5', bg: 'bg.success', borderRightRadius: '1' },
+  variants: {
+    isUnmatched: {
+      true: {
+        bg: 'bg.error',
+        textDecorationLine: 'underline',
+        textDecorationStyle: 'wavy',
+        textDecorationColor: 'text.error',
+        textUnderlineOffset: '[4px]',
+      },
+    },
+  },
+});
+
+const keycapStyle = {
+  px: '1.5',
+  py: '0.5',
+  borderRadius: '1.5',
+  fontFamily: 'body',
+  fontWeight: 'medium',
+  bg: 'bg.muted',
+  color: 'text.body',
+} as const;
+
+export const keycap = css({ ...keycapStyle, fontSize: 'xs' });
+
+export const submitHint = css({
+  display: 'none',
+  flexShrink: '0',
+  alignItems: 'center',
+  gap: '1.5',
+  fontSize: 'xs',
+  color: 'text.secondary',
+  md: { display: 'inline-flex' },
+});
+
+export const popup = css({
+  position: 'absolute',
+  zIndex: 'dropdown',
+  top: '[100%]',
+  left: '0',
+  mt: '1.5',
+  w: 'full',
+  maxW: '[22.5rem]',
+  p: '1.5',
+  borderRadius: 'xl',
+  bg: 'card.bg',
+  boxShadow: 'menu.default',
+});
+
+export const listHeading = css({
+  pt: '1.5',
+  pb: '1',
+  px: '2.5',
+  fontSize: '[11px]',
+  fontWeight: 'semibold',
+  color: 'text.secondary',
+  letterSpacing: 'wide',
+});
+
+export const options = cva({
+  base: {
+    position: 'relative',
+    overflowY: 'auto',
+    overscrollBehavior: 'contain',
+  },
+  variants: {
+    size: {
+      sm: { maxH: '36' },
+      lg: { maxH: '72' },
+    },
+  },
+});
+
+export const option = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '2.5',
+  minH: '9',
+  px: '2.5',
+  py: '1',
+  borderRadius: 'md',
+  fontSize: '[13px]',
+  color: 'text.body',
+  cursor: 'pointer',
+  _hover: { bg: 'bg.sunken' },
+  _selected: { bg: 'bg.subtle' },
+});
+
+export const optionLabel = css({
+  fontWeight: 'semibold',
+  color: 'text.title',
+  minW: '0',
+  overflowWrap: 'anywhere',
+});
+
+export const match = css({
+  bg: 'transparent',
+  color: 'primary.default',
+  textDecoration: 'underline',
+  textUnderlineOffset: '[3px]',
+});
+
+export const optionDescription = css({
+  marginInlineStart: 'auto',
+  fontSize: 'xs',
+  color: 'text.secondary',
+  textAlign: 'end',
+});
+
+export const optionShortcut = css({
+  display: 'none',
+  flexShrink: '0',
+  md: {
+    display: 'inline-block',
+    visibility: 'hidden',
+    '[aria-selected="true"] &': { visibility: 'visible' },
+  },
+});
+
+export const divider = css({
+  mt: '1',
+  border: 'none',
+  borderBlockStartWidth: '1px',
+  borderColor: 'border.paper',
+});
+
+export const help = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  columnGap: '3',
+  rowGap: '1',
+  pt: '2',
+  pb: '1',
+  px: '2.5',
+  fontSize: '[11px]',
+  color: 'text.secondary',
+  '& kbd': { ...keycapStyle, px: '1', py: '0.5' },
+});

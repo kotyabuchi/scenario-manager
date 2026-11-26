@@ -81,6 +81,66 @@ test.describe('シナリオの検索条件', () => {
     );
   });
 
+  test('タグのキーと名前を補完して検索すると左のチェックに反映する', async ({
+    page,
+  }) => {
+    await scenariosPage.openFilters();
+    const tag = await scenariosPage.getFirstTagFilter();
+    await scenariosPage.closeFilters();
+
+    const { searchInput, listPane } = scenariosPage;
+    await searchInput.fill('ta');
+    await searchInput.press('Tab');
+    await expect(searchInput).toHaveValue('tags:');
+    await expect(searchInput).toBeFocused();
+    await page.keyboard.insertText([...tag.name].slice(0, 1).join(''));
+
+    const options = listPane.getByRole('listbox').getByRole('option');
+    const target = listPane.getByRole('option', {
+      name: tag.name,
+      exact: true,
+    });
+    await expect(target).toBeVisible();
+    for (const option of await options.all()) {
+      if (
+        (await option.getAttribute('id')) === (await target.getAttribute('id'))
+      ) {
+        break;
+      }
+      await searchInput.press('ArrowDown');
+    }
+    await expect(target).toHaveAttribute('aria-selected', 'true');
+
+    await searchInput.press('Enter');
+    await expect(searchInput).toHaveValue(/^tags:.+ $/);
+    await expect(page).not.toHaveURL(/tags=/);
+    await searchInput.press('Enter');
+    await expect(page).toHaveURL(/tags=/);
+    await scenariosPage.openFilters();
+    await expect(tag.checkbox).toBeChecked();
+  });
+
+  test('is:fav をEnterで確定した直後は補完候補を開かない', async ({ page }) => {
+    const { listPane, searchInput } = scenariosPage;
+    const searchArea = listPane.getByRole('search', { name: 'シナリオ検索' });
+
+    await searchInput.fill('is:fav');
+    await expect(searchInput).toHaveAttribute('aria-expanded', 'false');
+    await searchInput.press('Enter');
+    expect(await searchInput.getAttribute('aria-expanded')).toBe('false');
+
+    await expect(page).toHaveURL(/(?:\?|&)is=fav(?:&|$)/);
+    await expect(searchInput).toHaveValue('is:fav ');
+    await expect(searchInput).toHaveAttribute('aria-expanded', 'false');
+    await expect(searchArea.getByRole('listbox')).toHaveCount(0);
+
+    await searchInput.press('t');
+    await expect(searchInput).toHaveValue('is:fav t');
+    await expect(
+      searchArea.getByRole('option', { name: 'tags:' }),
+    ).toBeVisible();
+  });
+
   test('未ログインでお気に入りを選ぶとログインを促す', async ({ page }) => {
     await scenariosPage.openFilters();
     await scenariosPage.filters

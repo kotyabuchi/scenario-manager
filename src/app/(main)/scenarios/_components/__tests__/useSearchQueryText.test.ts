@@ -43,7 +43,7 @@ describe('useSearchQueryText', () => {
     );
 
     expect(result.current.value).toBe(
-      '深夜 author:山田 system:クトゥルフ神話TRPG tags:ホラー is:fav',
+      '深夜 author:山田 system:クトゥルフ神話TRPG tags:ホラー is:fav ',
     );
   });
 
@@ -67,7 +67,7 @@ describe('useSearchQueryText', () => {
     expect(result.current.value).toBe('入力中 author:作者');
 
     rerender({ committed: changed });
-    expect(result.current.value).toBe('tags:ホラー');
+    expect(result.current.value).toBe('tags:ホラー ');
   });
 
   it('確定時に検索構文を解析し、指定されていない項目を含む全条件を置き換える', () => {
@@ -106,6 +106,42 @@ describe('useSearchQueryText', () => {
     act(() => result.current.setValue('TAGS:ホラー'));
     act(() => result.current.submit());
 
-    expect(result.current.value).toBe('tags:ホラー');
+    expect(result.current.value).toBe('tags:ホラー ');
+  });
+
+  it('URLの条件に末尾空白があっても表示には半角空白を1つだけ付ける', () => {
+    const { result } = renderHook(() =>
+      useSearchQueryText({
+        committed: createParams({ unmatched: ['tags:未登録  '] }),
+        systems,
+        tags,
+        commitWith: vi.fn(),
+      }),
+    );
+
+    expect(result.current.value).toBe('tags:未登録 ');
+  });
+
+  it('検索のURL反映を待つ間に追記した文字を保持する', () => {
+    const commitWith = vi.fn();
+    const initial = createParams();
+    const { result, rerender } = renderHook(
+      ({ committed }) =>
+        useSearchQueryText({ committed, systems, tags, commitWith }),
+      { initialProps: { committed: initial } },
+    );
+
+    expect(result.current.value).toBe('');
+    act(() => result.current.setValue('is:fav'));
+    act(() => result.current.submit());
+    expect(result.current.value).toBe('is:fav ');
+    act(() => result.current.setValue('is:fav t'));
+    rerender({ committed: createParams({ is: 'fav' }) });
+    expect(result.current.value).toBe('is:fav t');
+
+    rerender({ committed: initial });
+    expect(result.current.value).toBe('');
+    rerender({ committed: createParams({ is: 'fav' }) });
+    expect(result.current.value).toBe('is:fav ');
   });
 });

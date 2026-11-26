@@ -11,7 +11,7 @@ import {
 import Link from 'next/link';
 import { isNil } from 'ramda';
 
-import { serializeSearchQuery } from '../../searchQuery';
+import { formatCommittedSearchQuery } from '../../searchQuery';
 import { ScenarioKeywordSearch } from '../ScenarioListPanel/ScenarioKeywordSearch';
 import { getActiveFilterChips } from './activeFilters';
 import { ScenarioFilterDialog } from './ScenarioFilterDialog';
@@ -123,7 +123,7 @@ export const ScenarioCompactPane = ({
   const handleApply = () => {
     isApplyingRef.current = true;
     searchQueryText.setValue(
-      serializeSearchQuery(draftState.params, { systems, tags }),
+      formatCommittedSearchQuery(draftState.params, { systems, tags }),
     );
     draftState.commit();
     handleOpenChange({ open: false });
@@ -213,6 +213,8 @@ export const ScenarioCompactPane = ({
           )}
 
           <ScenarioKeywordSearch
+            systems={systems}
+            tags={tags}
             value={searchQueryText.value}
             onChange={searchQueryText.setValue}
             onSubmit={searchQueryText.submit}

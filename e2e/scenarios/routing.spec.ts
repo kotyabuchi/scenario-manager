@@ -210,9 +210,14 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
 
     await expect(list.listPane).toBeVisible();
     await expect(detail.pane).toBeVisible();
-    const leftWidth = (await list.listPane.boundingBox())?.width;
-    const rightWidth = (await detail.pane.boundingBox())?.width;
-    const paneWidth = (leftWidth ?? 0) + (rightWidth ?? 0);
+    // CSS の幅を使い、スライド中の座標変換による誤差を境界幅の計算に入れない。
+    const leftWidth = await list.listPane.evaluate((pane) =>
+      Number.parseFloat(getComputedStyle(pane).width),
+    );
+    const rightWidth = await detail.pane.evaluate((pane) =>
+      Number.parseFloat(getComputedStyle(pane).width),
+    );
+    const paneWidth = leftWidth + rightWidth;
     expect(paneWidth).toBeGreaterThanOrEqual(1000);
     await expect
       .poll(() =>
@@ -227,8 +232,9 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
     await sideMenu.getByRole('link', { name: 'ホーム' }).hover();
     await expect.poll(async () => (await panel.boundingBox())?.width).toBe(240);
     expect((await sideMenu.boundingBox())?.width).toBe(68);
-    expect((await list.listPane.boundingBox())?.width).toBe(leftWidth);
-    expect((await detail.pane.boundingBox())?.width).toBe(rightWidth);
+    // スライド中の座標を幅に換算するときのサブピクセル誤差を許容する。
+    expect((await list.listPane.boundingBox())?.width).toBeCloseTo(leftWidth);
+    expect((await detail.pane.boundingBox())?.width).toBeCloseTo(rightWidth);
     await page.mouse.move(1300, 450);
     await expect.poll(async () => (await panel.boundingBox())?.width).toBe(68);
 

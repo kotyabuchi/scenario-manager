@@ -1,17 +1,12 @@
 import { isNil } from 'ramda';
 
+import { scenarioCategoryLabels } from '../../searchParams';
 import { formatUnmatchedTarget } from '../../searchQuery';
 
 import { formatPlayerCount } from '@/lib/formatters';
 
 import type { SystemItem, TagItem } from '@/components/blocks/FilterPanel';
-import type { FilterParams, ScenarioCategory } from '../../searchParams';
-
-const CATEGORY_LABELS: Record<ScenarioCategory, string> = {
-  fav: 'お気に入り',
-  played: 'プレイ済み',
-  unplayed: '未プレイ',
-};
+import type { FilterParams } from '../../searchParams';
 
 /** 適用中の条件チップ1件。`patch` を確定条件に当てるとその条件が外れる */
 export type ActiveFilterChip = {
@@ -97,7 +92,7 @@ export const getActiveFilterChips = (
     : [
         {
           key: 'category',
-          label: CATEGORY_LABELS[committed.is],
+          label: scenarioCategoryLabels[committed.is],
           patch: { is: null },
         },
       ];
