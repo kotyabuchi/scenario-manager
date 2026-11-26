@@ -121,15 +121,14 @@ export const FilterPanel = ({
       </button>
     );
 
+  // 分類は見出しを付けない（モックどおり）。名前は radiogroup の aria-label が担う
   const categorySection = categoryCounts ? (
-    <FilterSection label="分類">
-      <FilterCategoryRadioGroup
-        category={params.is}
-        categoryCounts={categoryCounts}
-        onChange={setCategory}
-        onRequireLogin={onRequireLogin}
-      />
-    </FilterSection>
+    <FilterCategoryRadioGroup
+      category={params.is}
+      categoryCounts={categoryCounts}
+      onChange={setCategory}
+      onRequireLogin={onRequireLogin}
+    />
   ) : null;
 
   if (variant === 'panel') {
