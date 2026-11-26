@@ -534,14 +534,15 @@ function matchesPlayerCount(
   scenario: { minPlayer: number | null; maxPlayer: number | null },
   filter: { min: number; max: number }
 ): boolean {
-  // null値を持つシナリオは常に含める
-  if (scenario.minPlayer === null || scenario.maxPlayer === null) {
-    return true;
-  }
-  // 範囲重複判定
-  return scenario.minPlayer <= filter.max && scenario.maxPlayer >= filter.min;
+  // 範囲重複判定。未設定（null）の端は制限なしとして扱う
+  return (
+    (scenario.minPlayer === null || scenario.minPlayer <= filter.max) &&
+    (scenario.maxPlayer === null || scenario.maxPlayer >= filter.min)
+  );
 }
 ```
+
+実装は DB 関数 `search_scenarios`（`supabase/migrations/0027_search_scenarios_include_unset_range.sql`）。
 
 ### 5.12 日本語検索の正規化
 

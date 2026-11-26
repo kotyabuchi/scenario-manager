@@ -436,12 +436,10 @@ describe('searchScenarios', () => {
       expect(result.success).toBe(true);
       if (result.success) {
         for (const scenario of result.data.scenarios) {
-          // シナリオのmin〜maxと検索条件4〜6が重なっていること
+          // シナリオのmin〜maxと検索条件4〜6が重なっていること（未設定の端は制限なし: 5.11）
           const hasOverlap =
-            scenario.minPlayer !== null &&
-            scenario.maxPlayer !== null &&
-            scenario.minPlayer <= 6 &&
-            scenario.maxPlayer >= 4;
+            (scenario.minPlayer === null || scenario.minPlayer <= 6) &&
+            (scenario.maxPlayer === null || scenario.maxPlayer >= 4);
           expect(hasOverlap).toBe(true);
         }
       }
@@ -885,48 +883,61 @@ describe('searchScenarios', () => {
   describe('5.11 エッジケース: null値のシナリオ', () => {
     it('T-NULL-1: minPlayer/maxPlayerがnullのシナリオはプレイ人数検索で常に含まれる', async () => {
       // 検索条件: 4〜6人
+      // 検索条件: 4〜6人。共有 DB の他のシナリオに埋もれないよう名前でも絞る
       const result = await searchScenarios({
+        scenarioName: 'null値テストシナリオ',
         playerCount: { min: 4, max: 6 },
       });
 
       expect(result.success).toBe(true);
       if (result.success) {
-        // null値を持つシナリオがあれば、それも含まれていることを確認
-        const nullPlayerScenarios = result.data.scenarios.filter(
-          (s) => s.minPlayer === null || s.maxPlayer === null,
+        expect(result.data.scenarios.map((s) => s.name)).toContain(
+          'null値テストシナリオ',
         );
-        // null値シナリオは除外されていないこと（存在すれば含まれる）
-        expect(nullPlayerScenarios.length).toBeGreaterThanOrEqual(0);
       }
     });
 
     it('T-NULL-2: minPlaytime/maxPlaytimeがnullのシナリオはプレイ時間検索で常に含まれる', async () => {
       // 検索条件: 3〜6時間
       const result = await searchScenarios({
+        scenarioName: 'null値テストシナリオ',
         playtime: { min: 3, max: 6 },
       });
 
       expect(result.success).toBe(true);
       if (result.success) {
-        // null値を持つシナリオがあれば、それも含まれていることを確認
-        const nullPlaytimeScenarios = result.data.scenarios.filter(
-          (s) => s.minPlaytime === null || s.maxPlaytime === null,
+        expect(result.data.scenarios.map((s) => s.name)).toContain(
+          'null値テストシナリオ',
         );
-        expect(nullPlaytimeScenarios.length).toBeGreaterThanOrEqual(0);
       }
     });
 
-    it('T-NULL-3: 片方のみnullの場合は範囲重複で判定', async () => {
-      // シナリオ: minPlayer=3, maxPlayer=null の場合
-      // 検索条件: 4〜6人
-      // → minPlayer(3) <= 6 なので含まれる可能性がある
+    it('T-NULL-3: 片方のみnullの場合は設定された端で判定する（3〜未設定は4〜6人に含まれる）', async () => {
       const result = await searchScenarios({
+        scenarioName: '片方null人数シナリオ',
         playerCount: { min: 4, max: 6 },
       });
 
       expect(result.success).toBe(true);
-      // 片方nullのシナリオの扱いが正しいことを確認
-      // 実装次第で挙動が決まる
+      if (result.success) {
+        expect(result.data.scenarios.map((s) => s.name)).toContain(
+          '片方null人数シナリオ',
+        );
+      }
+    });
+
+    it('T-NULL-4: 片方のみnullでも設定された端が外れていれば除く（3〜未設定は1〜2人に含まれない）', async () => {
+      const result = await searchScenarios({
+        scenarioName: '片方null人数シナリオ',
+        playerCount: { min: 1, max: 2 },
+      });
+
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(result.data.scenarios.map((s) => s.name)).not.toContain(
+          '片方null人数シナリオ',
+        );
+      }
     });
   });
 
