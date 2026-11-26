@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -50,21 +50,20 @@ describe('DesktopHeader', () => {
     mockLogin.mockClear();
   });
 
-  it('header 要素にサービス名と現在のセクション名を出す', () => {
+  it('header 要素に現在のセクション名だけを出し、サービス名は出さない', () => {
     mockPathname.mockReturnValue('/scenarios/01HKEEPER00000000000000001');
     render(<DesktopHeader onLogout={vi.fn()} />);
     const banner = screen.getByRole('banner');
-    expect(banner).toHaveTextContent('シナプレ管理くん');
-    expect(screen.getByText('シナリオ', { selector: 'strong' })).toBeVisible();
+    expect(within(banner).getByText('シナリオ')).toBeVisible();
+    expect(banner).not.toHaveTextContent('シナプレ管理くん');
   });
 
-  it('ナビ項目に無いページではサービス名だけを出す', () => {
+  it('ナビ項目に無いページではタイトルを出さない', () => {
     mockPathname.mockReturnValue('/profile');
     render(<DesktopHeader onLogout={vi.fn()} />);
-    expect(screen.getByText('シナプレ管理くん')).toHaveTextContent(
-      /^シナプレ管理くん$/,
-    );
-    expect(screen.queryByRole('strong')).not.toBeInTheDocument();
+    const banner = screen.getByRole('banner');
+    expect(banner).not.toHaveTextContent('シナプレ管理くん');
+    expect(within(banner).queryByText('シナリオ')).not.toBeInTheDocument();
   });
 
   describe('未ログイン時', () => {

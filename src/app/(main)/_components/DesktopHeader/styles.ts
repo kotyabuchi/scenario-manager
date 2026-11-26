@@ -16,19 +16,13 @@ export const header = css({
   flexShrink: '0',
 });
 
+// 画面タイトル（現在のセクション名）
 export const title = css({
-  display: 'flex',
-  alignItems: 'baseline',
-  gap: '2',
   minW: '0',
   fontSize: 'lg',
-  color: 'text.secondary',
-  whiteSpace: 'nowrap',
-});
-
-export const section = css({
-  color: 'text.title',
   fontWeight: 'bold',
+  color: 'text.title',
+  whiteSpace: 'nowrap',
 });
 
 export const actions = css({

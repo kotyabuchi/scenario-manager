@@ -20,7 +20,8 @@ type DesktopHeaderProps = {
 /**
  * DesktopHeader - PC（lg以上）のアプリヘッダー
  *
- * 左にサービス名と現在のセクション名、右に配色の切り替えとログイン中のユーザーメニュー（未ログイン時はログインボタン）。
+ * 左に現在のセクション名（画面タイトル）、右に配色の切り替えとログイン中のユーザーメニュー（未ログイン時はログインボタン）。
+ * サービス名は SideMenu が出すので、ここには置かない。ナビ項目に無いページではタイトルを出さない。
  * 背景の上に直接置き、面は持たない。モバイル・タブレットは GlobalHeader が担う。
  */
 export const DesktopHeader = ({ onLogout }: DesktopHeaderProps) => {
@@ -33,10 +34,7 @@ export const DesktopHeader = ({ onLogout }: DesktopHeaderProps) => {
 
   return (
     <header className={styles.header}>
-      <p className={styles.title}>
-        シナプレ管理くん
-        {section && <strong className={styles.section}>{section.label}</strong>}
-      </p>
+      {section && <p className={styles.title}>{section.label}</p>}
       <div className={styles.actions}>
         <ToneToggle />
         {isLoggedIn ? (
