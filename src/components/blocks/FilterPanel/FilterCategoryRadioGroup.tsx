@@ -15,8 +15,11 @@ type FilterCategoryRadioGroupProps = {
   onRequireLogin?: (() => void) | undefined;
 };
 
-const formatLabel = (label: string, count: number | null) =>
-  isNil(count) ? label : `${label} ${count}件`;
+const COUNT_UNIT = '件';
+
+/** 件数があれば行の右端に出す（未ログインの個人の分類などで件数が無いときは出さない） */
+const toCount = (count: number | null) =>
+  isNil(count) ? {} : { count: { value: count, unit: COUNT_UNIT } };
 
 /** シナリオ分類を1つ選ぶラジオグループ */
 export const FilterCategoryRadioGroup = ({
@@ -34,23 +37,27 @@ export const FilterCategoryRadioGroup = ({
   };
   const items = [
     {
-      label: formatLabel('すべて', categoryCounts.all),
+      label: 'すべて',
+      ...toCount(categoryCounts.all),
       value: 'all',
     },
     {
-      label: formatLabel('お気に入り', categoryCounts.fav),
+      label: 'お気に入り',
+      ...toCount(categoryCounts.fav),
       value: 'fav',
       onClickCapture: isNil(categoryCounts.fav) ? rejectUnavailable : undefined,
     },
     {
-      label: formatLabel('プレイ済み', categoryCounts.played),
+      label: 'プレイ済み',
+      ...toCount(categoryCounts.played),
       value: 'played',
       onClickCapture: isNil(categoryCounts.played)
         ? rejectUnavailable
         : undefined,
     },
     {
-      label: formatLabel('未プレイ', categoryCounts.unplayed),
+      label: '未プレイ',
+      ...toCount(categoryCounts.unplayed),
       value: 'unplayed',
       onClickCapture: isNil(categoryCounts.unplayed)
         ? rejectUnavailable
@@ -60,6 +67,8 @@ export const FilterCategoryRadioGroup = ({
 
   return (
     <RadioGroup
+      variant="list"
+      orientation="vertical"
       aria-label="分類"
       name="scenario-category"
       items={items}
