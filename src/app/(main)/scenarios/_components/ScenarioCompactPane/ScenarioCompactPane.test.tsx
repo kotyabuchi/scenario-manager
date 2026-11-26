@@ -26,6 +26,7 @@ const Pane = ({ selectedScenarioId }: { selectedScenarioId?: string }) => {
       searchQueryText={searchQueryText}
       scenarios={scenarios.slice(0, 3)}
       totalCount={12}
+      categoryCounts={{ all: 13, fav: 1, played: 2, unplayed: 11 }}
       backHref="/scenarios?systems=coc7"
       returnTo="/scenarios?systems=coc7"
       {...(selectedScenarioId ? { selectedScenarioId } : {})}
@@ -48,6 +49,32 @@ const setup = (searchParams = '', selectedScenarioId?: string) => {
 };
 
 describe('ScenarioCompactPane', () => {
+  it('除外チップを外すとその条件だけが検索欄とURLから消える', async () => {
+    const { user, onUrlUpdate } = setup(
+      '?notTags=horror&notIs=fav&notAuthor=山田&notQ=霧',
+    );
+    const list = screen.getByRole('list', { name: '適用中の条件' });
+    expect(within(list).getByText('ホラーを除く')).toBeVisible();
+    expect(within(list).getByText('お気に入り以外')).toBeVisible();
+    expect(within(list).getByText('作者『山田』以外')).toBeVisible();
+    await user.click(
+      within(list).getByRole('button', {
+        name: '条件「『霧』を含まない」を外す',
+      }),
+    );
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled());
+    const { searchParams } = onUrlUpdate.mock.lastCall?.[0] ?? {};
+    expect(searchParams?.has('notQ')).toBe(false);
+    expect(searchParams?.get('notTags')).toBe('horror');
+    expect(searchParams?.get('notIs')).toBe('fav');
+    expect(searchParams?.get('notAuthor')).toBe('山田');
+    await waitFor(() =>
+      expect(
+        screen.getByRole('combobox', { name: 'フリーワード検索' }),
+      ).toHaveValue('-author:山田 -tags:ホラー -is:fav '),
+    );
+  });
+
   it('検索条件付きの一覧へ戻るリンクと件数を表示する', () => {
     setup();
     expect(screen.getByRole('link', { name: '一覧に戻る' })).toHaveAttribute(
@@ -204,7 +231,9 @@ describe('ScenarioCompactPane', () => {
     const dialog = await screen.findByRole('dialog', { name: '絞り込み' });
 
     await user.click(
-      within(dialog).getByRole('button', { name: 'クトゥルフ神話TRPG' }),
+      within(dialog).getByRole('checkbox', {
+        name: 'クトゥルフ神話TRPG（指定なし）',
+      }),
     );
     expect(
       within(dialog).getByRole('button', { name: 'この条件で表示' }),
@@ -219,8 +248,10 @@ describe('ScenarioCompactPane', () => {
     await user.click(screen.getByRole('button', { name: '絞り込み' }));
     const reopened = await screen.findByRole('dialog', { name: '絞り込み' });
     expect(
-      within(reopened).getByRole('button', { name: 'クトゥルフ神話TRPG' }),
-    ).toHaveAttribute('aria-pressed', 'false');
+      within(reopened).getByRole('checkbox', {
+        name: 'クトゥルフ神話TRPG（指定なし）',
+      }),
+    ).not.toBeChecked();
   });
 
   it('適用すると条件を確定してパネルを閉じる', async () => {
@@ -229,7 +260,9 @@ describe('ScenarioCompactPane', () => {
     await user.click(trigger);
     const dialog = await screen.findByRole('dialog', { name: '絞り込み' });
     await user.click(
-      within(dialog).getByRole('button', { name: 'エモクロアTRPG' }),
+      within(dialog).getByRole('checkbox', {
+        name: 'エモクロアTRPG（指定なし）',
+      }),
     );
     await user.click(
       within(dialog).getByRole('button', { name: 'この条件で表示' }),
@@ -243,5 +276,35 @@ describe('ScenarioCompactPane', () => {
         name: '条件「エモクロアTRPG」を外す',
       }),
     ).toBeVisible();
+  });
+
+  it('ドラフトで2回押した除外を確定し、分類の除外はラジオに出さない', async () => {
+    const { user, onUrlUpdate } = setup('?notIs=fav');
+    await user.click(screen.getByRole('button', { name: /^絞り込み/ }));
+    const dialog = await screen.findByRole('dialog', { name: '絞り込み' });
+    expect(
+      within(dialog).getByRole('radio', { name: /^すべて/ }),
+    ).toBeChecked();
+    expect(
+      within(dialog).getByRole('radio', { name: /^お気に入り/ }),
+    ).not.toBeChecked();
+    const tag = within(dialog).getByRole('checkbox', {
+      name: 'ホラー（指定なし）',
+    });
+    await user.click(tag);
+    await user.click(tag);
+    expect(tag).toHaveAccessibleName('ホラー（除外）');
+    expect(onUrlUpdate).not.toHaveBeenCalled();
+    await user.click(
+      within(dialog).getByRole('button', { name: 'この条件で表示' }),
+    );
+    expect(
+      await screen.findByRole('button', { name: '条件「ホラーを除く」を外す' }),
+    ).toBeVisible();
+    await waitFor(() =>
+      expect(
+        screen.getByRole('combobox', { name: 'フリーワード検索' }),
+      ).toHaveValue('-tags:ホラー -is:fav '),
+    );
   });
 });

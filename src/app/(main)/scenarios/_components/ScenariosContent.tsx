@@ -5,7 +5,11 @@ import { usePathname } from 'next/navigation';
 import { parseAsString, parseAsStringLiteral, useQueryState } from 'nuqs';
 import { isNil } from 'ramda';
 
-import { sortOptions } from '../searchParams';
+import {
+  DEFAULT_FILTER,
+  serializeSearchParams,
+  sortOptions,
+} from '../searchParams';
 import { ScenarioListPanel } from './ScenarioListPanel';
 import {
   type ScenarioListSnapshot,
@@ -13,7 +17,6 @@ import {
 } from './ScenarioListSession';
 
 import {
-  DEFAULT_FILTER,
   useFilterDraft,
   useFilterState,
 } from '@/components/blocks/FilterPanel';
@@ -25,7 +28,6 @@ import type {
   SortOption,
   Tag,
 } from '../interface';
-import type { ScenarioCategory } from '../searchParams';
 
 /** 詳細（インターセプト）を開いているときのパス。一覧は並列ルートに残ったまま描画される */
 const SCENARIO_DETAIL_PATH = /^\/scenarios\/([0-9A-HJKMNP-TV-Z]{26})$/i;
@@ -34,70 +36,6 @@ type ScenariosContentProps = {
   systems: ScenarioSystem[];
   tags: Tag[];
   initialResult: SearchResult;
-};
-
-// API用のクエリ文字列を構築
-const buildApiQueryString = (params: {
-  systems: string[];
-  tags: string[];
-  minPlayer: number | null;
-  maxPlayer: number | null;
-  minPlaytime: number | null;
-  maxPlaytime: number | null;
-  q: string;
-  author: string;
-  is: ScenarioCategory | null;
-  unmatched: string[];
-  sort: SortOption;
-}): string => {
-  const query = new URLSearchParams();
-
-  if (params.systems.length > 0) {
-    query.set('systems', params.systems.join(','));
-  }
-
-  if (params.tags.length > 0) {
-    query.set('tags', params.tags.join(','));
-  }
-
-  if (!isNil(params.minPlayer)) {
-    query.set('minPlayer', params.minPlayer.toString());
-  }
-
-  if (!isNil(params.maxPlayer)) {
-    query.set('maxPlayer', params.maxPlayer.toString());
-  }
-
-  if (!isNil(params.minPlaytime)) {
-    query.set('minPlaytime', params.minPlaytime.toString());
-  }
-
-  if (!isNil(params.maxPlaytime)) {
-    query.set('maxPlaytime', params.maxPlaytime.toString());
-  }
-
-  if (params.q !== '') {
-    query.set('q', params.q);
-  }
-
-  if (params.author !== '') {
-    query.set('author', params.author);
-  }
-
-  if (!isNil(params.is)) {
-    query.set('is', params.is);
-  }
-
-  if (params.unmatched.length > 0) {
-    query.set('unmatched', params.unmatched.join(','));
-  }
-
-  if (params.sort !== 'newest') {
-    query.set('sort', params.sort);
-  }
-
-  const qs = query.toString();
-  return qs ? `?${qs}` : '?';
 };
 
 export const ScenariosContent = ({
@@ -120,19 +58,8 @@ export const ScenariosContent = ({
     parseAsStringLiteral(sortOptions).withDefault('newest'),
   );
 
-  const searchQueryString = buildApiQueryString({
-    systems: draftState.committed.systems,
-    tags: draftState.committed.tags,
-    minPlayer: draftState.committed.minPlayer,
-    maxPlayer: draftState.committed.maxPlayer,
-    minPlaytime: draftState.committed.minPlaytime,
-    maxPlaytime: draftState.committed.maxPlaytime,
-    q: draftState.committed.q,
-    author: draftState.committed.author,
-    is: draftState.committed.is,
-    unmatched: draftState.committed.unmatched,
-    sort,
-  });
+  const searchQueryString =
+    serializeSearchParams({ ...draftState.committed, sort }) || '?';
 
   const [resultState, setResultState] = useState<ScenarioListSnapshot>(() => {
     const snapshot = listSession.snapshot;

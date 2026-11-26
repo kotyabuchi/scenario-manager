@@ -1,6 +1,11 @@
 import { isNil, isNotNil } from 'ramda';
 
-import { scenarioCategories, scenarioCategoryLabels } from './searchParams';
+import {
+  DEFAULT_FILTER,
+  EXCLUSION_PREFIX,
+  scenarioCategories,
+  scenarioCategoryLabels,
+} from './searchParams';
 
 import type {
   SystemItem,
@@ -17,6 +22,12 @@ const SEARCH_KEYS = {
   players: 'players',
   time: 'time',
   is: 'is',
+} as const;
+const EXCLUDED_KEY_DESCRIPTIONS = {
+  [SEARCH_KEYS.author]: '作者を除く',
+  [SEARCH_KEYS.tags]: 'タグを除く',
+  [SEARCH_KEYS.system]: 'システムを除く',
+  [SEARCH_KEYS.is]: '分類を除く',
 } as const;
 const SEARCH_KEY_VALUES = Object.values(SEARCH_KEYS);
 const SEARCH_KEY_ALIASES = {
@@ -73,6 +84,7 @@ type SearchCompletionItem = {
 };
 type SearchCompletion = {
   kind: CompletionKind | null;
+  isExcluded?: boolean;
   range: TextRange;
   items: SearchCompletionItem[];
   /**
@@ -85,20 +97,8 @@ type SearchQueryHighlight = {
   key: TextRange;
   value: TextRange;
   isUnmatched: boolean;
+  isExcluded: boolean;
 };
-
-const createDefaultParams = (): FilterParams => ({
-  systems: [],
-  tags: [],
-  minPlayer: null,
-  maxPlayer: null,
-  minPlaytime: null,
-  maxPlaytime: null,
-  q: '',
-  author: '',
-  is: null,
-  unmatched: [],
-});
 
 const normalizeName = (name: string) => name.normalize('NFKC').toLowerCase();
 
@@ -180,7 +180,7 @@ export const parseUnmatchedSearchQuery = (
   const separatorIndex = unmatched.indexOf(KEY_SEPARATOR);
   if (separatorIndex < 0) return null;
 
-  const key = unmatched.slice(0, separatorIndex);
+  const key = unmatched.slice(0, separatorIndex).replace(/^-/u, '');
   const name = decodeQuotedValue(
     unmatched.slice(separatorIndex + KEY_SEPARATOR.length),
   );
@@ -263,27 +263,58 @@ const getCanonicalKey = (key: (typeof SEARCH_KEY_VALUES)[number]) => {
   return key;
 };
 
+const isExcludableKey = (
+  key: keyof typeof SEARCH_KEY_DESCRIPTIONS,
+): key is keyof typeof EXCLUDED_KEY_DESCRIPTIONS =>
+  Object.hasOwn(EXCLUDED_KEY_DESCRIPTIONS, key);
+
 const getSearchSyntax = (token: string) => {
   const separatorIndex = token.indexOf(KEY_SEPARATOR);
   if (separatorIndex < 0) return null;
-  const prefix = token.slice(0, separatorIndex).toLowerCase();
-  const key = SEARCH_KEY_VALUES.find((searchKey) => searchKey === prefix);
-  if (isNil(key)) return null;
+  const isExcluded = token.startsWith(EXCLUSION_PREFIX);
+  const prefix = token
+    .slice(isExcluded ? EXCLUSION_PREFIX.length : 0, separatorIndex)
+    .toLowerCase();
+  const matchedKey = SEARCH_KEY_VALUES.find(
+    (searchKey) => searchKey === prefix,
+  );
+  if (isNil(matchedKey)) return null;
+  const key = getCanonicalKey(matchedKey);
+  if (isExcluded && !isExcludableKey(key)) return null;
   return {
-    key: getCanonicalKey(key),
+    key,
     valueStart: separatorIndex + KEY_SEPARATOR.length,
+    isExcluded,
   };
 };
 
-const serializeQuery = (query: string): string => {
+/** 単独または連続のハイフンは通常の語とし、引用符で始まる値にはコロンも許す。 */
+const getExcludedWord = (token: string): string | null => {
+  if (!token.startsWith(EXCLUSION_PREFIX)) return null;
+  const rawValue = token.slice(EXCLUSION_PREFIX.length);
+  if (rawValue.startsWith(EXCLUSION_PREFIX)) return null;
+  if (!rawValue.startsWith(QUOTE) && rawValue.includes(KEY_SEPARATOR))
+    return null;
+  const value = decodeQuotedValue(rawValue);
+  return value.trim() === '' ? null : value;
+};
+
+const serializeQuery = (query: string, excludedTerms: string[]): string => {
   const tokens = tokenize(query);
-  if (query.includes(QUOTE) || tokens.join(OUTPUT_SEPARATOR) !== query) {
+  const excludedNames = new Set(excludedTerms.map(normalizeName));
+  if (
+    query.includes(QUOTE) ||
+    tokens.join(OUTPUT_SEPARATOR) !== query ||
+    tokens.some((token) => excludedNames.has(normalizeName(token)))
+  ) {
     return quoteValue(query, true);
   }
 
   return tokens
     .map((token) =>
-      isNotNil(getSearchSyntax(token)) ? quoteValue(token, true) : token,
+      isNotNil(getSearchSyntax(token)) || isNotNil(getExcludedWord(token))
+        ? quoteValue(token, true)
+        : token,
     )
     .join(OUTPUT_SEPARATOR);
 };
@@ -313,26 +344,51 @@ export const parseSearchQuery = (
   text: string,
   { systems, tags }: SearchQueryOptions,
 ): FilterParams => {
-  const params = createDefaultParams();
-  const queryTerms: string[] = [];
+  const params = { ...DEFAULT_FILTER };
+  let queryTerms: string[] = [];
+  const excludedTerms = new Map<string, string>();
+  const excludedAuthors = new Map<string, string>();
+  const excludedCategories = new Set<ScenarioCategory>();
   const systemByName = buildNameMap(systems);
   const tagByName = buildNameMap(tags);
-  const selectedSystems = new Set<string>();
-  const selectedTags = new Set<string>();
-  const unmatched = new Set<string>();
+  const selectedSystems = new Map<string, boolean>();
+  const selectedTags = new Map<string, boolean>();
+  const unmatched = new Map<string, string>();
+
+  const addQueryTerm = (token: string) => {
+    const excluded = getExcludedWord(token);
+    if (isNotNil(excluded)) {
+      const name = normalizeName(excluded);
+      queryTerms = queryTerms.filter((term) => normalizeName(term) !== name);
+      excludedTerms.set(name, excluded);
+      return;
+    }
+    const term = decodeQuotedValue(token);
+    excludedTerms.delete(normalizeName(term));
+    queryTerms.push(term);
+  };
 
   for (const token of tokenize(text)) {
     const syntax = getSearchSyntax(token);
     if (isNil(syntax)) {
-      queryTerms.push(decodeQuotedValue(token));
+      addQueryTerm(token);
       continue;
     }
 
-    const { key, valueStart } = syntax;
+    const { key, valueStart, isExcluded } = syntax;
     const rawValue = token.slice(valueStart);
 
     if (key === SEARCH_KEYS.author) {
-      params.author = decodeQuotedValue(rawValue);
+      const author = decodeQuotedValue(rawValue);
+      const name = normalizeName(author);
+      if (isExcluded) {
+        if (author.trim() === '') continue;
+        excludedAuthors.set(name, author);
+        if (normalizeName(params.author) === name) params.author = '';
+      } else {
+        excludedAuthors.delete(name);
+        params.author = author;
+      }
       continue;
     }
 
@@ -340,10 +396,11 @@ export const parseSearchQuery = (
       for (const name of parseList(rawValue)) {
         const tag = tagByName.get(normalizeName(name));
         if (isNotNil(tag)) {
-          selectedTags.add(tag.tagId);
+          selectedTags.set(tag.tagId, isExcluded);
         } else {
-          unmatched.add(
-            `${SEARCH_KEYS.tags}${KEY_SEPARATOR}${quoteValue(name)}`,
+          unmatched.set(
+            `${SEARCH_KEYS.tags}${KEY_SEPARATOR}${normalizeName(name)}`,
+            `${isExcluded ? EXCLUSION_PREFIX : ''}${SEARCH_KEYS.tags}${KEY_SEPARATOR}${quoteValue(name)}`,
           );
         }
       }
@@ -354,10 +411,11 @@ export const parseSearchQuery = (
       for (const name of parseList(rawValue)) {
         const system = systemByName.get(normalizeName(name));
         if (isNotNil(system)) {
-          selectedSystems.add(system.systemId);
+          selectedSystems.set(system.systemId, isExcluded);
         } else {
-          unmatched.add(
-            `${SEARCH_KEYS.systems}${KEY_SEPARATOR}${quoteValue(name)}`,
+          unmatched.set(
+            `${SEARCH_KEYS.systems}${KEY_SEPARATOR}${normalizeName(name)}`,
+            `${isExcluded ? EXCLUSION_PREFIX : ''}${SEARCH_KEYS.systems}${KEY_SEPARATOR}${quoteValue(name)}`,
           );
         }
       }
@@ -383,20 +441,36 @@ export const parseSearchQuery = (
     if (key === SEARCH_KEYS.is) {
       const category = decodeQuotedValue(rawValue);
       if (isScenarioCategory(category)) {
-        params.is = category;
+        if (isExcluded) {
+          excludedCategories.add(category);
+          if (params.is === category) params.is = null;
+        } else {
+          excludedCategories.delete(category);
+          params.is = category;
+        }
       } else {
-        queryTerms.push(decodeQuotedValue(token));
+        addQueryTerm(token);
       }
-      continue;
     }
-
-    queryTerms.push(decodeQuotedValue(token));
   }
 
-  params.systems = [...selectedSystems];
-  params.tags = [...selectedTags];
+  params.systems = [...selectedSystems]
+    .filter(([, excluded]) => !excluded)
+    .map(([id]) => id);
+  params.notSystems = [...selectedSystems]
+    .filter(([, excluded]) => excluded)
+    .map(([id]) => id);
+  params.tags = [...selectedTags]
+    .filter(([, excluded]) => !excluded)
+    .map(([id]) => id);
+  params.notTags = [...selectedTags]
+    .filter(([, excluded]) => excluded)
+    .map(([id]) => id);
   params.q = queryTerms.join(OUTPUT_SEPARATOR);
-  params.unmatched = [...unmatched];
+  params.notQ = [...excludedTerms.values()];
+  params.notAuthor = [...excludedAuthors.values()];
+  params.notIs = [...excludedCategories];
+  params.unmatched = [...unmatched.values()];
   return params;
 };
 
@@ -413,32 +487,48 @@ export const serializeSearchQuery = (
   );
   const tagById = new Map(tags.map((tag) => [tag.tagId, tag] as const));
 
-  if (params.q !== '') parts.push(serializeQuery(params.q));
+  if (params.q !== '') parts.push(serializeQuery(params.q, params.notQ));
+  for (const word of params.notQ) {
+    parts.push(
+      EXCLUSION_PREFIX +
+        quoteValue(
+          word,
+          word.startsWith(EXCLUSION_PREFIX) || word.includes(KEY_SEPARATOR),
+        ),
+    );
+  }
   if (params.author !== '') {
     parts.push(
       `${SEARCH_KEYS.author}${KEY_SEPARATOR}${quoteValue(params.author)}`,
     );
   }
-
-  const systemNames = params.systems
-    .map((id) => systemById.get(id))
-    .filter(isNotNil)
-    .map((system) => quoteValue(system.name));
-  if (systemNames.length > 0) {
+  for (const author of params.notAuthor) {
     parts.push(
-      `${SEARCH_KEYS.system}${KEY_SEPARATOR}${systemNames.join(LIST_SEPARATOR)}`,
+      `${EXCLUSION_PREFIX}${SEARCH_KEYS.author}${KEY_SEPARATOR}${quoteValue(author)}`,
     );
   }
 
-  const tagNames = params.tags
-    .map((id) => tagById.get(id))
-    .filter(isNotNil)
-    .map((tag) => quoteValue(tag.name));
-  if (tagNames.length > 0) {
-    parts.push(
-      `${SEARCH_KEYS.tags}${KEY_SEPARATOR}${tagNames.join(LIST_SEPARATOR)}`,
-    );
-  }
+  const addNames = (
+    key: string,
+    ids: string[],
+    items: Map<string, { name: string }>,
+  ) => {
+    const names = ids
+      .map((id) => items.get(id))
+      .filter(isNotNil)
+      .map(({ name }) => quoteValue(name));
+    if (names.length > 0) {
+      parts.push(`${key}${KEY_SEPARATOR}${names.join(LIST_SEPARATOR)}`);
+    }
+  };
+  addNames(SEARCH_KEYS.system, params.systems, systemById);
+  addNames(
+    EXCLUSION_PREFIX + SEARCH_KEYS.system,
+    params.notSystems,
+    systemById,
+  );
+  addNames(SEARCH_KEYS.tags, params.tags, tagById);
+  addNames(EXCLUSION_PREFIX + SEARCH_KEYS.tags, params.notTags, tagById);
 
   if (isNotNil(params.minPlayer) || isNotNil(params.maxPlayer)) {
     parts.push(
@@ -461,6 +551,11 @@ export const serializeSearchQuery = (
   if (isNotNil(params.is)) {
     parts.push(`${SEARCH_KEYS.is}${KEY_SEPARATOR}${params.is}`);
   }
+  for (const category of params.notIs) {
+    parts.push(
+      `${EXCLUSION_PREFIX}${SEARCH_KEYS.is}${KEY_SEPARATOR}${category}`,
+    );
+  }
 
   parts.push(...params.unmatched);
   return parts.join(OUTPUT_SEPARATOR);
@@ -475,22 +570,36 @@ export const formatCommittedSearchQuery = (
   return query === '' ? query : query + OUTPUT_SEPARATOR;
 };
 
-const getKeyCompletions = (prefix: string): SearchCompletionItem[] => {
-  if (prefix === '') return [];
+const getKeyCompletions = (
+  input: string,
+  isExcluded: boolean,
+): SearchCompletionItem[] => {
+  if (input === '') return [];
+  const offset = isExcluded ? EXCLUSION_PREFIX.length : 0;
+  const prefix = input.slice(offset);
   const keys = new Set(
     SEARCH_KEY_VALUES.filter((key) => key.startsWith(prefix)).map(
       getCanonicalKey,
     ),
   );
 
-  return [...keys].map((key) => {
-    const label = `${key}${KEY_SEPARATOR}`;
-    return {
-      label,
-      insertText: label,
-      description: SEARCH_KEY_DESCRIPTIONS[key],
-      match: [0, Math.min(prefix.length, key.length)],
-    };
+  return [...keys].flatMap((key) => {
+    if (isExcluded && !isExcludableKey(key)) return [];
+    const label = `${isExcluded ? EXCLUSION_PREFIX : ''}${key}${KEY_SEPARATOR}`;
+    return [
+      {
+        label,
+        insertText: label,
+        description:
+          isExcluded && isExcludableKey(key)
+            ? EXCLUDED_KEY_DESCRIPTIONS[key]
+            : SEARCH_KEY_DESCRIPTIONS[key],
+        match:
+          prefix === ''
+            ? null
+            : [offset, offset + Math.min(prefix.length, key.length)],
+      },
+    ];
   });
 };
 
@@ -565,10 +674,13 @@ export const getSearchCompletions = (
   const [start, end] = tokenRange;
   const token = text.slice(start, end);
   if (!token.includes(KEY_SEPARATOR)) {
+    const prefix = token.slice(0, caret - start).toLowerCase();
+    const isExcluded = prefix.startsWith(EXCLUSION_PREFIX);
     return {
       kind: 'key',
       range: tokenRange,
-      items: getKeyCompletions(token.slice(0, caret - start).toLowerCase()),
+      items: getKeyCompletions(prefix, isExcluded),
+      ...(isExcluded ? { isExcluded } : {}),
       isComplete: false,
     };
   }
@@ -655,8 +767,20 @@ export const getSearchQueryHighlights = (
   const systemsByName = buildNameMap(systems);
 
   for (const [start, end] of getTokenRanges(text)) {
-    const syntax = getSearchSyntax(text.slice(start, end));
-    if (isNil(syntax)) continue;
+    const token = text.slice(start, end);
+    const syntax = getSearchSyntax(token);
+    if (isNil(syntax)) {
+      if (isNotNil(getExcludedWord(token))) {
+        const valueStart = start + EXCLUSION_PREFIX.length;
+        ranges.push({
+          key: [start, valueStart],
+          value: [valueStart, end],
+          isUnmatched: false,
+          isExcluded: true,
+        });
+      }
+      continue;
+    }
 
     const valueStart = start + syntax.valueStart;
     const value = text.slice(valueStart, end);
@@ -684,6 +808,7 @@ export const getSearchQueryHighlights = (
       key: [start, valueStart],
       value: [valueStart, end],
       isUnmatched,
+      isExcluded: syntax.isExcluded,
     });
   }
   return ranges;

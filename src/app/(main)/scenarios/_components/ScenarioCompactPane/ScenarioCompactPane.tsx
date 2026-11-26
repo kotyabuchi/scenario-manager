@@ -6,11 +6,12 @@ import {
   ArrowLeft,
   CaretDown,
   FadersHorizontal,
+  Minus,
   X,
 } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
-import { isNil } from 'ramda';
 
+import { requiresCategoryLogin } from '../../searchParams';
 import { formatCommittedSearchQuery } from '../../searchQuery';
 import { ScenarioKeywordSearch } from '../ScenarioListPanel/ScenarioKeywordSearch';
 import { getActiveFilterChips } from './activeFilters';
@@ -101,10 +102,10 @@ export const ScenarioCompactPane = ({
 
   const chips = getActiveFilterChips(draftState.committed, systems, tags);
   const chipKeys = chips.map((chip) => chip.key).join('|');
-  const requiresLogin =
-    !isNil(draftState.committed.is) &&
-    !isNil(categoryCounts) &&
-    isNil(categoryCounts[draftState.committed.is]);
+  const requiresLogin = requiresCategoryLogin(
+    draftState.committed,
+    categoryCounts,
+  );
 
   // 選択中の行が見える位置までスクロールする（別の行を選んだときも追従）
   useEffect(() => {
@@ -200,10 +201,15 @@ export const ScenarioCompactPane = ({
                       };
                     }}
                     type="button"
-                    className={styles.chip}
+                    className={styles.chip({
+                      isExcluded: chip.isExcluded ?? false,
+                    })}
                     aria-label={`条件「${chip.label}」を外す`}
                     onClick={() => handleRemoveChip(index)}
                   >
+                    {chip.isExcluded ? (
+                      <Minus size={12} weight="bold" aria-hidden="true" />
+                    ) : null}
                     {chip.label}
                     <X size={12} aria-hidden="true" />
                   </button>

@@ -197,6 +197,84 @@ describe('searchScenarios', () => {
     await cleanupTags([tagHorrorId, tagMysteryId]);
   });
 
+  describe('除外フィルタ', () => {
+    it('除外したシステムのシナリオを含めない', async () => {
+      const result = await searchScenarios({
+        systemIds: [systemCoc7Id, systemSw25Id],
+        excludedSystemIds: [systemCoc7Id],
+      });
+      expect(
+        result.success &&
+          new Set(result.data.scenarios.map(({ scenarioId }) => scenarioId)),
+      ).toEqual(new Set([scenarioIds[9], scenarioIds[2]]));
+    });
+
+    it('複数の除外タグのどれかを持つシナリオを除く', async () => {
+      const result = await searchScenarios({
+        systemIds: [systemCoc7Id],
+        excludedTagIds: [tagMysteryId, tagHorrorId],
+      });
+      expect(
+        result.success &&
+          result.data.scenarios.map(({ scenarioId }) => scenarioId),
+      ).toEqual(expect.arrayContaining([scenarioIds[3], scenarioIds[4]]));
+      if (result.success) {
+        const ids = result.data.scenarios.map(({ scenarioId }) => scenarioId);
+        expect(ids).not.toContain(favScenarioId);
+        expect(ids).not.toContain(playedScenarioId);
+      }
+    });
+
+    it('作者とシナリオ名の文字列を部分一致で除き、作者が空の行を含める', async () => {
+      const author = await searchScenarios({
+        systemIds: [systemCoc7Id],
+        excludedAuthorNames: [authorWithWildcards.slice(0, -1)],
+        excludedScenarioNames: ['呼び声'],
+      });
+      expect(
+        author.success &&
+          author.data.scenarios.map(({ scenarioId }) => scenarioId),
+      ).toEqual(expect.arrayContaining([scenarioIds[3], scenarioIds[4]]));
+      if (author.success) {
+        const ids = author.data.scenarios.map(({ scenarioId }) => scenarioId);
+        expect(ids).not.toContain(favScenarioId);
+        expect(ids).not.toContain(playedScenarioId);
+      }
+    });
+
+    it.each([
+      { categories: ['fav'] as const, keep: 1, remove: 0 },
+      { categories: ['unplayed'] as const, keep: 1, remove: 0 },
+      { categories: ['played'] as const, keep: 0, remove: 1 },
+    ])('分類 $categories の反対を返す', async ({
+      categories,
+      keep,
+      remove,
+    }) => {
+      const result = await searchScenarios({
+        userId,
+        systemIds: [systemCoc7Id],
+        excludedCategories: [...categories],
+      });
+      expect(
+        result.success &&
+          result.data.scenarios.map(({ scenarioId }) => scenarioId),
+      ).toContain(scenarioIds[keep]);
+      if (result.success) {
+        expect(
+          result.data.scenarios.map(({ scenarioId }) => scenarioId),
+        ).not.toContain(scenarioIds[remove]);
+      }
+    });
+
+    it('未ログインで分類の除外を指定すると0件を返す', async () => {
+      expect(await searchScenarios({ excludedCategories: ['fav'] })).toEqual({
+        success: true,
+        data: { scenarios: [], totalCount: 0 },
+      });
+    });
+  });
+
   describe('US-201: システムフィルタ', () => {
     it('T-201-1: システム未選択時は全シナリオが対象になる', async () => {
       const result = await searchScenarios({});

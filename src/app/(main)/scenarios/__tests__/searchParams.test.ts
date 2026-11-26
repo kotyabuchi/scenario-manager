@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { toSearchParams } from '../searchParams';
+import {
+  DEFAULT_FILTER,
+  loadSearchParams,
+  serializeSearchParams,
+  toSearchParams,
+} from '../searchParams';
 
 /**
  * URL検索パラメータ変換のユニットテスト
@@ -9,9 +14,38 @@ import { toSearchParams } from '../searchParams';
  * - US-206: 検索条件をURLで共有できる
  */
 describe('toSearchParams', () => {
+  it('除外配列をURLから復元し、未登録の除外名だけなら結果を空にしない', () => {
+    const parsed = loadSearchParams(
+      new URLSearchParams({
+        notSystems: 'system1,system2',
+        notTags: 'tag1',
+        notAuthor: '山田,鈴木',
+        notQ: '霧,森',
+        notIs: 'fav,played',
+        unmatched: '-tags:未知',
+      }),
+    );
+    expect(toSearchParams(parsed)).toEqual({
+      excludedSystemIds: ['system1', 'system2'],
+      excludedTagIds: ['tag1'],
+      excludedAuthorNames: ['山田', '鈴木'],
+      excludedScenarioNames: ['霧', '森'],
+      excludedCategories: ['fav', 'played'],
+    });
+    const withComma = {
+      ...parsed,
+      notAuthor: ['山田,太郎', '鈴木'],
+      unmatched: ['-tags:"A,B"'],
+    };
+    expect(loadSearchParams(serializeSearchParams(withComma))).toEqual(
+      withComma,
+    );
+  });
+
   describe('US-206: URL同期', () => {
     it('T-206-2: URLパラメータから検索条件を復元できる', () => {
       const parsed = {
+        ...DEFAULT_FILTER,
         systems: ['system1', 'system2'],
         tags: ['tag1'],
         minPlayer: 3,
@@ -36,6 +70,7 @@ describe('toSearchParams', () => {
 
     it('作者・分類・未解決条件を検索条件へ変換できる', () => {
       const parsed = {
+        ...DEFAULT_FILTER,
         systems: [],
         tags: [],
         minPlayer: null,
@@ -59,6 +94,7 @@ describe('toSearchParams', () => {
 
     it('空の作者・分類・未解決条件は検索条件へ追加しない', () => {
       const parsed = {
+        ...DEFAULT_FILTER,
         systems: [],
         tags: [],
         minPlayer: null,
@@ -82,6 +118,7 @@ describe('toSearchParams', () => {
 
     it('空のパラメータは変換されない', () => {
       const parsed = {
+        ...DEFAULT_FILTER,
         systems: [],
         tags: [],
         minPlayer: null,
@@ -106,6 +143,7 @@ describe('toSearchParams', () => {
 
     it('minPlayerのみ指定時はデフォルトmaxを使用', () => {
       const parsed = {
+        ...DEFAULT_FILTER,
         systems: [],
         tags: [],
         minPlayer: 4,
@@ -126,6 +164,7 @@ describe('toSearchParams', () => {
 
     it('maxPlayerのみ指定時はデフォルトminを使用', () => {
       const parsed = {
+        ...DEFAULT_FILTER,
         systems: [],
         tags: [],
         minPlayer: null,
@@ -146,6 +185,7 @@ describe('toSearchParams', () => {
 
     it('minPlaytimeのみ指定時はデフォルトmaxを使用', () => {
       const parsed = {
+        ...DEFAULT_FILTER,
         systems: [],
         tags: [],
         minPlayer: null,
@@ -166,6 +206,7 @@ describe('toSearchParams', () => {
 
     it('maxPlaytimeのみ指定時はデフォルトminを使用', () => {
       const parsed = {
+        ...DEFAULT_FILTER,
         systems: [],
         tags: [],
         minPlayer: null,
@@ -186,6 +227,7 @@ describe('toSearchParams', () => {
 
     it('複数日セッション（48時間以上）もデフォルトmax(240)を使用', () => {
       const parsed = {
+        ...DEFAULT_FILTER,
         systems: [],
         tags: [],
         minPlayer: null,
@@ -208,6 +250,7 @@ describe('toSearchParams', () => {
   describe('部分的なパラメータ', () => {
     it('systemsのみ指定', () => {
       const parsed = {
+        ...DEFAULT_FILTER,
         systems: ['coc7'],
         tags: [],
         minPlayer: null,
@@ -232,6 +275,7 @@ describe('toSearchParams', () => {
 
     it('qのみ指定', () => {
       const parsed = {
+        ...DEFAULT_FILTER,
         systems: [],
         tags: [],
         minPlayer: null,
@@ -255,6 +299,7 @@ describe('toSearchParams', () => {
   describe('複数選択のURL反映', () => {
     it('複数システムが正しく変換される', () => {
       const parsed = {
+        ...DEFAULT_FILTER,
         systems: ['coc6', 'coc7', 'sw25'],
         tags: [],
         minPlayer: null,
@@ -276,6 +321,7 @@ describe('toSearchParams', () => {
 
     it('複数タグが正しく変換される', () => {
       const parsed = {
+        ...DEFAULT_FILTER,
         systems: [],
         tags: ['horror', 'mystery', 'battle'],
         minPlayer: null,
@@ -297,6 +343,7 @@ describe('toSearchParams', () => {
 
     it('複数システムと複数タグを同時に指定できる', () => {
       const parsed = {
+        ...DEFAULT_FILTER,
         systems: ['coc6', 'coc7'],
         tags: ['horror', 'mystery'],
         minPlayer: 3,

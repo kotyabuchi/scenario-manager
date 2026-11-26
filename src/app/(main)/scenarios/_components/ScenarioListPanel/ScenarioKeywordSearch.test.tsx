@@ -23,7 +23,7 @@ describe('ScenarioKeywordSearch', () => {
       'シナリオ名・作者・タグで検索',
     );
     expect(input).toHaveAccessibleDescription(
-      '例: author:作者名 tags:タグ1,タグ2 is:fav',
+      '例: author:作者名 tags:タグ1,タグ2 is:fav -tags:除くタグ',
     );
   });
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { DEFAULT_FILTER } from '../searchParams';
 import { parseSearchQuery, serializeSearchQuery } from '../searchQuery';
 
 import type {
@@ -25,17 +26,65 @@ const tags: TagItem[] = [
 
 const options = { systems, tags };
 
+describe('除外の検索構文', () => {
+  it('別名・複数値・引用符を解釈して往復できる', () => {
+    const parsed = parseSearchQuery(
+      '海 -tag:ホラー -tags:"A,B" -system:coc7 -systems:"Space System" -is:fav -is:played -author:"山田 太郎" -author:鈴木 -霧 -"深い 森" - --',
+      options,
+    );
+    expect(parsed).toMatchObject({
+      q: '海 - --',
+      notTags: ['horror', 'comma'],
+      notSystems: ['coc7', 'space-system'],
+      notIs: ['fav', 'played'],
+      notAuthor: ['山田 太郎', '鈴木'],
+      notQ: ['霧', '深い 森'],
+    });
+    expect(
+      parseSearchQuery(serializeSearchQuery(parsed, options), options),
+    ).toEqual(parsed);
+  });
+
+  it('同じ条件は後から指定した側を採用する', () => {
+    expect(
+      parseSearchQuery(
+        'tags:ホラー -tag:ホラー -system:coc7 systems:ＣｏＣ７ is:fav -is:fav -is:played is:played author:山田 -author:山田 -author:鈴木 author:鈴木 霧 -霧 -海 海 tag:未知 -tags:未知',
+        options,
+      ),
+    ).toMatchObject({
+      tags: [],
+      notTags: ['horror'],
+      systems: ['coc7'],
+      notSystems: [],
+      is: 'played',
+      notIs: ['fav'],
+      author: '鈴木',
+      notAuthor: ['山田'],
+      q: '海',
+      notQ: ['霧'],
+      unmatched: ['-tags:未知'],
+    });
+  });
+
+  it('引用符で始まるハイフン付きの語は除外せず往復できる', () => {
+    const parsed = parseSearchQuery('"-霧" "-" -- "--海"', options);
+    expect(parsed).toMatchObject({ q: '-霧 - -- --海', notQ: [] });
+    expect(
+      parseSearchQuery(serializeSearchQuery(parsed, options), options),
+    ).toEqual(parsed);
+  });
+
+  it('引用した検索語の一部と同じ除外語があっても往復できる', () => {
+    const parsed = parseSearchQuery('"深い 森" -深い', options);
+    expect(parsed).toMatchObject({ q: '深い 森', notQ: ['深い'] });
+    expect(
+      parseSearchQuery(serializeSearchQuery(parsed, options), options),
+    ).toEqual(parsed);
+  });
+});
+
 const createParams = (overrides: Partial<FilterParams> = {}): FilterParams => ({
-  systems: [],
-  tags: [],
-  minPlayer: null,
-  maxPlayer: null,
-  minPlaytime: null,
-  maxPlaytime: null,
-  q: '',
-  author: '',
-  is: null,
-  unmatched: [],
+  ...DEFAULT_FILTER,
   ...overrides,
 });
 

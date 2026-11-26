@@ -30,7 +30,11 @@ const ImmediateFilters = () => {
       <output data-testid="active-filter-count">
         {filterState.activeFilterCount}
       </output>
-      <FilterPanel systems={[]} tags={[]} filterState={filterState} />
+      <FilterPanel
+        systems={[]}
+        tags={[{ tagId: 'tag1', name: 'グロ' }]}
+        filterState={filterState}
+      />
     </>
   );
 };
@@ -88,6 +92,41 @@ const setup = (query = '') => {
 };
 
 describe('FilterPanelの即時適用モード', () => {
+  it('クリックとSpaceで指定なし・含む・除外を巡り、次の操作を読み上げられる', async () => {
+    const { user, onUrlUpdate } = setup();
+    const row = screen.getByRole('checkbox', { name: 'グロ（指定なし）' });
+    expect(row).toHaveAccessibleDescription('押すと含むに切り替わります');
+    await user.click(row);
+    await waitFor(() => expect(row).toHaveAccessibleName('グロ（含む）'));
+    await user.keyboard(' ');
+    await waitFor(() => expect(row).toHaveAccessibleName('グロ（除外）'));
+    expect(row).toHaveAccessibleDescription('押すと条件を解除します');
+    expect(within(row).getByText('除外')).toBeVisible();
+    expect(screen.getByTestId('active-filter-count')).toHaveTextContent('1');
+    await waitFor(() =>
+      expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('notTags')).toBe(
+        'tag1',
+      ),
+    );
+    expect(onUrlUpdate.mock.lastCall?.[0].searchParams.has('tags')).toBe(false);
+    await user.keyboard(' ');
+    await waitFor(() => expect(row).toHaveAccessibleName('グロ（指定なし）'));
+    expect(row).toHaveFocus();
+  });
+
+  it('すべての除外を適用数に数え、クリアでURLから外す', async () => {
+    const { user, onUrlUpdate } = setup(
+      '?notTags=tag1&notSystems=sys1&notQ=霧&notAuthor=山田&notIs=fav',
+    );
+    expect(screen.getByTestId('active-filter-count')).toHaveTextContent('5');
+    await user.click(
+      screen.getByRole('button', { name: 'フィルターをクリア' }),
+    );
+    await waitFor(() =>
+      expect(onUrlUpdate.mock.lastCall?.[0].queryString).toBe(''),
+    );
+  });
+
   it('分類を先頭に件数付きのラジオとして表示し、選択を即時にURLへ反映する', async () => {
     const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
     const user = userEvent.setup();
@@ -99,20 +138,20 @@ describe('FilterPanelの即時適用モード', () => {
 
     const category = screen.getByRole('radiogroup', { name: '分類' });
     expect(
-      within(category).getByRole('radio', { name: 'すべて 128件' }),
+      within(category).getByRole('radio', { name: /^すべて\s*128件$/ }),
     ).toBeChecked();
     expect(
-      within(category).getByRole('radio', { name: 'お気に入り 12件' }),
+      within(category).getByRole('radio', { name: /^お気に入り\s*12件$/ }),
     ).toBeVisible();
     expect(
-      within(category).getByRole('radio', { name: 'プレイ済み 34件' }),
+      within(category).getByRole('radio', { name: /^プレイ済み\s*34件$/ }),
     ).toBeVisible();
     expect(
-      within(category).getByRole('radio', { name: '未プレイ 94件' }),
+      within(category).getByRole('radio', { name: /^未プレイ\s*94件$/ }),
     ).toBeVisible();
 
     await user.click(
-      within(category).getByRole('radio', { name: 'お気に入り 12件' }),
+      within(category).getByRole('radio', { name: /^お気に入り\s*12件$/ }),
     );
     await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
     expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('is')).toBe('fav');
@@ -246,14 +285,16 @@ describe('FilterPanelの即時適用モード', () => {
     await user.click(
       screen.getByRole('button', { name: 'フィルターをクリア' }),
     );
-    await waitFor(() => expect(screen.getByText('1人 ～ 10人+')).toBeVisible());
-    expect(screen.getByText('1h ～ 20h+')).toBeVisible();
+    await waitFor(() => {
+      expect(screen.getByText('1人 ～ 10人+')).toBeVisible();
+      expect(screen.getByText('1h ～ 20h+')).toBeVisible();
+    });
     await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
     expect(onUrlUpdate.mock.calls[0]?.[0].queryString).toBe('');
 
     navigate('?minPlayer=2&maxPlayer=4&minPlaytime=2&maxPlaytime=6');
     await waitFor(() => expect(screen.getByText('2人 ～ 4人')).toBeVisible());
-    expect(screen.getByText('2h ～ 6h')).toBeVisible();
+    await waitFor(() => expect(screen.getByText('2h ～ 6h')).toBeVisible());
   });
 });
 
@@ -267,8 +308,10 @@ describe('FilterPanelのドラフトモード', () => {
     );
 
     expect(screen.getByTestId('active-filter-count')).toHaveTextContent('0');
-    await user.click(screen.getByRole('radio', { name: '未プレイ 94件' }));
-    expect(screen.getByRole('radio', { name: '未プレイ 94件' })).toBeChecked();
+    await user.click(screen.getByRole('radio', { name: /^未プレイ\s*94件$/ }));
+    expect(
+      screen.getByRole('radio', { name: /^未プレイ\s*94件$/ }),
+    ).toBeChecked();
     expect(screen.getByTestId('active-filter-count')).toHaveTextContent('1');
   });
 });

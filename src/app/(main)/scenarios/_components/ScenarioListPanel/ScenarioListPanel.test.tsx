@@ -155,21 +155,32 @@ describe('ScenarioListPanel', () => {
     await waitFor(
       () =>
         expect(
-          within(panel).getByRole('checkbox', { name: 'ホラー' }),
+          within(panel).getByRole('checkbox', { name: 'ホラー（含む）' }),
         ).toBeChecked(),
       { timeout: 5000 },
     );
   });
 
-  it('左でタグを外すと検索欄の構文からもタグ指定が消える', async () => {
+  it('左でタグを除外・解除すると検索欄にも反映する', async () => {
     const { user } = setup({}, '?tags=horror');
     const search = screen.getByRole('combobox', { name: 'フリーワード検索' });
     const panel = screen.getByRole('complementary', { name: '絞り込み' });
 
     expect(search).toHaveValue('tags:ホラー ');
-    await user.click(within(panel).getByRole('checkbox', { name: 'ホラー' }));
-
+    const tag = within(panel).getByRole('checkbox', { name: 'ホラー（含む）' });
+    // 検索欄と左の絞り込みはどちらも URL から状態を読むが、更新の経路が別なので反映の順番が前後する。
+    // 検索欄だけでなく、左の行が次の状態に変わるのも待ってから操作する
+    await user.click(tag);
+    await waitFor(() => expect(search).toHaveValue('-tags:ホラー '));
+    await user.click(
+      await within(panel).findByRole('checkbox', { name: 'ホラー（除外）' }),
+    );
     await waitFor(() => expect(search).toHaveValue(''));
+    expect(
+      await within(panel).findByRole('checkbox', {
+        name: 'ホラー（指定なし）',
+      }),
+    ).toBeInTheDocument();
   });
 
   it('検索構文のヒントと見つからない名前を検索欄に関連付けて通知する', () => {
@@ -201,7 +212,9 @@ describe('ScenarioListPanel', () => {
     expect(onUrlUpdate.mock.calls[0]?.[0].queryString).toBe('?sort=oldest');
     await waitFor(() => expect(search).toHaveValue(''));
     expect(
-      within(panel).getByRole('checkbox', { name: 'クトゥルフ神話TRPG' }),
+      within(panel).getByRole('checkbox', {
+        name: 'クトゥルフ神話TRPG（指定なし）',
+      }),
     ).not.toBeChecked();
   });
 
@@ -210,7 +223,9 @@ describe('ScenarioListPanel', () => {
     await user.click(screen.getByRole('button', { name: /^絞り込み/ }));
     const dialog = await screen.findByRole('dialog', { name: '絞り込み' });
     expect(
-      within(dialog).getByRole('checkbox', { name: 'クトゥルフ神話TRPG' }),
+      within(dialog).getByRole('checkbox', {
+        name: 'クトゥルフ神話TRPG（含む）',
+      }),
     ).toBeChecked();
     await user.click(
       within(dialog).getByRole('button', { name: '12件を表示' }),
@@ -240,7 +255,10 @@ describe('ScenarioListPanel', () => {
     ).toHaveAttribute('href', '/scenarios/new');
   });
 
-  it('未ログインで個人の分類がURLにある空状態はログイン導線を出す', () => {
+  it.each([
+    '?is=fav',
+    '?notIs=fav',
+  ])('未ログインで個人の分類がURLにある空状態はログイン導線を出す（%s）', (query) => {
     setup(
       {
         scenarios: [],
@@ -252,7 +270,7 @@ describe('ScenarioListPanel', () => {
           unplayed: null,
         },
       },
-      '?is=fav',
+      query,
     );
 
     expect(
@@ -327,7 +345,7 @@ describe('操作用Story', () => {
     expect(screen.getByText('検索結果：6件')).toBeVisible();
     const panel = screen.getByRole('complementary', { name: '絞り込み' });
     await user.click(
-      within(panel).getByRole('checkbox', { name: 'エモクロアTRPG' }),
+      within(panel).getByRole('checkbox', { name: /^エモクロアTRPG（/ }),
     );
     await waitFor(() =>
       expect(screen.getByText(/^検索結果：[0-5]件$/)).toBeVisible(),

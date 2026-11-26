@@ -1,6 +1,6 @@
 import { isNil } from 'ramda';
 
-import { scenarioCategoryLabels } from '../../searchParams';
+import { EXCLUSION_PREFIX, scenarioCategoryLabels } from '../../searchParams';
 import { formatUnmatchedTarget } from '../../searchQuery';
 
 import { formatPlayerCount } from '@/lib/formatters';
@@ -12,6 +12,7 @@ import type { FilterParams } from '../../searchParams';
 export type ActiveFilterChip = {
   key: string;
   label: string;
+  isExcluded?: boolean;
   patch: Partial<FilterParams>;
 };
 
@@ -29,7 +30,7 @@ const formatUnmatchedLabel = (unmatched: string): string =>
 
 /**
  * 確定済みの検索条件から、外せる条件チップの一覧を作る。
- * キーワードは検索欄に表示するためチップにしない。
+ * 肯定のキーワードは検索欄に表示するためチップにしない。
  */
 export const getActiveFilterChips = (
   committed: FilterParams,
@@ -97,16 +98,54 @@ export const getActiveFilterChips = (
         },
       ];
 
-  const unmatchedChips: ActiveFilterChip[] = committed.unmatched.map(
-    (unmatched, index) => ({
-      key: `unmatched:${index}:${unmatched}`,
-      label: formatUnmatchedLabel(unmatched),
+  const excludedChips = [
+    ...committed.notSystems.map((id) => ({
+      key: `notSystems:${id}`,
+      label: `${systems.find(({ systemId }) => systemId === id)?.name ?? id}を除く`,
       patch: {
-        unmatched: committed.unmatched.filter(
-          (_value, currentIndex) => currentIndex !== index,
-        ),
+        notSystems: committed.notSystems.filter((value) => value !== id),
       },
-    }),
+    })),
+    ...committed.notTags.map((id) => ({
+      key: `notTags:${id}`,
+      label: `${tags.find(({ tagId }) => tagId === id)?.name ?? id}を除く`,
+      patch: { notTags: committed.notTags.filter((value) => value !== id) },
+    })),
+    ...committed.notIs.map((category) => ({
+      key: `notIs:${category}`,
+      label: `${scenarioCategoryLabels[category]}以外`,
+      patch: { notIs: committed.notIs.filter((value) => value !== category) },
+    })),
+    ...committed.notAuthor.map((author) => ({
+      key: `notAuthor:${author}`,
+      label: `作者『${author}』以外`,
+      patch: {
+        notAuthor: committed.notAuthor.filter((value) => value !== author),
+      },
+    })),
+    ...committed.notQ.map((word) => ({
+      key: `notQ:${word}`,
+      label: `『${word}』を含まない`,
+      patch: { notQ: committed.notQ.filter((value) => value !== word) },
+    })),
+  ].map((chip) => ({ ...chip, isExcluded: true }));
+
+  // 見つからない除外は適用されないため、検索欄の通知だけに出す。
+  const unmatchedChips: ActiveFilterChip[] = committed.unmatched.flatMap(
+    (unmatched, index) =>
+      unmatched.startsWith(EXCLUSION_PREFIX)
+        ? []
+        : [
+            {
+              key: `unmatched:${index}:${unmatched}`,
+              label: formatUnmatchedLabel(unmatched),
+              patch: {
+                unmatched: committed.unmatched.filter(
+                  (_value, currentIndex) => currentIndex !== index,
+                ),
+              },
+            },
+          ],
   );
 
   return [
@@ -116,6 +155,7 @@ export const getActiveFilterChips = (
     ...playtimeChips,
     ...authorChips,
     ...categoryChips,
+    ...excludedChips,
     ...unmatchedChips,
   ];
 };

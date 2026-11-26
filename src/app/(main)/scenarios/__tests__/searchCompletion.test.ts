@@ -1,5 +1,49 @@
 import { describe, expect, it } from 'vitest';
 
+describe('除外の補完と強調表示', () => {
+  it('ハイフンの後で除外できるキーを補完する', () => {
+    const completion = getSearchCompletions('-ta', 3, options);
+    expect(completion.items).toEqual([
+      {
+        label: '-tags:',
+        insertText: '-tags:',
+        description: 'タグを除く',
+        match: [1, 3],
+      },
+    ]);
+    expect(
+      getSearchCompletions('-', 1, options).items.map(({ label }) => label),
+    ).toEqual(
+      expect.arrayContaining(['-tags:', '-system:', '-is:', '-author:']),
+    );
+    expect(getSearchCompletions('-', 1, options).items).toHaveLength(4);
+    const category = getSearchCompletions('-is:fa', 6, options);
+    expect(category.items[0]?.label).toBe('fav');
+    expect(category.range).toEqual([4, 6]);
+    expect(
+      getSearchCompletions('-tags:', 6, options).items.length,
+    ).toBeGreaterThan(0);
+  });
+
+  it('除外キーにハイフンを含め、単独ハイフンと連続ハイフンは強調しない', () => {
+    const text = '-霧 -tags:未知 -is:fav - --';
+    expect(
+      getSearchQueryHighlights(text, options).map(
+        ({ key, value, isExcluded, isUnmatched }) => [
+          text.slice(...key),
+          text.slice(...value),
+          isExcluded,
+          isUnmatched,
+        ],
+      ),
+    ).toEqual([
+      ['-', '霧', true, false],
+      ['-tags:', '未知', true, true],
+      ['-is:', 'fav', true, false],
+    ]);
+  });
+});
+
 import {
   applySearchCompletion,
   getSearchCompletions,

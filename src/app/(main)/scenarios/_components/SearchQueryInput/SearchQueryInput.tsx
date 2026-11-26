@@ -111,25 +111,30 @@ export const SearchQueryInput = ({
         </span>
         <div className={styles.textArea({ size })}>
           <div className={styles.mirror} ref={mirrorRef} aria-hidden="true">
-            {highlights.map(({ key, value: rawValue, isUnmatched }, index) => {
-              const previousEnd = highlights[index - 1]?.value[1] ?? 0;
-              const hasValue = rawValue[0] < rawValue[1];
-              return (
-                <Fragment key={key[0]}>
-                  {value.slice(previousEnd, key[0])}
-                  <span
-                    className={styles.highlightKey({ isUnmatched, hasValue })}
-                  >
-                    {value.slice(...key)}
-                  </span>
-                  {hasValue && (
-                    <span className={styles.highlightValue({ isUnmatched })}>
-                      {value.slice(...rawValue)}
+            {highlights.map(
+              ({ key, value: rawValue, isUnmatched, isExcluded }, index) => {
+                const previousEnd = highlights[index - 1]?.value[1] ?? 0;
+                const hasValue = rawValue[0] < rawValue[1];
+                const tone = isUnmatched
+                  ? 'unmatched'
+                  : isExcluded
+                    ? 'exclude'
+                    : 'include';
+                return (
+                  <Fragment key={key[0]}>
+                    {value.slice(previousEnd, key[0])}
+                    <span className={styles.highlightKey({ tone, hasValue })}>
+                      {value.slice(...key)}
                     </span>
-                  )}
-                </Fragment>
-              );
-            })}
+                    {hasValue && (
+                      <span className={styles.highlightValue({ tone })}>
+                        {value.slice(...rawValue)}
+                      </span>
+                    )}
+                  </Fragment>
+                );
+              },
+            )}
             {value.slice(highlights.at(-1)?.value[1] ?? 0)}
           </div>
           <input
@@ -171,7 +176,11 @@ export const SearchQueryInput = ({
       </div>
       <div className={styles.popup} hidden={!isOpen}>
         <div id={headingId} className={styles.listHeading}>
-          {isNotNil(kind) ? COMPLETION_HEADINGS[kind] : null}
+          {completion?.isExcluded
+            ? '除外'
+            : isNotNil(kind)
+              ? COMPLETION_HEADINGS[kind]
+              : null}
         </div>
         <div
           id={listId}

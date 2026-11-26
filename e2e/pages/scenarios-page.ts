@@ -100,14 +100,16 @@ export class ScenariosPage extends BasePage {
 
   /** 画面に表示されている先頭のタグ名とチェックボックスを返す。 */
   async getFirstTagFilter() {
-    const root = this.filters
+    const checkbox = this.filters
       .getByRole('group', { name: 'タグ' })
-      .locator('[data-scope="checkbox"][data-part="root"]')
+      .getByRole('checkbox')
       .first();
     return {
-      name: (await root.innerText()).trim(),
-      root,
-      checkbox: root.getByRole('checkbox'),
+      name: ((await checkbox.getAttribute('aria-label')) ?? '').replace(
+        /（(?:指定なし|含む|除外)）$/u,
+        '',
+      ),
+      checkbox,
     };
   }
 

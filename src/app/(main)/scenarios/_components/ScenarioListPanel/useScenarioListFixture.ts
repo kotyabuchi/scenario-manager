@@ -1,7 +1,8 @@
 import { useState } from 'react';
 
+import { DEFAULT_FILTER } from '../../searchParams';
+
 import {
-  DEFAULT_FILTER,
   useFilterDraft,
   useFilterState,
 } from '@/components/blocks/FilterPanel';

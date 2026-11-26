@@ -3,10 +3,9 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { DEFAULT_FILTER } from '../../searchParams';
 import { useSearchQueryText } from '../useSearchQueryText';
 import { SearchQueryInput } from './SearchQueryInput';
-
-import { DEFAULT_FILTER } from '@/components/blocks/FilterPanel/useFilterDraft';
 
 const tags = [
   { tagId: 'horror', name: 'ホラー' },

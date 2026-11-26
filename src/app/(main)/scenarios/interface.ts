@@ -26,6 +26,11 @@ type SearchParams = {
   category?: ScenarioCategory;
   userId?: string;
   hasUnmatched?: boolean;
+  excludedSystemIds?: string[];
+  excludedTagIds?: string[];
+  excludedAuthorNames?: string[];
+  excludedScenarioNames?: string[];
+  excludedCategories?: ScenarioCategory[];
 };
 
 // ソートオプション

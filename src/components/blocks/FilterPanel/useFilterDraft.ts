@@ -8,26 +8,16 @@ import {
   useTransition,
 } from 'react';
 import { useQueryStates } from 'nuqs';
-import { isNil } from 'ramda';
+
+import { countActiveFilters, getFilterOptionPatch } from './filterSelection';
 
 import {
+  DEFAULT_FILTER,
   type FilterParams,
   filterParsers,
 } from '@/app/(main)/scenarios/searchParams';
 
-/** 条件なし（すべて解除）の状態 */
-export const DEFAULT_FILTER: FilterParams = {
-  systems: [],
-  tags: [],
-  minPlayer: null,
-  maxPlayer: null,
-  minPlaytime: null,
-  maxPlaytime: null,
-  q: '',
-  author: '',
-  is: null,
-  unmatched: [],
-};
+import type { FilterOptionGroup, FilterOptionState } from './interface';
 
 /**
  * ドラフト式フィルター状態管理フック
@@ -46,68 +36,32 @@ export const useFilterDraft = () => {
     startTransition,
   });
 
-  // 確定状態のうちフィルター条件だけを取り出した値
-  const committedParams = useMemo<FilterParams>(
-    () => ({
-      systems: committed.systems,
-      tags: committed.tags,
-      minPlayer: committed.minPlayer,
-      maxPlayer: committed.maxPlayer,
-      minPlaytime: committed.minPlaytime,
-      maxPlaytime: committed.maxPlaytime,
-      q: committed.q,
-      author: committed.author,
-      is: committed.is,
-      unmatched: committed.unmatched,
-    }),
-    [
-      committed.systems,
-      committed.tags,
-      committed.minPlayer,
-      committed.maxPlayer,
-      committed.minPlaytime,
-      committed.maxPlaytime,
-      committed.q,
-      committed.author,
-      committed.is,
-      committed.unmatched,
-    ],
-  );
-
   // ドラフト状態（ローカルのみ）
-  const [draft, setDraft] = useState<FilterParams>(committedParams);
+  const [draft, setDraft] = useState<FilterParams>(committed);
 
   // URL 変更時にドラフトを同期（ブラウザ戻る/進む対応）。
   useEffect(() => {
-    setDraft(committedParams);
-  }, [committedParams]);
+    setDraft(committed);
+  }, [committed]);
 
   // --- ドラフト操作（ローカルのみ） ---
 
-  const toggleSystem = useCallback((systemId: string) => {
-    setDraft((prev) => ({
-      ...prev,
-      systems: prev.systems.includes(systemId)
-        ? prev.systems.filter((s) => s !== systemId)
-        : [...prev.systems, systemId],
-    }));
-  }, []);
-
-  const setSystems = useCallback((newSystems: string[]) => {
-    setDraft((prev) => ({ ...prev, systems: newSystems }));
-  }, []);
-
-  const toggleTag = useCallback((tagId: string) => {
-    setDraft((prev) => ({
-      ...prev,
-      tags: prev.tags.includes(tagId)
-        ? prev.tags.filter((t) => t !== tagId)
-        : [...prev.tags, tagId],
-    }));
-  }, []);
+  const setOption = useCallback(
+    (group: FilterOptionGroup, id: string, state: FilterOptionState) => {
+      setDraft((prev) => ({
+        ...prev,
+        ...getFilterOptionPatch(prev, group, id, state),
+      }));
+    },
+    [],
+  );
 
   const setCategory = useCallback((category: FilterParams['is']) => {
-    setDraft((prev) => ({ ...prev, is: category }));
+    setDraft((prev) => ({
+      ...prev,
+      is: category,
+      notIs: prev.notIs.filter((value) => value !== category),
+    }));
   }, []);
 
   const setPlayerRange = useCallback(
@@ -140,33 +94,32 @@ export const useFilterDraft = () => {
    */
   const commitWith = useCallback(
     (patch: Partial<FilterParams>) => {
-      const next: FilterParams = { ...committedParams, ...patch };
+      const next: FilterParams = { ...committed, ...patch };
       setDraft(next);
       setCommitted(next);
     },
-    [committedParams, setCommitted],
+    [committed, setCommitted],
   );
 
   /** 未確定のドラフトを捨て、確定済みの条件に戻す（絞り込みパネルを適用せず閉じたとき） */
   const revert = useCallback(() => {
-    setDraft(committedParams);
-  }, [committedParams]);
+    setDraft(committed);
+  }, [committed]);
 
   // --- 算出値 ---
 
-  const activeFilterCount = useMemo(() => {
-    let count = 0;
-    if (draft.systems.length > 0) count += draft.systems.length;
-    if (draft.tags.length > 0) count += draft.tags.length;
-    if (!isNil(draft.minPlayer) || !isNil(draft.maxPlayer)) count += 1;
-    if (!isNil(draft.minPlaytime) || !isNil(draft.maxPlaytime)) count += 1;
-    if (!isNil(draft.is)) count += 1;
-    if (draft.author !== '') count += 1;
-    return count;
-  }, [draft]);
-
   const isDirty = useMemo(() => {
     return (
+      JSON.stringify([...draft.notSystems].sort()) !==
+        JSON.stringify([...committed.notSystems].sort()) ||
+      JSON.stringify([...draft.notTags].sort()) !==
+        JSON.stringify([...committed.notTags].sort()) ||
+      JSON.stringify([...draft.notAuthor].sort()) !==
+        JSON.stringify([...committed.notAuthor].sort()) ||
+      JSON.stringify([...draft.notQ].sort()) !==
+        JSON.stringify([...committed.notQ].sort()) ||
+      JSON.stringify([...draft.notIs].sort()) !==
+        JSON.stringify([...committed.notIs].sort()) ||
       JSON.stringify([...draft.systems].sort()) !==
         JSON.stringify([...committed.systems].sort()) ||
       JSON.stringify([...draft.tags].sort()) !==
@@ -188,10 +141,8 @@ export const useFilterDraft = () => {
     mode: 'draft' as const,
     params: draft,
     isPending,
-    activeFilterCount,
-    toggleSystem,
-    setSystems,
-    toggleTag,
+    activeFilterCount: countActiveFilters(draft),
+    setOption,
     setCategory,
     setPlayerRange,
     setPlaytimeRange,

@@ -1,21 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import { DEFAULT_FILTER } from '../../../searchParams';
 import { getActiveFilterChips } from '../activeFilters';
 
 import type { FilterParams } from '../../../searchParams';
 
-const empty: FilterParams = {
-  systems: [],
-  tags: [],
-  minPlayer: null,
-  maxPlayer: null,
-  minPlaytime: null,
-  maxPlaytime: null,
-  q: '',
-  author: '',
-  is: null,
-  unmatched: [],
-};
+const empty: FilterParams = DEFAULT_FILTER;
 
 const systems = [
   { systemId: 'coc7', name: 'クトゥルフ神話TRPG' },

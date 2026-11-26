@@ -1,13 +1,17 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useTransition } from 'react';
+import { useCallback, useRef, useTransition } from 'react';
 import { useQueryStates } from 'nuqs';
-import { isNil } from 'ramda';
+
+import { countActiveFilters, getFilterOptionPatch } from './filterSelection';
 
 import {
+  DEFAULT_FILTER,
   type FilterParams,
   filterParsers,
 } from '@/app/(main)/scenarios/searchParams';
+
+import type { FilterOptionGroup, FilterOptionState } from './interface';
 
 export type { FilterParams } from '@/app/(main)/scenarios/searchParams';
 
@@ -27,42 +31,22 @@ export const useFilterState = () => {
     startTransition,
   });
 
-  // 即時適用（チップ選択など）
-  const applyFilter = useCallback(
-    <K extends keyof FilterParams>(key: K, value: FilterParams[K]) => {
-      setParams({ [key]: value });
+  const setOption = useCallback(
+    (group: FilterOptionGroup, id: string, state: FilterOptionState) => {
+      setParams((current) => getFilterOptionPatch(current, group, id, state));
     },
     [setParams],
-  );
-
-  // システム選択の切り替え
-  const toggleSystem = useCallback(
-    (systemId: string) => {
-      const newSystems = params.systems.includes(systemId)
-        ? params.systems.filter((s) => s !== systemId)
-        : [...params.systems, systemId];
-      applyFilter('systems', newSystems);
-    },
-    [params.systems, applyFilter],
-  );
-
-  // タグ選択の切り替え
-  const toggleTag = useCallback(
-    (tagId: string) => {
-      const newTags = params.tags.includes(tagId)
-        ? params.tags.filter((t) => t !== tagId)
-        : [...params.tags, tagId];
-      applyFilter('tags', newTags);
-    },
-    [params.tags, applyFilter],
   );
 
   // 分類の変更
   const setCategory = useCallback(
     (category: FilterParams['is']) => {
-      applyFilter('is', category);
+      setParams({
+        is: category,
+        notIs: params.notIs.filter((value) => value !== category),
+      });
     },
-    [applyFilter],
+    [params.notIs, setParams],
   );
 
   // プレイ人数の変更（debounce）
@@ -98,46 +82,21 @@ export const useFilterState = () => {
       clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = null;
     }
-    setParams({
-      systems: [],
-      tags: [],
-      minPlayer: null,
-      maxPlayer: null,
-      minPlaytime: null,
-      maxPlaytime: null,
-      q: '',
-      author: '',
-      is: null,
-      unmatched: [],
-    });
+    setParams(DEFAULT_FILTER);
   }, [setParams]);
-
-  // アクティブなフィルター数
-  const activeFilterCount = useMemo(() => {
-    let count = 0;
-    if (params.systems.length > 0) count += params.systems.length;
-    if (params.tags.length > 0) count += params.tags.length;
-    if (!isNil(params.minPlayer) || !isNil(params.maxPlayer)) count += 1;
-    if (!isNil(params.minPlaytime) || !isNil(params.maxPlaytime)) count += 1;
-    if (!isNil(params.is)) count += 1;
-    if (params.author !== '') count += 1;
-    return count;
-  }, [params]);
 
   return {
     mode: 'immediate' as const,
     params,
     isPending,
-    activeFilterCount,
+    activeFilterCount: countActiveFilters(params),
     // 即時適用
-    toggleSystem,
-    toggleTag,
+    setOption,
     setCategory,
     // debounce適用
     setPlayerRange,
     setPlaytimeRange,
     // その他
-    applyFilter,
     clearAll,
   };
 };

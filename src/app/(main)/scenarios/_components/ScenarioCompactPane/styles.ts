@@ -127,27 +127,38 @@ export const chipList = css({
   px: '0.5',
 });
 
-export const chip = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '1.5',
-  minH: '8',
-  py: '1',
-  pl: '2',
-  pr: '1.5',
-  borderRadius: '2',
-  bg: 'bg.sunken',
-  borderWidth: '1px',
-  borderStyle: 'solid',
-  borderColor: 'border.paper',
-  fontSize: 'xs',
-  color: 'text.body',
-  cursor: 'pointer',
-  transitionProperty: '[background-color]',
-  transitionDuration: 'fast',
-  transitionTimingFunction: 'default',
-  _hover: { bg: 'card.bg' },
-  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+export const chip = cva({
+  base: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '1.5',
+    minH: '8',
+    py: '1',
+    pl: '2',
+    pr: '1.5',
+    borderRadius: '2',
+    bg: 'bg.sunken',
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: 'border.paper',
+    fontSize: 'xs',
+    color: 'text.body',
+    cursor: 'pointer',
+    transitionProperty: '[background-color]',
+    transitionDuration: 'fast',
+    transitionTimingFunction: 'default',
+    _hover: { bg: 'card.bg' },
+    _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+  },
+  variants: {
+    isExcluded: {
+      true: {
+        bg: 'neutral.wash',
+        borderColor: 'transparent',
+        _hover: { bg: 'neutral.tint' },
+      },
+    },
+  },
 });
 
 // 行一覧（ここだけスクロール）

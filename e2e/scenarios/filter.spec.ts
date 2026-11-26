@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test';
 
 import { ScenariosPage } from '../pages/scenarios-page';
 
+import type { SearchResult } from '@/app/(main)/scenarios/interface';
+
 /**
  * シナリオの検索条件を実画面で確認する。
  * PC は左の常設パネル、狭い幅は「絞り込み」ボタンで開くシート。どちらも操作した時点で反映する。
@@ -32,12 +34,14 @@ test.describe('シナリオの検索条件', () => {
     await scenariosPage.openFilters();
     const firstSystem = scenariosPage.filters
       .getByRole('group', { name: 'システム' })
-      .locator('[data-scope="checkbox"][data-part="root"]')
+      .getByRole('checkbox')
       .first();
     await firstSystem.click();
     await expect(page).toHaveURL(/systems=/);
     await firstSystem.click();
-    await expect(page).not.toHaveURL(/systems=/);
+    await expect(page).toHaveURL(/notSystems=/);
+    await firstSystem.click();
+    await expect(page).not.toHaveURL(/(?:systems|notSystems)=/i);
   });
 
   test('入力したキーワードをクリアできる', async ({ page }) => {
@@ -51,7 +55,7 @@ test.describe('シナリオの検索条件', () => {
     await expect(scenariosPage.searchInput).toHaveValue('');
   });
 
-  test('検索欄のタグ構文を左のチェックへ同期し、左で外すと構文から消す', async ({
+  test('検索欄のタグ構文を左のチェックへ同期し、左の操作で除外・解除する', async ({
     page,
   }) => {
     await scenariosPage.openFilters();
@@ -64,10 +68,66 @@ test.describe('シナリオの検索条件', () => {
     const selectedTag = await scenariosPage.getFirstTagFilter();
     await expect(selectedTag.checkbox).toBeChecked();
 
-    await selectedTag.root.click();
-    await expect(page).not.toHaveURL(/tags=/);
+    await selectedTag.checkbox.click();
+    await expect(page).toHaveURL(/notTags=/);
+    await selectedTag.checkbox.click();
+    await expect(page).not.toHaveURL(/(?:tags|notTags)=/i);
     await scenariosPage.closeFilters();
     await expect(scenariosPage.searchInput).not.toHaveValue(/tags:/);
+  });
+
+  test('左でタグを2回押すと検索欄と結果に除外を反映する', async ({ page }) => {
+    await scenariosPage.openFilters();
+    const tag = await scenariosPage.getFirstTagFilter();
+    const taggedResult = page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === '/api/scenarios/search' &&
+        new URL(response.url()).searchParams.has('tags') &&
+        response.ok(),
+    );
+    await tag.checkbox.click();
+    const taggedResponse = await taggedResult;
+    const tagId = new URL(taggedResponse.url()).searchParams.get('tags');
+    const included: SearchResult = await taggedResponse.json();
+    const taggedScenario = included.scenarios.find((scenario) =>
+      scenario.scenarioTags?.some(({ tag }) => tag.tagId === tagId),
+    );
+    expect(taggedScenario).toBeDefined();
+    const taggedCard = scenariosPage.scenarioCards.and(
+      page.locator(`a[href^="/scenarios/${taggedScenario?.scenarioId}"]`),
+    );
+    await scenariosPage.closeFilters();
+    await expect(taggedCard).toBeVisible();
+    await scenariosPage.openFilters();
+    const excludedResult = page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === '/api/scenarios/search' &&
+        new URL(response.url()).searchParams.get('notTags') === tagId &&
+        response.ok(),
+    );
+    await tag.checkbox.click();
+    await expect(tag.checkbox).toHaveAccessibleName(`${tag.name}（除外）`);
+    await scenariosPage.closeFilters();
+    await expect(scenariosPage.searchInput).toHaveValue(`-tags:${tag.name} `);
+    const response = await excludedResult;
+    const { scenarios }: SearchResult = await response.json();
+    expect(
+      scenarios.some((scenario) =>
+        scenario.scenarioTags?.some(({ tag }) => tag.tagId === tagId),
+      ),
+    ).toBe(false);
+    await expect(taggedCard).toHaveCount(0);
+  });
+
+  test('検索欄でタグの除外を確定すると左の行が除外になる', async ({ page }) => {
+    await scenariosPage.openFilters();
+    const tag = await scenariosPage.getFirstTagFilter();
+    await scenariosPage.closeFilters();
+    await scenariosPage.search(`-tags:${tag.name}`);
+    await expect(page).toHaveURL(/notTags=/);
+    await scenariosPage.openFilters();
+    await expect(tag.checkbox).toHaveAccessibleName(`${tag.name}（除外）`);
+    await expect(tag.checkbox.getByText('除外')).toBeVisible();
   });
 
   test('存在しないタグ名は0件と見つからないメッセージを表示する', async () => {
@@ -79,6 +139,17 @@ test.describe('シナリオの検索条件', () => {
     await expect(scenariosPage.listPane.getByRole('status')).toContainText(
       `タグ『${missingTag}』は見つかりません`,
     );
+  });
+
+  test('見つからない除外タグは通知し、検索結果を表示する', async () => {
+    const missingTag = '存在しないタグ_E2E_12345';
+    await scenariosPage.search(`-tags:${missingTag}`);
+    await expect(
+      scenariosPage.listPane
+        .getByRole('search', { name: 'シナリオ検索' })
+        .getByRole('status'),
+    ).toContainText(`タグ『${missingTag}』は見つかりません`);
+    await expect(scenariosPage.scenarioCards.first()).toBeVisible();
   });
 
   test('タグのキーと名前を補完して検索すると左のチェックに反映する', async ({

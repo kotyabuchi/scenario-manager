@@ -90,6 +90,12 @@ export const FilterOpen: Story = {
   args: { defaultFilterOpen: true },
 };
 
+export const WithExclusions: Story = {
+  parameters: {
+    searchParams: '?notTags=horror&notIs=fav&notAuthor=山田&notQ=霧',
+  },
+};
+
 export const WithLoadMore: Story = { args: { paginated: true } };
 export const Loading: Story = { args: { isLoading: true } };
 export const Empty: Story = { args: { items: [] } };

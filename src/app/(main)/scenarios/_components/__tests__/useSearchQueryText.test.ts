@@ -9,17 +9,10 @@ import type { FilterParams } from '../../searchParams';
 const systems = [{ systemId: 'system-1', name: 'クトゥルフ神話TRPG' }];
 const tags = [{ tagId: 'tag-1', name: 'ホラー' }];
 
+import { DEFAULT_FILTER } from '../../searchParams';
+
 const createParams = (overrides: Partial<FilterParams> = {}): FilterParams => ({
-  systems: [],
-  tags: [],
-  minPlayer: null,
-  maxPlayer: null,
-  minPlaytime: null,
-  maxPlaytime: null,
-  q: '',
-  author: '',
-  is: null,
-  unmatched: [],
+  ...DEFAULT_FILTER,
   ...overrides,
 });
 

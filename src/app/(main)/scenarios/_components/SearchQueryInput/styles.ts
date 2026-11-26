@@ -54,15 +54,21 @@ export const highlightKey = cva({
   },
   variants: {
     hasValue: { true: { borderRightRadius: '0' } },
-    isUnmatched: { true: { bg: 'error.subtle' } },
+    tone: {
+      include: { bg: 'primary.subtle' },
+      exclude: { bg: 'neutral.tint' },
+      unmatched: { bg: 'error.subtle' },
+    },
   },
 });
 
 export const highlightValue = cva({
   base: { py: '0.5', bg: 'bg.success', borderRightRadius: '1' },
   variants: {
-    isUnmatched: {
-      true: {
+    tone: {
+      include: { bg: 'bg.success' },
+      exclude: { bg: 'neutral.wash' },
+      unmatched: {
         bg: 'bg.error',
         textDecorationLine: 'underline',
         textDecorationStyle: 'wavy',

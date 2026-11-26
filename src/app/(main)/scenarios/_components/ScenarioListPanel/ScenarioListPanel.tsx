@@ -2,8 +2,8 @@
 
 import { useCallback, useState } from 'react';
 import { CaretDown } from '@phosphor-icons/react/ssr';
-import { isNil } from 'ramda';
 
+import { requiresCategoryLogin } from '../../searchParams';
 import { ScenarioCompactPane } from '../ScenarioCompactPane';
 import { ScenarioFilterSheet, ScenarioFilters } from '../ScenarioFilters';
 import { ScenarioList } from '../ScenarioList';
@@ -121,10 +121,10 @@ export const ScenarioListPanel = ({
       ...(returnTo ? { returnTo } : {}),
     });
   }, [openAuthPrompt, returnTo]);
-  const requiresLogin =
-    !isNil(draftState.committed.is) &&
-    !isNil(categoryCounts) &&
-    isNil(categoryCounts[draftState.committed.is]);
+  const requiresLogin = requiresCategoryLogin(
+    draftState.committed,
+    categoryCounts,
+  );
 
   if (variant === 'compact') {
     return (

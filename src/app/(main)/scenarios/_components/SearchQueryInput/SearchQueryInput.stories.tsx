@@ -16,6 +16,7 @@ const meta = {
     tags: [
       { tagId: 'exploration', name: '探索' },
       { tagId: 'horror', name: 'ホラー' },
+      { tagId: 'gore', name: 'グロ' },
       { tagId: 'light-horror', name: 'ホラー（軽め）' },
       { tagId: 'psycho-horror', name: 'サイコホラー' },
       { tagId: 'japanese-horror', name: '和風ホラー' },
@@ -60,6 +61,15 @@ export const Categories: Story = {
 
 export const Highlighted: Story = {
   args: { value: '深海 tags:ホラー,探索 players:2-4' },
+};
+
+export const HighlightedExclusions: Story = {
+  args: { value: '深海 -霧 tags:ホラー -tags:グロ -is:fav -author:山田' },
+};
+
+export const ExclusionKeys: Story = {
+  args: { value: 'tags:ホラー -ta' },
+  play: openCompletions,
 };
 
 export const UnknownName: Story = {

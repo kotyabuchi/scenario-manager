@@ -35,6 +35,18 @@ export const semanticTokens = {
     },
 
     // ========================================
+    // 色みを抑えた面（白地に重ねる淡い面と濃い面、および塗りつぶし）。除外の条件などに使う
+    // 画面のトーン（mist）の本文色から作り、配色の切り替えに追従させる
+    // ========================================
+    neutral: {
+      wash: { value: 'color-mix(in oklch, {colors.mist.800} 9%, transparent)' },
+      tint: {
+        value: 'color-mix(in oklch, {colors.mist.800} 20%, transparent)',
+      },
+      solid: { value: '{colors.mist.800}' },
+    },
+
+    // ========================================
     // テキスト色
     // ========================================
     text: {

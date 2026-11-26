@@ -4,7 +4,6 @@ import { useId } from 'react';
 
 import { FilterCategoryRadioGroup } from './FilterCategoryRadioGroup';
 import { FilterCheckboxList } from './FilterCheckboxList';
-import { FilterChipList } from './FilterChipList';
 import { FilterRangeField } from './FilterRangeField';
 import { FilterSection } from './FilterSection';
 import * as styles from './styles';
@@ -35,7 +34,7 @@ const formatRangeText = (range: number[], unit: string, max: number) => {
 
 /**
  * フィルターパネルコンポーネント
- * - variant: 'sidebar'（チップ）, 'bottomsheet'（モバイル）, 'panel'（PC の常設パネル。チェックボックスの縦リスト）
+ * - variant: 'sidebar'（ドラフト）, 'bottomsheet'（モバイル）, 'panel'（常設パネルと即時適用シート）
  * - フィルターの状態管理はuseFilterState / useFilterDraftフックで行う
  * - 即時適用モード（useFilterState）では、スライダーはドラッグ終了・キー操作の確定時にだけ条件へ反映する
  */
@@ -52,8 +51,7 @@ export const FilterPanel = ({
   const {
     mode,
     params,
-    toggleSystem,
-    toggleTag,
+    setOption,
     setCategory,
     setPlayerRange,
     setPlaytimeRange,
@@ -82,6 +80,27 @@ export const FilterPanel = ({
 
   const systemOptions = systems.map((s) => ({ id: s.systemId, name: s.name }));
   const tagOptions = tags.map((t) => ({ id: t.tagId, name: t.name }));
+
+  const systemFilters = showSystems ? (
+    <FilterCheckboxList
+      legend="システム"
+      options={systemOptions}
+      includedIds={params.systems}
+      excludedIds={params.notSystems}
+      onChange={(id, state) => setOption('systems', id, state)}
+      initialShowCount={INITIAL_SHOW_COUNT}
+    />
+  ) : null;
+  const tagFilters = (
+    <FilterCheckboxList
+      legend="タグ"
+      options={tagOptions}
+      includedIds={params.tags}
+      excludedIds={params.notTags}
+      onChange={(id, state) => setOption('tags', id, state)}
+      initialShowCount={INITIAL_SHOW_COUNT}
+    />
+  );
 
   const handleClearAll = () => {
     // 反映前の操作が残っていても、表示を明示的に戻す。
@@ -146,22 +165,8 @@ export const FilterPanel = ({
           />
         </section>
 
-        {showSystems && (
-          <FilterCheckboxList
-            legend="システム"
-            options={systemOptions}
-            selectedIds={params.systems}
-            onToggle={toggleSystem}
-            initialShowCount={INITIAL_SHOW_COUNT}
-          />
-        )}
-        <FilterCheckboxList
-          legend="タグ"
-          options={tagOptions}
-          selectedIds={params.tags}
-          onToggle={toggleTag}
-          initialShowCount={INITIAL_SHOW_COUNT}
-        />
+        {systemFilters}
+        {tagFilters}
         {clearButton}
       </div>
     );
@@ -170,27 +175,8 @@ export const FilterPanel = ({
   return (
     <div className={styles.filterPanel({ variant })}>
       {categorySection}
-      {/* システム選択 */}
-      {showSystems && (
-        <FilterSection label="システム">
-          <FilterChipList
-            options={systemOptions}
-            selectedIds={params.systems}
-            onToggle={toggleSystem}
-            initialShowCount={INITIAL_SHOW_COUNT}
-          />
-        </FilterSection>
-      )}
-
-      {/* タグ選択 */}
-      <FilterSection label="タグ">
-        <FilterChipList
-          options={tagOptions}
-          selectedIds={params.tags}
-          onToggle={toggleTag}
-          initialShowCount={INITIAL_SHOW_COUNT}
-        />
-      </FilterSection>
+      {systemFilters}
+      {tagFilters}
 
       {/* プレイ人数 / プレイ時間（広い時だけ横並び） */}
       <div className={styles.rangeContainer}>

@@ -20,6 +20,8 @@ export type FilterOption = {
   name: string;
 };
 
+export type FilterOptionGroup = 'systems' | 'tags';
+export type FilterOptionState = 'none' | 'include' | 'exclude';
 /**
  * FilterPanel が依存する共通インターフェース
  * useFilterState / useFilterDraft の両方がこの型を満たす
@@ -29,8 +31,11 @@ export type FilterStateBase = {
   params: FilterParams;
   isPending: boolean;
   activeFilterCount: number;
-  toggleSystem: (systemId: string) => void;
-  toggleTag: (tagId: string) => void;
+  setOption: (
+    group: FilterOptionGroup,
+    id: string,
+    state: FilterOptionState,
+  ) => void;
   setCategory: (category: ScenarioCategory | null) => void;
   setPlayerRange: (min: number | null, max: number | null) => void;
   setPlaytimeRange: (min: number | null, max: number | null) => void;

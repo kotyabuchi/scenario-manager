@@ -112,7 +112,9 @@ describe('ScenarioFilters（常設の絞り込みパネル）', () => {
   it('チェックした時点でシステムとタグをURLへ反映し、並び替えは維持する', async () => {
     const { user, onUrlUpdate } = setup('?sort=oldest');
 
-    await user.click(screen.getByRole('checkbox', { name: 'CoC 7版' }));
+    await user.click(
+      screen.getByRole('checkbox', { name: 'CoC 7版（指定なし）' }),
+    );
     await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
     expect(onUrlUpdate.mock.calls[0]?.[0].searchParams.get('systems')).toBe(
       'coc7',
@@ -126,21 +128,30 @@ describe('ScenarioFilters（常設の絞り込みパネル）', () => {
       scroll: false,
     });
 
-    await user.click(screen.getByRole('checkbox', { name: 'ホラー' }));
+    await user.click(
+      screen.getByRole('checkbox', { name: 'ホラー（指定なし）' }),
+    );
     await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(2));
     expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('tags')).toBe(
       'horror',
     );
-    expect(screen.getByRole('checkbox', { name: 'CoC 7版' })).toBeChecked();
+    expect(
+      screen.getByRole('checkbox', { name: 'CoC 7版（含む）' }),
+    ).toBeChecked();
   });
 
-  it('チェックを外すとその条件をURLから外す', async () => {
+  it('選択済みのシステムを除外へ移し、他の条件を維持する', async () => {
     const { user, onUrlUpdate } = setup('?systems=coc7&tags=horror');
-    expect(screen.getByRole('checkbox', { name: 'CoC 7版' })).toBeChecked();
-    await user.click(screen.getByRole('checkbox', { name: 'CoC 7版' }));
+    expect(
+      screen.getByRole('checkbox', { name: 'CoC 7版（含む）' }),
+    ).toBeChecked();
+    await user.click(screen.getByRole('checkbox', { name: 'CoC 7版（含む）' }));
     await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
     expect(onUrlUpdate.mock.calls[0]?.[0].searchParams.has('systems')).toBe(
       false,
+    );
+    expect(onUrlUpdate.mock.calls[0]?.[0].searchParams.get('notSystems')).toBe(
+      'coc7',
     );
     expect(onUrlUpdate.mock.calls[0]?.[0].searchParams.get('tags')).toBe(
       'horror',
@@ -214,10 +225,12 @@ describe('ScenarioFilters（常設の絞り込みパネル）', () => {
     navigate('?systems=sw25&minPlayer=2&maxPlayer=4&maxPlaytime=3');
     await waitFor(() =>
       expect(
-        screen.getByRole('checkbox', { name: 'ソード・ワールド2.5' }),
+        screen.getByRole('checkbox', { name: 'ソード・ワールド2.5（含む）' }),
       ).toBeChecked(),
     );
-    expect(screen.getByRole('checkbox', { name: 'CoC 7版' })).not.toBeChecked();
+    expect(
+      screen.getByRole('checkbox', { name: 'CoC 7版（指定なし）' }),
+    ).not.toBeChecked();
     expect(screen.getByText('2〜4人')).toBeVisible();
     expect(screen.getByText('1〜3時間')).toBeVisible();
     expect(onUrlUpdate).not.toHaveBeenCalled();
@@ -226,12 +239,14 @@ describe('ScenarioFilters（常設の絞り込みパネル）', () => {
   it('システムが多いときは残りを「他N件を表示」で開閉できる', async () => {
     const { user } = setup();
     expect(
-      screen.queryByRole('checkbox', { name: 'CoC 6版' }),
+      screen.queryByRole('checkbox', { name: 'CoC 6版（指定なし）' }),
     ).not.toBeInTheDocument();
     const more = screen.getByRole('button', { name: '他1件を表示' });
     expect(more).toHaveAttribute('aria-expanded', 'false');
     await user.click(more);
-    expect(screen.getByRole('checkbox', { name: 'CoC 6版' })).toBeVisible();
+    expect(
+      screen.getByRole('checkbox', { name: 'CoC 6版（指定なし）' }),
+    ).toBeVisible();
     expect(screen.getByRole('button', { name: '閉じる' })).toHaveAttribute(
       'aria-expanded',
       'true',

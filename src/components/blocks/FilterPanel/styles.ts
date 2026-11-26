@@ -64,71 +64,6 @@ export const filterSection_content = css({
   gap: '2',
 });
 
-// チップコンテナ
-export const chipContainer = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: '2',
-});
-
-// 選択可能チップ（モック準拠: 影なし・動かさない。ホバーは面を白に寄せる／選択中は深緑の塗り）
-export const selectableChip = cva({
-  base: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '1.5',
-    height: '8',
-    paddingX: '3',
-    borderRadius: '2.5',
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    fontSize: 'xs',
-    fontWeight: 'medium',
-    cursor: 'pointer',
-    transitionProperty: '[background-color, border-color, color]',
-    transitionDuration: 'fast',
-    transitionTimingFunction: 'default',
-    _focusVisible: {
-      outline: 'focusRing',
-      outlineOffset: '0.5',
-    },
-  },
-  variants: {
-    selected: {
-      true: {
-        bg: 'primary.default',
-        borderColor: 'primary.default',
-        color: 'primary.textOnPrimary',
-        _hover: {
-          bg: 'primary.hover',
-          borderColor: 'primary.hover',
-        },
-      },
-      false: {
-        bg: 'card.bg',
-        borderColor: 'border.paper',
-        color: 'text.body',
-        _hover: {
-          bg: 'bg.cardHover',
-          borderColor: 'border.paperStrong',
-        },
-      },
-    },
-  },
-  defaultVariants: {
-    selected: false,
-  },
-});
-
-// 親 group のホバーでラベル下線を出すため group を付ける
-export const selectableChipClassName = (selected: boolean) =>
-  cx('group', selectableChip({ selected }));
-
-// チップの×アイコン
-export const chipRemoveIcon = css({
-  opacity: '[0.8]',
-});
-
 // 「すべて表示」ボタン（未選択チップと同じ見た目に揃える）
 export const showAllButton = css({
   display: 'flex',
@@ -243,17 +178,64 @@ export const checkboxList_legend = css({
 
 // 行全体がラベル。ホバーで地を明るくし（bg.hover）、名前に下線を出す（group）
 const checkboxRow = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '2',
   width: 'full',
   px: '2',
   py: '2',
   borderRadius: '2.5',
+  textAlign: 'left',
+  fontSize: 'sm',
+  cursor: 'pointer',
   transitionProperty: '[background-color]',
   transitionDuration: 'fast',
   transitionTimingFunction: 'default',
   _hover: { bg: 'bg.hover' },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
 export const checkboxRowClassName = cx('group', checkboxRow);
+
+export const checkboxMark = cva({
+  base: {
+    display: 'grid',
+    placeItems: 'center',
+    flexShrink: 0,
+    boxSize: '4',
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderRadius: '1',
+    fontSize: 'xs',
+    color: 'text.white',
+  },
+  variants: {
+    state: {
+      none: { bg: 'bg.card', borderColor: 'border.default' },
+      include: { bg: 'primary.default', borderColor: 'primary.default' },
+      exclude: { bg: 'neutral.solid', borderColor: 'neutral.solid' },
+    },
+  },
+});
+
+export const checkboxName = cva({
+  base: {
+    flex: '1',
+    minWidth: '0',
+    overflowWrap: 'anywhere',
+    color: 'text.body',
+  },
+  variants: { isExcluded: { true: { color: 'text.secondary' } } },
+});
+
+export const checkboxExclusionBadge = css({
+  flexShrink: 0,
+  px: '1.5',
+  borderRadius: '1',
+  bg: 'neutral.wash',
+  color: 'text.body',
+  fontSize: 'xs',
+});
 
 // 「他N件を表示／閉じる」
 const checkboxListMoreButton = css({

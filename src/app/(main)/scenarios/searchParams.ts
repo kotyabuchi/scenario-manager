@@ -1,13 +1,20 @@
 import {
+  createLoader,
   createSearchParamsCache,
+  createSerializer,
+  type inferParserType,
   parseAsArrayOf,
   parseAsInteger,
   parseAsString,
   parseAsStringLiteral,
 } from 'nuqs/server';
-import { isNotNil } from 'ramda';
+import { isNil, isNotNil } from 'ramda';
 
-import type { SearchParams, SortOption } from './interface';
+import type {
+  ScenarioCategoryCounts,
+  SearchParams,
+  SortOption,
+} from './interface';
 
 // ソートオプションの定義
 export const sortOptions = [
@@ -18,6 +25,7 @@ export const sortOptions = [
 ] as const;
 
 export const scenarioCategories = ['fav', 'played', 'unplayed'] as const;
+export const EXCLUSION_PREFIX = '-';
 
 export type ScenarioCategory = (typeof scenarioCategories)[number];
 
@@ -39,19 +47,34 @@ export const filterParsers = {
   author: parseAsString.withDefault(''),
   is: parseAsStringLiteral(scenarioCategories),
   unmatched: parseAsArrayOf(parseAsString, ',').withDefault([]),
+  notSystems: parseAsArrayOf(parseAsString).withDefault([]),
+  notTags: parseAsArrayOf(parseAsString).withDefault([]),
+  notAuthor: parseAsArrayOf(parseAsString).withDefault([]),
+  notQ: parseAsArrayOf(parseAsString).withDefault([]),
+  notIs: parseAsArrayOf(parseAsStringLiteral(scenarioCategories)).withDefault(
+    [],
+  ),
 };
 
-export type FilterParams = {
-  systems: string[];
-  tags: string[];
-  minPlayer: number | null;
-  maxPlayer: number | null;
-  minPlaytime: number | null;
-  maxPlaytime: number | null;
-  q: string;
-  author: string;
-  is: ScenarioCategory | null;
-  unmatched: string[];
+type FilterParams = inferParserType<typeof filterParsers>;
+
+/** 条件をすべて解除したときの値。 */
+export const DEFAULT_FILTER: FilterParams = {
+  systems: [],
+  tags: [],
+  minPlayer: null,
+  maxPlayer: null,
+  minPlaytime: null,
+  maxPlaytime: null,
+  q: '',
+  author: '',
+  is: null,
+  unmatched: [],
+  notSystems: [],
+  notTags: [],
+  notAuthor: [],
+  notQ: [],
+  notIs: [],
 };
 
 // Server Component 用パーサー（filterParsers + sort）
@@ -62,8 +85,19 @@ export const searchParamsParsers = {
 
 // サーバーコンポーネント用のキャッシュ
 export const searchParamsCache = createSearchParamsCache(searchParamsParsers);
+export const loadSearchParams = createLoader(searchParamsParsers);
+export const serializeSearchParams = createSerializer(searchParamsParsers);
 
-// URLパラメータから SearchParams 型に変換
+/** 個人の分類を条件に含み、分類件数を利用できない場合はログインを案内する。 */
+export const requiresCategoryLogin = (
+  { is, notIs }: FilterParams,
+  counts?: ScenarioCategoryCounts,
+) =>
+  isNotNil(counts) &&
+  ((isNotNil(is) && isNil(counts[is])) ||
+    notIs.some((category) => isNil(counts[category])));
+
+/** URLの確定条件をDB検索用に変換する。 */
 export const toSearchParams = (
   parsed: FilterParams & {
     sort: SortOption;
@@ -105,9 +139,19 @@ export const toSearchParams = (
     params.category = parsed.is;
   }
 
-  if (parsed.unmatched.length > 0) {
+  if (parsed.unmatched.some((value) => !value.startsWith(EXCLUSION_PREFIX))) {
     params.hasUnmatched = true;
   }
 
+  if (parsed.notSystems.length > 0)
+    params.excludedSystemIds = parsed.notSystems;
+  if (parsed.notTags.length > 0) params.excludedTagIds = parsed.notTags;
+  if (parsed.notAuthor.length > 0)
+    params.excludedAuthorNames = parsed.notAuthor;
+  if (parsed.notQ.length > 0) params.excludedScenarioNames = parsed.notQ;
+  if (parsed.notIs.length > 0) params.excludedCategories = parsed.notIs;
+
   return params;
 };
+
+export type { FilterParams };

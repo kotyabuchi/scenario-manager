@@ -58,7 +58,7 @@ export const ScenarioKeywordSearch = ({
       />
       <p id={hintId} className={styles.searchSyntaxHint}>
         例: <code>author:作者名</code> <code>tags:タグ1,タグ2</code>{' '}
-        <code>is:fav</code>
+        <code>is:fav</code> <code>-tags:除くタグ</code>
       </p>
       {unmatchedMessages.length > 0 && (
         <output className={styles.searchStatus}>
