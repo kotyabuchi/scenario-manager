@@ -421,3 +421,73 @@ export const actions_button = css({
   height: '[calc(token(spacing.12) - token(spacing.0.5))]',
   minWidth: '[calc(token(spacing.12) - token(spacing.0.5))]',
 });
+
+export const stats = css({
+  display: 'grid',
+  gridTemplateColumns:
+    '[repeat(auto-fit, minmax(min(100%, calc(token(sizes.36) + token(spacing.1.5))), 1fr))]',
+  gap: '4',
+  m: '0',
+});
+
+export const stats_card = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '1.5',
+  p: '5',
+  bg: 'card.bg',
+  borderWidth: '1px',
+  borderStyle: 'solid',
+  borderColor: 'border.paper',
+  borderRadius: '6',
+});
+
+export const stats_label = css({
+  fontSize: '[calc((token(fontSizes.xs) + token(fontSizes.sm)) / 2)]',
+  color: 'text.secondary',
+});
+
+export const stats_value = css({
+  m: '0',
+  fontSize: '[calc(token(fontSizes.2xl) + token(sizes.0.5))]',
+  fontWeight: 'semibold',
+  letterSpacing: '[-0.01em]',
+  color: 'text.title',
+  overflowWrap: 'anywhere',
+});
+
+export const basicInfo = css({
+  display: 'grid',
+  gridTemplateColumns:
+    '[repeat(auto-fill, minmax(min(100%, calc(token(sizes.56) - token(spacing.1))), 1fr))]',
+  gap: '2.5',
+  m: '0',
+});
+
+export const basicInfo_tile = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '1',
+  px: '4.5',
+  py: '3.5',
+  bg: 'bg.sunken',
+  borderRadius: '4',
+});
+
+export const basicInfo_label = css({
+  fontSize: 'xs',
+  color: 'text.secondary',
+});
+
+export const basicInfo_value = css({
+  m: '0',
+  fontSize: '[calc((token(fontSizes.sm) + token(fontSizes.md)) / 2)]',
+  fontWeight: 'medium',
+  color: 'text.body',
+  overflowWrap: 'anywhere',
+});
+
+export const basicInfo_link = css({
+  textDecoration: 'underline',
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+});

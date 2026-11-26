@@ -84,3 +84,13 @@ export const formatRelativeTime = (isoDateString: string): string => {
   if (months < 12) return `${months}ヶ月前`;
   return new Date(isoDateString).toLocaleDateString('ja-JP');
 };
+
+const jstDateFormatter = new Intl.DateTimeFormat('ja-JP', {
+  dateStyle: 'long',
+  timeZone: 'Asia/Tokyo',
+});
+
+/** ISO 日時を日本標準時の年月日表示に整形する。 */
+export const formatDateJst = (isoDateString: string): string => {
+  return jstDateFormatter.format(new Date(isoDateString));
+};

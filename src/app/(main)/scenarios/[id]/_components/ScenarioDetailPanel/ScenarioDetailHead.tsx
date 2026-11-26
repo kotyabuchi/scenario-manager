@@ -11,6 +11,7 @@ import {
 import Image from 'next/image';
 import { isNil } from 'ramda';
 
+import { getHandoutText } from './handout';
 import * as styles from './styles';
 
 import { Badge, type BadgeVariant } from '@/components/elements/badge';
@@ -26,20 +27,6 @@ export type ScenarioDetailHeadProps = {
   scenario: ScenarioDetail;
   /** シナリオ名の上に表示する状態バッジ（新着・募集中など、任意・複数可） */
   badges?: { label: string; variant: BadgeVariant }[];
-};
-
-const getHandoutText = (type: ScenarioDetail['handoutType']): string => {
-  switch (type) {
-    case 'NONE':
-      return 'HOなし';
-    case 'PUBLIC':
-      return '公開HO';
-    case 'SECRET':
-      return '秘匿HO';
-    default:
-      // DB外の値が来た場合のフォールバック（通常は到達しない）
-      return 'HO不明';
-  }
 };
 
 const StarRating = ({ rating }: { rating: number }) => (
