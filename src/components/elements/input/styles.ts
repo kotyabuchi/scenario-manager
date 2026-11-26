@@ -76,15 +76,14 @@ export const input = cva({
     appearance: {
       // 白い面（カード・ダイアログ）の上に置く：灰色の地（既定）
       onCard: {},
-      // 暗めの背景（ページ背景・パネル）の上に置く：白い地。フォーカスは内側の影
+      // 暗めの背景（ページ背景・パネル）の上に置く：白い地。フォーカス中は地を少し変える
       onPanel: {
         bg: 'card.bg',
         _hover: { bg: 'bg.cardHover' },
-        // クリック・キーボードを問わず、フォーカス中は内側の影で示す
+        // クリック・キーボードを問わず、フォーカス中はホバーと同じ地にする
         _focus: {
           outline: 'none',
           bg: 'bg.cardHover',
-          boxShadow: 'input.focusInset',
         },
         // クリック時はリングを出さない（base の _focusVisible と同じ条件で打ち消す。cva は同じ条件のキーを上書きしてから CSS を作る）
         _focusVisible: { outline: 'none' },
@@ -162,15 +161,14 @@ export const inputWrapper = cva({
     appearance: {
       // 白い面（カード・ダイアログ）の上に置く：灰色の地（既定）
       onCard: {},
-      // 暗めの背景（ページ背景・パネル）の上に置く：白い地。フォーカスは内側の影
+      // 暗めの背景（ページ背景・パネル）の上に置く：白い地。フォーカス中は地を少し変える
       onPanel: {
         bg: 'card.bg',
         _hover: { bg: 'bg.cardHover' },
-        // クリック・キーボードを問わず、フォーカス中は内側の影で示す
+        // クリック・キーボードを問わず、フォーカス中はホバーと同じ地にする
         _focusWithin: {
           outline: 'none',
           bg: 'bg.cardHover',
-          boxShadow: 'input.focusInset',
         },
         // クリック時はリングを出さない。base の `&:has(input:focus-visible)` と同じ条件で打ち消す
         // （別の条件で書くと、詳細度の高い base 側のリングが勝つ）

@@ -183,12 +183,12 @@ describe('ScenarioListPanel', () => {
     ).toBeInTheDocument();
   });
 
-  it('検索構文のヒントと見つからない名前を検索欄に関連付けて通知する', () => {
+  it('検索の書き方の入口と見つからない名前を検索欄に関連付けて通知する', () => {
     setup({}, '?unmatched=tags%3A存在しないタグ,systems%3A存在しないシステム');
     const search = screen.getByRole('combobox', { name: 'フリーワード検索' });
     const descriptionIds = search.getAttribute('aria-describedby')?.split(' ');
 
-    expect(screen.getByText('author:作者名')).toBeVisible();
+    expect(screen.getByRole('button', { name: '検索の書き方' })).toBeVisible();
     expect(descriptionIds).toEqual(
       expect.arrayContaining([expect.any(String)]),
     );

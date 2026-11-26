@@ -1,7 +1,7 @@
 'use client';
 
 import { Fragment, useId, useLayoutEffect, useMemo, useRef } from 'react';
-import { MagnifyingGlass } from '@phosphor-icons/react/ssr';
+import { MagnifyingGlass, X } from '@phosphor-icons/react/ssr';
 import { isNil, isNotNil } from 'ramda';
 
 import { getSearchQueryHighlights } from '../../searchQuery';
@@ -168,6 +168,20 @@ export const SearchQueryInput = ({
             onKeyUp={handleKeyUp}
           />
         </div>
+        {value !== '' && (
+          <button
+            type="button"
+            aria-label="検索欄をクリア"
+            className={styles.clearButton}
+            // 入力欄からフォーカスを外さない（外側の onMouseDown は入力欄以外の押下でフォーカスを戻す）
+            onClick={() => {
+              onChange('');
+              inputRef.current?.focus();
+            }}
+          >
+            <X size={size === 'sm' ? 14 : 16} aria-hidden="true" />
+          </button>
+        )}
         {showSubmitHint && (
           <span className={styles.submitHint} aria-hidden="true">
             <kbd className={styles.keycap}>Enter</kbd>で検索

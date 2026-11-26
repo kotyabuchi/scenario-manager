@@ -91,6 +91,22 @@ const keycapStyle = {
 
 export const keycap = css({ ...keycapStyle, fontSize: 'xs' });
 
+// 入力欄の右端の「×」。押すと入力中の文字を消す
+export const clearButton = css({
+  display: 'grid',
+  placeItems: 'center',
+  flexShrink: '0',
+  boxSize: '7',
+  borderRadius: 'full',
+  color: 'input.placeholder',
+  cursor: 'pointer',
+  transitionProperty: '[background-color, color]',
+  transitionDuration: 'fast',
+  transitionTimingFunction: 'default',
+  _hover: { bg: 'bg.hover', color: 'text.body' },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+});
+
 export const submitHint = css({
   display: 'none',
   flexShrink: '0',

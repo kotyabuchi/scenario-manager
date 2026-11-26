@@ -1,4 +1,5 @@
-import { css } from '@/styled-system/css';
+import { css, cx } from '@/styled-system/css';
+import { underlineLabel } from '@/styles/interaction';
 
 /**
  * ScenarioListPanel（シナリオ一覧）スタイル
@@ -117,16 +118,79 @@ export const searchArea = css({
   gap: '1.5',
 });
 
-export const searchSyntaxHint = css({
+// 「検索の書き方」の入口。押せる範囲は文字の分だけ（行いっぱいに広げない）
+const searchHelpTrigger = css({
+  alignSelf: 'flex-start',
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '1',
+  px: '1',
+  borderRadius: '1',
   fontSize: 'xs',
   color: 'text.secondary',
-  '& code': {
-    px: '1',
-    borderRadius: '1',
-    bg: 'bg.muted',
-    color: 'text.body',
-    fontFamily: 'body',
-  },
+  cursor: 'pointer',
+  transitionProperty: '[color]',
+  transitionDuration: 'fast',
+  transitionTimingFunction: 'default',
+  _hover: { color: 'text.body' },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+});
+
+export const searchHelpTriggerClassName = cx('group', searchHelpTrigger);
+
+export const searchHelpTriggerLabel = underlineLabel;
+
+// ===== 検索の書き方（ダイアログの中身） =====
+
+const helpCode = {
+  px: '1',
+  borderRadius: '1',
+  bg: 'bg.muted',
+  color: 'text.title',
+  fontFamily: 'mono',
+  fontSize: 'xs',
+} as const;
+
+export const searchHelp = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '5',
+  fontSize: 'sm',
+  color: 'text.body',
+  lineHeight: 'relaxed',
+  '& code': helpCode,
+  '& kbd': { ...helpCode, fontFamily: 'body', fontWeight: 'medium' },
+});
+
+export const searchHelpSection = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '1.5',
+});
+
+export const searchHelpHeading = css({
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+  color: 'text.title',
+});
+
+export const searchHelpKeys = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2.5',
+});
+
+export const searchHelpKeyRow = css({
+  display: 'grid',
+  gridTemplateColumns: '1fr',
+  gap: '0.5',
+  sm: { gridTemplateColumns: '[9rem minmax(0, 1fr)]', gap: '3' },
+});
+
+export const searchHelpKeyTarget = css({
+  ml: '1.5',
+  color: 'text.secondary',
+  fontSize: 'xs',
 });
 
 export const searchStatus = css({

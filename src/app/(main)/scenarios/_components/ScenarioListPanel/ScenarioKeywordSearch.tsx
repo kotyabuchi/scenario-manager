@@ -5,6 +5,7 @@ import { isNotNil } from 'ramda';
 
 import { formatUnmatchedTarget } from '../../searchQuery';
 import { SearchQueryInput } from '../SearchQueryInput';
+import { SearchSyntaxHelp } from './SearchSyntaxHelp';
 import * as styles from './styles';
 
 import type { SearchQueryOptions } from '../../searchQuery';
@@ -56,10 +57,7 @@ export const ScenarioKeywordSearch = ({
         size={size}
         showSubmitHint={showSubmitHint}
       />
-      <p id={hintId} className={styles.searchSyntaxHint}>
-        例: <code>author:作者名</code> <code>tags:タグ1,タグ2</code>{' '}
-        <code>is:fav</code> <code>-tags:除くタグ</code>
-      </p>
+      <SearchSyntaxHelp id={hintId} />
       {unmatchedMessages.length > 0 && (
         <output className={styles.searchStatus}>
           {unmatchedMessages.map((message) => (

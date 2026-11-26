@@ -5,7 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { ScenarioKeywordSearch } from './ScenarioKeywordSearch';
 
 describe('ScenarioKeywordSearch', () => {
-  it('検索構文のヒントを入力欄に関連付ける', () => {
+  it('検索欄の下に例を並べず、押すと検索の書き方のヘルプを開く', async () => {
+    const user = userEvent.setup();
     render(
       <ScenarioKeywordSearch
         value=""
@@ -17,14 +18,19 @@ describe('ScenarioKeywordSearch', () => {
     );
 
     const input = screen.getByRole('combobox', { name: 'フリーワード検索' });
-
     expect(input).toHaveAttribute(
       'placeholder',
       'シナリオ名・作者・タグで検索',
     );
-    expect(input).toHaveAccessibleDescription(
-      '例: author:作者名 tags:タグ1,タグ2 is:fav -tags:除くタグ',
-    );
+    expect(screen.queryByText(/author:作者名/)).not.toBeInTheDocument();
+    // 入力欄の説明はヘルプの入口を指す
+    expect(input).toHaveAccessibleDescription('検索の書き方');
+
+    await user.click(screen.getByRole('button', { name: '検索の書き方' }));
+
+    const dialog = await screen.findByRole('dialog', { name: '検索の書き方' });
+    expect(dialog).toHaveTextContent('author:');
+    expect(dialog).toHaveTextContent('除外');
   });
 
   it('Enterで入力内容を確定する', async () => {

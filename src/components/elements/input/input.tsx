@@ -32,7 +32,7 @@ type InputProps = Omit<StyledInputProps, 'prefix' | 'suffix' | 'size'> & {
   /**
    * 置き場所に合わせた見た目。
    * - `onCard`（既定）: 白い面（カード・ダイアログ）の上に置く。灰色の地
-   * - `onPanel`: 暗めの背景（ページ背景・パネル）の上に置く。白い地で、フォーカスは内側の影
+   * - `onPanel`: 暗めの背景（ページ背景・パネル）の上に置く。白い地で、フォーカス中は地を少し変える
    */
   appearance?: InputAppearance;
 };

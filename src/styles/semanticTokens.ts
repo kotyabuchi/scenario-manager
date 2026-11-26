@@ -564,8 +564,6 @@ export const semanticTokens = {
     // 入力フィールド（チェックボックス等）
     input: {
       default: { value: '0 1px 2px {colors.overlay.8}' },
-      // 面の上の入力欄（appearance="onPanel"）のフォーカス。内側の柔らかい影で示す
-      focusInset: { value: 'inset 0 1px 4px {colors.overlay.15}' },
     },
     // スイッチつまみ
     switch: {

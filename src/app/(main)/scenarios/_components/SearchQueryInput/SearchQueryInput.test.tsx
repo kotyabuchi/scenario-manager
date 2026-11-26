@@ -46,6 +46,22 @@ const setup = (initialValue = '') => {
 const getSelected = () => screen.getByRole('option', { selected: true });
 
 describe('SearchQueryInput', () => {
+  it('入力があるときだけクリアボタンを出し、押すと文字を消して入力欄にフォーカスを残す', async () => {
+    const { input, user, onSubmit } = setup('tags:ホラー');
+    const clear = screen.getByRole('button', { name: '検索欄をクリア' });
+
+    input.focus();
+    await user.click(clear);
+
+    expect(input).toHaveValue('');
+    expect(input).toHaveFocus();
+    // 検索の確定は Enter に任せる（クリアだけでは条件を変えない）
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(
+      screen.queryByRole('button', { name: '検索欄をクリア' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('上下キーで候補を循環し、Tab で選択中のキーを補完する', async () => {
     const { input, user } = setup();
     await user.type(input, 's');
@@ -132,6 +148,11 @@ describe('SearchQueryInput', () => {
     expect(input).not.toHaveAttribute('aria-activedescendant');
     expect(input).toHaveValue('is:');
     expect(onSubmit).not.toHaveBeenCalled();
+    // 入力があるので、入力欄の次はクリアボタン、その次が外の操作
+    await user.tab();
+    expect(
+      screen.getByRole('button', { name: '検索欄をクリア' }),
+    ).toHaveFocus();
     await user.tab();
     const next = screen.getByRole('button', { name: '次の操作' });
     expect(next).toHaveFocus();
