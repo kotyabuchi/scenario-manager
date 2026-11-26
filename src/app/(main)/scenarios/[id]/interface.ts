@@ -20,6 +20,7 @@ type VideoLink = VideoLinkRow;
 
 // レビュー（ユーザー情報付き）
 type ReviewWithUser = UserReview & {
+  role: 'PL' | 'GM' | null;
   user: Pick<User, 'userId' | 'nickname' | 'userName' | 'image'>;
 };
 

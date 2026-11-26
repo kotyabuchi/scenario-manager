@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { expect, userEvent, within } from '@storybook/test';
 
-import { scenarioFixture, sessionFixtures } from './fixtures';
+import { reviewFixtures, scenarioFixture, sessionFixtures } from './fixtures';
 import {
   ScenarioDetailPanel,
   type ScenarioDetailPanelProps,
@@ -12,11 +12,7 @@ import { AuthPromptContext } from '@/components/blocks/AuthPrompt/authPromptCont
 
 import type { Meta, StoryObj } from '@storybook/react';
 import type { AuthPromptRequest } from '@/components/blocks/AuthPrompt/authPromptContext';
-import type {
-  ReviewWithUser,
-  ScenarioDetail,
-  VideoLinkWithSession,
-} from '../../interface';
+import type { ScenarioDetail, VideoLinkWithSession } from '../../interface';
 
 // ScenarioInfo が参照するフィールドを満たす最小モック
 const mockScenario = {
@@ -68,38 +64,6 @@ const mockVideos = [
   },
 ] as unknown as VideoLinkWithSession[];
 
-const mockReviews = [
-  {
-    userReviewId: 'r1',
-    userId: 'u3',
-    rating: 5,
-    openComment: 'とても素敵なシナリオでした…！この余韻がたまりません。',
-    spoilerComment: null,
-    createdAt: '2026-06-02T12:00:00Z',
-    user: {
-      userId: 'u3',
-      nickname: 'レン',
-      userName: 'ren',
-      image: '/storybook/avatar-ren.jpg',
-    },
-  },
-  {
-    userReviewId: 'r2',
-    userId: 'u2',
-    rating: 4,
-    openComment:
-      'HOごとの導線が丁寧に作られていて、初心者KPでも回しやすかったです！',
-    spoilerComment: '終盤の選択肢の分岐が特に好みでした。',
-    createdAt: '2026-05-28T12:00:00Z',
-    user: {
-      userId: 'u2',
-      nickname: 'もふもふ',
-      userName: 'mofumofu',
-      image: '/storybook/avatar-mofumofu.jpg',
-    },
-  },
-] as unknown as ReviewWithUser[];
-
 /**
  * お気に入り状態をストーリー内で保持するラッパー。
  * useOptimistic は遷移完了後に props 値へ戻るため、
@@ -132,8 +96,8 @@ const meta = {
     scenario: mockScenario,
     sessions: sessionFixtures,
     videos: mockVideos,
-    reviews: mockReviews,
-    reviewTotalCount: mockReviews.length,
+    reviews: reviewFixtures,
+    reviewTotalCount: reviewFixtures.length,
     isFavorite: false,
     isPlayed: false,
     isLoggedIn: true,

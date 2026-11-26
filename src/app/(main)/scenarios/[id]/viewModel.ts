@@ -2,6 +2,7 @@ import { isNil } from 'ramda';
 
 import {
   getScenarioDetail,
+  getScenarioPlayedCount,
   getScenarioReviews,
   getScenarioSessions,
   getScenarioVideoLinks,
@@ -26,6 +27,7 @@ export type ScenarioDetailViewModel = {
   sessions: SessionWithKeeper[];
   nextSession: SessionWithKeeper | null;
   videos: VideoLinkWithSession[];
+  playedCount: number;
   currentUserId?: string;
   isFavorite: boolean;
   isPlayed: boolean;
@@ -56,6 +58,7 @@ export const getScenarioDetailViewModel = async (
   const reviewsResult = await getScenarioReviews(id, 'newest', 10, 0);
   const sessionsResult = await getScenarioSessions(id, currentUserId ?? null);
   const videosResult = await getScenarioVideoLinks(id, 20);
+  const playedCountResult = await getScenarioPlayedCount(id);
 
   let isFavorite = false;
   let isPlayed = false;
@@ -77,6 +80,7 @@ export const getScenarioDetailViewModel = async (
     sessions: sortRelatedSessions(sessions, now),
     nextSession: pickNextSession(sessions, now),
     videos: videosResult.success ? videosResult.data : [],
+    playedCount: playedCountResult.success ? playedCountResult.data : 0,
     ...(currentUserId ? { currentUserId } : {}),
     isFavorite,
     isPlayed,

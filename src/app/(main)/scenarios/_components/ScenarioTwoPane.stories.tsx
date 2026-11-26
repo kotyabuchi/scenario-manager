@@ -5,7 +5,10 @@ import {
   ScenarioDetailPanel,
   type ScenarioDetailPanelProps,
 } from '../[id]/_components/ScenarioDetailPanel';
-import { sessionFixtures } from '../[id]/_components/ScenarioDetailPanel/fixtures';
+import {
+  reviewFixtures,
+  sessionFixtures,
+} from '../[id]/_components/ScenarioDetailPanel/fixtures';
 import {
   ScenarioListPanel,
   type ScenarioListPanelProps,
@@ -14,11 +17,7 @@ import { useScenarioListFixture } from './ScenarioListPanel/useScenarioListFixtu
 
 import type { Meta, StoryObj } from '@storybook/react';
 import type { SystemItem, TagItem } from '@/components/blocks/FilterPanel';
-import type {
-  ReviewWithUser,
-  ScenarioDetail,
-  VideoLinkWithSession,
-} from '../[id]/interface';
+import type { ScenarioDetail, VideoLinkWithSession } from '../[id]/interface';
 import type { ScenarioWithRelations } from '../interface';
 
 const systems: SystemItem[] = [
@@ -143,44 +142,12 @@ const videos = [
   },
 ] as unknown as VideoLinkWithSession[];
 
-const reviews = [
-  {
-    userReviewId: 'r1',
-    userId: 'u3',
-    rating: 5,
-    openComment: 'とても素敵なシナリオでした…！この余韻がたまりません。',
-    spoilerComment: null,
-    createdAt: '2026-06-02T12:00:00Z',
-    user: {
-      userId: 'u3',
-      nickname: 'レン',
-      userName: 'ren',
-      image: '/storybook/avatar-ren.jpg',
-    },
-  },
-  {
-    userReviewId: 'r2',
-    userId: 'u2',
-    rating: 4,
-    openComment:
-      'HOごとの導線が丁寧に作られていて、初心者KPでも回しやすかったです！',
-    spoilerComment: '終盤の選択肢の分岐が特に好みでした。',
-    createdAt: '2026-05-28T12:00:00Z',
-    user: {
-      userId: 'u2',
-      nickname: 'もふもふ',
-      userName: 'mofumofu',
-      image: '/storybook/avatar-mofumofu.jpg',
-    },
-  },
-] as unknown as ReviewWithUser[];
-
 const detailPanelProps: ScenarioDetailPanelProps = {
   scenario,
   sessions: sessionFixtures,
   videos,
-  reviews,
-  reviewTotalCount: reviews.length,
+  reviews: reviewFixtures,
+  reviewTotalCount: reviewFixtures.length,
   isFavorite: false,
   isPlayed: false,
   isLoggedIn: true,

@@ -102,10 +102,12 @@ export const getScenarioReviews = async (
       sort === 'rating_high' || sort === 'rating_low' ? 'rating' : 'created_at';
     const ascending = sort === 'rating_low';
 
-    // レビュー取得（ユーザー情報JOIN）
+    // レビュー取得（ユーザーとセッションの情報を含む）
     const { data, error } = await supabase
       .from('user_reviews')
-      .select('*, user:users(user_id, nickname, user_name, image)')
+      .select(
+        '*, user:users(user_id, nickname, user_name, image), session:game_sessions(keeper_id)',
+      )
       .eq('scenario_id', scenarioId)
       .order(orderColumn, { ascending })
       .range(offset, offset + limit - 1);
@@ -115,9 +117,15 @@ export const getScenarioReviews = async (
     }
 
     return ok({
-      reviews: (data ?? []).map(
-        (r) => camelCaseKeys(r as Record<string, unknown>) as ReviewWithUser,
-      ),
+      reviews: (data ?? []).map(({ session, ...review }): ReviewWithUser => {
+        const role = isNil(session)
+          ? null
+          : session.keeper_id === review.user_id
+            ? 'GM'
+            : 'PL';
+
+        return { ...camelCaseKeys(review), role };
+      }),
       totalCount,
     });
   } catch (e) {
@@ -242,6 +250,31 @@ export const getScenarioVideoLinks = async (
 };
 
 /**
+ * シナリオをプレイ済みにした利用者の人数を取得する
+ */
+export const getScenarioPlayedCount = async (
+  scenarioId: string,
+): Promise<Result<number>> => {
+  try {
+    const supabase = await createDbClient();
+
+    const { count, error } = await supabase
+      .from('user_scenario_preferences')
+      .select('*', { count: 'exact', head: true })
+      .eq('scenario_id', scenarioId)
+      .eq('is_played', true);
+
+    if (error) {
+      return err(new Error(error.message));
+    }
+
+    return ok(count ?? 0);
+  } catch (e) {
+    return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
+};
+
+/**
  * ユーザーのシナリオ経験情報を取得する
  */
 export const getUserScenarioPreference = async (
@@ -312,36 +345,42 @@ export const toggleFavorite = async (
   try {
     const supabase = await createDbClient();
 
-    const { data: existing } = await supabase
+    const { data: existing, error: readError } = await supabase
       .from('user_scenario_preferences')
       .select('is_like')
       .eq('scenario_id', scenarioId)
       .eq('user_id', userId)
       .maybeSingle();
 
+    if (readError) {
+      return err(new Error(readError.message));
+    }
+
     if (isNil(existing)) {
       // 新規作成（お気に入りのみtrue）
-      await supabase.from('user_scenario_preferences').insert({
-        scenario_id: scenarioId,
-        user_id: userId,
-        is_like: true,
-        is_played: false,
-        is_watched: false,
-        can_keeper: false,
-        had_scenario: false,
-      });
-      return ok(true);
+      const { error } = await supabase
+        .from('user_scenario_preferences')
+        .insert({
+          scenario_id: scenarioId,
+          user_id: userId,
+          is_like: true,
+          is_played: false,
+          is_watched: false,
+          can_keeper: false,
+          had_scenario: false,
+        });
+      return error ? err(new Error(error.message)) : ok(true);
     }
 
     // トグル
     const newValue = !existing.is_like;
-    await supabase
+    const { error } = await supabase
       .from('user_scenario_preferences')
       .update({ is_like: newValue })
       .eq('scenario_id', scenarioId)
       .eq('user_id', userId);
 
-    return ok(newValue);
+    return error ? err(new Error(error.message)) : ok(newValue);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }
@@ -357,34 +396,40 @@ export const togglePlayed = async (
   try {
     const supabase = await createDbClient();
 
-    const { data: existing } = await supabase
+    const { data: existing, error: readError } = await supabase
       .from('user_scenario_preferences')
       .select('is_played')
       .eq('scenario_id', scenarioId)
       .eq('user_id', userId)
       .maybeSingle();
 
+    if (readError) {
+      return err(new Error(readError.message));
+    }
+
     if (isNil(existing)) {
-      await supabase.from('user_scenario_preferences').insert({
-        scenario_id: scenarioId,
-        user_id: userId,
-        is_like: false,
-        is_played: true,
-        is_watched: false,
-        can_keeper: false,
-        had_scenario: false,
-      });
-      return ok(true);
+      const { error } = await supabase
+        .from('user_scenario_preferences')
+        .insert({
+          scenario_id: scenarioId,
+          user_id: userId,
+          is_like: false,
+          is_played: true,
+          is_watched: false,
+          can_keeper: false,
+          had_scenario: false,
+        });
+      return error ? err(new Error(error.message)) : ok(true);
     }
 
     const newValue = !existing.is_played;
-    await supabase
+    const { error } = await supabase
       .from('user_scenario_preferences')
       .update({ is_played: newValue })
       .eq('scenario_id', scenarioId)
       .eq('user_id', userId);
 
-    return ok(newValue);
+    return error ? err(new Error(error.message)) : ok(newValue);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }

@@ -4,6 +4,7 @@ import {
   createReview,
   deleteReview,
   getScenarioDetail,
+  getScenarioPlayedCount,
   getScenarioReviews,
   getScenarioSessions,
   getScenarioVideoLinks,
@@ -54,6 +55,7 @@ describe('Scenario Detail Adapter', () => {
   let scenarioId: string;
   let sessionId: string;
   let reviewId: string;
+  const createdScenarioIds: string[] = [];
   const createdReviewIds: string[] = [];
   const createdPreferencePairs: Array<{
     userId: string;
@@ -77,6 +79,7 @@ describe('Scenario Detail Adapter', () => {
       name: '[TEST] シナリオ詳細テスト用',
     });
     scenarioId = scenario.scenario_id;
+    createdScenarioIds.push(scenarioId);
 
     const session = await createTestSession({
       keeperUserId: mainUserId,
@@ -109,7 +112,7 @@ describe('Scenario Detail Adapter', () => {
     await cleanupPreferences(createdPreferencePairs);
     await cleanupReviews(createdReviewIds);
     await cleanupSessions([sessionId]);
-    await cleanupScenarios([scenarioId]);
+    await cleanupScenarios(createdScenarioIds);
     await cleanupUsers([mainUserId, otherUserId]);
     await cleanupSystems([systemId]);
   });
@@ -148,6 +151,14 @@ describe('Scenario Detail Adapter', () => {
   });
 
   describe('getScenarioReviews', () => {
+    const roleReviewIds: string[] = [];
+    const roleReviewerIds: string[] = [];
+
+    afterAll(async () => {
+      await cleanupReviews(roleReviewIds);
+      await cleanupUsers(roleReviewerIds);
+    });
+
     // T-SR-001: 存在しないシナリオIDで空配列を返す
     it('存在しないシナリオIDで空配列を返す', async () => {
       const nonExistentId = 'non-existent-scenario-id-12345';
@@ -199,6 +210,81 @@ describe('Scenario Detail Adapter', () => {
         // 同じtotalCountを返す
         expect(page1.data.totalCount).toBe(page2.data.totalCount);
       }
+    });
+
+    it('セッションのGMとPLを判定し、セッションのないレビューの役割はnullにする', async () => {
+      const playerReview = await createTestReview({
+        userId: otherUserId,
+        scenarioId,
+        sessionId,
+      });
+      roleReviewIds.push(playerReview.user_review_id);
+
+      const standaloneReviewer = await createTestUser();
+      roleReviewerIds.push(standaloneReviewer.user_id);
+      const standaloneReview = await createTestReview({
+        userId: standaloneReviewer.user_id,
+        scenarioId,
+      });
+      roleReviewIds.push(standaloneReview.user_review_id);
+
+      const result = await getScenarioReviews(scenarioId);
+      if (!result.success) throw result.error;
+
+      const { reviews } = result.data;
+      expect(
+        new Map(reviews.map(({ userReviewId, role }) => [userReviewId, role])),
+      ).toEqual(
+        new Map([
+          [reviewId, 'GM'],
+          [playerReview.user_review_id, 'PL'],
+          [standaloneReview.user_review_id, null],
+        ]),
+      );
+      for (const review of reviews) {
+        expect(review).not.toHaveProperty('session');
+      }
+    });
+  });
+
+  describe('getScenarioPlayedCount', () => {
+    it('対象シナリオのプレイ済みだけを数え、該当がなければ0を返す', async () => {
+      const scenario = await createTestScenario({
+        systemId,
+        createdById: mainUserId,
+      });
+      const countScenarioId = scenario.scenario_id;
+      createdScenarioIds.push(countScenarioId);
+
+      await createTestPreference({
+        userId: otherUserId,
+        scenarioId: countScenarioId,
+        is_played: false,
+      });
+      createdPreferencePairs.push({
+        userId: otherUserId,
+        scenarioId: countScenarioId,
+      });
+
+      await expect(getScenarioPlayedCount(countScenarioId)).resolves.toEqual({
+        success: true,
+        data: 0,
+      });
+
+      await createTestPreference({
+        userId: mainUserId,
+        scenarioId: countScenarioId,
+        is_played: true,
+      });
+      createdPreferencePairs.push({
+        userId: mainUserId,
+        scenarioId: countScenarioId,
+      });
+
+      await expect(getScenarioPlayedCount(countScenarioId)).resolves.toEqual({
+        success: true,
+        data: 1,
+      });
     });
   });
 
@@ -490,7 +576,7 @@ describe('Scenario Detail Adapter', () => {
     });
 
     // T-TF-101: 存在しないシナリオIDでエラー
-    it('存在しないシナリオIDでエラーまたは成功', async () => {
+    it('存在しないシナリオIDでは更新に失敗する', async () => {
       const nonExistentScenarioId = 'non-existent-scenario-id-12345';
       const nonExistentUserId = 'non-existent-user-id-12345';
 
@@ -499,14 +585,7 @@ describe('Scenario Detail Adapter', () => {
         nonExistentUserId,
       );
 
-      // 外部キー制約があればエラー、なければ成功
-      if (!result.success) {
-        expect(result.error).toBeDefined();
-      } else {
-        // FK制約がない場合はinsert可能
-        console.warn('FK制約なしでinsert成功');
-        expect(result.data).toBe(true);
-      }
+      expect(result.success).toBe(false);
     });
   });
 
@@ -542,7 +621,7 @@ describe('Scenario Detail Adapter', () => {
     });
 
     // T-TP-101: 存在しないシナリオIDでエラー
-    it('存在しないシナリオIDでエラーまたは成功', async () => {
+    it('存在しないシナリオIDでは更新に失敗する', async () => {
       const nonExistentScenarioId = 'non-existent-scenario-id-12345';
       const nonExistentUserId = 'non-existent-user-id-12345';
 
@@ -551,14 +630,7 @@ describe('Scenario Detail Adapter', () => {
         nonExistentUserId,
       );
 
-      // 外部キー制約があればエラー、なければ成功
-      if (!result.success) {
-        expect(result.error).toBeDefined();
-      } else {
-        // FK制約がない場合はinsert可能
-        console.warn('FK制約なしでinsert成功');
-        expect(result.data).toBe(true);
-      }
+      expect(result.success).toBe(false);
     });
   });
 

@@ -28,6 +28,7 @@ const mockReviews: ReviewWithUser[] = [
     userId: 'user-1',
     scenarioId: 'scenario-1',
     sessionId: 'session-1',
+    role: 'GM',
     rating: 5,
     openComment:
       '素晴らしいシナリオでした！初心者でも楽しめる内容で、GMも回しやすかったです。謎解き要素と戦闘のバランスが絶妙でした。',
@@ -47,6 +48,7 @@ const mockReviews: ReviewWithUser[] = [
     userId: 'user-2',
     scenarioId: 'scenario-1',
     sessionId: 'session-2',
+    role: 'PL',
     rating: 4,
     openComment:
       '全体的に楽しめました。ストーリーがしっかりしていて、ロールプレイしがいがあります。',
@@ -65,6 +67,7 @@ const mockReviews: ReviewWithUser[] = [
     userId: 'user-3',
     scenarioId: 'scenario-1',
     sessionId: 'session-3',
+    role: 'PL',
     rating: 3,
     openComment:
       '普通に楽しめるシナリオです。特筆すべき点は少ないですが、安定した内容。',
@@ -84,6 +87,7 @@ const mockReviews: ReviewWithUser[] = [
     userId: 'user-4',
     scenarioId: 'scenario-1',
     sessionId: null,
+    role: null,
     rating: null,
     openComment:
       'まだプレイしていませんが、期待大です！友人のおすすめで気になっています。',
@@ -102,6 +106,7 @@ const mockReviews: ReviewWithUser[] = [
     userId: 'user-5',
     scenarioId: 'scenario-1',
     sessionId: 'session-5',
+    role: 'GM',
     rating: 5,
     openComment:
       '何度遊んでも楽しい！GMとしても3回、PLとしても2回遊びましたが、毎回違った展開になります。',
