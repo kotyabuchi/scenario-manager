@@ -1,3 +1,5 @@
+import { isNil } from 'ramda';
+
 import type { GameScheduleTimeBlockRow } from '@/db/helpers';
 import type { Database } from '@/db/types';
 
@@ -22,6 +24,18 @@ const jstFormatter = new Intl.DateTimeFormat('en-CA', {
   hourCycle: 'h23',
 });
 
+const parseDate = (date: string): Date | null => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  const parsed = new Date(`${date}T00:00:00Z`);
+  if (
+    Number.isNaN(parsed.getTime()) ||
+    parsed.toISOString().slice(0, 10) !== date
+  ) {
+    return null;
+  }
+  return parsed;
+};
+
 const parseWallClock = (
   value: string,
 ): { date: string; time: string } | null => {
@@ -32,14 +46,9 @@ const parseWallClock = (
   if (!match) return null;
   const [, year, month, day, hour, minute] = match;
   const date = `${year}-${month}-${day}`;
-  const valid = new Date(`${date}T00:00:00Z`);
-  if (
-    Number.isNaN(valid.getTime()) ||
-    valid.toISOString().slice(0, 10) !== date ||
-    Number(hour) > 23 ||
-    Number(minute) > 59
-  )
+  if (isNil(parseDate(date)) || Number(hour) > 23 || Number(minute) > 59) {
     return null;
+  }
   return { date, time: `${hour}:${minute}` };
 };
 
@@ -78,8 +87,11 @@ export const toSessionSchedule = (
     ];
   });
   if (rows.length > 0) return rows;
-  if (!summary) return [];
+  if (isNil(summary)) return [];
   const start = parseInstant(summary) ?? parseWallClock(summary);
+  if (isNil(start) && !isNil(parseDate(summary))) {
+    return [{ date: summary, startTime: null, endTime: null, endDate: null }];
+  }
   return start
     ? [
         {
@@ -92,18 +104,21 @@ export const toSessionSchedule = (
     : [];
 };
 
+const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+
 export const formatSessionDate = (date: string): string => {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
-  const parsed = new Date(`${date}T00:00:00Z`);
-  if (
-    Number.isNaN(parsed.getTime()) ||
-    parsed.toISOString().slice(0, 10) !== date
-  )
-    return date;
-  const weekday = ['日', '月', '火', '水', '木', '金', '土'][
-    parsed.getUTCDay()
-  ];
+  const parsed = parseDate(date);
+  if (isNil(parsed)) return date;
+  const weekday = weekdays[parsed.getUTCDay()];
   return `${parsed.getUTCMonth() + 1}/${parsed.getUTCDate()}(${weekday})`;
+};
+
+/** JSTの日付を「12月7日（土）」形式にする。 */
+export const formatSessionDateLong = (date: string): string => {
+  const parsed = parseDate(date);
+  if (isNil(parsed)) return date;
+  const weekday = weekdays[parsed.getUTCDay()];
+  return `${parsed.getUTCMonth() + 1}月${parsed.getUTCDate()}日（${weekday}）`;
 };
 
 export const formatSessionTime = ({

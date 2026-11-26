@@ -194,13 +194,11 @@ describe('ScenarioDetailPanel', () => {
           {
             gameSessionId: 'session_01',
             sessionName: '週末の探索会',
-            scenarioId: scenarioFixture.scenarioId,
             sessionPhase: 'RECRUITING',
-            createdAt: '2026-06-01T10:00:00Z',
-            updatedAt: '2026-06-01T10:00:00Z',
             keeper: null,
             participantCount: 0,
-            scheduleDate: null,
+            maxParticipantCount: null,
+            schedule: null,
           },
         ]}
       />,

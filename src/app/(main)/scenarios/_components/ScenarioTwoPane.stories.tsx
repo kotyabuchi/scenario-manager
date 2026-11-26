@@ -5,6 +5,7 @@ import {
   ScenarioDetailPanel,
   type ScenarioDetailPanelProps,
 } from '../[id]/_components/ScenarioDetailPanel';
+import { sessionFixtures } from '../[id]/_components/ScenarioDetailPanel/fixtures';
 import {
   ScenarioListPanel,
   type ScenarioListPanelProps,
@@ -16,7 +17,6 @@ import type { SystemItem, TagItem } from '@/components/blocks/FilterPanel';
 import type {
   ReviewWithUser,
   ScenarioDetail,
-  SessionWithKeeper,
   VideoLinkWithSession,
 } from '../[id]/interface';
 import type { ScenarioWithRelations } from '../interface';
@@ -126,39 +126,6 @@ const scenario = {
   reviewCount: 12,
 } as unknown as ScenarioDetail;
 
-const sessions: SessionWithKeeper[] = [
-  {
-    gameSessionId: 'gs_01',
-    sessionName: '海辺で過ごす、ゆるやかな時間',
-    scenarioId: 'scn_01',
-    sessionPhase: 'RECRUITING',
-    createdAt: '2026-06-01T10:00:00Z',
-    updatedAt: '2026-06-01T10:00:00Z',
-    keeper: {
-      userId: 'u1',
-      nickname: 'はるか',
-      image: '/storybook/avatar-haruka.jpg',
-    },
-    participantCount: 2,
-    scheduleDate: '2026-06-15T20:00:00Z',
-  },
-  {
-    gameSessionId: 'gs_02',
-    sessionName: '週末しっとり卓',
-    scenarioId: 'scn_01',
-    sessionPhase: 'COMPLETED',
-    createdAt: '2026-05-01T10:00:00Z',
-    updatedAt: '2026-05-20T10:00:00Z',
-    keeper: {
-      userId: 'u2',
-      nickname: 'もふもふ',
-      image: '/storybook/avatar-mofumofu.jpg',
-    },
-    participantCount: 4,
-    scheduleDate: '2026-05-18T21:00:00Z',
-  },
-];
-
 const videos = [
   {
     videoLinkId: 'v1',
@@ -210,7 +177,7 @@ const reviews = [
 
 const detailPanelProps: ScenarioDetailPanelProps = {
   scenario,
-  sessions,
+  sessions: sessionFixtures,
   videos,
   reviews,
   reviewTotalCount: reviews.length,

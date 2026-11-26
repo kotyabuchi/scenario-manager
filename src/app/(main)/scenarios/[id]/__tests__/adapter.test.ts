@@ -16,6 +16,7 @@ import {
 
 import { randomUUID } from 'node:crypto';
 import {
+  addParticipant,
   cleanupPreferences,
   cleanupReviews,
   cleanupScenarios,
@@ -81,6 +82,7 @@ describe('Scenario Detail Adapter', () => {
       keeperUserId: mainUserId,
       phase: 'COMPLETED',
       scenario_id: scenarioId,
+      visibility: 'PUBLIC',
     });
     sessionId = session.game_session_id;
 
@@ -201,38 +203,160 @@ describe('Scenario Detail Adapter', () => {
   });
 
   describe('getScenarioSessions', () => {
-    // T-SS-001: 存在しないシナリオIDで空配列を返す
-    it('存在しないシナリオIDで空配列を返す', async () => {
-      const nonExistentId = 'non-existent-scenario-id-12345';
+    let recruitingSessionId: string;
+    let cancelledSessionId: string;
+    let privateCompletedSessionId: string;
+    let privateRecruitingSessionId: string;
+    const createdSessionIds: string[] = [];
 
-      const result = await getScenarioSessions(nonExistentId);
+    beforeAll(async () => {
+      const recruitingSession = await createTestSession({
+        keeperUserId: mainUserId,
+        phase: 'RECRUITING',
+        scenario_id: scenarioId,
+        visibility: 'PUBLIC',
+        max_participant_count: 5,
+        remaining_seat_count: 2,
+        schedule_date: null,
+        scheduled_at: '2026-12-07T20:00:00',
+      });
+      recruitingSessionId = recruitingSession.game_session_id;
+      createdSessionIds.push(recruitingSessionId);
 
-      if (result.success) {
-        expect(result.data).toEqual([]);
-      } else {
-        // DB接続エラーの場合はテストをスキップ扱い
-        console.warn('DB接続エラー: テストをスキップ', result.error.message);
-        expect(true).toBe(true);
-      }
+      const cancelledSession = await createTestSession({
+        keeperUserId: mainUserId,
+        phase: 'CANCELLED',
+        scenario_id: scenarioId,
+        visibility: 'PUBLIC',
+      });
+      cancelledSessionId = cancelledSession.game_session_id;
+      createdSessionIds.push(cancelledSessionId);
+
+      const privateCompletedSession = await createTestSession({
+        keeperUserId: mainUserId,
+        phase: 'COMPLETED',
+        scenario_id: scenarioId,
+        visibility: 'FOLLOWERS_ONLY',
+        max_participant_count: 0,
+        remaining_seat_count: 0,
+        schedule_date: '2026-12-05T19:00:00',
+        scheduled_at: '2026-12-04T20:00:00',
+      });
+      privateCompletedSessionId = privateCompletedSession.game_session_id;
+      createdSessionIds.push(privateCompletedSessionId);
+
+      const privateRecruitingSession = await createTestSession({
+        keeperUserId: mainUserId,
+        phase: 'RECRUITING',
+        scenario_id: scenarioId,
+        visibility: 'FOLLOWERS_ONLY',
+      });
+      privateRecruitingSessionId = privateRecruitingSession.game_session_id;
+      createdSessionIds.push(privateRecruitingSessionId);
+
+      await addParticipant({
+        sessionId: privateCompletedSessionId,
+        userId: otherUserId,
+        type: 'PLAYER',
+        status: 'PENDING',
+      });
+      // 参加をやめた人には、公開でないセッションを見せない
+      await addParticipant({
+        sessionId: privateRecruitingSessionId,
+        userId: otherUserId,
+        type: 'PLAYER',
+        status: 'WITHDRAWN',
+      });
     });
 
-    // T-SS-002: COMPLETEDのセッションのみ取得できる
-    it('COMPLETEDのセッションのみ取得できる', async () => {
-      const result = await getScenarioSessions(scenarioId);
+    afterAll(async () => {
+      await cleanupSessions(createdSessionIds);
+    });
 
-      expect(result.success).toBe(true);
-      if (result.success && result.data.length > 0) {
-        // すべてCOMPLETEDであることを確認
-        for (const session of result.data) {
-          expect(session.sessionPhase).toBe('COMPLETED');
-        }
-        // 必要なプロパティが存在することを確認
-        const firstSession = result.data[0];
-        expect(firstSession).toHaveProperty('gameSessionId');
-        expect(firstSession).toHaveProperty('keeper');
-        expect(firstSession).toHaveProperty('participantCount');
-        expect(firstSession).toHaveProperty('scheduleDate');
-      }
+    const fetchSessions = async (viewerUserId: string | null) => {
+      const result = await getScenarioSessions(scenarioId, viewerUserId);
+      if (!result.success) throw result.error;
+      return result.data;
+    };
+
+    it('存在しないシナリオIDで空配列を返す', async () => {
+      const result = await getScenarioSessions(
+        'non-existent-scenario-id-12345',
+        null,
+      );
+
+      expect(result).toEqual({ success: true, data: [] });
+    });
+
+    it('募集中と終了済みのセッションを取得し、CANCELLEDを含まない', async () => {
+      const sessions = await fetchSessions(mainUserId);
+      const sessionIds = sessions.map((session) => session.gameSessionId);
+
+      expect(sessionIds).toContain(recruitingSessionId);
+      expect(sessionIds).toContain(sessionId);
+      expect(sessionIds).not.toContain(cancelledSessionId);
+    });
+
+    it('未ログインではPUBLICのセッションだけ取得できる', async () => {
+      const sessions = await fetchSessions(null);
+
+      expect(new Set(sessions.map((session) => session.gameSessionId))).toEqual(
+        new Set([recruitingSessionId, sessionId]),
+      );
+    });
+
+    it('FOLLOWERS_ONLYのセッションはGMと参加者だけ取得できる', async () => {
+      const keeperSessions = await fetchSessions(mainUserId);
+      const participantSessions = await fetchSessions(otherUserId);
+
+      expect(keeperSessions.map((session) => session.gameSessionId)).toEqual(
+        expect.arrayContaining([
+          privateCompletedSessionId,
+          privateRecruitingSessionId,
+        ]),
+      );
+      expect(
+        new Set(participantSessions.map((session) => session.gameSessionId)),
+      ).toEqual(
+        new Set([recruitingSessionId, sessionId, privateCompletedSessionId]),
+      );
+    });
+
+    it('定員から参加者数を計算し、確定日程がなければscheduled_atを使う', async () => {
+      const sessions = await fetchSessions(null);
+      const session = sessions.find(
+        (candidate) => candidate.gameSessionId === recruitingSessionId,
+      );
+
+      expect(session).toMatchObject({
+        participantCount: 3,
+        maxParticipantCount: 5,
+        schedule: {
+          date: '2026-12-07',
+          startTime: '20:00',
+          endTime: null,
+          endDate: null,
+        },
+      });
+    });
+
+    it('定員なしでは確定した参加者を数え、schedule_dateを優先する', async () => {
+      const sessions = await fetchSessions(mainUserId);
+      const session = sessions.find(
+        (candidate) => candidate.gameSessionId === privateCompletedSessionId,
+      );
+
+      expect(session).toMatchObject({
+        participantCount: 1,
+        maxParticipantCount: null,
+        keeper: { userId: mainUserId },
+        schedule: {
+          date: '2026-12-05',
+          startTime: '19:00',
+          endTime: null,
+          endDate: null,
+        },
+      });
     });
   });
 

@@ -21,6 +21,7 @@ export default async function InterceptedScenarioDetailPage({
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const viewModel = await getScenarioDetailViewModel(id);
   if (!viewModel) notFound();
+  const { nextSession: _nextSession, ...panelProps } = viewModel;
 
   const backHref = resolveScenarioListReturnTo(query.returnTo);
   const sections = getScenarioDetailSections(viewModel.scenario);
@@ -31,7 +32,7 @@ export default async function InterceptedScenarioDetailPage({
         <ScenarioDetailToc sections={sections} variant="mobile" />
       </div>
       <ScenarioDetailPanel
-        {...viewModel}
+        {...panelProps}
         variant="pane"
         backHref={backHref}
         onToggleFavorite={toggleFavoriteForCurrentUserAction.bind(null, id)}

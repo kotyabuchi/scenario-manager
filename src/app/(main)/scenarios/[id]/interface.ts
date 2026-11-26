@@ -7,6 +7,7 @@ import type {
   UserRow,
   VideoLinkRow,
 } from '@/db/helpers';
+import type { SessionScheduleRow } from '@/lib/sessionSchedule';
 
 // 基本型
 type Scenario = ScenarioRow;
@@ -25,16 +26,12 @@ type ReviewWithUser = UserReview & {
 // セッション（GM情報・参加者数付き）
 type SessionWithKeeper = Pick<
   GameSession,
-  | 'gameSessionId'
-  | 'sessionName'
-  | 'scenarioId'
-  | 'sessionPhase'
-  | 'createdAt'
-  | 'updatedAt'
+  'gameSessionId' | 'sessionName' | 'sessionPhase'
 > & {
   keeper: Pick<User, 'userId' | 'nickname' | 'image'> | null;
   participantCount: number;
-  scheduleDate: string | null;
+  maxParticipantCount: number | null;
+  schedule: SessionScheduleRow | null;
 };
 
 // 動画リンク（セッション情報付き）

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { expect, userEvent, within } from '@storybook/test';
 
-import { scenarioFixture } from './fixtures';
+import { scenarioFixture, sessionFixtures } from './fixtures';
 import {
   ScenarioDetailPanel,
   type ScenarioDetailPanelProps,
@@ -15,7 +15,6 @@ import type { AuthPromptRequest } from '@/components/blocks/AuthPrompt/authPromp
 import type {
   ReviewWithUser,
   ScenarioDetail,
-  SessionWithKeeper,
   VideoLinkWithSession,
 } from '../../interface';
 
@@ -43,39 +42,6 @@ const mockScenario = {
   avgRating: 4.3,
   reviewCount: 12,
 } as unknown as ScenarioDetail;
-
-const mockSessions: SessionWithKeeper[] = [
-  {
-    gameSessionId: 'gs_01',
-    sessionName: '海辺で過ごす、ゆるやかな時間',
-    scenarioId: 'scn_01',
-    sessionPhase: 'RECRUITING',
-    createdAt: '2026-06-01T10:00:00Z',
-    updatedAt: '2026-06-01T10:00:00Z',
-    keeper: {
-      userId: 'u1',
-      nickname: 'はるか',
-      image: '/storybook/avatar-haruka.jpg',
-    },
-    participantCount: 2,
-    scheduleDate: '2026-06-15T20:00:00Z',
-  },
-  {
-    gameSessionId: 'gs_02',
-    sessionName: '週末しっとり卓',
-    scenarioId: 'scn_01',
-    sessionPhase: 'COMPLETED',
-    createdAt: '2026-05-01T10:00:00Z',
-    updatedAt: '2026-05-20T10:00:00Z',
-    keeper: {
-      userId: 'u2',
-      nickname: 'もふもふ',
-      image: '/storybook/avatar-mofumofu.jpg',
-    },
-    participantCount: 4,
-    scheduleDate: '2026-05-18T21:00:00Z',
-  },
-];
 
 const mockVideos = [
   {
@@ -164,7 +130,7 @@ const meta = {
   },
   args: {
     scenario: mockScenario,
-    sessions: mockSessions,
+    sessions: sessionFixtures,
     videos: mockVideos,
     reviews: mockReviews,
     reviewTotalCount: mockReviews.length,

@@ -25,6 +25,7 @@ export default async function ScenarioDetailPage({
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const viewModel = await getScenarioDetailViewModel(id);
   if (!viewModel) notFound();
+  const { nextSession: _nextSession, ...panelProps } = viewModel;
 
   const backHref = resolveScenarioListReturnTo(query.returnTo);
   const sections = getScenarioDetailSections(viewModel.scenario);
@@ -35,7 +36,7 @@ export default async function ScenarioDetailPage({
         <div className={styles.pageMain}>
           <ScenarioDetailToc sections={sections} variant="mobile" />
           <ScenarioDetailPanel
-            {...viewModel}
+            {...panelProps}
             variant="page"
             backHref={backHref}
             onToggleFavorite={toggleFavoriteForCurrentUserAction.bind(null, id)}

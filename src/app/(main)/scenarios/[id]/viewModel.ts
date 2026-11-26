@@ -8,6 +8,7 @@ import {
   getUserByAuthUserId,
   getUserScenarioPreference,
 } from './adapter';
+import { pickNextSession, sortRelatedSessions } from './relatedSessions';
 
 import { createClient } from '@/lib/supabase/server';
 
@@ -23,6 +24,7 @@ export type ScenarioDetailViewModel = {
   reviews: ReviewWithUser[];
   reviewTotalCount: number;
   sessions: SessionWithKeeper[];
+  nextSession: SessionWithKeeper | null;
   videos: VideoLinkWithSession[];
   currentUserId?: string;
   isFavorite: boolean;
@@ -52,7 +54,7 @@ export const getScenarioDetailViewModel = async (
   if (!scenarioResult.success || isNil(scenarioResult.data)) return null;
 
   const reviewsResult = await getScenarioReviews(id, 'newest', 10, 0);
-  const sessionsResult = await getScenarioSessions(id, 10);
+  const sessionsResult = await getScenarioSessions(id, currentUserId ?? null);
   const videosResult = await getScenarioVideoLinks(id, 20);
 
   let isFavorite = false;
@@ -65,11 +67,15 @@ export const getScenarioDetailViewModel = async (
     }
   }
 
+  const sessions = sessionsResult.success ? sessionsResult.data : [];
+  const now = new Date();
+
   return {
     scenario: scenarioResult.data,
     reviews: reviewsResult.success ? reviewsResult.data.reviews : [],
     reviewTotalCount: reviewsResult.success ? reviewsResult.data.totalCount : 0,
-    sessions: sessionsResult.success ? sessionsResult.data : [],
+    sessions: sortRelatedSessions(sessions, now),
+    nextSession: pickNextSession(sessions, now),
     videos: videosResult.success ? videosResult.data : [],
     ...(currentUserId ? { currentUserId } : {}),
     isFavorite,

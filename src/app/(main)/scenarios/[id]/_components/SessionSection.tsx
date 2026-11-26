@@ -41,6 +41,7 @@ const formatDate = (date: string | null): string => {
     month: '2-digit',
     day: '2-digit',
     weekday: 'short',
+    timeZone: 'Asia/Tokyo',
   }).format(new Date(date));
 };
 
@@ -79,7 +80,7 @@ const SessionRow = ({ session }: { session: SessionWithKeeper }) => {
           参加人数：{session.participantCount}人
         </span>
         <span className={styles.sessionRow_metaItem}>
-          プレイ予定：{formatDate(session.scheduleDate)}
+          プレイ予定：{formatDate(session.schedule?.date ?? null)}
         </span>
       </div>
     </div>

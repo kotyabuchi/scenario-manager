@@ -1,6 +1,7 @@
 import type {
   ReviewWithUser,
   ScenarioDetail,
+  SessionWithKeeper,
   VideoLinkWithSession,
 } from '../../interface';
 
@@ -58,6 +59,54 @@ export const reviewFixture: ReviewWithUser = {
   updatedAt: '2026-06-02T12:00:00Z',
   user: { userId: 'u1', nickname: 'はるか', userName: 'haruka', image: null },
 };
+
+export const sessionFixtures: SessionWithKeeper[] = [
+  {
+    gameSessionId: 'gs_01',
+    sessionName: '海辺で過ごす、ゆるやかな時間',
+    sessionPhase: 'RECRUITING',
+    keeper: {
+      userId: 'u1',
+      nickname: 'はるか',
+      image: '/storybook/avatar-haruka.jpg',
+    },
+    participantCount: 2,
+    maxParticipantCount: 5,
+    schedule: {
+      date: '2027-06-15',
+      startTime: '20:00',
+      endTime: null,
+      endDate: null,
+    },
+  },
+  {
+    gameSessionId: 'gs_03',
+    sessionName: '日程調整中の卓',
+    sessionPhase: 'PREPARATION',
+    keeper: null,
+    participantCount: 2,
+    maxParticipantCount: null,
+    schedule: null,
+  },
+  {
+    gameSessionId: 'gs_02',
+    sessionName: '週末しっとり卓',
+    sessionPhase: 'COMPLETED',
+    keeper: {
+      userId: 'u2',
+      nickname: 'もふもふ',
+      image: '/storybook/avatar-mofumofu.jpg',
+    },
+    participantCount: 4,
+    maxParticipantCount: 4,
+    schedule: {
+      date: '2026-05-19',
+      startTime: '06:00',
+      endTime: null,
+      endDate: null,
+    },
+  },
+];
 
 export const videoFixture: VideoLinkWithSession = {
   videoLinkId: 'v1',

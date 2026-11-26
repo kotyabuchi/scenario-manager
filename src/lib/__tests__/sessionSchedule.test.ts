@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   formatSessionDate,
+  formatSessionDateLong,
   formatSessionTime,
   toSessionSchedule,
 } from '../sessionSchedule';
@@ -34,6 +35,18 @@ describe('セッション日程表示', () => {
     expect(toSessionSchedule([], '2026-02-30T20:00:00Z')).toEqual([]);
     expect(toSessionSchedule([], '2026-11-03T20:00:99')).toEqual([]);
     expect(toSessionSchedule([], null)).toEqual([]);
+  });
+  it('日付だけの日程を時刻未定として扱う', () => {
+    expect(toSessionSchedule([], '2024-12-07')).toEqual([
+      { date: '2024-12-07', startTime: null, endTime: null, endDate: null },
+    ]);
+    expect(toSessionSchedule([], '2024-02-30')).toEqual([]);
+  });
+  it('JSTに変換した日付を月日と曜日で表示する', () => {
+    const [row] = toSessionSchedule([], '2024-12-06T16:00:00Z');
+
+    expect(formatSessionDateLong(row?.date ?? '')).toBe('12月7日（土）');
+    expect(formatSessionDateLong('2024-02-30')).toBe('2024-02-30');
   });
   it('片側なしと日付のみを表現する', () => {
     const base = { date: '2026-11-01', endDate: null };
