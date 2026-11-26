@@ -86,6 +86,31 @@ export const itemLabelActive = css({
   textDecoration: 'none',
 });
 
+export const rowItem = cx(
+  'group',
+  css({
+    display: 'flex',
+    alignItems: 'center',
+    width: 'full',
+    minH: '11',
+    px: '3.5',
+    py: '1.5',
+    borderRadius: '3.5',
+    fontSize: 'sm',
+    color: 'text.body',
+    textDecoration: 'none',
+    bg: 'transparent',
+    _hover: { bg: 'bg.hover' },
+    _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+    '&[aria-current="location"]': {
+      bg: 'bg.card',
+      color: 'text.title',
+      fontWeight: 'semibold',
+      _hover: { bg: 'bg.card' },
+    },
+  }),
+);
+
 export const surfaceNav = css({
   display: 'flex',
   flexWrap: 'wrap',

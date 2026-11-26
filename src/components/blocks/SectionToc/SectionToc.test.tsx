@@ -30,6 +30,32 @@ describe('SectionToc', () => {
     );
   });
 
+  it('rows の現在地に aria-current=location が付き、見出しを参照できる', () => {
+    render(
+      <>
+        <h2 id="detail-toc-title">シナリオの目次</h2>
+        <SectionToc
+          appearance="rows"
+          ariaLabelledBy="detail-toc-title"
+          sections={[
+            { id: 'overview', label: '概要' },
+            { id: 'sessions', label: '関連セッション' },
+          ]}
+        />
+      </>,
+    );
+    expect(
+      screen.getByRole('navigation', { name: 'シナリオの目次' }),
+    ).toHaveAttribute('aria-labelledby', 'detail-toc-title');
+    expect(screen.getByRole('link', { name: '概要' })).toHaveAttribute(
+      'aria-current',
+      'location',
+    );
+    expect(
+      screen.getByRole('link', { name: '関連セッション' }),
+    ).not.toHaveAttribute('aria-current');
+  });
+
   it('tablist/tab role は使わない（タブに見せない）', () => {
     render(<Controlled />);
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument();

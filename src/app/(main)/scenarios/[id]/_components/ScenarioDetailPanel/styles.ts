@@ -491,3 +491,110 @@ export const basicInfo_link = css({
   textDecoration: 'underline',
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
+
+export const aside = css({
+  position: 'sticky',
+  top: '0',
+  alignSelf: 'start',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '5',
+  minW: '0',
+});
+
+export const aside_tocTitle = css({
+  m: '0',
+  mb: '2.5',
+  px: '3.5',
+  fontSize: '[calc((token(fontSizes.xs) + token(fontSizes.sm)) / 2)]',
+  fontWeight: 'semibold',
+  color: 'text.secondary',
+});
+
+export const nextSession = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2.5',
+  p: '[calc(token(spacing.5) + token(sizes.0.5))]',
+  bg: 'card.bg',
+  borderWidth: '1px',
+  borderStyle: 'solid',
+  borderColor: 'border.paper',
+  borderRadius: '[calc(token(radii.6) + token(radii.0.5))]',
+  minW: '0',
+});
+
+export const nextSession_title = css({
+  m: '0',
+  fontSize: '[calc((token(fontSizes.xs) + token(fontSizes.sm)) / 2)]',
+  fontWeight: 'semibold',
+  color: 'text.secondary',
+});
+
+export const nextSession_time = css({
+  m: '0',
+  fontSize: '3xl',
+  fontWeight: 'semibold',
+  letterSpacing: '[-0.01em]',
+  color: 'text.title',
+});
+
+export const nextSession_date = css({
+  m: '0',
+  fontSize: '[calc((token(fontSizes.sm) + token(fontSizes.md)) / 2)]',
+  color: 'text.body',
+});
+
+export const nextSession_link = css({
+  alignSelf: 'flex-start',
+  fontSize: 'sm',
+  color: 'primary.text',
+  textDecoration: 'underline',
+  overflowWrap: 'anywhere',
+  _hover: { color: 'primary.hover' },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+});
+
+export const nextSession_participants = css({
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  gap: '2',
+  m: '0',
+  mt: '1.5',
+  fontSize: '[calc((token(fontSizes.xs) + token(fontSizes.sm)) / 2)]',
+  color: 'text.secondary',
+});
+
+export const nextSession_count = css({
+  m: '0',
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+  color: 'text.title',
+});
+
+export const asideStory = css({
+  display: 'grid',
+  gridTemplateColumns:
+    '[minmax(0, 1fr) min(50%, calc(token(sizes.72) - token(sizes.2)))]',
+  gap: '4',
+  p: '4',
+  bg: 'bg.page',
+});
+
+export const asideStory_column = css({
+  maxW: '[calc(token(sizes.72) - token(sizes.2))]',
+});
+
+export const asideStory_article = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4',
+});
+
+export const asideStory_section = css({
+  minH: '96',
+  p: '4',
+  bg: 'card.bg',
+  borderRadius: '6',
+});

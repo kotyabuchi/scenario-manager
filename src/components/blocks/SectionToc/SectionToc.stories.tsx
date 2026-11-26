@@ -131,6 +131,12 @@ export const FewSections: Story = {
   ],
 };
 
+/** 幅いっぱいの行で並べる目次。現在地は面だけで示す（シナリオ詳細の右列）。 */
+export const Rows: Story = {
+  ...Vertical,
+  args: { sections, appearance: 'rows' },
+};
+
 /** セッション詳細用の囲み付きアンカー。狭幅では折り返す。 */
 export const SurfaceLinks: Story = {
   ...Horizontal,

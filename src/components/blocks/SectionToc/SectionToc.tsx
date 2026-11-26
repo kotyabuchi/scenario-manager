@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
@@ -17,7 +18,9 @@ export type SectionTocProps = {
   sections: TocSection[];
   /** 並び @default 'vertical' */
   orientation?: 'vertical' | 'horizontal';
-  appearance?: 'default' | 'surfaceLinks';
+  appearance?: 'default' | 'surfaceLinks' | 'rows';
+  /** 目次の見出しを参照する場合に指定 */
+  ariaLabelledBy?: string;
   /**
    * 現在地を外部制御する場合に指定。未指定なら IntersectionObserver で自動追従。
    */
@@ -36,6 +39,7 @@ export const SectionToc = ({
   sections,
   orientation = 'vertical',
   appearance = 'default',
+  ariaLabelledBy,
   activeId,
   scrollContainerRef,
 }: SectionTocProps) => {
@@ -109,11 +113,14 @@ export const SectionToc = ({
 
   return (
     <nav
-      aria-label="目次"
+      aria-label={isNil(ariaLabelledBy) ? '目次' : undefined}
+      aria-labelledby={ariaLabelledBy}
       className={
         appearance === 'surfaceLinks'
           ? styles.surfaceNav
-          : styles.nav({ orientation })
+          : styles.nav({
+              orientation: appearance === 'rows' ? 'vertical' : orientation,
+            })
       }
     >
       {sections.map((section) => {
@@ -126,7 +133,9 @@ export const SectionToc = ({
             className={
               appearance === 'surfaceLinks'
                 ? styles.surfaceItem({ active: isActive })
-                : styles.itemClassName({ orientation, active: isActive })
+                : appearance === 'rows'
+                  ? styles.rowItem
+                  : styles.itemClassName({ orientation, active: isActive })
             }
             onClick={(e) => handleClick(e, section.id)}
           >
