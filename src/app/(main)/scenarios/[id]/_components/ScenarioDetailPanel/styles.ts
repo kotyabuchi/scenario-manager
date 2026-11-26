@@ -338,3 +338,86 @@ export const head_sourceRow = css({
   alignItems: 'center',
   gap: '2',
 });
+
+export const hero = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '5',
+  minWidth: '0',
+});
+
+export const hero_media = css({
+  position: 'relative',
+  display: 'flex',
+  alignItems: 'flex-end',
+  height: '[calc(token(sizes.48) + token(spacing.2))]',
+  overflow: 'hidden',
+  borderRadius: '6',
+  padding: '4',
+});
+
+export const hero_image = css({
+  objectFit: 'cover',
+});
+
+export const hero_placeholder = cx(
+  css({
+    position: 'absolute',
+    inset: '0',
+    display: 'grid',
+    placeItems: 'center',
+  }),
+  systemTint,
+  systemText,
+);
+
+export const hero_system = css({
+  position: 'relative',
+  borderRadius: '2.5',
+  bg: 'overlay.light',
+  color: 'text.body',
+  px: '3',
+  py: '1',
+  fontSize: 'xs',
+  fontWeight: 'semibold',
+  overflowWrap: 'anywhere',
+});
+
+export const hero_heading = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2',
+});
+
+export const hero_title = css({
+  fontSize: '3xl',
+  lineHeight: 'tight',
+  fontWeight: 'bold',
+  color: 'text.title',
+  overflowWrap: 'anywhere',
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+});
+
+export const hero_meta = css({
+  color: 'text.secondary',
+  fontSize: 'sm',
+  overflowWrap: 'anywhere',
+});
+
+export const actions = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2',
+});
+
+export const actions_controls = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: '2.5',
+});
+
+export const actions_button = css({
+  borderRadius: '3.5',
+  height: '[calc(token(spacing.12) - token(spacing.0.5))]',
+  minWidth: '[calc(token(spacing.12) - token(spacing.0.5))]',
+});
