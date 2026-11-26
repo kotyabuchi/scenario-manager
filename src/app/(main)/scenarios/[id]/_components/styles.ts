@@ -243,200 +243,188 @@ export const video_thumbnailImage = css({
 });
 
 // ========================================
-// レビューセクション（Pencil準拠）
+// レビューセクション
 // ========================================
-export const reviewsHeader = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  columnGap: '3.5',
-  rowGap: '2',
-  mb: '3.5',
-  // タイトル(h2)自身の下マージンを打ち消して上下中央揃えを成立させる
-  '& h2': { mb: '0' },
-});
-
-export const reviewsControls = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  columnGap: '3.5',
-  rowGap: '2',
-  mb: '3.5',
-  // ラベル内では折り返さず、コントロール単位で折り返す
-  whiteSpace: 'nowrap',
-});
-
-// 並び順Selectの幅を内容に合わせて絞るラッパー
-export const reviewsSort = css({
-  w: '32',
-});
-
-export const reviewList = css({
+export const reviewSection = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '3.5',
+  minW: '0',
 });
 
-// ========================================
-// レビューカード（Pencil準拠）
-// ========================================
-export const reviewCard = css({
-  w: 'full',
-});
-
-export const reviewCard_hidden = css({
-  opacity: '[0.5]',
-});
-
-export const reviewCard_header = css({
+export const reviewSection_header = css({
   display: 'flex',
+  flexWrap: 'wrap',
   alignItems: 'center',
   justifyContent: 'space-between',
-  w: 'full',
+  columnGap: '3.5',
+  rowGap: '2',
 });
 
-export const reviewCard_left = css({
+export const reviewSection_heading = css({
   display: 'flex',
   alignItems: 'center',
-  gap: '3.5',
+  gap: '2.5',
 });
 
-export const reviewCard_stars = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '[2px]',
-  color: 'orange.400',
-});
-
-export const reviewCard_starEmpty = css({
-  color: 'gray.200',
-});
-
-export const reviewCard_ratingValue = css({
-  fontSize: 'sm',
+export const reviewSection_title = css({
+  m: '0',
+  fontSize: 'xl',
   fontWeight: 'semibold',
   color: 'text.title',
 });
 
-export const reviewCard_actions = css({
+export const reviewSection_count = css({
+  px: '2.5',
+  py: '0.5',
+  borderRadius: '2',
+  bg: 'bg.muted',
+  color: 'text.title',
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+  fontVariantNumeric: 'tabular-nums',
+});
+
+export const reviewSection_controls = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  justifyContent: 'flex-end',
+  columnGap: '3.5',
+  rowGap: '2',
+  ml: 'auto',
+  // ラベル内では折り返さず、コントロール単位で折り返す
+  whiteSpace: 'nowrap',
+});
+
+export const reviewSection_sort = css({
+  w: '32',
+});
+
+export const reviewSection_list = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '3.5',
+});
+
+// ========================================
+// レビューカード
+// ========================================
+export const reviewCard = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2.5',
+  py: '5',
+  px: '[calc(token(spacing.5) + token(sizes.0.5))]',
+  bg: 'card.bg',
+  borderWidth: '1px',
+  borderStyle: 'solid',
+  borderColor: 'border.paper',
+  borderRadius: '[calc(token(radii.5) + token(radii.0.5))]',
+  minW: '0',
+});
+
+export const reviewCard_header = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  columnGap: '3',
+  rowGap: '2',
+});
+
+export const reviewCard_avatar = css({
   display: 'flex',
   alignItems: 'center',
-  gap: '2',
+  justifyContent: 'center',
+  w: '9',
+  h: '9',
+  flexShrink: '0',
+  borderRadius: '3',
+  bg: 'bg.subtle',
+  color: 'text.title',
+  fontSize: 'sm',
+  fontWeight: 'bold',
+  overflow: 'hidden',
+});
+
+export const reviewCard_avatarImage = css({
+  w: 'full',
+  h: 'full',
+  objectFit: 'cover',
+});
+
+export const reviewCard_userName = css({
+  minW: '0',
+  overflowWrap: 'anywhere',
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+  color: 'text.title',
+  textDecoration: 'none',
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+});
+
+export const reviewCard_rating = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '1',
+  fontSize: '[calc((token(fontSizes.xs) + token(fontSizes.sm)) / 2)]',
+  color: 'text.body',
+  fontVariantNumeric: 'tabular-nums',
+});
+
+export const reviewCard_role = css({
+  px: '2.5',
+  py: '1',
+  borderRadius: '2',
+  bg: 'bg.sunken',
+  fontSize: 'xs',
+  color: 'text.secondary',
 });
 
 export const reviewCard_actionText = css({
+  ml: 'auto',
   fontSize: 'xs',
   color: 'text.body',
   cursor: 'pointer',
   textDecoration: 'none',
-});
-
-export const reviewCard_userInfo = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-  mt: '3.5',
-});
-
-// 名前＋@ハンドルのグループ（全体がユーザーページへのリンク）。
-// インライン整列で自然にベースラインが揃う。下線は内側の単一インラインspanに
-// 引くことで、名前と@ハンドルの間隔も含めて1本に連続させる
-export const reviewCard_nameGroup = css({
-  // ハーフレディングを刈り取り、アバターに対して光学中央揃え
-  textTrim: true,
-  textDecoration: 'none',
-});
-
-export const reviewCard_avatar = css({
-  w: '7',
-  h: '7',
-  borderRadius: 'full',
-  bg: 'bg.subtle',
-  overflow: 'hidden',
-});
-
-export const reviewCard_avatarPlaceholder = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  w: '7',
-  h: '7',
-  borderRadius: 'full',
-  bg: 'bg.subtle',
-  color: 'text.secondary',
-  fontSize: 'xs',
-});
-
-export const reviewCard_userName = css({
-  fontSize: 'xs',
-  fontWeight: 'medium',
-  color: 'text.title',
-});
-
-export const reviewCard_handle = css({
-  fontSize: 'xs',
-  color: 'text.secondary',
-  // 名前との間隔4px（inlineのためgapではなくmarginで確保）
-  ml: '1',
-});
-
-export const reviewCard_date = css({
-  fontSize: 'xs',
-  color: 'text.secondary',
-  // モック準拠: ユーザー情報行の右端に寄せる
-  ml: 'auto',
-});
-
-export const reviewCard_content = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '3.5',
-  mt: '3.5',
+  whiteSpace: 'nowrap',
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
 export const reviewCard_commentText = css({
-  fontSize: 'xs',
+  m: '0',
+  fontSize: 'sm',
   color: 'text.body',
-  lineHeight: '[1.6]',
+  lineHeight: '[1.8]',
   whiteSpace: 'pre-wrap',
+  overflowWrap: 'anywhere',
 });
 
 export const reviewCard_spoilerToggle = css({
   display: 'flex',
   alignItems: 'center',
+  alignSelf: 'flex-start',
   gap: '2',
   color: 'text.title',
   fontSize: 'xs',
   fontWeight: 'medium',
   cursor: 'pointer',
   textDecoration: 'none',
-  // 開閉状態でキャレットを回転（data-expanded はコンポーネント側で付与）。
-  // 小さな機能フィードバックのため、Selectのインジケーターと同様に
-  // prefers-reduced-motion でも回転させる
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
   '& svg': {
     transitionProperty: '[transform]',
     transitionDuration: 'fast',
     transitionTimingFunction: 'ease-out',
   },
-  '&[data-expanded] svg': {
+  '&[aria-expanded="true"] svg': {
     transform: 'rotate(180deg)',
   },
 });
 
-export const reviewCard_spoilerContent = css({
-  mt: 'sm',
-  fontSize: 'xs',
-  color: 'text.body',
-  lineHeight: '[1.6]',
-  whiteSpace: 'pre-wrap',
-});
-
 export const reviewCard_hiddenMessage = css({
-  fontSize: 'xs',
-  color: 'gray.600',
-  fontStyle: 'italic',
+  m: '0',
+  fontSize: 'sm',
+  color: 'text.secondary',
 });
 
 // ========================================
@@ -456,8 +444,4 @@ export const divider = css({
   h: '[1px]',
   bg: 'border.paper',
   my: '7',
-});
-
-export const review_avatarImage = css({
-  objectFit: 'cover',
 });

@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useId,
   useOptimistic,
   useRef,
   useState,
@@ -78,6 +79,7 @@ export const ScenarioDetailPanel = ({
   backHref = '/scenarios',
 }: ScenarioDetailPanelProps) => {
   const scenarioId = scenario.scenarioId;
+  const reviewHeadingId = useId();
   const listHref = backHref as Route;
 
   const [isPending, startTransition] = useTransition();
@@ -251,9 +253,11 @@ export const ScenarioDetailPanel = ({
 
           <section
             id={SCENARIO_DETAIL_SECTION_IDS.comments}
-            className={`${styles.sectionAnchor} ${styles.sectionCard}`}
+            aria-labelledby={reviewHeadingId}
+            className={styles.sectionAnchor}
           >
             <ReviewSection
+              headingId={reviewHeadingId}
               reviews={reviews}
               totalCount={reviewTotalCount}
               {...(currentUserId ? { currentUserId } : {})}

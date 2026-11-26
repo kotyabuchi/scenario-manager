@@ -1,8 +1,14 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { reviewFixture, scenarioFixture, videoFixture } from './fixtures';
+import { SCENARIO_DETAIL_SECTION_IDS } from '../../sections';
+import {
+  reviewFixture,
+  reviewFixtures,
+  scenarioFixture,
+  videoFixture,
+} from './fixtures';
 import {
   ScenarioDetailPanel,
   type ScenarioDetailPanelProps,
@@ -173,8 +179,15 @@ describe('ScenarioDetailPanel', () => {
       screen.getByRole('heading', { name: '関連セッション（0件）' }),
     ).toBeInTheDocument();
     expect(screen.getByText('まだプレイ動画がありません')).toBeInTheDocument();
+    const reviews = screen.getByRole('region', { name: 'レビュー' });
+    const reviewHeading = within(reviews).getByRole('heading', {
+      level: 2,
+      name: 'レビュー',
+    });
+    expect(reviews).toHaveAttribute('id', SCENARIO_DETAIL_SECTION_IDS.comments);
+    expect(reviews).toHaveAttribute('aria-labelledby', reviewHeading.id);
     expect(
-      screen.getByText(
+      within(reviews).getByText(
         'まだレビューがありません。プレイしたら感想を書いてみましょう！',
       ),
     ).toBeInTheDocument();
@@ -212,7 +225,8 @@ describe('ScenarioDetailPanel', () => {
     expect(screen.getByText('参加人数：0人')).toBeInTheDocument();
   });
 
-  it('投稿者本人のコメントだけに編集導線を表示する', () => {
+  it('自分のレビューには操作を出さず、他の人のレビューは投稿者名つきの操作で非表示にできる', async () => {
+    const user = userEvent.setup();
     const { rerender } = render(
       <ScenarioDetailPanel
         {...defaultProps}
@@ -221,9 +235,12 @@ describe('ScenarioDetailPanel', () => {
         reviewTotalCount={1}
       />,
     );
-    expect(screen.getByRole('button', { name: '編集' })).toBeInTheDocument();
+    // 編集の画面はまだ無いので、押しても何も起きない「編集」は出さない
     expect(
-      screen.queryByRole('button', { name: '非表示' }),
+      screen.queryByRole('button', { name: /編集/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /非表示/ }),
     ).not.toBeInTheDocument();
     rerender(
       <ScenarioDetailPanel
@@ -233,10 +250,44 @@ describe('ScenarioDetailPanel', () => {
         reviewTotalCount={1}
       />,
     );
+    await user.click(
+      screen.getByRole('button', { name: 'はるかさんのレビューを非表示' }),
+    );
     expect(
-      screen.queryByRole('button', { name: '編集' }),
+      screen.queryByText('探索と会話を楽しめました。'),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '非表示' })).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole('checkbox', { name: '非表示コメントを表示' }),
+    );
+    expect(screen.getByText('このコメントは非表示中です')).toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: 'はるかさんのレビューを再表示' }),
+    );
+    expect(screen.getByText('探索と会話を楽しめました。')).toBeInTheDocument();
+  });
+
+  it('レビューを評価の低い順に並べ替えられる', async () => {
+    const user = userEvent.setup();
+    render(
+      <ScenarioDetailPanel
+        {...defaultProps}
+        reviews={reviewFixtures}
+        reviewTotalCount={reviewFixtures.length}
+      />,
+    );
+    const reviews = within(screen.getByRole('region', { name: 'レビュー' }));
+    expect(
+      reviews.getAllByRole('link').map((link) => link.textContent),
+    ).toEqual(['レン', 'もふもふ']);
+
+    await user.click(
+      reviews.getByRole('combobox', { name: 'コメントの並び順' }),
+    );
+    await user.click(await screen.findByRole('option', { name: '低評価順' }));
+    expect(
+      reviews.getAllByRole('link').map((link) => link.textContent),
+    ).toEqual(['もふもふ', 'レン']);
   });
 
   it('ネタバレでない動画は最初から開ける', () => {

@@ -88,7 +88,7 @@ export const reviewFixtures: ReviewWithUser[] = [
     role: 'GM',
     rating: 4,
     openComment:
-      'HOごとの導線が丁寧に作られていて、初心者KPでも回しやすかったです！',
+      'HOごとの導線が丁寧に作られていて、初心者GMでも回しやすかったです！',
     spoilerComment: '終盤の選択肢の分岐が特に好みでした。',
     createdAt: '2026-05-28T12:00:00Z',
     updatedAt: '2026-05-28T12:00:00Z',
