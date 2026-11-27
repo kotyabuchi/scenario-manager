@@ -9,13 +9,15 @@ const meta = {
   parameters: {
     layout: 'padded',
   },
-  decorators: [
-    (Story) => (
-      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-        <Story />
-      </div>
-    ),
-  ],
+  args: { headingId: 'video-section-story-heading' },
+  render: (args, { id }) => {
+    const headingId = `${args.headingId}-${id}`;
+    return (
+      <section aria-labelledby={headingId}>
+        <VideoSection {...args} headingId={headingId} />
+      </section>
+    );
+  },
 } satisfies Meta<typeof VideoSection>;
 
 export default meta;
@@ -144,7 +146,7 @@ export const EmptyNotPlayed: Story = {
 };
 
 /**
- * 多数の動画がある状態（横スクロール確認用）
+ * 多数の動画がある状態
  */
 export const ManyVideos: Story = {
   args: {

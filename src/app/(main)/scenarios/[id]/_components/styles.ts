@@ -1,45 +1,35 @@
-import { css } from '@/styled-system/css';
+import { css, cva } from '@/styled-system/css';
 
-// ========================================
-// Sub Header アクション（Pencil準拠）
-// ========================================
-// ========================================
-// シナリオ情報（First View - Pencil準拠）
-// ========================================
-// ソース情報バッジ
-// ========================================
-// セクション共通（Pencil準拠）
-// ========================================
+// 関連セッション・プレイ動画
 export const section = css({
-  w: 'full',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '3',
+  minW: '0',
 });
 
 export const section_title = css({
-  fontSize: 'md',
+  m: '0',
+  fontSize: 'xl',
   fontWeight: 'semibold',
   color: 'text.title',
-  mb: '3.5',
 });
 
 export const section_header = css({
   display: 'flex',
+  flexWrap: 'wrap',
   alignItems: 'center',
   justifyContent: 'space-between',
-  mb: '5',
-  // タイトル(h2)自身の下マージンを打ち消して上下中央揃えを成立させる
-  '& h2': { mb: '0' },
+  columnGap: '3.5',
+  rowGap: '2',
 });
 
 export const section_headerActions = css({
   display: 'flex',
+  flexWrap: 'wrap',
   alignItems: 'center',
-  gap: '3.5',
-});
-
-export const section_count = css({
-  fontSize: 'xs',
-  color: 'text.secondary',
-  ml: 'sm',
+  columnGap: '3.5',
+  rowGap: '2',
 });
 
 export const section_empty = css({
@@ -59,93 +49,104 @@ export const section_emptyText = css({
   gap: 'xs',
 });
 
-// ========================================
-// 横スクロールセクション（Pencil準拠）
-// ========================================
-// ========================================
-// セッション行（モック準拠: バッジ＋卓名＋詳細を見る＋メタ行）
-// ========================================
-export const sessionList = css({
+export const relatedList = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '2.5',
+  gap: '3',
+  listStyle: 'none',
+  m: '0',
+  p: '0',
+});
+
+export const relatedCard = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '4',
+  p: '3',
+  bg: 'card.bg',
+  borderWidth: '1px',
+  borderStyle: 'solid',
+  borderColor: 'border.paper',
+  borderRadius: '5',
+  minW: '0',
 });
 
 export const sessionRow = css({
+  color: 'text.title',
+  textDecoration: 'none',
+  transitionProperty: 'common',
+  transitionDuration: 'fast',
+  transitionTimingFunction: 'default',
+  _hover: { bg: 'bg.cardHover', borderColor: 'border.paperStrong' },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+});
+
+export const sessionRow_date = cva({
+  base: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: '0',
+    w: '14',
+    h: '14',
+    borderRadius: '4',
+    fontSize: 'xs',
+    lineHeight: 'tight',
+  },
+  variants: {
+    isUpcoming: {
+      true: { bg: 'primary.default', color: 'primary.textOnPrimary' },
+      false: { bg: 'bg.muted', color: 'text.body' },
+    },
+  },
+});
+
+export const sessionRow_day = css({
+  fontSize: 'xl',
+  fontWeight: 'semibold',
+});
+
+export const sessionRow_info = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '2',
+  flex: '1',
+  gap: '1',
+  minW: '0',
+  overflowWrap: 'anywhere',
 });
 
-// リスト内アイテムの区切り線（セクション区切りの divider より軽量）
-export const listDivider = css({
-  border: 'none',
-  h: '[1px]',
-  w: 'full',
-  bg: 'border.paper',
-  m: '0',
-});
-
-export const sessionRow_top = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-});
-
-// 卓名（セッション詳細へのリンク。当たり判定は文字列幅のみ）
 export const sessionRow_name = css({
-  minWidth: '0',
-  fontSize: 'xs',
+  fontSize: 'sm',
   fontWeight: 'semibold',
-  color: 'text.body',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-  textDecoration: 'none',
 });
 
-// ユーザーページへのリンク（メタ行内の名前用・動画/セッション共用）
+export const sessionRow_meta = css({
+  fontSize: 'xs',
+  color: 'text.secondary',
+});
+
+export const sessionRow_caret = css({
+  w: '4.5',
+  h: '4.5',
+  flexShrink: '0',
+  color: 'text.secondary',
+});
+
+// 動画の投稿者ページへのリンク
 export const userLink = css({
   color: '[inherit]',
   textDecoration: 'none',
   transitionProperty: '[color]',
   transitionDuration: 'fast',
   transitionTimingFunction: 'default',
-  _hover: {
-    color: 'text.body',
-  },
-});
-
-export const sessionRow_meta = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  columnGap: '3.5',
-  rowGap: '1',
-  fontSize: 'xs',
-  color: 'text.secondary',
-});
-
-export const sessionRow_metaItem = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '1',
+  _hover: { color: 'text.body' },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
 // ========================================
-// 動画行（モック準拠: 小サムネ左＋タイトル・投稿者のコンパクトリスト）
+// 動画行
 // ========================================
-export const videoList = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '2',
-});
-
-export const videoRow = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2.5',
-});
-
 // サムネイル全面のリンク（ネタバレ解除後のみ表示）
 export const videoRow_thumbnailLink = css({
   position: 'relative',
@@ -167,6 +168,7 @@ export const videoRow_thumbnail = css({
   overflow: 'hidden',
   bg: 'bg.subtle',
   flexShrink: '0',
+  _focusVisibleWithin: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
 export const videoRow_playIcon = css({
@@ -174,7 +176,7 @@ export const videoRow_playIcon = css({
   top: '[50%]',
   left: '[50%]',
   transform: 'translate(-50%, -50%)',
-  color: '[white/50]',
+  color: 'overlay.light',
 });
 
 export const videoRow_spoilerOverlay = css({
@@ -187,8 +189,8 @@ export const videoRow_spoilerOverlay = css({
   gap: '1',
   bg: 'overlay.dark',
   backdropFilter: '[blur(8px)]',
-  color: 'white',
-  fontSize: '[10px]',
+  color: 'text.white',
+  fontSize: '2xs',
   cursor: 'pointer',
   transitionProperty: '[opacity]',
   transitionDuration: 'fast',
@@ -196,7 +198,7 @@ export const videoRow_spoilerOverlay = css({
   width: 'full',
   height: 'full',
   _hover: {
-    opacity: '[hover]',
+    opacity: 'hover',
   },
 });
 
@@ -207,7 +209,7 @@ export const videoRow_placeholder = css({
   width: 'full',
   height: 'full',
   bg: 'gray.700',
-  color: '[white/50]',
+  color: 'overlay.light',
 });
 
 export const videoRow_info = css({
@@ -227,6 +229,7 @@ export const videoRow_title = css({
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
   textDecoration: 'none',
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
 export const videoRow_meta = css({
@@ -236,6 +239,7 @@ export const videoRow_meta = css({
   mt: '1',
   color: 'text.secondary',
   fontSize: 'xs',
+  overflowWrap: 'anywhere',
 });
 
 export const video_thumbnailImage = css({

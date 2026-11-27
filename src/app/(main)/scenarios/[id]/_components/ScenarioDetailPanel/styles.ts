@@ -109,17 +109,6 @@ export const main = css({
   minWidth: '0',
 });
 
-// 関連セッション/プレイ動画/コメントの独立カード
-export const sectionCard = css({
-  bg: 'bg.card',
-  borderWidth: '1px',
-  borderStyle: 'solid',
-  borderColor: 'border.paper',
-  borderRadius: '3.5',
-  p: '4.5',
-  minWidth: '0',
-});
-
 // セクションカード群の配置。狭い時は縦積み、
 // 広い時はセッション全幅＋動画/コメントを2カラム（3カラム均等はコメントが窮屈になるため不採用）
 export const sectionsGrid = css({

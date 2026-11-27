@@ -79,6 +79,8 @@ export const ScenarioDetailPanel = ({
   backHref = '/scenarios',
 }: ScenarioDetailPanelProps) => {
   const scenarioId = scenario.scenarioId;
+  const sessionHeadingId = useId();
+  const videoHeadingId = useId();
   const reviewHeadingId = useId();
   const listHref = backHref as Route;
 
@@ -235,9 +237,11 @@ export const ScenarioDetailPanel = ({
         <div className={styles.sectionsGrid}>
           <section
             id={SCENARIO_DETAIL_SECTION_IDS.sessions}
-            className={`${styles.sectionAnchor} ${styles.sectionCard}`}
+            aria-labelledby={sessionHeadingId}
+            className={styles.sectionAnchor}
           >
             <SessionSection
+              headingId={sessionHeadingId}
               scenarioId={scenarioId}
               sessions={sessions}
               isLoggedIn={isLoggedIn}
@@ -246,9 +250,14 @@ export const ScenarioDetailPanel = ({
 
           <section
             id={SCENARIO_DETAIL_SECTION_IDS.videos}
-            className={`${styles.sectionAnchor} ${styles.sectionCard}`}
+            aria-labelledby={videoHeadingId}
+            className={styles.sectionAnchor}
           >
-            <VideoSection videos={videos} isPlayed={isPlayed} />
+            <VideoSection
+              headingId={videoHeadingId}
+              videos={videos}
+              isPlayed={isPlayed}
+            />
           </section>
 
           <section

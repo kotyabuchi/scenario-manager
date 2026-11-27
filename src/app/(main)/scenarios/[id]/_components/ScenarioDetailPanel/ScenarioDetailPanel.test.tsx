@@ -7,6 +7,7 @@ import {
   reviewFixture,
   reviewFixtures,
   scenarioFixture,
+  sessionFixtures,
   videoFixture,
 } from './fixtures';
 import {
@@ -175,10 +176,28 @@ describe('ScenarioDetailPanel', () => {
 
   it('関連データがない場合は各セクションの空状態を表示する', () => {
     render(<ScenarioDetailPanel {...defaultProps} />);
+    const sessions = screen.getByRole('region', { name: '関連セッション' });
+    const videos = screen.getByRole('region', { name: 'プレイ動画' });
+    expect(sessions).toHaveAttribute(
+      'id',
+      SCENARIO_DETAIL_SECTION_IDS.sessions,
+    );
+    expect(videos).toHaveAttribute('id', SCENARIO_DETAIL_SECTION_IDS.videos);
     expect(
-      screen.getByRole('heading', { name: '関連セッション（0件）' }),
+      within(sessions).getByRole('heading', {
+        level: 2,
+        name: '関連セッション',
+      }),
     ).toBeInTheDocument();
-    expect(screen.getByText('まだプレイ動画がありません')).toBeInTheDocument();
+    expect(
+      within(sessions).getByRole('link', { name: 'セッションを作成する' }),
+    ).toHaveAttribute('href', '/sessions/new?scenarioId=scn_01');
+    expect(
+      within(videos).getByRole('heading', { level: 2, name: 'プレイ動画' }),
+    ).toBeInTheDocument();
+    expect(
+      within(videos).getByText('まだプレイ動画がありません'),
+    ).toBeInTheDocument();
     const reviews = screen.getByRole('region', { name: 'レビュー' });
     const reviewHeading = within(reviews).getByRole('heading', {
       level: 2,
@@ -199,7 +218,7 @@ describe('ScenarioDetailPanel', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('関連セッションへのリンクと未定のGM・日程を表示する', () => {
+  it('関連セッションの各行をリンクにし、日程未定と過去の日程を表示する', () => {
     render(
       <ScenarioDetailPanel
         {...defaultProps}
@@ -213,16 +232,26 @@ describe('ScenarioDetailPanel', () => {
             maxParticipantCount: null,
             schedule: null,
           },
+          ...sessionFixtures.filter(
+            ({ sessionPhase }) => sessionPhase === 'COMPLETED',
+          ),
         ]}
       />,
     );
-    expect(screen.getByRole('link', { name: '週末の探索会' })).toHaveAttribute(
-      'href',
-      '/sessions/session_01',
+    const sessions = within(
+      screen.getByRole('region', { name: '関連セッション' }),
     );
-    expect(screen.getByText('GM：未定')).toBeInTheDocument();
-    expect(screen.getByText('プレイ予定：日程未定')).toBeInTheDocument();
-    expect(screen.getByText('参加人数：0人')).toBeInTheDocument();
+    const unscheduled = sessions.getByRole('link', { name: /週末の探索会/ });
+    expect(unscheduled).toHaveAttribute('href', '/sessions/session_01');
+    expect(within(unscheduled).getByText('未定')).toBeInTheDocument();
+    expect(within(unscheduled).getByText('0人参加')).toBeInTheDocument();
+    expect(unscheduled).not.toHaveTextContent('GM:');
+    const past = sessions.getByRole('link', { name: /週末しっとり卓/ });
+    expect(past).toHaveAttribute('href', '/sessions/gs_02');
+    expect(
+      within(past).getByText('GM: もふもふ ・ 4人参加'),
+    ).toBeInTheDocument();
+    expect(sessions.getAllByRole('link')).toEqual([unscheduled, past]);
   });
 
   it('自分のレビューには操作を出さず、他の人のレビューは投稿者名つきの操作で非表示にできる', async () => {
@@ -298,7 +327,9 @@ describe('ScenarioDetailPanel', () => {
       />,
     );
     expect(
-      screen.getByRole('link', { name: 'YouTube動画を開く' }),
+      screen.getByRole('link', {
+        name: 'YouTube動画を開く（はるかの投稿、1件目）',
+      }),
     ).toHaveAttribute('href', videoFixture.videoUrl);
     expect(
       screen.queryByRole('checkbox', { name: 'ネタバレ表示' }),
@@ -337,19 +368,25 @@ describe('ScenarioDetailPanel', () => {
   it('ネタバレ動画のサムネイルを個別に表示し、一括スイッチで隠せる', async () => {
     const user = userEvent.setup();
     render(<ScenarioDetailPanel {...defaultProps} videos={[videoFixture]} />);
+    const thumbnailLabel = 'YouTube動画を開く（はるかの投稿、1件目）';
     expect(
-      screen.queryByRole('link', { name: 'YouTube動画を開く' }),
+      screen.queryByRole('link', { name: thumbnailLabel }),
     ).not.toBeInTheDocument();
     const toggle = screen.getByRole('checkbox', { name: 'ネタバレ表示' });
     expect(toggle).not.toBeChecked();
-    await user.click(screen.getByRole('button', { name: 'ネタバレ表示' }));
-    expect(
-      screen.getByRole('link', { name: 'YouTube動画を開く' }),
-    ).toHaveAttribute('href', videoFixture.videoUrl);
+    await user.click(
+      screen.getByRole('button', {
+        name: 'ネタバレ表示（はるかの投稿、1件目）',
+      }),
+    );
+    expect(screen.getByRole('link', { name: thumbnailLabel })).toHaveAttribute(
+      'href',
+      videoFixture.videoUrl,
+    );
     expect(toggle).toBeChecked();
     await user.click(toggle);
     expect(
-      screen.queryByRole('link', { name: 'YouTube動画を開く' }),
+      screen.queryByRole('link', { name: thumbnailLabel }),
     ).not.toBeInTheDocument();
   });
 

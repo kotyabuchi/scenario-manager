@@ -1,167 +1,90 @@
+import { useState } from 'react';
+import { isNil } from 'ramda';
+
+import {
+  scenarioFixture,
+  sessionFixtures,
+} from './ScenarioDetailPanel/fixtures';
 import { SessionSection } from './SessionSection';
 
+import { AuthPromptDialog } from '@/components/blocks/AuthPrompt';
+import { AuthPromptContext } from '@/components/blocks/AuthPrompt/authPromptContext';
+
 import type { Meta, StoryObj } from '@storybook/react';
-import type { SessionWithKeeper } from '../interface';
+import type { AuthPromptRequest } from '@/components/blocks/AuthPrompt/authPromptContext';
+
+const [upcomingSession, unscheduledSession, pastSession] = sessionFixtures;
+if (isNil(upcomingSession) || isNil(unscheduledSession) || isNil(pastSession)) {
+  throw new Error('今後・日程未定・過去のセッション例が必要です');
+}
 
 const meta = {
   title: 'Pages/Scenarios/詳細/Components/SessionSection',
   component: SessionSection,
-  parameters: {
-    layout: 'padded',
+  parameters: { layout: 'padded' },
+  args: {
+    headingId: 'session-section-story-heading',
+    scenarioId: scenarioFixture.scenarioId,
+    sessions: [upcomingSession, pastSession],
+    isLoggedIn: true,
+    now: new Date('2026-12-01T00:00:00+09:00'),
   },
-  decorators: [
-    (Story) => (
-      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-        <Story />
-      </div>
-    ),
-  ],
+  render: (args, { id }) => {
+    const headingId = `${args.headingId}-${id}`;
+    return (
+      <section aria-labelledby={headingId}>
+        <SessionSection {...args} headingId={headingId} />
+      </section>
+    );
+  },
 } satisfies Meta<typeof SessionSection>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-// モックデータ
-const mockSessions: SessionWithKeeper[] = [
-  {
-    gameSessionId: 'session-1',
-    sessionName: 'はじめてのCoC',
-    sessionPhase: 'RECRUITING',
-    keeper: {
-      userId: 'user-1',
-      nickname: 'たろう',
-      image: null,
-    },
-    participantCount: 3,
-    maxParticipantCount: 5,
-    schedule: {
-      date: '2024-02-10',
-      startTime: null,
-      endTime: null,
-      endDate: null,
-    },
-  },
-  {
-    gameSessionId: 'session-2',
-    sessionName: '',
-    sessionPhase: 'IN_PROGRESS',
-    keeper: {
-      userId: 'user-2',
-      nickname: 'はなこ',
-      image: 'https://api.dicebear.com/7.x/avataaars/svg?seed=hanako',
-    },
-    participantCount: 5,
-    maxParticipantCount: 5,
-    schedule: {
-      date: '2024-01-20',
-      startTime: null,
-      endTime: null,
-      endDate: null,
-    },
-  },
-  {
-    gameSessionId: 'session-3',
-    sessionName: '初心者歓迎卓',
-    sessionPhase: 'RECRUITING',
-    keeper: {
-      userId: 'user-3',
-      nickname: 'じろう',
-      image: null,
-    },
-    participantCount: 2,
-    maxParticipantCount: null,
-    schedule: null,
-  },
-  {
-    gameSessionId: 'session-4',
-    sessionName: '経験者向け',
-    sessionPhase: 'COMPLETED',
-    keeper: null,
-    participantCount: 4,
-    maxParticipantCount: 4,
-    schedule: {
-      date: '2024-01-05',
-      startTime: null,
-      endTime: null,
-      endDate: null,
-    },
-  },
-];
+export const Default: Story = { name: '今後と過去の日程' };
 
-/**
- * 複数のセッションがある状態
- */
-export const Default: Story = {
-  args: {
-    scenarioId: 'scenario-1',
-    sessions: mockSessions,
-  },
-};
-
-/**
- * セッションが1件のみ
- */
-export const SingleSession: Story = {
-  args: {
-    scenarioId: 'scenario-1',
-    sessions: mockSessions.slice(0, 1),
-  },
-};
-
-/**
- * セッションがない状態（空状態）
- */
 export const Empty: Story = {
-  args: {
-    scenarioId: 'scenario-1',
-    sessions: [],
-  },
+  name: 'セッションなし',
+  args: { sessions: [] },
 };
 
-/**
- * 多数のセッションがある状態（横スクロール確認用）
- */
-export const ManySession: Story = {
+export const Unscheduled: Story = {
+  name: '日程未定',
+  args: { sessions: [unscheduledSession] },
+};
+
+export const LongSessionName: Story = {
+  name: '長い卓名',
   args: {
-    scenarioId: 'scenario-1',
     sessions: [
-      ...mockSessions,
       {
-        gameSessionId: 'session-5',
-        sessionName: '週末卓',
-        sessionPhase: 'RECRUITING',
-        keeper: {
-          userId: 'user-5',
-          nickname: 'さぶろう',
-          image: null,
-        },
-        participantCount: 1,
-        maxParticipantCount: 5,
-        schedule: {
-          date: '2024-02-15',
-          startTime: null,
-          endTime: null,
-          endDate: null,
-        },
-      },
-      {
-        gameSessionId: 'session-6',
-        sessionName: '平日夜卓',
-        sessionPhase: 'RECRUITING',
-        keeper: {
-          userId: 'user-6',
-          nickname: 'しろう',
-          image: null,
-        },
-        participantCount: 2,
-        maxParticipantCount: 5,
-        schedule: {
-          date: '2024-02-20',
-          startTime: null,
-          endTime: null,
-          endDate: null,
-        },
+        ...upcomingSession,
+        sessionName:
+          'はじめての海辺の町の探索会、失踪事件の手がかりを探す夜のセッション',
       },
     ],
   },
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
+
+export const LoggedOut: Story = {
+  name: '未ログイン',
+  args: { sessions: [], isLoggedIn: false },
+  decorators: [
+    function PreviewAuthPrompt(Story) {
+      const [request, setRequest] = useState<AuthPromptRequest | null>(null);
+      return (
+        <AuthPromptContext value={setRequest}>
+          <Story />
+          <AuthPromptDialog
+            open={!isNil(request)}
+            request={request}
+            onClose={() => setRequest(null)}
+            onContinue={() => setRequest(null)}
+          />
+        </AuthPromptContext>
+      );
+    },
+  ],
 };
