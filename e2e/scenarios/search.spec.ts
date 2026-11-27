@@ -31,7 +31,10 @@ test.describe('シナリオ検索', () => {
 
     // 表示済みのカード名を使い、特定のシードデータ名に依存しない。
     const searchKeyword = (
-      await scenariosPage.scenarioCards.first().locator('h3').textContent()
+      await scenariosPage.scenarioCards
+        .first()
+        .getByRole('heading', { level: 2 })
+        .textContent()
     )?.trim();
     expect(searchKeyword).toBeTruthy();
 

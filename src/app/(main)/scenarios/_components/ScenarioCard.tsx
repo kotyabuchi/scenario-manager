@@ -72,9 +72,9 @@ export const ScenarioCard = ({
       {/* コンテンツ */}
       <div className={styles.cardContent}>
         {/* シナリオ名 */}
-        <h3 className={styles.cardTitle}>
+        <h2 className={styles.cardTitle}>
           <span className={underlineLabel}>{scenario.name}</span>
-        </h3>
+        </h2>
 
         {/* メタ情報 */}
         <div className={styles.cardMeta}>

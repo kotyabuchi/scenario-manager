@@ -80,9 +80,9 @@ export const ScenarioCardAlt = ({ scenario, badge }: ScenarioCardAltProps) => {
 
       {/* コンテンツ: タイトル → システム → タグ → メタ */}
       <div className={styles.cardAlt_content}>
-        <h3 className={styles.cardAlt_title}>
+        <h2 className={styles.cardAlt_title}>
           <span className={underlineLabel}>{scenario.name}</span>
-        </h3>
+        </h2>
 
         <span className={styles.cardAlt_system}>{scenario.system.name}</span>
 

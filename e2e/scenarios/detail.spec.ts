@@ -85,7 +85,7 @@ test.describe('シナリオ詳細', () => {
     test.skip(testInfo.project.name === 'mobile-chrome', 'PCの2ペイン表示');
     await page.setViewportSize({ width: 1440, height: 900 });
     await expect(scenariosPage.listPane).toBeVisible();
-    const aside = detailPage.pane.getByRole('complementary');
+    const aside = detailPage.pane;
     const toc = aside.getByRole('navigation', { name: '目次', exact: true });
     await expect(toc).toBeVisible();
     await expect(detailPage.tocTrigger).toBeHidden();

@@ -35,14 +35,14 @@ export class ScenariosPage extends BasePage {
       has: page.getByRole('heading', { name: 'シナリオ', level: 1 }),
     });
     this.filterScrollArea = page
-      .getByRole('complementary', { name: '絞り込み' })
+      .getByRole('region', { name: '絞り込み' })
       .locator(scrollViewport);
     this.compactScrollArea = this.listPane.locator(scrollViewport).filter({
       has: page.locator('a[aria-current="page"]'),
     });
     // 非表示の側はアクセシビリティツリーから外れるため、見えている方だけに解決する。
     this.filters = page
-      .getByRole('complementary', { name: '絞り込み' })
+      .getByRole('region', { name: '絞り込み' })
       .or(page.getByRole('dialog', { name: '絞り込み' }));
     this.filterButton = this.listPane.getByRole('button', {
       name: /^絞り込み/,

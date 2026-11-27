@@ -512,7 +512,7 @@ describe('ScenarioDetailPanel', () => {
     ).not.toBeInTheDocument();
 
     const trigger = screen.getByRole('button', { name: '目次' });
-    const asideToc = within(screen.getByRole('complementary'));
+    const asideToc = within(screen.getByRole('navigation', { name: '目次' }));
     expect(asideToc.getByRole('link', { name: '基本情報' })).toHaveAttribute(
       'href',
       '#info',
@@ -559,8 +559,7 @@ describe('ScenarioDetailPanel', () => {
     const nextSession = sessionFixtures[0] ?? null;
     render(<ScenarioDetailPanel {...defaultProps} nextSession={nextSession} />);
 
-    const aside = within(screen.getByRole('complementary'));
-    const next = within(aside.getByRole('region', { name: '次回の開催' }));
+    const next = within(screen.getByRole('region', { name: '次回の開催' }));
     expect(next.getByRole('link')).toHaveAttribute('href', '/sessions/gs_01');
   });
 });

@@ -96,7 +96,7 @@ describe('ScenarioFilters（常設の絞り込みパネル）', () => {
 
   it('「絞り込み」の見出しを持つ補足領域で、確定ボタンを置かない', () => {
     setup();
-    const panel = screen.getByRole('complementary', { name: '絞り込み' });
+    const panel = screen.getByRole('region', { name: '絞り込み' });
     expect(
       within(panel).getByRole('heading', { level: 2, name: '絞り込み' }),
     ).toBeVisible();

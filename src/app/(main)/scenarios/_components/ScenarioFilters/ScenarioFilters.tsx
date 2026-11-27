@@ -55,7 +55,7 @@ export const ScenarioFilters = ({
   const titleId = useId();
 
   return (
-    <aside aria-labelledby={titleId} className={styles.panel}>
+    <section aria-labelledby={titleId} className={styles.panel}>
       <ScrollArea className={styles.scrollArea} viewportClassName={styles.body}>
         {/* ScrollArea は中身を監視用の要素で包むため、縦並びの間隔はこの要素で取る */}
         <div className={styles.stack}>
@@ -85,6 +85,6 @@ export const ScenarioFilters = ({
           />
         </div>
       </ScrollArea>
-    </aside>
+    </section>
   );
 };

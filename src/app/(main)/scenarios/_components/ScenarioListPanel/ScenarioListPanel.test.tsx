@@ -18,10 +18,10 @@ import {
 
 const { Default, WithLoadMore, Empty } = composeStories(stories);
 
-// 絞り込みパネルの「条件」も h3 なので、カード（詳細へのリンク）内の見出しだけを数える
+// 絞り込みパネルの見出しも h2 なので、カード（詳細へのリンク）内の見出しだけを数える
 const getCardTitles = () =>
   screen
-    .getAllByRole('heading', { level: 3 })
+    .getAllByRole('heading', { level: 2 })
     .filter((heading) => heading.closest('a[data-scenario-id]'));
 
 type PanelProps = Partial<
@@ -151,7 +151,7 @@ describe('ScenarioListPanel', () => {
     expect(update?.searchParams.get('is')).toBe('played');
     expect(update?.searchParams.has('systems')).toBe(false);
 
-    const panel = screen.getByRole('complementary', { name: '絞り込み' });
+    const panel = screen.getByRole('region', { name: '絞り込み' });
     await waitFor(
       () =>
         expect(
@@ -164,7 +164,7 @@ describe('ScenarioListPanel', () => {
   it('左でタグを除外・解除すると検索欄にも反映する', async () => {
     const { user } = setup({}, '?tags=horror');
     const search = screen.getByRole('combobox', { name: 'フリーワード検索' });
-    const panel = screen.getByRole('complementary', { name: '絞り込み' });
+    const panel = screen.getByRole('region', { name: '絞り込み' });
 
     expect(search).toHaveValue('tags:ホラー ');
     const tag = within(panel).getByRole('checkbox', { name: 'ホラー（含む）' });
@@ -202,7 +202,7 @@ describe('ScenarioListPanel', () => {
 
   it('絞り込みパネルのクリアで条件と入力中のキーワードをまとめて外す', async () => {
     const { user, onUrlUpdate } = setup({}, '?systems=coc7&q=海辺&sort=oldest');
-    const panel = screen.getByRole('complementary', { name: '絞り込み' });
+    const panel = screen.getByRole('region', { name: '絞り込み' });
     const search = screen.getByRole('combobox', { name: 'フリーワード検索' });
     await user.type(search, 'の続編');
     await user.click(
@@ -343,7 +343,7 @@ describe('操作用Story', () => {
     const user = userEvent.setup();
     render(<Default />);
     expect(screen.getByText('検索結果：6件')).toBeVisible();
-    const panel = screen.getByRole('complementary', { name: '絞り込み' });
+    const panel = screen.getByRole('region', { name: '絞り込み' });
     await user.click(
       within(panel).getByRole('checkbox', { name: /^エモクロアTRPG（/ }),
     );

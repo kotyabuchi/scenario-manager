@@ -24,7 +24,7 @@ export const ScenarioDetailAside = ({
   const tocTitleId = useId();
 
   return (
-    <aside className={styles.aside}>
+    <div data-scenario-detail-aside className={styles.aside}>
       {sections.length > 0 ? (
         <div>
           <h2 id={tocTitleId} className={styles.aside_tocTitle}>
@@ -38,6 +38,6 @@ export const ScenarioDetailAside = ({
         </div>
       ) : null}
       {isNil(nextSession) ? null : <NextSessionCard session={nextSession} />}
-    </aside>
+    </div>
   );
 };
