@@ -7,6 +7,7 @@ import { DevTools } from './_components/DevTools';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { toneInitScript } from '@/components/blocks/ToneToggle';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
+import { QueryProvider } from '@/components/providers/QueryProvider';
 
 import type { Metadata } from 'next';
 import './globals.css';
@@ -44,10 +45,12 @@ export default function RootLayout({
       </head>
       <body className={bodyStyle}>
         <JotaiProvider>
-          <NuqsAdapter>
-            <SystemMessage />
-            {children}
-          </NuqsAdapter>
+          <QueryProvider>
+            <NuqsAdapter>
+              <SystemMessage />
+              {children}
+            </NuqsAdapter>
+          </QueryProvider>
         </JotaiProvider>
         <DevTools />
       </body>

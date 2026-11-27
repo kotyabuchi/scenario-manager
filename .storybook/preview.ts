@@ -5,6 +5,7 @@ import { Noto_Sans_JP } from 'next/font/google';
 import { MINIMAL_VIEWPORTS } from 'storybook/viewport';
 
 import { AgentationCanvas } from './AgentationCanvas';
+import { StoryQueryProvider } from './components/StoryQueryProvider';
 
 import type { Preview } from '@storybook/react';
 
@@ -34,7 +35,12 @@ const preview: Preview = {
           className: notoSansJP.variable,
           style: { fontFamily: 'var(--font-noto-sans-jp), sans-serif' },
         },
-        createElement(Story),
+        // key で Story ごとに作り直し、取得結果のキャッシュを Story 間で共有しない
+        createElement(
+          StoryQueryProvider,
+          { key: context.id },
+          createElement(Story),
+        ),
         process.env.NODE_ENV === 'development' &&
           context.viewMode === 'story' &&
           createElement(AgentationCanvas, {
