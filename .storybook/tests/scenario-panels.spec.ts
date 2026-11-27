@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 const openStory = async (page: Page, id: string) => {
-  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await page.goto(`/iframe.html?id=${encodeURIComponent(id)}&viewMode=story`);
   await expect(page.locator('#storybook-root')).not.toBeEmpty({
     timeout: 30_000,
   });
@@ -19,23 +19,33 @@ const expectNoHorizontalOverflow = async (page: Page) => {
 };
 
 for (const width of [320, 390, 600, 1280]) {
-  test(`詳細の戻る・操作ボタンが${width}px幅で収まる`, async ({ page }) => {
+  test(`詳細の目次と操作ボタンが${width}px幅で収まる`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await openStory(
       page,
       'pages-scenarios-詳細-components-scenariodetailpanel--page-variant',
     );
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(
-      page.getByRole('link', { name: 'シナリオ一覧に戻る', exact: true }),
-    ).toBeVisible();
-    const favorite = page.getByRole('button', { name: 'お気に入り' });
-    const createSession = page.getByRole('link', {
-      name: 'セッションを作成',
+    const article = page.getByRole('article');
+    const favorite = article.getByRole('button', {
+      name: 'お気に入り',
+      exact: true,
+    });
+    const createSession = article.getByRole('link', {
+      name: 'このシナリオで募集する',
       exact: true,
     });
     await expect(favorite).toBeInViewport();
     await expect(createSession).toBeInViewport();
+    if (width < 920) {
+      await expect(
+        page.getByRole('button', { name: '目次', exact: true }),
+      ).toBeVisible();
+    } else {
+      await expect(
+        page.getByRole('navigation', { name: '目次', exact: true }),
+      ).toBeVisible();
+    }
     await expectNoHorizontalOverflow(page);
   });
 }
@@ -59,27 +69,32 @@ test('モバイルでも検索を入力・実行・リセットできる', async
   await expectNoHorizontalOverflow(page);
 });
 
-test('2ペインの下限幅で左ペインをコンパクトに保ち、絞り込みを重ねて開ける', async ({
-  page,
-}) => {
-  // Storyの左右余白48pxを除いた740pxが2ペインの利用可能幅。
-  await page.setViewportSize({ width: 788, height: 900 });
-  await openStory(page, 'pages-scenarios-一覧-components-twopane--default');
+test('1360pxの2ペインで左の絞り込みを重ねて開ける', async ({ page }) => {
+  await page.setViewportSize({ width: 1360, height: 900 });
+  await openStory(page, 'pages-scenarios-2ペイン--without-aside');
 
-  const paneWidths = await page
-    .locator('#storybook-root > div > div > div')
-    .evaluate((grid) =>
-      Array.from(grid.children, (pane) => pane.getBoundingClientRect().width),
-    );
-  expect(paneWidths).toHaveLength(2);
-  expect(paneWidths[0]).toBeGreaterThanOrEqual(280);
-  expect(paneWidths[0]).toBeLessThanOrEqual(330);
+  const list = page.getByRole('region', { name: 'シナリオ一覧', exact: true });
+  const detail = page.getByRole('region', {
+    name: 'シナリオ詳細',
+    exact: true,
+  });
+  const listWidth = await list.evaluate(
+    (element) => element.getBoundingClientRect().width,
+  );
+  expect(listWidth).toBeGreaterThanOrEqual(280);
+  expect(listWidth).toBeLessThanOrEqual(330);
+  await expect(
+    detail.getByRole('button', { name: '目次', exact: true }),
+  ).toBeVisible();
+  await expect(
+    detail.getByRole('navigation', { name: '目次', exact: true }),
+  ).toHaveCount(0);
 
   await expect(
-    page.getByRole('link', { name: /海辺の町の怪奇譚/ }),
+    list.getByRole('link', { name: /海辺の町の怪奇譚/ }),
   ).toHaveAttribute('aria-current', 'page');
 
-  const trigger = page.getByRole('button', { name: '絞り込み', exact: true });
+  const trigger = list.getByRole('button', { name: '絞り込み', exact: true });
   await trigger.click();
   const dialog = page.getByRole('dialog', { name: '絞り込み' });
   await expect(dialog.getByText('プレイ人数', { exact: true })).toBeVisible();

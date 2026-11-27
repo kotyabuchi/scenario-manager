@@ -439,13 +439,3 @@ export const loadMore = css({
   justifyContent: 'center',
   mt: '5',
 });
-
-// ========================================
-// 区切り線
-// ========================================
-export const divider = css({
-  border: 'none',
-  h: '[1px]',
-  bg: 'border.paper',
-  my: '7',
-});

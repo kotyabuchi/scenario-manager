@@ -3,6 +3,9 @@ import { expect, test } from '@playwright/test';
 import { ScenarioDetailPage } from '../pages/scenario-detail-page';
 import { ScenariosPage } from '../pages/scenarios-page';
 
+const compactBackLink = (list: ScenariosPage) =>
+  list.listPane.getByRole('link', { name: '一覧に戻る', exact: true });
+
 test.describe('シナリオ一覧と詳細のルーティング', () => {
   test.beforeEach(async ({ browserName }, testInfo) => {
     test.skip(
@@ -87,9 +90,9 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
     await expect(list.listPane).toBeVisible();
     await expect(detail.pane).toBeVisible();
     await expect(detail.pane).toHaveAttribute('data-slide-started', 'true');
-    await expect(detail.closeControl).toBeVisible();
-    await expect(detail.closeControl).toBeFocused();
+    await expect(detail.title).toBeFocused();
     await expect(detail.toc).toHaveCount(0);
+    await expect(detail.tocTrigger).toBeVisible();
     await expect(detail.pane).toHaveCSS('animation-name', 'slideInFromRight');
     await expect(detail.pane).toHaveCSS('animation-duration', '0.5s');
     await expect(detail.pane).toHaveCSS(
@@ -108,9 +111,7 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
       expect(listBox.width).toBeLessThanOrEqual(330);
       expect(detailBox.width).toBeGreaterThan(listBox.width);
     }
-    await expect(
-      list.listPane.getByRole('link', { name: '一覧に戻る' }),
-    ).toBeVisible();
+    await expect(compactBackLink(list)).toBeVisible();
     await expect(
       list.listPane.getByRole('button', { name: '絞り込み', exact: true }),
     ).toBeVisible();
@@ -129,8 +130,6 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
       .toBeLessThanOrEqual(1);
     await expect(list.compactScrollArea).toHaveCSS('overflow-y', 'auto');
     await expect(detail.scrollArea).toHaveCSS('overflow-y', 'auto');
-    await expect(list.listPane).toHaveCSS('padding-right', '8px');
-    await expect(detail.scrollArea).toHaveCSS('padding-right', '8px');
     // 左の行一覧は続きがあるので下端をぼかす
     await expect(list.compactScrollArea).toHaveAttribute(
       'data-can-scroll-down',
@@ -149,7 +148,7 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
       'false',
     );
 
-    await detail.closeControl.click();
+    await compactBackLink(list).click();
     await expect(page).toHaveURL(/\/scenarios(?:\?.*)?$/);
     await expect(list.listPane).toBeVisible();
     await expect(detail.pane).not.toBeVisible();
@@ -179,18 +178,18 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
 
     await expect(detail.pane).toBeVisible();
     await expect(list.listPane).not.toBeVisible();
-    await expect(detail.backControl).toBeVisible();
     await expect(detail.tocTrigger).toBeVisible();
     await detail.tocTrigger.click();
     await expect(detail.toc).toBeVisible();
 
     await page.keyboard.press('Escape');
 
-    await detail.backControl.click();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/scenarios(?:\?.*)?$/);
     await expect(list.listPane).toBeVisible();
   });
 
-  test('2ペイン合計1000pxを境に切り替わり、サイドメニューのホバー展開ではペイン幅が変わらない', async ({
+  test('一覧のコンテナ幅1072pxを境に切り替わり、サイドメニューのホバー展開ではペイン幅が変わらない', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1360, height: 900 });
@@ -217,8 +216,6 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
     const rightWidth = await detail.pane.evaluate((pane) =>
       Number.parseFloat(getComputedStyle(pane).width),
     );
-    const paneWidth = leftWidth + rightWidth;
-    expect(paneWidth).toBeGreaterThanOrEqual(1000);
     await expect
       .poll(() =>
         page.evaluate(
@@ -238,13 +235,16 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
     await page.mouse.move(1300, 450);
     await expect.poll(async () => (await panel.boundingBox())?.width).toBe(68);
 
-    // 余白・SideMenu を含む外側の幅から、2ペイン合計がちょうど1000pxになる画面幅を求める
-    const twoPaneBreakpoint = Math.ceil(1360 - paneWidth + 1000);
+    // アプリ外枠の余白とSideMenuを除いたグリッドの幅を基準にする。
+    const gridWidth = await detail.pane
+      .locator('..')
+      .evaluate((grid) => Number.parseFloat(getComputedStyle(grid).width));
+    const twoPaneBreakpoint = Math.ceil(1360 - gridWidth + 1072);
     await page.setViewportSize({ width: twoPaneBreakpoint, height: 900 });
     await expect(list.listPane).toBeVisible();
     await page.setViewportSize({ width: twoPaneBreakpoint - 1, height: 900 });
     await expect(list.listPane).not.toBeVisible();
-    await expect(detail.backControl).toBeVisible();
+    await expect(detail.title).toBeVisible();
   });
 
   test('サイドメニューはキーボードフォーカスで展開し、閉じた列ではアイコンだけでリンク名を保つ', async ({
@@ -279,32 +279,32 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
     await page.goto(pathname);
     await expect(detail.pane).toBeVisible();
     await expect(list.listPane).not.toBeVisible();
-    await expect(detail.toc).toBeVisible();
-    await expect(detail.backControl).toBeVisible();
+    const panelToc = detail.pane.getByRole('navigation', {
+      name: '目次',
+      exact: true,
+    });
+    await expect(panelToc).toBeVisible();
 
     await page.reload();
     await expect(detail.pane).toBeVisible();
     await expect(list.listPane).not.toBeVisible();
-    await expect(detail.toc).toBeVisible();
-    await detail.backControl.click();
-    await expect(page).toHaveURL(/\/scenarios(?:\?.*)?$/);
+    await expect(panelToc).toBeVisible();
   });
 
-  test('条件付き詳細URLをリロードしても戻り先の検索条件を保つ', async ({
-    page,
-  }) => {
+  test('左の一覧に戻るリンクは検索条件を保つ', async ({ page }) => {
     await page.setViewportSize({ width: 1360, height: 900 });
     const list = new ScenariosPage(page);
     const detail = new ScenarioDetailPage(page);
     await list.goto('?sort=oldest');
-    const href = await list.scenarioCards.first().getAttribute('href');
-    expect(href).toContain('returnTo=');
-
-    await page.goto(href ?? '/scenarios');
-    await page.reload();
+    await list.clickScenarioCard();
+    await expect(page).toHaveURL(
+      /\/scenarios\/01[A-Za-z0-9]{24}\?sort=oldest$/,
+    );
     await expect(detail.pane).toBeVisible();
-    await expect(list.listPane).not.toBeVisible();
-    await detail.backControl.click();
+    await expect(detail.title).toBeFocused();
+    const backLink = compactBackLink(list);
+    await expect(backLink).toHaveAttribute('href', '/scenarios?sort=oldest');
+    await backLink.click();
     await expect(page).toHaveURL(/\/scenarios\?sort=oldest$/);
     await expect(list.sortTrigger).toContainText('古い順');
   });
@@ -402,12 +402,12 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
     expect(scrollTop).toBeGreaterThan(0);
 
     await sourceCard.click();
-    await expect(detail.pane).toBeVisible();
+    await expect(detail.title).toBeFocused();
     // 詳細表示中の左ペインはコンパクトな行一覧になり、開いた行を選択中として見える位置に出す
     await expect(list.scenarioCards).toHaveCount(40);
     await expect(sourceCard).toHaveAttribute('aria-current', 'page');
     await expect(sourceCard).toBeInViewport();
-    await detail.closeControl.click();
+    await compactBackLink(list).click();
     await expect(page).toHaveURL(listUrl);
     await expect(list.scenarioCards).toHaveCount(40);
     await expect

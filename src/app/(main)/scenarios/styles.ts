@@ -55,14 +55,6 @@ export const listPaneWithDetail = css({
   },
 });
 
-export const narrowOnlyToc = css({
-  display: 'block',
-  mb: '4',
-  '@container scenario-shell (min-width: 1072px)': {
-    display: 'none',
-  },
-});
-
 export const detailPane = css({
   position: 'relative',
   minWidth: '0',

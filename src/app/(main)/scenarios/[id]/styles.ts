@@ -14,22 +14,6 @@ export const pageLayout = css({
   py: '5',
 });
 
-export const pageMain = css({
-  minW: '0',
-  display: 'grid',
-  gap: '3.5',
-});
-
-export const desktopToc = css({
-  display: 'none',
-  xl: { display: 'block' },
-});
-
-export const tocSticky = css({
-  position: 'sticky',
-  top: '5',
-});
-
 export const tocTitle = css({
   fontSize: 'xs',
   fontWeight: 'semibold',

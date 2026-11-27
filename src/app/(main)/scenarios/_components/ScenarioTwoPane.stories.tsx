@@ -1,244 +1,81 @@
-import { useState } from 'react';
-import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
-
+import { PageStoryFrame } from '../../../../../.storybook/components/PageStoryFrame';
 import {
-  ScenarioDetailPanel,
-  type ScenarioDetailPanelProps,
-} from '../[id]/_components/ScenarioDetailPanel';
-import {
-  reviewFixtures,
-  scenarioFixture,
-  sessionFixtures,
-} from '../[id]/_components/ScenarioDetailPanel/fixtures';
-import { getScenarioDetailSections } from '../[id]/sections';
-import {
-  ScenarioListPanel,
-  type ScenarioListPanelProps,
-} from './ScenarioListPanel';
+  detailStoryArgs,
+  ScenarioDetailPanelPreview,
+} from '../[id]/_components/ScenarioDetailPanel/ScenarioDetailPanelPreview';
+import ScenariosLayout from '../layout';
+import { InterceptedDetailPresence } from './InterceptedDetailPresence';
+import { ScenarioListPanel } from './ScenarioListPanel';
+import { scenarios, systems, tags } from './ScenarioListPanel/fixtures';
 import { useScenarioListFixture } from './ScenarioListPanel/useScenarioListFixture';
 
 import type { Meta, StoryObj } from '@storybook/react';
-import type { SystemItem, TagItem } from '@/components/blocks/FilterPanel';
-import type { ScenarioDetail, VideoLinkWithSession } from '../[id]/interface';
-import type { ScenarioWithRelations } from '../interface';
 
-const systems: SystemItem[] = [
-  { systemId: 'coc7', name: 'クトゥルフ神話TRPG' },
-  { systemId: 'coc6', name: 'CoC 6版' },
-  { systemId: 'sw25', name: 'ソード・ワールド2.5' },
-  { systemId: 'emo', name: 'エモクロアTRPG' },
-  { systemId: 'ins', name: 'インセイン' },
-  { systemId: 'dx', name: 'ダブルクロス The 3rd' },
-];
-
-const tags: TagItem[] = [
-  { tagId: 't1', name: 'クローズド' },
-  { tagId: 't2', name: '現代日本' },
-  { tagId: 't3', name: '青春' },
-  { tagId: 't4', name: 'ホラー' },
-  { tagId: 't5', name: '探索' },
-  { tagId: 't6', name: '和風' },
-];
-
-const tag = (id: string, name: string, hue: number) => ({
-  tagId: id,
-  name,
-  color: `oklch(0.674 0.103 ${hue})`,
-});
-
-const mk = (
-  over: Partial<{
-    scenarioId: string;
-    name: string;
-    system: { systemId: string; name: string };
-    tags: { tagId: string; name: string; color: string | null }[];
-    minPlayer: number;
-    maxPlayer: number;
-    minPlaytime: number;
-    maxPlaytime: number;
-    createdAt: string;
-  }>,
-): ScenarioWithRelations =>
-  ({
-    scenarioId: 's',
-    name: 'シナリオ',
-    description: '夏の海辺の町を舞台にした、探索とRPを中心としたシナリオです。',
-    minPlayer: 3,
-    maxPlayer: 4,
-    minPlaytime: 180,
-    maxPlaytime: 300,
-    scenarioImageUrl: null,
-    system: { systemId: 'coc6', name: 'CoC 6版' },
-    tags: [],
-    createdAt: '2026-07-01T00:00:00.000Z',
-    ...over,
-  }) as unknown as ScenarioWithRelations;
-
-const scenarios: ScenarioWithRelations[] = [
-  mk({
-    scenarioId: 'scn_01',
-    name: '海辺の町の怪奇譚',
-    system: { systemId: 'coc7', name: 'クトゥルフ神話TRPG' },
-    tags: [tag('t1', 'クローズド', 20), tag('t2', '現代日本', 245)],
-  }),
-  mk({
-    scenarioId: '2',
-    name: '黄昏の街で、きみに問う',
-    system: { systemId: 'coc7', name: 'クトゥルフ神話TRPG' },
-    tags: [tag('t1', 'クローズド', 20), tag('t5', '探索', 90)],
-    minPlayer: 2,
-    maxPlayer: 3,
-    minPlaytime: 60,
-    maxPlaytime: 120,
-    createdAt: '2026-07-02T00:00:00.000Z',
-  }),
-  mk({
-    scenarioId: '3',
-    name: '夢のつづきは、花のあとで',
-    system: { systemId: 'emo', name: 'エモクロアTRPG' },
-    tags: [tag('t6', '和風', 140), tag('t3', '青春', 312)],
-    minPlaytime: 360,
-    maxPlaytime: 480,
-    createdAt: '2026-07-03T00:00:00.000Z',
-  }),
-];
-
-const scenario = {
-  ...scenarioFixture,
-  scenarioId: 'scn_01',
-  name: '海辺の町の怪奇譚',
-  author: '名無しのGM',
-  description:
-    '潮風が運ぶ不穏な噂。閉ざされた港町で起きる連続失踪事件を追う、現代日本クローズドシナリオ。',
-  scenarioImageUrl: '/storybook/scenario-umibe.jpg',
-  distributeUrl: null,
-  sourceType: 'manual',
-  minPlayer: 3,
-  maxPlayer: 4,
-  minPlaytime: 240,
-  maxPlaytime: 360,
-  handoutType: 'SECRET',
-  tags: [
-    { tagId: 't1', name: 'クローズド', color: 'oklch(0.65 0.15 25)' },
-    { tagId: 't2', name: '現代日本', color: 'oklch(0.65 0.13 250)' },
-    { tagId: 't3', name: 'ホラー', color: 'oklch(0.62 0.14 310)' },
-  ].map((tag) => ({
-    ...tag,
-    createdAt: scenarioFixture.createdAt,
-    updatedAt: scenarioFixture.updatedAt,
-  })),
-  avgRating: 4.3,
-  reviewCount: 12,
-} satisfies ScenarioDetail;
-
-const videos = [
-  {
-    videoLinkId: 'v1',
-    videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-    spoiler: false,
-    session: { gameSessionId: 'gs_02' },
-    user: { userId: 'u2', nickname: 'もふもふ' },
-  },
-  {
-    videoLinkId: 'v2',
-    videoUrl: 'https://www.youtube.com/watch?v=oHg5SJYRHA0',
-    spoiler: true,
-    session: { gameSessionId: 'gs_02' },
-    user: { userId: 'u1', nickname: 'はるか' },
-  },
-] as unknown as VideoLinkWithSession[];
-
-const detailPanelProps: ScenarioDetailPanelProps = {
-  scenario,
-  sections: getScenarioDetailSections(scenario),
-  sessions: sessionFixtures,
-  nextSession: sessionFixtures[0] ?? null,
-  playedCount: 32,
-  now: '2026-12-01T00:00:00.000Z',
-  variant: 'pane',
-  onTogglePlayed: async () => {},
-  videos,
-  reviews: reviewFixtures,
-  reviewTotalCount: reviewFixtures.length,
-  isFavorite: false,
-  isPlayed: false,
-  isLoggedIn: true,
-  onToggleFavorite: async () => {},
-};
+const selectedScenario = detailStoryArgs.scenario;
+const items = [selectedScenario, ...scenarios.slice(1)];
 
 const TwoPane = () => {
-  const listFixture = useScenarioListFixture(scenarios);
-  const [isFavorite, setIsFavorite] = useState(false);
-  const [isPlayed, setIsPlayed] = useState(false);
-
-  const listPanelProps: ScenarioListPanelProps = {
-    systems,
-    tags,
-    ...listFixture,
-    // 詳細を開いている間の左ペインはコンパクトな行一覧（ScenariosContent と同じ切り替え）
-    variant: 'compact',
-    selectedScenarioId: 'scn_01',
-    backHref: '/scenarios',
-  };
+  const listProps = useScenarioListFixture(items);
 
   return (
-    <div
-      style={{
-        display: 'grid',
-        // 実画面（scenarios/styles.ts の twoPaneGrid）と同じ列幅
-        gridTemplateColumns: 'minmax(280px, 330px) minmax(0, 1fr)',
-        gap: 24,
-        minWidth: 740,
-      }}
+    <ScenariosLayout
+      detail={
+        <InterceptedDetailPresence>
+          <ScenarioDetailPanelPreview {...detailStoryArgs} variant="pane" />
+        </InterceptedDetailPresence>
+      }
     >
-      {/* 左ペインは自身で面（パネル）を持つ（ScenarioCompactPane.styles.root）。
-          minWidth:0 は grid 縮小のためのみ。 */}
-      <div style={{ minWidth: 0 }}>
-        <ScenarioListPanel {...listPanelProps} />
-      </div>
-      <div style={{ minWidth: 0 }}>
-        <ScenarioDetailPanel
-          {...detailPanelProps}
-          isFavorite={isFavorite}
-          isPlayed={isPlayed}
-          onTogglePlayed={async () => {
-            setIsPlayed((previous) => !previous);
-          }}
-          onToggleFavorite={async () => {
-            setIsFavorite((previous) => !previous);
-          }}
-        />
-      </div>
-    </div>
+      <ScenarioListPanel
+        {...listProps}
+        systems={systems}
+        tags={tags}
+        variant="compact"
+        selectedScenarioId={selectedScenario.scenarioId}
+        backHref="/scenarios"
+      />
+    </ScenariosLayout>
   );
 };
 
 const meta = {
-  title: 'Pages/Scenarios/一覧/Components/TwoPane',
+  title: 'Pages/Scenarios/2ペイン',
+  component: TwoPane,
   parameters: {
     layout: 'fullscreen',
-    nextjs: { appDirectory: true },
+    nextjs: {
+      appDirectory: true,
+      navigation: { pathname: `/scenarios/${selectedScenario.scenarioId}` },
+    },
+    viewport: {
+      options: {
+        scenarioTwoPane1440: {
+          name: 'PC 1440 × 900',
+          styles: { width: '1440px', height: '900px' },
+          type: 'desktop',
+        },
+        scenarioTwoPane1360: {
+          name: 'PC 1360 × 900',
+          styles: { width: '1360px', height: '900px' },
+          type: 'desktop',
+        },
+      },
+    },
   },
   decorators: [
     (Story) => (
-      <NuqsTestingAdapter hasMemory>
-        <div
-          style={{
-            background: 'var(--colors-bg-page)',
-            padding: 24,
-            overflowX: 'auto',
-          }}
-        >
-          <Story />
-        </div>
-      </NuqsTestingAdapter>
+      <PageStoryFrame>
+        <Story />
+      </PageStoryFrame>
     ),
   ],
-} satisfies Meta;
+  globals: { viewport: { value: 'scenarioTwoPane1440', isRotated: false } },
+} satisfies Meta<typeof TwoPane>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
-  render: () => <TwoPane />,
+export const Default: Story = {};
+
+export const WithoutAside: Story = {
+  globals: { viewport: { value: 'scenarioTwoPane1360', isRotated: false } },
 };
