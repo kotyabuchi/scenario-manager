@@ -913,6 +913,13 @@ export type Database = {
         Args: { p_delta: number; p_session_id: string };
         Returns: undefined;
       };
+      count_scenario_players: {
+        Args: { p_scenario_ids: string[] };
+        Returns: {
+          played_count: number;
+          scenario_id: string;
+        }[];
+      };
       create_session_transaction: {
         Args: {
           p_creator_participant_type: Database['public']['Enums']['participant_type'];
@@ -943,6 +950,8 @@ export type Database = {
       };
       current_app_user_id: { Args: never; Returns: string };
       escape_like_pattern: { Args: { p_value: string }; Returns: string };
+      is_moderator: { Args: never; Returns: boolean };
+      is_session_manager: { Args: { p_session_id: string }; Returns: boolean };
       replace_availability_time_blocks: {
         Args: { p_session_id: string; p_time_blocks: Json; p_user_id: string };
         Returns: {
