@@ -251,6 +251,9 @@ export const getScenarioVideoLinks = async (
 
 /**
  * シナリオをプレイ済みにした利用者の人数を取得する
+ *
+ * user_scenario_preferences は RLS で未ログインには読めないため、
+ * 件数だけを返す count_scenario_players 関数で数える。
  */
 export const getScenarioPlayedCount = async (
   scenarioId: string,
@@ -258,17 +261,16 @@ export const getScenarioPlayedCount = async (
   try {
     const supabase = await createDbClient();
 
-    const { count, error } = await supabase
-      .from('user_scenario_preferences')
-      .select('*', { count: 'exact', head: true })
-      .eq('scenario_id', scenarioId)
-      .eq('is_played', true);
+    const { data, error } = await supabase.rpc('count_scenario_players', {
+      p_scenario_ids: [scenarioId],
+    });
 
     if (error) {
       return err(new Error(error.message));
     }
 
-    return ok(count ?? 0);
+    // プレイ済みの利用者がいないシナリオは行が返らない
+    return ok(data?.[0]?.played_count ?? 0);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }
