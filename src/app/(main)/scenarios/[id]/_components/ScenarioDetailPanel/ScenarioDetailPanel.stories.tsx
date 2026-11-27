@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { expect, userEvent, within } from '@storybook/test';
 
+import { getScenarioDetailSections } from '../../sections';
 import { reviewFixtures, scenarioFixture, sessionFixtures } from './fixtures';
 import {
   ScenarioDetailPanel,
@@ -14,8 +15,8 @@ import type { Meta, StoryObj } from '@storybook/react';
 import type { AuthPromptRequest } from '@/components/blocks/AuthPrompt/authPromptContext';
 import type { ScenarioDetail, VideoLinkWithSession } from '../../interface';
 
-// ScenarioInfo が参照するフィールドを満たす最小モック
 const mockScenario = {
+  ...scenarioFixture,
   scenarioId: 'scn_01',
   name: '海辺の町の怪奇譚',
   author: '名無しのGM',
@@ -29,15 +30,18 @@ const mockScenario = {
   minPlaytime: 240,
   maxPlaytime: 360,
   handoutType: 'SECRET',
-  system: { name: 'クトゥルフ神話TRPG' },
   tags: [
     { tagId: 't1', name: 'クローズド', color: 'oklch(0.65 0.15 25)' },
     { tagId: 't2', name: '現代日本', color: 'oklch(0.65 0.13 250)' },
     { tagId: 't3', name: 'ホラー', color: 'oklch(0.62 0.14 310)' },
-  ],
+  ].map((tag) => ({
+    ...tag,
+    createdAt: scenarioFixture.createdAt,
+    updatedAt: scenarioFixture.updatedAt,
+  })),
   avgRating: 4.3,
   reviewCount: 12,
-} as unknown as ScenarioDetail;
+} satisfies ScenarioDetail;
 
 const mockVideos = [
   {
@@ -70,14 +74,21 @@ const mockVideos = [
  * 静的 args のままだとトグルが定着しない（本番では revalidate で props が更新される）
  */
 const InteractivePanel = (args: ScenarioDetailPanelProps) => {
-  const [isFavorite, setIsFavorite] = useState(args.isFavorite ?? false);
+  const [isFavorite, setIsFavorite] = useState(args.isFavorite);
+  const [isPlayed, setIsPlayed] = useState(args.isPlayed);
   return (
     <ScenarioDetailPanel
       {...args}
+      sections={getScenarioDetailSections(args.scenario)}
       isFavorite={isFavorite}
+      isPlayed={isPlayed}
       onToggleFavorite={async () => {
-        await args.onToggleFavorite?.();
+        await args.onToggleFavorite();
         setIsFavorite((prev) => !prev);
+      }}
+      onTogglePlayed={async () => {
+        await args.onTogglePlayed();
+        setIsPlayed((prev) => !prev);
       }}
     />
   );
@@ -94,6 +105,11 @@ const meta = {
   },
   args: {
     scenario: mockScenario,
+    sections: getScenarioDetailSections(mockScenario),
+    nextSession: sessionFixtures[0] ?? null,
+    playedCount: 32,
+    now: '2026-12-01T00:00:00.000Z',
+    onTogglePlayed: async () => {},
     sessions: sessionFixtures,
     videos: mockVideos,
     reviews: reviewFixtures,
@@ -151,7 +167,7 @@ export const NarrowPane: Story = {
 };
 
 /**
- * 単独ページ表示（直URL・リロード・狭い画面）。戻るリンクの文言が変わる
+ * 単独ページ表示（直URL・リロード・狭い画面）
  */
 export const PageVariant: Story = {
   args: {
@@ -173,7 +189,7 @@ export const PageVariant: Story = {
   ],
 };
 
-/** 320px幅で戻るリンクと主要アクションが欠けずに操作できることを確認する。 */
+/** 320px幅で目次と主要アクションを確認する。 */
 export const MobilePage: Story = {
   ...PageVariant,
   parameters: {
@@ -196,6 +212,7 @@ export const MobilePage: Story = {
 export const Empty: Story = {
   args: {
     sessions: [],
+    nextSession: null,
     videos: [],
     reviews: [],
     reviewTotalCount: 0,
@@ -255,7 +272,7 @@ export const FavoritePending: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'お気に入り' }));
     await expect(
       canvas.getByRole('button', { name: 'お気に入り' }),
-    ).toBeDisabled();
+    ).toHaveAttribute('aria-disabled', 'true');
   },
 };
 
@@ -274,6 +291,7 @@ export const PlayedEmpty: Story = {
   args: {
     isPlayed: true,
     sessions: [],
+    nextSession: null,
     videos: [],
     reviews: [],
     reviewTotalCount: 0,
@@ -293,6 +311,7 @@ export const Minimal: Story = {
       distributeUrl: null,
     },
     sessions: [],
+    nextSession: null,
     videos: [],
     reviews: [],
     reviewTotalCount: 0,

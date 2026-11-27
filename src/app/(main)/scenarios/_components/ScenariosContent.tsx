@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { parseAsString, parseAsStringLiteral, useQueryState } from 'nuqs';
+import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import { isNil } from 'ramda';
 
 import {
@@ -84,16 +84,6 @@ export const ScenariosContent = ({
       },
     }));
   }, [initialResult.categoryCounts]);
-
-  // 詳細表示中に条件を変えたとき、詳細側の「戻る」も最新の一覧URLを指すように returnTo を追従させる
-  const [returnToParam, setReturnToParam] = useQueryState(
-    'returnTo',
-    parseAsString.withOptions({
-      history: 'replace',
-      shallow: false,
-      scroll: false,
-    }),
-  );
 
   // FilterPanel の選択肢へ変換
   const systemItems = useMemo(
@@ -223,11 +213,6 @@ export const ScenariosContent = ({
 
   const returnTo =
     searchQueryString === '?' ? '/scenarios' : `/scenarios${searchQueryString}`;
-
-  useEffect(() => {
-    if (!isDetailOpen || returnToParam === returnTo) return;
-    void setReturnToParam(returnTo);
-  }, [isDetailOpen, returnToParam, returnTo, setReturnToParam]);
 
   return (
     <ScenarioListPanel

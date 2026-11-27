@@ -5,17 +5,18 @@ import * as styles from './styles';
 
 import { systemColorStyle } from '@/lib/systemColor';
 
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import type { ScenarioDetail } from '../../interface';
 
 type ScenarioDetailHeroProps = {
   scenario: Pick<
     ScenarioDetail,
-    'name' | 'author' | 'createdAt' | 'scenarioImageUrl'
+    'scenarioId' | 'name' | 'author' | 'createdAt' | 'scenarioImageUrl'
   > & {
     system: Pick<ScenarioDetail['system'], 'name' | 'color'>;
   };
   actions: ReactNode;
+  titleRef?: Ref<HTMLHeadingElement>;
 };
 
 const registrationMonthFormat = new Intl.DateTimeFormat('ja-JP', {
@@ -28,8 +29,10 @@ const registrationMonthFormat = new Intl.DateTimeFormat('ja-JP', {
 export const ScenarioDetailHero = ({
   scenario,
   actions,
+  titleRef,
 }: ScenarioDetailHeroProps) => {
-  const { name, author, createdAt, scenarioImageUrl, system } = scenario;
+  const { scenarioId, name, author, createdAt, scenarioImageUrl, system } =
+    scenario;
 
   return (
     <header className={styles.hero}>
@@ -53,7 +56,12 @@ export const ScenarioDetailHero = ({
         <span className={styles.hero_system}>{system.name}</span>
       </div>
       <div className={styles.hero_heading}>
-        <h1 tabIndex={-1} className={styles.hero_title}>
+        <h1
+          key={scenarioId}
+          ref={titleRef}
+          tabIndex={-1}
+          className={styles.hero_title}
+        >
           {name}
         </h1>
         <p className={styles.hero_meta}>

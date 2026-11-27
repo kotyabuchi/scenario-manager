@@ -18,7 +18,7 @@ type SessionSectionProps = {
   scenarioId: string;
   sessions: SessionWithKeeper[];
   isLoggedIn?: boolean;
-  now?: Date;
+  now: Date;
 };
 
 /** 関連セッションと、セッションがない場合の作成導線を表示する。 */
@@ -27,7 +27,7 @@ export const SessionSection = ({
   scenarioId,
   sessions,
   isLoggedIn = false,
-  now = new Date(),
+  now,
 }: SessionSectionProps) => {
   const openAuthPrompt = useAuthPrompt();
 

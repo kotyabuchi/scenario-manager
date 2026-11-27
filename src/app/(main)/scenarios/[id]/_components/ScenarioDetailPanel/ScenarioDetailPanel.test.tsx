@@ -2,7 +2,10 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { SCENARIO_DETAIL_SECTION_IDS } from '../../sections';
+import {
+  getScenarioDetailSections,
+  SCENARIO_DETAIL_SECTION_IDS,
+} from '../../sections';
 import {
   reviewFixture,
   reviewFixtures,
@@ -19,6 +22,14 @@ import { AuthPromptContext } from '@/components/blocks/AuthPrompt/authPromptCont
 
 const defaultProps: ScenarioDetailPanelProps = {
   scenario: scenarioFixture,
+  sections: getScenarioDetailSections(scenarioFixture),
+  nextSession: null,
+  playedCount: 0,
+  isFavorite: false,
+  isPlayed: false,
+  now: '2026-12-01T00:00:00.000Z',
+  onToggleFavorite: async () => {},
+  onTogglePlayed: async () => {},
   sessions: [],
   videos: [],
   reviews: [],
@@ -26,37 +37,87 @@ const defaultProps: ScenarioDetailPanelProps = {
   isLoggedIn: true,
 };
 
-// 通信境界のコールバックだけを制御し、ヘッド・各セクション・UI部品は実物で確認する。
+// 通信境界のコールバックだけを制御し、表示部品は実物で確認する。
 describe('ScenarioDetailPanel', () => {
   beforeEach(() => {
     localStorage.clear();
   });
 
-  it('単独ページの戻るリンクとシナリオ指定のセッション作成リンクを表示する', () => {
-    render(<ScenarioDetailPanel {...defaultProps} variant="page" />);
+  it('シナリオ名と各区画の見出しを本文の順に表示する', () => {
+    render(<ScenarioDetailPanel {...defaultProps} />);
+
     expect(
-      screen.getByRole('link', { name: 'シナリオ一覧に戻る' }),
-    ).toHaveAttribute('href', '/scenarios');
+      screen.getByRole('heading', { level: 1, name: scenarioFixture.name }),
+    ).toBeInTheDocument();
+    const article = within(screen.getByRole('article'));
+    const headings = [
+      '概要',
+      '基本情報',
+      'タグ',
+      'レビュー',
+      '関連セッション',
+      'プレイ動画',
+    ];
     expect(
-      screen.queryByRole('link', { name: '閉じる' }),
-    ).not.toBeInTheDocument();
-    for (const link of screen.getAllByRole('link', {
-      name: /セッションを作成/,
-    })) {
-      expect(link).toHaveAttribute('href', '/sessions/new?scenarioId=scn_01');
+      article
+        .getAllByRole('heading', { level: 2 })
+        .map(({ textContent }) => textContent),
+    ).toEqual(headings);
+    for (const name of headings) {
+      const heading = article.getByRole('heading', { level: 2, name });
+      expect(article.getByRole('region', { name })).toHaveAttribute(
+        'aria-labelledby',
+        heading.id,
+      );
+    }
+
+    expect(
+      screen.getByRole('link', { name: 'このシナリオで募集する' }),
+    ).toHaveAttribute('href', '/sessions/new?scenarioId=scn_01');
+  });
+
+  it.each([
+    'page',
+    'pane',
+  ] as const)('%s では閉じる・戻る操作を表示しない', (variant) => {
+    render(<ScenarioDetailPanel {...defaultProps} variant={variant} />);
+
+    for (const name of ['閉じる', 'シナリオ一覧に戻る']) {
+      expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
     }
   });
 
-  it('ペインの閉じる・戻るリンクはいずれも一覧を指す', () => {
-    render(<ScenarioDetailPanel {...defaultProps} />);
-    // CSSのブレークポイントによる出し分けはブラウザ検証で確認する。
-    expect(screen.getByRole('link', { name: '閉じる' })).toHaveAttribute(
-      'href',
-      '/scenarios',
+  it('インターセプト表示を開いたときと別シナリオへの切り替え時に見出しへフォーカスを移す', async () => {
+    const { rerender } = render(
+      <ScenarioDetailPanel {...defaultProps} variant="pane" />,
     );
-    expect(
-      screen.getByRole('link', { name: 'シナリオ一覧に戻る' }),
-    ).toHaveAttribute('href', '/scenarios');
+    const heading = screen.getByRole('heading', {
+      level: 1,
+      name: scenarioFixture.name,
+    });
+
+    expect(heading).toHaveAttribute('tabindex', '-1');
+    await waitFor(() => expect(heading).toHaveFocus());
+
+    const nextScenario = {
+      ...scenarioFixture,
+      scenarioId: 'scn_02',
+      name: '次のシナリオ',
+    };
+    rerender(
+      <ScenarioDetailPanel
+        {...defaultProps}
+        scenario={nextScenario}
+        variant="pane"
+      />,
+    );
+
+    const nextHeading = screen.getByRole('heading', {
+      level: 1,
+      name: nextScenario.name,
+    });
+    await waitFor(() => expect(nextHeading).toHaveFocus());
   });
 
   it('未ログイン時はログイン案内を開き、お気に入り更新は実行しない', async () => {
@@ -73,7 +134,7 @@ describe('ScenarioDetailPanel', () => {
       </AuthPromptContext>,
     );
     const button = screen.getByRole('button', { name: 'お気に入り' });
-    expect(button).toBeEnabled();
+    expect(button).toHaveAttribute('aria-disabled', 'false');
     await user.click(button);
     expect(openAuthPrompt).toHaveBeenCalledWith({
       message: 'お気に入りに追加するにはログインが必要です。',
@@ -91,7 +152,7 @@ describe('ScenarioDetailPanel', () => {
     );
 
     for (const link of screen.getAllByRole('link', {
-      name: /セッションを作成/,
+      name: /このシナリオで募集する|セッションを作成する/,
     })) {
       await user.click(link);
     }
@@ -102,9 +163,48 @@ describe('ScenarioDetailPanel', () => {
     });
   });
 
-  it('お気に入り処理が未接続の場合はボタンを無効にする', () => {
-    render(<ScenarioDetailPanel {...defaultProps} />);
-    expect(screen.getByRole('button', { name: 'お気に入り' })).toBeDisabled();
+  it('未ログインでプレイ済みを押すとログイン案内を開く', async () => {
+    const onTogglePlayed = vi.fn(async () => {});
+    const openAuthPrompt = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <AuthPromptContext value={openAuthPrompt}>
+        <ScenarioDetailPanel
+          {...defaultProps}
+          isLoggedIn={false}
+          onTogglePlayed={onTogglePlayed}
+        />
+      </AuthPromptContext>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'プレイ済み' }));
+    expect(openAuthPrompt).toHaveBeenCalledWith({
+      message: 'プレイ済みにするにはログインが必要です。',
+    });
+    expect(onTogglePlayed).not.toHaveBeenCalled();
+  });
+
+  it('プレイ済みをすぐに切り替え、更新に失敗したら元に戻す', async () => {
+    const request = Promise.withResolvers<void>();
+    const onTogglePlayed = vi.fn(() => request.promise);
+    const user = userEvent.setup();
+    render(
+      <ScenarioDetailPanel {...defaultProps} onTogglePlayed={onTogglePlayed} />,
+    );
+    const button = screen.getByRole('button', { name: 'プレイ済み' });
+
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+    await user.click(button);
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(onTogglePlayed).toHaveBeenCalledTimes(1);
+
+    await act(async () => request.reject(new Error('Network unavailable')));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'プレイ済みの更新に失敗しました。もう一度お試しください。',
+    );
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+    expect(button).toHaveAttribute('aria-disabled', 'false');
   });
 
   it.each([
@@ -124,7 +224,7 @@ describe('ScenarioDetailPanel', () => {
 
     await user.click(button);
     expect(button).toHaveAttribute('aria-pressed', String(!initialFavorite));
-    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-disabled', 'true');
     expect(button).toHaveAttribute('aria-busy', 'true');
     await user.click(button);
     expect(onToggleFavorite).toHaveBeenCalledTimes(1);
@@ -136,7 +236,9 @@ describe('ScenarioDetailPanel', () => {
       );
       request.resolve();
     });
-    await waitFor(() => expect(button).toBeEnabled());
+    await waitFor(() =>
+      expect(button).toHaveAttribute('aria-disabled', 'false'),
+    );
     expect(button).toHaveAttribute('aria-pressed', String(!initialFavorite));
   });
 
@@ -166,7 +268,7 @@ describe('ScenarioDetailPanel', () => {
       'お気に入りの更新に失敗しました。もう一度お試しください。',
     );
     expect(button).toHaveAttribute('aria-pressed', String(initialFavorite));
-    expect(button).toBeEnabled();
+    expect(button).toHaveAttribute('aria-disabled', 'false');
     await user.click(button);
     await waitFor(() =>
       expect(screen.queryByRole('alert')).not.toBeInTheDocument(),
@@ -203,7 +305,7 @@ describe('ScenarioDetailPanel', () => {
       level: 2,
       name: 'レビュー',
     });
-    expect(reviews).toHaveAttribute('id', SCENARIO_DETAIL_SECTION_IDS.comments);
+    expect(reviews).toHaveAttribute('id', SCENARIO_DETAIL_SECTION_IDS.reviews);
     expect(reviews).toHaveAttribute('aria-labelledby', reviewHeading.id);
     expect(
       within(reviews).getByText(
@@ -390,15 +492,75 @@ describe('ScenarioDetailPanel', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('概要未登録の場合は空の概要見出しを表示しない', () => {
+  it('概要とタグがない場合は区画と目次の項目を表示しない', async () => {
+    const scenario = { ...scenarioFixture, description: null, tags: [] };
+    const user = userEvent.setup();
     render(
       <ScenarioDetailPanel
         {...defaultProps}
-        scenario={{ ...scenarioFixture, description: null }}
+        scenario={scenario}
+        sections={getScenarioDetailSections(scenario)}
       />,
     );
+
+    const article = within(screen.getByRole('article'));
     expect(
-      screen.queryByRole('heading', { name: 'シナリオ概要' }),
+      article.queryByRole('region', { name: '概要' }),
     ).not.toBeInTheDocument();
+    expect(
+      article.queryByRole('region', { name: 'タグ' }),
+    ).not.toBeInTheDocument();
+
+    const trigger = screen.getByRole('button', { name: '目次' });
+    const asideToc = within(screen.getByRole('complementary'));
+    expect(asideToc.getByRole('link', { name: '基本情報' })).toHaveAttribute(
+      'href',
+      '#info',
+    );
+    expect(
+      asideToc.queryByRole('link', { name: '概要' }),
+    ).not.toBeInTheDocument();
+    expect(
+      asideToc.queryByRole('link', { name: 'タグ' }),
+    ).not.toBeInTheDocument();
+    await user.click(trigger);
+    const drawer = within(await screen.findByRole('dialog', { name: '目次' }));
+    expect(drawer.getByRole('link', { name: '基本情報' })).toHaveAttribute(
+      'href',
+      '#info',
+    );
+    expect(
+      drawer.queryByRole('link', { name: '概要' }),
+    ).not.toBeInTheDocument();
+    expect(
+      drawer.queryByRole('link', { name: 'タグ' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('サーバーから渡された時刻で開催予定と過去の日程を判定する', () => {
+    const props = { ...defaultProps, sessions: sessionFixtures };
+    const { rerender } = render(<ScenarioDetailPanel {...props} />);
+    const sessions = within(
+      screen.getByRole('region', { name: '関連セッション' }),
+    );
+    const name = /海辺で過ごす、ゆるやかな時間/;
+    const session = within(sessions.getByRole('link', { name }));
+
+    expect(session.getByText(/開催予定/)).toBeInTheDocument();
+    expect(session.getByText(/20:00〜/)).toBeInTheDocument();
+
+    rerender(<ScenarioDetailPanel {...props} now="2027-06-16T00:00:00.000Z" />);
+
+    expect(session.queryByText(/開催予定/)).not.toBeInTheDocument();
+    expect(session.getByText(/2人参加/)).toBeInTheDocument();
+  });
+
+  it('次回の日程がある場合は右列に次回の開催を表示する', () => {
+    const nextSession = sessionFixtures[0] ?? null;
+    render(<ScenarioDetailPanel {...defaultProps} nextSession={nextSession} />);
+
+    const aside = within(screen.getByRole('complementary'));
+    const next = within(aside.getByRole('region', { name: '次回の開催' }));
+    expect(next.getByRole('link')).toHaveAttribute('href', '/sessions/gs_01');
   });
 });

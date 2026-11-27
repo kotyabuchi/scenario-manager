@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Dialog } from '@ark-ui/react/dialog';
 import { Portal } from '@ark-ui/react/portal';
 import { ListBullets } from '@phosphor-icons/react/ssr';
@@ -10,32 +10,37 @@ import * as styles from '../styles';
 import { SectionToc, type TocSection } from '@/components/blocks/SectionToc';
 import { ModalCloseButton } from '@/components/elements/modal';
 
+import type { RefObject } from 'react';
+
 type ScenarioDetailTocProps = {
   sections: TocSection[];
-  variant: 'desktop' | 'mobile';
+  titleRef: RefObject<HTMLHeadingElement | null>;
 };
 
-/** 単独ページだけに表示する目次。狭い画面では下から開く。 */
+/** 詳細パネルが狭いときに、下から開く目次を表示する。 */
 export const ScenarioDetailToc = ({
   sections,
-  variant,
+  titleRef,
 }: ScenarioDetailTocProps) => {
   const [isOpen, setIsOpen] = useState(false);
+  const tocRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
 
-  if (variant === 'desktop') {
-    return (
-      <aside className={styles.desktopToc}>
-        <div className={styles.tocSticky}>
-          <h2 className={styles.tocTitle}>目次</h2>
-          <SectionToc sections={sections} />
-        </div>
-      </aside>
-    );
-  }
+  useEffect(() => {
+    const toc = tocRef.current;
+    if (!isOpen || !toc) return;
+
+    // 右列に切り替わった後は、ポータル側のダイアログも閉じる。
+    const observer = new ResizeObserver(() => {
+      if (getComputedStyle(toc).display === 'none') setIsOpen(false);
+    });
+    observer.observe(toc);
+    return () => observer.disconnect();
+  }, [isOpen]);
 
   return (
-    <div className={styles.mobileToc}>
+    <div ref={tocRef} className={styles.mobileToc} data-scenario-detail-toc>
       <Dialog.Root
         open={isOpen}
         onOpenChange={(details) => setIsOpen(details.open)}
@@ -43,8 +48,14 @@ export const ScenarioDetailToc = ({
         lazyMount
         unmountOnExit
         initialFocusEl={() => drawerRef.current}
+        finalFocusEl={() => {
+          const toc = tocRef.current;
+          return toc && getComputedStyle(toc).display === 'none'
+            ? titleRef.current
+            : triggerRef.current;
+        }}
       >
-        <Dialog.Trigger className={styles.mobileTocTrigger}>
+        <Dialog.Trigger ref={triggerRef} className={styles.mobileTocTrigger}>
           <ListBullets size={16} />
           目次
         </Dialog.Trigger>

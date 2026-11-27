@@ -7,8 +7,10 @@ import {
 } from '../[id]/_components/ScenarioDetailPanel';
 import {
   reviewFixtures,
+  scenarioFixture,
   sessionFixtures,
 } from '../[id]/_components/ScenarioDetailPanel/fixtures';
+import { getScenarioDetailSections } from '../[id]/sections';
 import {
   ScenarioListPanel,
   type ScenarioListPanelProps,
@@ -102,6 +104,7 @@ const scenarios: ScenarioWithRelations[] = [
 ];
 
 const scenario = {
+  ...scenarioFixture,
   scenarioId: 'scn_01',
   name: '海辺の町の怪奇譚',
   author: '名無しのGM',
@@ -115,15 +118,18 @@ const scenario = {
   minPlaytime: 240,
   maxPlaytime: 360,
   handoutType: 'SECRET',
-  system: { name: 'クトゥルフ神話TRPG' },
   tags: [
     { tagId: 't1', name: 'クローズド', color: 'oklch(0.65 0.15 25)' },
     { tagId: 't2', name: '現代日本', color: 'oklch(0.65 0.13 250)' },
     { tagId: 't3', name: 'ホラー', color: 'oklch(0.62 0.14 310)' },
-  ],
+  ].map((tag) => ({
+    ...tag,
+    createdAt: scenarioFixture.createdAt,
+    updatedAt: scenarioFixture.updatedAt,
+  })),
   avgRating: 4.3,
   reviewCount: 12,
-} as unknown as ScenarioDetail;
+} satisfies ScenarioDetail;
 
 const videos = [
   {
@@ -144,7 +150,13 @@ const videos = [
 
 const detailPanelProps: ScenarioDetailPanelProps = {
   scenario,
+  sections: getScenarioDetailSections(scenario),
   sessions: sessionFixtures,
+  nextSession: sessionFixtures[0] ?? null,
+  playedCount: 32,
+  now: '2026-12-01T00:00:00.000Z',
+  variant: 'pane',
+  onTogglePlayed: async () => {},
   videos,
   reviews: reviewFixtures,
   reviewTotalCount: reviewFixtures.length,
@@ -157,6 +169,7 @@ const detailPanelProps: ScenarioDetailPanelProps = {
 const TwoPane = () => {
   const listFixture = useScenarioListFixture(scenarios);
   const [isFavorite, setIsFavorite] = useState(false);
+  const [isPlayed, setIsPlayed] = useState(false);
 
   const listPanelProps: ScenarioListPanelProps = {
     systems,
@@ -187,6 +200,10 @@ const TwoPane = () => {
         <ScenarioDetailPanel
           {...detailPanelProps}
           isFavorite={isFavorite}
+          isPlayed={isPlayed}
+          onTogglePlayed={async () => {
+            setIsPlayed((previous) => !previous);
+          }}
           onToggleFavorite={async () => {
             setIsFavorite((previous) => !previous);
           }}

@@ -9,13 +9,9 @@ export const pageContainer = css({
 });
 
 export const pageLayout = css({
-  display: 'grid',
   maxW: '[1440px]',
   mx: 'auto',
   py: '5',
-  gap: '5',
-  alignItems: 'start',
-  xl: { gridTemplateColumns: 'minmax(0, 1fr) 172px' },
 });
 
 export const pageMain = css({
@@ -44,11 +40,10 @@ export const tocTitle = css({
 
 export const mobileToc = css({
   position: 'sticky',
-  top: '0',
+  top: '8',
   zIndex: 'sticky',
   display: 'flex',
   justifyContent: 'flex-end',
-  xl: { display: 'none' },
 });
 
 export const mobileTocTrigger = css({

@@ -62,21 +62,26 @@ export const SectionToc = ({
     // スクロールで通過するだけの中間セクションを拾わないよう、確定を debounce する。
     // これで色・太さ・下線が「止まった時の最終セクション」だけにまとめて切り替わる。
     let timer: ReturnType<typeof setTimeout> | undefined;
+    const visible = new Set<Element>();
+    const root = scrollContainerRef?.current ?? null;
 
     const observer = new IntersectionObserver(
       (entries) => {
-        // 画面上部に最も近い「表示中」セクションを現在地にする
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        const next = visible[0]?.target.id;
-        if (!next) return;
+        for (const { isIntersecting, target } of entries) {
+          if (isIntersecting) visible.add(target);
+          else visible.delete(target);
+        }
+
+        // 通知には交差状態が変わった区画だけが含まれる。
+        const next = elements.find((element) => visible.has(element))?.id;
         clearTimeout(timer);
+        if (!next) return;
         timer = setTimeout(() => setAutoActive(next), 140);
       },
-      // 下側を大きく除外して「上端付近のセクション」を選ぶ
+      // 下側を大きく除外して「上端付近のセクション」を選ぶ（上下のパーセントは root の高さ基準なので、
+      // スクロール領域の大きさが変わっても追従する）
       {
-        root: scrollContainerRef?.current ?? null,
+        root,
         rootMargin: '0px 0px -70% 0px',
         threshold: [0, 1],
       },

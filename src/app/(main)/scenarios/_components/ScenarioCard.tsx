@@ -25,7 +25,6 @@ export const ScenarioCard = ({
       : [];
 
   const detailParams = new URLSearchParams(returnTo?.split('?')[1] ?? '');
-  if (returnTo) detailParams.set('returnTo', returnTo);
   const detailQuery = detailParams.toString();
   const detailHref = `/scenarios/${scenario.scenarioId}${detailQuery ? `?${detailQuery}` : ''}`;
 

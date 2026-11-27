@@ -18,10 +18,9 @@ type ScenarioListRowProps = {
   onOpen?: (scenarioId: string) => void;
 };
 
-/** 詳細URLを作る。一覧の検索条件と戻り先を引き継ぐ（ScenarioCard と同じ規則） */
+/** 一覧の検索条件を引き継いで詳細URLを作る。 */
 const buildDetailHref = (scenarioId: string, returnTo?: string) => {
   const params = new URLSearchParams(returnTo?.split('?')[1] ?? '');
-  if (returnTo) params.set('returnTo', returnTo);
   const query = params.toString();
   return `/scenarios/${scenarioId}${query ? `?${query}` : ''}`;
 };

@@ -32,6 +32,7 @@ export type ScenarioDetailViewModel = {
   isFavorite: boolean;
   isPlayed: boolean;
   isLoggedIn: boolean;
+  now: string;
 };
 
 /** 単独ページとインターセプト詳細で同じ表示データを組み立てる。 */
@@ -71,6 +72,7 @@ export const getScenarioDetailViewModel = async (
   }
 
   const sessions = sessionsResult.success ? sessionsResult.data : [];
+  // 並び順・次回の開催・行の表示で同じ時刻を使う。
   const now = new Date();
 
   return {
@@ -79,6 +81,7 @@ export const getScenarioDetailViewModel = async (
     reviewTotalCount: reviewsResult.success ? reviewsResult.data.totalCount : 0,
     sessions: sortRelatedSessions(sessions, now),
     nextSession: pickNextSession(sessions, now),
+    now: now.toISOString(),
     videos: videosResult.success ? videosResult.data : [],
     playedCount: playedCountResult.success ? playedCountResult.data : 0,
     ...(currentUserId ? { currentUserId } : {}),

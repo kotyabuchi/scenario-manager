@@ -12,7 +12,7 @@ import Image from 'next/image';
 import { isNil } from 'ramda';
 
 import { getHandoutText } from './handout';
-import * as styles from './styles';
+import * as styles from './headStyles';
 
 import { Badge, type BadgeVariant } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';

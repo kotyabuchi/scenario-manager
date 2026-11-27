@@ -85,7 +85,7 @@ describe('ScenarioCompactPane', () => {
     expect(screen.getByText('12')).toBeVisible();
   });
 
-  it('詳細を開いている行だけを aria-current にし、行リンクは条件と戻り先を引き継ぐ', () => {
+  it('詳細を開いている行だけを aria-current にし、行リンクは検索条件を引き継ぐ', () => {
     setup('', 'scenario-twilight');
     const selected = screen.getByRole('link', {
       name: /黄昏の街で、きみに問う/,
@@ -95,7 +95,7 @@ describe('ScenarioCompactPane', () => {
     expect(other).not.toHaveAttribute('aria-current');
     expect(other).toHaveAttribute(
       'href',
-      `/scenarios/scenario-seaside?systems=coc7&returnTo=${encodeURIComponent('/scenarios?systems=coc7')}`,
+      '/scenarios/scenario-seaside?systems=coc7',
     );
   });
 
