@@ -6,8 +6,10 @@ import {
   Heart,
   Megaphone,
 } from '@phosphor-icons/react/ssr';
+import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 
+import { scenarioListKeys } from '../../../listQuery';
 import * as styles from './styles';
 import { usePreferenceToggle } from './usePreferenceToggle';
 
@@ -42,15 +44,28 @@ export const ScenarioDetailActions = ({
   onTogglePlayed,
 }: ScenarioDetailActionsProps) => {
   const openAuthPrompt = useAuthPrompt();
+  const queryClient = useQueryClient();
+  const invalidateLists = async () => {
+    const filters = { queryKey: scenarioListKeys.all };
+    // 保存前に始まった取得で、無効化したキャッシュが埋まるのを防ぐ。
+    await queryClient.cancelQueries(filters);
+    void queryClient.invalidateQueries(filters);
+  };
   const favorite = usePreferenceToggle({
     value: isFavorite,
-    onToggle: onToggleFavorite,
+    onToggle: async () => {
+      await onToggleFavorite();
+      await invalidateLists();
+    },
     isLoggedIn,
     loginMessage: 'お気に入りに追加するにはログインが必要です。',
   });
   const played = usePreferenceToggle({
     value: isPlayed,
-    onToggle: onTogglePlayed,
+    onToggle: async () => {
+      await onTogglePlayed();
+      await invalidateLists();
+    },
     isLoggedIn,
     loginMessage: 'プレイ済みにするにはログインが必要です。',
   });

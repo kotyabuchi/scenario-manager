@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useTransition } from 'react';
+import { useCallback, useRef } from 'react';
 import { useQueryStates } from 'nuqs';
 
 import { countActiveFilters, getFilterOptionPatch } from './filterSelection';
@@ -15,20 +15,22 @@ import type { FilterOptionGroup, FilterOptionState } from './interface';
 
 export type { FilterParams } from '@/app/(main)/scenarios/searchParams';
 
+type FilterStateOptions = {
+  onClear?: (next: FilterParams) => void;
+};
+
 /**
  * フィルター状態管理フック（即時適用モード）
  * - URLクエリパラメータと同期
  * - 即時適用（分類・チェック）とdebounce適用（スライダー）をサポート
  */
-export const useFilterState = () => {
-  const [isPending, startTransition] = useTransition();
+export const useFilterState = ({ onClear }: FilterStateOptions = {}) => {
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [params, setParams] = useQueryStates(filterParsers, {
     history: 'push',
     scroll: false,
-    shallow: false,
-    startTransition,
+    shallow: true,
   });
 
   const setOption = useCallback(
@@ -82,13 +84,13 @@ export const useFilterState = () => {
       clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = null;
     }
+    onClear?.(DEFAULT_FILTER);
     setParams(DEFAULT_FILTER);
-  }, [setParams]);
+  }, [onClear, setParams]);
 
   return {
     mode: 'immediate' as const,
     params,
-    isPending,
     activeFilterCount: countActiveFilters(params),
     // 即時適用
     setOption,

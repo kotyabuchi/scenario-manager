@@ -1,10 +1,28 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render as renderComponent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { scenarioListKeys } from '../../../listQuery';
+import { DEFAULT_FILTER } from '../../../searchParams';
 import { ScenarioDetailActions } from './ScenarioDetailActions';
 
+import {
+  createQueryTestWrapper,
+  createTestQueryClient,
+} from '@/__tests__/helpers/queryClient';
 import { AuthPromptContext } from '@/components/blocks/AuthPrompt/authPromptContext';
+
+const listKey = scenarioListKeys.list('viewer', DEFAULT_FILTER, 'newest');
+const render = (ui: Parameters<typeof renderComponent>[0]) => {
+  const queryClient = createTestQueryClient();
+  queryClient.setQueryData(listKey, { pages: [], pageParams: [] });
+  return {
+    ...renderComponent(ui, {
+      wrapper: createQueryTestWrapper({ queryClient }),
+    }),
+    queryClient,
+  };
+};
 
 const defaultProps = {
   scenarioId: 'scn_01',
@@ -43,7 +61,9 @@ describe('ScenarioDetailActions', () => {
     const props = { ...defaultProps, [toggleProp]: onToggle };
     const updatedProps = { ...props, [valueProp]: true };
     const user = userEvent.setup();
-    const { rerender } = render(<ScenarioDetailActions {...props} />);
+    const { rerender, queryClient } = render(
+      <ScenarioDetailActions {...props} />,
+    );
 
     const button = screen.getByRole('button', { name, pressed: false });
     await user.click(button);
@@ -54,6 +74,7 @@ describe('ScenarioDetailActions', () => {
     expect(button).toHaveFocus();
     await user.click(button);
     expect(onToggle).toHaveBeenCalledTimes(1);
+    expect(queryClient.getQueryState(listKey)?.isInvalidated).toBe(false);
 
     await act(async () => {
       rerender(<ScenarioDetailActions {...updatedProps} />);
@@ -63,6 +84,7 @@ describe('ScenarioDetailActions', () => {
       'aria-disabled',
       'false',
     );
+    expect(queryClient.getQueryState(listKey)?.isInvalidated).toBe(true);
   });
 
   it.each(
@@ -80,7 +102,7 @@ describe('ScenarioDetailActions', () => {
       [valueProp]: true,
       [toggleProp]: () => request.promise,
     };
-    render(<ScenarioDetailActions {...props} />);
+    const { queryClient } = render(<ScenarioDetailActions {...props} />);
 
     await user.click(screen.getByRole('button', { name, pressed: true }));
     expect(
@@ -95,6 +117,7 @@ describe('ScenarioDetailActions', () => {
       'false',
     );
     expect(screen.getByRole('alert')).toHaveTextContent(errorMessage);
+    expect(queryClient.getQueryState(listKey)?.isInvalidated).toBe(false);
   });
 
   it.each(preferences)('未ログインで$nameを押すとログインを案内する', async ({

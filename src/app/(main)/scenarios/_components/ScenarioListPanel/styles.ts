@@ -201,6 +201,23 @@ export const searchStatus = css({
   color: 'text.error',
 });
 
+export const searchProgress = css({
+  flexShrink: 0,
+  fontSize: 'xs',
+  color: 'text.secondary',
+});
+
+export const errorNotice = css({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  gap: '2.5',
+  py: '5',
+  textAlign: 'center',
+  fontSize: 'sm',
+  color: 'text.secondary',
+});
+
 export const loadMoreContainer = css({
   display: 'flex',
   justifyContent: 'center',

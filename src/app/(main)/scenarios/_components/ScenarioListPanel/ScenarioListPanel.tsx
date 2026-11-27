@@ -50,13 +50,16 @@ export type ScenarioListPanelProps = {
   filterState: FilterStateBase;
   scenarios: ScenarioWithRelations[];
   totalCount: number;
-  categoryCounts?: ScenarioCategoryCounts;
+  categoryCounts?: ScenarioCategoryCounts | undefined;
   sort: SortOption;
   onSortChange: (sort: SortOption) => void;
   isLoading?: boolean;
+  isFetching?: boolean;
+  isShowingPreviousData?: boolean;
   hasMore?: boolean;
   isLoadingMore?: boolean;
   onLoadMore?: () => void;
+  onRetry?: () => void;
   /** compact 時: 空状態からの「条件をリセット」 */
   onResetFilters?: () => void;
   returnTo?: string;
@@ -95,9 +98,12 @@ export const ScenarioListPanel = ({
   sort,
   onSortChange,
   isLoading = false,
+  isFetching = isLoading,
+  isShowingPreviousData = false,
   hasMore = false,
   isLoadingMore = false,
   onLoadMore,
+  onRetry,
   onResetFilters,
   returnTo,
   onScenarioOpen,
@@ -125,6 +131,25 @@ export const ScenarioListPanel = ({
     draftState.committed,
     categoryCounts,
   );
+  const searchStatus = isShowingPreviousData ? (
+    <output className={styles.searchProgress}>検索中</output>
+  ) : null;
+  const errorNotice = onRetry ? (
+    <div role="alert" className={styles.errorNotice}>
+      <span>シナリオの取得に失敗しました</span>
+      <Button
+        type="button"
+        variant="outline"
+        status="secondary"
+        size="sm"
+        onClick={onRetry}
+        loading={isFetching}
+        loadingText="読み込み中..."
+      >
+        再試行
+      </Button>
+    </div>
+  ) : null;
 
   if (variant === 'compact') {
     return (
@@ -137,6 +162,9 @@ export const ScenarioListPanel = ({
         totalCount={totalCount}
         {...(categoryCounts ? { categoryCounts } : {})}
         isLoading={isLoading}
+        isFetching={isFetching}
+        searchStatus={searchStatus}
+        errorNotice={errorNotice}
         hasMore={hasMore}
         isLoadingMore={isLoadingMore}
         {...(selectedScenarioId ? { selectedScenarioId } : {})}
@@ -184,13 +212,17 @@ export const ScenarioListPanel = ({
           viewportClassName={styles.panelViewport}
           {...(listScrollRef ? { viewportRef: listScrollRef } : {})}
         >
-          <div className={styles.panelBody} aria-busy={isLoading}>
+          <div
+            className={styles.panelBody}
+            aria-busy={isFetching && !isShowingPreviousData}
+          >
             <div className={styles.header}>
               <h1 className={styles.title}>シナリオ</h1>
               <span className={styles.countBadge} aria-hidden="true">
                 {totalCount}
               </span>
               <span className={styles.srOnly}>検索結果：{totalCount}件</span>
+              {searchStatus}
               <div className={styles.spacer} />
               <div className={styles.sortSelectWrapper}>
                 <Select
@@ -217,15 +249,18 @@ export const ScenarioListPanel = ({
               unmatched={draftState.committed.unmatched}
             />
 
-            <ScenarioList
-              scenarios={scenarios}
-              isLoading={isLoading}
-              onReset={handleClear}
-              requiresLogin={requiresLogin}
-              onRequireLogin={handleRequireLogin}
-              {...(returnTo ? { returnTo } : {})}
-              {...(onScenarioOpen ? { onScenarioOpen } : {})}
-            />
+            {(!errorNotice || scenarios.length > 0) && (
+              <ScenarioList
+                scenarios={scenarios}
+                isLoading={isLoading}
+                onReset={handleClear}
+                requiresLogin={requiresLogin}
+                onRequireLogin={handleRequireLogin}
+                {...(returnTo ? { returnTo } : {})}
+                {...(onScenarioOpen ? { onScenarioOpen } : {})}
+              />
+            )}
+            {errorNotice}
 
             {hasMore && (
               <div className={styles.loadMoreContainer}>
@@ -234,6 +269,7 @@ export const ScenarioListPanel = ({
                   status="secondary"
                   size="sm"
                   onClick={onLoadMore}
+                  disabled={isFetching && !isLoadingMore}
                   loading={isLoadingMore}
                   loadingText="読み込み中..."
                   className={styles.loadMoreButton}

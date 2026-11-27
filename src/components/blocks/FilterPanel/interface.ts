@@ -29,7 +29,6 @@ export type FilterOptionState = 'none' | 'include' | 'exclude';
 export type FilterStateBase = {
   mode: 'immediate' | 'draft';
   params: FilterParams;
-  isPending: boolean;
   activeFilterCount: number;
   setOption: (
     group: FilterOptionGroup,

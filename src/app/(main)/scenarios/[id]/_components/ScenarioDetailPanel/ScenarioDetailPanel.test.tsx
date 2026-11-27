@@ -1,4 +1,10 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  render as renderComponent,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -18,7 +24,16 @@ import {
   type ScenarioDetailPanelProps,
 } from './ScenarioDetailPanel';
 
+import {
+  createQueryTestWrapper,
+  createTestQueryClient,
+} from '@/__tests__/helpers/queryClient';
 import { AuthPromptContext } from '@/components/blocks/AuthPrompt/authPromptContext';
+
+const render = (ui: Parameters<typeof renderComponent>[0]) =>
+  renderComponent(ui, {
+    wrapper: createQueryTestWrapper({ queryClient: createTestQueryClient() }),
+  });
 
 const defaultProps: ScenarioDetailPanelProps = {
   scenario: scenarioFixture,

@@ -129,7 +129,7 @@ describe('ScenarioFilters（常設の絞り込みパネル）', () => {
     );
     expect(onUrlUpdate.mock.calls[0]?.[0].options).toMatchObject({
       history: 'push',
-      shallow: false,
+      shallow: true,
       scroll: false,
     });
 

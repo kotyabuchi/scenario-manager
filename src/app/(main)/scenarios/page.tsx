@@ -11,6 +11,7 @@ import {
   searchScenarios,
   UNKNOWN_CATEGORY_COUNTS,
 } from './adapter';
+import { SCENARIO_LIST_PAGE_SIZE, scenarioListKeys } from './listQuery';
 import { searchParamsCache, toSearchParams } from './searchParams';
 
 import { Spinner } from '@/components/elements';
@@ -58,7 +59,7 @@ export default async function ScenariosPage({ searchParams }: PageProps) {
   const [systemsResult, tagsResult, scenariosResult] = await Promise.all([
     getAllSystems(),
     getAllTags(),
-    searchScenarios(params, sort, 20, 0),
+    searchScenarios(params, sort, SCENARIO_LIST_PAGE_SIZE, 0),
   ]);
   const categoryCountsResult = await getScenarioCategoryCounts(userId);
   // 件数は補助的な表示なので、取得に失敗しても一覧は表示する
@@ -91,9 +92,13 @@ export default async function ScenariosPage({ searchParams }: PageProps) {
     );
   }
 
-  const initialResult = scenariosResult.success
-    ? { ...scenariosResult.data, categoryCounts }
-    : { scenarios: [], totalCount: 0, categoryCounts };
+  const initialQuery = scenariosResult.success
+    ? {
+        key: scenarioListKeys.list(userId, parsed, sort),
+        result: { ...scenariosResult.data, categoryCounts },
+        updatedAt: Date.now(),
+      }
+    : null;
 
   return (
     <div className={styles.pageContainer}>
@@ -101,7 +106,7 @@ export default async function ScenariosPage({ searchParams }: PageProps) {
         <ScenariosContent
           systems={systemsResult.data}
           tags={tagsResult.data}
-          initialResult={initialResult}
+          {...(isNil(initialQuery) ? {} : { initialQuery })}
         />
       </Suspense>
     </div>

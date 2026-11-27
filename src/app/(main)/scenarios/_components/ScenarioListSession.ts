@@ -2,16 +2,7 @@
 
 import { createContext, useContext } from 'react';
 
-import type { SearchResult } from '../interface';
-
-export type ScenarioListSnapshot = {
-  queryString: string;
-  result: SearchResult;
-  offset: number;
-};
-
 export type ScenarioListSession = {
-  snapshot: ScenarioListSnapshot | null;
   openedScenarioId: string | null;
   scrollTop: number;
   /** カード一覧（grid）のスクロール要素。詳細を閉じた後にスクロール位置を戻す先 */

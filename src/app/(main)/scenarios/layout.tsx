@@ -28,7 +28,6 @@ export default function ScenariosLayout({
   const pathname = usePathname();
   const [hasInterceptedDetail, setHasInterceptedDetail] = useState(false);
   const listSessionRef = useRef<ScenarioListSession>({
-    snapshot: null,
     openedScenarioId: null,
     scrollTop: 0,
     listScrollElement: null,

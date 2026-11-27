@@ -1,4 +1,11 @@
-import { environmentManager, QueryClient } from '@tanstack/react-query';
+import {
+  environmentManager,
+  hashKey,
+  QueryCache,
+  QueryClient,
+} from '@tanstack/react-query';
+
+import { getAppLogger } from '@/lib/logger';
 
 /** 取得した一覧をこの時間は新しいとみなし、詳細を行き来しても取り直さない */
 const STALE_TIME_MS = 60_000;
@@ -15,6 +22,13 @@ export const makeQueryClient = ({
   retry = RETRY_COUNT,
 }: MakeQueryClientOptions = {}) =>
   new QueryClient({
+    // 取得の失敗はクエリごとに書かず、ここでまとめて記録する（中断した取得は呼ばれない）
+    queryCache: new QueryCache({
+      onError: (error, query) => {
+        getAppLogger(['app', 'query'])
+          .error`取得に失敗しました: ${hashKey(query.queryKey)} ${error}`;
+      },
+    }),
     defaultOptions: {
       queries: {
         staleTime: STALE_TIME_MS,

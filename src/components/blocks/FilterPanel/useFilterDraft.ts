@@ -1,12 +1,6 @@
 'use client';
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  useTransition,
-} from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useQueryStates } from 'nuqs';
 
 import { countActiveFilters, getFilterOptionPatch } from './filterSelection';
@@ -19,21 +13,22 @@ import {
 
 import type { FilterOptionGroup, FilterOptionState } from './interface';
 
+type FilterDraftOptions = {
+  onCommit?: (next: FilterParams) => void;
+};
+
 /**
  * ドラフト式フィルター状態管理フック
  * - ユーザー操作はドラフト（ローカル state）に即座に反映
- * - 「検索」ボタンで commit() → URL に一括反映 → API 呼び出しトリガー
+ * - 「検索」ボタンで commit() → 確定条件を呼び出し元に渡して URL に一括反映
  * - ブラウザ戻る/進むで URL が変わった場合、ドラフトも同期
  */
-export const useFilterDraft = () => {
-  const [isPending, startTransition] = useTransition();
-
+export const useFilterDraft = ({ onCommit }: FilterDraftOptions = {}) => {
   // 確定状態（URL と同期）
   const [committed, setCommitted] = useQueryStates(filterParsers, {
     history: 'push',
     scroll: false,
-    shallow: false,
-    startTransition,
+    shallow: true,
   });
 
   // ドラフト状態（ローカルのみ）
@@ -85,8 +80,9 @@ export const useFilterDraft = () => {
   // --- 確定操作 ---
 
   const commit = useCallback(() => {
+    onCommit?.(draft);
     setCommitted(draft);
-  }, [draft, setCommitted]);
+  }, [draft, onCommit, setCommitted]);
 
   /**
    * 確定済みの条件に差分を当てて即座に確定する（適用中の条件チップを外す等）。
@@ -96,9 +92,10 @@ export const useFilterDraft = () => {
     (patch: Partial<FilterParams>) => {
       const next: FilterParams = { ...committed, ...patch };
       setDraft(next);
+      onCommit?.(next);
       setCommitted(next);
     },
-    [committed, setCommitted],
+    [committed, onCommit, setCommitted],
   );
 
   /** 未確定のドラフトを捨て、確定済みの条件に戻す（絞り込みパネルを適用せず閉じたとき） */
@@ -140,7 +137,6 @@ export const useFilterDraft = () => {
     // FilterPanel 互換インターフェース
     mode: 'draft' as const,
     params: draft,
-    isPending,
     activeFilterCount: countActiveFilters(draft),
     setOption,
     setCategory,

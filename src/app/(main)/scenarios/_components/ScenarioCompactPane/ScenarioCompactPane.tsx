@@ -25,6 +25,7 @@ import { Skeleton } from '@/components/elements/skeleton';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { Route } from 'next';
+import type { ReactNode } from 'react';
 import type {
   SystemItem,
   TagItem,
@@ -49,6 +50,9 @@ export type ScenarioCompactPaneProps = {
   /** 「一覧に戻る」の遷移先（検索条件付きの一覧URL） */
   backHref?: string;
   isLoading?: boolean;
+  isFetching?: boolean;
+  searchStatus?: ReactNode;
+  errorNotice?: ReactNode;
   hasMore?: boolean;
   isLoadingMore?: boolean;
   onLoadMore?: () => void;
@@ -79,6 +83,9 @@ export const ScenarioCompactPane = ({
   selectedScenarioId,
   backHref = '/scenarios',
   isLoading = false,
+  isFetching = isLoading,
+  searchStatus,
+  errorNotice,
   hasMore = false,
   isLoadingMore = false,
   onLoadMore,
@@ -159,7 +166,7 @@ export const ScenarioCompactPane = ({
       modal={false}
       finalFocusEl={() => triggerRef.current}
     >
-      <div className={styles.root} aria-busy={isLoading}>
+      <div className={styles.root} aria-busy={isFetching && !searchStatus}>
         <div className={styles.head}>
           <Link href={backHref as Route} className={styles.backLinkClassName}>
             <ArrowLeft size={16} aria-hidden="true" />
@@ -172,6 +179,7 @@ export const ScenarioCompactPane = ({
               {totalCount}
               <span className={styles.srOnly}>件</span>
             </span>
+            {searchStatus}
             <div className={styles.spacer} />
             <Dialog.Trigger
               ref={triggerRef}
@@ -250,7 +258,7 @@ export const ScenarioCompactPane = ({
                 </div>
               ))}
             </div>
-          ) : scenarios.length === 0 ? (
+          ) : scenarios.length === 0 && !errorNotice ? (
             <div className={styles.empty}>
               <span>条件に一致するシナリオが見つかりませんでした</span>
               {requiresLogin && (
@@ -280,7 +288,7 @@ export const ScenarioCompactPane = ({
                 </Button>
               )}
             </div>
-          ) : (
+          ) : scenarios.length > 0 ? (
             <ul className={styles.rowList}>
               {scenarios.map((scenario) => {
                 const isSelected = scenario.scenarioId === selectedScenarioId;
@@ -297,7 +305,8 @@ export const ScenarioCompactPane = ({
                 );
               })}
             </ul>
-          )}
+          ) : null}
+          {errorNotice}
 
           {hasMore && !isLoading && (
             <div className={styles.loadMore}>
@@ -306,6 +315,7 @@ export const ScenarioCompactPane = ({
                 status="secondary"
                 size="sm"
                 onClick={onLoadMore}
+                disabled={isFetching && !isLoadingMore}
                 loading={isLoadingMore}
                 loadingText="読み込み中..."
               >

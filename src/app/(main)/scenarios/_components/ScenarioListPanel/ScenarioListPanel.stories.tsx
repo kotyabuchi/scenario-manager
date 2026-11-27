@@ -11,7 +11,9 @@ type PreviewProps = {
   paginated?: boolean;
   isLoading?: boolean;
   isLoadingMore?: boolean;
+  onRetry?: () => void;
   items?: ScenarioWithRelations[];
+  variant?: 'grid' | 'compact';
   width?: number | string;
 };
 
@@ -24,6 +26,8 @@ const InteractivePanel = ({
   isLoading = false,
   isLoadingMore = false,
   items = scenarios,
+  onRetry,
+  variant = 'grid',
   width = 1280,
 }: PreviewProps) => {
   const listProps = useScenarioListFixture(items, paginated);
@@ -36,6 +40,8 @@ const InteractivePanel = ({
         {...listProps}
         isLoading={isLoading}
         isLoadingMore={isLoadingMore}
+        variant={variant}
+        {...(onRetry ? { onRetry } : {})}
       />
     </div>
   );
@@ -75,6 +81,10 @@ export const LoadingMore: Story = {
 };
 export const Loading: Story = { args: { isLoading: true } };
 export const Empty: Story = { args: { items: [] } };
+export const SearchError: Story = { args: { items: [], onRetry: () => {} } };
+export const CompactSearchError: Story = {
+  args: { items: [], onRetry: () => {}, variant: 'compact', width: 330 },
+};
 /** 構文入りの検索欄と、名前から解決できなかったタグの通知 */
 export const UnmatchedSearch: Story = {
   parameters: {
