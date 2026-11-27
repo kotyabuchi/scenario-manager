@@ -46,11 +46,11 @@ export const AvailabilityWorkspaceLayout = ({
           </section>
         </div>
 
-        <aside className={styles.desktopSidebar}>
+        <div className={styles.desktopSidebar}>
           <section className={styles.card}>
             <div className={styles.cardBody}>{desktopSidebarSection}</div>
           </section>
-        </aside>
+        </div>
       </div>
 
       <Dialog.Root

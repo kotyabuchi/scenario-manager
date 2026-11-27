@@ -24,12 +24,16 @@ test.describe('セッション認証済み機能', () => {
   });
 
   test('個人一覧に履歴への導線がある', async ({ page }) => {
-    await expect(page.getByRole('link', { name: '履歴を見る' })).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: '過去のセッション', exact: true }),
+    ).toBeVisible();
     await expect(page.getByRole('tablist')).toHaveCount(0);
   });
 
   test('履歴へ移動して個人一覧に戻れる', async ({ page }) => {
-    await page.getByRole('link', { name: '履歴を見る' }).click();
+    await page
+      .getByRole('link', { name: '過去のセッション', exact: true })
+      .click();
     await expect(page).toHaveURL(/\/sessions\/history$/);
     await expect(
       page.getByRole('heading', { name: 'セッション履歴', level: 1 }),

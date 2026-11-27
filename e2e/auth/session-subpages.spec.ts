@@ -58,7 +58,10 @@ test('公開・個人の詳細URLを直接開いて同じセッションを確�
 test('未認証の公開詳細ではGMメモと編集操作が表示されない', async ({
   browser,
 }) => {
-  const context = await browser.newContext();
+  // 設定のログイン状態を引き継がず、未ログインのブラウザで開く
+  const context = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+  });
   try {
     const page = await context.newPage();
     await page.goto(`/recruitments/${sessionId}`);
