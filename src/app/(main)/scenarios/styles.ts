@@ -10,13 +10,6 @@ export const shell = css({
   bg: 'bg.page',
   // 詳細のスライドインで横にはみ出した分を切り取る
   overflowX: 'clip',
-  // PC はアプリ外枠の余白の上へスクロールバー幅だけ箱を広げる。詳細のスクロールバーを
-  // 列の外（右）に置いても切り取られない。中身の幅は padding で元に戻すので、
-  // コンテナクエリ（中身の幅で判定）の結果は変わらない
-  lg: {
-    mx: '[calc(token(sizes.scrollbar) * -1)]',
-    px: '[token(sizes.scrollbar)]',
-  },
 });
 
 export const grid = css({
@@ -79,9 +72,9 @@ export const detailScrollArea = css({
   '@container scenario-shell (min-width: 1072px)': {
     '--scroll-area-overflow-y': 'auto',
     maxHeight: 'desktopContentHeight',
-    // ScrollArea は左右にスクロールバー幅の空きを取る。その空きを列の外（左はペイン間の間隔、
-    // 右はアプリ外枠の余白）へはみ出させ、詳細の面を列の端までそろえる
-    mx: '[calc(token(sizes.scrollbar) * -1)]',
+    // ScrollArea は左右にスクロールバー幅の空きを取る。左の空きだけペイン間の間隔へはみ出させて
+    // 詳細の面を列の左端にそろえ、右の空き（スクロールバー）は列の内側に残す
+    ml: '[calc(token(sizes.scrollbar) * -1)]',
   },
 });
 

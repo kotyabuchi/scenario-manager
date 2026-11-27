@@ -88,6 +88,10 @@ export const hero_media = css({
   height: '[calc(token(sizes.48) + token(spacing.2))]',
   overflow: 'hidden',
   borderRadius: '6',
+  // ミニ一覧のサムネと同じ白の縁取り。システム色のフォールバックでも面と見分けられる
+  borderWidth: '2px',
+  borderStyle: 'solid',
+  borderColor: 'bg.card',
   padding: '4',
 });
 
@@ -174,9 +178,6 @@ export const stats_card = css({
   px: '4',
   py: '5',
   bg: 'card.bg',
-  borderWidth: '1px',
-  borderStyle: 'solid',
-  borderColor: 'border.paper',
   borderRadius: '6',
 });
 
