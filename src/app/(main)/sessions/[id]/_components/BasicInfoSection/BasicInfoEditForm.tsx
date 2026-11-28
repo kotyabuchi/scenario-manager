@@ -13,7 +13,7 @@ import {
 } from '../../schema';
 import * as styles from '../../styles';
 
-import { markSessionListsDirty } from '@/app/(main)/sessions/_components/SessionListSession';
+import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { ScenarioSearchModal } from '@/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal';
 import { Button } from '@/components/elements/button/button';
 import { FormField } from '@/components/elements/form-field/form-field';

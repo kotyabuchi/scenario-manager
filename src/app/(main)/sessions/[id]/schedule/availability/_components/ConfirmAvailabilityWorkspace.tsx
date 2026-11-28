@@ -15,7 +15,7 @@ import {
   formatMinutesLabel,
 } from './timeBlockPresentation';
 
-import { markSessionListsDirty } from '@/app/(main)/sessions/_components/SessionListSession';
+import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import {
   isOverlappingTimeBlock,
   isSameTimeBlock,

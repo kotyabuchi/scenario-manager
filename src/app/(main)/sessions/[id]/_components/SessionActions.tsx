@@ -26,7 +26,7 @@ import {
 } from './sessionActionsModel';
 import { WithdrawDialog } from './WithdrawDialog';
 
-import { markSessionListsDirty } from '@/app/(main)/sessions/_components/SessionListSession';
+import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { AuthPromptContext } from '@/components/blocks/AuthPrompt/authPromptContext';
 import { Button } from '@/components/elements/button/button';
 import { IconButton } from '@/components/elements/icon-button/icon-button';

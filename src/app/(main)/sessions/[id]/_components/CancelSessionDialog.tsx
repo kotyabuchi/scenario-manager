@@ -10,7 +10,7 @@ import { cancelSessionAction } from '../actions';
 import { type CancelSessionValues, cancelSessionSchema } from '../schema';
 import * as styles from './styles';
 
-import { markSessionListsDirty } from '@/app/(main)/sessions/_components/SessionListSession';
+import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';

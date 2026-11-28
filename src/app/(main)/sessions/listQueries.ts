@@ -5,6 +5,8 @@ import {
 } from '@tanstack/react-query';
 import { isNil } from 'ramda';
 
+import { getQueryClient } from '@/lib/queryClient';
+
 import type { QueryKey } from '@tanstack/react-query';
 import type {
   CalendarData,
@@ -219,3 +221,8 @@ export const calendarQueryOptions = (
     placeholderData: (previous, previousQuery) =>
       keepPreviousViewerData(previous, previousQuery, viewerId),
   });
+
+/** セッションと募集の取得済み一覧を無効化する。 */
+export const markSessionListsDirty = () => {
+  void getQueryClient().invalidateQueries({ queryKey: sessionListKeys.all });
+};

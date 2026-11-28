@@ -5,10 +5,13 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createPublicSession } from '../../__mocks__/sessionMocks';
-import { buildApiQueryString, sessionListKeys } from '../../listQueries';
+import {
+  buildApiQueryString,
+  markSessionListsDirty,
+  sessionListKeys,
+} from '../../listQueries';
 import { DEFAULT_PUBLIC_PHASES } from '../../searchParams';
 import { PublicTab } from '../PublicTab/PublicTab';
-import { markSessionListsDirty } from '../SessionListSession';
 
 import {
   createQueryTestWrapper,

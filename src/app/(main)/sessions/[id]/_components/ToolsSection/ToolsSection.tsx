@@ -8,7 +8,7 @@ import * as pageStyles from '../../styles';
 import { LinkFormDialog } from './LinkFormDialog';
 import { LinkItem } from './LinkItem';
 
-import { markSessionListsDirty } from '@/app/(main)/sessions/_components/SessionListSession';
+import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { Button } from '@/components/elements/button/button';
 
 import type { SessionLink, UserRole } from '../../../interface';

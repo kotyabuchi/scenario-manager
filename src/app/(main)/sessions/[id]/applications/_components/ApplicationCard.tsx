@@ -6,7 +6,7 @@ import { Check, Quotes } from '@phosphor-icons/react/ssr';
 import { approveApplicationAction, rejectApplicationAction } from '../actions';
 import * as styles from '../styles';
 
-import { markSessionListsDirty } from '@/app/(main)/sessions/_components/SessionListSession';
+import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { Avatar } from '@/components/elements/avatar';
 import { Tooltip } from '@/components/elements/tooltip';
 import { formatRelativeTime } from '@/lib/formatters';

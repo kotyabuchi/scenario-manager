@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { createSessionAction } from '../actions';
 import { SessionForm } from './SessionForm';
 
-import { markSessionListsDirty } from '@/app/(main)/sessions/_components/SessionListSession';
+import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
 
 import type { SystemSummary } from '../interface';
