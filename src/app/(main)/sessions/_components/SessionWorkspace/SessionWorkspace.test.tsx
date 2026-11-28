@@ -8,7 +8,7 @@ vi.mock('next/navigation', () => ({ usePathname: () => navigation.pathname }));
 const id = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
 const card = (
   <a
-    href={`/recruitments/${id}?returnTo=${encodeURIComponent('/recruitments?q=abc')}`}
+    href={`/recruitments/${id}?q=abc`}
     onClick={(event) => event.preventDefault()}
   >
     募集カード
@@ -28,9 +28,9 @@ afterEach(() => {
 });
 
 describe('SessionWorkspaceの一覧復帰', () => {
-  it('別layoutの操作ページを経由しても元の条件なら位置とカードに戻る', () => {
+  it('別layoutの操作ページを経由しても詳細リンクの条件で位置とカードに戻る', () => {
     navigation.pathname = '/recruitments';
-    window.history.replaceState({}, '', '/recruitments?q=abc');
+    window.history.replaceState({}, '', '/recruitments?q=before');
     vi.spyOn(window, 'scrollY', 'get').mockReturnValue(240);
     const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {

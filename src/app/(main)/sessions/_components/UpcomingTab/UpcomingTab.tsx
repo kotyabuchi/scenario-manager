@@ -7,7 +7,11 @@ import { useQueryStates } from 'nuqs';
 import { isNil } from 'ramda';
 
 import { upcomingListQueryOptions } from '../../listQueries';
-import { searchParamsParsers } from '../../searchParams';
+import { toListQuery } from '../../routeState';
+import {
+  serializeUpcomingSearchParams,
+  upcomingSearchParamsParsers,
+} from '../../searchParams';
 import { CalendarView } from '../CalendarView';
 import { EmptyState } from '../EmptyState';
 import { SessionList } from '../SessionList';
@@ -48,11 +52,10 @@ export const UpcomingTab = ({
   fetcher,
 }: UpcomingTabProps) => {
   const queryClient = useQueryClient();
-  const [queryParams, setQueryParams] = useQueryStates(searchParamsParsers, {
-    history: 'push',
-    scroll: false,
-    shallow: true,
-  });
+  const [queryParams, setQueryParams] = useQueryStates(
+    upcomingSearchParamsParsers,
+    { history: 'push', scroll: false, shallow: true },
+  );
   const scheduledOptions = upcomingListQueryOptions(
     viewerId ?? null,
     queryParams.upcomingSort,
@@ -114,15 +117,12 @@ export const UpcomingTab = ({
     }
     void setQueryParams({ upcomingSort });
   };
-  const returnParams = new URLSearchParams();
-  if (queryParams.upcomingSort !== 'date_asc')
-    returnParams.set('upcomingSort', queryParams.upcomingSort);
-  if (queryParams.view !== 'list') returnParams.set('view', queryParams.view);
-  if (queryParams.month) returnParams.set('month', queryParams.month);
-  if (queryParams.day) returnParams.set('day', queryParams.day);
-  const returnTo = `/sessions${returnParams.size ? `?${returnParams}` : ''}`;
+  const listQuery = toListQuery(
+    '/sessions',
+    serializeUpcomingSearchParams(queryParams),
+  );
   const getHref = (session: MySessionWithRole) =>
-    `/sessions/${session.gameSessionId}?returnTo=${encodeURIComponent(returnTo)}` as Route;
+    `/sessions/${session.gameSessionId}${listQuery}` as Route;
 
   return (
     <div className={styles.contentArea_upcoming}>

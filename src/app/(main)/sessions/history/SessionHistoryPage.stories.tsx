@@ -32,10 +32,7 @@ const meta = {
       >
         <SessionWorkspace basePath="/sessions" detail={null}>
           {context.parameters.isGuest === true ? (
-            <LoginPrompt
-              message="参加履歴を確認するにはログインが必要です"
-              returnTo="/sessions/history"
-            />
+            <LoginPrompt message="参加履歴を確認するにはログインが必要です" />
           ) : (
             <SessionPagePanel
               title="セッション履歴"

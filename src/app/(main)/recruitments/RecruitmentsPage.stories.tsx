@@ -12,8 +12,8 @@ import publicMeta, {
 import { SessionPagePanel } from '../sessions/_components/SessionPagePanel';
 import { SessionWorkspace } from '../sessions/_components/SessionWorkspace/SessionWorkspace';
 import { SessionDetailPresence } from '../sessions/_components/SessionWorkspace/SessionWorkspaceContext';
+import { SessionDetailContent } from '../sessions/[id]/_components/SessionDetailContent';
 import { AsGuest as DetailContent } from '../sessions/[id]/_components/SessionDetailContent.stories';
-import { SessionDetailPageContent } from '../sessions/[id]/_components/SessionDetailPageContent';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -78,13 +78,12 @@ const meta = {
           detail={
             context.parameters.showDetail === true ? (
               <SessionDetailPresence>
-                <SessionDetailPageContent
+                <SessionDetailContent
                   {...DetailContent.args}
                   session={{
                     ...DetailContent.args.session,
                     gameSessionId: selectedId,
                   }}
-                  backHref="/recruitments"
                 />
               </SessionDetailPresence>
             ) : null

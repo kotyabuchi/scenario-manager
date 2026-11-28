@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { isNil } from 'ramda';
 
-import { resolveSessionReturnTo } from '../../routeState';
+import { buildSessionListHref, getSessionListPath } from '../../routeState';
 import {
   DetailPresenceContext,
   DetailScrollContext,
@@ -50,12 +50,12 @@ export const SessionWorkspace = ({
       }
       return window;
     },
-    getListUrl: (link) => {
-      const returnTo = new URL(link.href).searchParams.get('returnTo');
-      return returnTo
-        ? resolveSessionReturnTo(returnTo, basePath)
-        : window.location.href;
-    },
+    // URL への反映を待たず、カードに載っている最新の条件で一覧の位置を保存する。
+    getListUrl: (link) =>
+      buildSessionListHref(
+        getSessionListPath(pathname) ?? basePath,
+        detailPath.test(link.pathname) ? link.search : window.location.search,
+      ),
   });
   return (
     <DetailPresenceContext.Provider value={setPresent}>

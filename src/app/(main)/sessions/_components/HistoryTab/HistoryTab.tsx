@@ -8,6 +8,7 @@ import {
   buildHistoryApiQueryString,
   historyListQueryOptions,
 } from '../../listQueries';
+import { toListQuery } from '../../routeState';
 import { searchParamsParsers } from '../../searchParams';
 import { EmptyState } from '../EmptyState';
 import { FilterPanel } from '../FilterPanel';
@@ -124,15 +125,15 @@ export const HistoryTab = ({
     );
     void setQueryParams({ historySort });
   };
-  const returnParams = new URLSearchParams();
-  if (currentRoles.length) returnParams.set('roles', currentRoles.join(','));
+  const listParams = new URLSearchParams();
+  if (currentRoles.length) listParams.set('roles', currentRoles.join(','));
   if (currentStatuses.length)
-    returnParams.set('statuses', currentStatuses.join(','));
+    listParams.set('statuses', currentStatuses.join(','));
   if (currentSystems.length)
-    returnParams.set('historySystems', currentSystems.join(','));
+    listParams.set('historySystems', currentSystems.join(','));
   if (queryParams.historySort !== 'date_desc')
-    returnParams.set('historySort', queryParams.historySort);
-  const returnTo = `/sessions/history${returnParams.size ? `?${returnParams}` : ''}`;
+    listParams.set('historySort', queryParams.historySort);
+  const listQuery = toListQuery('/sessions/history', listParams);
 
   return (
     <>
@@ -189,7 +190,7 @@ export const HistoryTab = ({
               sessions={sessions}
               variant="my"
               getHref={(session) =>
-                `/sessions/${session.gameSessionId}?returnTo=${encodeURIComponent(returnTo)}` as Route
+                `/sessions/history/${session.gameSessionId}${listQuery}` as Route
               }
               showMeta
             />

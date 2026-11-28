@@ -16,9 +16,6 @@ import {
   createTestQueryClient,
 } from '@/__tests__/helpers/queryClient';
 
-vi.mock('next/navigation', () => ({
-  useSearchParams: () => new URLSearchParams(),
-}));
 const calendarResponse = (name: string, date: string) =>
   new Response(
     JSON.stringify({
@@ -38,6 +35,26 @@ afterEach(() => {
   cleanup();
 });
 describe('月表示の取得', () => {
+  it('選択した日とカレンダーの条件を詳細リンクに載せる', async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(calendarResponse('月末予定', '2026-11-30'));
+    render(<CalendarView sessions={[]} remote fetcher={fetcher} />, {
+      wrapper: createQueryTestWrapper({
+        queryClient: createTestQueryClient(),
+        searchParams: '?upcomingSort=created_desc&view=calendar&month=2026-11',
+      }),
+    });
+    fireEvent.click(
+      await screen.findByRole('button', { name: /30.*月末予定/ }),
+    );
+
+    const link = screen.getByRole('link', { name: '月末予定' });
+    expect(link.getAttribute('href')).toBe(
+      '/sessions/id?upcomingSort=created_desc&view=calendar&month=2026-11&day=2026-11-30',
+    );
+  });
+
   it('月変更とアカウント変更の間、旧結果を表示せず失敗後に再取得する', async () => {
     const month = Promise.withResolvers<Response>();
     const account = Promise.withResolvers<Response>();

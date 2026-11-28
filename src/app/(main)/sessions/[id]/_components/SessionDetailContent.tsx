@@ -1,8 +1,6 @@
 'use client';
 
 import { useOptimistic } from 'react';
-import { ArrowLeft } from '@phosphor-icons/react/ssr';
-import Link from 'next/link';
 
 import { useSessionDetailScrollRef } from '../../_components/SessionWorkspace/SessionWorkspaceContext';
 import * as styles from '../styles';
@@ -10,6 +8,7 @@ import { BasicInfoSection } from './BasicInfoSection';
 import { GMNotesSection } from './GMNotesSection';
 import { ParticipantsSection } from './ParticipantsSection';
 import { SessionActions } from './SessionActions';
+import { SessionDetailBackLink } from './SessionDetailBackLink';
 import { SessionPhaseStepper } from './SessionPhaseStepper';
 import { getAvailableSessionActions } from './sessionActionsModel';
 import { TimelineSection } from './TimelineSection';
@@ -18,7 +17,6 @@ import { ToolsSection } from './ToolsSection';
 import { SectionToc } from '@/components/blocks/SectionToc';
 import { SessionPhases } from '@/db/enum';
 
-import type { Route } from 'next';
 import type { RefObject } from 'react';
 import type { Database } from '@/db/types';
 import type {
@@ -42,7 +40,6 @@ type SessionDetailContentProps = {
   systems?: ScenarioSystem[];
   scrollContainerRef?: RefObject<HTMLElement | null>;
   isStandalone?: boolean;
-  backHref?: Route;
 };
 
 export const SessionDetailContent = ({
@@ -55,7 +52,6 @@ export const SessionDetailContent = ({
   systems = [],
   scrollContainerRef,
   isStandalone = false,
-  backHref,
 }: SessionDetailContentProps) => {
   const workspaceScrollRef = useSessionDetailScrollRef();
   const [optimisticTitle, setOptimisticTitle] = useOptimistic(
@@ -109,19 +105,7 @@ export const SessionDetailContent = ({
     <div className={styles.pageContainer}>
       <div className={styles.detailContent({ standalone: isStandalone })}>
         <article className={styles.detailFrame}>
-          {backHref && (
-            <header className={styles.detailBar}>
-              <span>
-                {backHref.startsWith('/recruitments')
-                  ? '募集詳細'
-                  : 'セッション詳細'}
-              </span>
-              <Link href={backHref} className={styles.detailBackLink}>
-                <ArrowLeft size={16} aria-hidden="true" />
-                一覧に戻る
-              </Link>
-            </header>
-          )}
+          <SessionDetailBackLink />
           <div className={styles.detailBody}>
             <header className={styles.detailIntro}>
               {session.scenario?.system && (

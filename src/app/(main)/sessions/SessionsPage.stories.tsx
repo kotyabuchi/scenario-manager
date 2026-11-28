@@ -13,8 +13,8 @@ import upcomingMeta, {
   Failed as FailedContent,
   Loading as LoadingContent,
 } from './_components/UpcomingTab/UpcomingTab.stories';
+import { SessionDetailContent } from './[id]/_components/SessionDetailContent';
 import { Default as DetailContent } from './[id]/_components/SessionDetailContent.stories';
-import { SessionDetailPageContent } from './[id]/_components/SessionDetailPageContent';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -103,23 +103,19 @@ const meta = {
           detail={
             context.parameters.showDetail === true ? (
               <SessionDetailPresence>
-                <SessionDetailPageContent
+                <SessionDetailContent
                   {...DetailContent.args}
                   session={{
                     ...DetailContent.args.session,
                     gameSessionId: selectedId,
                   }}
-                  backHref="/sessions"
                 />
               </SessionDetailPresence>
             ) : null
           }
         >
           {context.parameters.isGuest === true ? (
-            <LoginPrompt
-              message="参加予定を確認するにはログインが必要です"
-              returnTo="/sessions"
-            />
+            <LoginPrompt message="参加予定を確認するにはログインが必要です" />
           ) : (
             <SessionPagePanel
               title="セッション"

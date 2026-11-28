@@ -6,7 +6,6 @@ import {
   getCurrentUserId,
   getHistorySessions,
 } from '../adapter';
-import { resolveSessionReturnTo } from '../routeState';
 import { searchParamsCache } from '../searchParams';
 
 import type { SearchParams } from 'nuqs/server';
@@ -21,28 +20,10 @@ export default async function SessionHistoryPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  const raw = await searchParams;
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(raw)) {
-    for (const item of Array.isArray(value)
-      ? value
-      : value === undefined
-        ? []
-        : [value])
-      query.append(key, item);
-  }
-  const parsed = await searchParamsCache.parse(raw);
+  const parsed = await searchParamsCache.parse(await searchParams);
   const userId = await getCurrentUserId();
   if (!userId)
-    return (
-      <LoginPrompt
-        message="参加履歴を確認するにはログインが必要です"
-        returnTo={resolveSessionReturnTo(
-          `/sessions/history?${query}`,
-          '/sessions/history',
-        )}
-      />
-    );
+    return <LoginPrompt message="参加履歴を確認するにはログインが必要です" />;
   const roles = parsed.roles.filter(
     (role): role is RoleFilterValue =>
       role === 'keeper' || role === 'player' || role === 'spectator',

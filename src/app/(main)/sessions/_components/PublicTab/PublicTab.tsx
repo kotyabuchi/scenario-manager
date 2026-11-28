@@ -5,6 +5,7 @@ import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { useQueryStates } from 'nuqs';
 
 import { buildApiQueryString, publicListQueryOptions } from '../../listQueries';
+import { toListQuery } from '../../routeState';
 import { DEFAULT_PUBLIC_PHASES, searchParamsParsers } from '../../searchParams';
 import { EmptyState } from '../EmptyState';
 import { SearchPanel } from '../SearchPanel';
@@ -111,12 +112,12 @@ export const PublicTab = ({
     );
     void setQueryParams({ publicSort });
   };
-  const returnParams = new URLSearchParams(query);
-  if (returnParams.has('sort')) {
-    returnParams.set('publicSort', returnParams.get('sort') ?? 'date_asc');
-    returnParams.delete('sort');
+  const listParams = new URLSearchParams(query);
+  if (listParams.has('sort')) {
+    listParams.set('publicSort', listParams.get('sort') ?? 'date_asc');
+    listParams.delete('sort');
   }
-  const returnTo = `/recruitments${returnParams.size ? `?${returnParams}` : ''}`;
+  const listQuery = toListQuery('/recruitments', listParams);
   const hasActiveSearch =
     currentParams.systems.length > 0 ||
     currentParams.phases.length !== DEFAULT_PUBLIC_PHASES.length ||
@@ -201,7 +202,7 @@ export const PublicTab = ({
               sessions={sessions}
               variant="public"
               getHref={(session) =>
-                `/recruitments/${session.gameSessionId}?returnTo=${encodeURIComponent(returnTo)}` as Route
+                `/recruitments/${session.gameSessionId}${listQuery}` as Route
               }
             />
 

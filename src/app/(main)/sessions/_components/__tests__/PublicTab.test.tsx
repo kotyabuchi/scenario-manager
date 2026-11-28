@@ -101,6 +101,14 @@ describe('PublicTab', () => {
 
     await act(async () => request.resolve(Response.json(result('港町の募集'))));
     expect(await screen.findByText('港町の募集')).toBeVisible();
+    const link = screen.getByRole('link', { name: /港町の募集/ });
+    const href = link.getAttribute('href');
+    const detailUrl = new URL(href ?? '', 'https://example.test');
+    expect(detailUrl.pathname).toBe(
+      `/recruitments/${createPublicSession().gameSessionId}`,
+    );
+    expect(detailUrl.searchParams.get('q')).toBe('港町');
+    expect(detailUrl.searchParams.has('returnTo')).toBe(false);
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 

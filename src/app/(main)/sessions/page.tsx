@@ -4,7 +4,7 @@ import { LoginPrompt } from './_components/LoginPrompt';
 import { SessionPagePanel } from './_components/SessionPagePanel';
 import { UpcomingTab } from './_components/UpcomingTab';
 import { getCurrentUserId, getUpcomingSessions } from './adapter';
-import { resolveLegacySessionUrl, resolveSessionReturnTo } from './routeState';
+import { resolveLegacySessionUrl } from './routeState';
 import { searchParamsCache } from './searchParams';
 
 import type { SearchParams } from 'nuqs/server';
@@ -31,12 +31,7 @@ export default async function SessionsPage({
   const parsed = await searchParamsCache.parse(raw);
   const userId = await getCurrentUserId();
   if (!userId)
-    return (
-      <LoginPrompt
-        message="参加予定を確認するにはログインが必要です"
-        returnTo={resolveSessionReturnTo(`/sessions?${query}`)}
-      />
-    );
+    return <LoginPrompt message="参加予定を確認するにはログインが必要です" />;
   const sort = parsed.upcomingSort as UpcomingSortOption;
   const [scheduled, unscheduled] = await Promise.all([
     getUpcomingSessions(userId, sort, 20, 0, 'scheduled'),

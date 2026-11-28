@@ -3,18 +3,18 @@ import {
   pageStoryUser,
 } from '../../../../.storybook/components/PageStoryFrame';
 import { SessionWorkspace } from '../sessions/_components/SessionWorkspace/SessionWorkspace';
+import { SessionDetailContent } from '../sessions/[id]/_components/SessionDetailContent';
 import {
   AsGuest as GuestContent,
   MultipleDates as MultipleDatesContent,
   AsParticipant as ParticipantContent,
 } from '../sessions/[id]/_components/SessionDetailContent.stories';
-import { SessionDetailPageContent } from '../sessions/[id]/_components/SessionDetailPageContent';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
   title: 'Pages/Recruitments/詳細',
-  component: SessionDetailPageContent,
+  component: SessionDetailContent,
   parameters: {
     layout: 'fullscreen',
     nextjs: {
@@ -22,7 +22,7 @@ const meta = {
       navigation: { pathname: '/recruitments/01ARZ3NDEKTSV4RRFFQ69G5FAV' },
     },
   },
-  args: { ...GuestContent.args, backHref: '/recruitments', isStandalone: true },
+  args: { ...GuestContent.args, isStandalone: true },
   decorators: [
     (Story, context) => (
       <PageStoryFrame
@@ -41,7 +41,7 @@ const meta = {
       </PageStoryFrame>
     ),
   ],
-} satisfies Meta<typeof SessionDetailPageContent>;
+} satisfies Meta<typeof SessionDetailContent>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default: Story = {};

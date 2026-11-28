@@ -1,5 +1,6 @@
 import {
   createSearchParamsCache,
+  createSerializer,
   parseAsArrayOf,
   parseAsString,
   parseAsStringLiteral,
@@ -52,6 +53,10 @@ export const upcomingSearchParamsParsers = {
   month: parseAsString,
   day: parseAsString,
 };
+
+export const serializeUpcomingSearchParams = createSerializer(
+  upcomingSearchParamsParsers,
+);
 
 export const historySearchParamsParsers = {
   roles: parseAsArrayOf(parseAsString, ',').withDefault([]),

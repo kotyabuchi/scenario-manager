@@ -1,18 +1,14 @@
 import { notFound } from 'next/navigation';
 
-import { SessionDetailPageContent } from '../sessions/[id]/_components/SessionDetailPageContent';
+import { SessionDetailContent } from '../sessions/[id]/_components/SessionDetailContent';
 import { SessionNotFoundError } from '../sessions/[id]/adapter';
 import { loadSessionDetailView } from '../sessions/[id]/viewModel';
 
-import type { Route } from 'next';
-
 export const SessionDetailRoute = async ({
   id,
-  backHref,
   isStandalone = false,
 }: {
   id: string;
-  backHref: string;
   isStandalone?: boolean;
 }) => {
   const result = await loadSessionDetailView(id);
@@ -20,11 +16,5 @@ export const SessionDetailRoute = async ({
     if (result.error instanceof SessionNotFoundError) notFound();
     throw result.error;
   }
-  return (
-    <SessionDetailPageContent
-      {...result.data}
-      backHref={backHref as Route}
-      isStandalone={isStandalone}
-    />
-  );
+  return <SessionDetailContent {...result.data} isStandalone={isStandalone} />;
 };

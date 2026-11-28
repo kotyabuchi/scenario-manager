@@ -1,5 +1,4 @@
 import { SessionDetailRoute } from '../../recruitments/SessionDetailRoute';
-import { resolveSessionReturnTo } from '../routeState';
 
 export const metadata = {
   title: 'セッション詳細',
@@ -7,19 +6,9 @@ export const metadata = {
 
 type PageProps = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ returnTo?: string | string[] }>;
 };
 
-export default async function SessionDetailPage({
-  params,
-  searchParams,
-}: PageProps) {
-  const [{ id }, query] = await Promise.all([params, searchParams]);
-  return (
-    <SessionDetailRoute
-      isStandalone
-      id={id}
-      backHref={resolveSessionReturnTo(query.returnTo)}
-    />
-  );
+export default async function SessionDetailPage({ params }: PageProps) {
+  const { id } = await params;
+  return <SessionDetailRoute id={id} isStandalone />;
 }

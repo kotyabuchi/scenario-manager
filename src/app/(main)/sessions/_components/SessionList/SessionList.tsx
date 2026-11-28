@@ -32,31 +32,44 @@ export const SessionList = (props: SessionListProps) => {
   if (props.variant === 'public') {
     return (
       <div className={styles.publicCardsGrid}>
-        {props.sessions.map((session) => (
-          <SessionCard
-            key={session.gameSessionId}
-            session={session}
-            variant="public"
-            href={props.getHref?.(session)}
-            isSelected={pathname === `/recruitments/${session.gameSessionId}`}
-          />
-        ))}
+        {props.sessions.map((session) => {
+          const href = props.getHref?.(session);
+          const cardPathname =
+            href?.split(/[?#]/, 1)[0] ??
+            `/recruitments/${session.gameSessionId}`;
+
+          return (
+            <SessionCard
+              key={session.gameSessionId}
+              session={session}
+              variant="public"
+              href={href}
+              isSelected={pathname === cardPathname}
+            />
+          );
+        })}
       </div>
     );
   }
 
   return (
     <div className={styles.mySessionListContainer}>
-      {props.sessions.map((session) => (
-        <SessionCard
-          key={session.gameSessionId}
-          session={session}
-          variant="my"
-          showMeta={props.showMeta ?? false}
-          href={props.getHref?.(session)}
-          isSelected={pathname === `/sessions/${session.gameSessionId}`}
-        />
-      ))}
+      {props.sessions.map((session) => {
+        const href = props.getHref?.(session);
+        const cardPathname =
+          href?.split(/[?#]/, 1)[0] ?? `/sessions/${session.gameSessionId}`;
+
+        return (
+          <SessionCard
+            key={session.gameSessionId}
+            session={session}
+            variant="my"
+            showMeta={props.showMeta ?? false}
+            href={href}
+            isSelected={pathname === cardPathname}
+          />
+        );
+      })}
     </div>
   );
 };

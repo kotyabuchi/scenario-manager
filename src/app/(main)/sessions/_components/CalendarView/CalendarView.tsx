@@ -4,10 +4,14 @@ import { useMemo } from 'react';
 import { CaretLeft, CaretRight } from '@phosphor-icons/react/ssr';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import { parseAsString, useQueryStates } from 'nuqs';
+import { useQueryStates } from 'nuqs';
 
 import { calendarQueryOptions } from '../../listQueries';
+import { toListQuery } from '../../routeState';
+import {
+  serializeUpcomingSearchParams,
+  upcomingSearchParamsParsers,
+} from '../../searchParams';
 import * as styles from './styles';
 
 import type { Route } from 'next';
@@ -66,16 +70,13 @@ export const CalendarView = ({
     Number(parts.month) - 1,
     Number(parts.day),
   );
-  const searchParams = useSearchParams();
-  const returnParams = new URLSearchParams();
-  for (const key of ['upcomingSort', 'view', 'month', 'day']) {
-    const value = searchParams.get(key);
-    if (value) returnParams.set(key, value);
-  }
-  const returnTo = `/sessions${returnParams.size ? `?${returnParams}` : ''}`;
   const [calendarQuery, setCalendarQuery] = useQueryStates(
-    { month: parseAsString, day: parseAsString },
+    upcomingSearchParamsParsers,
     { history: 'replace', scroll: false, shallow: true },
+  );
+  const listQuery = toListQuery(
+    '/sessions',
+    serializeUpcomingSearchParams(calendarQuery),
   );
   const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(calendarQuery.month ?? '');
   const currentYear = match ? Number(match[1]) : today.getFullYear();
@@ -306,7 +307,7 @@ export const CalendarView = ({
                 <Link
                   key={session.gameSessionId}
                   href={
-                    `/sessions/${session.gameSessionId}?returnTo=${encodeURIComponent(returnTo)}` as Route
+                    `/sessions/${session.gameSessionId}${listQuery}` as Route
                   }
                   className={styles.calendarSessionDot}
                 >
@@ -328,7 +329,7 @@ export const CalendarView = ({
                 <Link
                   key={session.gameSessionId}
                   href={
-                    `/sessions/${session.gameSessionId}?returnTo=${encodeURIComponent(returnTo)}` as Route
+                    `/sessions/${session.gameSessionId}${listQuery}` as Route
                   }
                   className={styles.calendarUnscheduledItem}
                 >

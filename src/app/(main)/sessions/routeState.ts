@@ -1,3 +1,5 @@
+import { isNil } from 'ramda';
+
 import type { Route } from 'next';
 
 const PARAMS = {
@@ -14,6 +16,45 @@ const PARAMS = {
 } as const;
 
 type SessionListPath = keyof typeof PARAMS;
+
+const SESSION_ID = /^[0-9A-HJKMNP-TV-Z]{26}$/i;
+
+const isSessionListPath = (pathname: string): pathname is SessionListPath =>
+  Object.hasOwn(PARAMS, pathname);
+
+/** 一覧または詳細の pathname に対応する一覧のパスを返す。 */
+export const getSessionListPath = (
+  pathname: string,
+): SessionListPath | undefined => {
+  if (isSessionListPath(pathname)) return pathname;
+
+  const lastSlash = pathname.lastIndexOf('/');
+  const listPath = pathname.slice(0, lastSlash);
+  const id = pathname.slice(lastSlash + 1);
+  return isSessionListPath(listPath) && SESSION_ID.test(id)
+    ? listPath
+    : undefined;
+};
+
+/** 一覧に対応する条件だけをクエリ文字列にする。 */
+export const toListQuery = (
+  listPath: SessionListPath,
+  search: URLSearchParams | string,
+): '' | `?${string}` => {
+  const params =
+    typeof search === 'string' ? new URLSearchParams(search) : search;
+  const selected = new URLSearchParams();
+  for (const key of PARAMS[listPath]) {
+    for (const value of params.getAll(key)) selected.append(key, value);
+  }
+  return selected.size ? `?${selected}` : '';
+};
+
+/** 一覧のパスとその一覧の条件からリンク先を作る。 */
+export const buildSessionListHref = (
+  listPath: SessionListPath,
+  search: URLSearchParams | string,
+): Route => `${listPath}${toListQuery(listPath, search)}`;
 
 /** 旧タブURLを用途別URLへ変換する。tabがない場合は変換しない。 */
 export const resolveLegacySessionUrl = (
@@ -37,66 +78,36 @@ export const resolveLegacySessionUrl = (
   return (query ? `${path}?${query}` : path) as Route;
 };
 
-/** 一覧への復帰先だけを許可し、外部URLや未知の条件を拒否する。 */
-export const resolveSessionReturnTo = (
-  value: string | string[] | undefined,
-  fallback: SessionListPath = '/sessions',
-): string => {
-  if (
-    typeof value !== 'string' ||
-    !value.startsWith('/') ||
-    value.startsWith('//') ||
-    value.includes('\\')
-  )
-    return fallback;
-  try {
-    const url = new URL(value, 'https://session-return.invalid');
-    if (
-      url.origin !== 'https://session-return.invalid' ||
-      url.hash ||
-      !(url.pathname in PARAMS)
-    )
-      return fallback;
-    const path = url.pathname as SessionListPath;
-    const allowed: readonly string[] = PARAMS[path];
-    if ([...url.searchParams.keys()].some((key) => !allowed.includes(key)))
-      return fallback;
-    return `${path}${url.search}`;
-  } catch {
-    return fallback;
-  }
-};
-
-/** 操作サブページから同一セッション詳細だけに戻す。 */
+/** 操作サブページの復帰先を、同じセッションの詳細と対応する一覧の条件に絞る。 */
 export const resolveSessionDetailReturnTo = (
   value: string | string[] | undefined,
   id: string,
 ): Route => {
-  if (!/^[0-9A-HJKMNP-TV-Z]{26}$/i.test(id)) return '/sessions';
+  if (!SESSION_ID.test(id)) return '/sessions';
   const fallback = `/sessions/${id}` as Route;
   if (
     typeof value !== 'string' ||
     !value.startsWith('/') ||
     value.startsWith('//') ||
-    value.includes('\\')
+    value.includes('\\') ||
+    value.includes('#')
   )
     return fallback;
   try {
     const url = new URL(value, 'https://session-return.invalid');
+    const listPath = getSessionListPath(url.pathname);
     if (
       url.origin !== 'https://session-return.invalid' ||
-      url.hash ||
-      ![`/sessions/${id}`, `/recruitments/${id}`].includes(url.pathname) ||
-      [...url.searchParams.keys()].some((key) => key !== 'returnTo')
+      isNil(listPath) ||
+      url.pathname !== `${listPath}/${id}`
     )
       return fallback;
-    const rawReturn = url.searchParams.get('returnTo');
-    if (!rawReturn) return url.pathname as Route;
-    const list = resolveSessionReturnTo(
-      rawReturn,
-      url.pathname.startsWith('/recruitments/') ? '/recruitments' : '/sessions',
-    );
-    return `${url.pathname}?returnTo=${encodeURIComponent(list)}` as Route;
+
+    const allowed: readonly string[] = PARAMS[listPath];
+    if ([...url.searchParams.keys()].some((key) => !allowed.includes(key)))
+      return fallback;
+
+    return `${url.pathname}${url.search}` as Route;
   } catch {
     return fallback;
   }
