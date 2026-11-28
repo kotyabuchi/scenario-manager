@@ -6,6 +6,9 @@ import type { Locator, Page } from '@playwright/test';
  * セッション一覧ページのPage Object
  */
 export class SessionsPage extends BasePage {
+  readonly listPane: Locator;
+  readonly detailPane: Locator;
+
   // 公開募集のコンテンツ
   readonly sessionCards: Locator;
   readonly resultCount: Locator;
@@ -17,15 +20,25 @@ export class SessionsPage extends BasePage {
   constructor(page: Page) {
     super(page);
 
+    this.listPane = page.getByRole('region', {
+      name: 'セッション一覧',
+      exact: true,
+    });
+    this.detailPane = page.getByRole('region', {
+      name: 'セッション詳細',
+      exact: true,
+    });
+
     // 募集詳細へのリンクはULIDで始まる。
-    this.sessionCards = page.locator('a[href^="/recruitments/0"]');
+    this.sessionCards = this.listPane.locator('a[href^="/recruitments/0"]');
     // レスポンシブ重複（可視/不可視の2要素）に備え可視要素に限定
-    this.resultCount = page.getByText(/\d+件の募集/).filter({ visible: true });
-    // ソートのArkUI Select（「並び替え」ラベルの隣にあるSelectに限定し、フィルタ用Selectと区別）
-    const sortArea = page.getByText('並び替え').locator('..');
-    this.sortTrigger = sortArea.locator(
-      '[data-scope="select"][data-part="trigger"]',
-    );
+    this.resultCount = this.listPane
+      .getByText(/\d+件の募集/)
+      .filter({ visible: true });
+    this.sortTrigger = this.listPane.getByRole('combobox', {
+      name: '並び替え',
+      exact: true,
+    });
 
     // LoginPrompt
     this.loginPromptText = page.getByText(/ログインが必要です/);

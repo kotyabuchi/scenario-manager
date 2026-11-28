@@ -20,12 +20,16 @@ test.describe('セッション公開卓', () => {
   test('募集の見出しと検索結果が表示される', async ({ page }) => {
     await expect(sessionsPage.resultCount).toBeVisible();
     await expect(
-      page.getByRole('heading', { name: '募集', level: 1 }),
+      sessionsPage.listPane.getByRole('heading', {
+        name: '募集',
+        level: 1,
+        exact: true,
+      }),
     ).toBeVisible();
     await expect(page.getByRole('tablist')).toHaveCount(0);
   });
 
-  test('セッションカードまたは空メッセージが表示される', async ({ page }) => {
+  test('セッションカードまたは空メッセージが表示される', async () => {
     // 件数表示を待ってからカードの有無を確認
     await expect(sessionsPage.resultCount).toBeVisible();
     const countText = await sessionsPage.resultCount.textContent();
@@ -33,7 +37,7 @@ test.describe('セッション公開卓', () => {
 
     if (isZero) {
       await expect(
-        page.getByText(
+        sessionsPage.listPane.getByText(
           /条件に一致するセッションが見つかりませんでした|公開中のセッションはまだありません/,
         ),
       ).toBeVisible();

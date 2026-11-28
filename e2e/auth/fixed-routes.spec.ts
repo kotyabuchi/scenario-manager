@@ -50,3 +50,56 @@ test.describe('シナリオの固定ルート', () => {
     ).toBeVisible();
   });
 });
+
+test.describe('セッションの固定ルート', () => {
+  test('セッション一覧から作成フォームを開ける', async ({ page }) => {
+    await page.goto('/sessions');
+    await page
+      .getByRole('link', { name: 'セッションを作成', exact: true })
+      .filter({ visible: true })
+      .click();
+
+    await expect(page).toHaveURL(/\/sessions\/new$/);
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: 'セッションを作成',
+        exact: true,
+      }),
+    ).toBeVisible();
+  });
+
+  test('セッション一覧から過去のセッションを開ける', async ({ page }) => {
+    await page.goto('/sessions');
+    await page
+      .getByRole('link', { name: '過去のセッション', exact: true })
+      .filter({ visible: true })
+      .click();
+
+    await expect(page).toHaveURL(/\/sessions\/history$/);
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: 'セッション履歴',
+        exact: true,
+      }),
+    ).toBeVisible();
+  });
+
+  test('募集一覧から作成フォームを開ける', async ({ page }) => {
+    await page.goto('/recruitments');
+    await page
+      .getByRole('link', { name: 'セッションを募集', exact: true })
+      .filter({ visible: true })
+      .click();
+
+    await expect(page).toHaveURL(/\/sessions\/new$/);
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: 'セッションを作成',
+        exact: true,
+      }),
+    ).toBeVisible();
+  });
+});

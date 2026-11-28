@@ -6,6 +6,7 @@ import { getNextWeekDateTimeLocal } from '../helpers/datetime';
 import { ApplicationsPage } from '../pages/applications-page';
 import { AvailabilityPage } from '../pages/availability-page';
 import { SessionNewPage } from '../pages/session-new-page';
+import { SessionsPage } from '../pages/sessions-page';
 
 /**
  * セッションサブページの構造検証E2Eテスト（認証必須）
@@ -43,14 +44,17 @@ test.afterAll(async () => {
 test('公開・個人の詳細URLを直接開いて同じセッションを確認できる', async ({
   page,
 }) => {
+  const { detailPane } = new SessionsPage(page);
   for (const base of ['/recruitments', '/sessions'] as const) {
     await page.goto(`${base}/${sessionId}`);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    await expect(detailPane.getByRole('heading', { level: 1 })).toContainText(
       'subpages',
     );
-    await expect(page.getByRole('navigation', { name: '目次' })).toBeVisible();
     await expect(
-      page.getByRole('link', { name: '一覧に戻る' }),
+      detailPane.getByRole('navigation', { name: '目次' }),
+    ).toBeVisible();
+    await expect(
+      detailPane.getByRole('link', { name: '一覧に戻る' }),
     ).toHaveAttribute('href', base);
   }
 });
@@ -64,8 +68,9 @@ test('未認証の公開詳細ではGMメモと編集操作が表示されない
   });
   try {
     const page = await context.newPage();
+    const { detailPane } = new SessionsPage(page);
     await page.goto(`/recruitments/${sessionId}`);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    await expect(detailPane.getByRole('heading', { level: 1 })).toContainText(
       'subpages',
     );
     await expect(page.getByRole('heading', { name: 'GMメモ' })).toHaveCount(0);
