@@ -2,7 +2,7 @@
 
 import { useRef } from 'react';
 
-import { DetailScrollContext } from '../SessionWorkspace/SessionWorkspaceContext';
+import { DetailScrollContext } from './DetailScrollContext';
 import { detailPaneVisible } from './styles';
 
 import {

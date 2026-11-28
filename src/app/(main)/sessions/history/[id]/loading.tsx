@@ -1,5 +1,1 @@
-import { SessionDetailSkeleton } from '../../[id]/_components/SessionDetailSkeleton';
-
-export default function SessionHistoryDetailLoading() {
-  return <SessionDetailSkeleton />;
-}
+export { SessionDetailSkeleton as default } from '../../[id]/_components/SessionDetailSkeleton';

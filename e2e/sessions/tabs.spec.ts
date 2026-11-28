@@ -29,7 +29,10 @@ test.describe('セッション一覧のURL互換', () => {
     }) => {
       await page.goto(`/sessions?tab=${tab}`);
       await expect(page).toHaveURL(new RegExp(`${path}$`));
-      await expect(page.getByText(message)).toBeVisible();
+      // ストリーミング中は Suspense の差し込み前の隠し要素（div[hidden]）にも同じ案内が一時的に残るので、表示中の要素に絞る。
+      await expect(
+        page.getByText(message).filter({ visible: true }),
+      ).toBeVisible();
     });
   }
 });

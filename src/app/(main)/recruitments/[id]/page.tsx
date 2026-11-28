@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 
+import { SessionDetailRoute } from '../../sessions/[id]/_components/SessionDetailRoute';
 import { getSessionListPath } from '../../sessions/routeState';
-import { SessionDetailRoute } from '../SessionDetailRoute';
 
 export default async function RecruitmentDetailPage({
   params,

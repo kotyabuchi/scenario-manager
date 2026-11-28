@@ -1335,14 +1335,11 @@ export const loading_lineShort = css({
   mb: '3',
 });
 
-export const detailContent = cva({
-  base: { maxW: '[1120px]', w: 'full', mx: 'auto', minW: '0' },
-  variants: {
-    standalone: {
-      true: { px: { base: '3', md: '6' }, py: '6' },
-      false: { p: '0' },
-    },
-  },
+export const detailContent = css({
+  maxW: '[1120px]',
+  w: 'full',
+  mx: 'auto',
+  minW: '0',
 });
 export const detailBar = css({
   display: 'flex',

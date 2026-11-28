@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 
-import { SessionDetailRoute } from '../../../recruitments/SessionDetailRoute';
+import { SessionDetailRoute } from '../../[id]/_components/SessionDetailRoute';
 import { getSessionListPath } from '../../routeState';
 
 import type { Metadata } from 'next';

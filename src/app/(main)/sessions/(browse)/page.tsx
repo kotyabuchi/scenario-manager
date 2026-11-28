@@ -19,12 +19,10 @@ export default async function SessionsPage({
   const raw = await searchParams;
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(raw)) {
-    for (const item of Array.isArray(value)
-      ? value
-      : value === undefined
-        ? []
-        : [value])
+    if (isNil(value)) continue;
+    for (const item of Array.isArray(value) ? value : [value]) {
       query.append(key, item);
+    }
   }
   const legacy = resolveLegacySessionUrl(query);
   if (legacy) redirect(legacy);

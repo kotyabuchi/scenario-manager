@@ -8,6 +8,7 @@ export const pageContainer = css({
   flexDirection: 'column',
   minH: 'screen',
   bg: 'gray.50',
+  overflowX: 'clip',
 });
 
 export const mainContent = css({

@@ -2,7 +2,7 @@
 
 import { useOptimistic } from 'react';
 
-import { useSessionDetailScrollRef } from '../../_components/SessionWorkspace/SessionWorkspaceContext';
+import { useSessionDetailScrollRef } from '../../_components/SessionBrowseShell/DetailScrollContext';
 import * as styles from '../styles';
 import { BasicInfoSection } from './BasicInfoSection';
 import { GMNotesSection } from './GMNotesSection';
@@ -15,7 +15,6 @@ import { TimelineSection } from './TimelineSection';
 import { ToolsSection } from './ToolsSection';
 
 import { SectionToc } from '@/components/blocks/SectionToc';
-import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { SessionPhases } from '@/db/enum';
 
 import type { RefObject } from 'react';
@@ -40,7 +39,6 @@ type SessionDetailContentProps = {
   /** システム一覧（シナリオ検索モーダル用） */
   systems?: ScenarioSystem[];
   scrollContainerRef?: RefObject<HTMLElement | null>;
-  isStandalone?: boolean;
 };
 
 export const SessionDetailContent = ({
@@ -52,10 +50,8 @@ export const SessionDetailContent = ({
   hasAvailabilitySubmission = false,
   systems = [],
   scrollContainerRef,
-  isStandalone = false,
 }: SessionDetailContentProps) => {
-  const workspaceScrollRef = useSessionDetailScrollRef();
-  const { isDetailOpen } = useTwoPaneState();
+  const detailScrollRef = useSessionDetailScrollRef();
   const [optimisticTitle, setOptimisticTitle] = useOptimistic(
     session.sessionName,
   );
@@ -72,7 +68,6 @@ export const SessionDetailContent = ({
       : []),
     { id: `${prefix}-timeline`, label: 'タイムライン' },
   ];
-  const Heading = isStandalone || isDetailOpen ? 'h1' : 'h2';
   const confirmedCount = session.participants.filter(
     (participant) =>
       participant.participantStatus === 'CONFIRMED' &&
@@ -105,7 +100,7 @@ export const SessionDetailContent = ({
     ).length > 0;
   return (
     <div className={styles.pageContainer}>
-      <div className={styles.detailContent({ standalone: isStandalone })}>
+      <div className={styles.detailContent}>
         <article className={styles.detailFrame}>
           <SessionDetailBackLink />
           <div className={styles.detailBody}>
@@ -115,9 +110,7 @@ export const SessionDetailContent = ({
                   {session.scenario.system.name}
                 </p>
               )}
-              <Heading className={styles.detailTitle}>
-                {optimisticTitle}
-              </Heading>
+              <h1 className={styles.detailTitle}>{optimisticTitle}</h1>
               <div className={styles.detailChips}>
                 <span className={styles.detailPhase}>{phaseLabel}</span>
                 {session.isBeginnerFriendly && (
@@ -140,7 +133,7 @@ export const SessionDetailContent = ({
                 sections={sections}
                 orientation="horizontal"
                 appearance="surfaceLinks"
-                scrollContainerRef={scrollContainerRef ?? workspaceScrollRef}
+                scrollContainerRef={scrollContainerRef ?? detailScrollRef}
               />
             </div>
             <BasicInfoSection

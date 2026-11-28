@@ -1,8 +1,13 @@
-import {
-  PageStoryFrame,
-  pageStoryUser,
-} from '../../../../../.storybook/components/PageStoryFrame';
-import { SessionWorkspace } from '../_components/SessionWorkspace/SessionWorkspace';
+import { isNil } from 'ramda';
+
+import { pageStoryUser } from '../../../../../.storybook/components/PageStoryFrame';
+import { SessionBrowseStoryFrame } from '../__mocks__/SessionBrowseStoryFrame';
+import { HistoryTab } from '../_components/HistoryTab';
+import historyMeta from '../_components/HistoryTab/HistoryTab.stories';
+import { LoginPrompt } from '../_components/LoginPrompt';
+import { SessionPagePanel } from '../_components/SessionPagePanel';
+import { UpcomingTab } from '../_components/UpcomingTab';
+import sessionsMeta from '../SessionsPage.stories';
 import { SessionDetailContent } from './_components/SessionDetailContent';
 import {
   Cancelled as CancelledContent,
@@ -18,6 +23,9 @@ import {
 
 import type { Meta, StoryObj } from '@storybook/react';
 
+const SESSION_ID = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
+const HISTORY_QUERY = { roles: 'keeper' };
+
 const meta = {
   title: 'Pages/Sessions/詳細',
   component: SessionDetailContent,
@@ -25,32 +33,64 @@ const meta = {
     layout: 'fullscreen',
     nextjs: {
       appDirectory: true,
-      navigation: { pathname: '/sessions/01ARZ3NDEKTSV4RRFFQ69G5FAV' },
+      navigation: { pathname: `/sessions/${SESSION_ID}` },
     },
   },
-  args: { ...DefaultContent.args, isStandalone: true },
+  args: DefaultContent.args,
+  render: (args) => (
+    <SessionDetailContent
+      {...args}
+      session={{ ...args.session, gameSessionId: SESSION_ID }}
+    />
+  ),
   decorators: [
-    (Story, context) => (
-      <PageStoryFrame
-        user={
-          context.args.currentUserId === null
-            ? null
-            : {
-                ...pageStoryUser,
-                userId: context.args.currentUserId ?? pageStoryUser.userId,
-              }
-        }
-      >
-        <SessionWorkspace basePath="/sessions" detail={null}>
+    (Story, { args, parameters }) => {
+      const fromHistory = parameters.fromHistory === true;
+      const userId = args.currentUserId;
+      return (
+        <SessionBrowseStoryFrame
+          basePath={fromHistory ? '/sessions/history' : '/sessions'}
+          user={isNil(userId) ? null : { ...pageStoryUser, userId }}
+          searchParams={
+            fromHistory
+              ? new URLSearchParams(HISTORY_QUERY).toString()
+              : undefined
+          }
+          list={
+            isNil(userId) ? (
+              <LoginPrompt
+                message={
+                  fromHistory
+                    ? '参加履歴を確認するにはログインが必要です'
+                    : '参加予定を確認するにはログインが必要です'
+                }
+              />
+            ) : (
+              <SessionPagePanel
+                title={fromHistory ? 'セッション履歴' : 'セッション'}
+              >
+                {fromHistory ? (
+                  <HistoryTab {...historyMeta.args} viewerId={userId} />
+                ) : (
+                  <UpcomingTab {...sessionsMeta.args} viewerId={userId} />
+                )}
+              </SessionPagePanel>
+            )
+          }
+        >
           <Story />
-        </SessionWorkspace>
-      </PageStoryFrame>
-    ),
+        </SessionBrowseStoryFrame>
+      );
+    },
   ],
+  globals: { viewport: { value: 'desktop1920', isRotated: false } },
 } satisfies Meta<typeof SessionDetailContent>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
+export const Mobile: Story = {
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
 export const AsParticipant: Story = ParticipantContent;
 export const AsGuest: Story = GuestContent;
 export const Empty: Story = EmptyContent;
@@ -61,10 +101,11 @@ export const Completed: Story = CompletedContent;
 export const FromHistory: Story = {
   ...Completed,
   parameters: {
+    fromHistory: true,
     nextjs: {
       navigation: {
-        pathname: '/sessions/history/01ARZ3NDEKTSV4RRFFQ69G5FAV',
-        query: { roles: 'keeper' },
+        pathname: `/sessions/history/${SESSION_ID}`,
+        query: HISTORY_QUERY,
       },
     },
   },
