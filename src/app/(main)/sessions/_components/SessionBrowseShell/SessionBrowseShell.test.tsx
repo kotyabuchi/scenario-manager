@@ -98,6 +98,38 @@ describe('SessionBrowseShell', () => {
     expect(detailPane).not.toHaveClass(twoPaneStyles.detailPaneSlideIn);
   });
 
+  it('履歴の詳細ルートでは履歴の一覧と詳細の両方を表示する', () => {
+    const historyPath = '/sessions/history';
+    window.history.replaceState(
+      {},
+      '',
+      `${historyPath}/01ARZ3NDEKTSV4RRFFQ69G5FAV`,
+    );
+    render(
+      <SessionBrowseShell
+        basePath={historyPath}
+        list={<SessionPagePanel title="セッション履歴" />}
+      >
+        <h1>星降る夜の約束</h1>
+      </SessionBrowseShell>,
+    );
+
+    const listPane = screen.getByRole('region', { name: 'セッション一覧' });
+    const detailPane = screen.getByRole('region', { name: 'セッション詳細' });
+    expect(
+      within(listPane).getByRole('heading', {
+        name: 'セッション履歴',
+        level: 2,
+      }),
+    ).toBeVisible();
+    expect(
+      within(detailPane).getByRole('heading', {
+        name: '星降る夜の約束',
+        level: 1,
+      }),
+    ).toBeVisible();
+  });
+
   it('一覧から詳細へ遷移すると、一覧の要素を保持して詳細をスライドする', () => {
     const list = <p>募集の検索結果</p>;
     const { rerender } = render(

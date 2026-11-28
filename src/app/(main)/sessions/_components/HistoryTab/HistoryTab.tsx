@@ -3,21 +3,22 @@
 import { useMemo } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { useQueryStates } from 'nuqs';
+import { isNil } from 'ramda';
 
 import {
   buildHistoryApiQueryString,
   historyListQueryOptions,
 } from '../../listQueries';
 import { toListQuery } from '../../routeState';
-import { searchParamsParsers } from '../../searchParams';
+import { historySearchParamsParsers } from '../../searchParams';
 import { EmptyState } from '../EmptyState';
 import { FilterPanel } from '../FilterPanel';
 import { SessionList } from '../SessionList';
 import { SessionLoadMore } from '../SessionLoadMore/SessionLoadMore';
-import { useInitialSessionListData } from '../useInitialSessionListData';
 import * as styles from './styles';
 
 import { SearchQueryLengthAlert } from '@/components/blocks/SearchQueryLengthAlert';
+import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { Select } from '@/components/elements/select/select';
 import { useSearchQueryLengthError } from '@/hooks/useSearchQueryLengthError';
 import { isSearchQueryTooLong } from '@/lib/searchQueryLength';
@@ -26,10 +27,8 @@ import type { Route } from 'next';
 import type { SelectValueChangeDetails } from '@/components/elements/select/select';
 import type {
   HistorySortOption,
-  MySessionWithRole,
   RoleFilterValue,
   ScenarioSystem,
-  SearchResult,
   StatusFilterValue,
 } from '../../interface';
 
@@ -51,25 +50,20 @@ type HistoryTabProps = {
   viewerId?: string | null;
   fetcher?: typeof fetch;
   systems: ScenarioSystem[];
-  initialResult: SearchResult<MySessionWithRole>;
-  initialRoles: RoleFilterValue[];
-  initialStatuses: StatusFilterValue[];
-  initialSystems: string[];
 };
 
-export const HistoryTab = ({
-  systems,
-  initialResult,
-  viewerId,
-  fetcher,
-}: HistoryTabProps) => {
+export const HistoryTab = ({ systems, viewerId, fetcher }: HistoryTabProps) => {
+  const { isListVisible } = useTwoPaneState();
   const queryClient = useQueryClient();
 
-  const [queryParams, setQueryParams] = useQueryStates(searchParamsParsers, {
-    history: 'push',
-    scroll: false,
-    shallow: true,
-  });
+  const [queryParams, setQueryParams] = useQueryStates(
+    historySearchParamsParsers,
+    {
+      history: 'push',
+      scroll: false,
+      shallow: true,
+    },
+  );
 
   const currentRoles = queryParams.roles.filter(
     (role): role is RoleFilterValue =>
@@ -88,20 +82,19 @@ export const HistoryTab = ({
   );
   const { queryLengthErrorId, reportQueryLengthResult } =
     useSearchQueryLengthError(query);
-  const options = historyListQueryOptions(viewerId ?? null, query, fetcher);
-  const initialData = useInitialSessionListData(
-    options.queryKey,
-    () => initialResult,
-  );
   const {
     data,
+    isPending,
     isFetching,
     isFetchingNextPage,
     isError,
     hasNextPage,
     fetchNextPage,
     refetch,
-  } = useInfiniteQuery({ ...options, initialData });
+  } = useInfiniteQuery({
+    ...historyListQueryOptions(viewerId ?? null, query, fetcher),
+    enabled: isListVisible,
+  });
   const sessions = useMemo(
     () => data?.pages.flatMap((page) => page.sessions) ?? [],
     [data],
@@ -162,7 +155,6 @@ export const HistoryTab = ({
 
   return (
     <>
-      {/* フィルターパネルはタブバー直下（コンテンツエリアの外） */}
       <FilterPanel
         systems={systems}
         selectedRoles={currentRoles}
@@ -207,8 +199,10 @@ export const HistoryTab = ({
             </button>
           </div>
         )}
-        {isFetching && <output>読み込み中</output>}
-        {!isFetching && !isError && sessions.length === 0 ? (
+        {(isFetching || (isPending && isListVisible)) && (
+          <output>読み込み中</output>
+        )}
+        {!isNil(data) && !isFetching && !isError && sessions.length === 0 ? (
           <EmptyState type="history" />
         ) : (
           <>

@@ -14,6 +14,8 @@ import {
 } from '../../searchParams';
 import * as styles from './styles';
 
+import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
+
 import type { Route } from 'next';
 import type { CalendarSession } from '../../interface';
 
@@ -56,6 +58,7 @@ export const CalendarView = ({
   fetcher = fetch,
   viewerId = null,
 }: CalendarViewProps) => {
+  const { isListVisible } = useTwoPaneState();
   const todayParts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Tokyo',
     year: 'numeric',
@@ -87,7 +90,7 @@ export const CalendarView = ({
   };
   const { data, isFetching, isError, isPlaceholderData, refetch } = useQuery({
     ...calendarQueryOptions(viewerId, currentYear, currentMonth + 1, fetcher),
-    enabled: remote,
+    enabled: remote && isListVisible,
   });
   // 前月の予定は、日付が重なる月またぎのセルにも表示しない。
   const remoteSessions = isPlaceholderData ? undefined : data?.sessions;

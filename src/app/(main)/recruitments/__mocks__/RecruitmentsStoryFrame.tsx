@@ -1,12 +1,11 @@
-import { PageStoryFrame } from '../../../../../.storybook/components/PageStoryFrame';
+import { SessionBrowseStoryFrame } from '../../sessions/__mocks__/SessionBrowseStoryFrame';
 import {
   createPublicSession,
   createScenarioSystem,
 } from '../../sessions/__mocks__/sessionMocks';
-import { SessionBrowseShell } from '../../sessions/_components/SessionBrowseShell/SessionBrowseShell';
 import { SessionPagePanel } from '../../sessions/_components/SessionPagePanel';
 
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps } from 'react';
 import type { PublicTab } from '../../sessions/_components/PublicTab';
 
 export const recruitmentId = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
@@ -50,29 +49,24 @@ export const RecruitmentsStoryFrame = ({
   user,
   list,
   children,
-}: {
-  user: Exclude<ComponentProps<typeof PageStoryFrame>['user'], undefined>;
-  list: ReactNode;
-  children: ReactNode;
-}) => (
-  <PageStoryFrame user={user}>
-    <SessionBrowseShell
-      basePath="/recruitments"
-      list={
-        <SessionPagePanel
-          title="募集"
-          description="参加するセッションを見つける"
-          createAction={{
-            href: '/sessions/new',
-            label: 'セッションを募集',
-            compactLabel: '募集作成',
-          }}
-        >
-          {list}
-        </SessionPagePanel>
-      }
-    >
-      {children}
-    </SessionBrowseShell>
-  </PageStoryFrame>
+}: Omit<ComponentProps<typeof SessionBrowseStoryFrame>, 'basePath'>) => (
+  <SessionBrowseStoryFrame
+    user={user}
+    basePath="/recruitments"
+    list={
+      <SessionPagePanel
+        title="募集"
+        description="参加するセッションを見つける"
+        createAction={{
+          href: '/sessions/new',
+          label: 'セッションを募集',
+          compactLabel: '募集作成',
+        }}
+      >
+        {list}
+      </SessionPagePanel>
+    }
+  >
+    {children}
+  </SessionBrowseStoryFrame>
 );

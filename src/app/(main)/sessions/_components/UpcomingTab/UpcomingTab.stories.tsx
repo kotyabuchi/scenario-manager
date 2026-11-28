@@ -1,4 +1,3 @@
-import { userEvent, within } from '@storybook/test';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 
 import { createMySession } from '../../__mocks__/sessionMocks';
@@ -6,10 +5,14 @@ import { UpcomingTab } from './UpcomingTab';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
-const scheduled = {
-  sessions: [createMySession({ scheduleDate: '2026-11-01T20:00:00' })],
-  totalCount: 2,
-};
+const scheduled = [
+  createMySession({ scheduleDate: '2026-11-01T20:00:00' }),
+  createMySession({
+    gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAW',
+    sessionName: '星降る夜の約束',
+    scheduleDate: '2026-11-03T21:00:00',
+  }),
+];
 const empty = { sessions: [], totalCount: 0 };
 const meta = {
   title: 'Pages/Sessions/一覧/Components/UpcomingTab',
@@ -22,32 +25,35 @@ const meta = {
     ),
   ],
   args: {
-    initialResult: scheduled,
-    initialScheduledResult: scheduled,
-    initialUnscheduledResult: empty,
     viewerId: 'story',
-    fetcher: async () => new Response(JSON.stringify(empty), { status: 200 }),
+    fetcher: async (input) => {
+      const { pathname, searchParams } = new URL(
+        String(input),
+        'http://storybook.local',
+      );
+      if (pathname === '/api/sessions/calendar') {
+        return Response.json({ sessions: scheduled, unscheduledSessions: [] });
+      }
+      if (searchParams.get('group') === 'unscheduled') {
+        return Response.json(empty);
+      }
+      const index = searchParams.get('offset') === '0' ? 0 : 1;
+      return Response.json({
+        sessions: scheduled.slice(index, index + 1),
+        totalCount: scheduled.length,
+      });
+    },
   },
 } satisfies Meta<typeof UpcomingTab>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 export const Empty: Story = {
-  args: { initialResult: empty, initialScheduledResult: empty },
+  args: { fetcher: async () => Response.json(empty) },
 };
 export const Loading: Story = {
   args: { fetcher: () => new Promise<Response>(() => {}) },
-  play: async ({ canvasElement }) => {
-    await userEvent.click(
-      within(canvasElement).getByRole('button', { name: /もっと見る/ }),
-    );
-  },
 };
 export const Failed: Story = {
   args: { fetcher: async () => new Response(null, { status: 500 }) },
-  play: async ({ canvasElement }) => {
-    await userEvent.click(
-      within(canvasElement).getByRole('button', { name: /もっと見る/ }),
-    );
-  },
 };

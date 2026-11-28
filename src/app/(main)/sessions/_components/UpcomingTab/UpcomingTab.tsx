@@ -16,27 +16,20 @@ import { CalendarView } from '../CalendarView';
 import { EmptyState } from '../EmptyState';
 import { SessionList } from '../SessionList';
 import { SessionLoadMore } from '../SessionLoadMore/SessionLoadMore';
-import { useInitialSessionListData } from '../useInitialSessionListData';
 import * as styles from './styles';
 
+import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { Select } from '@/components/elements/select/select';
 import { ToggleGroup } from '@/components/elements/toggle-group/toggle-group';
 
 import type { Route } from 'next';
 import type { SelectValueChangeDetails } from '@/components/elements/select/select';
 import type { ToggleItem } from '@/components/elements/toggle-group/toggle-group';
-import type {
-  MySessionWithRole,
-  SearchResult,
-  UpcomingSortOption,
-} from '../../interface';
+import type { MySessionWithRole, UpcomingSortOption } from '../../interface';
 
 type UpcomingTabProps = {
   viewerId?: string | null;
   fetcher?: typeof fetch;
-  initialResult: SearchResult<MySessionWithRole>;
-  initialScheduledResult?: SearchResult<MySessionWithRole>;
-  initialUnscheduledResult?: SearchResult<MySessionWithRole>;
 };
 
 const viewToggleItems: ToggleItem[] = [
@@ -44,57 +37,30 @@ const viewToggleItems: ToggleItem[] = [
   { value: 'calendar', item: <Calendar size={18} />, label: 'カレンダー表示' },
 ];
 
-export const UpcomingTab = ({
-  initialResult,
-  initialScheduledResult,
-  initialUnscheduledResult,
-  viewerId,
-  fetcher,
-}: UpcomingTabProps) => {
+export const UpcomingTab = ({ viewerId, fetcher }: UpcomingTabProps) => {
+  const { isListVisible } = useTwoPaneState();
   const queryClient = useQueryClient();
   const [queryParams, setQueryParams] = useQueryStates(
     upcomingSearchParamsParsers,
     { history: 'push', scroll: false, shallow: true },
   );
-  const scheduledOptions = upcomingListQueryOptions(
-    viewerId ?? null,
-    queryParams.upcomingSort,
-    'scheduled',
-    fetcher,
-  );
-  const unscheduledOptions = upcomingListQueryOptions(
-    viewerId ?? null,
-    queryParams.upcomingSort,
-    'unscheduled',
-    fetcher,
-  );
-  const scheduledInitialData = useInitialSessionListData(
-    scheduledOptions.queryKey,
-    () => {
-      if (!isNil(initialScheduledResult)) return initialScheduledResult;
-      const sessions = initialResult.sessions.filter(
-        (session) => !isNil(session.scheduleDate),
-      );
-      return { sessions, totalCount: sessions.length };
-    },
-  );
-  const unscheduledInitialData = useInitialSessionListData(
-    unscheduledOptions.queryKey,
-    () => {
-      if (!isNil(initialUnscheduledResult)) return initialUnscheduledResult;
-      const sessions = initialResult.sessions.filter((session) =>
-        isNil(session.scheduleDate),
-      );
-      return { sessions, totalCount: sessions.length };
-    },
-  );
   const scheduled = useInfiniteQuery({
-    ...scheduledOptions,
-    initialData: scheduledInitialData,
+    ...upcomingListQueryOptions(
+      viewerId ?? null,
+      queryParams.upcomingSort,
+      'scheduled',
+      fetcher,
+    ),
+    enabled: isListVisible,
   });
   const unscheduled = useInfiniteQuery({
-    ...unscheduledOptions,
-    initialData: unscheduledInitialData,
+    ...upcomingListQueryOptions(
+      viewerId ?? null,
+      queryParams.upcomingSort,
+      'unscheduled',
+      fetcher,
+    ),
+    enabled: isListVisible,
   });
   const scheduledSessions = useMemo(
     () => scheduled.data?.pages.flatMap((page) => page.sessions) ?? [],
@@ -194,8 +160,11 @@ export const UpcomingTab = ({
               </button>
             </div>
           )}
-          {scheduled.isFetching && <output>読み込み中</output>}
-          {!scheduled.isFetching &&
+          {(scheduled.isFetching || (scheduled.isPending && isListVisible)) && (
+            <output>読み込み中</output>
+          )}
+          {!isNil(scheduled.data) &&
+          !scheduled.isFetching &&
           !scheduled.isError &&
           scheduledSessions.length === 0 ? (
             <EmptyState type="upcoming" />
@@ -238,8 +207,12 @@ export const UpcomingTab = ({
             </button>
           </div>
         )}
-        {unscheduled.isFetching && <output>読み込み中</output>}
-        {!unscheduled.isFetching &&
+        {(unscheduled.isFetching ||
+          (unscheduled.isPending && isListVisible)) && (
+          <output>読み込み中</output>
+        )}
+        {!isNil(unscheduled.data) &&
+        !unscheduled.isFetching &&
         !unscheduled.isError &&
         unscheduledSessions.length === 0 ? (
           <p>日程未定のセッションはありません</p>

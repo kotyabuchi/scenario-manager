@@ -15,6 +15,7 @@ import {
   createQueryTestWrapper,
   createTestQueryClient,
 } from '@/__tests__/helpers/queryClient';
+import { TwoPaneStateContext } from '@/components/blocks/TwoPaneLayout';
 
 const calendarResponse = (name: string, date: string) =>
   new Response(
@@ -35,6 +36,31 @@ afterEach(() => {
   cleanup();
 });
 describe('月表示の取得', () => {
+  it('詳細ルートで一覧が非表示の間は取得せず、一覧が見えると月の予定を取得する', async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(calendarResponse('月末予定', '2026-11-30'));
+    const view = (isListVisible: boolean) => (
+      <TwoPaneStateContext.Provider
+        value={{ isDetailOpen: true, isListVisible, openedInApp: false }}
+      >
+        <CalendarView sessions={[]} remote fetcher={fetcher} />
+      </TwoPaneStateContext.Provider>
+    );
+
+    const { rerender } = render(view(false), {
+      wrapper: createQueryTestWrapper({
+        queryClient: createTestQueryClient(),
+        searchParams: '?month=2026-11',
+      }),
+    });
+    expect(fetcher).not.toHaveBeenCalled();
+
+    rerender(view(true));
+    expect(await screen.findByText('月末予定')).toBeTruthy();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
   it('選択した日とカレンダーの条件を詳細リンクに載せる', async () => {
     const fetcher = vi
       .fn<typeof fetch>()

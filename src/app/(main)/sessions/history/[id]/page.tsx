@@ -1,4 +1,7 @@
+import { notFound } from 'next/navigation';
+
 import { SessionDetailRoute } from '../../../recruitments/SessionDetailRoute';
+import { getSessionListPath } from '../../routeState';
 
 import type { Metadata } from 'next';
 
@@ -12,5 +15,7 @@ export default async function SessionHistoryDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <SessionDetailRoute id={id} isStandalone />;
+  if (getSessionListPath(`/sessions/history/${id}`) !== '/sessions/history')
+    notFound();
+  return <SessionDetailRoute id={id} />;
 }

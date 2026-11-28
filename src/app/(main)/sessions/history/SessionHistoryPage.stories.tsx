@@ -1,7 +1,5 @@
-import {
-  PageStoryFrame,
-  pageStoryUser,
-} from '../../../../../.storybook/components/PageStoryFrame';
+import { pageStoryUser } from '../../../../../.storybook/components/PageStoryFrame';
+import { SessionBrowseStoryFrame } from '../__mocks__/SessionBrowseStoryFrame';
 import { HistoryTab } from '../_components/HistoryTab';
 import historyMeta, {
   Empty as EmptyContent,
@@ -10,9 +8,12 @@ import historyMeta, {
 } from '../_components/HistoryTab/HistoryTab.stories';
 import { LoginPrompt } from '../_components/LoginPrompt';
 import { SessionPagePanel } from '../_components/SessionPagePanel';
-import { SessionWorkspace } from '../_components/SessionWorkspace/SessionWorkspace';
+import { SessionDetailContent } from '../[id]/_components/SessionDetailContent';
+import { Completed as DetailContent } from '../[id]/_components/SessionDetailContent.stories';
 
 import type { Meta, StoryObj } from '@storybook/react';
+
+const selectedId = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
 
 const meta = {
   title: 'Pages/Sessions/履歴',
@@ -27,11 +28,11 @@ const meta = {
   args: { ...historyMeta.args, viewerId: pageStoryUser.userId },
   decorators: [
     (Story, context) => (
-      <PageStoryFrame
+      <SessionBrowseStoryFrame
+        basePath="/sessions/history"
         user={context.parameters.isGuest === true ? null : pageStoryUser}
-      >
-        <SessionWorkspace basePath="/sessions" detail={null}>
-          {context.parameters.isGuest === true ? (
+        list={
+          context.parameters.isGuest === true ? (
             <LoginPrompt message="参加履歴を確認するにはログインが必要です" />
           ) : (
             <SessionPagePanel
@@ -40,15 +41,35 @@ const meta = {
             >
               <Story />
             </SessionPagePanel>
-          )}
-        </SessionWorkspace>
-      </PageStoryFrame>
+          )
+        }
+      >
+        {context.parameters.showDetail === true ? (
+          <SessionDetailContent
+            {...DetailContent.args}
+            session={{
+              ...DetailContent.args.session,
+              gameSessionId: selectedId,
+            }}
+          />
+        ) : null}
+      </SessionBrowseStoryFrame>
     ),
   ],
+  globals: { viewport: { value: 'desktop1920', isRotated: false } },
 } satisfies Meta<typeof HistoryTab>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
+export const Mobile: Story = {
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
+export const DetailOpen: Story = {
+  parameters: {
+    showDetail: true,
+    nextjs: { navigation: { pathname: `/sessions/history/${selectedId}` } },
+  },
+};
 export const Empty: Story = EmptyContent;
 export const Loading: Story = LoadingContent;
 export const Failed: Story = FailedContent;
