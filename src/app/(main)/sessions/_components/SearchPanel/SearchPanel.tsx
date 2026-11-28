@@ -29,7 +29,7 @@ type SearchPanelProps = {
   dateFrom: string;
   dateTo: string;
   scenarioName: string;
-  onSearch: (values: SearchFormValues) => void;
+  onSearch: (values: SearchFormValues) => boolean;
 };
 
 const phaseItems = [
@@ -132,13 +132,9 @@ export const SearchPanel = ({
     value: s.systemId,
   }));
 
-  const onSubmit = (data: SearchFormValues) => {
-    onSearch(data);
-  };
-
   return (
     <form
-      onSubmit={handleSubmit(onSubmit, () => setIsExpanded(true))}
+      onSubmit={handleSubmit(onSearch, () => setIsExpanded(true))}
       className={styles.searchPanel}
     >
       <label

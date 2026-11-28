@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { FadersHorizontal } from '@phosphor-icons/react/ssr';
 
 import * as styles from './styles';
@@ -10,11 +9,15 @@ import { Button } from '@/components/elements/button/button';
 import { Modal } from '@/components/elements/modal';
 import { underlineLabel } from '@/styles/interaction';
 
+import type { ReactNode } from 'react';
 import type { ScenarioFiltersProps } from './ScenarioFilters';
 
 type ScenarioFilterSheetProps = ScenarioFiltersProps & {
   /** 現在の検索結果の件数（閉じるボタンの表記に使う） */
   totalCount: number;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  queryLengthAlert: ReactNode;
 };
 
 /**
@@ -33,15 +36,17 @@ export const ScenarioFilterSheet = ({
   totalCount,
   categoryCounts,
   onRequireLogin,
+  open,
+  onOpenChange,
+  queryLengthAlert,
 }: ScenarioFilterSheetProps) => {
-  const [isOpen, setIsOpen] = useState(false);
   const { activeFilterCount } = filterState;
 
   return (
     <>
       <button
         type="button"
-        onClick={() => setIsOpen(true)}
+        onClick={() => onOpenChange(true)}
         className={styles.sheetTriggerClassName}
       >
         <FadersHorizontal size={14} aria-hidden="true" />
@@ -54,8 +59,8 @@ export const ScenarioFilterSheet = ({
         )}
       </button>
       <Modal
-        open={isOpen}
-        onOpenChange={({ open }) => setIsOpen(open)}
+        open={open}
+        onOpenChange={(details) => onOpenChange(details.open)}
         title="絞り込み"
         mobileSheet
         footer={
@@ -75,13 +80,14 @@ export const ScenarioFilterSheet = ({
               type="button"
               status="primary"
               size="sm"
-              onClick={() => setIsOpen(false)}
+              onClick={() => onOpenChange(false)}
             >
               {totalCount}件を表示
             </Button>
           </>
         }
       >
+        {queryLengthAlert}
         <FilterPanel
           key={resetKey}
           variant="panel"

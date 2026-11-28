@@ -9,12 +9,16 @@ import {
   DEFAULT_FILTER,
   type FilterParams,
   filterParsers,
+  getEncodedListSearchQuery,
 } from '@/app/(main)/scenarios/searchParams';
+import { useSearchQueryLengthError } from '@/hooks/useSearchQueryLengthError';
+import { isSearchQueryTooLong } from '@/lib/searchQueryLength';
 
 import type { FilterOptionGroup, FilterOptionState } from './interface';
 
 type FilterDraftOptions = {
   onCommit?: (next: FilterParams) => void;
+  serializeQuery?: (next: FilterParams) => string;
 };
 
 /**
@@ -23,7 +27,10 @@ type FilterDraftOptions = {
  * - 「検索」ボタンで commit() → 確定条件を呼び出し元に渡して URL に一括反映
  * - ブラウザ戻る/進むで URL が変わった場合、ドラフトも同期
  */
-export const useFilterDraft = ({ onCommit }: FilterDraftOptions = {}) => {
+export const useFilterDraft = ({
+  onCommit,
+  serializeQuery = getEncodedListSearchQuery,
+}: FilterDraftOptions = {}) => {
   // 確定状態（URL と同期）
   const [committed, setCommitted] = useQueryStates(filterParsers, {
     history: 'push',
@@ -33,6 +40,12 @@ export const useFilterDraft = ({ onCommit }: FilterDraftOptions = {}) => {
 
   // ドラフト状態（ローカルのみ）
   const [draft, setDraft] = useState<FilterParams>(committed);
+  const committedQuery = useMemo(
+    () => serializeQuery(committed),
+    [committed, serializeQuery],
+  );
+  const { queryLengthErrorId, reportQueryLengthResult, clearQueryLengthError } =
+    useSearchQueryLengthError(committedQuery);
 
   // URL 変更時にドラフトを同期（ブラウザ戻る/進む対応）。
   useEffect(() => {
@@ -79,29 +92,46 @@ export const useFilterDraft = ({ onCommit }: FilterDraftOptions = {}) => {
 
   // --- 確定操作 ---
 
-  const commit = useCallback(() => {
-    onCommit?.(draft);
-    setCommitted(draft);
-  }, [draft, onCommit, setCommitted]);
+  const validateQueryLength = useCallback(
+    (query: string) => {
+      const isValid = !isSearchQueryTooLong(query);
+      reportQueryLengthResult(isValid);
+      return isValid;
+    },
+    [reportQueryLengthResult],
+  );
+
+  const commitFilter = useCallback(
+    (next: FilterParams) => {
+      if (!validateQueryLength(serializeQuery(next))) return false;
+      onCommit?.(next);
+      void setCommitted(next);
+      return true;
+    },
+    [onCommit, serializeQuery, setCommitted, validateQueryLength],
+  );
+
+  const commit = useCallback(() => commitFilter(draft), [commitFilter, draft]);
 
   /**
    * 確定済みの条件に差分を当てて即座に確定する（適用中の条件チップを外す等）。
    * 絞り込みパネルで編集中の未確定の条件は破棄する。
    */
   const commitWith = useCallback(
-    (patch: Partial<FilterParams>) => {
+    (patch: Partial<FilterParams>): boolean => {
       const next: FilterParams = { ...committed, ...patch };
+      if (!commitFilter(next)) return false;
       setDraft(next);
-      onCommit?.(next);
-      setCommitted(next);
+      return true;
     },
-    [committed, onCommit, setCommitted],
+    [commitFilter, committed],
   );
 
   /** 未確定のドラフトを捨て、確定済みの条件に戻す（絞り込みパネルを適用せず閉じたとき） */
   const revert = useCallback(() => {
     setDraft(committed);
-  }, [committed]);
+    clearQueryLengthError();
+  }, [clearQueryLengthError, committed]);
 
   // --- 算出値 ---
 
@@ -150,6 +180,10 @@ export const useFilterDraft = ({ onCommit }: FilterDraftOptions = {}) => {
     commitWith,
     revert,
     isDirty,
+    queryLengthErrorId,
+    validateQueryLength,
+    reportQueryLengthResult,
+    clearQueryLengthError,
   };
 };
 

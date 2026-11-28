@@ -41,7 +41,7 @@ export const Default: Story = {
     dateFrom: '',
     dateTo: '',
     scenarioName: '',
-    onSearch: fn(),
+    onSearch: fn(() => true),
   },
 };
 
@@ -59,6 +59,6 @@ export const WithFilters: Story = {
     dateFrom: '2026-03-01',
     dateTo: '2026-03-31',
     scenarioName: '深淵の呼び声',
-    onSearch: fn(),
+    onSearch: fn(() => true),
   },
 };

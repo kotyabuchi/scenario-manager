@@ -1,6 +1,13 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -18,6 +25,7 @@ import {
   createTestQueryClient,
 } from '@/__tests__/helpers/queryClient';
 import { getQueryClient } from '@/lib/queryClient';
+import { SEARCH_QUERY_TOO_LONG_MESSAGE } from '@/lib/searchQueryLength';
 
 import type { UrlUpdateEvent } from 'nuqs/adapters/testing';
 import type { PublicSearchResult } from '../../interface';
@@ -65,10 +73,42 @@ const setup = () => {
     await user.type(input, keyword);
     await user.click(screen.getByRole('button', { name: 'この条件で検索' }));
   };
-  return { fetcher, onUrlUpdate, queryClient, search };
+  return { fetcher, onUrlUpdate, queryClient, search, user };
 };
 
-describe('PublicTab', () => {
+// Ark UI の検索パネルを jsdom で描画して操作するため、並列実行の負荷で既定の 5 秒を超えることがある。
+describe('PublicTab', { timeout: 15_000 }, () => {
+  it('上限を超えるキーワードでは取得せず、URLと結果を保つ', async () => {
+    const { fetcher, onUrlUpdate, search, user } = setup();
+    const keyword = 'あ'.repeat(900);
+    const input = screen.getByRole('searchbox', { name: 'シナリオ名' });
+    const filterToggle = screen.getByRole('button', { name: '詳細フィルター' });
+    await user.click(filterToggle);
+    fireEvent.change(input, { target: { value: keyword } });
+    await user.click(screen.getByRole('button', { name: 'この条件で検索' }));
+
+    const firstAlert = await screen.findByRole('alert');
+    expect(firstAlert).toHaveTextContent(SEARCH_QUERY_TOO_LONG_MESSAGE);
+    expect(input).toHaveValue(keyword);
+    expect(filterToggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('最初の募集')).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: 'この条件で検索' }));
+    await waitFor(() => expect(firstAlert).not.toBeInTheDocument());
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      SEARCH_QUERY_TOO_LONG_MESSAGE,
+    );
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(onUrlUpdate).not.toHaveBeenCalled();
+
+    fetcher.mockResolvedValueOnce(Response.json(result('港町の募集')));
+    await search('港町');
+
+    expect(await screen.findByText('港町の募集')).toBeVisible();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
+  });
+
   it('検索の確定で先に取得を1回だけ始め、shallow で URL に書く', async () => {
     const { fetcher, onUrlUpdate, queryClient, search } = setup();
     const request = Promise.withResolvers<Response>();

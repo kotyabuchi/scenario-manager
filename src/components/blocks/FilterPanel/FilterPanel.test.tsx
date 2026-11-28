@@ -1,4 +1,11 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NuqsTestingAdapter, type UrlUpdateEvent } from 'nuqs/adapters/testing';
 import { describe, expect, it, vi } from 'vitest';
@@ -7,6 +14,7 @@ import { FilterPanel } from './FilterPanel';
 import { useFilterDraft } from './useFilterDraft';
 import { useFilterState } from './useFilterState';
 
+import type { PropsWithChildren } from 'react';
 import type { ScenarioCategoryCounts } from '@/app/(main)/scenarios/interface';
 
 const LOGGED_IN_CATEGORY_COUNTS: ScenarioCategoryCounts = {
@@ -91,7 +99,62 @@ const setup = (query = '') => {
   };
 };
 
+const setupImmediateState = () => {
+  const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
+  const onValidationResult = vi.fn();
+  const { result } = renderHook(() => useFilterState({ onValidationResult }), {
+    wrapper: ({ children }: PropsWithChildren) => (
+      <NuqsTestingAdapter
+        hasMemory
+        searchParams="?systems=coc"
+        onUrlUpdate={onUrlUpdate}
+      >
+        {children}
+      </NuqsTestingAdapter>
+    ),
+  });
+  return { result, onUrlUpdate, onValidationResult };
+};
+
 describe('FilterPanelの即時適用モード', () => {
+  it('描画を挟まずにタグを2回変更すると両方がURLに残る', async () => {
+    const { result, onUrlUpdate } = setupImmediateState();
+    const { setOption } = result.current;
+
+    act(() => {
+      setOption('tags', 'horror', 'include');
+      setOption('tags', 'mystery', 'include');
+    });
+
+    await waitFor(() =>
+      expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('tags')).toBe(
+        'horror,mystery',
+      ),
+    );
+    expect(result.current.params.tags).toEqual(['horror', 'mystery']);
+  });
+
+  it('上限を超えるタグの追加はURLを変えずエラーを通知する', async () => {
+    vi.useFakeTimers();
+    try {
+      const { result, onUrlUpdate, onValidationResult } = setupImmediateState();
+
+      await act(async () => {
+        result.current.setOption('tags', 'あ'.repeat(900), 'include');
+        await vi.runAllTimersAsync();
+      });
+
+      expect(onUrlUpdate).not.toHaveBeenCalled();
+      expect(onValidationResult).toHaveBeenCalledExactlyOnceWith(
+        false,
+        expect.objectContaining({ systems: ['coc'], tags: [] }),
+      );
+      expect(result.current.params.tags).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('クリックとSpaceで指定なし・含む・除外を巡り、次の操作を読み上げられる', async () => {
     const { user, onUrlUpdate } = setup();
     const row = screen.getByRole('checkbox', { name: 'グロ（指定なし）' });
@@ -299,6 +362,85 @@ describe('FilterPanelの即時適用モード', () => {
 });
 
 describe('FilterPanelのドラフトモード', () => {
+  it('上限超過ではドラフトを保持し、短い条件の確定でエラーを消す', async () => {
+    const onCommit = vi.fn();
+    const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
+    const { result } = renderHook(() => useFilterDraft({ onCommit }), {
+      wrapper: ({ children }: PropsWithChildren) => (
+        <NuqsTestingAdapter
+          hasMemory
+          searchParams="?systems=coc"
+          onUrlUpdate={onUrlUpdate}
+        >
+          {children}
+        </NuqsTestingAdapter>
+      ),
+    });
+    const longTagId = 'あ'.repeat(900);
+
+    act(() => result.current.setOption('tags', longTagId, 'include'));
+    act(() => expect(result.current.commit()).toBe(false));
+
+    expect(onCommit).not.toHaveBeenCalled();
+    expect(onUrlUpdate).not.toHaveBeenCalled();
+    expect(result.current.committed.tags).toEqual([]);
+    expect(result.current.draft.tags).toEqual([longTagId]);
+    const firstFailureId = result.current.queryLengthErrorId;
+    expect(firstFailureId).not.toBeNull();
+
+    act(() => expect(result.current.commitWith({ q: longTagId })).toBe(false));
+    expect(result.current.queryLengthErrorId).not.toBe(firstFailureId);
+    expect(result.current.queryLengthErrorId).not.toBeNull();
+    expect(result.current.draft.tags).toEqual([longTagId]);
+    expect(onCommit).not.toHaveBeenCalled();
+    expect(onUrlUpdate).not.toHaveBeenCalled();
+
+    act(() => {
+      result.current.setOption('tags', longTagId, 'none');
+      result.current.setOption('tags', 'horror', 'include');
+    });
+    act(() => expect(result.current.commit()).toBe(true));
+
+    expect(onCommit).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ systems: ['coc'], tags: ['horror'] }),
+    );
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
+    expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('tags')).toBe(
+      'horror',
+    );
+    expect(result.current.queryLengthErrorId).toBeNull();
+  });
+
+  it('URLの条件が変わったときとドラフトを取り消したときはエラーを消す', () => {
+    let searchParams = '?systems=coc';
+    const { result, rerender } = renderHook(() => useFilterDraft(), {
+      wrapper: ({ children }: PropsWithChildren) => (
+        <NuqsTestingAdapter hasMemory searchParams={searchParams}>
+          {children}
+        </NuqsTestingAdapter>
+      ),
+    });
+    const reject = () =>
+      act(() => {
+        expect(result.current.commitWith({ q: 'あ'.repeat(900) })).toBe(false);
+      });
+
+    reject();
+    expect(result.current.queryLengthErrorId).not.toBeNull();
+    act(() => result.current.revert());
+    expect(result.current.queryLengthErrorId).toBeNull();
+
+    reject();
+    searchParams = '?systems=emoklore';
+    rerender();
+    expect(result.current.committed.systems).toEqual(['emoklore']);
+    expect(result.current.queryLengthErrorId).toBeNull();
+
+    searchParams = '?systems=coc';
+    rerender();
+    expect(result.current.queryLengthErrorId).toBeNull();
+  });
+
   it('分類をドラフトに保持し、適用数へ数える', async () => {
     const user = userEvent.setup();
     render(

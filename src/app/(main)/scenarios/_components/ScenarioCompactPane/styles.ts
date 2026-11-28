@@ -342,6 +342,10 @@ export const dialogBodyViewport = css({
   pb: '4.5',
 });
 
+export const dialogFeedback = css({
+  px: '4.5',
+});
+
 // フッターは同じ面の中の区切りなので border（styling-rules: 同一 elevation の境界）
 export const dialogFooter = css({
   display: 'flex',

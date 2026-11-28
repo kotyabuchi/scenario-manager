@@ -9,6 +9,7 @@ import { FilterPanel } from '@/components/blocks/FilterPanel';
 import { ScrollArea } from '@/components/elements/scroll-area';
 import { underlineLabel, underlineLabelOnDark } from '@/styles/interaction';
 
+import type { ReactNode } from 'react';
 import type {
   SystemItem,
   TagItem,
@@ -22,6 +23,7 @@ type ScenarioFilterDialogProps = {
   draftState: UseFilterDraftReturn;
   /** 確定済みの条件での件数（未確定の変更がないときのボタン表記に使う） */
   totalCount: number;
+  queryLengthAlert: ReactNode;
   categoryCounts?: ScenarioCategoryCounts;
   onRequireLogin?: () => void;
   /** 適用して閉じる */
@@ -40,6 +42,7 @@ export const ScenarioFilterDialog = ({
   tags,
   draftState,
   totalCount,
+  queryLengthAlert,
   categoryCounts,
   onRequireLogin,
   onApply,
@@ -78,6 +81,7 @@ export const ScenarioFilterDialog = ({
           />
         </ScrollArea>
 
+        <div className={styles.dialogFeedback}>{queryLengthAlert}</div>
         <div className={styles.dialogFooter}>
           <button
             type="button"

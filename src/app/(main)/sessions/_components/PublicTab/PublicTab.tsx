@@ -14,7 +14,10 @@ import { SessionLoadMore } from '../SessionLoadMore/SessionLoadMore';
 import { useInitialSessionListData } from '../useInitialSessionListData';
 import * as styles from './styles';
 
+import { SearchQueryLengthAlert } from '@/components/blocks/SearchQueryLengthAlert';
 import { Select } from '@/components/elements/select/select';
+import { useSearchQueryLengthError } from '@/hooks/useSearchQueryLengthError';
+import { isSearchQueryTooLong } from '@/lib/searchQueryLength';
 
 import type { Route } from 'next';
 import type { SelectValueChangeDetails } from '@/components/elements/select/select';
@@ -24,6 +27,15 @@ import type {
   ScenarioSystem,
 } from '../../interface';
 import type { SearchFormValues } from '../SearchPanel/schema';
+
+const getPublicListQuery = (query: string) => {
+  const listParams = new URLSearchParams(query);
+  if (listParams.has('sort')) {
+    listParams.set('publicSort', listParams.get('sort') ?? 'date_asc');
+    listParams.delete('sort');
+  }
+  return toListQuery('/recruitments', listParams);
+};
 
 type PublicTabProps = {
   viewerId?: string | null;
@@ -63,6 +75,8 @@ export const PublicTab = ({
     q: queryParams.q,
   };
   const query = buildApiQueryString(currentParams, queryParams.publicSort);
+  const { queryLengthErrorId, reportQueryLengthResult } =
+    useSearchQueryLengthError(query);
   const options = publicListQueryOptions(viewerId ?? null, query, fetcher);
   const initialData = useInitialSessionListData(
     options.queryKey,
@@ -85,6 +99,17 @@ export const PublicTab = ({
   const retry = () => void refetch({ cancelRefetch: false });
   const loadMore = () => void fetchNextPage({ cancelRefetch: false });
 
+  const prefetchSearch = (nextQuery: string) => {
+    const nextListQuery = getPublicListQuery(nextQuery);
+    const isTooLong = isSearchQueryTooLong(nextListQuery.slice(1));
+    reportQueryLengthResult(!isTooLong);
+    if (isTooLong) return false;
+    void queryClient.prefetchInfiniteQuery(
+      publicListQueryOptions(viewerId ?? null, nextQuery, fetcher),
+    );
+    return true;
+  };
+
   const handleSearch = (values: SearchFormValues) => {
     const next = {
       systems: values.systems,
@@ -93,31 +118,17 @@ export const PublicTab = ({
       dateTo: values.dateTo || null,
       q: values.q ?? '',
     };
-    void queryClient.prefetchInfiniteQuery(
-      publicListQueryOptions(
-        viewerId ?? null,
-        buildApiQueryString(next, queryParams.publicSort),
-        fetcher,
-      ),
-    );
+    if (!prefetchSearch(buildApiQueryString(next, queryParams.publicSort))) {
+      return false;
+    }
     void setQueryParams(next);
+    return true;
   };
   const handleSortChange = (publicSort: PublicSortOption) => {
-    void queryClient.prefetchInfiniteQuery(
-      publicListQueryOptions(
-        viewerId ?? null,
-        buildApiQueryString(currentParams, publicSort),
-        fetcher,
-      ),
-    );
+    if (!prefetchSearch(buildApiQueryString(currentParams, publicSort))) return;
     void setQueryParams({ publicSort });
   };
-  const listParams = new URLSearchParams(query);
-  if (listParams.has('sort')) {
-    listParams.set('publicSort', listParams.get('sort') ?? 'date_asc');
-    listParams.delete('sort');
-  }
-  const listQuery = toListQuery('/recruitments', listParams);
+  const listQuery = getPublicListQuery(query);
   const hasActiveSearch =
     currentParams.systems.length > 0 ||
     currentParams.phases.length !== DEFAULT_PUBLIC_PHASES.length ||
@@ -181,6 +192,7 @@ export const PublicTab = ({
           )}
         </div>
 
+        <SearchQueryLengthAlert failureId={queryLengthErrorId} />
         {isError && !isFetching && (
           <div role="alert">
             一覧を取得できませんでした。もう一度お試しください。

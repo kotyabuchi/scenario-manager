@@ -14,7 +14,7 @@ type UseSearchQueryTextOptions = {
   committed: FilterParams;
   systems: SystemItem[];
   tags: TagItem[];
-  commitWith: (params: FilterParams) => void;
+  commitWith: (params: FilterParams) => boolean;
 };
 
 /**
@@ -43,11 +43,11 @@ export const useSearchQueryText = ({
 
   const submit = () => {
     const next = parseSearchQuery(value, { systems, tags });
+    if (!commitWith(next)) return;
     const nextDisplay = formatCommittedSearchQuery(next, { systems, tags });
     submittedDisplay.current =
       nextDisplay === serializedCommitted ? null : nextDisplay;
     setValue(nextDisplay);
-    commitWith(next);
   };
 
   return { value, setValue, submit };

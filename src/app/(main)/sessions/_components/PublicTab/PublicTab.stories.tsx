@@ -1,4 +1,4 @@
-import { userEvent, within } from '@storybook/test';
+import { expect, userEvent, within } from '@storybook/test';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 
 import {
@@ -6,6 +6,8 @@ import {
   createScenarioSystem,
 } from '../../__mocks__/sessionMocks';
 import { PublicTab } from './PublicTab';
+
+import { SEARCH_QUERY_TOO_LONG_MESSAGE } from '@/lib/searchQueryLength';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -38,6 +40,23 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
+
+export const QueryTooLong: Story = {
+  name: '検索条件が多すぎる',
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole('searchbox', { name: 'シナリオ名' }),
+    );
+    await userEvent.paste('あ'.repeat(900));
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'この条件で検索' }),
+    );
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
+      SEARCH_QUERY_TOO_LONG_MESSAGE,
+    );
+  },
+};
 export const Empty: Story = {
   args: { initialResult: { sessions: [], totalCount: 0 } },
 };

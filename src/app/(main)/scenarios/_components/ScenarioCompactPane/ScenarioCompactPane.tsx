@@ -19,6 +19,7 @@ import { ScenarioFilterDialog } from './ScenarioFilterDialog';
 import { ScenarioListRow } from './ScenarioListRow';
 import * as styles from './styles';
 
+import { SearchQueryLengthAlert } from '@/components/blocks/SearchQueryLengthAlert';
 import { Button } from '@/components/elements/button/button';
 import { ScrollArea } from '@/components/elements/scroll-area';
 import { Skeleton } from '@/components/elements/skeleton';
@@ -105,6 +106,9 @@ export const ScenarioCompactPane = ({
 
   const chips = getActiveFilterChips(draftState.committed, systems, tags);
   const chipKeys = chips.map((chip) => chip.key).join('|');
+  const queryLengthAlert = (
+    <SearchQueryLengthAlert failureId={draftState.queryLengthErrorId} />
+  );
   const requiresLogin = requiresCategoryLogin(
     draftState.committed,
     categoryCounts,
@@ -125,23 +129,22 @@ export const ScenarioCompactPane = ({
   };
 
   const handleApply = () => {
+    if (!draftState.commit()) return;
     isApplyingRef.current = true;
     searchQueryText.setValue(
       formatCommittedSearchQuery(draftState.params, { systems, tags }),
     );
-    draftState.commit();
     handleOpenChange({ open: false });
   };
 
   const handleRemoveChip = (index: number) => {
     const chip = chips[index];
-    if (!chip) return;
+    if (!chip || !draftState.commitWith(chip.patch)) return;
     // 外したチップの次（末尾なら前）のチップへ、なければ絞り込みボタンへフォーカスを移す
     pendingFocusRef.current = {
       keysBefore: chipKeys,
       nextKey: (chips[index + 1] ?? chips[index - 1])?.key ?? null,
     };
-    draftState.commitWith(chip.patch);
   };
 
   // チップの一覧が実際に更新されてから、消えたチップに代わるフォーカス先へ移す
@@ -232,6 +235,7 @@ export const ScenarioCompactPane = ({
             size="sm"
             showSubmitHint={false}
           />
+          {isFilterOpen ? null : queryLengthAlert}
         </div>
 
         <ScrollArea
@@ -326,6 +330,7 @@ export const ScenarioCompactPane = ({
           tags={tags}
           draftState={draftState}
           totalCount={totalCount}
+          queryLengthAlert={isFilterOpen ? queryLengthAlert : null}
           {...(categoryCounts ? { categoryCounts } : {})}
           {...(onRequireLogin ? { onRequireLogin } : {})}
           onApply={handleApply}

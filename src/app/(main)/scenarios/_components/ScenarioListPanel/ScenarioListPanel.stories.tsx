@@ -1,8 +1,11 @@
+import { expect, userEvent, within } from '@storybook/test';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 
 import { createScenario, scenarios, systems, tags } from './fixtures';
 import { ScenarioListPanel } from './ScenarioListPanel';
 import { useScenarioListFixture } from './useScenarioListFixture';
+
+import { SEARCH_QUERY_TOO_LONG_MESSAGE } from '@/lib/searchQueryLength';
 
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ScenarioWithRelations } from '../../interface';
@@ -82,6 +85,21 @@ export const LoadingMore: Story = {
 export const Loading: Story = { args: { isLoading: true } };
 export const Empty: Story = { args: { items: [] } };
 export const SearchError: Story = { args: { items: [], onRetry: () => {} } };
+
+export const QueryTooLong: Story = {
+  name: '検索条件が多すぎる',
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole('combobox', { name: 'フリーワード検索' }),
+    );
+    await userEvent.paste('あ'.repeat(900));
+    await userEvent.keyboard('{Enter}');
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
+      SEARCH_QUERY_TOO_LONG_MESSAGE,
+    );
+  },
+};
 export const CompactSearchError: Story = {
   args: { items: [], onRetry: () => {}, variant: 'compact', width: 330 },
 };

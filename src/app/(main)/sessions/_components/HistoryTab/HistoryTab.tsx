@@ -17,7 +17,10 @@ import { SessionLoadMore } from '../SessionLoadMore/SessionLoadMore';
 import { useInitialSessionListData } from '../useInitialSessionListData';
 import * as styles from './styles';
 
+import { SearchQueryLengthAlert } from '@/components/blocks/SearchQueryLengthAlert';
 import { Select } from '@/components/elements/select/select';
+import { useSearchQueryLengthError } from '@/hooks/useSearchQueryLengthError';
+import { isSearchQueryTooLong } from '@/lib/searchQueryLength';
 
 import type { Route } from 'next';
 import type { SelectValueChangeDetails } from '@/components/elements/select/select';
@@ -29,6 +32,20 @@ import type {
   SearchResult,
   StatusFilterValue,
 } from '../../interface';
+
+const getHistoryListQuery = (
+  roles: RoleFilterValue[],
+  statuses: StatusFilterValue[],
+  systems: string[],
+  sort: HistorySortOption,
+) => {
+  const listParams = new URLSearchParams();
+  if (roles.length) listParams.set('roles', roles.join(','));
+  if (statuses.length) listParams.set('statuses', statuses.join(','));
+  if (systems.length) listParams.set('historySystems', systems.join(','));
+  if (sort !== 'date_desc') listParams.set('historySort', sort);
+  return toListQuery('/sessions/history', listParams);
+};
 
 type HistoryTabProps = {
   viewerId?: string | null;
@@ -69,6 +86,8 @@ export const HistoryTab = ({
     currentSystems,
     queryParams.historySort,
   );
+  const { queryLengthErrorId, reportQueryLengthResult } =
+    useSearchQueryLengthError(query);
   const options = historyListQueryOptions(viewerId ?? null, query, fetcher);
   const initialData = useInitialSessionListData(
     options.queryKey,
@@ -91,49 +110,55 @@ export const HistoryTab = ({
   const retry = () => void refetch({ cancelRefetch: false });
   const loadMore = () => void fetchNextPage({ cancelRefetch: false });
 
+  const prefetchSearch = (
+    roles: RoleFilterValue[],
+    statuses: StatusFilterValue[],
+    systems: string[],
+    sort: HistorySortOption,
+  ) => {
+    const nextListQuery = getHistoryListQuery(roles, statuses, systems, sort);
+    const isTooLong = isSearchQueryTooLong(nextListQuery.slice(1));
+    reportQueryLengthResult(!isTooLong);
+    if (isTooLong) return false;
+    void queryClient.prefetchInfiniteQuery(
+      historyListQueryOptions(
+        viewerId ?? null,
+        buildHistoryApiQueryString(roles, statuses, systems, sort),
+        fetcher,
+      ),
+    );
+    return true;
+  };
+
   const handleFilterChange = (
     roles: RoleFilterValue[],
     statuses: StatusFilterValue[],
     historySystems: string[],
   ) => {
-    void queryClient.prefetchInfiniteQuery(
-      historyListQueryOptions(
-        viewerId ?? null,
-        buildHistoryApiQueryString(
-          roles,
-          statuses,
-          historySystems,
-          queryParams.historySort,
-        ),
-        fetcher,
-      ),
-    );
+    if (
+      !prefetchSearch(roles, statuses, historySystems, queryParams.historySort)
+    )
+      return;
     void setQueryParams({ roles, statuses, historySystems });
   };
   const handleSortChange = (historySort: HistorySortOption) => {
-    void queryClient.prefetchInfiniteQuery(
-      historyListQueryOptions(
-        viewerId ?? null,
-        buildHistoryApiQueryString(
-          currentRoles,
-          currentStatuses,
-          currentSystems,
-          historySort,
-        ),
-        fetcher,
-      ),
-    );
+    if (
+      !prefetchSearch(
+        currentRoles,
+        currentStatuses,
+        currentSystems,
+        historySort,
+      )
+    )
+      return;
     void setQueryParams({ historySort });
   };
-  const listParams = new URLSearchParams();
-  if (currentRoles.length) listParams.set('roles', currentRoles.join(','));
-  if (currentStatuses.length)
-    listParams.set('statuses', currentStatuses.join(','));
-  if (currentSystems.length)
-    listParams.set('historySystems', currentSystems.join(','));
-  if (queryParams.historySort !== 'date_desc')
-    listParams.set('historySort', queryParams.historySort);
-  const listQuery = toListQuery('/sessions/history', listParams);
+  const listQuery = getHistoryListQuery(
+    currentRoles,
+    currentStatuses,
+    currentSystems,
+    queryParams.historySort,
+  );
 
   return (
     <>
@@ -173,6 +198,7 @@ export const HistoryTab = ({
           </div>
         </div>
 
+        <SearchQueryLengthAlert failureId={queryLengthErrorId} />
         {isError && !isFetching && (
           <div role="alert">
             一覧を取得できませんでした。もう一度お試しください。

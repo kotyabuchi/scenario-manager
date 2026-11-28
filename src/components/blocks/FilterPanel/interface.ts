@@ -40,7 +40,7 @@ export type FilterStateBase = {
   setPlaytimeRange: (min: number | null, max: number | null) => void;
   clearAll: () => void;
   /** ドラフトモード時のみ存在。検索ボタン押下でURLに一括反映 */
-  commit?: () => void;
+  commit?: () => boolean;
 };
 
 /** sidebar: 一覧上部・重ねて開くパネル用のチップ表示 / bottomsheet: モバイルのシート / panel: PC の常設絞り込みパネル（チェックボックスの縦リスト） */

@@ -226,7 +226,10 @@ describe('SearchQueryInput', () => {
         committed,
         systems,
         tags,
-        commitWith: setCommitted,
+        commitWith: (next) => {
+          setCommitted(next);
+          return true;
+        },
       });
 
       return (

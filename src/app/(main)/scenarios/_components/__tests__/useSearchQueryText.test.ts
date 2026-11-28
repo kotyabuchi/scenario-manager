@@ -31,7 +31,7 @@ describe('useSearchQueryText', () => {
         committed,
         systems,
         tags,
-        commitWith: vi.fn(),
+        commitWith: vi.fn(() => true),
       }),
     );
 
@@ -41,7 +41,7 @@ describe('useSearchQueryText', () => {
   });
 
   it('入力中の文字列を保持し、確定済み条件が変わったときに書き直す', () => {
-    const commitWith = vi.fn();
+    const commitWith = vi.fn(() => true);
     const initial = createParams({ q: '初期' });
     const changed = createParams({ tags: ['tag-1'] });
     const { result, rerender } = renderHook(
@@ -64,7 +64,7 @@ describe('useSearchQueryText', () => {
   });
 
   it('確定時に検索構文を解析し、指定されていない項目を含む全条件を置き換える', () => {
-    const commitWith = vi.fn();
+    const commitWith = vi.fn(() => true);
     const { result } = renderHook(() =>
       useSearchQueryText({
         committed: createParams({
@@ -92,7 +92,7 @@ describe('useSearchQueryText', () => {
         committed: createParams({ tags: ['tag-1'] }),
         systems,
         tags,
-        commitWith: vi.fn(),
+        commitWith: vi.fn(() => true),
       }),
     );
 
@@ -108,7 +108,7 @@ describe('useSearchQueryText', () => {
         committed: createParams({ unmatched: ['tags:未登録  '] }),
         systems,
         tags,
-        commitWith: vi.fn(),
+        commitWith: vi.fn(() => true),
       }),
     );
 
@@ -116,7 +116,7 @@ describe('useSearchQueryText', () => {
   });
 
   it('検索のURL反映を待つ間に追記した文字を保持する', () => {
-    const commitWith = vi.fn();
+    const commitWith = vi.fn(() => true);
     const initial = createParams();
     const { result, rerender } = renderHook(
       ({ committed }) =>

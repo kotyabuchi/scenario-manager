@@ -12,6 +12,7 @@ import { ScenarioKeywordSearch } from './ScenarioKeywordSearch';
 import * as styles from './styles';
 
 import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
+import { SearchQueryLengthAlert } from '@/components/blocks/SearchQueryLengthAlert';
 import { Button } from '@/components/elements/button/button';
 import { ScrollArea } from '@/components/elements/scroll-area';
 import {
@@ -111,6 +112,7 @@ export const ScenarioListPanel = ({
   const openAuthPrompt = useAuthPrompt();
   // クリアのたびに増やし、絞り込みパネルのスライダー表示を作り直す（反映待ちの操作の表示も残さない）
   const [filterResetKey, setFilterResetKey] = useState(0);
+  const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
   const searchQueryText = useSearchQueryText({
     committed: draftState.committed,
     systems,
@@ -130,6 +132,9 @@ export const ScenarioListPanel = ({
   const searchStatus = isShowingPreviousData ? (
     <output className={styles.searchProgress}>検索中</output>
   ) : null;
+  const queryLengthAlert = (
+    <SearchQueryLengthAlert failureId={draftState.queryLengthErrorId} />
+  );
   const errorNotice = onRetry ? (
     <div role="alert" className={styles.errorNotice}>
       <span>シナリオの取得に失敗しました</span>
@@ -230,7 +235,13 @@ export const ScenarioListPanel = ({
                 />
               </div>
               <div className={styles.narrowOnly}>
-                <ScenarioFilterSheet {...filterProps} totalCount={totalCount} />
+                <ScenarioFilterSheet
+                  {...filterProps}
+                  totalCount={totalCount}
+                  open={isFilterSheetOpen}
+                  onOpenChange={setIsFilterSheetOpen}
+                  queryLengthAlert={isFilterSheetOpen ? queryLengthAlert : null}
+                />
               </div>
             </div>
 
@@ -242,6 +253,8 @@ export const ScenarioListPanel = ({
               onSubmit={searchQueryText.submit}
               unmatched={draftState.committed.unmatched}
             />
+
+            {isFilterSheetOpen ? null : queryLengthAlert}
 
             {(!errorNotice || scenarios.length > 0) && (
               <ScenarioList

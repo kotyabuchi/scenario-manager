@@ -88,6 +88,15 @@ export const searchParamsCache = createSearchParamsCache(searchParamsParsers);
 export const loadSearchParams = createLoader(searchParamsParsers);
 export const serializeSearchParams = createSerializer(searchParamsParsers);
 
+/** 一覧 URL がブラウザーでエンコードされたときのクエリ部分を返す。 */
+export const getEncodedListSearchQuery = (
+  params: FilterParams & { sort?: SortOption },
+) =>
+  new URL(
+    serializeSearchParams(params),
+    'https://scenario-manager.invalid',
+  ).search.slice(1);
+
 /** 個人の分類を条件に含み、分類件数を利用できない場合はログインを案内する。 */
 export const requiresCategoryLogin = (
   { is, notIs }: FilterParams,

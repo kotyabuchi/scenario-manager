@@ -14,6 +14,7 @@ import { scenarioListQueryOptions } from '../listQuery';
 import { SCENARIO_DETAIL_PATH, SCENARIO_LIST_PATH } from '../routePaths';
 import {
   DEFAULT_FILTER,
+  getEncodedListSearchQuery,
   searchParamsParsers,
   serializeSearchParams,
 } from '../searchParams';
@@ -28,6 +29,7 @@ import {
   useTwoPaneState,
 } from '@/components/blocks/TwoPaneLayout';
 import { useAuth } from '@/context';
+import { isSearchQueryTooLong } from '@/lib/searchQueryLength';
 
 import type { ScenarioSystem, SortOption, Tag } from '../interface';
 import type { FilterParams } from '../searchParams';
@@ -60,9 +62,43 @@ export const ScenariosContent = ({ systems, tags }: ScenariosContentProps) => {
     [queryClient, sort, viewerId],
   );
 
-  const draftState = useFilterDraft({ onCommit: prefetchFilter });
-  const filterState = useFilterState({ onClear: prefetchFilter });
-  const { committed } = draftState;
+  const serializeQuery = useCallback(
+    (next: FilterParams, nextSort = sort) =>
+      getEncodedListSearchQuery({ ...next, sort: nextSort }),
+    [sort],
+  );
+  const draftState = useFilterDraft({
+    onCommit: prefetchFilter,
+    serializeQuery,
+  });
+  const {
+    committed,
+    validateQueryLength,
+    reportQueryLengthResult,
+    clearQueryLengthError,
+  } = draftState;
+  const validateFilter = useCallback(
+    (next: FilterParams) => !isSearchQueryTooLong(serializeQuery(next)),
+    [serializeQuery],
+  );
+  const handleFilterValidation = useCallback(
+    (isValid: boolean, current: FilterParams) => {
+      reportQueryLengthResult(isValid, serializeQuery(current));
+    },
+    [reportQueryLengthResult, serializeQuery],
+  );
+  const handleClearFilters = useCallback(
+    (next: FilterParams) => {
+      clearQueryLengthError();
+      prefetchFilter(next);
+    },
+    [clearQueryLengthError, prefetchFilter],
+  );
+  const filterState = useFilterState({
+    validateFilter,
+    onValidationResult: handleFilterValidation,
+    onClear: handleClearFilters,
+  });
   const {
     data,
     isPending,
@@ -110,12 +146,20 @@ export const ScenariosContent = ({ systems, tags }: ScenariosContentProps) => {
 
   const handleSortChange = useCallback(
     (nextSort: SortOption) => {
+      if (!validateQueryLength(serializeQuery(committed, nextSort))) return;
       void queryClient.prefetchInfiniteQuery(
         scenarioListQueryOptions(viewerId, committed, nextSort),
       );
       void setSort(nextSort);
     },
-    [committed, queryClient, setSort, viewerId],
+    [
+      committed,
+      queryClient,
+      serializeQuery,
+      setSort,
+      validateQueryLength,
+      viewerId,
+    ],
   );
 
   const loadNextPage = () => {
