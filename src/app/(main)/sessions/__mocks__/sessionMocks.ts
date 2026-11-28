@@ -31,6 +31,8 @@ const createPublicSession = (
 ): PublicSession => ({
   gameSessionId: '01HSESSION0000000000000001',
   sessionName: '深淵の呼び声 - 第1回セッション',
+  sessionDescription: '静かな港町で起きた失踪事件を追うセッションです。',
+  isBeginnerFriendly: false,
   sessionPhase: 'RECRUITING',
   scenarioId: '01HSCENARIO000000000000001',
   scenarioName: '深淵の呼び声',

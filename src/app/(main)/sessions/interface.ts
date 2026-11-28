@@ -109,6 +109,8 @@ type MySessionWithRole = SessionWithRelations & {
 type PublicSession = {
   gameSessionId: string;
   sessionName: string;
+  sessionDescription: string;
+  isBeginnerFriendly: boolean;
   sessionPhase: string;
   scenarioId: string;
   scenarioName: string;

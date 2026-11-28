@@ -1,4 +1,13 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
 import {
   getAllSystems,
@@ -20,6 +29,125 @@ import {
   createTestUser,
 } from '@/__tests__/helpers/fixtures';
 import { getTestClient } from '@/__tests__/helpers/testClient';
+import * as supabaseServer from '@/lib/supabase/server';
+
+import type { Database } from '@/db/types';
+
+describe('募集一覧の取得クエリ', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const mockPublicSearch = () => {
+    const session = {
+      game_session_id: 'session-1',
+      session_name: '港町の調査',
+      session_description: '初めての方も参加できます。',
+      is_beginner_friendly: true,
+      session_phase: 'RECRUITING',
+      scenario_id: 'scenario-1',
+      created_at: '2026-11-01T00:00:00Z',
+      max_participant_count: 4,
+      remaining_seat_count: 2,
+      scenario: {
+        name: '霧に沈む街',
+        system: { name: 'クトゥルフ神話TRPG' },
+      },
+    };
+    const requests: URL[] = [];
+    const fetch: typeof globalThis.fetch = async (input) => {
+      const url = new URL(input instanceof Request ? input.url : input);
+      requests.push(url);
+      if (url.pathname === '/rest/v1/game_sessions') {
+        return Response.json([session], {
+          headers: { 'content-range': '0-0/1' },
+        });
+      }
+      if (url.pathname === '/rest/v1/session_participants') {
+        return Response.json([]);
+      }
+      throw new Error(`想定外のリクエスト ${url.pathname}`);
+    };
+    vi.spyOn(supabaseServer, 'createDbClient').mockResolvedValue(
+      createSupabaseClient<Database>('https://supabase.test', 'test-key', {
+        auth: { persistSession: false, autoRefreshToken: false },
+        global: { fetch },
+      }),
+    );
+
+    return requests;
+  };
+
+  it('募集文と初心者歓迎を公開募集の一覧に返す', async () => {
+    const requests = mockPublicSearch();
+
+    const result = await searchPublicSessions({});
+
+    expect(result).toMatchObject({
+      success: true,
+      data: {
+        totalCount: 1,
+        sessions: [
+          {
+            sessionDescription: '初めての方も参加できます。',
+            isBeginnerFriendly: true,
+          },
+        ],
+      },
+    });
+    const query = requests[0]?.searchParams;
+    const select = query?.get('select');
+    expect(select).toContain('session_description,is_beginner_friendly');
+    expect(select).toContain('keyword_scenario:scenarios()');
+    expect(query?.get('keyword_scenario.name')).toBeNull();
+    expect(query?.get('or')).toBeNull();
+  });
+
+  it('セッション名・募集文・シナリオ名の部分一致をORにし、システム条件と併用できる', async () => {
+    const requests = mockPublicSearch();
+
+    const result = await searchPublicSessions({
+      scenarioName: '港町',
+      systemIds: ['system-1'],
+    });
+
+    expect(result.success).toBe(true);
+    const query = requests[0]?.searchParams;
+    expect(query?.get('select')).toContain('keyword_scenario:scenarios()');
+    expect(query?.get('scenario.scenario_system_id')).toBe('in.(system-1)');
+    expect(query?.get('keyword_scenario.name')).toBe('ilike.%港町%');
+    expect(query?.get('or')).toBe(
+      '(session_name.ilike."%港町%",session_description.ilike."%港町%",keyword_scenario.not.is.null)',
+    );
+  });
+
+  it('ワイルドカードとORの区切り文字をキーワードの一部として扱う', async () => {
+    const requests = mockPublicSearch();
+
+    await searchPublicSessions({ scenarioName: '100%_,"(a.b)\\' });
+
+    const query = requests[0]?.searchParams;
+    expect(query?.get('keyword_scenario.name')).toBe(
+      String.raw`ilike.%100\%\_,"(a.b)\\%`,
+    );
+    const pattern = String.raw`"%100\\%\\_,\"(a.b)\\\\%"`;
+    expect(query?.get('or')).toBe(
+      `(session_name.ilike.${pattern},session_description.ilike.${pattern},keyword_scenario.not.is.null)`,
+    );
+  });
+
+  it('アスタリスクをワイルドカードとして展開しない', async () => {
+    const requests = mockPublicSearch();
+
+    await searchPublicSessions({ scenarioName: '星*月' });
+
+    const query = requests[0]?.searchParams;
+    expect(query?.get('keyword_scenario.name')).toBe(String.raw`imatch.星\*月`);
+    expect(query?.get('or')).toBe(
+      String.raw`(session_name.imatch."星\\*月",session_description.imatch."星\\*月",keyword_scenario.not.is.null)`,
+    );
+  });
+});
 
 /**
  * セッション一覧ページのアダプター関数テスト

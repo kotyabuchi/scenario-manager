@@ -69,6 +69,8 @@ export const searchPublicSessions = async (
       SessionPhases.RECRUITING.value,
       SessionPhases.PREPARATION.value,
     ];
+    const keyword = params.scenarioName;
+    const hasKeyword = !isNil(keyword) && keyword.trim() !== '';
 
     // シナリオ付きセッションを取得（シナリオINNER JOINの代替）
     let query = supabase
@@ -76,13 +78,15 @@ export const searchPublicSessions = async (
       .select(
         `
         game_session_id, session_name, session_phase, scenario_id, created_at,
+        session_description, is_beginner_friendly,
         max_participant_count, remaining_seat_count,
         schedule_date, schedule_phase,
         scenario:scenarios!inner(
           scenario_id, name, min_playtime, max_playtime,
           scenario_system_id,
           system:scenario_systems!inner(name)
-        )
+        ),
+        keyword_scenario:scenarios()
       `,
         { count: 'exact' },
       )
@@ -96,12 +100,22 @@ export const searchPublicSessions = async (
       );
     }
 
-    // シナリオ名検索（SQL ワイルドカードをエスケープ）
-    if (!isNil(params.scenarioName) && params.scenarioName.trim() !== '') {
-      const escaped = params.scenarioName
-        .replace(/%/g, '\\%')
-        .replace(/_/g, '\\_');
-      query = query.ilike('scenario.name' as string, `%${escaped}%`);
+    if (hasKeyword) {
+      // PostgREST は ilike の * もワイルドカードにするため、* を含む語は正規表現でリテラル検索する。
+      const hasAsterisk = keyword.includes('*');
+      const operator = hasAsterisk ? 'imatch' : 'ilike';
+      const pattern = hasAsterisk
+        ? keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        : `%${keyword.replace(/[\\%_]/g, '\\$&')}%`;
+      // or() の引用符内で、パターンのバックスラッシュと引用符を保持する。
+      const quotedPattern = pattern.replace(/[\\"]/g, '\\$&');
+
+      // 検索専用の空の埋め込みを使い、表示用のシナリオとシステム条件を保つ。
+      query = query
+        .filter('keyword_scenario.name', operator, pattern)
+        .or(
+          `session_name.${operator}."${quotedPattern}",session_description.${operator}."${quotedPattern}",keyword_scenario.not.is.null`,
+        );
     }
 
     if (params.dateFrom) {
@@ -203,6 +217,8 @@ export const searchPublicSessions = async (
       return {
         gameSessionId: session.game_session_id,
         sessionName: session.session_name,
+        sessionDescription: session.session_description,
+        isBeginnerFriendly: session.is_beginner_friendly,
         sessionPhase: session.session_phase,
         scenarioId: session.scenario_id ?? '',
         scenarioName: (scenario?.name as string) ?? '',

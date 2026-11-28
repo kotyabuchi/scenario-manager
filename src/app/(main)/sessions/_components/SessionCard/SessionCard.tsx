@@ -14,6 +14,7 @@ import * as styles from './styles';
 
 import { SessionSchedule } from '@/components/blocks/SessionSchedule';
 import { SessionPhases } from '@/db/enum';
+import { formatPlaytime } from '@/lib/formatters';
 import { toSessionSchedule } from '@/lib/sessionSchedule';
 
 import type { Route } from 'next';
@@ -37,16 +38,6 @@ type MySessionCardProps = {
 type SessionCardProps = PublicSessionCardProps | MySessionCardProps;
 
 // --- ヘルパー関数 ---
-
-const formatPlaytime = (min: number | null, max: number | null): string => {
-  if (isNil(min) && isNil(max)) return '';
-  if (isNil(min)) return `〜${Math.floor((max ?? 0) / 60)}時間`;
-  if (isNil(max)) return `${Math.floor(min / 60)}時間〜`;
-  const minHours = Math.floor(min / 60);
-  const maxHours = Math.floor(max / 60);
-  if (minHours === maxHours) return `約${minHours}時間`;
-  return `約${minHours}-${maxHours}時間`;
-};
 
 const getPhaseLabel = (phase: string): string => {
   const phaseObj = Object.values(SessionPhases).find((p) => p.value === phase);
@@ -101,7 +92,10 @@ const PublicSessionCard = ({
     participantCount: session.participantCount,
     maxPlayer: session.maxPlayer,
   });
-  const duration = formatPlaytime(session.minPlaytime, session.maxPlaytime);
+  const duration =
+    isNil(session.minPlaytime) && isNil(session.maxPlaytime)
+      ? null
+      : formatPlaytime(session.minPlaytime, session.maxPlaytime);
   const seats =
     session.maxPlayer === null || session.maxPlayer <= 0
       ? `${session.participantCount}人参加`
