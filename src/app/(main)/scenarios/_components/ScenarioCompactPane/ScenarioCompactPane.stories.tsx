@@ -42,7 +42,6 @@ const Preview = ({
         {...listProps}
         isLoading={isLoading}
         defaultFilterOpen={defaultFilterOpen}
-        backHref="/scenarios"
         {...(selected ? { selectedScenarioId: selected.scenarioId } : {})}
       />
     </div>

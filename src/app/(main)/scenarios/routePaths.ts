@@ -1,3 +1,5 @@
+import type { Route } from 'next';
+
 export const SCENARIO_LIST_PATH = '/scenarios';
 
 /** シナリオ詳細のパス。リンク先の判定と、選択中のシナリオ ID の取り出しに使う */
@@ -10,3 +12,13 @@ export const SCENARIO_DETAIL_PATH = /^\/scenarios\/([0-9A-HJKMNP-TV-Z]{26})$/i;
  */
 export const isScenarioDetailRoute = (pathname: string) =>
   pathname !== SCENARIO_LIST_PATH;
+
+/** 一覧の検索条件を詳細リンクに引き継ぐ。 */
+export const buildScenarioDetailHref = (
+  scenarioId: string,
+  listHref?: string,
+) => {
+  const params = new URLSearchParams(listHref?.split('?')[1] ?? '');
+  const query = params.toString();
+  return `${SCENARIO_LIST_PATH}/${scenarioId}${query ? `?${query}` : ''}` as Route;
+};

@@ -1,19 +1,5 @@
 import { css } from '@/styled-system/css';
 
-export const pageContainer = css({
-  minH: 'screen',
-  bg: 'bg.page',
-  px: '3.5',
-  md: { px: '5' },
-  xl: { px: '7' },
-});
-
-export const pageLayout = css({
-  maxW: '[1440px]',
-  mx: 'auto',
-  py: '5',
-});
-
 export const tocTitle = css({
   fontSize: 'xs',
   fontWeight: 'semibold',

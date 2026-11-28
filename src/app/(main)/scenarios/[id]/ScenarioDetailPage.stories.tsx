@@ -17,7 +17,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import type { ComponentProps } from 'react';
 
 const ScenarioDetailPagePreview = (
-  args: Omit<ComponentProps<typeof ScenarioDetailPanelPreview>, 'variant'>,
+  args: ComponentProps<typeof ScenarioDetailPanelPreview>,
 ) => {
   const items = [args.scenario, ...scenarios.slice(1)];
   const listProps = useScenarioListFixture(items);
@@ -31,11 +31,10 @@ const ScenarioDetailPagePreview = (
           tags={tags}
           variant="compact"
           selectedScenarioId={args.scenario.scenarioId}
-          backHref="/scenarios"
         />
       }
     >
-      <ScenarioDetailPanelPreview {...args} variant="pane" />
+      <ScenarioDetailPanelPreview {...args} />
     </ScenarioBrowseShell>
   );
 };

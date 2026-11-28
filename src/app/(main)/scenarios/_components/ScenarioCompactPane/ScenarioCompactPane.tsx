@@ -48,7 +48,7 @@ export type ScenarioCompactPaneProps = {
   /** 詳細を開いているシナリオ（行を aria-current にする） */
   selectedScenarioId?: string;
   /** 「一覧に戻る」の遷移先（検索条件付きの一覧URL） */
-  backHref?: string;
+  listHref: string;
   isLoading?: boolean;
   isFetching?: boolean;
   searchStatus?: ReactNode;
@@ -57,7 +57,6 @@ export type ScenarioCompactPaneProps = {
   isLoadingMore?: boolean;
   onLoadMore?: () => void;
   onResetFilters?: () => void;
-  returnTo?: string;
   onRequireLogin?: () => void;
   /** 絞り込みパネルの初期展開（Storybook 用） @default false */
   defaultFilterOpen?: boolean;
@@ -80,7 +79,7 @@ export const ScenarioCompactPane = ({
   totalCount,
   categoryCounts,
   selectedScenarioId,
-  backHref = '/scenarios',
+  listHref,
   isLoading = false,
   isFetching = isLoading,
   searchStatus,
@@ -89,7 +88,6 @@ export const ScenarioCompactPane = ({
   isLoadingMore = false,
   onLoadMore,
   onResetFilters,
-  returnTo,
   onRequireLogin,
   defaultFilterOpen = false,
 }: ScenarioCompactPaneProps) => {
@@ -166,7 +164,7 @@ export const ScenarioCompactPane = ({
     >
       <div className={styles.root} aria-busy={isFetching && !searchStatus}>
         <div className={styles.head}>
-          <Link href={backHref as Route} className={styles.backLinkClassName}>
+          <Link href={listHref as Route} className={styles.backLinkClassName}>
             <ArrowLeft size={16} aria-hidden="true" />
             <span className={underlineLabel}>一覧に戻る</span>
           </Link>
@@ -296,7 +294,7 @@ export const ScenarioCompactPane = ({
                       {...(isSelected ? { ref: selectedRowRef } : {})}
                       scenario={scenario}
                       isSelected={isSelected}
-                      {...(returnTo ? { returnTo } : {})}
+                      listHref={listHref}
                     />
                   </li>
                 );

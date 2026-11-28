@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { isNil } from 'ramda';
 
+import { buildScenarioDetailHref } from '../routePaths';
 import * as styles from './styles';
 
 import { Badge, type BadgeVariant } from '@/components/elements/badge';
@@ -11,10 +12,9 @@ import { formatPlayerCount, formatPlaytime } from '@/lib/formatters';
 import { systemColorStyle } from '@/lib/systemColor';
 import { underlineLabel } from '@/styles/interaction';
 
-import type { ScenarioWithRelations } from '../interface';
+import type { ScenarioCardProps } from '../interface';
 
-export type ScenarioCardAltProps = {
-  scenario: ScenarioWithRelations;
+export type ScenarioCardAltProps = ScenarioCardProps & {
   /** 左上に表示するバッジ（人気/新着/おすすめ 等） */
   badge?: { label: string; variant: BadgeVariant };
 };
@@ -28,7 +28,11 @@ export type ScenarioCardAltProps = {
  * - 画像をフルブリード（余白なし）
  * - 概要を出さず、タイトル → システム → タグ → メタ の順
  */
-export const ScenarioCardAlt = ({ scenario, badge }: ScenarioCardAltProps) => {
+export const ScenarioCardAlt = ({
+  scenario,
+  listHref,
+  badge,
+}: ScenarioCardAltProps) => {
   const tags = scenario.tags
     ? scenario.tags.slice(0, 3)
     : scenario.scenarioTags
@@ -37,7 +41,7 @@ export const ScenarioCardAlt = ({ scenario, badge }: ScenarioCardAltProps) => {
 
   return (
     <Link
-      href={`/scenarios/${scenario.scenarioId}`}
+      href={buildScenarioDetailHref(scenario.scenarioId, listHref)}
       className={`group ${styles.cardAlt}`}
       prefetch={false}
     >

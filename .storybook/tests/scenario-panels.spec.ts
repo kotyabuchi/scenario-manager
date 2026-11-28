@@ -23,7 +23,7 @@ for (const width of [320, 390, 600, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await openStory(
       page,
-      'pages-scenarios-詳細-components-scenariodetailpanel--page-variant',
+      'pages-scenarios-詳細-components-scenariodetailpanel--default',
     );
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     const article = page.getByRole('article');

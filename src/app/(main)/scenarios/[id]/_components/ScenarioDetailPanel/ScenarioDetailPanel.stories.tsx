@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { expect, userEvent, within } from '@storybook/test';
 
-import * as pageStyles from '../../styles';
 import { ScenarioDetailPanel } from './ScenarioDetailPanel';
 import {
   detailStoryArgs,
@@ -11,6 +10,7 @@ import {
 
 import { AuthPromptDialog } from '@/components/blocks/AuthPrompt';
 import { AuthPromptContext } from '@/components/blocks/AuthPrompt/authPromptContext';
+import { TwoPaneStateContext } from '@/components/blocks/TwoPaneLayout';
 
 import type { Meta, StoryObj } from '@storybook/react';
 import type { AuthPromptRequest } from '@/components/blocks/AuthPrompt/authPromptContext';
@@ -25,16 +25,20 @@ const meta = {
     nextjs: { appDirectory: true },
   },
   decorators: [
-    (Story) => (
-      <div className={pageStyles.pageContainer}>
-        <div className={pageStyles.pageLayout}>
-          <Story />
-        </div>
-      </div>
+    (Story, { parameters }) => (
+      <TwoPaneStateContext
+        value={{
+          isDetailOpen: true,
+          isListVisible: true,
+          openedInApp: parameters.openedInApp === true,
+        }}
+      >
+        <Story />
+      </TwoPaneStateContext>
     ),
   ],
   globals: { viewport: { value: 'panelWide', isRotated: false } },
-  args: { ...detailStoryArgs, variant: 'pane' },
+  args: detailStoryArgs,
 } satisfies Meta<typeof ScenarioDetailPanel>;
 
 export default meta;
@@ -46,11 +50,12 @@ export const NarrowPane: Story = {
   globals: { viewport: { value: 'panelNarrow', isRotated: false } },
 };
 
-export const PageVariant: Story = { args: { variant: 'page' } };
+export const OpenedInApp: Story = {
+  parameters: { openedInApp: true },
+};
 
 /** 320px幅で目次と主要アクションを確認する。 */
 export const MobilePage: Story = {
-  ...PageVariant,
   parameters: {
     viewport: {
       options: {
@@ -157,7 +162,6 @@ export const LongContent: Story = {
 export const LongUnbrokenContent: Story = {
   ...MobilePage,
   args: {
-    variant: 'page',
     scenario: {
       ...detailStoryArgs.scenario,
       name: 'ScenarioTitleWithoutSpaces'.repeat(6),

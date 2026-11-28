@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
-import { DEFAULT_FILTER } from '../../searchParams';
+import { SCENARIO_LIST_PATH } from '../../routePaths';
+import { DEFAULT_FILTER, serializeSearchParams } from '../../searchParams';
 
 import {
   useFilterDraft,
@@ -58,6 +59,7 @@ export const useScenarioListFixture = (
     filterState,
     scenarios: paginated ? list.slice(0, visibleCount) : list,
     totalCount: list.length,
+    listHref: serializeSearchParams(SCENARIO_LIST_PATH, { ...params, sort }),
     sort,
     onSortChange: setSort,
     hasMore: paginated && visibleCount < list.length,

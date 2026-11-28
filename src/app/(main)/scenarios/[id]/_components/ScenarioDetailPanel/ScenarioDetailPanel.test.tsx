@@ -92,11 +92,8 @@ describe('ScenarioDetailPanel', () => {
     ).toHaveAttribute('href', '/sessions/new?scenarioId=scn_01');
   });
 
-  it.each([
-    'page',
-    'pane',
-  ] as const)('%s では閉じる・戻る操作を表示しない', (variant) => {
-    render(<ScenarioDetailPanel {...defaultProps} variant={variant} />);
+  it('閉じる・戻る操作を表示しない', () => {
+    render(<ScenarioDetailPanel {...defaultProps} />);
 
     for (const name of ['閉じる', 'シナリオ一覧に戻る']) {
       expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
@@ -108,11 +105,7 @@ describe('ScenarioDetailPanel', () => {
     const paneState = { isDetailOpen: true, isListVisible: true };
     const showDetail = (openedInApp: boolean, scenario = scenarioFixture) => (
       <TwoPaneStateContext value={{ ...paneState, openedInApp }}>
-        <ScenarioDetailPanel
-          {...defaultProps}
-          scenario={scenario}
-          variant="pane"
-        />
+        <ScenarioDetailPanel {...defaultProps} scenario={scenario} />
       </TwoPaneStateContext>
     );
     const { rerender } = render(showDetail(false));

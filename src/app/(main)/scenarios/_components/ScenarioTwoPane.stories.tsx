@@ -25,11 +25,10 @@ const TwoPane = () => {
           tags={tags}
           variant="compact"
           selectedScenarioId={selectedScenario.scenarioId}
-          backHref="/scenarios"
         />
       }
     >
-      <ScenarioDetailPanelPreview {...detailStoryArgs} variant="pane" />
+      <ScenarioDetailPanelPreview {...detailStoryArgs} />
     </ScenarioBrowseShell>
   );
 };

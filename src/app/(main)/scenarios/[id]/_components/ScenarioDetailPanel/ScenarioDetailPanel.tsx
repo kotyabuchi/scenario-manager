@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useContext, useId, useRef } from 'react';
+import { useCallback, useId, useRef } from 'react';
 import { isNil } from 'ramda';
 
 import { getDistributionSource } from '../../distribution';
@@ -16,7 +16,7 @@ import { ScenarioDetailHero } from './ScenarioDetailHero';
 import { ScenarioStats } from './ScenarioStats';
 import * as styles from './styles';
 
-import { TwoPaneStateContext } from '@/components/blocks/TwoPaneLayout';
+import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { Tag } from '@/components/elements/Tag';
 
 import type { getScenarioDetailSections } from '../../sections';
@@ -26,7 +26,6 @@ type ScenarioDetailPanelProps = ScenarioDetailViewModel & {
   sections: ReturnType<typeof getScenarioDetailSections>;
   onToggleFavorite: () => Promise<void>;
   onTogglePlayed: () => Promise<void>;
-  variant?: 'pane' | 'page';
 };
 
 /** シナリオ詳細の本文と、パネルの幅に応じた目次を表示する。 */
@@ -46,13 +45,11 @@ export const ScenarioDetailPanel = ({
   onToggleFavorite,
   onTogglePlayed,
   now,
-  variant = 'page',
 }: ScenarioDetailPanelProps) => {
   const { scenarioId, description, tags } = scenario;
   const headingPrefix = useId();
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const openedInApp = useContext(TwoPaneStateContext)?.openedInApp ?? false;
-  const shouldFocusTitle = variant === 'pane' && openedInApp;
+  const { openedInApp } = useTwoPaneState();
   const ids = SCENARIO_DETAIL_SECTION_IDS;
   const overviewHeadingId = `${headingPrefix}-overview`;
   const infoHeadingId = `${headingPrefix}-info`;
@@ -66,7 +63,7 @@ export const ScenarioDetailPanel = ({
   const setTitleRef = useCallback(
     (title: HTMLHeadingElement | null) => {
       titleRef.current = title;
-      if (!shouldFocusTitle || isNil(title)) return;
+      if (!openedInApp || isNil(title)) return;
 
       const frame = requestAnimationFrame(() => {
         title.focus({ preventScroll: true });
@@ -76,7 +73,7 @@ export const ScenarioDetailPanel = ({
         titleRef.current = null;
       };
     },
-    [shouldFocusTitle],
+    [openedInApp],
   );
 
   return (

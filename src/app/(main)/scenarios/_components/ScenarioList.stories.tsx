@@ -1,3 +1,4 @@
+import { SCENARIO_LIST_PATH } from '../routePaths';
 import { ScenarioCardAlt } from './ScenarioCardAlt';
 import { ScenarioList } from './ScenarioList';
 import * as styles from './styles';
@@ -115,7 +116,9 @@ type Story = StoryObj<typeof meta>;
  * 現行カードの一覧
  */
 export const Current: Story = {
-  render: () => <ScenarioList scenarios={scenarios} />,
+  render: () => (
+    <ScenarioList scenarios={scenarios} listHref={SCENARIO_LIST_PATH} />
+  ),
 };
 
 /**
@@ -145,7 +148,7 @@ export const Comparison: Story = {
         <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 12 }}>
           現行 ScenarioCard
         </h3>
-        <ScenarioList scenarios={scenarios} />
+        <ScenarioList scenarios={scenarios} listHref={SCENARIO_LIST_PATH} />
       </section>
       <hr style={{ border: 'none', borderTop: '1px solid rgba(0,0,0,0.1)' }} />
       <section>

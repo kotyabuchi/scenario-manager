@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { isNil } from 'ramda';
 
+import { buildScenarioDetailHref } from '../routePaths';
 import * as styles from './styles';
 
 import { Tag } from '@/components/elements/Tag';
@@ -10,23 +11,18 @@ import { formatPlayerCount, formatPlaytime } from '@/lib/formatters';
 import { systemColorStyle } from '@/lib/systemColor';
 import { underlineLabel } from '@/styles/interaction';
 
-import type { Route } from 'next';
 import type { ScenarioCardProps } from '../interface';
 
-export const ScenarioCard = ({ scenario, returnTo }: ScenarioCardProps) => {
+export const ScenarioCard = ({ scenario, listHref }: ScenarioCardProps) => {
   const tags = scenario.tags
     ? scenario.tags.slice(0, 3)
     : scenario.scenarioTags
       ? scenario.scenarioTags.map((st) => st.tag).slice(0, 3)
       : [];
 
-  const detailParams = new URLSearchParams(returnTo?.split('?')[1] ?? '');
-  const detailQuery = detailParams.toString();
-  const detailHref = `/scenarios/${scenario.scenarioId}${detailQuery ? `?${detailQuery}` : ''}`;
-
   return (
     <Link
-      href={detailHref as Route}
+      href={buildScenarioDetailHref(scenario.scenarioId, listHref)}
       className={`group ${styles.scenarioCard}`}
       prefetch={false}
       data-scenario-id={scenario.scenarioId}

@@ -26,7 +26,7 @@ export const ScenarioList = ({
   onReset,
   requiresLogin = false,
   onRequireLogin,
-  returnTo,
+  listHref,
 }: ScenarioListWithActionsProps) => {
   if (isLoading) {
     return <ScenarioCardSkeletonGrid />;
@@ -86,7 +86,7 @@ export const ScenarioList = ({
         <ScenarioCard
           key={scenario.scenarioId}
           scenario={scenario}
-          {...(returnTo ? { returnTo } : {})}
+          listHref={listHref}
         />
       ))}
     </div>

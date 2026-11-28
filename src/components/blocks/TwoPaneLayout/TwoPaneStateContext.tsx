@@ -2,7 +2,6 @@
 
 import { createContext, useContext, useMemo, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { isNil } from 'ramda';
 
 import { useTwoPaneWidth } from './useTwoPaneWidth';
 
@@ -22,7 +21,11 @@ type TwoPaneStateProviderProps = PropsWithChildren<{
   shellRef: RefObject<HTMLElement | null>;
 }>;
 
-export const TwoPaneStateContext = createContext<TwoPaneState | null>(null);
+export const TwoPaneStateContext = createContext<TwoPaneState>({
+  isDetailOpen: false,
+  isListVisible: true,
+  openedInApp: false,
+});
 
 /** ルートとシェルの幅から、2ペインの表示状態を共有する。 */
 export const TwoPaneStateProvider = ({
@@ -54,13 +57,5 @@ export const TwoPaneStateProvider = ({
   );
 };
 
-/** 外枠が共有する2ペインの状態を読む。 */
-export const useTwoPaneState = () => {
-  const state = useContext(TwoPaneStateContext);
-  if (isNil(state)) {
-    throw new Error(
-      'useTwoPaneState must be used within a TwoPaneStateProvider',
-    );
-  }
-  return state;
-};
+/** 外枠が共有する2ペインの状態を読む。外枠がなければ初期状態を返す。 */
+export const useTwoPaneState = () => useContext(TwoPaneStateContext);

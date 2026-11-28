@@ -28,7 +28,6 @@ export const ScenarioDetailView = async ({ id }: ScenarioDetailViewProps) => {
       sections={sections}
       onToggleFavorite={onToggleFavorite}
       onTogglePlayed={onTogglePlayed}
-      variant="pane"
     />
   );
 };

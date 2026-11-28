@@ -3,25 +3,18 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { isNil } from 'ramda';
 
+import { buildScenarioDetailHref } from '../../routePaths';
 import * as styles from './styles';
 
 import { formatPlayerCount, formatPlaytime } from '@/lib/formatters';
 import { systemColorStyle } from '@/lib/systemColor';
 
-import type { Route } from 'next';
 import type { ScenarioWithRelations } from '../../interface';
 
 type ScenarioListRowProps = {
   scenario: ScenarioWithRelations;
   isSelected: boolean;
-  returnTo?: string;
-};
-
-/** 一覧の検索条件を引き継いで詳細URLを作る。 */
-const buildDetailHref = (scenarioId: string, returnTo?: string) => {
-  const params = new URLSearchParams(returnTo?.split('?')[1] ?? '');
-  const query = params.toString();
-  return `/scenarios/${scenarioId}${query ? `?${query}` : ''}`;
+  listHref: string;
 };
 
 /**
@@ -33,7 +26,7 @@ const buildDetailHref = (scenarioId: string, returnTo?: string) => {
 export const ScenarioListRow = forwardRef<
   HTMLAnchorElement,
   ScenarioListRowProps
->(({ scenario, isSelected, returnTo }, ref) => {
+>(({ scenario, isSelected, listHref }, ref) => {
   const sub = [
     scenario.system.name,
     formatPlayerCount(scenario.minPlayer, scenario.maxPlayer),
@@ -45,7 +38,7 @@ export const ScenarioListRow = forwardRef<
   return (
     <Link
       ref={ref}
-      href={buildDetailHref(scenario.scenarioId, returnTo) as Route}
+      href={buildScenarioDetailHref(scenario.scenarioId, listHref)}
       prefetch={false}
       data-scenario-id={scenario.scenarioId}
       {...(isSelected ? { 'aria-current': 'page' as const } : {})}

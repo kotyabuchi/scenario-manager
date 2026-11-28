@@ -72,13 +72,13 @@ type CreateScenarioInput = {
 // Props型
 type ScenarioCardProps = {
   scenario: ScenarioWithRelations;
-  returnTo?: string;
+  listHref?: string;
 };
 
 type ScenarioListProps = {
   scenarios: ScenarioWithRelations[];
   isLoading?: boolean;
-  returnTo?: string;
+  listHref: string;
 };
 
 export type {

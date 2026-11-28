@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { NuqsTestingAdapter, type UrlUpdateEvent } from 'nuqs/adapters/testing';
 import { describe, expect, it, vi } from 'vitest';
 
+import { SCENARIO_LIST_PATH } from '../../routePaths';
 import { createScenario, scenarios, systems, tags } from './fixtures';
 import {
   ScenarioListPanel,
@@ -36,6 +37,7 @@ const Panel = (props: PanelProps) => (
     filterState={useFilterState()}
     scenarios={scenarios.slice(0, 2)}
     totalCount={12}
+    listHref={SCENARIO_LIST_PATH}
     sort="newest"
     onSortChange={() => {}}
     {...props}

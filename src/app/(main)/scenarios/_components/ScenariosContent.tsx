@@ -128,7 +128,7 @@ export const ScenariosContent = ({ systems, tags }: ScenariosContentProps) => {
       void refetch({ cancelRefetch: false });
     }
   };
-  const returnTo = serializeSearchParams(SCENARIO_LIST_PATH, {
+  const listHref = serializeSearchParams(SCENARIO_LIST_PATH, {
     ...committed,
     sort,
   });
@@ -143,7 +143,7 @@ export const ScenariosContent = ({ systems, tags }: ScenariosContentProps) => {
       }
       return window;
     },
-    getListUrl: () => returnTo,
+    getListUrl: () => listHref,
   });
 
   return (
@@ -166,10 +166,9 @@ export const ScenariosContent = ({ systems, tags }: ScenariosContentProps) => {
         onLoadMore={loadNextPage}
         {...(isError ? { onRetry: retry } : {})}
         onResetFilters={() => draftState.commitWith(DEFAULT_FILTER)}
-        returnTo={returnTo}
+        listHref={listHref}
         variant={isDetailOpen ? 'compact' : 'grid'}
         {...(selectedScenarioId ? { selectedScenarioId } : {})}
-        backHref={returnTo}
         listScrollRef={listScrollRef}
       />
     </div>

@@ -3,6 +3,31 @@ import { expect, test } from '@playwright/test';
 import { ScenarioDetailPage } from '../pages/scenario-detail-page';
 import { ScenariosPage } from '../pages/scenarios-page';
 
+import type { Page } from '@playwright/test';
+
+const observeDetailSlide = () => {
+  document.addEventListener('animationstart', (event) => {
+    const pane = event.target;
+    if (
+      pane instanceof HTMLElement &&
+      pane.matches('section[aria-label="シナリオ詳細"]') &&
+      event.animationName === 'slideInFromRight'
+    ) {
+      pane.dataset.slideStarted = 'true';
+    }
+  });
+};
+
+const countScenarioSearchRequests = (page: Page) => {
+  let count = 0;
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === '/api/scenarios/search') {
+      count += 1;
+    }
+  });
+  return () => count;
+};
+
 const compactBackLink = (list: ScenariosPage) =>
   list.listPane.getByRole('link', { name: '一覧に戻る', exact: true });
 
@@ -68,23 +93,8 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
     await page.setViewportSize({ width: 1360, height: 900 });
     const list = new ScenariosPage(page);
     const detail = new ScenarioDetailPage(page);
+    await page.addInitScript(observeDetailSlide);
     await list.goto();
-    await page
-      .locator('[data-pane-open] > section[aria-label="シナリオ詳細"]')
-      .evaluate((element) => {
-        element.addEventListener(
-          'animationstart',
-          (event) => {
-            if (
-              event instanceof AnimationEvent &&
-              event.animationName === 'slideInFromRight'
-            ) {
-              element.dataset.slideStarted = 'true';
-            }
-          },
-          { once: true },
-        );
-      });
     await list.clickScenarioCard();
 
     await expect(list.listPane).toBeVisible();
@@ -273,24 +283,83 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
     await page.setViewportSize({ width: 1360, height: 900 });
     const list = new ScenariosPage(page);
     const detail = new ScenarioDetailPage(page);
+    const selectedRow = list.listPane.locator('a[aria-current="page"]');
+    await page.addInitScript(observeDetailSlide);
     await list.goto();
     const href = await list.scenarioCards.first().getAttribute('href');
     expect(href).toMatch(/^\/scenarios\/01[A-Za-z0-9]{24}/);
-    const pathname = new URL(href ?? '', 'http://localhost').pathname;
 
-    await page.goto(pathname);
+    await page.goto(href ?? '');
+    await expect(list.listPane).toBeVisible();
     await expect(detail.pane).toBeVisible();
-    await expect(list.listPane.locator('a[aria-current="page"]')).toBeVisible();
+    await expect(selectedRow).toHaveCount(1);
+    await expect(selectedRow).toBeVisible();
     await expect(detail.tocTrigger).toBeVisible();
     await expect(detail.pane).toHaveCSS('animation-name', 'none');
+    await expect(detail.pane).not.toHaveAttribute('data-slide-started', 'true');
+    await expect(detail.title).toBeVisible();
     await expect(detail.title).not.toBeFocused();
 
     await page.reload();
+    await expect(list.listPane).toBeVisible();
     await expect(detail.pane).toBeVisible();
-    await expect(list.listPane.locator('a[aria-current="page"]')).toBeVisible();
+    await expect(selectedRow).toHaveCount(1);
+    await expect(selectedRow).toBeVisible();
     await expect(detail.tocTrigger).toBeVisible();
     await expect(detail.pane).toHaveCSS('animation-name', 'none');
+    await expect(detail.pane).not.toHaveAttribute('data-slide-started', 'true');
+    await expect(detail.title).toBeVisible();
     await expect(detail.title).not.toBeFocused();
+  });
+
+  test('左の一覧から別の詳細へ移っても検索APIを呼び直さない', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1360, height: 900 });
+    const list = new ScenariosPage(page);
+    const detail = new ScenarioDetailPage(page);
+    const getSearchRequestCount = countScenarioSearchRequests(page);
+    await list.goto();
+    const nextTitle = await list.scenarioCards
+      .nth(1)
+      .getByRole('heading', { level: 2 })
+      .innerText();
+    await list.clickScenarioCard();
+    await expect(detail.title).toBeFocused();
+    await expect(list.scenarioCards.first()).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+
+    const nextRow = list.scenarioCards.nth(1);
+    const nextHref = await nextRow.getAttribute('href');
+    expect(nextHref).toMatch(/^\/scenarios\/01[A-Za-z0-9]{24}/);
+    const searchRequestsBefore = getSearchRequestCount();
+    expect(searchRequestsBefore).toBeGreaterThan(0);
+
+    await nextRow.click();
+    await expect(page).toHaveURL(new URL(nextHref ?? '', page.url()).href);
+    await expect(nextRow).toHaveAttribute('aria-current', 'page');
+    await expect(detail.title).toHaveText(nextTitle);
+    expect(getSearchRequestCount()).toBe(searchRequestsBefore);
+  });
+
+  test('幅900pxで詳細を直接開くと検索APIを呼ばない', async ({ page }) => {
+    await page.setViewportSize({ width: 900, height: 900 });
+    const list = new ScenariosPage(page);
+    const detail = new ScenarioDetailPage(page);
+    await list.goto();
+    const href = await list.scenarioCards.first().getAttribute('href');
+    expect(href).toMatch(/^\/scenarios\/01[A-Za-z0-9]{24}/);
+
+    const getSearchRequestCount = countScenarioSearchRequests(page);
+    await page.goto(href ?? '');
+    await expect(detail.title).toBeVisible();
+    await expect(list.listPane).not.toBeVisible();
+    // 目次を開き、詳細のクライアント側の処理が動いた後に確認する。
+    await detail.tocTrigger.click();
+    await expect(detail.toc).toBeVisible();
+    expect(getSearchRequestCount()).toBe(0);
   });
 
   test('左の一覧に戻るリンクは検索条件を保つ', async ({ page }) => {

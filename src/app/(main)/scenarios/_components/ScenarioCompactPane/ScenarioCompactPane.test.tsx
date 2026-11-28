@@ -27,8 +27,7 @@ const Pane = ({ selectedScenarioId }: { selectedScenarioId?: string }) => {
       scenarios={scenarios.slice(0, 3)}
       totalCount={12}
       categoryCounts={{ all: 13, fav: 1, played: 2, unplayed: 11 }}
-      backHref="/scenarios?systems=coc7"
-      returnTo="/scenarios?systems=coc7"
+      listHref="/scenarios?systems=coc7"
       {...(selectedScenarioId ? { selectedScenarioId } : {})}
     />
   );

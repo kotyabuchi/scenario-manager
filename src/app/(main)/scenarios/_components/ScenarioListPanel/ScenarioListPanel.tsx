@@ -62,7 +62,8 @@ export type ScenarioListPanelProps = {
   onRetry?: () => void;
   /** compact 時: 空状態からの「条件をリセット」 */
   onResetFilters?: () => void;
-  returnTo?: string;
+  /** 検索条件を含む現在の一覧URL */
+  listHref: string;
   /**
    * 表示形式。詳細を開いている間（2ペイン時）は compact で左ペイン用のコンパクトな行一覧にする
    * @default 'grid'
@@ -70,8 +71,6 @@ export type ScenarioListPanelProps = {
   variant?: 'grid' | 'compact';
   /** compact 時: 詳細を開いているシナリオ */
   selectedScenarioId?: string;
-  /** compact 時: 「一覧に戻る」の遷移先 */
-  backHref?: string;
   /** grid 時: カード一覧のスクロール要素。詳細を閉じた後のスクロール位置の復元に使う */
   listScrollRef?: Ref<HTMLDivElement>;
 };
@@ -104,10 +103,9 @@ export const ScenarioListPanel = ({
   onLoadMore,
   onRetry,
   onResetFilters,
-  returnTo,
+  listHref,
   variant = 'grid',
   selectedScenarioId,
-  backHref,
   listScrollRef,
 }: ScenarioListPanelProps) => {
   const openAuthPrompt = useAuthPrompt();
@@ -122,9 +120,9 @@ export const ScenarioListPanel = ({
   const handleRequireLogin = useCallback(() => {
     openAuthPrompt({
       message: 'お気に入りやプレイ記録で絞り込むにはログインが必要です。',
-      ...(returnTo ? { returnTo } : {}),
+      returnTo: listHref,
     });
-  }, [openAuthPrompt, returnTo]);
+  }, [openAuthPrompt, listHref]);
   const requiresLogin = requiresCategoryLogin(
     draftState.committed,
     categoryCounts,
@@ -166,10 +164,9 @@ export const ScenarioListPanel = ({
         hasMore={hasMore}
         isLoadingMore={isLoadingMore}
         {...(selectedScenarioId ? { selectedScenarioId } : {})}
-        {...(backHref ? { backHref } : {})}
+        listHref={listHref}
         {...(onLoadMore ? { onLoadMore } : {})}
         {...(onResetFilters ? { onResetFilters } : {})}
-        {...(returnTo ? { returnTo } : {})}
         onRequireLogin={handleRequireLogin}
       />
     );
@@ -253,7 +250,7 @@ export const ScenarioListPanel = ({
                 onReset={handleClear}
                 requiresLogin={requiresLogin}
                 onRequireLogin={handleRequireLogin}
-                {...(returnTo ? { returnTo } : {})}
+                listHref={listHref}
               />
             )}
             {errorNotice}
