@@ -4,11 +4,11 @@ import { usePathname } from 'next/navigation';
 import { isNil } from 'ramda';
 
 import { buildSessionListHref, getSessionListPath } from '../../routeState';
+import * as styles from '../SessionBrowseShell/styles';
 import {
   DetailPresenceContext,
   DetailScrollContext,
 } from './SessionWorkspaceContext';
-import * as styles from './styles';
 
 import { useListReturnPosition } from '@/components/blocks/TwoPaneLayout/useListReturnPosition';
 

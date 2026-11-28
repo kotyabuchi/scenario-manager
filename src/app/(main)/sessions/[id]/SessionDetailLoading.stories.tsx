@@ -1,12 +1,12 @@
-import SessionDetailLoading from './loading';
+import { SessionDetailSkeleton } from './_components/SessionDetailSkeleton';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
   title: 'Pages/Sessions/詳細/Components/Loading',
-  component: SessionDetailLoading,
+  component: SessionDetailSkeleton,
   parameters: { layout: 'fullscreen' },
-} satisfies Meta<typeof SessionDetailLoading>;
+} satisfies Meta<typeof SessionDetailSkeleton>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

@@ -3,69 +3,55 @@
 import { useMemo } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { useQueryStates } from 'nuqs';
+import { isNil } from 'ramda';
 
 import { buildApiQueryString, publicListQueryOptions } from '../../listQueries';
-import { toListQuery } from '../../routeState';
-import { DEFAULT_PUBLIC_PHASES, searchParamsParsers } from '../../searchParams';
+import {
+  DEFAULT_PUBLIC_PHASES,
+  publicSearchParamsParsers,
+  serializePublicSearchParams,
+} from '../../searchParams';
 import { EmptyState } from '../EmptyState';
 import { SearchPanel } from '../SearchPanel';
 import { SessionList } from '../SessionList';
 import { SessionLoadMore } from '../SessionLoadMore/SessionLoadMore';
-import { useInitialSessionListData } from '../useInitialSessionListData';
 import * as styles from './styles';
 
 import { SearchQueryLengthAlert } from '@/components/blocks/SearchQueryLengthAlert';
+import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { Select } from '@/components/elements/select/select';
 import { useSearchQueryLengthError } from '@/hooks/useSearchQueryLengthError';
 import { isSearchQueryTooLong } from '@/lib/searchQueryLength';
 
 import type { Route } from 'next';
 import type { SelectValueChangeDetails } from '@/components/elements/select/select';
-import type {
-  PublicSearchResult,
-  PublicSortOption,
-  ScenarioSystem,
-} from '../../interface';
+import type { PublicSortOption, ScenarioSystem } from '../../interface';
 import type { SearchFormValues } from '../SearchPanel/schema';
-
-const getPublicListQuery = (query: string) => {
-  const listParams = new URLSearchParams(query);
-  if (listParams.has('sort')) {
-    listParams.set('publicSort', listParams.get('sort') ?? 'date_asc');
-    listParams.delete('sort');
-  }
-  return toListQuery('/recruitments', listParams);
-};
 
 type PublicTabProps = {
   viewerId?: string | null;
   fetcher?: typeof fetch;
   systems: ScenarioSystem[];
-  initialResult: PublicSearchResult;
   isLoggedIn?: boolean;
-  initialParams: {
-    systems: string[];
-    phases: string[];
-    dateFrom: string;
-    dateTo: string;
-    q: string;
-  };
 };
 
 export const PublicTab = ({
   systems,
-  initialResult,
   viewerId,
   fetcher,
   isLoggedIn = false,
 }: PublicTabProps) => {
+  const { isListVisible } = useTwoPaneState();
   const queryClient = useQueryClient();
   // nuqsで型安全にURL状態を管理
-  const [queryParams, setQueryParams] = useQueryStates(searchParamsParsers, {
-    history: 'push',
-    scroll: false,
-    shallow: true,
-  });
+  const [queryParams, setQueryParams] = useQueryStates(
+    publicSearchParamsParsers,
+    {
+      history: 'push',
+      scroll: false,
+      shallow: true,
+    },
+  );
 
   const currentParams = {
     systems: queryParams.systems,
@@ -74,23 +60,22 @@ export const PublicTab = ({
     dateTo: queryParams.dateTo ?? '',
     q: queryParams.q,
   };
-  const query = buildApiQueryString(currentParams, queryParams.publicSort);
+  const query = buildApiQueryString(queryParams, queryParams.publicSort);
   const { queryLengthErrorId, reportQueryLengthResult } =
     useSearchQueryLengthError(query);
-  const options = publicListQueryOptions(viewerId ?? null, query, fetcher);
-  const initialData = useInitialSessionListData(
-    options.queryKey,
-    () => initialResult,
-  );
   const {
     data,
+    isPending,
     isFetching,
     isFetchingNextPage,
     isError,
     hasNextPage,
     fetchNextPage,
     refetch,
-  } = useInfiniteQuery({ ...options, initialData });
+  } = useInfiniteQuery({
+    ...publicListQueryOptions(viewerId ?? null, query, fetcher),
+    enabled: isListVisible,
+  });
   const sessions = useMemo(
     () => data?.pages.flatMap((page) => page.sessions) ?? [],
     [data],
@@ -99,9 +84,14 @@ export const PublicTab = ({
   const retry = () => void refetch({ cancelRefetch: false });
   const loadMore = () => void fetchNextPage({ cancelRefetch: false });
 
-  const prefetchSearch = (nextQuery: string) => {
-    const nextListQuery = getPublicListQuery(nextQuery);
-    const isTooLong = isSearchQueryTooLong(nextListQuery.slice(1));
+  const prefetchSearch = (next: typeof queryParams) => {
+    const nextQuery = buildApiQueryString(next, next.publicSort);
+    // 日本語を含む一覧の URL も、エンコード後の長さで判定する。
+    const nextListQuery = new URLSearchParams(
+      serializePublicSearchParams(next),
+    ).toString();
+    const isTooLong =
+      isSearchQueryTooLong(nextQuery) || isSearchQueryTooLong(nextListQuery);
     reportQueryLengthResult(!isTooLong);
     if (isTooLong) return false;
     void queryClient.prefetchInfiniteQuery(
@@ -118,17 +108,17 @@ export const PublicTab = ({
       dateTo: values.dateTo || null,
       q: values.q ?? '',
     };
-    if (!prefetchSearch(buildApiQueryString(next, queryParams.publicSort))) {
+    if (!prefetchSearch({ ...next, publicSort: queryParams.publicSort })) {
       return false;
     }
     void setQueryParams(next);
     return true;
   };
   const handleSortChange = (publicSort: PublicSortOption) => {
-    if (!prefetchSearch(buildApiQueryString(currentParams, publicSort))) return;
+    if (!prefetchSearch({ ...queryParams, publicSort })) return;
     void setQueryParams({ publicSort });
   };
-  const listQuery = getPublicListQuery(query);
+  const listQuery = serializePublicSearchParams(queryParams);
   const hasActiveSearch =
     currentParams.systems.length > 0 ||
     currentParams.phases.length !== DEFAULT_PUBLIC_PHASES.length ||
@@ -162,35 +152,39 @@ export const PublicTab = ({
       />
 
       <div className={styles.contentArea_public}>
-        <div className={styles.resultHeader}>
-          <span className={styles.resultHeader_count}>
-            {totalCount}件の募集
-          </span>
-          {totalCount > 0 && (
-            <div className={styles.resultHeader_sortArea}>
-              <span className={styles.resultHeader_sortLabel}>並び替え</span>
-              <Select
-                items={[
-                  { value: 'date_asc', label: '開催日順' },
-                  { value: 'created_desc', label: '新着順' },
-                  { value: 'seats_desc', label: '残り席順' },
-                ]}
-                value={[queryParams.publicSort]}
-                onValueChange={(
-                  details: SelectValueChangeDetails<{
-                    label: string;
-                    value: string;
-                  }>,
-                ) => {
-                  const val = details.value[0] as PublicSortOption | undefined;
-                  if (val) handleSortChange(val);
-                }}
-                variant="minimal"
-                aria-label="並び替え"
-              />
-            </div>
-          )}
-        </div>
+        {!isNil(data) && (
+          <div className={styles.resultHeader}>
+            <span className={styles.resultHeader_count}>
+              {totalCount}件の募集
+            </span>
+            {totalCount > 0 && (
+              <div className={styles.resultHeader_sortArea}>
+                <span className={styles.resultHeader_sortLabel}>並び替え</span>
+                <Select
+                  items={[
+                    { value: 'date_asc', label: '開催日順' },
+                    { value: 'created_desc', label: '新着順' },
+                    { value: 'seats_desc', label: '残り席順' },
+                  ]}
+                  value={[queryParams.publicSort]}
+                  onValueChange={(
+                    details: SelectValueChangeDetails<{
+                      label: string;
+                      value: string;
+                    }>,
+                  ) => {
+                    const val = details.value[0] as
+                      | PublicSortOption
+                      | undefined;
+                    if (val) handleSortChange(val);
+                  }}
+                  variant="minimal"
+                  aria-label="並び替え"
+                />
+              </div>
+            )}
+          </div>
+        )}
 
         <SearchQueryLengthAlert failureId={queryLengthErrorId} />
         {isError && !isFetching && (
@@ -201,8 +195,10 @@ export const PublicTab = ({
             </button>
           </div>
         )}
-        {isFetching && <output>読み込み中</output>}
-        {!isFetching && !isError && sessions.length === 0 ? (
+        {(isFetching || (isPending && isListVisible)) && (
+          <output>読み込み中</output>
+        )}
+        {!isNil(data) && !isFetching && !isError && sessions.length === 0 ? (
           <EmptyState
             type="public"
             isLoggedIn={isLoggedIn}

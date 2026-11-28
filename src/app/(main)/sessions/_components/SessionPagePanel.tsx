@@ -1,6 +1,7 @@
 import { ArrowRight, Plus } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 
+import { SessionListTitle } from './SessionPagePanel/SessionListTitle';
 import * as styles from './SessionPagePanel/styles';
 
 import type { Route } from 'next';
@@ -22,7 +23,7 @@ export const SessionPagePanel = ({
   <div className={styles.page_container}>
     <header className={styles.page_header}>
       <div className={styles.page_heading}>
-        <h1 className={styles.page_title}>{title}</h1>
+        <SessionListTitle title={title} />
         {description && (
           <p className={styles.page_description}>{description}</p>
         )}

@@ -1,3 +1,6 @@
+import { notFound } from 'next/navigation';
+
+import { getSessionListPath } from '../../sessions/routeState';
 import { SessionDetailRoute } from '../SessionDetailRoute';
 
 export default async function RecruitmentDetailPage({
@@ -6,5 +9,6 @@ export default async function RecruitmentDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <SessionDetailRoute id={id} isStandalone />;
+  if (getSessionListPath(`/recruitments/${id}`) !== '/recruitments') notFound();
+  return <SessionDetailRoute id={id} />;
 }

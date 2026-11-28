@@ -14,6 +14,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createPublicSession } from '../../__mocks__/sessionMocks';
 import {
   buildApiQueryString,
+  buildPublicListUrl,
   markSessionListsDirty,
   sessionListKeys,
 } from '../../listQueries';
@@ -24,6 +25,7 @@ import {
   createQueryTestWrapper,
   createTestQueryClient,
 } from '@/__tests__/helpers/queryClient';
+import { TwoPaneStateContext } from '@/components/blocks/TwoPaneLayout';
 import { getQueryClient } from '@/lib/queryClient';
 import { SEARCH_QUERY_TOO_LONG_MESSAGE } from '@/lib/searchQueryLength';
 
@@ -51,21 +53,19 @@ const setup = () => {
   const fetcher = vi.fn<typeof fetch>();
   const user = userEvent.setup();
 
-  render(
-    <PublicTab
-      systems={[]}
-      initialResult={result('最初の募集')}
-      initialParams={{
-        systems: [],
-        phases: DEFAULT_PUBLIC_PHASES,
-        dateFrom: '',
-        dateTo: '',
-        q: '',
-      }}
-      fetcher={fetcher}
-    />,
-    { wrapper: createQueryTestWrapper({ queryClient, onUrlUpdate }) },
+  queryClient.setQueryData(
+    sessionListKeys.public(
+      null,
+      buildApiQueryString(
+        { systems: [], phases: DEFAULT_PUBLIC_PHASES },
+        'date_asc',
+      ),
+    ),
+    { pages: [result('最初の募集')], pageParams: [0] },
   );
+  render(<PublicTab systems={[]} fetcher={fetcher} />, {
+    wrapper: createQueryTestWrapper({ queryClient, onUrlUpdate }),
+  });
 
   const search = async (keyword: string) => {
     const input = screen.getByRole('searchbox', { name: 'シナリオ名' });
@@ -78,6 +78,75 @@ const setup = () => {
 
 // Ark UI の検索パネルを jsdom で描画して操作するため、並列実行の負荷で既定の 5 秒を超えることがある。
 describe('PublicTab', { timeout: 15_000 }, () => {
+  it('初期結果がない場合に URL の条件で最初のページを1回だけ取得する', async () => {
+    const queryClient = createTestQueryClient();
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(result('港町の募集')));
+
+    render(<PublicTab systems={[]} fetcher={fetcher} />, {
+      wrapper: createQueryTestWrapper({
+        queryClient,
+        searchParams: '?q=港町&publicSort=created_desc',
+      }),
+    });
+
+    expect(await screen.findByText('港町の募集')).toBeVisible();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher.mock.calls[0]?.[0]).toBe(
+      buildPublicListUrl(
+        buildApiQueryString(
+          { systems: [], phases: DEFAULT_PUBLIC_PHASES, q: '港町' },
+          'created_desc',
+        ),
+        0,
+      ),
+    );
+  });
+
+  it('最初の取得中は空状態を表示せず、0件と分かってから表示する', async () => {
+    const queryClient = createTestQueryClient();
+    const request = Promise.withResolvers<Response>();
+    const fetcher = vi.fn<typeof fetch>(() => request.promise);
+
+    render(<PublicTab systems={[]} fetcher={fetcher} />, {
+      wrapper: createQueryTestWrapper({ queryClient }),
+    });
+
+    const emptyMessage = '公開中のセッションはまだありません';
+    expect(screen.getByRole('status')).toHaveTextContent('読み込み中');
+    expect(screen.queryByText(emptyMessage)).not.toBeInTheDocument();
+
+    await act(async () =>
+      request.resolve(Response.json({ sessions: [], totalCount: 0 })),
+    );
+    expect(await screen.findByText(emptyMessage)).toBeVisible();
+    expect(screen.queryByText('読み込み中')).not.toBeInTheDocument();
+  });
+
+  it('詳細ルートで一覧が非表示の間は取得せず、表示されると取得する', async () => {
+    const queryClient = createTestQueryClient();
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(result('港町の募集')));
+    const view = (isListVisible: boolean) => (
+      <TwoPaneStateContext.Provider
+        value={{ isDetailOpen: true, isListVisible, openedInApp: false }}
+      >
+        <PublicTab systems={[]} fetcher={fetcher} />
+      </TwoPaneStateContext.Provider>
+    );
+
+    const { rerender } = render(view(false), {
+      wrapper: createQueryTestWrapper({ queryClient }),
+    });
+    expect(fetcher).not.toHaveBeenCalled();
+
+    rerender(view(true));
+    expect(await screen.findByText('港町の募集')).toBeVisible();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
   it('上限を超えるキーワードでは取得せず、URLと結果を保つ', async () => {
     const { fetcher, onUrlUpdate, search, user } = setup();
     const keyword = 'あ'.repeat(900);
@@ -92,6 +161,10 @@ describe('PublicTab', { timeout: 15_000 }, () => {
     expect(input).toHaveValue(keyword);
     expect(filterToggle).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText('最初の募集')).toBeVisible();
+    expect(screen.getByRole('link', { name: /最初の募集/ })).toHaveAttribute(
+      'href',
+      `/recruitments/${createPublicSession().gameSessionId}`,
+    );
 
     await user.click(screen.getByRole('button', { name: 'この条件で検索' }));
     await waitFor(() => expect(firstAlert).not.toBeInTheDocument());

@@ -15,6 +15,7 @@ import { TimelineSection } from './TimelineSection';
 import { ToolsSection } from './ToolsSection';
 
 import { SectionToc } from '@/components/blocks/SectionToc';
+import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { SessionPhases } from '@/db/enum';
 
 import type { RefObject } from 'react';
@@ -54,6 +55,7 @@ export const SessionDetailContent = ({
   isStandalone = false,
 }: SessionDetailContentProps) => {
   const workspaceScrollRef = useSessionDetailScrollRef();
+  const { isDetailOpen } = useTwoPaneState();
   const [optimisticTitle, setOptimisticTitle] = useOptimistic(
     session.sessionName,
   );
@@ -70,7 +72,7 @@ export const SessionDetailContent = ({
       : []),
     { id: `${prefix}-timeline`, label: 'タイムライン' },
   ];
-  const Heading = isStandalone ? 'h1' : 'h2';
+  const Heading = isStandalone || isDetailOpen ? 'h1' : 'h2';
   const confirmedCount = session.participants.filter(
     (participant) =>
       participant.participantStatus === 'CONFIRMED' &&

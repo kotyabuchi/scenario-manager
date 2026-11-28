@@ -1,0 +1,190 @@
+// @vitest-environment jsdom
+
+import '@testing-library/jest-dom/vitest';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
+import { Provider } from 'jotai';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { SessionPagePanel } from '../SessionPagePanel';
+import { SessionBrowseShell } from './SessionBrowseShell';
+
+import { twoPaneStyles } from '@/components/blocks/TwoPaneLayout';
+
+import type { MouseEvent } from 'react';
+
+const LIST_PATH = '/recruitments';
+const FIRST_DETAIL_PATH = `${LIST_PATH}/01ARZ3NDEKTSV4RRFFQ69G5FAV`;
+const SECOND_DETAIL_PATH = `${LIST_PATH}/01ARZ3NDEKTSV4RRFFQ69G5FAW`;
+
+vi.mock('next/navigation', () => ({
+  usePathname: () => window.location.pathname,
+}));
+
+beforeEach(() => {
+  window.history.replaceState({}, '', LIST_PATH);
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe = vi.fn();
+      disconnect = vi.fn();
+    },
+  );
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(0, 0, 1200, 0),
+  );
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+  window.history.replaceState({}, '', '/');
+});
+
+const preventNavigation = (event: MouseEvent<HTMLAnchorElement>) => {
+  event.preventDefault();
+};
+
+describe('SessionBrowseShell', () => {
+  it('一覧ルートでは一覧の領域と h1 が表示される', () => {
+    render(
+      <SessionBrowseShell
+        basePath={LIST_PATH}
+        list={<SessionPagePanel title="募集" />}
+      >
+        {null}
+      </SessionBrowseShell>,
+    );
+
+    const listPane = screen.getByRole('region', { name: 'セッション一覧' });
+    expect(
+      within(listPane).getByRole('heading', { name: '募集', level: 1 }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('region', { name: 'セッション詳細' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('詳細を直開きすると一覧と詳細の領域が表示され、スライドしない', () => {
+    window.history.replaceState({}, '', FIRST_DETAIL_PATH);
+    render(
+      <SessionBrowseShell
+        basePath={LIST_PATH}
+        list={<SessionPagePanel title="募集" />}
+      >
+        <h1>星降る夜の約束</h1>
+      </SessionBrowseShell>,
+    );
+
+    const listPane = screen.getByRole('region', { name: 'セッション一覧' });
+    const detailPane = screen.getByRole('region', { name: 'セッション詳細' });
+    expect(
+      within(listPane).getByRole('heading', { name: '募集', level: 2 }),
+    ).toBeVisible();
+    expect(
+      within(detailPane).getByRole('heading', {
+        name: '星降る夜の約束',
+        level: 1,
+      }),
+    ).toBeVisible();
+    expect(detailPane).not.toHaveClass(twoPaneStyles.detailPaneSlideIn);
+  });
+
+  it('一覧から詳細へ遷移すると、一覧の要素を保持して詳細をスライドする', () => {
+    const list = <p>募集の検索結果</p>;
+    const { rerender } = render(
+      <SessionBrowseShell basePath={LIST_PATH} list={list}>
+        {null}
+      </SessionBrowseShell>,
+    );
+    const listPane = screen.getByRole('region', { name: 'セッション一覧' });
+    const result = within(listPane).getByText('募集の検索結果');
+
+    window.history.replaceState({}, '', FIRST_DETAIL_PATH);
+    rerender(
+      <SessionBrowseShell basePath={LIST_PATH} list={list}>
+        <h1>星降る夜の約束</h1>
+      </SessionBrowseShell>,
+    );
+
+    expect(screen.getByRole('region', { name: 'セッション一覧' })).toBe(
+      listPane,
+    );
+    expect(within(listPane).getByText('募集の検索結果')).toBe(result);
+    expect(screen.getByRole('region', { name: 'セッション詳細' })).toHaveClass(
+      twoPaneStyles.detailPaneSlideIn,
+    );
+  });
+
+  it('ID の形式が正しくない URL でも詳細ペイン内に 404 を表示する', () => {
+    window.history.replaceState({}, '', `${LIST_PATH}/invalid-id`);
+    render(
+      <SessionBrowseShell basePath={LIST_PATH} list={<p>募集の検索結果</p>}>
+        <h1>ページが見つかりません</h1>
+      </SessionBrowseShell>,
+    );
+
+    expect(
+      screen.getByRole('region', { name: 'セッション詳細' }),
+    ).toHaveTextContent('ページが見つかりません');
+  });
+
+  it('リンクの検索条件で一覧に戻ると、元のスクロール位置と最後に開いたカードを復元する', () => {
+    vi.useFakeTimers({
+      toFake: ['requestAnimationFrame', 'cancelAnimationFrame'],
+    });
+    window.history.replaceState({}, '', `${LIST_PATH}?q=変更前`);
+    const list = (
+      <ul>
+        <li>
+          <a href={`${FIRST_DETAIL_PATH}?q=港町`} onClick={preventNavigation}>
+            港町の募集1
+          </a>
+        </li>
+        <li>
+          <a href={`${SECOND_DETAIL_PATH}?q=港町`} onClick={preventNavigation}>
+            港町の募集2
+          </a>
+        </li>
+      </ul>
+    );
+    const view = (detailTitle?: string) => (
+      <SessionBrowseShell basePath={LIST_PATH} list={list}>
+        {detailTitle ? <h1>{detailTitle}</h1> : null}
+      </SessionBrowseShell>
+    );
+    const { rerender } = render(view(), { wrapper: Provider });
+    const listPane = screen.getByRole('region', { name: 'セッション一覧' });
+    const firstCard = within(listPane).getByRole('link', {
+      name: '港町の募集1',
+    });
+    const secondCard = within(listPane).getByRole('link', {
+      name: '港町の募集2',
+    });
+    listPane.style.overflowY = 'auto';
+    listPane.scrollTop = 240;
+    fireEvent.click(firstCard);
+
+    window.history.replaceState({}, '', `${FIRST_DETAIL_PATH}?q=港町`);
+    rerender(view('港町の募集1'));
+    listPane.scrollTop = 720;
+    fireEvent.click(secondCard);
+    window.history.replaceState({}, '', `${SECOND_DETAIL_PATH}?q=港町`);
+    rerender(view('港町の募集2'));
+
+    window.history.replaceState({}, '', `${LIST_PATH}?q=港町`);
+    rerender(view());
+    act(() => vi.advanceTimersToNextFrame());
+
+    expect(listPane.scrollTop).toBe(240);
+    expect(secondCard).toHaveFocus();
+  });
+});

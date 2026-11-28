@@ -23,18 +23,17 @@ const meta = {
   ],
   args: {
     systems: [createScenarioSystem()],
-    initialResult: { sessions: [createPublicSession()], totalCount: 2 },
-    initialParams: {
-      systems: [],
-      phases: ['RECRUITING', 'PREPARATION'],
-      dateFrom: '',
-      dateTo: '',
-      q: '',
+    fetcher: async (input) => {
+      const { searchParams } = new URL(String(input), 'http://storybook.local');
+      const session =
+        searchParams.get('offset') === '0'
+          ? createPublicSession()
+          : createPublicSession({
+              gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAW',
+              sessionName: '星降る夜の約束',
+            });
+      return Response.json({ sessions: [session], totalCount: 2 });
     },
-    fetcher: async () =>
-      new Response(JSON.stringify({ sessions: [], totalCount: 1 }), {
-        status: 200,
-      }),
   },
 } satisfies Meta<typeof PublicTab>;
 export default meta;
@@ -58,21 +57,11 @@ export const QueryTooLong: Story = {
   },
 };
 export const Empty: Story = {
-  args: { initialResult: { sessions: [], totalCount: 0 } },
+  args: { fetcher: async () => Response.json({ sessions: [], totalCount: 0 }) },
 };
 export const Loading: Story = {
   args: { fetcher: () => new Promise<Response>(() => {}) },
-  play: async ({ canvasElement }) => {
-    await userEvent.click(
-      within(canvasElement).getByRole('button', { name: /もっと見る/ }),
-    );
-  },
 };
 export const Failed: Story = {
   args: { fetcher: async () => new Response(null, { status: 500 }) },
-  play: async ({ canvasElement }) => {
-    await userEvent.click(
-      within(canvasElement).getByRole('button', { name: /もっと見る/ }),
-    );
-  },
 };

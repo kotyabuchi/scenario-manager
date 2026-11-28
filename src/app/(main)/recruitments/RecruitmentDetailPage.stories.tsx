@@ -1,14 +1,21 @@
-import {
-  PageStoryFrame,
-  pageStoryUser,
-} from '../../../../.storybook/components/PageStoryFrame';
-import { SessionWorkspace } from '../sessions/_components/SessionWorkspace/SessionWorkspace';
+import { fn } from '@storybook/test';
+
+import { pageStoryUser } from '../../../../.storybook/components/PageStoryFrame';
+import { PublicTab } from '../sessions/_components/PublicTab';
 import { SessionDetailContent } from '../sessions/[id]/_components/SessionDetailContent';
 import {
   AsGuest as GuestContent,
   MultipleDates as MultipleDatesContent,
   AsParticipant as ParticipantContent,
 } from '../sessions/[id]/_components/SessionDetailContent.stories';
+import { SessionDetailSkeleton } from '../sessions/[id]/_components/SessionDetailSkeleton';
+import {
+  RecruitmentsStoryFrame,
+  recruitmentDetailPath,
+  recruitmentId,
+  recruitmentListArgs,
+} from './__mocks__/RecruitmentsStoryFrame';
+import ErrorPage from './error';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -19,32 +26,46 @@ const meta = {
     layout: 'fullscreen',
     nextjs: {
       appDirectory: true,
-      navigation: { pathname: '/recruitments/01ARZ3NDEKTSV4RRFFQ69G5FAV' },
+      navigation: { pathname: recruitmentDetailPath },
     },
   },
-  args: { ...GuestContent.args, isStandalone: true },
+  args: GuestContent.args,
+  render: (args) => (
+    <SessionDetailContent
+      {...args}
+      session={{ ...args.session, gameSessionId: recruitmentId }}
+    />
+  ),
   decorators: [
-    (Story, context) => (
-      <PageStoryFrame
+    (Story, { args }) => (
+      <RecruitmentsStoryFrame
         user={
-          context.args.currentUserId === null
-            ? null
-            : {
-                ...pageStoryUser,
-                userId: context.args.currentUserId ?? pageStoryUser.userId,
-              }
+          args.currentUserId
+            ? { ...pageStoryUser, userId: args.currentUserId }
+            : null
+        }
+        list={
+          <PublicTab
+            {...recruitmentListArgs}
+            viewerId={args.currentUserId}
+            isLoggedIn={Boolean(args.currentUserId)}
+          />
         }
       >
-        <SessionWorkspace basePath="/recruitments" detail={null}>
-          <Story />
-        </SessionWorkspace>
-      </PageStoryFrame>
+        <Story />
+      </RecruitmentsStoryFrame>
     ),
   ],
+  globals: { viewport: { value: 'desktop1920', isRotated: false } },
 } satisfies Meta<typeof SessionDetailContent>;
+
 export default meta;
 type Story = StoryObj<typeof meta>;
+
 export const Default: Story = {};
+export const Mobile: Story = {
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
 export const MultipleDates: Story = {
   args: {
     ...MultipleDatesContent.args,
@@ -53,7 +74,17 @@ export const MultipleDates: Story = {
   },
 };
 export const AsParticipant: Story = { args: ParticipantContent.args };
-
 export const SignedInGuest: Story = {
   args: { ...GuestContent.args, currentUserId: '01HVISITOR0000000000000001' },
+};
+export const Loading: Story = {
+  render: () => <SessionDetailSkeleton />,
+};
+export const Failed: Story = {
+  render: () => (
+    <ErrorPage
+      error={new Error('セッションの取得に失敗しました')}
+      reset={fn()}
+    />
+  ),
 };

@@ -46,6 +46,10 @@ export const publicSearchParamsParsers = {
   publicSort: parseAsStringLiteral(publicSortOptions).withDefault('date_asc'),
 };
 
+export const serializePublicSearchParams = createSerializer(
+  publicSearchParamsParsers,
+);
+
 export const upcomingSearchParamsParsers = {
   upcomingSort:
     parseAsStringLiteral(upcomingSortOptions).withDefault('date_asc'),
