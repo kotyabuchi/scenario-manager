@@ -18,8 +18,6 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/hooks/useDiscordAuth', () => ({
   useDiscordAuth: () => ({
     login: vi.fn(),
-    isNewUser: false,
-    clearNewUser: vi.fn(),
   }),
 }));
 

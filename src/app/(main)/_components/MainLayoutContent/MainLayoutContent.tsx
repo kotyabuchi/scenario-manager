@@ -1,5 +1,6 @@
 import { DesktopHeader } from '../DesktopHeader/DesktopHeader';
 import { SignupModalWrapper } from '../SignupModalWrapper';
+import { AuthPopupListener } from './AuthPopupListener';
 import { ResetListReturnPosition } from './ResetListReturnPosition';
 import * as styles from './styles';
 
@@ -31,6 +32,7 @@ export const MainLayoutContent = ({
 }: MainLayoutContentProps) => (
   <div className={styles.mainLayout_container}>
     <ResetListReturnPosition />
+    <AuthPopupListener />
     <AuthPromptProvider>
       <BottomNavSlotProvider>
         <SideMenu />
