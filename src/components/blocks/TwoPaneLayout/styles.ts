@@ -2,7 +2,7 @@ import { css } from '@/styled-system/css';
 
 export const shell = css({
   containerType: 'inline-size',
-  containerName: 'scenario-shell',
+  containerName: 'two-pane-shell',
   display: 'flex',
   flex: '1',
   flexDirection: 'column',
@@ -22,8 +22,9 @@ export const grid = css({
 
 export const twoPaneGrid = css({
   // 一覧（ScenarioListPanel の layout）と同じ列幅・間隔にし、外周の余白は取らない。
-  // 一覧と詳細を行き来しても、左の列と右の面の位置が変わらない
-  '@container scenario-shell (min-width: 1072px)': {
+  // 一覧と詳細を行き来しても、左の列と右の面の位置が変わらない。
+  // 1072px は TwoPaneStateProvider の幅判定とそろえる。
+  '@container two-pane-shell (min-width: 1072px)': {
     gridTemplateColumns: 'token(sizes.sidePanelWidth) minmax(0, 1fr)',
     gap: '5',
   },
@@ -43,7 +44,7 @@ export const singleListPane = css({
 
 export const listPaneWithDetail = css({
   display: 'none',
-  '@container scenario-shell (min-width: 1072px)': {
+  '@container two-pane-shell (min-width: 1072px)': {
     display: 'block',
   },
 });
@@ -59,7 +60,10 @@ export const detailPaneHidden = css({
 
 export const detailPaneVisible = css({
   display: 'block',
-  '@container scenario-shell (min-width: 1072px)': {
+});
+
+export const detailPaneSlideIn = css({
+  '@container two-pane-shell (min-width: 1072px)': {
     animation:
       '[slideInFromRight var(--durations-slowest) var(--easings-ease-in-out-cubic) both]',
   },
@@ -69,7 +73,7 @@ export const detailPaneVisible = css({
 // 狭い画面ではページ全体でスクロールさせる（目次の sticky をページに対して効かせる）
 export const detailScrollArea = css({
   '--scroll-area-overflow-y': 'visible',
-  '@container scenario-shell (min-width: 1072px)': {
+  '@container two-pane-shell (min-width: 1072px)': {
     '--scroll-area-overflow-y': 'auto',
     maxHeight: 'desktopContentHeight',
     // ScrollArea は左右にスクロールバー幅の空きを取る。左の空きだけペイン間の間隔へはみ出させて
@@ -82,7 +86,7 @@ export const detailScrollArea = css({
 export const detailScrollViewport = css({
   px: '6',
   py: '6',
-  '@container scenario-shell (min-width: 1072px)': {
+  '@container two-pane-shell (min-width: 1072px)': {
     px: '0',
     py: '0',
   },

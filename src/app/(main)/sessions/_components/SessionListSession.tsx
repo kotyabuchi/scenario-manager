@@ -9,20 +9,17 @@ import {
   useRef,
   useState,
 } from 'react';
+import { useSetAtom } from 'jotai';
+import { isNil } from 'ramda';
+
+import { listReturnPositionAtom } from '@/components/blocks/TwoPaneLayout/useListReturnPosition';
 
 type Snapshot = { value: unknown; version: number };
-type ListPosition = {
-  listUrl: string;
-  targetPath: string;
-  scrollTop: number;
-};
 type SessionListSession = {
   version: number;
   read: (viewer: string, key: string) => Snapshot | undefined;
   write: (viewer: string, key: string, value: unknown) => void;
   markDirty: () => void;
-  savePosition: (position: ListPosition) => void;
-  takePosition: (listUrl: string) => ListPosition | undefined;
 };
 const Context = createContext<SessionListSession | null>(null);
 let revision = 0;
@@ -40,8 +37,8 @@ export const SessionListSessionProvider = ({
   children: ReactNode;
 }) => {
   const cache = useRef(new Map<string, Snapshot>());
-  const position = useRef<ListPosition | undefined>(undefined);
   const viewerRef = useRef<string | null>(null);
+  const setListReturnPosition = useSetAtom(listReturnPositionAtom);
   const [version, setVersion] = useState(revision);
   useEffect(() => {
     listeners.add(setVersion);
@@ -53,7 +50,7 @@ export const SessionListSessionProvider = ({
     const ensureViewer = (viewer: string) => {
       if (viewerRef.current !== viewer) {
         cache.current.clear();
-        if (viewerRef.current !== null) position.current = undefined;
+        if (!isNil(viewerRef.current)) setListReturnPosition(null);
         viewerRef.current = viewer;
       }
     };
@@ -68,16 +65,8 @@ export const SessionListSessionProvider = ({
         cache.current.set(key, { value: snapshot, version });
       },
       markDirty: markSessionListsDirty,
-      savePosition: (value) => {
-        position.current = value;
-      },
-      takePosition: (listUrl) => {
-        const saved = position.current;
-        position.current = undefined;
-        return saved?.listUrl === listUrl ? saved : undefined;
-      },
     };
-  }, [version]);
+  }, [setListReturnPosition, version]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 };
 

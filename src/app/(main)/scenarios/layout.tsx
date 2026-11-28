@@ -8,8 +8,8 @@ import {
   type ScenarioListSession,
   ScenarioListSessionContext,
 } from './_components/ScenarioListSession';
-import * as styles from './styles';
 
+import * as styles from '@/components/blocks/TwoPaneLayout/styles';
 import { ScrollArea } from '@/components/elements/scroll-area';
 
 import type { ReactNode } from 'react';
@@ -65,7 +65,9 @@ export default function ScenariosLayout({
             <section
               aria-label="シナリオ詳細"
               className={`${styles.detailPane} ${
-                isPaneOpen ? styles.detailPaneVisible : styles.detailPaneHidden
+                isPaneOpen
+                  ? `${styles.detailPaneVisible} ${styles.detailPaneSlideIn}`
+                  : styles.detailPaneHidden
               }`}
             >
               <ScrollArea

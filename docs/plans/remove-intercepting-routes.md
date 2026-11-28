@@ -16,7 +16,7 @@
 | 項目 | シナリオ | セッション（参加予定・履歴） | 募集 |
 |---|---|---|---|
 | 外枠 | `scenarios/layout.tsx`（client。`InterceptedDetailPresence` で2ペインを判定） | `SessionWorkspace`（`basePath="/sessions"`。`/sessions/history` も一覧として扱う） | 同じ `SessionWorkspace`（`basePath="/recruitments"`） |
-| 外枠のスタイル | `scenarios/styles.ts`（`scenario-shell` 1072px） | `SessionWorkspace/styles.ts` がシナリオのスタイルを再エクスポートし、スクロール関係を足している | 同左 |
+| 外枠のスタイル | `scenarios/styles.ts`（コンテナ幅 1072px） | `SessionWorkspace/styles.ts` がシナリオのスタイルを再エクスポートし、スクロール関係を足している | 同左 |
 | 詳細の表示 | `ScenarioDetailView variant="pane"`。`ScrollArea` の中に置く。h1 にフォーカスする | `recruitments/SessionDetailRoute.tsx` を共有。`SessionDetailPresence`。詳細セクション自体がスクロールし、`DetailScrollContext` を持つ | 同左 |
 | 一覧の取得 | `ScenariosContent` が effect で `/api/scenarios/search` を呼ぶ。サーバーの `page.tsx` は初期結果を渡す。`useFilterDraft`/`useFilterState` は `shallow: false` | `useSessionResults`（effect で取得し、`SessionListSession` の Map に結果を置く。実行中の重複は防がない）。nuqs は `shallow: true` | 同左（`/api/sessions/search`） |
 | 一覧の位置の保存 | `ScenarioListSession`（`scrollTop` と `openedScenarioId`） | `SessionListSession` の `savePosition`/`takePosition` と、`SessionWorkspace` の復元処理 | 同左 |
@@ -165,7 +165,7 @@ TanStack Query を入れ、アプリ・Storybook・Vitest で使えるように�
 ### Step 3-1. 外枠のスタイルを移す
 
 - 対象ファイル: `src/components/blocks/TwoPaneLayout/styles.ts`（`scenarios/styles.ts` から `git mv`）、`src/app/(main)/scenarios/layout.tsx`、`src/app/(main)/sessions/_components/SessionWorkspace/styles.ts`
-- 変更内容: コンテナ名を `scenario-shell` から `two-pane-shell` に改名する。スライドインは `detailPaneSlideIn` に分け、表示の切り替え（`detailPaneVisible`）とは別にする。
+- 変更内容: コンテナ名を `two-pane-shell` に改名する。スライドインは `detailPaneSlideIn` に分け、表示の切り替え（`detailPaneVisible`）とは別にする。
 
 ### Step 3-2. 2ペインの状態
 
