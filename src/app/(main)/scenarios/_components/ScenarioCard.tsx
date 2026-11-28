@@ -13,11 +13,7 @@ import { underlineLabel } from '@/styles/interaction';
 import type { Route } from 'next';
 import type { ScenarioCardProps } from '../interface';
 
-export const ScenarioCard = ({
-  scenario,
-  returnTo,
-  onOpen,
-}: ScenarioCardProps) => {
+export const ScenarioCard = ({ scenario, returnTo }: ScenarioCardProps) => {
   const tags = scenario.tags
     ? scenario.tags.slice(0, 3)
     : scenario.scenarioTags
@@ -35,7 +31,6 @@ export const ScenarioCard = ({
       prefetch={false}
       data-scenario-id={scenario.scenarioId}
       style={systemColorStyle(scenario.system.color)}
-      {...(onOpen ? { onClick: () => onOpen(scenario.scenarioId) } : {})}
     >
       {/* サムネイル */}
       <div className={styles.cardThumbnail}>

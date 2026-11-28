@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { isNil } from 'ramda';
 
 import type { RefObject } from 'react';
@@ -12,10 +12,12 @@ export const useTwoPaneWidth = (
 ) => {
   const [isWide, setIsWide] = useState<boolean | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = ref.current;
     if (isNil(element)) return;
 
+    // シェルには余白や枠線がないため、初回もコンテナクエリと同じ幅で判定できる。
+    setIsWide(element.getBoundingClientRect().width >= minWidth);
     const observer = new ResizeObserver(([entry]) => {
       if (isNil(entry)) return;
       setIsWide(entry.contentRect.width >= minWidth);

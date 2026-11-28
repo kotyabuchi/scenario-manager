@@ -22,7 +22,7 @@ type TwoPaneStateProviderProps = PropsWithChildren<{
   shellRef: RefObject<HTMLElement | null>;
 }>;
 
-const TwoPaneStateContext = createContext<TwoPaneState | null>(null);
+export const TwoPaneStateContext = createContext<TwoPaneState | null>(null);
 
 /** ルートとシェルの幅から、2ペインの表示状態を共有する。 */
 export const TwoPaneStateProvider = ({

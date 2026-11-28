@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useId, useRef } from 'react';
+import { useCallback, useContext, useId, useRef } from 'react';
+import { isNil } from 'ramda';
 
 import { getDistributionSource } from '../../distribution';
 import { SCENARIO_DETAIL_SECTION_IDS } from '../../sections';
@@ -15,6 +16,7 @@ import { ScenarioDetailHero } from './ScenarioDetailHero';
 import { ScenarioStats } from './ScenarioStats';
 import * as styles from './styles';
 
+import { TwoPaneStateContext } from '@/components/blocks/TwoPaneLayout';
 import { Tag } from '@/components/elements/Tag';
 
 import type { getScenarioDetailSections } from '../../sections';
@@ -49,6 +51,8 @@ export const ScenarioDetailPanel = ({
   const { scenarioId, description, tags } = scenario;
   const headingPrefix = useId();
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const openedInApp = useContext(TwoPaneStateContext)?.openedInApp ?? false;
+  const shouldFocusTitle = variant === 'pane' && openedInApp;
   const ids = SCENARIO_DETAIL_SECTION_IDS;
   const overviewHeadingId = `${headingPrefix}-overview`;
   const infoHeadingId = `${headingPrefix}-info`;
@@ -62,7 +66,7 @@ export const ScenarioDetailPanel = ({
   const setTitleRef = useCallback(
     (title: HTMLHeadingElement | null) => {
       titleRef.current = title;
-      if (variant !== 'pane' || !title) return;
+      if (!shouldFocusTitle || isNil(title)) return;
 
       const frame = requestAnimationFrame(() => {
         title.focus({ preventScroll: true });
@@ -72,7 +76,7 @@ export const ScenarioDetailPanel = ({
         titleRef.current = null;
       };
     },
-    [variant],
+    [shouldFocusTitle],
   );
 
   return (

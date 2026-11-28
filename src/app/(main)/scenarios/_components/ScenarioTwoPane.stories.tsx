@@ -3,8 +3,7 @@ import {
   detailStoryArgs,
   ScenarioDetailPanelPreview,
 } from '../[id]/_components/ScenarioDetailPanel/ScenarioDetailPanelPreview';
-import ScenariosLayout from '../layout';
-import { InterceptedDetailPresence } from './InterceptedDetailPresence';
+import { ScenarioBrowseShell } from './ScenarioBrowseShell';
 import { ScenarioListPanel } from './ScenarioListPanel';
 import { scenarios, systems, tags } from './ScenarioListPanel/fixtures';
 import { useScenarioListFixture } from './ScenarioListPanel/useScenarioListFixture';
@@ -18,22 +17,20 @@ const TwoPane = () => {
   const listProps = useScenarioListFixture(items);
 
   return (
-    <ScenariosLayout
-      detail={
-        <InterceptedDetailPresence>
-          <ScenarioDetailPanelPreview {...detailStoryArgs} variant="pane" />
-        </InterceptedDetailPresence>
+    <ScenarioBrowseShell
+      list={
+        <ScenarioListPanel
+          {...listProps}
+          systems={systems}
+          tags={tags}
+          variant="compact"
+          selectedScenarioId={selectedScenario.scenarioId}
+          backHref="/scenarios"
+        />
       }
     >
-      <ScenarioListPanel
-        {...listProps}
-        systems={systems}
-        tags={tags}
-        variant="compact"
-        selectedScenarioId={selectedScenario.scenarioId}
-        backHref="/scenarios"
-      />
-    </ScenariosLayout>
+      <ScenarioDetailPanelPreview {...detailStoryArgs} variant="pane" />
+    </ScenarioBrowseShell>
   );
 };
 

@@ -267,7 +267,9 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
     await expect.poll(async () => (await panel.boundingBox())?.width).toBe(240);
   });
 
-  test('直URLとリロードでは単独ページを表示する', async ({ page }) => {
+  test('広い画面の直URLとリロードではスライドやフォーカス移動なしで2ペインを表示する', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1360, height: 900 });
     const list = new ScenariosPage(page);
     const detail = new ScenarioDetailPage(page);
@@ -278,17 +280,17 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
 
     await page.goto(pathname);
     await expect(detail.pane).toBeVisible();
-    await expect(list.listPane).not.toBeVisible();
-    const panelToc = detail.pane.getByRole('navigation', {
-      name: '目次',
-      exact: true,
-    });
-    await expect(panelToc).toBeVisible();
+    await expect(list.listPane.locator('a[aria-current="page"]')).toBeVisible();
+    await expect(detail.tocTrigger).toBeVisible();
+    await expect(detail.pane).toHaveCSS('animation-name', 'none');
+    await expect(detail.title).not.toBeFocused();
 
     await page.reload();
     await expect(detail.pane).toBeVisible();
-    await expect(list.listPane).not.toBeVisible();
-    await expect(panelToc).toBeVisible();
+    await expect(list.listPane.locator('a[aria-current="page"]')).toBeVisible();
+    await expect(detail.tocTrigger).toBeVisible();
+    await expect(detail.pane).toHaveCSS('animation-name', 'none');
+    await expect(detail.title).not.toBeFocused();
   });
 
   test('左の一覧に戻るリンクは検索条件を保つ', async ({ page }) => {

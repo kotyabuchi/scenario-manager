@@ -1,8 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import {
-  hashKey,
   keepPreviousData,
   useInfiniteQuery,
   useQueryClient,
@@ -12,54 +11,41 @@ import { useQueryState } from 'nuqs';
 import { isNil } from 'ramda';
 
 import { scenarioListQueryOptions } from '../listQuery';
+import { SCENARIO_DETAIL_PATH, SCENARIO_LIST_PATH } from '../routePaths';
 import {
   DEFAULT_FILTER,
   searchParamsParsers,
   serializeSearchParams,
 } from '../searchParams';
 import { ScenarioListPanel } from './ScenarioListPanel';
-import { useScenarioListSession } from './ScenarioListSession';
 
 import {
   useFilterDraft,
   useFilterState,
 } from '@/components/blocks/FilterPanel';
+import {
+  useListReturnPosition,
+  useTwoPaneState,
+} from '@/components/blocks/TwoPaneLayout';
 import { useAuth } from '@/context';
 
-import type {
-  ScenarioSystem,
-  SearchResult,
-  SortOption,
-  Tag,
-} from '../interface';
-import type { scenarioListKeys } from '../listQuery';
+import type { ScenarioSystem, SortOption, Tag } from '../interface';
 import type { FilterParams } from '../searchParams';
-
-/** 詳細（インターセプト）を開いているときのパス。一覧は並列ルートに残ったまま描画される */
-const SCENARIO_DETAIL_PATH = /^\/scenarios\/([0-9A-HJKMNP-TV-Z]{26})$/i;
 
 type ScenariosContentProps = {
   systems: ScenarioSystem[];
   tags: Tag[];
-  initialQuery?: {
-    key: ReturnType<typeof scenarioListKeys.list>;
-    result: SearchResult;
-    updatedAt: number;
-  };
 };
 
-export const ScenariosContent = ({
-  systems,
-  tags,
-  initialQuery,
-}: ScenariosContentProps) => {
+export const ScenariosContent = ({ systems, tags }: ScenariosContentProps) => {
   const pathname = usePathname();
   const { user } = useAuth();
   const viewerId = user?.userId ?? null;
   const queryClient = useQueryClient();
-  const listSession = useScenarioListSession();
+  const { isDetailOpen, isListVisible } = useTwoPaneState();
   const selectedScenarioId = SCENARIO_DETAIL_PATH.exec(pathname)?.[1];
-  const isDetailOpen = !isNil(selectedScenarioId);
+  const listRef = useRef<HTMLDivElement>(null);
+  const listScrollRef = useRef<HTMLDivElement>(null);
   const [sort, setSort] = useQueryState('sort', {
     ...searchParamsParsers.sort,
     shallow: true,
@@ -77,21 +63,9 @@ export const ScenariosContent = ({
   const draftState = useFilterDraft({ onCommit: prefetchFilter });
   const filterState = useFilterState({ onClear: prefetchFilter });
   const { committed } = draftState;
-  const options = scenarioListQueryOptions(viewerId, committed, sort);
-  const initialData =
-    !isNil(initialQuery) &&
-    hashKey(initialQuery.key) === hashKey(options.queryKey)
-      ? {
-          initialData: {
-            pages: [initialQuery.result],
-            pageParams: [options.initialPageParam],
-          },
-          initialDataUpdatedAt: initialQuery.updatedAt,
-        }
-      : {};
   const {
     data,
-    isLoading,
+    isPending,
     isFetching,
     isPlaceholderData,
     isError,
@@ -101,8 +75,8 @@ export const ScenariosContent = ({
     fetchNextPage,
     refetch,
   } = useInfiniteQuery({
-    ...options,
-    ...initialData,
+    ...scenarioListQueryOptions(viewerId, committed, sort),
+    enabled: isListVisible,
     // 個人の分類件数を含むので、閲覧者が切り替わったら前の結果を引き継がない。
     placeholderData: (previous, previousQuery) =>
       previousQuery?.queryKey[2] === viewerId
@@ -134,35 +108,6 @@ export const ScenariosContent = ({
     [tags],
   );
 
-  // 一覧が並列ルートに保持されている間は、閉じた後に元のカードへフォーカスを戻す。
-  useEffect(() => {
-    if (pathname !== '/scenarios' || isNil(listSession.openedScenarioId))
-      return;
-    const scenarioId = listSession.openedScenarioId;
-    const frame = requestAnimationFrame(() => {
-      listSession.listScrollElement?.scrollTo({ top: listSession.scrollTop });
-      const cards = document.querySelectorAll<HTMLAnchorElement>(
-        'a[data-scenario-id]',
-      );
-      const card = Array.from(cards).find(
-        (element) => element.dataset.scenarioId === scenarioId,
-      );
-      card?.focus({ preventScroll: true });
-      // 詳細表示中に左ペインで別の行を選んでいた場合、そのカードは復元位置の外にあることがある
-      const paneRect = listSession.listScrollElement?.getBoundingClientRect();
-      const cardRect = card?.getBoundingClientRect();
-      if (
-        !isNil(paneRect) &&
-        !isNil(cardRect) &&
-        (cardRect.top < paneRect.top || cardRect.bottom > paneRect.bottom)
-      ) {
-        card?.scrollIntoView({ block: 'nearest' });
-      }
-      listSession.openedScenarioId = null;
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [pathname, listSession]);
-
   const handleSortChange = useCallback(
     (nextSort: SortOption) => {
       void queryClient.prefetchInfiniteQuery(
@@ -183,41 +128,50 @@ export const ScenariosContent = ({
       void refetch({ cancelRefetch: false });
     }
   };
-  const returnTo = serializeSearchParams('/scenarios', { ...committed, sort });
+  const returnTo = serializeSearchParams(SCENARIO_LIST_PATH, {
+    ...committed,
+    sort,
+  });
+  const handleListClick = useListReturnPosition({
+    listRef,
+    isListRoute: pathname === SCENARIO_LIST_PATH,
+    isDetailHref: (path) => SCENARIO_DETAIL_PATH.test(path),
+    getScroller: () => {
+      const viewport = listScrollRef.current;
+      if (!isNil(viewport) && getComputedStyle(viewport).overflowY === 'auto') {
+        return viewport;
+      }
+      return window;
+    },
+    getListUrl: () => returnTo,
+  });
 
   return (
-    <ScenarioListPanel
-      systems={systemItems}
-      tags={tagItems}
-      draftState={draftState}
-      filterState={filterState}
-      scenarios={scenarios}
-      totalCount={latestPage?.totalCount ?? 0}
-      categoryCounts={latestPage?.categoryCounts}
-      sort={sort}
-      onSortChange={handleSortChange}
-      isLoading={isLoading}
-      isFetching={isFetching}
-      isShowingPreviousData={isPlaceholderData}
-      hasMore={hasNextPage && !isPlaceholderData && !isError}
-      isLoadingMore={isFetchingNextPage}
-      onLoadMore={loadNextPage}
-      {...(isError ? { onRetry: retry } : {})}
-      onResetFilters={() => draftState.commitWith(DEFAULT_FILTER)}
-      returnTo={returnTo}
-      variant={isDetailOpen ? 'compact' : 'grid'}
-      {...(selectedScenarioId ? { selectedScenarioId } : {})}
-      backHref={returnTo}
-      listScrollRef={(element) => {
-        listSession.listScrollElement = element;
-      }}
-      onScenarioOpen={(scenarioId) => {
-        listSession.openedScenarioId = scenarioId;
-        // 復元するスクロール位置はカード一覧のもの。コンパクト表示中は上書きしない
-        if (!isDetailOpen) {
-          listSession.scrollTop = listSession.listScrollElement?.scrollTop ?? 0;
-        }
-      }}
-    />
+    <div ref={listRef} tabIndex={-1} onClickCapture={handleListClick}>
+      <ScenarioListPanel
+        systems={systemItems}
+        tags={tagItems}
+        draftState={draftState}
+        filterState={filterState}
+        scenarios={scenarios}
+        totalCount={latestPage?.totalCount ?? 0}
+        categoryCounts={latestPage?.categoryCounts}
+        sort={sort}
+        onSortChange={handleSortChange}
+        isLoading={isPending}
+        isFetching={isFetching}
+        isShowingPreviousData={isPlaceholderData}
+        hasMore={hasNextPage && !isPlaceholderData && !isError}
+        isLoadingMore={isFetchingNextPage}
+        onLoadMore={loadNextPage}
+        {...(isError ? { onRetry: retry } : {})}
+        onResetFilters={() => draftState.commitWith(DEFAULT_FILTER)}
+        returnTo={returnTo}
+        variant={isDetailOpen ? 'compact' : 'grid'}
+        {...(selectedScenarioId ? { selectedScenarioId } : {})}
+        backHref={returnTo}
+        listScrollRef={listScrollRef}
+      />
+    </div>
   );
 };

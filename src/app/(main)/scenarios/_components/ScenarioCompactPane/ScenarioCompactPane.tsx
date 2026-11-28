@@ -58,7 +58,6 @@ export type ScenarioCompactPaneProps = {
   onLoadMore?: () => void;
   onResetFilters?: () => void;
   returnTo?: string;
-  onScenarioOpen?: (scenarioId: string) => void;
   onRequireLogin?: () => void;
   /** 絞り込みパネルの初期展開（Storybook 用） @default false */
   defaultFilterOpen?: boolean;
@@ -91,7 +90,6 @@ export const ScenarioCompactPane = ({
   onLoadMore,
   onResetFilters,
   returnTo,
-  onScenarioOpen,
   onRequireLogin,
   defaultFilterOpen = false,
 }: ScenarioCompactPaneProps) => {
@@ -299,7 +297,6 @@ export const ScenarioCompactPane = ({
                       scenario={scenario}
                       isSelected={isSelected}
                       {...(returnTo ? { returnTo } : {})}
-                      {...(onScenarioOpen ? { onOpen: onScenarioOpen } : {})}
                     />
                   </li>
                 );

@@ -1,49 +1,34 @@
 import { notFound } from 'next/navigation';
+import { isNil } from 'ramda';
 
 import {
   toggleFavoriteForCurrentUserAction,
   togglePlayedForCurrentUserAction,
 } from '../actions';
 import { getScenarioDetailSections } from '../sections';
-import * as styles from '../styles';
 import { getScenarioDetailViewModel } from '../viewModel';
-import {
-  ScenarioDetailPanel,
-  type ScenarioDetailPanelProps,
-} from './ScenarioDetailPanel';
+import { ScenarioDetailPanel } from './ScenarioDetailPanel';
 
 type ScenarioDetailViewProps = {
   id: string;
-  variant?: ScenarioDetailPanelProps['variant'];
 };
 
-/** 単独ページとインターセプトルートで詳細の表示データと操作を組み立てる。 */
-export const ScenarioDetailView = async ({
-  id,
-  variant = 'page',
-}: ScenarioDetailViewProps) => {
+/** 詳細ペインに渡す表示データと操作を組み立てる。 */
+export const ScenarioDetailView = async ({ id }: ScenarioDetailViewProps) => {
   const viewModel = await getScenarioDetailViewModel(id);
-  if (!viewModel) notFound();
+  if (isNil(viewModel)) notFound();
 
   const sections = getScenarioDetailSections(viewModel.scenario);
   const onToggleFavorite = toggleFavoriteForCurrentUserAction.bind(null, id);
   const onTogglePlayed = togglePlayedForCurrentUserAction.bind(null, id);
 
-  const panel = (
+  return (
     <ScenarioDetailPanel
       {...viewModel}
       sections={sections}
       onToggleFavorite={onToggleFavorite}
       onTogglePlayed={onTogglePlayed}
-      variant={variant}
+      variant="pane"
     />
-  );
-
-  return variant === 'pane' ? (
-    panel
-  ) : (
-    <div className={styles.pageContainer}>
-      <div className={styles.pageLayout}>{panel}</div>
-    </div>
   );
 };

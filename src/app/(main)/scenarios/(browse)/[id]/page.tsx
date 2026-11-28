@@ -1,4 +1,4 @@
-import { ScenarioDetailView } from './_components/ScenarioDetailView';
+import { ScenarioDetailView } from '../../[id]/_components/ScenarioDetailView';
 
 export const metadata = {
   title: 'シナリオ詳細',

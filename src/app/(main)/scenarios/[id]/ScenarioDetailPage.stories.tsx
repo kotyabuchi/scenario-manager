@@ -1,18 +1,49 @@
 import { PageStoryFrame } from '../../../../../.storybook/components/PageStoryFrame';
-import ScenariosLayout from '../layout';
+import { ScenarioBrowseShell } from '../_components/ScenarioBrowseShell';
+import { ScenarioListPanel } from '../_components/ScenarioListPanel';
+import {
+  scenarios,
+  systems,
+  tags,
+} from '../_components/ScenarioListPanel/fixtures';
+import { useScenarioListFixture } from '../_components/ScenarioListPanel/useScenarioListFixture';
 import {
   detailStoryArgs,
   detailStoryVariants,
   ScenarioDetailPanelPreview,
 } from './_components/ScenarioDetailPanel/ScenarioDetailPanelPreview';
-import * as styles from './styles';
 
 import type { Meta, StoryObj } from '@storybook/react';
+import type { ComponentProps } from 'react';
+
+const ScenarioDetailPagePreview = (
+  args: Omit<ComponentProps<typeof ScenarioDetailPanelPreview>, 'variant'>,
+) => {
+  const items = [args.scenario, ...scenarios.slice(1)];
+  const listProps = useScenarioListFixture(items);
+
+  return (
+    <ScenarioBrowseShell
+      list={
+        <ScenarioListPanel
+          {...listProps}
+          systems={systems}
+          tags={tags}
+          variant="compact"
+          selectedScenarioId={args.scenario.scenarioId}
+          backHref="/scenarios"
+        />
+      }
+    >
+      <ScenarioDetailPanelPreview {...args} variant="pane" />
+    </ScenarioBrowseShell>
+  );
+};
 
 const meta = {
   title: 'Pages/Scenarios/詳細',
-  component: ScenarioDetailPanelPreview,
-  args: { ...detailStoryArgs, variant: 'page' },
+  component: ScenarioDetailPagePreview,
+  args: detailStoryArgs,
   parameters: {
     layout: 'fullscreen',
     nextjs: {
@@ -25,18 +56,12 @@ const meta = {
   decorators: [
     (Story, { args }) => (
       <PageStoryFrame {...(args.isLoggedIn ? {} : { user: null })}>
-        <ScenariosLayout detail={null}>
-          <div className={styles.pageContainer}>
-            <div className={styles.pageLayout}>
-              <Story />
-            </div>
-          </div>
-        </ScenariosLayout>
+        <Story />
       </PageStoryFrame>
     ),
   ],
   globals: { viewport: { value: 'desktop1920', isRotated: false } },
-} satisfies Meta<typeof ScenarioDetailPanelPreview>;
+} satisfies Meta<typeof ScenarioDetailPagePreview>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

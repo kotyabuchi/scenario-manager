@@ -63,7 +63,6 @@ export type ScenarioListPanelProps = {
   /** compact 時: 空状態からの「条件をリセット」 */
   onResetFilters?: () => void;
   returnTo?: string;
-  onScenarioOpen?: (scenarioId: string) => void;
   /**
    * 表示形式。詳細を開いている間（2ペイン時）は compact で左ペイン用のコンパクトな行一覧にする
    * @default 'grid'
@@ -106,7 +105,6 @@ export const ScenarioListPanel = ({
   onRetry,
   onResetFilters,
   returnTo,
-  onScenarioOpen,
   variant = 'grid',
   selectedScenarioId,
   backHref,
@@ -172,7 +170,6 @@ export const ScenarioListPanel = ({
         {...(onLoadMore ? { onLoadMore } : {})}
         {...(onResetFilters ? { onResetFilters } : {})}
         {...(returnTo ? { returnTo } : {})}
-        {...(onScenarioOpen ? { onScenarioOpen } : {})}
         onRequireLogin={handleRequireLogin}
       />
     );
@@ -257,7 +254,6 @@ export const ScenarioListPanel = ({
                 requiresLogin={requiresLogin}
                 onRequireLogin={handleRequireLogin}
                 {...(returnTo ? { returnTo } : {})}
-                {...(onScenarioOpen ? { onScenarioOpen } : {})}
               />
             )}
             {errorNotice}

@@ -29,6 +29,7 @@ import {
   createTestQueryClient,
 } from '@/__tests__/helpers/queryClient';
 import { AuthPromptContext } from '@/components/blocks/AuthPrompt/authPromptContext';
+import { TwoPaneStateContext } from '@/components/blocks/TwoPaneLayout';
 
 const render = (ui: Parameters<typeof renderComponent>[0]) =>
   renderComponent(ui, {
@@ -103,16 +104,32 @@ describe('ScenarioDetailPanel', () => {
     }
   });
 
-  it('インターセプト表示を開いたときと別シナリオへの切り替え時に見出しへフォーカスを移す', async () => {
-    const { rerender } = render(
-      <ScenarioDetailPanel {...defaultProps} variant="pane" />,
+  it('直開きではフォーカスを維持し、画面内で詳細を開くと見出しへ移す', async () => {
+    const paneState = { isDetailOpen: true, isListVisible: true };
+    const showDetail = (openedInApp: boolean, scenario = scenarioFixture) => (
+      <TwoPaneStateContext value={{ ...paneState, openedInApp }}>
+        <ScenarioDetailPanel
+          {...defaultProps}
+          scenario={scenario}
+          variant="pane"
+        />
+      </TwoPaneStateContext>
     );
+    const { rerender } = render(showDetail(false));
     const heading = screen.getByRole('heading', {
       level: 1,
       name: scenarioFixture.name,
     });
 
     expect(heading).toHaveAttribute('tabindex', '-1');
+    await act(async () => {
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => resolve()),
+      );
+    });
+    expect(heading).not.toHaveFocus();
+
+    rerender(showDetail(true));
     await waitFor(() => expect(heading).toHaveFocus());
 
     const nextScenario = {
@@ -120,13 +137,7 @@ describe('ScenarioDetailPanel', () => {
       scenarioId: 'scn_02',
       name: '次のシナリオ',
     };
-    rerender(
-      <ScenarioDetailPanel
-        {...defaultProps}
-        scenario={nextScenario}
-        variant="pane"
-      />,
-    );
+    rerender(showDetail(true, nextScenario));
 
     const nextHeading = screen.getByRole('heading', {
       level: 1,

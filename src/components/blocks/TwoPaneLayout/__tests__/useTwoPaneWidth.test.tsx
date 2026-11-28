@@ -11,7 +11,15 @@ afterEach(() => {
 });
 
 describe('useTwoPaneWidth', () => {
-  it('測定前は null で、1072px を境に切り替わる', () => {
+  it('測定できる要素がなければ null を返す', () => {
+    const { result } = renderHook(() =>
+      useTwoPaneWidth({ current: null }, 1072),
+    );
+
+    expect(result.current).toBeNull();
+  });
+
+  it('初回の幅を同期的に測定し、以降は ResizeObserver で判定する', () => {
     const observe = vi.fn();
     const disconnect = vi.fn();
     const callbacks: ((entries: ResizeObserverEntry[]) => void)[] = [];
@@ -27,6 +35,9 @@ describe('useTwoPaneWidth', () => {
       },
     );
     const shell = document.createElement('div');
+    vi.spyOn(shell, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(0, 0, 1072, 100),
+    );
     const shellRef = { current: shell };
     const resize = (width: number) => {
       act(() => {
@@ -47,7 +58,7 @@ describe('useTwoPaneWidth', () => {
     );
 
     expect(observe).toHaveBeenCalledWith(shell);
-    expect(result.current).toBeNull();
+    expect(result.current).toBe(true);
     resize(1071.9);
     expect(result.current).toBe(false);
     resize(1072);

@@ -15,7 +15,6 @@ type ScenarioListRowProps = {
   scenario: ScenarioWithRelations;
   isSelected: boolean;
   returnTo?: string;
-  onOpen?: (scenarioId: string) => void;
 };
 
 /** 一覧の検索条件を引き継いで詳細URLを作る。 */
@@ -34,7 +33,7 @@ const buildDetailHref = (scenarioId: string, returnTo?: string) => {
 export const ScenarioListRow = forwardRef<
   HTMLAnchorElement,
   ScenarioListRowProps
->(({ scenario, isSelected, returnTo, onOpen }, ref) => {
+>(({ scenario, isSelected, returnTo }, ref) => {
   const sub = [
     scenario.system.name,
     formatPlayerCount(scenario.minPlayer, scenario.maxPlayer),
@@ -51,7 +50,6 @@ export const ScenarioListRow = forwardRef<
       data-scenario-id={scenario.scenarioId}
       {...(isSelected ? { 'aria-current': 'page' as const } : {})}
       className={styles.rowClassName(isSelected)}
-      {...(onOpen ? { onClick: () => onOpen(scenario.scenarioId) } : {})}
     >
       <span
         className={styles.rowThumbWithTint}

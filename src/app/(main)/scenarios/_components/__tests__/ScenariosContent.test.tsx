@@ -6,21 +6,28 @@ import { NuqsAdapter } from 'nuqs/adapters/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { scenarioListKeys } from '../../listQuery';
+import { isScenarioDetailRoute } from '../../routePaths';
 import { DEFAULT_FILTER } from '../../searchParams';
 import { createScenario, systems, tags } from '../ScenarioListPanel/fixtures';
-import { ScenarioListSessionContext } from '../ScenarioListSession';
 import { ScenariosContent } from '../ScenariosContent';
 
 import {
   createQueryTestWrapper,
   createTestQueryClient,
 } from '@/__tests__/helpers/queryClient';
+import { TwoPaneStateProvider } from '@/components/blocks/TwoPaneLayout';
 
 import type { UrlUpdateEvent } from 'nuqs/adapters/testing';
+import type { Mock } from 'vitest';
 import type { SearchResult } from '../../interface';
 
-vi.mock('next/navigation', () => ({ usePathname: () => '/scenarios' }));
+vi.mock('next/navigation', () => ({
+  usePathname: () => window.location.pathname,
+}));
 vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
+
+const FIRST_SCENARIO_ID = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
+const SECOND_SCENARIO_ID = '01ARZ3NDEKTSV4RRFFQ69G5FAW';
 
 const result = (name: string, totalCount = 1): SearchResult => ({
   scenarios: [createScenario({ scenarioId: name, name })],
@@ -31,6 +38,7 @@ const result = (name: string, totalCount = 1): SearchResult => ({
 const originalScrollTo = Element.prototype.scrollTo;
 
 beforeEach(() => {
+  window.history.replaceState(window.history.state, '', '/scenarios');
   vi.stubGlobal(
     'ResizeObserver',
     vi.fn(() => ({
@@ -59,37 +67,60 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const setup = (fetcher = vi.fn<typeof fetch>(), withBrowserHistory = false) => {
+type SetupOptions = {
+  fetcher?: Mock<typeof fetch>;
+  withBrowserHistory?: boolean;
+  cacheInitialPage?: boolean;
+  width?: number | null;
+  staleTime?: number;
+};
+
+const setup = ({
+  fetcher = vi.fn<typeof fetch>(),
+  withBrowserHistory = false,
+  cacheInitialPage = true,
+  width = null,
+  staleTime,
+}: SetupOptions = {}) => {
   vi.stubGlobal('fetch', fetcher);
   const queryClient = createTestQueryClient();
   const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
   const wrapper = createQueryTestWrapper({ queryClient, onUrlUpdate });
-  const listSession = {
-    openedScenarioId: null,
-    scrollTop: 0,
-    listScrollElement: null,
+  if (cacheInitialPage) {
+    queryClient.setQueryData(
+      scenarioListKeys.list(null, DEFAULT_FILTER, 'newest'),
+      { pages: [result('初期表示', 2)], pageParams: [0] },
+    );
+  }
+  if (typeof staleTime === 'number') {
+    queryClient.setQueryDefaults(scenarioListKeys.all, { staleTime });
+  }
+  const shell =
+    typeof width === 'number' ? document.createElement('div') : null;
+  if (shell && typeof width === 'number') {
+    vi.spyOn(shell, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(0, 0, width, 0),
+    );
+  }
+  const shellRef = { current: shell };
+  const content = () => {
+    const list = (
+      <TwoPaneStateProvider
+        isDetailRoute={isScenarioDetailRoute(window.location.pathname)}
+        shellRef={shellRef}
+      >
+        <ScenariosContent systems={systems} tags={tags} />
+      </TwoPaneStateProvider>
+    );
+    return withBrowserHistory ? <NuqsAdapter>{list}</NuqsAdapter> : list;
   };
-  const content = (
-    <ScenarioListSessionContext.Provider value={listSession}>
-      <ScenariosContent
-        systems={systems}
-        tags={tags}
-        initialQuery={{
-          key: scenarioListKeys.list(null, DEFAULT_FILTER, 'newest'),
-          result: result('初期表示', 2),
-          updatedAt: Date.now(),
-        }}
-      />
-    </ScenarioListSessionContext.Provider>
-  );
-  render(withBrowserHistory ? <NuqsAdapter>{content}</NuqsAdapter> : content, {
-    wrapper,
-  });
+  const { rerender } = render(content(), { wrapper });
 
   return {
     fetcher,
     onUrlUpdate,
     queryClient,
+    rerenderForCurrentPath: () => rerender(content()),
     user: userEvent.setup(),
   };
 };
@@ -98,6 +129,85 @@ const searchBox = () =>
   screen.getByRole('combobox', { name: 'フリーワード検索' });
 
 describe('ScenariosContent', () => {
+  it.each([
+    { label: '未計測', width: null },
+    { label: '狭い', width: 600 },
+  ])('詳細ルートで一覧が非表示のとき（$label）は取得しない', ({ width }) => {
+    window.history.replaceState({}, '', `/scenarios/${FIRST_SCENARIO_ID}`);
+    const { fetcher, queryClient } = setup({ cacheInitialPage: false, width });
+
+    expect(
+      queryClient.getQueryState(
+        scenarioListKeys.list(null, DEFAULT_FILTER, 'newest'),
+      )?.fetchStatus,
+    ).toBe('idle');
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it('一覧ルートでは幅の計測前から一覧を取得する', async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(result('取得したシナリオ')));
+    setup({ fetcher, cacheInitialPage: false });
+
+    await screen.findByText('取得したシナリオ');
+    expect(fetcher).toHaveBeenCalledExactlyOnceWith(
+      '/api/scenarios/search?limit=20&offset=0',
+      { signal: expect.any(AbortSignal) },
+    );
+  });
+
+  it('広い画面の詳細ルートで一覧を取得し、同じ条件で別の詳細へ移っても再取得しない', async () => {
+    const search = '?q=%E6%B8%AF%E7%94%BA&sort=oldest';
+    window.history.replaceState(
+      {},
+      '',
+      `/scenarios/${FIRST_SCENARIO_ID}${search}`,
+    );
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(
+      Response.json({
+        ...result('港町の結果', 2),
+        scenarios: [
+          createScenario({
+            scenarioId: FIRST_SCENARIO_ID,
+            name: '港町の一件目',
+          }),
+          createScenario({
+            scenarioId: SECOND_SCENARIO_ID,
+            name: '港町の二件目',
+          }),
+        ],
+      }),
+    );
+    const { rerenderForCurrentPath } = setup({
+      fetcher,
+      withBrowserHistory: true,
+      cacheInitialPage: false,
+      width: 1200,
+      staleTime: 0,
+    });
+
+    const first = await screen.findByRole('link', { name: /港町の一件目/ });
+    const second = screen.getByRole('link', { name: /港町の二件目/ });
+    expect(first).toHaveAttribute('aria-current', 'page');
+    const nextPath = `/scenarios/${SECOND_SCENARIO_ID}${search}`;
+    expect(second).toHaveAttribute('href', nextPath);
+    act(() => {
+      window.history.replaceState(window.history.state, '', nextPath);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      rerenderForCurrentPath();
+    });
+
+    expect(screen.getByRole('link', { name: /港町の二件目/ })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(fetcher).toHaveBeenCalledExactlyOnceWith(
+      `/api/scenarios/search${search}&limit=20&offset=0`,
+      { signal: expect.any(AbortSignal) },
+    );
+  });
+
   it('キーワードは Enter で確定すると1回だけ取得し、shallow で URL に書く', async () => {
     const { fetcher, onUrlUpdate, user } = setup();
     fetcher.mockResolvedValueOnce(Response.json(result('港町の結果')));
@@ -168,7 +278,11 @@ describe('ScenariosContent', () => {
       .fn<typeof fetch>()
       .mockResolvedValueOnce(Response.json(result('港町の結果')))
       .mockResolvedValueOnce(Response.json(result('森の結果')));
-    const { queryClient } = setup(fetcher, true);
+    const { queryClient } = setup({
+      fetcher,
+      withBrowserHistory: true,
+      cacheInitialPage: false,
+    });
     const prefetch = vi.spyOn(queryClient, 'prefetchInfiniteQuery');
 
     await screen.findByText('港町の結果');

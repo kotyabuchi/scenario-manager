@@ -1,4 +1,5 @@
 import { PageStoryFrame } from '../../../../.storybook/components/PageStoryFrame';
+import { ScenarioBrowseShell } from './_components/ScenarioBrowseShell';
 import { ScenarioListPanel } from './_components/ScenarioListPanel';
 import {
   scenarios,
@@ -6,8 +7,6 @@ import {
   tags,
 } from './_components/ScenarioListPanel/fixtures';
 import { useScenarioListFixture } from './_components/ScenarioListPanel/useScenarioListFixture';
-import * as styles from './_components/styles';
-import ScenariosLayout from './layout';
 
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ScenarioWithRelations } from './interface';
@@ -21,14 +20,16 @@ const ScenariosPagePreview = ({
 }) => {
   const listProps = useScenarioListFixture(items, false);
   return (
-    <div className={styles.pageContainer}>
-      <ScenarioListPanel
-        systems={systems}
-        tags={tags}
-        {...listProps}
-        isLoading={isLoading}
-      />
-    </div>
+    <ScenarioBrowseShell
+      list={
+        <ScenarioListPanel
+          systems={systems}
+          tags={tags}
+          {...listProps}
+          isLoading={isLoading}
+        />
+      }
+    />
   );
 };
 
@@ -42,9 +43,7 @@ const meta = {
   decorators: [
     (Story, { parameters }) => (
       <PageStoryFrame searchParams={parameters.searchParams ?? ''}>
-        <ScenariosLayout detail={null}>
-          <Story />
-        </ScenariosLayout>
+        <Story />
       </PageStoryFrame>
     ),
   ],
