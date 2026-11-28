@@ -1,14 +1,19 @@
 'use client';
 
-import { useTransition } from 'react';
+import { useMemo } from 'react';
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { useQueryStates } from 'nuqs';
 
+import {
+  buildHistoryApiQueryString,
+  historyListQueryOptions,
+} from '../../listQueries';
 import { searchParamsParsers } from '../../searchParams';
 import { EmptyState } from '../EmptyState';
 import { FilterPanel } from '../FilterPanel';
 import { SessionList } from '../SessionList';
 import { SessionLoadMore } from '../SessionLoadMore/SessionLoadMore';
-import { useSessionResults } from '../useSessionResults';
+import { useInitialSessionListData } from '../useInitialSessionListData';
 import * as styles from './styles';
 
 import { Select } from '@/components/elements/select/select';
@@ -40,13 +45,12 @@ export const HistoryTab = ({
   viewerId,
   fetcher,
 }: HistoryTabProps) => {
-  const [isPending, startTransition] = useTransition();
+  const queryClient = useQueryClient();
 
   const [queryParams, setQueryParams] = useQueryStates(searchParamsParsers, {
     history: 'push',
     scroll: false,
     shallow: true,
-    startTransition,
   });
 
   const currentRoles = queryParams.roles.filter(
@@ -58,35 +62,68 @@ export const HistoryTab = ({
       status === 'completed' || status === 'cancelled',
   );
   const currentSystems = queryParams.historySystems;
-  const params = new URLSearchParams({ sort: queryParams.historySort });
-  if (currentRoles.length) params.set('roles', currentRoles.join(','));
-  if (currentStatuses.length) params.set('statuses', currentStatuses.join(','));
-  if (currentSystems.length) params.set('systems', currentSystems.join(','));
-  const query = params.toString();
-  const {
-    result: searchResult,
-    isLoading,
-    error,
-    loadMore,
-    retry,
-  } = useSessionResults(
-    viewerId ?? 'anonymous',
-    `history:${query}`,
-    `/api/sessions/history?${query}`,
-    initialResult,
-    fetcher,
+  const query = buildHistoryApiQueryString(
+    currentRoles,
+    currentStatuses,
+    currentSystems,
+    queryParams.historySort,
   );
-  const handleFilterChange = async (
+  const options = historyListQueryOptions(viewerId ?? null, query, fetcher);
+  const initialData = useInitialSessionListData(
+    options.queryKey,
+    () => initialResult,
+  );
+  const {
+    data,
+    isFetching,
+    isFetchingNextPage,
+    isError,
+    hasNextPage,
+    fetchNextPage,
+    refetch,
+  } = useInfiniteQuery({ ...options, initialData });
+  const sessions = useMemo(
+    () => data?.pages.flatMap((page) => page.sessions) ?? [],
+    [data],
+  );
+  const totalCount = data?.pages.at(-1)?.totalCount ?? 0;
+  const retry = () => void refetch({ cancelRefetch: false });
+  const loadMore = () => void fetchNextPage({ cancelRefetch: false });
+
+  const handleFilterChange = (
     roles: RoleFilterValue[],
     statuses: StatusFilterValue[],
     historySystems: string[],
   ) => {
-    await setQueryParams({ roles, statuses, historySystems });
+    void queryClient.prefetchInfiniteQuery(
+      historyListQueryOptions(
+        viewerId ?? null,
+        buildHistoryApiQueryString(
+          roles,
+          statuses,
+          historySystems,
+          queryParams.historySort,
+        ),
+        fetcher,
+      ),
+    );
+    void setQueryParams({ roles, statuses, historySystems });
   };
-  const handleSortChange = async (historySort: HistorySortOption) => {
-    await setQueryParams({ historySort });
+  const handleSortChange = (historySort: HistorySortOption) => {
+    void queryClient.prefetchInfiniteQuery(
+      historyListQueryOptions(
+        viewerId ?? null,
+        buildHistoryApiQueryString(
+          currentRoles,
+          currentStatuses,
+          currentSystems,
+          historySort,
+        ),
+        fetcher,
+      ),
+    );
+    void setQueryParams({ historySort });
   };
-  const hasMore = searchResult.sessions.length < searchResult.totalCount;
   const returnParams = new URLSearchParams();
   if (currentRoles.length) returnParams.set('roles', currentRoles.join(','));
   if (currentStatuses.length)
@@ -111,7 +148,7 @@ export const HistoryTab = ({
       <div className={styles.contentArea_history}>
         <div className={styles.resultHeader}>
           <span className={styles.resultHeader_count}>
-            参加履歴: {searchResult.totalCount}件
+            参加履歴: {totalCount}件
           </span>
           <div className={styles.resultHeader_sortArea}>
             <span className={styles.resultHeader_sortLabel}>並び替え</span>
@@ -135,21 +172,21 @@ export const HistoryTab = ({
           </div>
         </div>
 
-        {error && (
+        {isError && !isFetching && (
           <div role="alert">
-            {error}
+            一覧を取得できませんでした。もう一度お試しください。
             <button type="button" onClick={retry}>
               再試行
             </button>
           </div>
         )}
-        {isLoading && <output>読み込み中</output>}
-        {!isLoading && !error && searchResult.sessions.length === 0 ? (
+        {isFetching && <output>読み込み中</output>}
+        {!isFetching && !isError && sessions.length === 0 ? (
           <EmptyState type="history" />
         ) : (
           <>
             <SessionList
-              sessions={searchResult.sessions}
+              sessions={sessions}
               variant="my"
               getHref={(session) =>
                 `/sessions/${session.gameSessionId}?returnTo=${encodeURIComponent(returnTo)}` as Route
@@ -157,11 +194,11 @@ export const HistoryTab = ({
               showMeta
             />
 
-            {hasMore && (
+            {hasNextPage && (
               <SessionLoadMore
                 onClick={loadMore}
-                disabled={isPending}
-                isLoading={isLoading}
+                disabled={isFetching}
+                isLoading={isFetchingNextPage}
               />
             )}
           </>

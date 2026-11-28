@@ -1,0 +1,136 @@
+// @vitest-environment jsdom
+import '@testing-library/jest-dom/vitest';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { createPublicSession } from '../../__mocks__/sessionMocks';
+import { buildApiQueryString, sessionListKeys } from '../../listQueries';
+import { DEFAULT_PUBLIC_PHASES } from '../../searchParams';
+import { PublicTab } from '../PublicTab/PublicTab';
+import { markSessionListsDirty } from '../SessionListSession';
+
+import {
+  createQueryTestWrapper,
+  createTestQueryClient,
+} from '@/__tests__/helpers/queryClient';
+import { getQueryClient } from '@/lib/queryClient';
+
+import type { UrlUpdateEvent } from 'nuqs/adapters/testing';
+import type { PublicSearchResult } from '../../interface';
+
+vi.mock('@/lib/queryClient', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/queryClient')>()),
+  getQueryClient: vi.fn(),
+}));
+
+afterEach(() => {
+  cleanup();
+});
+
+const result = (sessionName: string): PublicSearchResult => ({
+  sessions: [createPublicSession({ sessionName })],
+  totalCount: 1,
+});
+
+const setup = () => {
+  const queryClient = createTestQueryClient();
+  vi.mocked(getQueryClient).mockReturnValue(queryClient);
+  const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
+  const fetcher = vi.fn<typeof fetch>();
+  const user = userEvent.setup();
+
+  render(
+    <PublicTab
+      systems={[]}
+      initialResult={result('最初の募集')}
+      initialParams={{
+        systems: [],
+        phases: DEFAULT_PUBLIC_PHASES,
+        dateFrom: '',
+        dateTo: '',
+        q: '',
+      }}
+      fetcher={fetcher}
+    />,
+    { wrapper: createQueryTestWrapper({ queryClient, onUrlUpdate }) },
+  );
+
+  const search = async (keyword: string) => {
+    const input = screen.getByRole('searchbox', { name: 'シナリオ名' });
+    await user.clear(input);
+    await user.type(input, keyword);
+    await user.click(screen.getByRole('button', { name: 'この条件で検索' }));
+  };
+  return { fetcher, onUrlUpdate, queryClient, search };
+};
+
+describe('PublicTab', () => {
+  it('検索の確定で先に取得を1回だけ始め、shallow で URL に書く', async () => {
+    const { fetcher, onUrlUpdate, queryClient, search } = setup();
+    const request = Promise.withResolvers<Response>();
+    const queryKey = sessionListKeys.public(
+      null,
+      buildApiQueryString(
+        { systems: [], phases: DEFAULT_PUBLIC_PHASES, q: '港町' },
+        'date_asc',
+      ),
+    );
+    const pendingQuery = () => queryClient.getQueryCache().find({ queryKey });
+    let observersAtFetchStart: number | undefined;
+    fetcher.mockImplementationOnce(() => {
+      observersAtFetchStart = pendingQuery()?.getObserversCount();
+      return request.promise;
+    });
+
+    await search('港町');
+
+    await waitFor(() => expect(pendingQuery()?.getObserversCount()).toBe(1));
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
+    const update = onUrlUpdate.mock.lastCall?.[0];
+    expect(update?.searchParams.get('q')).toBe('港町');
+    expect(update?.options.shallow).toBe(true);
+    expect(observersAtFetchStart).toBe(0);
+    expect(pendingQuery()?.state.fetchStatus).toBe('fetching');
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('最初の募集')).toBeVisible();
+    expect(screen.getByText('読み込み中')).toBeVisible();
+
+    await act(async () => request.resolve(Response.json(result('港町の募集'))));
+    expect(await screen.findByText('港町の募集')).toBeVisible();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('取得済みの検索条件に戻すと再取得しない', async () => {
+    const { fetcher, onUrlUpdate, search } = setup();
+    fetcher
+      .mockResolvedValueOnce(Response.json(result('港町の募集')))
+      .mockResolvedValueOnce(Response.json(result('森の募集')));
+
+    await search('港町');
+    expect(await screen.findByText('港町の募集')).toBeVisible();
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
+
+    await search('森');
+    expect(await screen.findByText('森の募集')).toBeVisible();
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(2));
+
+    await search('港町');
+    expect(await screen.findByText('港町の募集')).toBeVisible();
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(3));
+    expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('q')).toBe('港町');
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it('markSessionListsDirty を呼ぶと表示中の募集を再取得する', async () => {
+    const { fetcher } = setup();
+    fetcher.mockResolvedValueOnce(Response.json(result('更新後の募集')));
+    expect(screen.getByText('最初の募集')).toBeVisible();
+    expect(fetcher).not.toHaveBeenCalled();
+
+    await act(async () => markSessionListsDirty());
+
+    expect(await screen.findByText('更新後の募集')).toBeVisible();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+});

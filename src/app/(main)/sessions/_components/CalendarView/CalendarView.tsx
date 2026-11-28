@@ -1,16 +1,17 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { CaretLeft, CaretRight } from '@phosphor-icons/react/ssr';
+import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { parseAsString, useQueryStates } from 'nuqs';
 
-import { useSessionListSession } from '../SessionListSession';
+import { calendarQueryOptions } from '../../listQueries';
 import * as styles from './styles';
 
 import type { Route } from 'next';
-import type { CalendarData, CalendarSession } from '../../interface';
+import type { CalendarSession } from '../../interface';
 
 type CalendarItem = Pick<
   CalendarSession,
@@ -65,7 +66,6 @@ export const CalendarView = ({
     Number(parts.month) - 1,
     Number(parts.day),
   );
-  const revision = useSessionListSession()?.version ?? 0;
   const searchParams = useSearchParams();
   const returnParams = new URLSearchParams();
   for (const key of ['upcomingSort', 'view', 'month', 'day']) {
@@ -75,7 +75,7 @@ export const CalendarView = ({
   const returnTo = `/sessions${returnParams.size ? `?${returnParams}` : ''}`;
   const [calendarQuery, setCalendarQuery] = useQueryStates(
     { month: parseAsString, day: parseAsString },
-    { history: 'replace', scroll: false },
+    { history: 'replace', scroll: false, shallow: true },
   );
   const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(calendarQuery.month ?? '');
   const currentYear = match ? Number(match[1]) : today.getFullYear();
@@ -84,78 +84,20 @@ export const CalendarView = ({
   const setSelectedDate = (day: string | null) => {
     void setCalendarQuery({ day });
   };
-  const [events, setEvents] = useState<{
-    viewerId: string | null;
-    year: number;
-    month: number;
-    items: CalendarItem[];
-  } | null>(null);
-  const [error, setError] = useState<{
-    viewerId: string | null;
-    year: number;
-    month: number;
-  } | null>(null);
-  const [loading, setLoading] = useState(remote);
-  const [retry, setRetry] = useState(0);
-  useEffect(() => {
-    if (!remote) return;
-    void retry;
-    void revision;
-    const controller = new AbortController();
-    setLoading(true);
-    setError(null);
-    fetcher(
-      `/api/sessions/calendar?year=${currentYear}&month=${currentMonth + 1}`,
-      { signal: controller.signal, cache: 'no-store' },
-    )
-      .then(async (response) => {
-        if (!response.ok) throw new Error('calendar');
-        return response.json() as Promise<CalendarData>;
-      })
-      .then((data) => {
-        if (!controller.signal.aborted)
-          setEvents({
-            viewerId,
-            year: currentYear,
-            month: currentMonth,
-            items: data.sessions,
-          });
-      })
-      .catch(() => {
-        if (!controller.signal.aborted)
-          setError({ viewerId, year: currentYear, month: currentMonth });
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
-    return () => controller.abort();
-  }, [remote, viewerId, currentYear, currentMonth, retry, revision, fetcher]);
-
-  const isCurrentError =
-    error?.viewerId === viewerId &&
-    error.year === currentYear &&
-    error.month === currentMonth;
-  const isCurrentResult =
-    events?.viewerId === viewerId &&
-    events.year === currentYear &&
-    events.month === currentMonth;
-  const isCurrentLoading =
-    remote && (loading || (!isCurrentResult && !isCurrentError));
+  const { data, isFetching, isError, isPlaceholderData, refetch } = useQuery({
+    ...calendarQueryOptions(viewerId, currentYear, currentMonth + 1, fetcher),
+    enabled: remote,
+  });
+  // 前月の予定は、日付が重なる月またぎのセルにも表示しない。
+  const remoteSessions = isPlaceholderData ? undefined : data?.sessions;
+  const visibleSessions = remote ? remoteSessions : sessions;
 
   // セッションを日付ごとにグループ化
   const { scheduledSessions, unscheduledSessions } = useMemo(() => {
     const scheduled: Map<string, CalendarItem[]> = new Map();
     const unscheduled: CalendarItem[] = [];
 
-    const visibleEvents =
-      !loading &&
-      !isCurrentError &&
-      events?.viewerId === viewerId &&
-      events.year === currentYear &&
-      events.month === currentMonth
-        ? events.items
-        : [];
-    for (const session of remote ? visibleEvents : sessions) {
+    for (const session of visibleSessions ?? []) {
       const scheduleDate = session.scheduleDate;
       if (scheduleDate) {
         const dateKey = scheduleDate.slice(0, 10);
@@ -168,16 +110,7 @@ export const CalendarView = ({
     }
 
     return { scheduledSessions: scheduled, unscheduledSessions: unscheduled };
-  }, [
-    sessions,
-    remote,
-    events,
-    loading,
-    isCurrentError,
-    viewerId,
-    currentYear,
-    currentMonth,
-  ]);
+  }, [visibleSessions]);
 
   // カレンダーの日付を生成
   const calendarDays = useMemo(() => {
@@ -254,25 +187,21 @@ export const CalendarView = ({
   return (
     <div>
       <div className={styles.calendarContainer}>
-        {isCurrentLoading && <output>カレンダーを読み込み中</output>}
-        {isCurrentError && (
+        {remote && isFetching && <output>カレンダーを読み込み中</output>}
+        {remote && isError && !isFetching && (
           <p role="alert">
             カレンダーを取得できませんでした。
             <button
               type="button"
-              onClick={() => setRetry((value) => value + 1)}
+              onClick={() => void refetch({ cancelRefetch: false })}
             >
               再試行
             </button>
           </p>
         )}
-        {remote &&
-          !isCurrentLoading &&
-          !isCurrentError &&
-          isCurrentResult &&
-          (events?.items.length ?? 0) === 0 && (
-            <p>この期間に予定はありません</p>
-          )}
+        {remote && !isFetching && !isError && visibleSessions?.length === 0 && (
+          <p>この期間に予定はありません</p>
+        )}
         <div className={styles.calendarHeader}>
           <button
             type="button"

@@ -1,15 +1,20 @@
 // @vitest-environment jsdom
 import {
+  act,
   cleanup,
   fireEvent,
   render,
   screen,
   waitFor,
 } from '@testing-library/react';
-import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CalendarView } from '../CalendarView/CalendarView';
+
+import {
+  createQueryTestWrapper,
+  createTestQueryClient,
+} from '@/__tests__/helpers/queryClient';
 
 vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
@@ -31,66 +36,67 @@ const calendarResponse = (name: string, date: string) =>
   );
 afterEach(() => {
   cleanup();
-  vi.unstubAllGlobals();
 });
 describe('月表示の取得', () => {
   it('月変更とアカウント変更の間、旧結果を表示せず失敗後に再取得する', async () => {
-    let rejectMonth: (reason: Error) => void = () => {};
+    const month = Promise.withResolvers<Response>();
+    const account = Promise.withResolvers<Response>();
     const fetcher = vi
-      .fn()
-      .mockResolvedValueOnce(calendarResponse('旧予定', '2026-11-02'))
-      .mockImplementationOnce(
-        () =>
-          new Promise<Response>((_, reject) => {
-            rejectMonth = reject;
-          }),
-      )
-      .mockResolvedValueOnce(calendarResponse('新予定', '2026-12-03'));
-    vi.stubGlobal('fetch', fetcher);
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(calendarResponse('旧予定', '2026-11-30'))
+      .mockReturnValueOnce(month.promise)
+      .mockResolvedValueOnce(calendarResponse('再取得', '2026-12-03'))
+      .mockReturnValueOnce(account.promise);
     const view = render(
-      <NuqsTestingAdapter searchParams="?month=2026-11" hasMemory>
-        <CalendarView sessions={[]} remote viewerId="one" />
-      </NuqsTestingAdapter>,
+      <CalendarView sessions={[]} remote viewerId="one" fetcher={fetcher} />,
+      {
+        wrapper: createQueryTestWrapper({
+          queryClient: createTestQueryClient(),
+          searchParams: '?month=2026-11',
+        }),
+      },
     );
     expect(await screen.findByText('旧予定')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '次月' }));
     await waitFor(() => expect(screen.queryByText('旧予定')).toBeNull());
-    rejectMonth(new Error('offline'));
+    await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+    month.reject(new Error('offline'));
     expect(await screen.findByRole('alert')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '再試行' }));
+    expect(await screen.findByText('再取得')).toBeTruthy();
     view.rerender(
-      <NuqsTestingAdapter searchParams="?month=2026-11" hasMemory>
-        <CalendarView sessions={[]} remote viewerId="two" />
-      </NuqsTestingAdapter>,
+      <CalendarView sessions={[]} remote viewerId="two" fetcher={fetcher} />,
     );
     expect(screen.queryByText('旧予定')).toBeNull();
+    expect(screen.queryByText('再取得')).toBeNull();
+    account.resolve(calendarResponse('新予定', '2026-12-03'));
     expect(await screen.findByText('新予定')).toBeTruthy();
   });
 });
 
 it('中断を無視する古い応答が新しい閲覧者の予定を上書きしない', async () => {
-  let resolveOld: (response: Response) => void = () => {};
+  const oldRequest = Promise.withResolvers<Response>();
   const fetcher = vi
-    .fn()
-    .mockImplementationOnce(
-      () =>
-        new Promise<Response>((resolve) => {
-          resolveOld = resolve;
-        }),
-    )
+    .fn<typeof fetch>()
+    .mockReturnValueOnce(oldRequest.promise)
     .mockResolvedValueOnce(calendarResponse('新予定', '2026-11-03'));
-  vi.stubGlobal('fetch', fetcher);
   const view = render(
-    <NuqsTestingAdapter searchParams="?month=2026-11" hasMemory>
-      <CalendarView sessions={[]} remote viewerId="one" />
-    </NuqsTestingAdapter>,
+    <CalendarView sessions={[]} remote viewerId="one" fetcher={fetcher} />,
+    {
+      wrapper: createQueryTestWrapper({
+        queryClient: createTestQueryClient(),
+        searchParams: '?month=2026-11',
+      }),
+    },
   );
   view.rerender(
-    <NuqsTestingAdapter searchParams="?month=2026-11" hasMemory>
-      <CalendarView sessions={[]} remote viewerId="two" />
-    </NuqsTestingAdapter>,
+    <CalendarView sessions={[]} remote viewerId="two" fetcher={fetcher} />,
   );
+  expect(fetcher.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
   expect(await screen.findByText('新予定')).toBeTruthy();
-  resolveOld(calendarResponse('旧予定', '2026-11-02'));
-  await waitFor(() => expect(screen.queryByText('旧予定')).toBeNull());
+  await act(async () =>
+    oldRequest.resolve(calendarResponse('旧予定', '2026-11-02')),
+  );
+  expect(screen.queryByText('旧予定')).toBeNull();
   expect(screen.getByText('新予定')).toBeTruthy();
 });

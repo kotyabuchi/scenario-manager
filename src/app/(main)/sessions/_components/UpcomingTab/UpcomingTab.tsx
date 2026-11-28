@@ -1,15 +1,18 @@
 'use client';
 
-import { useTransition } from 'react';
+import { useMemo } from 'react';
 import { Calendar, ListBullets } from '@phosphor-icons/react/ssr';
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { useQueryStates } from 'nuqs';
+import { isNil } from 'ramda';
 
+import { upcomingListQueryOptions } from '../../listQueries';
 import { searchParamsParsers } from '../../searchParams';
 import { CalendarView } from '../CalendarView';
 import { EmptyState } from '../EmptyState';
 import { SessionList } from '../SessionList';
 import { SessionLoadMore } from '../SessionLoadMore/SessionLoadMore';
-import { useSessionResults } from '../useSessionResults';
+import { useInitialSessionListData } from '../useInitialSessionListData';
 import * as styles from './styles';
 
 import { Select } from '@/components/elements/select/select';
@@ -18,7 +21,11 @@ import { ToggleGroup } from '@/components/elements/toggle-group/toggle-group';
 import type { Route } from 'next';
 import type { SelectValueChangeDetails } from '@/components/elements/select/select';
 import type { ToggleItem } from '@/components/elements/toggle-group/toggle-group';
-import type { MySessionWithRole, SearchResult } from '../../interface';
+import type {
+  MySessionWithRole,
+  SearchResult,
+  UpcomingSortOption,
+} from '../../interface';
 
 type UpcomingTabProps = {
   viewerId?: string | null;
@@ -40,44 +47,73 @@ export const UpcomingTab = ({
   viewerId,
   fetcher,
 }: UpcomingTabProps) => {
-  const [isPending, startTransition] = useTransition();
+  const queryClient = useQueryClient();
   const [queryParams, setQueryParams] = useQueryStates(searchParamsParsers, {
     history: 'push',
     scroll: false,
     shallow: true,
-    startTransition,
   });
-  const scheduledFallback = {
-    sessions: initialResult.sessions.filter(
-      (session) => session.scheduleDate !== null,
-    ),
-    totalCount: initialResult.sessions.filter(
-      (session) => session.scheduleDate !== null,
-    ).length,
-  };
-  const unscheduledFallback = {
-    sessions: initialResult.sessions.filter(
-      (session) => session.scheduleDate === null,
-    ),
-    totalCount: initialResult.sessions.filter(
-      (session) => session.scheduleDate === null,
-    ).length,
-  };
-  const base = `/api/sessions/upcoming?sort=${queryParams.upcomingSort}`;
-  const scheduled = useSessionResults(
-    viewerId ?? 'anonymous',
-    `scheduled:${queryParams.upcomingSort}`,
-    `${base}&group=scheduled`,
-    initialScheduledResult ?? scheduledFallback,
+  const scheduledOptions = upcomingListQueryOptions(
+    viewerId ?? null,
+    queryParams.upcomingSort,
+    'scheduled',
     fetcher,
   );
-  const unscheduled = useSessionResults(
-    viewerId ?? 'anonymous',
-    `unscheduled:${queryParams.upcomingSort}`,
-    `${base}&group=unscheduled`,
-    initialUnscheduledResult ?? unscheduledFallback,
+  const unscheduledOptions = upcomingListQueryOptions(
+    viewerId ?? null,
+    queryParams.upcomingSort,
+    'unscheduled',
     fetcher,
   );
+  const scheduledInitialData = useInitialSessionListData(
+    scheduledOptions.queryKey,
+    () => {
+      if (!isNil(initialScheduledResult)) return initialScheduledResult;
+      const sessions = initialResult.sessions.filter(
+        (session) => !isNil(session.scheduleDate),
+      );
+      return { sessions, totalCount: sessions.length };
+    },
+  );
+  const unscheduledInitialData = useInitialSessionListData(
+    unscheduledOptions.queryKey,
+    () => {
+      if (!isNil(initialUnscheduledResult)) return initialUnscheduledResult;
+      const sessions = initialResult.sessions.filter((session) =>
+        isNil(session.scheduleDate),
+      );
+      return { sessions, totalCount: sessions.length };
+    },
+  );
+  const scheduled = useInfiniteQuery({
+    ...scheduledOptions,
+    initialData: scheduledInitialData,
+  });
+  const unscheduled = useInfiniteQuery({
+    ...unscheduledOptions,
+    initialData: unscheduledInitialData,
+  });
+  const scheduledSessions = useMemo(
+    () => scheduled.data?.pages.flatMap((page) => page.sessions) ?? [],
+    [scheduled.data],
+  );
+  const unscheduledSessions = useMemo(
+    () => unscheduled.data?.pages.flatMap((page) => page.sessions) ?? [],
+    [unscheduled.data],
+  );
+  const handleSortChange = (upcomingSort: UpcomingSortOption) => {
+    for (const group of ['scheduled', 'unscheduled'] as const) {
+      void queryClient.prefetchInfiniteQuery(
+        upcomingListQueryOptions(
+          viewerId ?? null,
+          upcomingSort,
+          group,
+          fetcher,
+        ),
+      );
+    }
+    void setQueryParams({ upcomingSort });
+  };
   const returnParams = new URLSearchParams();
   if (queryParams.upcomingSort !== 'date_asc')
     returnParams.set('upcomingSort', queryParams.upcomingSort);
@@ -118,7 +154,7 @@ export const UpcomingTab = ({
             ) => {
               const value = details.value[0];
               if (value === 'date_asc' || value === 'created_desc')
-                void setQueryParams({ upcomingSort: value });
+                handleSortChange(value);
             }}
             variant="minimal"
             aria-label="各グループ内の並び替え"
@@ -130,7 +166,7 @@ export const UpcomingTab = ({
           sessions={[]}
           remote
           viewerId={viewerId ?? null}
-          {...(fetcher ? { fetcher } : {})}
+          {...(isNil(fetcher) ? {} : { fetcher })}
         />
       ) : (
         <section
@@ -147,31 +183,36 @@ export const UpcomingTab = ({
                 : '開催日順'}
             </span>
           </header>
-          {scheduled.error && (
+          {scheduled.isError && !scheduled.isFetching && (
             <div role="alert">
-              {scheduled.error}
-              <button type="button" onClick={scheduled.retry}>
+              一覧を取得できませんでした。もう一度お試しください。
+              <button
+                type="button"
+                onClick={() => void scheduled.refetch({ cancelRefetch: false })}
+              >
                 再試行
               </button>
             </div>
           )}
-          {scheduled.isLoading && <output>読み込み中</output>}
-          {!scheduled.isLoading &&
-          !scheduled.error &&
-          scheduled.result.sessions.length === 0 ? (
+          {scheduled.isFetching && <output>読み込み中</output>}
+          {!scheduled.isFetching &&
+          !scheduled.isError &&
+          scheduledSessions.length === 0 ? (
             <EmptyState type="upcoming" />
           ) : (
             <SessionList
-              sessions={scheduled.result.sessions}
+              sessions={scheduledSessions}
               variant="my"
               getHref={getHref}
             />
           )}
-          {scheduled.result.sessions.length < scheduled.result.totalCount && (
+          {scheduled.hasNextPage && (
             <SessionLoadMore
-              onClick={scheduled.loadMore}
-              disabled={isPending}
-              isLoading={scheduled.isLoading}
+              onClick={() =>
+                void scheduled.fetchNextPage({ cancelRefetch: false })
+              }
+              disabled={scheduled.isFetching}
+              isLoading={scheduled.isFetchingNextPage}
             />
           )}
         </section>
@@ -186,31 +227,36 @@ export const UpcomingTab = ({
           </h2>
           <span className={styles.sectionNote}>日程未定の卓</span>
         </header>
-        {unscheduled.error && (
+        {unscheduled.isError && !unscheduled.isFetching && (
           <div role="alert">
-            {unscheduled.error}
-            <button type="button" onClick={unscheduled.retry}>
+            一覧を取得できませんでした。もう一度お試しください。
+            <button
+              type="button"
+              onClick={() => void unscheduled.refetch({ cancelRefetch: false })}
+            >
               再試行
             </button>
           </div>
         )}
-        {unscheduled.isLoading && <output>読み込み中</output>}
-        {!unscheduled.isLoading &&
-        !unscheduled.error &&
-        unscheduled.result.sessions.length === 0 ? (
+        {unscheduled.isFetching && <output>読み込み中</output>}
+        {!unscheduled.isFetching &&
+        !unscheduled.isError &&
+        unscheduledSessions.length === 0 ? (
           <p>日程未定のセッションはありません</p>
         ) : (
           <SessionList
-            sessions={unscheduled.result.sessions}
+            sessions={unscheduledSessions}
             variant="my"
             getHref={getHref}
           />
         )}
-        {unscheduled.result.sessions.length < unscheduled.result.totalCount && (
+        {unscheduled.hasNextPage && (
           <SessionLoadMore
-            onClick={unscheduled.loadMore}
-            disabled={isPending}
-            isLoading={unscheduled.isLoading}
+            onClick={() =>
+              void unscheduled.fetchNextPage({ cancelRefetch: false })
+            }
+            disabled={unscheduled.isFetching}
+            isLoading={unscheduled.isFetchingNextPage}
           />
         )}
       </section>

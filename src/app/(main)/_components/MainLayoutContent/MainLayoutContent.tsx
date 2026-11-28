@@ -1,6 +1,6 @@
-import { SessionListSessionProvider } from '../../sessions/_components/SessionListSession';
 import { DesktopHeader } from '../DesktopHeader/DesktopHeader';
 import { SignupModalWrapper } from '../SignupModalWrapper';
+import { ResetListReturnPosition } from './ResetListReturnPosition';
 import * as styles from './styles';
 
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
@@ -30,15 +30,14 @@ export const MainLayoutContent = ({
   onLogout,
 }: MainLayoutContentProps) => (
   <div className={styles.mainLayout_container}>
+    <ResetListReturnPosition />
     <AuthPromptProvider>
       <BottomNavSlotProvider>
         <SideMenu />
         <div className={styles.mainLayout_column}>
           <GlobalHeader />
           <DesktopHeader onLogout={onLogout} />
-          <main className={styles.mainLayout_content}>
-            <SessionListSessionProvider>{children}</SessionListSessionProvider>
-          </main>
+          <main className={styles.mainLayout_content}>{children}</main>
         </div>
         <BottomNav />
         <SpeedDialFAB isAuthenticated={isAuthenticated} />

@@ -1,15 +1,16 @@
 'use client';
 
-import { useTransition } from 'react';
+import { useMemo } from 'react';
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { useQueryStates } from 'nuqs';
-import { isNil } from 'ramda';
 
+import { buildApiQueryString, publicListQueryOptions } from '../../listQueries';
 import { DEFAULT_PUBLIC_PHASES, searchParamsParsers } from '../../searchParams';
 import { EmptyState } from '../EmptyState';
 import { SearchPanel } from '../SearchPanel';
 import { SessionList } from '../SessionList';
 import { SessionLoadMore } from '../SessionLoadMore/SessionLoadMore';
-import { useSessionResults } from '../useSessionResults';
+import { useInitialSessionListData } from '../useInitialSessionListData';
 import * as styles from './styles';
 
 import { Select } from '@/components/elements/select/select';
@@ -38,47 +39,6 @@ type PublicTabProps = {
   };
 };
 
-// API用のクエリ文字列を構築
-const buildApiQueryString = (
-  params: {
-    systems: string[];
-    phases: string[];
-    dateFrom?: string;
-    dateTo?: string;
-    q?: string;
-  },
-  sort: PublicSortOption,
-): string => {
-  const query = new URLSearchParams();
-
-  if (params.systems.length > 0) {
-    query.set('systems', params.systems.join(','));
-  }
-
-  if (params.phases.length > 0) {
-    query.set('phases', params.phases.join(','));
-  }
-
-  if (!isNil(params.dateFrom) && params.dateFrom !== '') {
-    query.set('dateFrom', params.dateFrom);
-  }
-
-  if (!isNil(params.dateTo) && params.dateTo !== '') {
-    query.set('dateTo', params.dateTo);
-  }
-
-  if (!isNil(params.q) && params.q !== '') {
-    query.set('q', params.q);
-  }
-
-  if (sort !== 'date_asc') {
-    query.set('sort', sort);
-  }
-
-  const qs = query.toString();
-  return qs ? `?${qs}` : '?';
-};
-
 export const PublicTab = ({
   systems,
   initialResult,
@@ -86,14 +46,12 @@ export const PublicTab = ({
   fetcher,
   isLoggedIn = false,
 }: PublicTabProps) => {
-  const [isPending, startTransition] = useTransition();
-
+  const queryClient = useQueryClient();
   // nuqsで型安全にURL状態を管理
   const [queryParams, setQueryParams] = useQueryStates(searchParamsParsers, {
     history: 'push',
     scroll: false,
     shallow: true,
-    startTransition,
   });
 
   const currentParams = {
@@ -104,32 +62,55 @@ export const PublicTab = ({
     q: queryParams.q,
   };
   const query = buildApiQueryString(currentParams, queryParams.publicSort);
-  const {
-    result: searchResult,
-    isLoading,
-    error,
-    loadMore,
-    retry,
-  } = useSessionResults(
-    viewerId ?? 'anonymous',
-    `public:${query}`,
-    `/api/sessions/search${query}`,
-    initialResult,
-    fetcher,
+  const options = publicListQueryOptions(viewerId ?? null, query, fetcher);
+  const initialData = useInitialSessionListData(
+    options.queryKey,
+    () => initialResult,
   );
-  const handleSearch = async (values: SearchFormValues) => {
-    await setQueryParams({
+  const {
+    data,
+    isFetching,
+    isFetchingNextPage,
+    isError,
+    hasNextPage,
+    fetchNextPage,
+    refetch,
+  } = useInfiniteQuery({ ...options, initialData });
+  const sessions = useMemo(
+    () => data?.pages.flatMap((page) => page.sessions) ?? [],
+    [data],
+  );
+  const totalCount = data?.pages.at(-1)?.totalCount ?? 0;
+  const retry = () => void refetch({ cancelRefetch: false });
+  const loadMore = () => void fetchNextPage({ cancelRefetch: false });
+
+  const handleSearch = (values: SearchFormValues) => {
+    const next = {
       systems: values.systems,
       phases: values.phases,
       dateFrom: values.dateFrom || null,
       dateTo: values.dateTo || null,
       q: values.q ?? '',
-    });
+    };
+    void queryClient.prefetchInfiniteQuery(
+      publicListQueryOptions(
+        viewerId ?? null,
+        buildApiQueryString(next, queryParams.publicSort),
+        fetcher,
+      ),
+    );
+    void setQueryParams(next);
   };
-  const handleSortChange = async (publicSort: PublicSortOption) => {
-    await setQueryParams({ publicSort });
+  const handleSortChange = (publicSort: PublicSortOption) => {
+    void queryClient.prefetchInfiniteQuery(
+      publicListQueryOptions(
+        viewerId ?? null,
+        buildApiQueryString(currentParams, publicSort),
+        fetcher,
+      ),
+    );
+    void setQueryParams({ publicSort });
   };
-  const hasMore = searchResult.sessions.length < searchResult.totalCount;
   const returnParams = new URLSearchParams(query);
   if (returnParams.has('sort')) {
     returnParams.set('publicSort', returnParams.get('sort') ?? 'date_asc');
@@ -162,18 +143,18 @@ export const PublicTab = ({
         systems={systems}
         selectedSystems={currentParams.systems}
         selectedPhases={currentParams.phases}
-        dateFrom={currentParams.dateFrom ?? ''}
-        dateTo={currentParams.dateTo ?? ''}
-        scenarioName={currentParams.q ?? ''}
+        dateFrom={currentParams.dateFrom}
+        dateTo={currentParams.dateTo}
+        scenarioName={currentParams.q}
         onSearch={handleSearch}
       />
 
       <div className={styles.contentArea_public}>
         <div className={styles.resultHeader}>
           <span className={styles.resultHeader_count}>
-            {searchResult.totalCount}件の募集
+            {totalCount}件の募集
           </span>
-          {searchResult.totalCount > 0 && (
+          {totalCount > 0 && (
             <div className={styles.resultHeader_sortArea}>
               <span className={styles.resultHeader_sortLabel}>並び替え</span>
               <Select
@@ -199,16 +180,16 @@ export const PublicTab = ({
           )}
         </div>
 
-        {error && (
+        {isError && !isFetching && (
           <div role="alert">
-            {error}
+            一覧を取得できませんでした。もう一度お試しください。
             <button type="button" onClick={retry}>
               再試行
             </button>
           </div>
         )}
-        {isLoading && <output>読み込み中</output>}
-        {!isLoading && !error && searchResult.sessions.length === 0 ? (
+        {isFetching && <output>読み込み中</output>}
+        {!isFetching && !isError && sessions.length === 0 ? (
           <EmptyState
             type="public"
             isLoggedIn={isLoggedIn}
@@ -217,24 +198,21 @@ export const PublicTab = ({
         ) : (
           <>
             <SessionList
-              sessions={searchResult.sessions}
+              sessions={sessions}
               variant="public"
               getHref={(session) =>
                 `/recruitments/${session.gameSessionId}?returnTo=${encodeURIComponent(returnTo)}` as Route
               }
             />
 
-            {!hasMore &&
-              searchResult.sessions.length > 0 &&
-              !isLoading &&
-              !error && (
-                <p className={styles.resultEnd}>すべての募集を表示しました</p>
-              )}
-            {hasMore && (
+            {!hasNextPage && sessions.length > 0 && !isFetching && !isError && (
+              <p className={styles.resultEnd}>すべての募集を表示しました</p>
+            )}
+            {hasNextPage && (
               <SessionLoadMore
                 onClick={loadMore}
-                disabled={isPending}
-                isLoading={isLoading}
+                disabled={isFetching}
+                isLoading={isFetchingNextPage}
               />
             )}
           </>

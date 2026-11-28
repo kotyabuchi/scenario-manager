@@ -1,7 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { SessionListSessionProvider } from '../SessionListSession';
 import { SessionWorkspace } from './SessionWorkspace';
 
 const navigation = vi.hoisted(() => ({ pathname: '/recruitments' }));
@@ -19,11 +18,9 @@ const view = (
   basePath: '/sessions' | '/recruitments',
   children: React.ReactNode,
 ) => (
-  <SessionListSessionProvider>
-    <SessionWorkspace basePath={basePath} detail={null}>
-      {children}
-    </SessionWorkspace>
-  </SessionListSessionProvider>
+  <SessionWorkspace basePath={basePath} detail={null}>
+    {children}
+  </SessionWorkspace>
 );
 
 afterEach(() => {
