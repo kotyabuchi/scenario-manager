@@ -44,7 +44,7 @@ export const datePicker_input = css({
     color: 'input.placeholder',
   },
   _disabled: {
-    opacity: '[disabled]',
+    opacity: 'disabled',
     cursor: 'not-allowed',
   },
 });
@@ -128,7 +128,7 @@ export const datePicker_navButton = css({
     bg: 'gray.100',
   },
   _disabled: {
-    opacity: '[muted]',
+    opacity: 'muted',
     cursor: 'not-allowed',
   },
 });
@@ -224,7 +224,7 @@ export const datePicker_day = css({
   },
   '&[data-outside-range]': {
     color: 'text.secondary',
-    opacity: '[disabled]',
+    opacity: 'disabled',
   },
   '&[data-holiday-type="sunday"]&:not([data-selected])&:not([data-in-range])': {
     color: 'error.default',
@@ -234,7 +234,7 @@ export const datePicker_day = css({
       color: 'info.default',
     },
   _disabled: {
-    opacity: '[muted]',
+    opacity: 'muted',
     cursor: 'not-allowed',
     _hover: {
       bg: 'transparent',
@@ -272,7 +272,7 @@ export const datePicker_monthYearCell = css({
     fontWeight: 'semibold',
   },
   _disabled: {
-    opacity: '[muted]',
+    opacity: 'muted',
     cursor: 'not-allowed',
   },
 });
