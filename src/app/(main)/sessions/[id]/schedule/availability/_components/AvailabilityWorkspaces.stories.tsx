@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 
-import { ConfirmAvailabilityWorkspace } from './ConfirmAvailabilityWorkspace';
 import { SubmitAvailabilityWorkspace } from './SubmitAvailabilityWorkspace';
 import * as styles from './styles';
 
@@ -8,10 +7,7 @@ import { buildScheduleMembers } from '@/lib/availability/scheduleMembers';
 
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ComponentProps } from 'react';
-import type {
-  AvailabilityWorkspaceData,
-  RecommendationGroup,
-} from '../interface';
+import type { AvailabilityWorkspaceData } from '../interface';
 
 // カレンダーの候補がStorybookの閲覧時点で過去にならないようにする。
 const STORY_YEAR = new Date().getFullYear() + 1;
@@ -145,109 +141,10 @@ const buildStoryWorkspaceData = (
   };
 };
 
-const recommendationGroupsBase: RecommendationGroup[] = [
-  {
-    group: 'all_users',
-    title: '全ユーザー参加できる候補',
-    items: [
-      {
-        recommendationId: 'rec-1',
-        kind: 'single',
-        group: 'all_users',
-        timeBlocks: [
-          {
-            startAt: makeIso(STORY_YEAR, 3, 1, 12),
-            endAt: makeIso(STORY_YEAR, 3, 1, 15),
-          },
-        ],
-        totalMinutes: 180,
-        meetsMinPlaytime: false,
-        coverage: {
-          totalRequiredUsers: 3,
-          totalSpectators: 1,
-          coveredRequiredUsers: 3,
-          coveredSpectators: 1,
-        },
-        reasonLabels: ['全ユーザー参加可', '共通 3時間'],
-        rankingScore: {
-          priorityBucket: 1,
-          durationMinutes: 180,
-          compactnessScore: 0,
-        },
-      },
-    ],
-  },
-  {
-    group: 'required_users_only',
-    title: '見学者を除けば参加できる候補',
-    note: 'ここから下は見学者が参加できない候補です',
-    items: [
-      {
-        recommendationId: 'rec-2',
-        kind: 'single',
-        group: 'required_users_only',
-        timeBlocks: [
-          {
-            startAt: makeIso(STORY_YEAR, 3, 1, 18),
-            endAt: makeIso(STORY_YEAR, 3, 1, 22),
-          },
-        ],
-        totalMinutes: 240,
-        meetsMinPlaytime: false,
-        coverage: {
-          totalRequiredUsers: 3,
-          totalSpectators: 1,
-          coveredRequiredUsers: 3,
-          coveredSpectators: 0,
-        },
-        reasonLabels: ['見学者を除けば全員参加可', '共通 4時間'],
-        rankingScore: {
-          priorityBucket: 1,
-          durationMinutes: 240,
-          compactnessScore: 0,
-        },
-      },
-      {
-        recommendationId: 'rec-3',
-        kind: 'combo',
-        group: 'required_users_only',
-        timeBlocks: [
-          {
-            startAt: makeIso(STORY_YEAR, 3, 1, 18),
-            endAt: makeIso(STORY_YEAR, 3, 1, 22),
-          },
-          {
-            startAt: makeIso(STORY_YEAR, 3, 2, 21),
-            endAt: makeIso(STORY_YEAR, 3, 3, 1),
-          },
-        ],
-        totalMinutes: 480,
-        meetsMinPlaytime: true,
-        coverage: {
-          totalRequiredUsers: 3,
-          totalSpectators: 1,
-          coveredRequiredUsers: 3,
-          coveredSpectators: 0,
-        },
-        reasonLabels: ['2件で最低プレイ時間を満たす', '合計 8時間'],
-        rankingScore: {
-          priorityBucket: 2,
-          durationMinutes: 480,
-          compactnessScore: -600,
-        },
-      },
-    ],
-  },
-];
-
 type WorkspaceStoryArgs = Pick<
   ComponentProps<typeof SubmitAvailabilityWorkspace>,
   'onSaveTimeBlocks'
-> &
-  Pick<
-    ComponentProps<typeof ConfirmAvailabilityWorkspace>,
-    'onConfirmTimeBlocks'
-  >;
+>;
 
 const meta: Meta<WorkspaceStoryArgs> = {
   title: 'Pages/Sessions/日程調整/Components/AvailabilityWorkspaces',
@@ -281,24 +178,6 @@ export const Submit: Story = {
         workspaceData={data}
         cancelHref="/sessions"
         onSaveTimeBlocks={onSaveTimeBlocks}
-      />
-    );
-  },
-};
-
-export const Confirm: Story = {
-  render: ({ onConfirmTimeBlocks }) => {
-    const data = useMemo(
-      () => buildStoryWorkspaceData('01JUSERKEEPER0000000000001'),
-      [],
-    );
-    const groups = useMemo(() => recommendationGroupsBase, []);
-    return (
-      <ConfirmAvailabilityWorkspace
-        workspaceData={data}
-        cancelHref="/sessions"
-        recommendationGroups={groups}
-        onConfirmTimeBlocks={onConfirmTimeBlocks}
       />
     );
   },

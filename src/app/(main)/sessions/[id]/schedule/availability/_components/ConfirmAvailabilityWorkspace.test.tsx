@@ -1,0 +1,284 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+
+import { ScheduleConfirmContent } from '../../confirm/_components/ScheduleConfirmContent';
+import meta, {
+  BelowMinimum,
+  NoCandidates,
+  NotSubmitted,
+  OverlapError,
+  Selected,
+} from '../../confirm/ScheduleConfirmPage.stories';
+
+import { ok } from '@/types/result';
+
+const getRecommendations = () =>
+  within(screen.getByRole('region', { name: 'おすすめ候補' }));
+const getSelectedSchedule = () =>
+  within(screen.getByRole('region', { name: '選択中の日程' }));
+const getActionBar = () =>
+  within(screen.getByRole('region', { name: '選択内容と操作' }));
+const getAddSchedulePanel = () =>
+  screen
+    .getAllByRole('region', { name: '日程を追加' })
+    .find((region) => region.hasAttribute('data-browse-panel'));
+
+describe('日程の確定の作業面', () => {
+  it('ページ見出し、カレンダー、タイムラインと自由追加を表示する', () => {
+    render(<ScheduleConfirmContent {...meta.args} />);
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: '日程を確定する' }),
+    ).toBeVisible();
+    expect(screen.getByText('スケジュールの提出 3 / 3人')).toBeVisible();
+    expect(
+      screen.getByRole('heading', { level: 2, name: '日程確定カレンダー' }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('heading', {
+        level: 2,
+        name: '12月7日（月）の参加できる時間',
+      }),
+    ).toBeVisible();
+    const addHeading = screen.getByRole('heading', {
+      level: 2,
+      name: '日程を追加',
+    });
+    expect(addHeading).toBeVisible();
+    expect(getAddSchedulePanel()).toHaveAttribute(
+      'aria-labelledby',
+      addHeading.id,
+    );
+
+    const day = screen.getByRole('button', {
+      name: /12月7日 全員 必須参加者2\/2人が参加可能/,
+    });
+    expect(day).toHaveAttribute('data-level', '3');
+    expect(day).toHaveTextContent('2/2');
+
+    const legend = screen.getByRole('list', {
+      name: '参加できる必須参加者の凡例',
+    });
+    expect(
+      within(legend)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['1人以上', '半数以上', '全員']);
+  });
+
+  it('日を選び直すと必須参加者のタイムラインが変わる', async () => {
+    const user = userEvent.setup();
+    render(<ScheduleConfirmContent {...meta.args} />);
+
+    await user.click(
+      screen.getByRole('button', { name: /12月9日 全員 必須参加者2\/2人/ }),
+    );
+
+    const timeline = within(
+      screen.getByRole('region', { name: '12月9日（水）の参加できる時間' }),
+    );
+    expect(
+      timeline.getByRole('img', { name: '全員（必須） 21:00から翌1:00' }),
+    ).toBeVisible();
+  });
+
+  it('候補なしと未選択の文言を表示し、日程の確定を無効にする', () => {
+    render(<ScheduleConfirmContent {...meta.args} {...NoCandidates.args} />);
+
+    expect(
+      getRecommendations().getByText(/スケジュールが不足しています/),
+    ).toBeVisible();
+    expect(
+      getSelectedSchedule().getByText('日程がまだ選択されていません。'),
+    ).toBeVisible();
+    expect(getActionBar().getByText(/選択中/)).toHaveTextContent(
+      '選択中 0分 / 最低 4時間',
+    );
+    expect(
+      getActionBar().getByRole('button', { name: '日程を確定' }),
+    ).toBeDisabled();
+  });
+
+  it('候補を元の順序で表示し、必須参加者・見学者と理由を読める', () => {
+    render(<ScheduleConfirmContent {...meta.args} />);
+
+    const candidates = getRecommendations();
+    const buttons = candidates.getAllByRole('button');
+    expect(buttons).toHaveLength(3);
+    const [first, second, combo] = buttons;
+    expect(first).toHaveTextContent('必須参加者 2/2・見学 1/1');
+    expect(first).toHaveTextContent('全ユーザー参加可・共通3時間');
+    expect(second).toHaveTextContent('必須参加者 2/2・見学 0/1');
+    expect(combo).toHaveTextContent('2件セット / 合計 7時間');
+    expect(candidates.getAllByRole('heading')).toHaveLength(1);
+  });
+
+  it('候補を選択・解除すると押下状態とセットの一部選択状態が変わる', async () => {
+    const user = userEvent.setup();
+    render(<ScheduleConfirmContent {...meta.args} />);
+
+    const candidates = getRecommendations();
+    const first = candidates.getByRole('button', { name: /見学 1\/1/ });
+    const combo = candidates.getByRole('button', { name: /2件セット/ });
+    expect(first).toHaveAttribute('aria-pressed', 'false');
+    expect(combo).toHaveAttribute('aria-pressed', 'false');
+
+    await user.click(first);
+    expect(first).toHaveAttribute('aria-pressed', 'true');
+    expect(combo).toHaveAttribute('aria-pressed', 'mixed');
+    expect(getActionBar().getByText(/選択中/)).toHaveTextContent(
+      '選択中 3時間 / 最低 4時間',
+    );
+    expect(getActionBar().getByText('時間不足')).toBeVisible();
+
+    await user.click(combo);
+    expect(combo).toHaveAttribute('aria-pressed', 'true');
+    expect(getActionBar().getByText(/選択中/)).toHaveTextContent(
+      '選択中 7時間 / 最低 4時間',
+    );
+    expect(getActionBar().getByText('最低時間達成')).toBeVisible();
+
+    await user.click(combo);
+    expect(first).toHaveAttribute('aria-pressed', 'false');
+    expect(combo).toHaveAttribute('aria-pressed', 'false');
+    expect(
+      getSelectedSchedule().getByText('日程がまだ選択されていません。'),
+    ).toBeVisible();
+  });
+
+  it('保存時と候補の日時書式が異なっても、同じ時間帯を選択済みと表示する', () => {
+    render(<ScheduleConfirmContent {...meta.args} {...BelowMinimum.args} />);
+
+    const candidates = getRecommendations();
+    expect(
+      candidates.getByRole('button', { name: /見学 1\/1/ }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      candidates.getByRole('button', { name: /2件セット/ }),
+    ).toHaveAttribute('aria-pressed', 'mixed');
+  });
+
+  it('手入力した日程を選択中の一覧から削除できる', async () => {
+    const user = userEvent.setup();
+    render(<ScheduleConfirmContent {...meta.args} />);
+    const addButton = screen.getByRole('button', { name: /^追加$/ });
+    await user.click(addButton);
+    const selected = getSelectedSchedule();
+    const removeButton = selected.getByRole('button', {
+      name: /19:00から22:00を削除/,
+    });
+    expect(removeButton).toBeVisible();
+
+    await user.click(removeButton);
+    expect(selected.getByText('日程がまだ選択されていません。')).toBeVisible();
+    const heading = selected.getByRole('heading', { name: '選択中の日程' });
+    expect(heading).toHaveAttribute('tabindex', '-1');
+    expect(heading).toHaveFocus();
+  });
+
+  it('キーボードで日程を削除すると次の日程の削除ボタンにフォーカスを移す', async () => {
+    const user = userEvent.setup();
+    render(<ScheduleConfirmContent {...meta.args} {...Selected.args} />);
+    const selected = getSelectedSchedule();
+    const firstRemove = selected.getByRole('button', {
+      name: /19:00から22:00を削除/,
+    });
+    const nextRemove = selected.getByRole('button', { name: /21:00から/ });
+
+    firstRemove.focus();
+    await user.keyboard('{Enter}');
+
+    expect(firstRemove).not.toBeInTheDocument();
+    expect(nextRemove).toHaveFocus();
+  });
+
+  it('削除した日程の次に項目がないときは選択中の日程の見出しにフォーカスを移す', async () => {
+    const user = userEvent.setup();
+    render(<ScheduleConfirmContent {...meta.args} {...Selected.args} />);
+    const selected = getSelectedSchedule();
+    const lastRemove = selected.getByRole('button', { name: /21:00から/ });
+
+    lastRemove.focus();
+    await user.keyboard('{Enter}');
+
+    expect(lastRemove).not.toBeInTheDocument();
+    expect(selected.getAllByRole('listitem')).toHaveLength(1);
+    expect(
+      selected.getByRole('heading', { name: '選択中の日程' }),
+    ).toHaveFocus();
+  });
+
+  it('重複する候補を押すと警告を表示し、選択中の日程を保つ', async () => {
+    const user = userEvent.setup();
+    render(<ScheduleConfirmContent {...meta.args} {...OverlapError.args} />);
+
+    const candidates = getRecommendations();
+    const overlap = candidates.getByRole('button', { name: /重複する候補/ });
+    await user.click(overlap);
+
+    expect(candidates.getByRole('alert')).toHaveTextContent(
+      '選択中の日程と時間が重複',
+    );
+    expect(overlap).toHaveAttribute('aria-pressed', 'false');
+    expect(getSelectedSchedule().getAllByRole('listitem')).toHaveLength(1);
+  });
+
+  it('確定バーから選択中の日程を保存し、結果を通知する', async () => {
+    const user = userEvent.setup();
+    const onConfirmTimeBlocks = vi.fn(() => ok([]));
+    render(
+      <ScheduleConfirmContent
+        {...meta.args}
+        {...BelowMinimum.args}
+        onConfirmTimeBlocks={onConfirmTimeBlocks}
+      />,
+    );
+
+    const bar = getActionBar();
+    expect(bar.getByRole('link', { name: 'キャンセル' })).toHaveAttribute(
+      'href',
+      meta.args.cancelHref,
+    );
+    await user.click(bar.getByRole('button', { name: '日程を確定' }));
+
+    expect(onConfirmTimeBlocks).toHaveBeenCalledExactlyOnceWith([
+      { startAt: expect.any(String), endAt: expect.any(String) },
+    ]);
+    expect(await bar.findByText('確定日程を保存しました。')).toBe(
+      bar.getByRole('status'),
+    );
+    expect(bar.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('確定に失敗した場合は警告を表示し、選択中の日程を保つ', async () => {
+    const user = userEvent.setup();
+    const onConfirmTimeBlocks = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('通信に失敗'));
+    render(
+      <ScheduleConfirmContent
+        {...meta.args}
+        {...BelowMinimum.args}
+        onConfirmTimeBlocks={onConfirmTimeBlocks}
+      />,
+    );
+
+    const bar = getActionBar();
+    await user.click(bar.getByRole('button', { name: '日程を確定' }));
+
+    expect(await bar.findByRole('alert')).toHaveTextContent(
+      '日程を確定できませんでした。再度お試しください。',
+    );
+    expect(bar.getByRole('status')).toBeEmptyDOMElement();
+    expect(getSelectedSchedule().getAllByRole('listitem')).toHaveLength(1);
+  });
+
+  it('見学者を含む対象者の提出状況を見出しに表示する', () => {
+    render(<ScheduleConfirmContent {...meta.args} {...NotSubmitted.args} />);
+
+    expect(
+      screen.getByText('スケジュールの提出 2 / 3人（かいさんが未提出）'),
+    ).toBeVisible();
+  });
+});

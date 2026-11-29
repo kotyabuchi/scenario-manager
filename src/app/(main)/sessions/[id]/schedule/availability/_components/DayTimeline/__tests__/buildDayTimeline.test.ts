@@ -106,7 +106,7 @@ describe('buildDayTimeline', () => {
     });
 
     expect(timeline.commonBars.map(({ label }) => label)).toEqual([
-      '全員がそろう 20:30から23:00',
+      '全員（必須） 20:30から23:00',
     ]);
     expect(timeline.lanes.map(({ member }) => member)).toEqual([
       player,
@@ -117,6 +117,9 @@ describe('buildDayTimeline', () => {
       'あおい 12:00から19:00',
       'あおい 20:30から翌1:00',
     ]);
+    expect(timeline.lanes[1]?.bars[0]?.label).toBe(
+      'ひかり 見学 16:00から18:00',
+    );
     expect(timeline.lanes[2]?.bars[0]?.label).toBe('みどり 19:00から23:00');
     expect(timeline.lanes[2]?.bars[0]?.left).toBeCloseTo(50);
     expect(timeline.lanes[2]?.bars[0]?.width).toBeCloseTo((4 / 14) * 100);
@@ -136,9 +139,9 @@ describe('buildDayTimeline', () => {
     });
 
     expect(timeline.commonBars.map(({ label }) => label)).toEqual([
-      '全員がそろう 19:00から21:00',
-      '全員がそろう 22:00から23:00',
-      '全員がそろう 23:30から翌2:00',
+      '全員（必須） 19:00から21:00',
+      '全員（必須） 22:00から23:00',
+      '全員（必須） 23:30から翌2:00',
     ]);
     expect(timeline.lanes[0]?.bars[1]?.label).toBe('みどり 22:00から翌2:00');
   });
@@ -188,6 +191,8 @@ describe('buildDayTimeline', () => {
     });
 
     expect(timeline.commonBars).toEqual([]);
-    expect(timeline.lanes[0]?.bars[0]?.label).toBe('ひかり 19:00から翌2:00');
+    expect(timeline.lanes[0]?.bars[0]?.label).toBe(
+      'ひかり 見学 19:00から翌2:00',
+    );
   });
 });

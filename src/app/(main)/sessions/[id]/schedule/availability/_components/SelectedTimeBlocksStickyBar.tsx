@@ -16,6 +16,7 @@ import type { Route } from 'next';
 import type { AvailabilityTimeBlockInput } from '../interface';
 
 type SelectedTimeBlocksStickyBarProps = {
+  variant?: 'submit' | 'confirm';
   timeBlocks: AvailabilityTimeBlockInput[];
   minPlaytimeMinutes: number | null;
   primaryActionLabel: string;
@@ -30,6 +31,7 @@ type SelectedTimeBlocksStickyBarProps = {
 };
 
 export const SelectedTimeBlocksStickyBar = ({
+  variant = 'submit',
   timeBlocks,
   minPlaytimeMinutes,
   primaryActionLabel,
@@ -43,31 +45,59 @@ export const SelectedTimeBlocksStickyBar = ({
   sidebarOpen = false,
 }: SelectedTimeBlocksStickyBarProps) => {
   const totalMinutes = calcSelectedTimeBlocksTotalMinutes(timeBlocks);
-  const progressStatus = getProgressStatus(totalMinutes, minPlaytimeMinutes);
+  const isConfirm = variant === 'confirm';
+  const isUnselected = isConfirm && timeBlocks.length === 0;
+  const progressStatus = isUnselected
+    ? 'neutral'
+    : getProgressStatus(totalMinutes, minPlaytimeMinutes);
+  const confirmBadgeLabels = {
+    neutral: '最低時間未設定',
+    success: '最低時間達成',
+    warning: '時間不足',
+  };
 
   return (
     <section className={styles.stickyBar} aria-label="選択内容と操作">
       <div className={styles.stickyBarInner}>
         <div className={styles.stickySummary}>
-          <div className={styles.stickySummaryRow}>
-            <div className={styles.stickySummaryText} aria-live="polite">
-              <span className={styles.stickySummaryStrong}>
-                {timeBlocks.length}件 / 合計 {formatMinutesLabel(totalMinutes)}
-              </span>
-              <span>
-                {minPlaytimeMinutes === null
-                  ? '最低プレイ時間は未設定です'
-                  : `最低 ${formatMinutesLabel(minPlaytimeMinutes)} ${
-                      totalMinutes >= minPlaytimeMinutes ? '達成' : '未達成'
-                    }`}
-              </span>
+          <div className={styles.stickySummaryRow} aria-live="polite">
+            <div className={styles.stickySummaryText}>
+              {isConfirm ? (
+                <span>
+                  選択中{' '}
+                  <strong className={styles.stickySummaryStrong}>
+                    {formatMinutesLabel(totalMinutes)}
+                  </strong>
+                  {minPlaytimeMinutes === null
+                    ? ''
+                    : ` / 最低 ${formatMinutesLabel(minPlaytimeMinutes)}`}
+                </span>
+              ) : (
+                <>
+                  <span className={styles.stickySummaryStrong}>
+                    {timeBlocks.length}件 / 合計{' '}
+                    {formatMinutesLabel(totalMinutes)}
+                  </span>
+                  <span>
+                    {minPlaytimeMinutes === null
+                      ? '最低プレイ時間は未設定です'
+                      : `最低 ${formatMinutesLabel(minPlaytimeMinutes)} ${
+                          totalMinutes >= minPlaytimeMinutes ? '達成' : '未達成'
+                        }`}
+                  </span>
+                </>
+              )}
             </div>
             <span className={styles.progressBadge({ status: progressStatus })}>
-              {minPlaytimeMinutes === null
-                ? '未設定'
-                : totalMinutes >= minPlaytimeMinutes
-                  ? 'OK'
-                  : '不足'}
+              {isConfirm
+                ? isUnselected
+                  ? '未選択'
+                  : confirmBadgeLabels[progressStatus]
+                : minPlaytimeMinutes === null
+                  ? '未設定'
+                  : progressStatus === 'success'
+                    ? 'OK'
+                    : '不足'}
             </span>
           </div>
           <output className={styles.stickyStatus} aria-live="polite">

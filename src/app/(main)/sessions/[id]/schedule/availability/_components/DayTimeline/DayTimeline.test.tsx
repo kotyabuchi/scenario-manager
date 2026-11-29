@@ -9,6 +9,7 @@ const {
   NoCommonAvailability,
   WithUnsubmittedMember,
   WithSpectator,
+  WithoutRequiredMembers,
   ExpandedWindow,
 } = composeStories(stories);
 
@@ -30,7 +31,7 @@ describe('DayTimeline', () => {
 
     expect(screen.getByText('全員（必須）')).toBeInTheDocument();
     expect(
-      screen.getByRole('img', { name: '全員がそろう 20:00から23:00' }),
+      screen.getByRole('img', { name: '全員（必須） 20:00から23:00' }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('img', { name: '佐藤 19:00から23:00' }),
@@ -47,7 +48,19 @@ describe('DayTimeline', () => {
     expect(
       screen.getByText('全員がそろう時間はありません'),
     ).toBeInTheDocument();
-    expect(screen.queryByRole('img', { name: /全員がそろう/ })).toBeNull();
+    expect(screen.queryByRole('img', { name: /全員（必須）/ })).toBeNull();
+  });
+
+  it('必須参加者がいないときはその旨を表示する', () => {
+    render(<WithoutRequiredMembers />);
+
+    expect(screen.getByText('必須参加者がいません')).toBeInTheDocument();
+    expect(
+      screen.queryByText('全員がそろう時間はありません'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: '鈴木 見学 18:00から20:00' }),
+    ).toBeInTheDocument();
   });
 
   it('未提出者の行に提出状況を表示する', () => {
@@ -57,12 +70,12 @@ describe('DayTimeline', () => {
     expect(screen.queryByText('この日は参加できません')).toBeNull();
   });
 
-  it('見学者を名前の横の文字で示す', () => {
+  it('見学者の行名と帯の読み上げで見学の表記を揃える', () => {
     render(<WithSpectator />);
 
-    expect(screen.getByText('鈴木')).toContainElement(screen.getByText('見学'));
+    expect(screen.getByText('鈴木')).toHaveTextContent('鈴木 見学');
     expect(
-      screen.getByRole('img', { name: '鈴木 18:00から20:00' }),
+      screen.getByRole('img', { name: '鈴木 見学 18:00から20:00' }),
     ).toBeInTheDocument();
   });
 

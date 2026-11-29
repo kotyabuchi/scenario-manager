@@ -21,9 +21,14 @@ export class ScheduleConfirmPage extends BasePage {
       name: '日程を確定する',
       exact: true,
     });
-    this.calendarTitle = page.getByText('日程確定カレンダー');
+    this.calendarTitle = page.getByRole('heading', {
+      level: 2,
+      name: '日程確定カレンダー',
+      exact: true,
+    });
     this.emptyConfirmedMessage = page.getByText(
-      'おすすめ一覧から候補を選択するか、上のフォームで追加してください。',
+      '日程がまだ選択されていません。',
+      { exact: true },
     );
     this.emptyRecommendationMessage = page.getByText(
       'スケジュールが不足しています',

@@ -1,9 +1,14 @@
-import { useId } from 'react';
+import { useId, useMemo } from 'react';
 import { format } from 'date-fns';
 import { ja } from 'date-fns/locale';
 
-import { buildDayTimeline } from './buildDayTimeline';
+import { buildDayTimeline, commonLaneName } from './buildDayTimeline';
 import * as styles from './styles';
+
+import {
+  BrowsePanel,
+  BrowsePanelHeader,
+} from '@/components/blocks/BrowsePanel';
 
 import type { CSSProperties } from 'react';
 import type { BuildDayTimelineInput } from './buildDayTimeline';
@@ -23,25 +28,29 @@ type TimelineBarStyle = CSSProperties & {
 export const DayTimeline = ({ date, members, blocks }: DayTimelineProps) => {
   const headingId = useId();
   const dateLabel = format(date, 'M月d日（EEE）', { locale: ja });
-  const { ticks, commonBars, lanes } = buildDayTimeline({
-    date,
-    members,
-    blocks,
-  });
+  const { ticks, commonBars, lanes } = useMemo(
+    () => buildDayTimeline({ date, members, blocks }),
+    [date, members, blocks],
+  );
   const scaleStyle: TimelineScaleStyle = {
     '--day-timeline-tick-count': ticks.length,
   };
+  const hasRequiredMembers = members.some(({ isRequired }) => isRequired);
   const rows = [
     {
       id: 'common',
-      name: '全員（必須）',
+      name: commonLaneName,
+      roleLabel: undefined,
       tone: 'common' as const,
       bars: commonBars,
-      emptyMessage: '全員がそろう時間はありません',
+      emptyMessage: hasRequiredMembers
+        ? '全員がそろう時間はありません'
+        : '必須参加者がいません',
     },
-    ...lanes.map(({ member, bars }) => ({
+    ...lanes.map(({ member, roleLabel, bars }) => ({
       id: member.userId,
       name: member.userName,
+      roleLabel,
       tone: member.isRequired ? ('required' as const) : ('spectator' as const),
       bars,
       emptyMessage: member.hasSubmitted
@@ -51,13 +60,14 @@ export const DayTimeline = ({ date, members, blocks }: DayTimelineProps) => {
   ];
 
   return (
-    <section aria-labelledby={headingId} className={styles.dayTimeline_section}>
-      <header className={styles.dayTimeline_header}>
-        <h2 id={headingId} className={styles.dayTimeline_heading}>
-          {dateLabel}の参加できる時間
-        </h2>
-        <p className={styles.dayTimeline_hint}>濃い帯は全員がそろう時間</p>
-      </header>
+    <BrowsePanel aria-labelledby={headingId}>
+      <BrowsePanelHeader
+        id={headingId}
+        title={`${dateLabel}の参加できる時間`}
+        {...(hasRequiredMembers
+          ? { description: '濃い帯は全員がそろう時間' }
+          : {})}
+      />
       <section
         aria-label="参加できる時間の一覧"
         className={styles.dayTimeline_scroll}
@@ -76,12 +86,17 @@ export const DayTimeline = ({ date, members, blocks }: DayTimelineProps) => {
             </div>
           </div>
           <ul className={styles.dayTimeline_lanes}>
-            {rows.map(({ id, name, tone, bars, emptyMessage }) => (
+            {rows.map(({ id, name, roleLabel, tone, bars, emptyMessage }) => (
               <li key={id} className={styles.dayTimeline_row}>
                 <span className={styles.dayTimeline_rowLabel}>
                   {name}
-                  {tone === 'spectator' ? (
-                    <span className={styles.dayTimeline_role}>見学</span>
+                  {roleLabel ? (
+                    <>
+                      {' '}
+                      <span className={styles.dayTimeline_role}>
+                        {roleLabel}
+                      </span>
+                    </>
                   ) : null}
                 </span>
                 <div className={styles.dayTimeline_track}>
@@ -113,7 +128,7 @@ export const DayTimeline = ({ date, members, blocks }: DayTimelineProps) => {
           </ul>
         </div>
       </section>
-    </section>
+    </BrowsePanel>
   );
 };
 

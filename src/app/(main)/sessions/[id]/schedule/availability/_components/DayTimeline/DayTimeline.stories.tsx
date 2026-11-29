@@ -82,6 +82,14 @@ export const WithUnsubmittedMember: Story = {
   },
 };
 
+export const WithoutRequiredMembers: Story = {
+  name: '必須参加者がいない日',
+  args: {
+    members: [spectator],
+    blocks: [block(spectator, '18:00', '20:00')],
+  },
+};
+
 export const WithSpectator: Story = {
   name: '見学者がいる日',
   args: {

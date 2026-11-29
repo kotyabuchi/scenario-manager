@@ -583,6 +583,22 @@ export const sidebarItemButton = cva({
   },
 });
 
+export const recommendationCheck = css({
+  display: 'grid',
+  placeItems: 'center',
+  flexShrink: '0',
+  marginInlineStart: 'auto',
+  width: '5',
+  height: '5',
+  border: 'soft',
+  borderRadius: '2',
+  fontSize: 'sm',
+  '&[data-state="selected"], &[data-state="partial"]': {
+    color: 'text.title',
+    borderColor: 'border.focus',
+  },
+});
+
 export const sidebarItemTitle = css({
   fontSize: 'sm',
   fontWeight: 'semibold',
@@ -638,35 +654,6 @@ export const tagBadge = cva({
   defaultVariants: {
     tone: 'neutral',
   },
-});
-
-export const sourceBreakdown = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: '3',
-  px: '1',
-});
-
-export const sourceBreakdownItem = css({
-  fontSize: 'xs',
-  color: 'gray.600',
-});
-
-export const recommendationGroup = css({
-  display: 'grid',
-  gap: '2',
-});
-
-export const recommendationGroupNote = css({
-  fontSize: 'xs',
-  color: 'amber.700',
-  bg: 'amber.50',
-  borderWidth: '1px',
-  borderStyle: 'solid',
-  borderColor: 'amber.200',
-  px: '2.5',
-  py: '2',
-  rounded: 'md',
 });
 
 export const recommendationError = css({

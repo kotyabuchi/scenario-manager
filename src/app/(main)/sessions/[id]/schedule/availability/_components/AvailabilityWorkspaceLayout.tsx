@@ -11,6 +11,7 @@ import { ModalCloseButton } from '@/components/elements/modal';
 import type { ReactNode } from 'react';
 
 type AvailabilityWorkspaceLayoutProps = {
+  variant?: 'submit' | 'confirm';
   calendarSection: ReactNode;
   selectedTimeBlocksSection: ReactNode;
   sidebarSection: ReactNode;
@@ -21,6 +22,7 @@ type AvailabilityWorkspaceLayoutProps = {
 };
 
 export const AvailabilityWorkspaceLayout = ({
+  variant = 'submit',
   calendarSection,
   selectedTimeBlocksSection,
   sidebarSection,
@@ -35,12 +37,19 @@ export const AvailabilityWorkspaceLayout = ({
     <>
       <div className={styles.workspace}>
         <div className={styles.workspaceMain}>
-          <div className={styles.workspacePanels}>
-            <div className={styles.workspacePanel}>{calendarSection}</div>
-            <div className={styles.workspacePanel}>
+          {variant === 'confirm' ? (
+            <div className={styles.sectionStack}>
+              {calendarSection}
               {selectedTimeBlocksSection}
             </div>
-          </div>
+          ) : (
+            <div className={styles.workspacePanels}>
+              <div className={styles.workspacePanel}>{calendarSection}</div>
+              <div className={styles.workspacePanel}>
+                {selectedTimeBlocksSection}
+              </div>
+            </div>
+          )}
 
           {stickyBar}
         </div>
@@ -49,9 +58,13 @@ export const AvailabilityWorkspaceLayout = ({
           className={styles.desktopSidebar}
           aria-label={mobileSidebarTitle}
         >
-          <div className={styles.card}>
-            <div className={styles.cardBody}>{sidebarSection}</div>
-          </div>
+          {variant === 'confirm' ? (
+            sidebarSection
+          ) : (
+            <div className={styles.card}>
+              <div className={styles.cardBody}>{sidebarSection}</div>
+            </div>
+          )}
         </aside>
       </div>
 
