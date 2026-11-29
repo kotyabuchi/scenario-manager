@@ -113,10 +113,12 @@ const mockLinks: SessionLink[] = [
   },
 ];
 
+const MOCK_SESSION_CREATED_AT = '2026-02-01T10:00:00Z';
+
 const mockTimeline: TimelineEvent[] = [
   {
     type: 'created',
-    date: '2026-02-01T10:00:00Z',
+    date: MOCK_SESSION_CREATED_AT,
     description: 'セッション作成',
   },
   {
@@ -153,7 +155,7 @@ const mockSession: SessionDetail = {
   cancelReason: null,
   isBeginnerFriendly: true,
   visibility: 'PUBLIC',
-  createdAt: '2026-02-01T10:00:00Z',
+  createdAt: MOCK_SESSION_CREATED_AT,
   updatedAt: '2026-02-10T15:00:00Z',
   scenario: {
     scenarioId: '01HSCENARIO000000000000001',

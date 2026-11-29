@@ -1,11 +1,8 @@
 import { pageStoryUser } from '../../../../.storybook/components/PageStoryFrame';
-import { SessionDetailContent } from '../sessions/[id]/_components/SessionDetailContent';
-import { AsGuest as DetailContent } from '../sessions/[id]/_components/SessionDetailContent.stories';
 import {
   RecruitmentsStoryFrame,
   recruitmentDetailPath,
   recruitmentFiltersQuery,
-  recruitmentId,
   recruitmentListArgs,
 } from './__mocks__/RecruitmentsStoryFrame';
 import { RecruitmentBrowse } from './_components/RecruitmentBrowse';
@@ -14,6 +11,8 @@ import {
   Failed as FailedContent,
   Loading as LoadingContent,
 } from './_components/RecruitmentBrowse/RecruitmentBrowse.stories';
+import { RecruitmentDetailContent } from './[id]/_components/RecruitmentDetailContent';
+import detailStories from './[id]/_components/RecruitmentDetailContent/RecruitmentDetailContent.stories';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -35,12 +34,9 @@ const meta = {
         list={<Story />}
       >
         {parameters.showDetail === true ? (
-          <SessionDetailContent
-            {...DetailContent.args}
-            session={{
-              ...DetailContent.args.session,
-              gameSessionId: recruitmentId,
-            }}
+          <RecruitmentDetailContent
+            {...detailStories.args}
+            currentUserId={args.viewerId ?? null}
           />
         ) : null}
       </RecruitmentsStoryFrame>

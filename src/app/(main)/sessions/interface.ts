@@ -59,6 +59,9 @@ type SessionDetailView = Pick<
   | 'isBeginnerFriendly'
   | 'visibility'
   | 'maxParticipantCount'
+  | 'remainingSeatCount'
+  | 'tools'
+  | 'createdAt'
   | 'updatedAt'
 > & {
   sessionMemo?: GameSession['sessionMemo'];

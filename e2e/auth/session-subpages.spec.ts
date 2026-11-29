@@ -41,46 +41,58 @@ test.afterAll(async () => {
   await cleanupE2ESession(sessionId);
 });
 
-test('公開・個人の詳細URLを直接開いて同じセッションを確認できる', async ({
+test('主催者が募集詳細のURLを直接開くとセッション詳細に移る', async ({
   page,
 }) => {
-  const { detailPane } = new SessionsPage(page);
-  for (const base of ['/recruitments', '/sessions'] as const) {
-    await page.goto(`${base}/${sessionId}`);
-    await expect(detailPane.getByRole('heading', { level: 1 })).toContainText(
-      'subpages',
-    );
-    await expect(
-      detailPane.getByRole('navigation', { name: '目次' }),
-    ).toBeVisible();
-    await expect(
-      detailPane.getByRole('link', { name: '一覧に戻る' }),
-    ).toHaveAttribute('href', base);
-  }
+  const { detailPane, detailToc } = new SessionsPage(page);
+  await page.goto(`/recruitments/${sessionId}`);
+  await expect(page).toHaveURL(`/sessions/${sessionId}`);
+  await expect(detailPane.getByRole('heading', { level: 1 })).toContainText(
+    'subpages',
+  );
+  await expect(detailToc).toBeVisible();
+  await expect(
+    detailPane.getByRole('link', { name: '一覧に戻る', exact: true }),
+  ).toHaveAttribute('href', '/sessions');
 });
 
-test('未認証の公開詳細ではGMメモと編集操作が表示されない', async ({
-  browser,
-}) => {
-  // 設定のログイン状態を引き継がず、未ログインのブラウザで開く
-  const context = await browser.newContext({
-    storageState: { cookies: [], origins: [] },
-  });
-  try {
-    const page = await context.newPage();
-    const { detailPane } = new SessionsPage(page);
+test.describe('未ログインの募集詳細', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test('募集本文と申請カードが表示され、主催者向けの操作は表示されない', async ({
+    page,
+  }) => {
+    const { detailPane, detailToc, recruitmentApplyHeading } = new SessionsPage(
+      page,
+    );
     await page.goto(`/recruitments/${sessionId}`);
+    await expect(page).toHaveURL(`/recruitments/${sessionId}`);
     await expect(detailPane.getByRole('heading', { level: 1 })).toContainText(
       'subpages',
     );
+    for (const [label, heading] of [
+      ['募集文', '募集文'],
+      ['参加者', /^参加者\s+\d+\s*\/\s*\d+人$/],
+      ['参加までの流れ', '参加までの流れ'],
+    ] as const) {
+      await expect(
+        detailPane.getByRole('heading', {
+          level: 2,
+          name: heading,
+          exact: true,
+        }),
+      ).toBeVisible();
+      await expect(
+        detailToc.getByRole('link', { name: label, exact: true }),
+      ).toBeVisible();
+    }
+    await expect(recruitmentApplyHeading).toBeVisible();
     await expect(page.getByRole('heading', { name: 'GMメモ' })).toHaveCount(0);
     await expect(
       page.getByRole('button', { name: '基本情報を編集' }),
     ).toHaveCount(0);
     await expect(page.getByRole('link', { name: '申請管理' })).toHaveCount(0);
-  } finally {
-    await context.close();
-  }
+  });
 });
 
 test('個人一覧から申請管理を経由して検索条件とカードのフォーカスへ戻る', async ({

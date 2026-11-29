@@ -173,39 +173,58 @@ test.describe('セッション一覧と詳細のルーティング', () => {
     expect(getListRequestCount()).toBe(listRequestsBefore);
   });
 
-  for (const [basePath, listTitle] of [
-    ['/sessions/history', 'セッション履歴'],
-    ['/recruitments', '募集'],
-  ] as const) {
-    test(`${listTitle}の詳細URLを直接開くと一覧と詳細が表示される`, async ({
-      page,
-    }) => {
-      const sessions = new SessionsPage(page);
-      const detailUrl = `${basePath}/${firstSession.id}`;
+  test('セッション履歴の詳細URLを直接開くと一覧と詳細が表示される', async ({
+    page,
+  }) => {
+    const sessions = new SessionsPage(page);
+    const detailUrl = `/sessions/history/${firstSession.id}`;
 
-      await page.addInitScript(observeDetailSlide);
-      await page.goto(detailUrl);
-      await expect(page).toHaveURL(detailUrl);
-      await expectTwoPanes(sessions);
-      await expect(
-        sessions.listPane.getByRole('heading', {
-          level: 2,
-          name: listTitle,
-          exact: true,
-        }),
-      ).toBeVisible();
-      await expect(
-        sessions.detailPane.getByRole('heading', {
-          level: 1,
-          name: firstSession.name,
-          exact: true,
-        }),
-      ).toBeVisible();
-      await expect(sessions.detailPane).toHaveCSS('animation-name', 'none');
-      await expect(sessions.detailPane).not.toHaveAttribute(
-        'data-slide-started',
-        'true',
-      );
-    });
-  }
+    await page.addInitScript(observeDetailSlide);
+    await page.goto(detailUrl);
+    await expect(page).toHaveURL(detailUrl);
+    await expectTwoPanes(sessions);
+    await expect(
+      sessions.listPane.getByRole('heading', {
+        level: 2,
+        name: 'セッション履歴',
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      sessions.detailPane.getByRole('heading', {
+        level: 1,
+        name: firstSession.name,
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(sessions.detailPane).toHaveCSS('animation-name', 'none');
+    await expect(sessions.detailPane).not.toHaveAttribute(
+      'data-slide-started',
+      'true',
+    );
+  });
+
+  test('主催者が募集の詳細URLを直接開くとセッション詳細に移る', async ({
+    page,
+  }) => {
+    const sessions = new SessionsPage(page);
+
+    await page.goto(`/recruitments/${firstSession.id}`);
+    await expect(page).toHaveURL(`/sessions/${firstSession.id}`);
+    await expectTwoPanes(sessions);
+    await expect(
+      sessions.listPane.getByRole('heading', {
+        level: 2,
+        name: 'セッション',
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      sessions.detailPane.getByRole('heading', {
+        level: 1,
+        name: firstSession.name,
+        exact: true,
+      }),
+    ).toBeVisible();
+  });
 });

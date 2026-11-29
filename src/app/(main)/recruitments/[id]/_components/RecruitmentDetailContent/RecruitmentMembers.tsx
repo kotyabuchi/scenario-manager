@@ -1,0 +1,81 @@
+import * as styles from './styles';
+
+import { Avatar } from '@/components/elements/avatar';
+import { ParticipantStatuses, ParticipantTypes } from '@/db/enum';
+
+import type { SessionDetailView } from '@/app/(main)/sessions/interface';
+
+const roleLabels = {
+  KEEPER: 'GM',
+  PLAYER: 'PL',
+  SPECTATOR: ParticipantTypes.SPECTATOR.label,
+} as const;
+
+type RecruitmentMembersProps = {
+  id: string;
+  label: string;
+  session: SessionDetailView;
+};
+
+/** 確定した参加者と、プレイヤーが入れる空き席を表示する。 */
+export const RecruitmentMembers = ({
+  id,
+  label,
+  session,
+}: RecruitmentMembersProps) => {
+  const participants = session.participants.filter(
+    ({ participantStatus }) =>
+      participantStatus === ParticipantStatuses.CONFIRMED.value,
+  );
+  const occupiedSeatCount = participants.filter(
+    ({ participantType }) =>
+      participantType !== ParticipantTypes.SPECTATOR.value,
+  ).length;
+  const hasCapacity = session.maxParticipantCount > 0;
+  const emptySeats = Array.from(
+    { length: hasCapacity ? session.remainingSeatCount : 0 },
+    (_, index) => `empty-${index + 1}`,
+  );
+
+  return (
+    <section id={id} aria-labelledby={`${id}-title`} className={styles.section}>
+      <h2 id={`${id}-title`} className={styles.section_title}>
+        {label}{' '}
+        <span className={styles.members_count}>
+          {hasCapacity
+            ? `${occupiedSeatCount} / ${session.maxParticipantCount}人`
+            : `${participants.length}人`}
+        </span>
+      </h2>
+      {participants.length === 0 && emptySeats.length === 0 ? (
+        <p className={styles.description}>確定した参加者はいません</p>
+      ) : (
+        <ul className={styles.members_list}>
+          {participants.map(({ user, userId, participantType }) => {
+            const name = user.nickname || user.userName;
+            return (
+              <li key={userId} className={styles.members_card()}>
+                <Avatar
+                  {...(user.image ? { src: user.image } : {})}
+                  fallback={
+                    <span aria-hidden="true">{Array.from(name)[0]}</span>
+                  }
+                />
+                <strong className={styles.members_name}>{name}</strong>
+                <span className={styles.members_role}>
+                  {roleLabels[participantType]}
+                </span>
+              </li>
+            );
+          })}
+          {emptySeats.map((seat) => (
+            <li key={seat} className={styles.members_card({ empty: true })}>
+              <span className={styles.members_emptyAvatar} aria-hidden="true" />
+              空き席
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+};

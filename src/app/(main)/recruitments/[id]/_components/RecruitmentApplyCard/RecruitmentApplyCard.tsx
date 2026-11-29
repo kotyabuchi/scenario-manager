@@ -25,6 +25,7 @@ import {
   SessionPhases,
 } from '@/db/enum';
 
+import type { ReactNode } from 'react';
 import type { CancelApplicationDialogProps } from '@/app/(main)/sessions/[id]/_components/CancelApplicationDialog';
 import type { Enums } from '@/db/types';
 import type { Result } from '@/types/result';
@@ -37,6 +38,8 @@ export type RecruitmentApplyCardProps = {
   participantStatus: Enums<'participant_status'> | null | undefined;
   onApply: (values: ParticipationRequestValues) => Promise<Result<void>>;
   onCancel: CancelApplicationDialogProps['onCancel'];
+  /** カードと同じ承認待ちの状態を使って、周囲の本文も描画する。 */
+  renderLayout?: (card: ReactNode, isPending: boolean) => ReactNode;
 };
 
 type FocusTarget = 'pendingHeading' | 'formHeading' | 'message';
@@ -56,6 +59,7 @@ export const RecruitmentApplyCard = ({
   participantStatus,
   onApply,
   onCancel,
+  renderLayout = (card) => card,
 }: RecruitmentApplyCardProps) => {
   const headingId = useId();
   const messageId = useId();
@@ -84,6 +88,7 @@ export const RecruitmentApplyCard = ({
   const [optimisticStatus, setOptimisticStatus] = useOptimistic(
     application.status,
   );
+  const isPending = optimisticStatus === PENDING_STATUS;
   const {
     register,
     handleSubmit,
@@ -167,8 +172,8 @@ export const RecruitmentApplyCard = ({
     return result;
   };
 
-  if (optimisticStatus === PENDING_STATUS) {
-    return (
+  if (isPending) {
+    return renderLayout(
       <RecruitmentApplyPending
         sessionId={sessionId}
         isApplying={isApplying}
@@ -176,24 +181,26 @@ export const RecruitmentApplyCard = ({
           focusRequestedElement('pendingHeading', element)
         }
         onCancel={handleCancel}
-      />
+      />,
+      isPending,
     );
   }
 
   if (sessionPhase !== SessionPhases.RECRUITING.value) {
-    return (
+    return renderLayout(
       <section className={styles.card} aria-labelledby={headingId}>
         <h2 id={headingId} className={styles.card_title}>
           募集を締め切りました
         </h2>
-      </section>
+      </section>,
+      isPending,
     );
   }
 
   const { ref: registerMessageRef, ...messageField } =
     register('applicationMessage');
 
-  return (
+  return renderLayout(
     <section className={styles.card} aria-labelledby={headingId}>
       <div className={styles.card_heading}>
         <h2
@@ -249,6 +256,7 @@ export const RecruitmentApplyCard = ({
           {`${selectedType.label}として申請する`}
         </Button>
       </form>
-    </section>
+    </section>,
+    isPending,
   );
 };

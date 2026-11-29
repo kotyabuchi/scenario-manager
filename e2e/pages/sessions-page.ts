@@ -8,9 +8,11 @@ import type { Locator, Page } from '@playwright/test';
 export class SessionsPage extends BasePage {
   readonly listPane: Locator;
   readonly detailPane: Locator;
+  readonly detailToc: Locator;
 
   // 公開募集のコンテンツ
   readonly recruitmentCards: Locator;
+  readonly recruitmentApplyHeading: Locator;
   readonly resultCount: Locator;
   readonly sortGroup: Locator;
   readonly emptyMessage: Locator;
@@ -32,8 +34,17 @@ export class SessionsPage extends BasePage {
       name: 'セッション詳細',
       exact: true,
     });
+    this.detailToc = this.detailPane.getByRole('navigation', {
+      name: '目次',
+      exact: true,
+    });
 
     this.recruitmentCards = this.listPane.getByRole('article');
+    this.recruitmentApplyHeading = this.detailPane.getByRole('heading', {
+      level: 2,
+      name: '参加を申請する',
+      exact: true,
+    });
     this.resultCount = this.listPane
       .locator('[aria-live="polite"]')
       .and(this.listPane.getByText(/^\d+件$/))

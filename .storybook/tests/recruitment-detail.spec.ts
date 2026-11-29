@@ -97,116 +97,114 @@ for (const { width, height, opensSheet } of [
     expect(boxes[1].y).toBeGreaterThanOrEqual(boxes[0].y + boxes[0].height);
   });
 
-  test(`複数日の日付列と時刻列を揃える ${viewport.width}px`, async ({
+  test(`複数の日程は日付の下に時刻を表示する ${viewport.width}px`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
     await openStory(page, 'pages-recruitments-詳細--multiple-dates');
-    const firstDate = page.getByText('11/8(日)', { exact: true });
-    const lastDate = page.getByText('11/10(火)', { exact: true });
-    await expect(firstDate).toBeVisible();
-    await expect(lastDate).toBeVisible();
-    const dates = await Promise.all([
-      firstDate.boundingBox(),
-      lastDate.boundingBox(),
-    ]);
-    if (!dates[0] || !dates[1]) throw new Error('複数日程が表示されていません');
-    expect(dates[0].x).toBe(dates[1].x);
     const times = page.getByText('20:00〜23:00', { exact: true });
     await expect(times).toHaveCount(2);
-    const firstTime = await times.first().boundingBox();
-    if (!firstTime) throw new Error('時刻が表示されていません');
-    expect(firstTime.x).toBeGreaterThan(dates[0].x);
-    expect(
-      Math.abs(firstTime.y + firstTime.height - dates[0].y - dates[0].height),
-    ).toBeLessThan(1);
+    for (const [index, date] of ['11月8日（日）', '11月10日（火）'].entries()) {
+      const [dateBox, timeBox] = await Promise.all([
+        page.getByText(date, { exact: true }).boundingBox(),
+        times.nth(index).boundingBox(),
+      ]);
+      if (!dateBox || !timeBox) throw new Error('日程が表示されていません');
+      expect(timeBox.x).toBe(dateBox.x);
+      expect(timeBox.y).toBeGreaterThanOrEqual(dateBox.y + dateBox.height);
+    }
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(viewport.width);
   });
 
-  test(`公開詳細は概要・目次・連続セクションと参加導線を表示する ${viewport.width}px`, async ({
+  test(`募集の要点と申請カードを画面幅に合わせて配置する ${viewport.width}px`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
     await openStory(page, 'pages-recruitments-詳細--default');
-    const title = page.getByRole('heading', {
-      name: '深淵の呼び声 - 第1回セッション',
-      level: 1,
+    const aside = page.getByRole('complementary', {
+      name: '募集の案内',
+      exact: true,
     });
-    const toc = page.getByRole('navigation', { name: '目次' });
-    const order = await Promise.all([title.boundingBox(), toc.boundingBox()]);
-    if (!order[0] || !order[1])
-      throw new Error('概要と目次が表示されていません');
-    expect(order[0].y).toBeLessThan(order[1].y);
-    expect(
-      await toc.evaluate((element) => getComputedStyle(element).flexWrap),
-    ).toBe('wrap');
-    for (const band of await page.locator('[data-section-heading]').all()) {
-      expect(
-        await band.evaluate(
-          (element) => getComputedStyle(element).borderRadius,
-        ),
-      ).toBe('0px');
-      expect(
-        await band.evaluate((element) =>
-          Number.parseFloat(getComputedStyle(element).borderLeftWidth),
-        ),
-      ).toBeGreaterThan(0);
+    const toc = aside.getByRole('navigation', { name: '目次', exact: true });
+    const about = page.getByRole('heading', {
+      name: '募集文',
+      level: 2,
+      exact: true,
+    });
+    const apply = aside.getByRole('button', {
+      name: 'プレイヤーとして申請する',
+      exact: true,
+    });
+    const [summaryBox, asideBox, applyBox, tocBox, aboutBox] =
+      await Promise.all([
+        page.getByText('開催日', { exact: true }).boundingBox(),
+        aside.boundingBox(),
+        apply.boundingBox(),
+        toc.boundingBox(),
+        about.boundingBox(),
+      ]);
+    if (!summaryBox || !asideBox || !applyBox || !tocBox || !aboutBox) {
+      throw new Error('募集詳細の配置を取得できませんでした');
+    }
+    expect(tocBox.y).toBeGreaterThanOrEqual(applyBox.y + applyBox.height);
+
+    if (opensSheet) {
+      await expect(aside).toHaveCSS('position', 'static');
+      expect(asideBox.y).toBeGreaterThan(summaryBox.y);
+      expect(aboutBox.y).toBeGreaterThanOrEqual(asideBox.y + asideBox.height);
+    } else {
+      await expect(aside).toHaveCSS('position', 'sticky');
+      expect(asideBox.width).toBe(380);
+      expect(asideBox.x).toBeGreaterThanOrEqual(aboutBox.x + aboutBox.width);
     }
     await expect(
       page.getByRole('heading', { name: 'GMメモ', exact: true }),
     ).toHaveCount(0);
-    const apply = page.getByRole('button', { name: '参加申請', exact: true });
-    await expect(apply).toBeVisible();
-    await apply.click();
-    await expect(page.getByRole('dialog')).toBeVisible();
-    await expect(page.getByRole('dialog')).toContainText('ログイン');
   });
 }
 
 for (const width of [320, 390, 820, 1920]) {
-  test(`2ペインの参加ボタン全体がナビに隠れない ${width}px`, async ({
+  test(`募集詳細の申請カードからログインを案内する ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 844 });
     await openStory(page, 'pages-recruitments-一覧--detail-open');
-    const pane = page.locator('section[aria-label="セッション詳細"]');
-    const apply = pane.getByRole('button', { name: '参加申請', exact: true });
-    await expect(apply).toBeVisible();
-    for (const fraction of [0, 0.5, 1]) {
-      await pane.evaluate((element, value) => {
-        element.scrollTop =
-          (element.scrollHeight - element.clientHeight) * value;
-      }, fraction);
-      await expect
-        .poll(() =>
-          apply.evaluate((element) => {
-            const rect = element.getBoundingClientRect();
-            return [
-              [rect.left + rect.width / 2, rect.top + 2],
-              [rect.left + rect.width / 2, rect.bottom - 2],
-              [rect.left + 2, rect.top + rect.height / 2],
-              [rect.right - 2, rect.top + rect.height / 2],
-            ].every(([x = 0, y = 0]) => {
-              const hit = document.elementFromPoint(x, y);
-              return hit !== null && element.contains(hit);
-            });
-          }),
-        )
-        .toBe(true);
+    if (width === 1920) {
+      await expect(
+        page.getByRole('heading', { level: 2, name: '募集', exact: true }),
+      ).toBeVisible();
     }
+    const apply = page
+      .getByRole('complementary', { name: '募集の案内', exact: true })
+      .getByRole('button', { name: 'プレイヤーとして申請する', exact: true });
+    await apply.scrollIntoViewIfNeeded();
+    await expect(apply).toBeInViewport({ ratio: 1 });
     await apply.click();
-    await expect(page.getByRole('dialog')).toContainText('ログイン');
+    await expect(
+      page.getByRole('dialog', { name: 'ログイン / 新規登録', exact: true }),
+    ).toContainText('参加申請にはログインが必要です。');
   });
 }
 
-test('ログイン済みの未参加者は既存の参加申請ダイアログを開ける', async ({
+test('ログイン済みの未参加者が申請するとカードが承認待ちに切り替わる', async ({
   page,
 }) => {
-  await openStory(page, 'pages-recruitments-詳細--signed-in-guest');
-  await page.getByRole('button', { name: '参加申請', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: /参加申請/ })).toBeVisible();
+  await openStory(page, 'pages-recruitments-詳細--default');
+  const aside = page.getByRole('complementary', {
+    name: '募集の案内',
+    exact: true,
+  });
+  await aside
+    .getByRole('button', { name: 'プレイヤーとして申請する', exact: true })
+    .click();
+  await expect(
+    aside.getByRole('status', {
+      name: '参加申請の承認をお待ちください',
+      exact: true,
+    }),
+  ).toBeVisible();
 });
 
 test('管理者詳細の編集と秘密セクションを維持する', async ({ page }) => {

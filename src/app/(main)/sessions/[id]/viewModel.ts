@@ -2,6 +2,7 @@ import { getAllSystems, getCurrentUserId } from '../adapter';
 import { buildSessionTimeline, getSessionDetail } from './adapter';
 import { hasUserAvailabilitySubmission } from './schedule/availability/adapter';
 
+import { ParticipantStatuses } from '@/db/enum';
 import { err, ok } from '@/types/result';
 
 import type { SessionDetail, SessionDetailView, UserRole } from '../interface';
@@ -21,6 +22,9 @@ export const toSessionDetailView = (
   isBeginnerFriendly: session.isBeginnerFriendly,
   visibility: session.visibility,
   maxParticipantCount: session.maxParticipantCount,
+  remainingSeatCount: session.remainingSeatCount,
+  tools: session.tools,
+  createdAt: session.createdAt,
   updatedAt: session.updatedAt,
   ...(userRole === 'manager' ? { sessionMemo: session.sessionMemo } : {}),
   scenario: session.scenario
@@ -38,22 +42,30 @@ export const toSessionDetailView = (
     startAt,
     endAt,
   })),
-  participants: session.participants.map((participant) => ({
-    userId: participant.userId,
-    participantType: participant.participantType,
-    participantStatus: participant.participantStatus,
-    characterSheetUrl:
-      userRole === 'manager' || participant.userId === currentUserId
-        ? participant.characterSheetUrl
-        : null,
-    hasCharacterSheet: Boolean(participant.characterSheetUrl),
-    user: {
-      userId: participant.user.userId,
-      userName: participant.user.userName,
-      nickname: participant.user.nickname,
-      image: participant.user.image,
-    },
-  })),
+  // 申請中・却下などの未確定の参加者は、主催者と本人にだけ渡す（誰でも開ける募集詳細に名前を出さない）
+  participants: session.participants
+    .filter(
+      (participant) =>
+        userRole === 'manager' ||
+        participant.participantStatus === ParticipantStatuses.CONFIRMED.value ||
+        participant.userId === currentUserId,
+    )
+    .map((participant) => ({
+      userId: participant.userId,
+      participantType: participant.participantType,
+      participantStatus: participant.participantStatus,
+      characterSheetUrl:
+        userRole === 'manager' || participant.userId === currentUserId
+          ? participant.characterSheetUrl
+          : null,
+      hasCharacterSheet: Boolean(participant.characterSheetUrl),
+      user: {
+        userId: participant.user.userId,
+        userName: participant.user.userName,
+        nickname: participant.user.nickname,
+        image: participant.user.image,
+      },
+    })),
   links: session.links.map(
     ({ linkId, linkType, url, label, sessionId, createdAt, updatedAt }) => ({
       linkId,
