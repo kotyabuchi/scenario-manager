@@ -5,13 +5,13 @@ import type { SystemStyleObject } from '@/styled-system/types';
 /** input / inputWrapper 共通のベーススタイル */
 const sharedBase = {
   w: 'full',
-  h: '[44px]',
+  h: '11',
   px: '3',
   border: 'none',
   borderRadius: 'md',
   bg: 'input.bg',
   color: 'input.text',
-  fontSize: '[14px]',
+  fontSize: 'sm',
   fontFamily: 'body',
   transitionProperty: 'common',
   transitionDuration: 'fast',
@@ -28,12 +28,12 @@ const sizeVariants = {
     fontSize: '[13px]',
   },
   md: {
-    h: '[44px]',
-    fontSize: '[14px]',
+    h: '11',
+    fontSize: 'sm',
   },
   lg: {
     h: '12',
-    fontSize: '[14px]',
+    fontSize: 'sm',
   },
 } satisfies Record<string, SystemStyleObject>;
 

@@ -20,7 +20,7 @@ export const toggleGroupItem = css({
   alignItems: 'center',
   justifyContent: 'center',
   height: '10',
-  px: '[10px]',
+  px: '2.5',
   borderRadius: 'sm',
   cursor: 'pointer',
   transitionProperty: 'common',
@@ -32,7 +32,7 @@ export const toggleGroupItem = css({
   outlineOffset: '0.5',
   '&[data-state=on]': {
     bg: 'white',
-    boxShadow: '[0 1px 2px rgba(0, 0, 0, 0.05)]',
+    boxShadow: 'sm',
     color: 'gray.800',
     fontWeight: 'bold',
   },

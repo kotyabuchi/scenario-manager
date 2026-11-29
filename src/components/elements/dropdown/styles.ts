@@ -19,8 +19,8 @@ export const dropdownTrigger = css({
   py: '2',
   bg: 'white',
   borderRadius: 'md',
-  boxShadow: '[0 1px 2px rgba(0, 0, 0, 0.08)]',
-  fontSize: '[14px]',
+  boxShadow: 'input.default',
+  fontSize: 'sm',
   cursor: 'pointer',
   transitionProperty: 'common',
   transitionDuration: 'fast',
@@ -31,7 +31,7 @@ export const dropdownTrigger = css({
   _focusVisible: {
     outline: '[2px solid]',
     outlineColor: 'border.focus',
-    outlineOffset: '[2px]',
+    outlineOffset: '0.5',
   },
 });
 
@@ -45,9 +45,9 @@ export const dropdownMenu = css({
   mt: '1',
   bg: 'white',
   borderRadius: 'md',
-  boxShadow: '[0 4px 16px rgba(0, 0, 0, 0.08)]',
+  boxShadow: 'menu.default',
   p: '1',
-  minW: '[160px]',
+  minW: '40',
   zIndex: '[10]',
 });
 

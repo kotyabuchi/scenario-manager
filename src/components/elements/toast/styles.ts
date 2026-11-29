@@ -7,7 +7,7 @@ export const toastContainer = css({
   display: 'flex',
   alignItems: 'flex-start',
   gap: '3',
-  width: '[320px]',
+  width: '80',
   padding: '4',
   bg: 'white',
   borderRadius: 'md',
@@ -39,7 +39,7 @@ export const toastContent = css({
  * タイトルスタイル
  */
 export const toastTitle = css({
-  fontSize: '[14px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
   color: 'gray.800',
 });
@@ -50,7 +50,7 @@ export const toastTitle = css({
 export const toastDescription = css({
   fontSize: '[13px]',
   color: 'gray.500',
-  mt: '[2px]',
+  mt: '0.5',
 });
 
 /**

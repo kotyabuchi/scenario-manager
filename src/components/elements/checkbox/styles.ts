@@ -19,8 +19,8 @@ export const checkboxRoot = css({
  */
 export const checkboxControl = cva({
   base: {
-    width: '[20px]',
-    height: '[20px]',
+    width: '5',
+    height: '5',
     borderRadius: '1.5',
     borderWidth: '1.5px',
     borderStyle: 'solid',
@@ -34,7 +34,7 @@ export const checkboxControl = cva({
     _focusVisible: {
       outline: '[2px solid]',
       outlineColor: 'border.focus',
-      outlineOffset: '[2px]',
+      outlineOffset: '0.5',
     },
   },
   variants: {
@@ -68,7 +68,7 @@ export const checkboxControl = cva({
  */
 export const checkboxLabel = cva({
   base: {
-    fontSize: '[14px]',
+    fontSize: 'sm',
     userSelect: 'none',
   },
   variants: {

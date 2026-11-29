@@ -8,8 +8,8 @@ import type { Meta, StoryObj } from '@storybook/react';
 
 // Story 用の見本の枠（高さの上限と面）
 const frame = css({
-  maxHeight: '[240px]',
-  width: '[320px]',
+  maxHeight: '60',
+  width: '80',
   bg: 'bg.panel',
   borderRadius: '4',
 });

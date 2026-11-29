@@ -14,7 +14,7 @@ export const datePicker_root = css({
 export const datePicker_control = css({
   display: 'flex',
   alignItems: 'center',
-  h: '[44px]',
+  h: '11',
   borderRadius: '[2]',
   bg: 'input.bg',
   overflow: 'hidden',
@@ -37,7 +37,7 @@ export const datePicker_input = css({
   border: 'none',
   bg: 'transparent',
   color: 'input.text',
-  fontSize: '[14px]',
+  fontSize: 'sm',
   fontFamily: 'body',
   outline: 'none',
   _placeholder: {
@@ -142,7 +142,7 @@ export const datePicker_viewTrigger = css({
   border: 'none',
   bg: 'transparent',
   color: 'text.body',
-  fontSize: '[14px]',
+  fontSize: 'sm',
   fontWeight: 'semibold',
   cursor: 'pointer',
   borderRadius: '[2]',
@@ -161,7 +161,7 @@ export const datePicker_table = css({
 });
 
 export const datePicker_tableHeader = css({
-  fontSize: '[12px]',
+  fontSize: 'xs',
   color: 'text.secondary',
   fontWeight: 'medium',
   textAlign: 'center',
@@ -188,7 +188,7 @@ export const datePicker_day = css({
   border: 'none',
   bg: 'transparent',
   color: 'text.body',
-  fontSize: '[14px]',
+  fontSize: 'sm',
   cursor: 'pointer',
   borderRadius: '[2]',
   transitionProperty: 'common',
@@ -208,7 +208,7 @@ export const datePicker_day = css({
     _before: {
       content: '""',
       position: 'absolute',
-      bottom: '[2px]',
+      bottom: '0.5',
       left: '[50%]',
       transform: '[translateX(-50%)]',
       w: '1',
@@ -257,7 +257,7 @@ export const datePicker_monthYearCell = css({
   border: 'none',
   bg: 'transparent',
   color: 'text.body',
-  fontSize: '[14px]',
+  fontSize: 'sm',
   cursor: 'pointer',
   borderRadius: '[2]',
   transitionProperty: 'common',

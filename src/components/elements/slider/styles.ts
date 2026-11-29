@@ -35,7 +35,7 @@ export const slider_rangeLabels = css({
 });
 
 export const slider_rangeLabel = css({
-  fontSize: '[12px]',
+  fontSize: 'xs',
   fontWeight: 'normal',
   color: 'gray.500',
 });
@@ -97,7 +97,7 @@ export const slider_thumb = css({
   _focusVisible: {
     outline: '[2px solid]',
     outlineColor: 'border.focus',
-    outlineOffset: '[2px]',
+    outlineOffset: '0.5',
   },
   _disabled: {
     cursor: 'not-allowed',
@@ -111,7 +111,7 @@ export const slider_markerGroup = css({
 });
 
 export const slider_marker = css({
-  fontSize: '[12px]',
+  fontSize: 'xs',
   color: 'text.secondary',
   position: 'absolute',
   transform: '[translateX(-50%)]',

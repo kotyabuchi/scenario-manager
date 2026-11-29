@@ -20,7 +20,7 @@ export const paginationButton = cva({
     w: '9',
     h: '9',
     borderRadius: 'sm',
-    fontSize: '[14px]',
+    fontSize: 'sm',
     cursor: 'pointer',
     transitionProperty: 'common',
     transitionDuration: 'fast',
@@ -29,7 +29,7 @@ export const paginationButton = cva({
     variant: {
       nav: {
         bg: 'white',
-        boxShadow: '[0 1px 2px rgba(0, 0, 0, 0.05)]',
+        boxShadow: 'sm',
         color: 'gray.500',
         _disabled: {
           opacity: 'disabled',
@@ -42,7 +42,7 @@ export const paginationButton = cva({
       page: {
         bg: 'white',
         color: 'gray.700',
-        boxShadow: '[0 1px 2px rgba(0, 0, 0, 0.05)]',
+        boxShadow: 'sm',
         fontWeight: 'normal',
         _hover: {
           bg: 'gray.100',
@@ -74,5 +74,5 @@ export const paginationEllipsis = css({
   w: '9',
   h: '9',
   color: 'gray.500',
-  fontSize: '[14px]',
+  fontSize: 'sm',
 });

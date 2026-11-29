@@ -23,7 +23,7 @@ export const fileUpload_dropzoneSquare = css({
 });
 
 export const fileUpload_label = css({
-  fontSize: '[14px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
   color: 'input.label',
   letterSpacing: '[0.01em]',
@@ -72,13 +72,13 @@ export const fileUpload_icon = css({
 });
 
 export const fileUpload_text = css({
-  fontSize: '[14px]',
+  fontSize: 'sm',
   color: 'text.secondary',
   textAlign: 'center',
 });
 
 export const fileUpload_hint = css({
-  fontSize: '[12px]',
+  fontSize: 'xs',
   color: 'text.secondary',
   textAlign: 'center',
 });
@@ -125,7 +125,7 @@ export const fileUpload_itemInfo = css({
 });
 
 export const fileUpload_itemName = css({
-  fontSize: '[14px]',
+  fontSize: 'sm',
   color: 'text.body',
   fontWeight: 'medium',
   overflow: 'hidden',
@@ -134,7 +134,7 @@ export const fileUpload_itemName = css({
 });
 
 export const fileUpload_itemSize = css({
-  fontSize: '[12px]',
+  fontSize: 'xs',
   color: 'text.secondary',
 });
 
@@ -169,7 +169,7 @@ export const fileUpload_trigger = css({
   borderRadius: 'md',
   bg: 'primary.subtle',
   color: 'primary.text',
-  fontSize: '[14px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
   cursor: 'pointer',
   transitionProperty: 'common',

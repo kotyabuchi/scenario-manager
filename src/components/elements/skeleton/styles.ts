@@ -74,7 +74,7 @@ export const skeleton_avatarTextContainer = css({
  * カードプリセットのスタイル
  */
 export const skeleton_cardContainer = css({
-  w: '[240px]',
+  w: '60',
   bg: 'white',
   borderRadius: 'lg',
   boxShadow: '[0 4px 16px rgba(0, 0, 0, 0.06)]',

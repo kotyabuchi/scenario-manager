@@ -24,9 +24,9 @@ export const tabsList = cva({
       },
       underline: {
         bg: 'transparent',
-        borderRadius: '[0]',
+        borderRadius: '0',
         borderBottom: '[2px solid #E5E7EB]',
-        padding: '[0]',
+        padding: '0',
       },
     },
   },
@@ -40,7 +40,7 @@ export const tabsList = cva({
  */
 export const tabsTrigger = cva({
   base: {
-    fontSize: '[14px]',
+    fontSize: 'sm',
     fontWeight: 'medium',
     cursor: 'pointer',
     transitionProperty: 'common',
@@ -63,13 +63,13 @@ export const tabsTrigger = cva({
         _selected: {
           color: 'gray.800',
           bg: 'white',
-          boxShadow: '[0 1px 2px rgba(0, 0, 0, 0.05)]',
+          boxShadow: 'sm',
         },
       },
       underline: {
         padding: '[12px 16px]',
         height: 'auto',
-        borderRadius: '[0]',
+        borderRadius: '0',
         _selected: {
           color: 'primary.500',
           bg: 'transparent',
@@ -87,10 +87,10 @@ export const tabsTrigger = cva({
  */
 export const tabsIndicator = css({
   position: 'absolute',
-  bottom: '[-2px]',
+  bottom: '-0.5',
   left: '0',
   right: '0',
-  height: '[2px]',
+  height: '0.5',
   borderRadius: '[1px]',
   bg: 'transparent',
   transitionProperty: 'background',

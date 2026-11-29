@@ -28,11 +28,11 @@ export const numberInput_label = css({
 export const numberInput_wrapper = css({
   display: 'flex',
   alignItems: 'stretch',
-  h: '[44px]',
+  h: '11',
   borderRadius: 'md',
   bg: 'white',
   overflow: 'hidden',
-  boxShadow: '[0 1px 3px rgba(0, 0, 0, 0.1)]',
+  boxShadow: 'md',
   _focusWithin: {
     outline: '[2px solid]',
     outlineColor: 'border.focus',
@@ -54,7 +54,7 @@ export const numberInput_input = css({
   border: 'none',
   bg: 'transparent',
   color: 'gray.800',
-  fontSize: '[14px]',
+  fontSize: 'sm',
   fontFamily: 'body',
   outline: 'none',
   _placeholder: {

@@ -26,7 +26,7 @@ export const formField_fieldset = css({
 
 // ラベル共通スタイル
 export const formField_label = css({
-  fontSize: '[14px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
   color: 'input.label',
   letterSpacing: '[0.01em]',
@@ -35,11 +35,11 @@ export const formField_label = css({
 // 必須マーク
 export const formField_required = css({
   color: 'error.default',
-  ml: '[2px]',
+  ml: '0.5',
 });
 
 // ヒントテキスト
 export const formField_hint = css({
-  fontSize: '[12px]',
+  fontSize: 'xs',
   color: 'text.secondary',
 });

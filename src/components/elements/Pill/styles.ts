@@ -57,9 +57,9 @@ export const pill = cva({
       '2xs': { px: '1.5', py: '0.5', fontSize: 'labelSmall' },
       xs: { px: '2', py: '1', fontSize: 'xs' },
       // textTrim でハーフレディングが消える分、上下は 8px で確保する
-      sm: { px: '2', py: '2', fontSize: '[12px]' },
+      sm: { px: '2', py: '2', fontSize: 'xs' },
       md: { px: '3', py: '2', fontSize: '[13px]' },
-      lg: { px: '4', py: '2', fontSize: '[14px]' },
+      lg: { px: '4', py: '2', fontSize: 'sm' },
     },
     interactive: {
       true: { cursor: 'pointer' },

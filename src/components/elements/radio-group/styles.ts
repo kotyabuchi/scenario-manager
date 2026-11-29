@@ -36,7 +36,7 @@ export const radioGroup_item = cva({
     alignItems: 'center',
     gap: '2',
     cursor: 'pointer',
-    fontSize: '[14px]',
+    fontSize: 'sm',
     transitionProperty: 'common',
     transitionDuration: 'fast',
     transitionTimingFunction: 'ease-out',

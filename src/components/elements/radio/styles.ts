@@ -34,7 +34,7 @@ export const radioControl = css({
   h: '5',
   borderRadius: 'full',
   bg: 'white',
-  boxShadow: '[0 1px 2px rgba(0, 0, 0, 0.08)]',
+  boxShadow: 'input.default',
   transitionProperty: 'common',
   transitionDuration: 'fast',
   flexShrink: '0',
@@ -49,7 +49,7 @@ export const radioControl = css({
   _focusVisible: {
     outline: '[2px solid]',
     outlineColor: 'border.focus',
-    outlineOffset: '[2px]',
+    outlineOffset: '0.5',
   },
 });
 
@@ -67,7 +67,7 @@ export const radioIndicator = css({
  * RadioTextのスタイル
  */
 export const radioText = css({
-  fontSize: '[14px]',
+  fontSize: 'sm',
   color: 'gray.700',
   _disabled: {
     color: 'gray.400',

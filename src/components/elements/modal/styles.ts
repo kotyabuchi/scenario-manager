@@ -63,7 +63,7 @@ export const content = cva({
     size: {
       sm: { maxW: '[420px]' },
       md: { maxW: '[560px]' },
-      lg: { maxW: '[640px]' },
+      lg: { maxW: 'breakpoint-sm' },
     },
     mobileSheet: {
       true: {
@@ -160,7 +160,7 @@ export const headerDanger = css({
 });
 
 export const titleDanger = css({
-  fontSize: '[18px]',
+  fontSize: 'lg',
   fontWeight: 'bold',
   color: 'error.textOnError',
 });

@@ -82,7 +82,7 @@ export const Interactive: Story = {
           onValueChange={(details) => setValue(details.value)}
           items={defaultItems}
         />
-        <p className={css({ mt: '4', fontSize: '[14px]', color: 'gray.500' })}>
+        <p className={css({ mt: '4', fontSize: 'sm', color: 'gray.500' })}>
           選択中: {value}
         </p>
       </div>

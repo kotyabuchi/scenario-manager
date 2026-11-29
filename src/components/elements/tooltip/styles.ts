@@ -8,7 +8,7 @@ export const tooltipContent = css({
   color: 'white',
   padding: '[6px 10px]',
   borderRadius: 'md',
-  fontSize: '[12px]',
+  fontSize: 'xs',
   maxWidth: '[200px]',
   zIndex: '[50]',
 });

@@ -8,7 +8,7 @@ export const fieldError = css({
   display: 'flex',
   alignItems: 'center',
   gap: '1',
-  fontSize: '[12px]',
+  fontSize: 'xs',
   color: 'text.error',
   mt: '1',
 });

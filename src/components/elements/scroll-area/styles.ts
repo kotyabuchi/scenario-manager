@@ -42,7 +42,7 @@ export const viewport = css({
   // スクロールできる領域はブラウザが Tab で止まる対象にする。そのときのフォーカス表示
   _focusVisible: {
     outline: 'focusRing',
-    outlineOffset: '[-2px]',
+    outlineOffset: '-0.5',
   },
   '&[data-can-scroll-up="true"]': {
     maskImage: `[linear-gradient(to bottom, transparent, black ${FADE}), ${KEEP_SCROLLBAR}]`,

@@ -19,7 +19,7 @@ export const switchRoot = css({
  */
 export const switchControl = css({
   position: 'relative',
-  w: '[44px]',
+  w: '11',
   h: '6',
   borderRadius: 'full',
   bg: 'gray.200',
@@ -37,9 +37,9 @@ export const switchThumb = css({
   position: 'absolute',
   top: '[3px]',
   left: '[3px]',
-  w: '[18px]',
-  h: '[18px]',
-  borderRadius: '[10px]',
+  w: '4.5',
+  h: '4.5',
+  borderRadius: '2.5',
   bg: 'white',
   boxShadow: '[0 1px 2px rgba(0, 0, 0, 0.12)]',
   transitionProperty: 'common',
@@ -53,7 +53,7 @@ export const switchThumb = css({
  * Switchのラベルスタイル
  */
 export const switchLabel = css({
-  fontSize: '[14px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
   color: 'input.label',
   letterSpacing: '[0.01em]',

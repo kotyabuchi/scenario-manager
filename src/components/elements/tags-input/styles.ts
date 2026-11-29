@@ -83,7 +83,7 @@ export const tagsInputItem = css({
   px: '2',
   bg: 'white',
   borderRadius: 'xs',
-  boxShadow: '[0 1px 2px rgba(0, 0, 0, 0.05)]',
+  boxShadow: 'sm',
   fontSize: '[13px]',
   color: 'gray.700',
 });
@@ -108,11 +108,11 @@ export const tagsInputRemoveButton = css({
  */
 export const tagsInputField = css({
   flex: '1',
-  minWidth: '[80px]',
+  minWidth: '20',
   bg: 'transparent',
   border: 'none',
   outline: 'none',
-  fontSize: '[14px]',
+  fontSize: 'sm',
   color: 'gray.800',
   _placeholder: { color: 'gray.400' },
   _disabled: { cursor: 'not-allowed' },
@@ -129,7 +129,7 @@ export const tagsInputSuggestions = css({
   mt: '1',
   bg: 'white',
   borderRadius: 'md',
-  boxShadow: '[0 4px 16px rgba(0, 0, 0, 0.08)]',
+  boxShadow: 'menu.default',
   padding: '1',
   zIndex: '[10]',
 });
@@ -159,7 +159,7 @@ export const tagsInputSuggestionItem = css({
  * エラーメッセージ
  */
 export const tagsInputError = css({
-  fontSize: '[12px]',
+  fontSize: 'xs',
   color: 'red.500',
 });
 
