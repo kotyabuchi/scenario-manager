@@ -119,7 +119,7 @@ const recommendationGroups: RecommendationGroup[] = [
 ];
 
 const meta = {
-  title: 'Pages/Sessions/日程調整/Components/ConfirmSidebarContent',
+  title: 'Pages/Sessions/日程の確定/Components/ConfirmSidebarContent',
   component: ConfirmSidebarContent,
   tags: ['autodocs'],
   parameters: {
@@ -127,6 +127,7 @@ const meta = {
   },
   args: {
     onClickRecommendation: fn(),
+    onRemoveTimeBlock: fn(),
   },
 } satisfies Meta<typeof ConfirmSidebarContent>;
 

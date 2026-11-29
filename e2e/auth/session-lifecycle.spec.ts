@@ -139,11 +139,10 @@ test.describe('セッションライフサイクル', () => {
         await recommendationToggle.click();
       }
 
-      // GMのスケジュールが提出済みのため、おすすめ候補が必ず表示される
-      // （requiredUsers=1、GM自身は常に参加可能 → 全員参加可の候補が生成される）
+      // 必須参加者はGMだけで、提出した時間からおすすめ候補が生成される
       const firstRecommendation = page
         .getByRole('button')
-        .filter({ hasText: /全員参加可/ })
+        .filter({ hasText: /必須参加者 \d+\/\d+/ })
         .first();
       await expect(firstRecommendation).toBeVisible();
       await firstRecommendation.click();

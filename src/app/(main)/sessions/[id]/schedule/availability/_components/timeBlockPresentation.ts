@@ -3,7 +3,11 @@ import { ja } from 'date-fns/locale';
 
 import { calcTotalTimeBlockMinutes } from '@/lib/availability/timeBlockUtils';
 
-import type { AvailabilityTimeBlockInput } from '../interface';
+import type {
+  AvailabilityTimeBlockInput,
+  CoverageSummary,
+  RecommendationItem,
+} from '../interface';
 
 const toDate = (value: string): Date => new Date(value);
 
@@ -19,6 +23,30 @@ export const formatMinutesLabel = (minutes: number): string => {
     return `${hours}時間`;
   }
   return `${rest}分`;
+};
+
+/** おすすめ候補に参加できる人数を、必須参加者と見学者に分けて表示する。 */
+export const formatCoverageLabel = ({
+  coveredRequiredUsers,
+  totalRequiredUsers,
+  coveredSpectators,
+  totalSpectators,
+}: CoverageSummary): string => {
+  const requiredLabel = `必須参加者 ${coveredRequiredUsers}/${totalRequiredUsers}`;
+  return totalSpectators > 0
+    ? `${requiredLabel}・見学 ${coveredSpectators}/${totalSpectators}`
+    : requiredLabel;
+};
+
+/** おすすめ候補の合計時間と、セットの場合は日程数を表示する。 */
+export const formatCandidateSum = ({
+  timeBlocks,
+  totalMinutes,
+}: Pick<RecommendationItem, 'timeBlocks' | 'totalMinutes'>): string => {
+  const totalLabel = `合計 ${formatMinutesLabel(totalMinutes)}`;
+  return timeBlocks.length > 1
+    ? `${timeBlocks.length}件セット / ${totalLabel}`
+    : totalLabel;
 };
 
 export const calcSelectedTimeBlocksTotalMinutes = (

@@ -23,7 +23,7 @@ type AvailabilityWorkspaceLayoutProps = {
 };
 
 export const AvailabilityWorkspaceLayout = ({
-  variant = 'confirm',
+  variant = 'submit',
   calendarSection,
   selectedTimeBlocksSection,
   sidebarSection,
@@ -39,21 +39,17 @@ export const AvailabilityWorkspaceLayout = ({
     <>
       <div className={styles.workspace}>
         <div className={styles.workspaceMain}>
-          <div className={styles.workspacePanels}>
-            {isSubmit ? (
-              <>
-                <BrowsePanel>{calendarSection}</BrowsePanel>
-                <BrowsePanel>{selectedTimeBlocksSection}</BrowsePanel>
-              </>
-            ) : (
-              <>
-                <div className={styles.workspacePanel}>{calendarSection}</div>
-                <div className={styles.workspacePanel}>
-                  {selectedTimeBlocksSection}
-                </div>
-              </>
-            )}
-          </div>
+          {isSubmit ? (
+            <div className={styles.workspacePanels}>
+              <BrowsePanel>{calendarSection}</BrowsePanel>
+              <BrowsePanel>{selectedTimeBlocksSection}</BrowsePanel>
+            </div>
+          ) : (
+            <div className={styles.sectionStack}>
+              {calendarSection}
+              {selectedTimeBlocksSection}
+            </div>
+          )}
 
           {stickyBar}
         </div>
@@ -65,9 +61,7 @@ export const AvailabilityWorkspaceLayout = ({
           {isSubmit ? (
             <BrowsePanel>{sidebarSection}</BrowsePanel>
           ) : (
-            <div className={styles.card}>
-              <div className={styles.cardBody}>{sidebarSection}</div>
-            </div>
+            sidebarSection
           )}
         </aside>
       </div>

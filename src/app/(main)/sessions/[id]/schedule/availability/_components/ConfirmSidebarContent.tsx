@@ -1,11 +1,20 @@
 'use client';
 
+import { useId, useLayoutEffect, useRef } from 'react';
+import { Check, Minus, Trash } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
+
 import * as styles from './styles';
 import {
-  formatMinutesLabel,
+  formatCandidateSum,
+  formatCoverageLabel,
   formatTimeBlockDateTimeRange,
 } from './timeBlockPresentation';
 
+import {
+  BrowsePanel,
+  BrowsePanelHeader,
+} from '@/components/blocks/BrowsePanel';
 import { isSameTimeBlock } from '@/lib/availability/timeBlockUtils';
 
 import type {
@@ -18,154 +27,183 @@ type ConfirmSidebarContentProps = {
   groups: RecommendationGroup[];
   selectedTimeBlocks: AvailabilityTimeBlockInput[];
   onClickRecommendation: (item: RecommendationItem) => void;
+  onRemoveTimeBlock: (index: number) => void;
+  isPending?: boolean;
   emptyMessage?: string;
-  errorMessage?: string | null;
-};
-
-const getItemState = (
-  item: RecommendationItem,
-  selectedTimeBlocks: AvailabilityTimeBlockInput[],
-): 'default' | 'selected' | 'partial' => {
-  const selectedCount = item.timeBlocks.filter((block) =>
-    selectedTimeBlocks.some((selected) => isSameTimeBlock(selected, block)),
-  ).length;
-
-  if (selectedCount === 0) {
-    return 'default';
-  }
-  if (selectedCount === item.timeBlocks.length) {
-    return 'selected';
-  }
-  return 'partial';
-};
-
-const coverageLabel = (item: RecommendationItem): string => {
-  const { coverage } = item;
-  if (item.group === 'all_users') {
-    return `全員参加可 (${coverage.coveredRequiredUsers + coverage.coveredSpectators}/${coverage.totalRequiredUsers + coverage.totalSpectators})`;
-  }
-  return `必須参加者 ${coverage.coveredRequiredUsers}/${coverage.totalRequiredUsers}`;
+  errorMessage?: string | undefined;
 };
 
 export const ConfirmSidebarContent = ({
   groups,
   selectedTimeBlocks,
   onClickRecommendation,
+  onRemoveTimeBlock,
+  isPending = false,
   emptyMessage = 'スケジュールが不足しています。参加者の提出後におすすめ候補を表示します。',
   errorMessage,
 }: ConfirmSidebarContentProps) => {
-  const error = errorMessage ? (
-    <p className={styles.recommendationError} role="alert">
-      {errorMessage}
-    </p>
-  ) : null;
+  const recommendationHeadingId = useId();
+  const selectedHeadingId = useId();
+  const selectedHeadingRef = useRef<HTMLHeadingElement>(null);
+  const removeButtonRefs = useRef(new Map<string, HTMLButtonElement>());
+  const pendingFocus = useRef<{
+    removedStartAt: string;
+    nextStartAt: string | undefined;
+  }>(null);
+  const items = groups.flatMap((group) => group.items);
 
-  if (groups.length === 0) {
-    return (
-      <div className={styles.sectionStack}>
-        <div className={styles.sectionHeader}>
-          <div>
-            <p className={styles.sectionTitle}>おすすめ候補</p>
-            <p className={styles.helperText}>
-              集計ロジックから算出した候補を表示します
-            </p>
-          </div>
-        </div>
-        {error}
-        <div className={styles.emptyState}>{emptyMessage}</div>
-      </div>
-    );
-  }
+  useLayoutEffect(() => {
+    const request = pendingFocus.current;
+    if (
+      isNil(request) ||
+      selectedTimeBlocks.some(
+        ({ startAt }) => startAt === request.removedStartAt,
+      )
+    ) {
+      return;
+    }
+
+    pendingFocus.current = null;
+    const nextButton = isNil(request.nextStartAt)
+      ? undefined
+      : removeButtonRefs.current.get(request.nextStartAt);
+    (nextButton ?? selectedHeadingRef.current)?.focus();
+  }, [selectedTimeBlocks]);
 
   return (
     <div className={styles.sectionStack}>
-      <div className={styles.sectionHeader}>
-        <div>
-          <p className={styles.sectionTitle}>おすすめ候補</p>
-          <p className={styles.helperText}>クリックで確定候補に追加 / 解除</p>
-        </div>
-        <span className={styles.tagBadge({ tone: 'neutral' })}>
-          {groups.reduce((total, group) => total + group.items.length, 0)}件
-        </span>
-      </div>
+      <BrowsePanel aria-labelledby={recommendationHeadingId}>
+        <div className={styles.sectionStack}>
+          <BrowsePanelHeader
+            id={recommendationHeadingId}
+            title="おすすめ候補"
+            description="クリックで確定候補に追加 / 解除"
+          />
+          {items.length === 0 ? (
+            <p className={styles.emptyState}>{emptyMessage}</p>
+          ) : (
+            <ul className={styles.sidebarList}>
+              {items.map((item) => {
+                const selectedCount = item.timeBlocks.filter((block) =>
+                  selectedTimeBlocks.some((selected) =>
+                    isSameTimeBlock(selected, block),
+                  ),
+                ).length;
+                const state =
+                  selectedCount === 0
+                    ? 'default'
+                    : selectedCount === item.timeBlocks.length
+                      ? 'selected'
+                      : 'partial';
 
-      {error}
-
-      {groups.map((group) => (
-        <section key={group.group} className={styles.recommendationGroup}>
-          <div className={styles.sectionHeader}>
-            <div>
-              <h2 className={styles.sectionTitle}>{group.title}</h2>
-              {group.note ? (
-                <p className={styles.recommendationGroupNote}>{group.note}</p>
-              ) : null}
-            </div>
-            <span className={styles.tagBadge({ tone: 'neutral' })}>
-              {group.items.length}
-            </span>
-          </div>
-
-          <ul className={styles.sidebarList}>
-            {group.items.map((item) => {
-              const state = getItemState(item, selectedTimeBlocks);
-              const primaryTimeBlock = item.timeBlocks[0];
-              const timeBlockLabel = primaryTimeBlock
-                ? formatTimeBlockDateTimeRange(primaryTimeBlock)
-                : { primary: '-', secondary: '-' };
-
-              return (
-                <li key={item.recommendationId}>
-                  <button
-                    type="button"
-                    className={styles.sidebarItemButton({ state })}
-                    onClick={() => onClickRecommendation(item)}
-                  >
-                    <span className={styles.sidebarItemTitle}>
-                      {item.kind === 'combo'
-                        ? `${item.timeBlocks.length}件セット / 合計 ${formatMinutesLabel(item.totalMinutes)}`
-                        : timeBlockLabel.primary}
-                    </span>
-
-                    <span className={styles.sidebarItemMeta}>
-                      {item.kind === 'combo' ? (
-                        <>
-                          <span>{formatMinutesLabel(item.totalMinutes)}</span>
-                          {item.timeBlocks.length > 0 ? (
-                            <span>先頭: {timeBlockLabel.primary}</span>
-                          ) : null}
-                        </>
-                      ) : (
-                        <span>{timeBlockLabel.secondary}</span>
-                      )}
-                      <span className={styles.tagBadge({ tone: 'accent' })}>
-                        {coverageLabel(item)}
-                      </span>
-                      {item.meetsMinPlaytime ? (
+                return (
+                  <li key={item.recommendationId}>
+                    <button
+                      type="button"
+                      className={styles.sidebarItemButton({ state })}
+                      aria-pressed={
+                        state === 'partial' ? 'mixed' : state === 'selected'
+                      }
+                      disabled={isPending}
+                      onClick={() => onClickRecommendation(item)}
+                    >
+                      <span className={styles.sidebarItemMeta}>
                         <span className={styles.tagBadge({ tone: 'success' })}>
-                          最低時間達成
+                          {formatCoverageLabel(item.coverage)}
+                        </span>
+                        <span>{formatCandidateSum(item)}</span>
+                        <span
+                          className={styles.recommendationCheck}
+                          data-state={state}
+                          aria-hidden="true"
+                        >
+                          {state === 'selected' ? (
+                            <Check weight="bold" />
+                          ) : null}
+                          {state === 'partial' ? <Minus weight="bold" /> : null}
+                        </span>
+                      </span>
+                      {item.timeBlocks.map((block) => (
+                        <span
+                          key={block.startAt}
+                          className={styles.sidebarItemTitle}
+                        >
+                          {formatTimeBlockDateTimeRange(block).primary}
+                        </span>
+                      ))}
+                      {item.reasonLabels.length > 0 ? (
+                        <span className={styles.sidebarItemMeta}>
+                          {item.reasonLabels.join('・')}
                         </span>
                       ) : null}
-                    </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {errorMessage ? (
+            <p className={styles.recommendationError} role="alert">
+              {errorMessage}
+            </p>
+          ) : null}
+        </div>
+      </BrowsePanel>
 
-                    {item.reasonLabels.length > 0 ? (
-                      <span className={styles.sidebarItemMeta}>
-                        {item.reasonLabels.slice(0, 3).map((label) => (
-                          <span
-                            key={label}
-                            className={styles.tagBadge({ tone: 'neutral' })}
-                          >
-                            {label}
-                          </span>
-                        ))}
-                      </span>
-                    ) : null}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
+      <BrowsePanel aria-labelledby={selectedHeadingId} aria-busy={isPending}>
+        <div className={styles.sectionStack}>
+          <BrowsePanelHeader
+            id={selectedHeadingId}
+            headingRef={selectedHeadingRef}
+            tabIndex={-1}
+            title="選択中の日程"
+          />
+          {selectedTimeBlocks.length === 0 ? (
+            <p className={styles.emptyState}>日程がまだ選択されていません。</p>
+          ) : (
+            <ul className={styles.timeBlockList}>
+              {selectedTimeBlocks.map((block, index) => {
+                const label = formatTimeBlockDateTimeRange(block);
+                return (
+                  <li
+                    key={block.startAt}
+                    className={styles.timeBlockListItem({ variant: 'confirm' })}
+                  >
+                    <div className={styles.timeBlockListItemMain}>
+                      <p className={styles.sidebarItemTitle}>{label.primary}</p>
+                      <p className={styles.timeBlockListItemSub}>
+                        {label.secondary}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className={styles.miniButton}
+                      aria-label={`${label.dateLabel} ${label.timeLabel.replace(' - ', 'から')}を削除`}
+                      disabled={isPending}
+                      ref={(button) => {
+                        if (isNil(button)) {
+                          removeButtonRefs.current.delete(block.startAt);
+                        } else {
+                          removeButtonRefs.current.set(block.startAt, button);
+                        }
+                      }}
+                      onClick={() => {
+                        pendingFocus.current = {
+                          removedStartAt: block.startAt,
+                          nextStartAt: selectedTimeBlocks[index + 1]?.startAt,
+                        };
+                        onRemoveTimeBlock(index);
+                      }}
+                    >
+                      <Trash aria-hidden="true" size={16} />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      </BrowsePanel>
     </div>
   );
 };

@@ -14,6 +14,8 @@ type BuildDayTimelineInput = {
 
 type MinuteRange = { start: number; end: number };
 
+export const commonLaneName = '全員（必須）';
+
 const MINUTES_PER_HOUR = 60;
 const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
 const WINDOW_STEP = 2 * MINUTES_PER_HOUR;
@@ -128,12 +130,19 @@ export const buildDayTimeline = ({
     windowEnd,
     ticks,
     commonBars: (commonRanges ?? []).map((range) =>
-      toBar(range, '全員がそろう'),
+      toBar(range, commonLaneName),
     ),
-    lanes: memberRanges.map(({ member, ranges }) => ({
-      member,
-      bars: ranges.map((range) => toBar(range, member.userName)),
-    })),
+    lanes: memberRanges.map(({ member, ranges }) => {
+      const roleLabel = member.isRequired ? undefined : '見学';
+      const name = roleLabel
+        ? `${member.userName} ${roleLabel}`
+        : member.userName;
+      return {
+        member,
+        roleLabel,
+        bars: ranges.map((range) => toBar(range, name)),
+      };
+    }),
   };
 };
 

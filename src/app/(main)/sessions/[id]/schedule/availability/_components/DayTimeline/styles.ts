@@ -1,35 +1,7 @@
 import { css, cva } from '@/styled-system/css';
 
-export const dayTimeline_section = css({
-  display: 'grid',
-  gap: '3',
-  minW: '0',
-  p: { base: '4', md: '5' },
-  bg: 'bg.card',
-  borderRadius: '2xl',
-  boxShadow: 'card.default',
-});
-
-export const dayTimeline_header = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'baseline',
-  columnGap: '3',
-  rowGap: '1',
-});
-
-export const dayTimeline_heading = css({
-  color: 'text.title',
-  fontSize: 'lg',
-  fontWeight: 'semibold',
-});
-
-export const dayTimeline_hint = css({
-  color: 'text.secondary',
-  fontSize: 'sm',
-});
-
 export const dayTimeline_scroll = css({
+  mt: '3',
   minW: '0',
   overflowX: 'auto',
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },

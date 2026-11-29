@@ -2,10 +2,62 @@ import { describe, expect, it } from 'vitest';
 
 import {
   calcSelectedTimeBlocksTotalMinutes,
+  formatCandidateSum,
+  formatCoverageLabel,
   formatMinutesLabel,
   formatTimeBlockDateTimeRange,
   getProgressStatus,
 } from '../timeBlockPresentation';
+
+describe('formatCoverageLabel', () => {
+  it('見学者がいない場合は必須参加者の人数を表示する', () => {
+    expect(
+      formatCoverageLabel({
+        totalRequiredUsers: 3,
+        coveredRequiredUsers: 2,
+        totalSpectators: 0,
+        coveredSpectators: 0,
+      }),
+    ).toBe('必須参加者 2/3');
+  });
+
+  it('参加できる見学者が0人でも見学者の人数を表示する', () => {
+    expect(
+      formatCoverageLabel({
+        totalRequiredUsers: 3,
+        coveredRequiredUsers: 3,
+        totalSpectators: 2,
+        coveredSpectators: 0,
+      }),
+    ).toBe('必須参加者 3/3・見学 0/2');
+  });
+});
+
+describe('formatCandidateSum', () => {
+  const block = {
+    startAt: '2026-12-07T19:00:00+09:00',
+    endAt: '2026-12-07T20:30:00+09:00',
+  };
+
+  it('単独候補の合計時間を表示する', () => {
+    expect(formatCandidateSum({ timeBlocks: [block], totalMinutes: 90 })).toBe(
+      '合計 1時間30分',
+    );
+  });
+
+  it('セットの件数と合計時間を表示する', () => {
+    const otherBlock = {
+      startAt: '2026-12-09T19:00:00+09:00',
+      endAt: '2026-12-09T21:00:00+09:00',
+    };
+    expect(
+      formatCandidateSum({
+        timeBlocks: [block, otherBlock],
+        totalMinutes: 210,
+      }),
+    ).toBe('2件セット / 合計 3時間30分');
+  });
+});
 
 describe('formatMinutesLabel', () => {
   it('分のみの場合は「N分」と表示する', () => {

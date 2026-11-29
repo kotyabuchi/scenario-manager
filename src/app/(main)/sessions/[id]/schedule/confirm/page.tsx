@@ -7,14 +7,12 @@ import {
   canConfirmScheduleInCurrentPhase,
   getSchedulingPhases,
 } from '../../scheduleFlowGuards';
-import { ConfirmAvailabilityWorkspace } from '../availability/_components/ConfirmAvailabilityWorkspace';
 import { getAvailabilityWorkspaceData } from '../availability/adapter';
+import { ScheduleConfirmContent } from './_components/ScheduleConfirmContent';
 import { confirmScheduleTimeBlocksAction } from './actions';
 import { getScheduleRecommendations } from './adapter';
-import * as styles from './styles';
 
 import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
-import { PageHeader } from '@/components/blocks/PageHeader';
 
 import type { Route } from 'next';
 import type { AvailabilityTimeBlockInput } from '../availability/interface';
@@ -80,21 +78,11 @@ export default async function ScheduleConfirmPage({
   }
 
   return (
-    <div className={styles.pageContainer}>
-      <div className={styles.mainContent}>
-        <PageHeader
-          backHref={detailReturnTo}
-          backLabel={workspaceResult.data.sessionName}
-          title="日程を確定する"
-        />
-
-        <ConfirmAvailabilityWorkspace
-          workspaceData={workspaceResult.data}
-          cancelHref={detailReturnTo}
-          recommendationGroups={recommendationsResult.data}
-          onConfirmTimeBlocks={confirmTimeBlocksServerAction}
-        />
-      </div>
-    </div>
+    <ScheduleConfirmContent
+      workspaceData={workspaceResult.data}
+      cancelHref={detailReturnTo}
+      recommendationGroups={recommendationsResult.data}
+      onConfirmTimeBlocks={confirmTimeBlocksServerAction}
+    />
   );
 }

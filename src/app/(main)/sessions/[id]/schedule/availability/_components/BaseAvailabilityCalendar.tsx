@@ -1,9 +1,14 @@
 'use client';
 
+import { useId } from 'react';
+
 import { calendarLegendItems } from './calendarDays';
 import * as styles from './styles';
 
-import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
+import {
+  BrowsePanel,
+  BrowsePanelHeader,
+} from '@/components/blocks/BrowsePanel';
 import { ScheduleCalendar } from '@/components/blocks/ScheduleCalendar/ScheduleCalendar';
 import { calendarLevel } from '@/components/blocks/ScheduleCalendar/styles';
 
@@ -28,21 +33,14 @@ export const BaseAvailabilityCalendar = ({
   title = 'カレンダー',
   helperText,
 }: BaseAvailabilityCalendarProps) => {
-  return (
+  const headingId = useId();
+  const content = (
     <div className={styles.calendarShell}>
-      {legend === 'submit' ? (
-        <BrowsePanelHeader
-          title={title}
-          {...(helperText ? { description: helperText } : {})}
-        />
-      ) : (
-        <div>
-          <p className={styles.cardTitle}>{title}</p>
-          {helperText ? (
-            <p className={styles.timeBlockListItemSub}>{helperText}</p>
-          ) : null}
-        </div>
-      )}
+      <BrowsePanelHeader
+        id={headingId}
+        title={title}
+        {...(helperText ? { description: helperText } : {})}
+      />
 
       <ul
         className={styles.calendarLegend}
@@ -72,4 +70,9 @@ export const BaseAvailabilityCalendar = ({
       />
     </div>
   );
+
+  if (legend === 'confirm') {
+    return <BrowsePanel aria-labelledby={headingId}>{content}</BrowsePanel>;
+  }
+  return content;
 };

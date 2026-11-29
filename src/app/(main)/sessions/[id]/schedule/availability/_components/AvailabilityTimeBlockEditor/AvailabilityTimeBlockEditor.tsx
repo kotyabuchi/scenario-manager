@@ -27,6 +27,7 @@ type AvailabilityTimeBlockEditorProps = {
   ) => { ok: true } | { ok: false; message: string };
   disabled?: boolean;
   title?: string;
+  titleId?: string;
   variant?: 'submit' | 'confirm';
 };
 
@@ -67,11 +68,12 @@ export const AvailabilityTimeBlockEditor = ({
   onAddTimeBlock,
   disabled = false,
   title = '日程を追加',
+  titleId: titleIdProp,
   variant = 'confirm',
 }: AvailabilityTimeBlockEditorProps) => {
   const isSubmit = variant === 'submit';
   const id = useId();
-  const titleId = `${id}-title`;
+  const titleId = titleIdProp ?? `${id}-title`;
   const description = '30分単位 / 日跨ぎ可';
   const selectedDay = selectedDate ? format(selectedDate, 'yyyy-MM-dd') : null;
   const heading =

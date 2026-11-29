@@ -6,6 +6,7 @@ type BrowsePanelHeaderProps = {
   id?: string;
   level?: 'h1' | 'h2';
   headingRef?: Ref<HTMLHeadingElement>;
+  tabIndex?: -1;
   title: ReactNode;
   layout?: 'filter' | 'list' | 'compact' | 'detail';
   titleAddon?: ReactNode;
@@ -18,6 +19,7 @@ export const BrowsePanelHeader = ({
   id,
   level: Heading = 'h2',
   headingRef,
+  tabIndex,
   title,
   layout = 'filter',
   titleAddon,
@@ -30,7 +32,7 @@ export const BrowsePanelHeader = ({
       <Heading
         id={id}
         ref={headingRef}
-        tabIndex={headingRef ? -1 : undefined}
+        tabIndex={headingRef ? -1 : tabIndex}
         className={styles.heading({ layout })}
       >
         {title}
