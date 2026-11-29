@@ -80,6 +80,20 @@ import { button } from '@/styled-system/recipes'
 - スペーシング: 数値トークン (`4`, `8`, `16`) を使用
 - マジックナンバー禁止
 
+### 任意値 `'[...]'`（Biome で検出する）
+
+`panda.config.ts` の `strictTokens` は有効だが、`'[...]'` はその逃げ道として型を通る。そのため Biome のプラグイン（`biome-plugins/*.grit`、`biome.json` の overrides）で検出する。今は移行中のため warn で、移行が終わったら error にする（`docs/plans/panda-token-cleanup.md`）。lefthook はステージしたファイルだけを見るので、**触ったファイルの警告は、そのコミットで直す**。
+
+| 書き方 | 扱い |
+|---|---|
+| `fontSize: '[13px]'`、`h: '[41px]'`、`opacity: '[0.5]'` など、トークンで表せる値 | **禁止**。トークンに置き換える。無ければ役割名でトークンを足す（下の「トークンの2層構造と追加ルール」） |
+| `color: '[text.default]'` のようにトークン名を `[]` で包む | **禁止（error）**。無効な CSS になり、ブラウザに黙って捨てられる。`'text.default'` と書く |
+| `calc()`・`env()`・`min()`・`max()`・`clamp()`・`minmax()`・`repeat()`・`var(--…)`・割合・`vh`/`dvh`/`vw`・グラデーション・`translate`/`rotate`/`scale`/`blur` | 許す（プラグインが対象外にしている） |
+| `gridTemplateColumns`・`gridRow` などの grid、`transitionProperty`、`mask`・`filter`・`clipPath`・`content` | 許す（トークンの無いプロパティ） |
+| 上のどれにも当たらない正当な値（線の太さ `1px` など、トークンが用意されるまでのもの） | `// biome-ignore lint/plugin: 理由` を付ける。理由の無い ignore は書かない |
+| 生の色（`#hex`・`rgb()`・`rgba()`・`oklch()`・`hsl()`） | 禁止。色トークンを参照する。例外は `lib/tagColor.ts`・`lib/systemColor.ts`（DB 由来の動的色）とトークンの定義ファイル |
+| `style={{…}}` | 禁止。例外は CSS 変数の注入（動的色・実行時の割合や位置）だけで、`biome-ignore` に理由を書く |
+
 ### PandaCSS MCP（トークン確認時は必ず使用）
 
 トークン・レシピ・パターンを確認する際は、ファイルを直接読む前にPandaCSS MCPツールを使用すること。
