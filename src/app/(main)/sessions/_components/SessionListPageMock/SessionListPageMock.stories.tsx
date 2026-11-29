@@ -1,50 +1,17 @@
-import {
-  createMySession,
-  createPublicSession,
-} from '../../__mocks__/sessionMocks';
+import { createMySession } from '../../__mocks__/sessionMocks';
 import { EmptyState } from '../EmptyState';
 import { SessionList } from '../SessionList';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 type PageMockProps = {
-  variant: 'upcoming' | 'history' | 'public';
+  variant: 'upcoming' | 'history';
   isEmpty: boolean;
 };
 
 const SessionListPageMock = ({ variant, isEmpty }: PageMockProps) => {
   if (isEmpty) {
-    const emptyType =
-      variant === 'upcoming'
-        ? 'upcoming'
-        : variant === 'history'
-          ? 'history'
-          : 'public';
-    return <EmptyState type={emptyType} />;
-  }
-
-  if (variant === 'public') {
-    return (
-      <SessionList
-        sessions={[
-          createPublicSession(),
-          createPublicSession({
-            gameSessionId: '01HSESSION0000000000000002',
-            sessionName: '星辰の間 - 新規卓',
-            scenarioName: '星辰の間',
-            systemName: 'インセイン',
-          }),
-          createPublicSession({
-            gameSessionId: '01HSESSION0000000000000003',
-            sessionName: '毒入りスープ',
-            scenarioName: '毒入りスープ',
-            participantCount: 0,
-            maxPlayer: 2,
-          }),
-        ]}
-        variant="public"
-      />
-    );
+    return <EmptyState type={variant} />;
   }
 
   return (
@@ -58,7 +25,6 @@ const SessionListPageMock = ({ variant, isEmpty }: PageMockProps) => {
           sessionPhase: variant === 'history' ? 'COMPLETED' : 'RECRUITING',
         }),
       ]}
-      variant="my"
     />
   );
 };
@@ -85,12 +51,4 @@ export const UpcomingEmpty: Story = {
 
 export const HistoryWithSessions: Story = {
   args: { variant: 'history', isEmpty: false },
-};
-
-export const PublicWithSessions: Story = {
-  args: { variant: 'public', isEmpty: false },
-};
-
-export const PublicEmpty: Story = {
-  args: { variant: 'public', isEmpty: true },
 };

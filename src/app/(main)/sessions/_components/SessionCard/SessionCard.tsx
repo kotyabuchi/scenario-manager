@@ -7,35 +7,22 @@ import {
   FilmSlate,
 } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
-import { isNil } from 'ramda';
 
-import { getSeatWarning } from './seatWarning';
 import * as styles from './styles';
 
 import { SessionSchedule } from '@/components/blocks/SessionSchedule';
 import { SessionPhases } from '@/db/enum';
-import { formatPlaytime } from '@/lib/formatters';
 import { toSessionSchedule } from '@/lib/sessionSchedule';
 
 import type { Route } from 'next';
-import type { MySessionWithRole, PublicSession } from '../../interface';
+import type { MySessionWithRole } from '../../interface';
 
-type PublicSessionCardProps = {
-  session: PublicSession;
-  variant: 'public';
-  href?: Route<string> | undefined;
-  isSelected?: boolean;
-};
-
-type MySessionCardProps = {
+type SessionCardProps = {
   session: MySessionWithRole;
-  variant: 'my';
   showMeta?: boolean;
   href?: Route<string> | undefined;
   isSelected?: boolean;
 };
-
-type SessionCardProps = PublicSessionCardProps | MySessionCardProps;
 
 // --- ヘルパー関数 ---
 
@@ -59,113 +46,12 @@ const getRoleLabel = (role: string): string => {
 
 // --- コンポーネント ---
 
-export const SessionCard = (props: SessionCardProps) => {
-  if (props.variant === 'public') {
-    return (
-      <PublicSessionCard
-        session={props.session}
-        href={props.href}
-        isSelected={props.isSelected ?? false}
-      />
-    );
-  }
-  return (
-    <MySessionCard
-      session={props.session}
-      showMeta={props.showMeta ?? false}
-      href={props.href}
-      isSelected={props.isSelected ?? false}
-    />
-  );
-};
-
-const PublicSessionCard = ({
-  session,
-  href,
-  isSelected,
-}: {
-  session: PublicSession;
-  href?: Route<string> | undefined;
-  isSelected: boolean;
-}) => {
-  const seatWarning = getSeatWarning({
-    participantCount: session.participantCount,
-    maxPlayer: session.maxPlayer,
-  });
-  const duration =
-    isNil(session.minPlaytime) && isNil(session.maxPlaytime)
-      ? null
-      : formatPlaytime(session.minPlaytime, session.maxPlaytime);
-  const seats =
-    session.maxPlayer === null || session.maxPlayer <= 0
-      ? `${session.participantCount}人参加`
-      : session.remainingSeatCount === null
-        ? `参加者 ${session.participantCount}/${session.maxPlayer}人`
-        : session.remainingSeatCount > 0
-          ? `あと${session.remainingSeatCount}人`
-          : '満席';
-  return (
-    <Link
-      href={href ?? `/recruitments/${session.gameSessionId}`}
-      className={`${styles.publicCard} ${isSelected ? styles.publicCard_selected : ''}`}
-      aria-current={isSelected ? 'page' : undefined}
-    >
-      <div className={styles.myCard_content}>
-        <div>
-          <span className={styles.myCard_system}>{session.systemName}</span>
-          <h3 className={styles.myCard_title}>
-            {session.sessionName || session.scenarioName}
-          </h3>
-          <div className={styles.myCard_meta}>
-            {session.keeperName && <span>GM：{session.keeperName}</span>}
-            {duration && <span className={styles.myCard_role}>{duration}</span>}
-            <span className={styles.myCard_role}>
-              {getPhaseLabel(session.sessionPhase)}
-            </span>
-            {seatWarning && (
-              <span className={styles.publicCard_seatWarning}>
-                {seatWarning.label}
-              </span>
-            )}
-          </div>
-        </div>
-        <div className={styles.myCard_schedule}>
-          <Calendar size={16} aria-hidden="true" />
-          <SessionSchedule
-            rows={toSessionSchedule(
-              session.scheduleTimeBlocks ?? [],
-              session.scheduleDate,
-            )}
-          />
-        </div>
-        <hr className={styles.myCard_divider} />
-        <div className={styles.myCard_footer}>
-          <span className={styles.publicCard_seats}>
-            {session.sessionPhase === 'RECRUITING'
-              ? seats
-              : getPhaseLabel(session.sessionPhase)}
-          </span>
-          <span className={styles.myCard_action}>
-            募集内容
-            <CaretRight size={14} aria-hidden="true" />
-          </span>
-        </div>
-      </div>
-    </Link>
-  );
-};
-
-const MySessionCard = ({
+export const SessionCard = ({
   session,
   showMeta = false,
   href,
-  isSelected,
-}: {
-  session: MySessionWithRole;
-  showMeta?: boolean;
-  href?: Route<string> | undefined;
-  isSelected: boolean;
-}) => {
+  isSelected = false,
+}: SessionCardProps) => {
   const systemName = session.scenario?.system?.name ?? '';
   const displayTitle = session.sessionName || session.scenario?.name || '';
   const schedule = toSessionSchedule(
@@ -182,7 +68,7 @@ const MySessionCard = ({
   return (
     <Link
       href={href ?? `/sessions/${session.gameSessionId}`}
-      className={`${styles.publicCard} ${isSelected ? styles.publicCard_selected : ''}`}
+      className={`${styles.myCard} ${isSelected ? styles.myCard_selected : ''}`}
       aria-current={isSelected ? 'page' : undefined}
     >
       <div className={styles.myCard_content}>

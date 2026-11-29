@@ -10,9 +10,13 @@ export class SessionsPage extends BasePage {
   readonly detailPane: Locator;
 
   // 公開募集のコンテンツ
-  readonly sessionCards: Locator;
+  readonly recruitmentCards: Locator;
   readonly resultCount: Locator;
-  readonly sortTrigger: Locator;
+  readonly sortGroup: Locator;
+  readonly emptyMessage: Locator;
+  private readonly filters: Locator;
+  private readonly filterButton: Locator;
+  private readonly filterSheet: Locator;
 
   // LoginPrompt
   readonly loginPromptText: Locator;
@@ -29,16 +33,30 @@ export class SessionsPage extends BasePage {
       exact: true,
     });
 
-    // 募集詳細へのリンクはULIDで始まる。
-    this.sessionCards = this.listPane.locator('a[href^="/recruitments/0"]');
-    // レスポンシブ重複（可視/不可視の2要素）に備え可視要素に限定
+    this.recruitmentCards = this.listPane.getByRole('article');
     this.resultCount = this.listPane
-      .getByText(/\d+件の募集/)
+      .locator('[aria-live="polite"]')
+      .and(this.listPane.getByText(/^\d+件$/))
       .filter({ visible: true });
-    this.sortTrigger = this.listPane.getByRole('combobox', {
+    this.sortGroup = this.listPane.getByRole('radiogroup', {
       name: '並び替え',
       exact: true,
     });
+    this.emptyMessage = this.listPane.getByRole('heading', {
+      name: '条件に合う募集はありません',
+      exact: true,
+    });
+    this.filterButton = this.listPane
+      .getByRole('button', { name: /^絞り込み/ })
+      .filter({ visible: true });
+    this.filterSheet = page.getByRole('dialog', {
+      name: '絞り込み',
+      exact: true,
+    });
+    this.filters = this.listPane
+      .getByRole('region', { name: '絞り込み', exact: true })
+      .or(this.filterSheet)
+      .filter({ visible: true });
 
     // LoginPrompt
     this.loginPromptText = page.getByText(/ログインが必要です/);
@@ -54,12 +72,24 @@ export class SessionsPage extends BasePage {
     await this.navigate(view === 'history' ? '/sessions/history' : '/sessions');
   }
 
-  /** ソートオプションを選択（ArkUI Select経由） */
-  async selectSort(label: string) {
-    await this.sortTrigger.click();
-    await this.page
-      .locator('[data-scope="select"][data-part="item"]')
-      .filter({ hasText: label })
-      .click();
+  /** 常設パネルかシートでキーワードを確定する */
+  async search(keyword: string) {
+    await this.filters.or(this.filterButton).waitFor({ state: 'visible' });
+    const shouldOpenSheet = await this.filterButton.isVisible();
+    if (shouldOpenSheet) await this.filterButton.click();
+
+    const input = this.filters.getByRole('searchbox', {
+      name: 'キーワード',
+      exact: true,
+    });
+    await input.fill(keyword);
+    await input.press('Enter');
+
+    if (shouldOpenSheet) {
+      await this.filterSheet
+        .getByRole('button', { name: /^\d+件を表示$/ })
+        .click();
+      await this.filterSheet.waitFor({ state: 'hidden' });
+    }
   }
 }

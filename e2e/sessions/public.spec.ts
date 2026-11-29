@@ -1,23 +1,14 @@
 import { expect, test } from '@playwright/test';
 
+import { createPublicSession } from '../../src/app/(main)/sessions/__mocks__/sessionMocks';
 import { SessionsPage } from '../pages/sessions-page';
 
-/**
- * セッション公開卓のE2Eテスト
- */
-test.describe('セッション公開卓', () => {
-  let sessionsPage: SessionsPage;
-
-  test.beforeEach(async ({ page }) => {
-    sessionsPage = new SessionsPage(page);
-    await sessionsPage.goto();
-  });
-
-  test('募集一覧ページが表示される', async ({ page }) => {
-    await expect(page).toHaveTitle(/募集/);
-  });
-
+test.describe('募集一覧', () => {
   test('募集の見出しと検索結果が表示される', async ({ page }) => {
+    const sessionsPage = new SessionsPage(page);
+    await sessionsPage.goto();
+
+    await expect(page).toHaveTitle(/募集/);
     await expect(sessionsPage.resultCount).toBeVisible();
     await expect(
       sessionsPage.listPane.getByRole('heading', {
@@ -29,29 +20,71 @@ test.describe('セッション公開卓', () => {
     await expect(page.getByRole('tablist')).toHaveCount(0);
   });
 
-  test('セッションカードまたは空メッセージが表示される', async () => {
-    // 件数表示を待ってからカードの有無を確認
+  test('募集カードまたは空メッセージが表示される', async ({ page }) => {
+    const sessionsPage = new SessionsPage(page);
+    await sessionsPage.goto();
+
     await expect(sessionsPage.resultCount).toBeVisible();
     const countText = await sessionsPage.resultCount.textContent();
-    const isZero = countText?.startsWith('0件');
-
-    if (isZero) {
-      await expect(
-        sessionsPage.listPane.getByText(
-          /条件に一致するセッションが見つかりませんでした|公開中のセッションはまだありません/,
-        ),
-      ).toBeVisible();
+    if (countText === '0件') {
+      await expect(sessionsPage.emptyMessage).toBeVisible();
     } else {
-      await expect(sessionsPage.sessionCards.first()).toBeVisible();
+      await expect(
+        sessionsPage.recruitmentCards.first().getByRole('link'),
+      ).toBeVisible();
     }
   });
 
-  test('検索結果の件数が表示される', async () => {
+  test('存在しないキーワードで絞り込むと空メッセージが表示される', async ({
+    page,
+  }) => {
+    const sessionsPage = new SessionsPage(page);
+    const keyword = '存在しない募集_E2E_12345';
+    await sessionsPage.goto();
     await expect(sessionsPage.resultCount).toBeVisible();
+    await sessionsPage.search(keyword);
+
+    await expect(page).toHaveURL(
+      (url) => url.searchParams.get('q') === keyword,
+    );
+    await expect(sessionsPage.resultCount).toHaveText('0件');
+    await expect(sessionsPage.emptyMessage).toBeVisible();
+    await expect(sessionsPage.recruitmentCards).toHaveCount(0);
   });
 
-  test('ソートを変更するとURLに反映される', async ({ page }) => {
-    await sessionsPage.selectSort('新着順');
-    await expect(page).toHaveURL(/publicSort=created_desc/);
+  test('並び替えを変更するとURLに反映される', async ({ page }) => {
+    // 募集が0件の環境でも並び替えを操作できるようにする。
+    await page.route('**/api/sessions/search?**', (route) =>
+      route.fulfill({
+        json: { sessions: [createPublicSession()], totalCount: 1 },
+      }),
+    );
+    const sessionsPage = new SessionsPage(page);
+    await sessionsPage.goto();
+
+    const dateOrder = sessionsPage.sortGroup.getByRole('radio', {
+      name: '開催日順',
+      exact: true,
+    });
+    await expect(dateOrder).toBeChecked();
+
+    for (const [label, value] of [
+      ['新着順', 'created_desc'],
+      ['残り席順', 'seats_desc'],
+    ] as const) {
+      const option = sessionsPage.sortGroup.getByRole('radio', {
+        name: label,
+        exact: true,
+      });
+      await option.click();
+      await expect(page).toHaveURL(
+        (url) => url.searchParams.get('publicSort') === value,
+      );
+      await expect(option).toBeChecked();
+    }
+
+    await dateOrder.click();
+    await expect(page).toHaveURL((url) => !url.searchParams.has('publicSort'));
+    await expect(dateOrder).toBeChecked();
   });
 });

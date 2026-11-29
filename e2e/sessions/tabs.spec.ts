@@ -13,7 +13,14 @@ test.describe('セッション一覧のURL互換', () => {
     expect(url.searchParams.get('q')).toBe('深淵');
     expect(url.searchParams.get('publicSort')).toBe('created_desc');
     expect(url.searchParams.has('tab')).toBe(false);
-    await expect(new SessionsPage(page).resultCount).toBeVisible();
+    const sessionsPage = new SessionsPage(page);
+    await expect(sessionsPage.resultCount).toBeVisible();
+    await expect(
+      sessionsPage.listPane.getByRole('button', {
+        name: '深淵の条件を外す',
+        exact: true,
+      }),
+    ).toBeVisible();
   });
 
   for (const [tab, path, message] of [

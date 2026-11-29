@@ -208,7 +208,6 @@ export const HistoryTab = ({ systems, viewerId, fetcher }: HistoryTabProps) => {
           <>
             <SessionList
               sessions={sessions}
-              variant="my"
               getHref={(session) =>
                 `/sessions/history/${session.gameSessionId}${listQuery}` as Route
               }

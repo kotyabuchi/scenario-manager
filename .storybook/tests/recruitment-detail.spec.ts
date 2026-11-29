@@ -11,11 +11,13 @@ const openStory = async (page: Page, id: string) => {
   await expect(page.locator('.sb-errordisplay')).toBeHidden();
 };
 
-for (const viewport of [
-  { width: 1920, height: 1080 },
-  { width: 390, height: 844 },
+for (const { width, height, opensSheet } of [
+  { width: 1920, height: 1080, opensSheet: false },
+  { width: 390, height: 844, opensSheet: true },
 ]) {
-  test(`募集検索は開閉・適用・リセットできる ${viewport.width}px`, async ({
+  const viewport = { width, height };
+
+  test(`絞り込みでキーワードを適用・解除できる ${viewport.width}px`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
@@ -25,51 +27,74 @@ for (const viewport of [
         apiRequests.push(request.url());
     });
     await openStory(page, 'pages-recruitments-一覧--default');
-    const advanced = page.getByRole('button', { name: '詳細フィルター' });
-    await expect(advanced).toHaveAttribute('aria-expanded', 'false');
-    await advanced.click();
-    await expect(advanced).toHaveAttribute('aria-expanded', 'true');
-    await expect(
-      page.getByRole('combobox', { name: 'システム', exact: true }),
-    ).toBeVisible();
-    await page
-      .getByRole('searchbox', { name: 'シナリオ名' })
-      .fill('存在しない固有シナリオ');
-    await page.getByRole('button', { name: 'この条件で検索' }).click();
-    await expect(page.getByText('0件の募集', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'リセット', exact: true }).click();
-    await page.getByRole('button', { name: 'この条件で検索' }).click();
-    await expect(page.getByText('4件の募集', { exact: true })).toBeVisible();
-    await expect(page.locator('main a[href^="/recruitments/0"]')).toHaveCount(
-      4,
-    );
+    const panel = page.getByRole('region', { name: '絞り込み', exact: true });
+    const sheet = page.getByRole('dialog', { name: '絞り込み', exact: true });
+    const filters = opensSheet ? sheet : panel;
+    const resultCount = page
+      .locator('[aria-live="polite"]')
+      .and(page.getByText(/^\d+件$/))
+      .filter({ visible: true });
+
+    if (opensSheet) {
+      await page
+        .getByRole('button', { name: '絞り込み', exact: true })
+        .filter({ visible: true })
+        .click();
+    }
+    await expect(filters).toBeVisible();
+    const keyword = filters.getByRole('searchbox', {
+      name: 'キーワード',
+      exact: true,
+    });
+    await keyword.fill('存在しない固有シナリオ');
+    await keyword.press('Enter');
+
+    if (opensSheet) {
+      await expect(
+        sheet.getByRole('button', { name: '0件を表示', exact: true }),
+      ).toBeVisible();
+    } else {
+      await expect(resultCount).toHaveText('0件');
+    }
+    await filters.getByRole('button', { name: '条件をクリア' }).click();
+    if (opensSheet) {
+      await sheet
+        .getByRole('button', { name: '4件を表示', exact: true })
+        .click();
+      await expect(sheet).toBeHidden();
+    }
+    await expect(resultCount).toHaveText('4件');
+    await expect(page.getByRole('article')).toHaveCount(4);
     expect(apiRequests).toEqual([]);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(viewport.width + 1);
   });
 
-  test(`募集カードはGM・時間・残席・詳細導線を表示する ${viewport.width}px`, async ({
+  test(`募集カードが1列に並び、卓の情報と詳細リンクを表示する ${viewport.width}px`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
     await openStory(page, 'pages-recruitments-一覧--default');
-    const cards = page.locator('main a[href^="/recruitments/0"]');
+    const cards = page.getByRole('article');
     await expect(cards).toHaveCount(4);
-    const card = cards.first();
-    await expect(card).toContainText('GM：GM太郎');
-    await expect(card).toContainText('約3-4時間');
-    await expect(card).toContainText('あと2人');
-    await expect(card).toContainText('募集内容');
+    const detailLink = page.getByRole('link', {
+      name: '星降る夜の約束',
+      exact: true,
+    });
+    const card = cards.filter({ has: detailLink });
+    await expect(card).toContainText('GM GM太郎');
+    await expect(card).toContainText('3〜4時間');
+    await expect(card).toContainText('残り1席');
+    await expect(detailLink).toHaveAttribute('href', /^\/recruitments\//);
     const boxes = await Promise.all([
       cards.nth(0).boundingBox(),
       cards.nth(1).boundingBox(),
     ]);
     if (!boxes[0] || !boxes[1])
       throw new Error('募集カードが表示されていません');
-    if (viewport.width > 1000)
-      expect(Math.abs(boxes[0].y - boxes[1].y)).toBeLessThan(2);
-    else expect(boxes[1].y).toBeGreaterThan(boxes[0].y);
+    expect(Math.abs(boxes[0].x - boxes[1].x)).toBeLessThan(2);
+    expect(boxes[1].y).toBeGreaterThanOrEqual(boxes[0].y + boxes[0].height);
   });
 
   test(`複数日の日付列と時刻列を揃える ${viewport.width}px`, async ({
@@ -200,20 +225,4 @@ test('管理者詳細の編集と秘密セクションを維持する', async ({
       level: 1,
     }),
   ).toBeVisible();
-});
-
-test('残席注意でも所要時間を隠さず、上限不明の残席を捏造しない', async ({
-  page,
-}) => {
-  await openStory(
-    page,
-    'pages-sessions-一覧-components-sessioncard--public-few-seats-left',
-  );
-  await expect(page.locator('#storybook-root')).toContainText('約3-4時間');
-  await expect(page.locator('#storybook-root')).toContainText('あと1人');
-  await openStory(
-    page,
-    'pages-sessions-一覧-components-sessioncard--public-unknown-capacity',
-  );
-  await expect(page.locator('#storybook-root')).not.toContainText('あと');
 });

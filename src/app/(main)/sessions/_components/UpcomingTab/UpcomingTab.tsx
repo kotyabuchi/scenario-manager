@@ -169,11 +169,7 @@ export const UpcomingTab = ({ viewerId, fetcher }: UpcomingTabProps) => {
           scheduledSessions.length === 0 ? (
             <EmptyState type="upcoming" />
           ) : (
-            <SessionList
-              sessions={scheduledSessions}
-              variant="my"
-              getHref={getHref}
-            />
+            <SessionList sessions={scheduledSessions} getHref={getHref} />
           )}
           {scheduled.hasNextPage && (
             <SessionLoadMore
@@ -217,11 +213,7 @@ export const UpcomingTab = ({ viewerId, fetcher }: UpcomingTabProps) => {
         unscheduledSessions.length === 0 ? (
           <p>日程未定のセッションはありません</p>
         ) : (
-          <SessionList
-            sessions={unscheduledSessions}
-            variant="my"
-            getHref={getHref}
-          />
+          <SessionList sessions={unscheduledSessions} getHref={getHref} />
         )}
         {unscheduled.hasNextPage && (
           <SessionLoadMore
