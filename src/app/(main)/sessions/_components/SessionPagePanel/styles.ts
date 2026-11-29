@@ -13,6 +13,12 @@ export const page_header = css({
   mb: '5',
 });
 export const page_heading = css({ minW: '0' });
+export const page_headingRow = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: '2',
+});
 export const page_title = css({
   fontSize: { base: '2xl', md: '[25px]' },
   fontWeight: 'semibold',

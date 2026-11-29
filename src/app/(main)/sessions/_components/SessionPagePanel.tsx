@@ -5,25 +5,30 @@ import { SessionListTitle } from './SessionPagePanel/SessionListTitle';
 import * as styles from './SessionPagePanel/styles';
 
 import type { Route } from 'next';
-import type { PropsWithChildren } from 'react';
+import type { PropsWithChildren, ReactNode } from 'react';
 
 /** セッション・募集・履歴で共通のページ見出しとコンテンツ面。 */
 export const SessionPagePanel = ({
   title,
   description,
+  headingAction,
   createAction,
   link,
   children,
 }: PropsWithChildren<{
   title: string;
   description?: string;
+  headingAction?: ReactNode;
   createAction?: { href: Route; label: string; compactLabel: string };
   link?: { href: Route; label: string };
 }>) => (
   <div className={styles.page_container}>
     <header className={styles.page_header}>
       <div className={styles.page_heading}>
-        <SessionListTitle title={title} />
+        <div className={styles.page_headingRow}>
+          <SessionListTitle title={title} />
+          {headingAction}
+        </div>
         {description && (
           <p className={styles.page_description}>{description}</p>
         )}

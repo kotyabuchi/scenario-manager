@@ -1,7 +1,6 @@
 import { fn } from '@storybook/test';
 
 import { pageStoryUser } from '../../../../.storybook/components/PageStoryFrame';
-import { PublicTab } from '../sessions/_components/PublicTab';
 import { SessionDetailContent } from '../sessions/[id]/_components/SessionDetailContent';
 import {
   AsGuest as GuestContent,
@@ -15,6 +14,7 @@ import {
   recruitmentId,
   recruitmentListArgs,
 } from './__mocks__/RecruitmentsStoryFrame';
+import { RecruitmentBrowse } from './_components/RecruitmentBrowse';
 import ErrorPage from './error';
 
 import type { Meta, StoryObj } from '@storybook/react';
@@ -45,10 +45,9 @@ const meta = {
             : null
         }
         list={
-          <PublicTab
+          <RecruitmentBrowse
             {...recruitmentListArgs}
             viewerId={args.currentUserId}
-            isLoggedIn={Boolean(args.currentUserId)}
           />
         }
       >

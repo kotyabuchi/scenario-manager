@@ -1,0 +1,437 @@
+import '@testing-library/jest-dom/vitest';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { usePathname } from 'next/navigation';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { RecruitmentBrowse } from './RecruitmentBrowse';
+
+import {
+  createQueryTestWrapper,
+  createTestQueryClient,
+} from '@/__tests__/helpers/queryClient';
+import {
+  createPublicSession,
+  createScenarioSystem,
+} from '@/app/(main)/sessions/__mocks__/sessionMocks';
+import {
+  buildApiQueryString,
+  buildPublicListUrl,
+  markSessionListsDirty,
+  sessionListKeys,
+} from '@/app/(main)/sessions/listQueries';
+import { DEFAULT_PUBLIC_PHASES } from '@/app/(main)/sessions/searchParams';
+import { TwoPaneStateContext } from '@/components/blocks/TwoPaneLayout';
+import { getQueryClient } from '@/lib/queryClient';
+import { SEARCH_QUERY_TOO_LONG_MESSAGE } from '@/lib/searchQueryLength';
+
+import type { UrlUpdateEvent } from 'nuqs/adapters/testing';
+import type { PublicSearchResult } from '@/app/(main)/sessions/interface';
+
+vi.mock('@/lib/queryClient', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/queryClient')>()),
+  getQueryClient: vi.fn(),
+}));
+
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  usePathname: vi.fn(() => '/recruitments'),
+}));
+
+afterEach(() => {
+  cleanup();
+  vi.mocked(usePathname).mockReturnValue('/recruitments');
+});
+
+const result = (sessionName: string): PublicSearchResult => ({
+  sessions: [createPublicSession({ sessionName })],
+  totalCount: 1,
+});
+
+const setup = () => {
+  const queryClient = createTestQueryClient();
+  vi.mocked(getQueryClient).mockReturnValue(queryClient);
+  const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
+  const fetcher = vi.fn<typeof fetch>();
+  const user = userEvent.setup();
+
+  queryClient.setQueryData(
+    sessionListKeys.public(
+      null,
+      buildApiQueryString(
+        { systems: [], phases: DEFAULT_PUBLIC_PHASES },
+        'date_asc',
+      ),
+    ),
+    { pages: [result('最初の募集')], pageParams: [0] },
+  );
+  render(<RecruitmentBrowse systems={[]} fetcher={fetcher} />, {
+    wrapper: createQueryTestWrapper({ queryClient, onUrlUpdate }),
+  });
+
+  const search = async (keyword: string) => {
+    const input = screen.getByRole('searchbox', { name: 'キーワード' });
+    await user.clear(input);
+    await user.type(input, keyword);
+    await user.keyboard('{Enter}');
+  };
+  return { fetcher, onUrlUpdate, queryClient, search, user };
+};
+
+// Ark UI の絞り込みパネルを jsdom で描画して操作するため、並列実行の負荷で既定の 5 秒を超えることがある。
+describe('募集一覧', { timeout: 15_000 }, () => {
+  it('初期結果がない場合に URL の条件で最初のページを1回だけ取得する', async () => {
+    const queryClient = createTestQueryClient();
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(result('港町の募集')));
+
+    render(<RecruitmentBrowse systems={[]} fetcher={fetcher} />, {
+      wrapper: createQueryTestWrapper({
+        queryClient,
+        searchParams: '?q=港町&publicSort=created_desc',
+      }),
+    });
+
+    expect(await screen.findByText('港町の募集')).toBeVisible();
+    expect(screen.getByText('1件')).toHaveAttribute('aria-live', 'polite');
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher.mock.calls[0]?.[0]).toBe(
+      buildPublicListUrl(
+        buildApiQueryString(
+          { systems: [], phases: DEFAULT_PUBLIC_PHASES, q: '港町' },
+          'created_desc',
+        ),
+        0,
+      ),
+    );
+  });
+
+  it('最初の取得中は空状態を表示せず、0件と分かってから表示する', async () => {
+    const queryClient = createTestQueryClient();
+    const request = Promise.withResolvers<Response>();
+    const fetcher = vi.fn<typeof fetch>(() => request.promise);
+
+    render(<RecruitmentBrowse systems={[]} fetcher={fetcher} />, {
+      wrapper: createQueryTestWrapper({ queryClient }),
+    });
+
+    const emptyMessage = '条件に合う募集はありません';
+    expect(screen.getByText('読み込み中')).toBeVisible();
+    expect(screen.queryByText(emptyMessage)).not.toBeInTheDocument();
+
+    await act(async () =>
+      request.resolve(Response.json({ sessions: [], totalCount: 0 })),
+    );
+    expect(await screen.findByText(emptyMessage)).toBeVisible();
+    expect(
+      screen.getByText('状態やゲームシステムの条件を外してみてください'),
+    ).toBeVisible();
+    expect(screen.getByText('0件')).toHaveAttribute('aria-live', 'polite');
+    expect(screen.queryByText('読み込み中')).not.toBeInTheDocument();
+  });
+
+  it('詳細ルートで一覧が表示されると取得し、開いている募集を選択中にする', async () => {
+    const queryClient = createTestQueryClient();
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(result('港町の募集')));
+    vi.mocked(usePathname).mockReturnValue(
+      `/recruitments/${createPublicSession().gameSessionId}`,
+    );
+    const view = (isListVisible: boolean) => (
+      <TwoPaneStateContext.Provider
+        value={{ isDetailOpen: true, isListVisible, openedInApp: false }}
+      >
+        <RecruitmentBrowse systems={[]} fetcher={fetcher} />
+      </TwoPaneStateContext.Provider>
+    );
+
+    const { rerender } = render(view(false), {
+      wrapper: createQueryTestWrapper({ queryClient }),
+    });
+    expect(fetcher).not.toHaveBeenCalled();
+
+    rerender(view(true));
+    expect(
+      await screen.findByRole('link', { name: '港町の募集' }),
+    ).toHaveAttribute('aria-current', 'page');
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('上限を超えるキーワードでは取得せず、URLと結果を保つ', async () => {
+    const { fetcher, onUrlUpdate, search, user } = setup();
+    const keyword = 'あ'.repeat(900);
+    const input = screen.getByRole('searchbox', { name: 'キーワード' });
+    const submitLongKeyword = async () => {
+      fireEvent.change(input, { target: { value: keyword } });
+      await user.keyboard('{Enter}');
+    };
+    await user.click(input);
+    await submitLongKeyword();
+
+    const firstAlert = await screen.findByRole('alert');
+    expect(firstAlert).toHaveTextContent(SEARCH_QUERY_TOO_LONG_MESSAGE);
+    expect(input).toHaveValue('');
+    expect(screen.getByText('最初の募集')).toBeVisible();
+    expect(screen.getByRole('link', { name: /最初の募集/ })).toHaveAttribute(
+      'href',
+      `/recruitments/${createPublicSession().gameSessionId}`,
+    );
+
+    await submitLongKeyword();
+    await waitFor(() => expect(firstAlert).not.toBeInTheDocument());
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      SEARCH_QUERY_TOO_LONG_MESSAGE,
+    );
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(onUrlUpdate).not.toHaveBeenCalled();
+
+    fetcher.mockResolvedValueOnce(Response.json(result('港町の募集')));
+    await search('港町');
+
+    expect(await screen.findByText('港町の募集')).toBeVisible();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
+  });
+
+  it('検索の確定で先に取得を1回だけ始め、shallow で URL に書く', async () => {
+    const { fetcher, onUrlUpdate, queryClient, search } = setup();
+    const request = Promise.withResolvers<Response>();
+    const queryKey = sessionListKeys.public(
+      null,
+      buildApiQueryString(
+        { systems: [], phases: DEFAULT_PUBLIC_PHASES, q: '港町' },
+        'date_asc',
+      ),
+    );
+    const pendingQuery = () => queryClient.getQueryCache().find({ queryKey });
+    let observersAtFetchStart: number | undefined;
+    fetcher.mockImplementationOnce(() => {
+      observersAtFetchStart = pendingQuery()?.getObserversCount();
+      return request.promise;
+    });
+
+    await search('港町');
+
+    await waitFor(() => expect(pendingQuery()?.getObserversCount()).toBe(1));
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
+    const update = onUrlUpdate.mock.lastCall?.[0];
+    expect(update?.searchParams.get('q')).toBe('港町');
+    expect(update?.options.shallow).toBe(true);
+    expect(observersAtFetchStart).toBe(0);
+    expect(pendingQuery()?.state.fetchStatus).toBe('fetching');
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('最初の募集')).toBeVisible();
+    expect(screen.getByText('読み込み中')).toBeVisible();
+
+    await act(async () => request.resolve(Response.json(result('港町の募集'))));
+    expect(await screen.findByText('港町の募集')).toBeVisible();
+    const link = screen.getByRole('link', { name: /港町の募集/ });
+    const href = link.getAttribute('href');
+    const detailUrl = new URL(href ?? '', 'https://example.test');
+    expect(detailUrl.pathname).toBe(
+      `/recruitments/${createPublicSession().gameSessionId}`,
+    );
+    expect(detailUrl.searchParams.get('q')).toBe('港町');
+    expect(detailUrl.searchParams.has('returnTo')).toBe(false);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('取得済みの検索条件に戻すと再取得しない', async () => {
+    const { fetcher, onUrlUpdate, search } = setup();
+    fetcher
+      .mockResolvedValueOnce(Response.json(result('港町の募集')))
+      .mockResolvedValueOnce(Response.json(result('森の募集')));
+
+    await search('港町');
+    expect(await screen.findByText('港町の募集')).toBeVisible();
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
+
+    await search('森');
+    expect(await screen.findByText('森の募集')).toBeVisible();
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(2));
+
+    await search('港町');
+    expect(await screen.findByText('港町の募集')).toBeVisible();
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(3));
+    expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('q')).toBe('港町');
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it('markSessionListsDirty を呼ぶと表示中の募集を再取得する', async () => {
+    const { fetcher } = setup();
+    fetcher.mockResolvedValueOnce(Response.json(result('更新後の募集')));
+    expect(screen.getByText('最初の募集')).toBeVisible();
+    expect(fetcher).not.toHaveBeenCalled();
+
+    await act(async () => markSessionListsDirty());
+
+    expect(await screen.findByText('更新後の募集')).toBeVisible();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('並び替えを切り替えると選んだ順で取得し、URL に反映する', async () => {
+    const { fetcher, onUrlUpdate, user } = setup();
+    const searchParams = () => onUrlUpdate.mock.lastCall?.[0].searchParams;
+    fetcher
+      .mockResolvedValueOnce(Response.json(result('新着の募集')))
+      .mockResolvedValueOnce(Response.json(result('残り席の多い募集')));
+    const sort = within(screen.getByRole('radiogroup', { name: '並び替え' }));
+    const dateOrder = sort.getByRole('radio', { name: '開催日順' });
+    const newest = sort.getByRole('radio', { name: '新着順' });
+    const seats = sort.getByRole('radio', { name: '残り席順' });
+    expect(dateOrder).toBeChecked();
+
+    await user.click(newest);
+    expect(
+      await screen.findByRole('link', { name: '新着の募集' }),
+    ).toBeVisible();
+    expect(newest).toBeChecked();
+    await waitFor(() =>
+      expect(searchParams()?.get('publicSort')).toBe('created_desc'),
+    );
+    expect(fetcher.mock.calls[0]?.[0]).toContain('sort=created_desc');
+
+    await user.click(seats);
+    expect(
+      await screen.findByRole('link', { name: '残り席の多い募集' }),
+    ).toBeVisible();
+    expect(seats).toBeChecked();
+    await waitFor(() =>
+      expect(searchParams()?.get('publicSort')).toBe('seats_desc'),
+    );
+    expect(fetcher.mock.calls[1]?.[0]).toContain('sort=seats_desc');
+
+    await user.click(dateOrder);
+    expect(
+      await screen.findByRole('link', { name: '最初の募集' }),
+    ).toBeVisible();
+    expect(dateOrder).toBeChecked();
+    await waitFor(() => expect(searchParams()?.has('publicSort')).toBe(false));
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it('条件のチップを押すと、その条件だけをフォームと URL から外す', async () => {
+    const queryClient = createTestQueryClient();
+    const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
+    const user = userEvent.setup();
+    const system = createScenarioSystem();
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(result('港町の募集')))
+      .mockResolvedValueOnce(Response.json(result('システムの募集')));
+
+    render(<RecruitmentBrowse systems={[system]} fetcher={fetcher} />, {
+      wrapper: createQueryTestWrapper({
+        queryClient,
+        searchParams: `?q=港町&systems=${system.systemId}`,
+        onUrlUpdate,
+      }),
+    });
+    expect(
+      await screen.findByRole('link', { name: '港町の募集' }),
+    ).toBeVisible();
+    const chip = screen.getByRole('button', {
+      name: '港町の条件を外す',
+    });
+    await user.click(chip);
+
+    expect(
+      await screen.findByRole('link', { name: 'システムの募集' }),
+    ).toBeVisible();
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
+    const params = onUrlUpdate.mock.lastCall?.[0].searchParams;
+    expect(params?.has('q')).toBe(false);
+    expect(params?.get('systems')).toBe(system.systemId);
+    expect(chip).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: `${system.name}の条件を外す` }),
+    ).toBeVisible();
+    expect(screen.getByRole('searchbox', { name: 'キーワード' })).toHaveValue(
+      '',
+    );
+  });
+
+  it('もっと見るで次のページを読み込み、最後まで表示したことを知らせる', async () => {
+    const queryClient = createTestQueryClient();
+    const request = Promise.withResolvers<Response>();
+    const user = userEvent.setup();
+    const nextSession = createPublicSession({
+      gameSessionId: '01HSESSION0000000000000002',
+      sessionName: '次の募集',
+    });
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        Response.json({ ...result('最初の募集'), totalCount: 2 }),
+      )
+      .mockImplementationOnce(() => request.promise);
+
+    render(<RecruitmentBrowse systems={[]} fetcher={fetcher} />, {
+      wrapper: createQueryTestWrapper({ queryClient }),
+    });
+    const loadMore = await screen.findByRole('button', { name: 'もっと見る' });
+    expect(screen.getByText('2件')).toHaveAttribute('aria-live', 'polite');
+    await user.click(loadMore);
+    expect(
+      await screen.findByRole('button', { name: '読み込み中…' }),
+    ).toBeDisabled();
+    expect(fetcher.mock.calls[1]?.[0]).toContain('offset=20');
+
+    const nextPage = Response.json({ sessions: [nextSession], totalCount: 2 });
+    await act(async () => request.resolve(nextPage));
+    expect(await screen.findByRole('link', { name: '次の募集' })).toBeVisible();
+    expect(screen.getByRole('link', { name: '最初の募集' })).toBeVisible();
+    expect(screen.getByText('すべての募集を表示しました')).toBeVisible();
+    expect(loadMore).not.toBeInTheDocument();
+  });
+
+  it('初回取得が失敗したときは再試行でき、取得に成功すると一覧を表示する', async () => {
+    const queryClient = createTestQueryClient();
+    const user = userEvent.setup();
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(Response.json(result('再試行後の募集')));
+
+    render(<RecruitmentBrowse systems={[]} fetcher={fetcher} />, {
+      wrapper: createQueryTestWrapper({ queryClient }),
+    });
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('一覧を取得できませんでした');
+    expect(
+      screen.queryByText('条件に合う募集はありません'),
+    ).not.toBeInTheDocument();
+    await user.click(within(alert).getByRole('button', { name: '再試行' }));
+    expect(
+      await screen.findByRole('link', { name: '再試行後の募集' }),
+    ).toBeVisible();
+    expect(alert).not.toBeInTheDocument();
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it('絞り込みボタンからシートを開き、件数ボタンで一覧に戻る', async () => {
+    const { user } = setup();
+    await user.click(screen.getByRole('button', { name: '絞り込み' }));
+    const sheet = await screen.findByRole('dialog', { name: '絞り込み' });
+    expect(
+      within(sheet).getByRole('searchbox', { name: 'キーワード' }),
+    ).toBeVisible();
+    await user.click(within(sheet).getByRole('button', { name: '1件を表示' }));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', { name: '絞り込み' }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole('link', { name: '最初の募集' })).toBeVisible();
+  });
+});

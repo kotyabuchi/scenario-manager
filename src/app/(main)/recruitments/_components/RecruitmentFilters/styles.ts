@@ -40,6 +40,7 @@ export const title = css({
 
 const clearButton = css({
   flexShrink: '0',
+  marginInlineStart: 'auto',
   minH: '8',
   px: '2',
   borderRadius: '2',

@@ -26,6 +26,7 @@ export type RecruitmentFiltersProps = {
   values: SearchFormValues;
   onChange: (next: SearchFormValues) => boolean;
   onClear: () => void;
+  variant?: 'panel' | 'sheet';
 };
 
 const PHASE_HINTS = {
@@ -53,6 +54,7 @@ export const RecruitmentFilters = ({
   values,
   onChange,
   onClear,
+  variant = 'panel',
 }: RecruitmentFiltersProps) => {
   const id = useId();
   const titleId = `${id}-title`;
@@ -138,27 +140,40 @@ export const RecruitmentFilters = ({
     onClear();
   };
 
+  const isSheet = variant === 'sheet';
+  const Container = isSheet ? 'div' : 'section';
+
   return (
-    <section aria-labelledby={titleId} className={styles.panel}>
-      <ScrollArea className={styles.scrollArea} viewportClassName={styles.body}>
+    <Container
+      aria-labelledby={isSheet ? undefined : titleId}
+      className={isSheet ? undefined : styles.panel}
+    >
+      <ScrollArea
+        className={styles.scrollArea}
+        {...(isSheet ? {} : { viewportClassName: styles.body })}
+      >
         <form
           className={styles.stack}
           onSubmit={(event) => event.preventDefault()}
         >
-          <div className={styles.header}>
-            <h2 id={titleId} className={styles.title}>
-              絞り込み
-            </h2>
-            {canClear && (
-              <button
-                type="button"
-                onClick={handleClear}
-                className={styles.clearButtonClassName}
-              >
-                <span className={underlineLabel}>条件をクリア</span>
-              </button>
-            )}
-          </div>
+          {(!isSheet || canClear) && (
+            <div className={styles.header}>
+              {!isSheet && (
+                <h2 id={titleId} className={styles.title}>
+                  絞り込み
+                </h2>
+              )}
+              {canClear && (
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  className={styles.clearButtonClassName}
+                >
+                  <span className={underlineLabel}>条件をクリア</span>
+                </button>
+              )}
+            </div>
+          )}
           <div>
             <label htmlFor={keywordId} className={styles.srOnly}>
               キーワード
@@ -255,6 +270,7 @@ export const RecruitmentFilters = ({
                     ids={{ input: () => inputId, label: () => labelId }}
                     name={name}
                     invalid={!isNil(dateError)}
+                    portalled={!isSheet}
                     value={toDatePickerValue(draft[name])}
                     onValueChange={({ valueAsString }) => {
                       setValue(name, valueAsString[0] ?? '');
@@ -275,6 +291,6 @@ export const RecruitmentFilters = ({
           </fieldset>
         </form>
       </ScrollArea>
-    </section>
+    </Container>
   );
 };

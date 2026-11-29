@@ -35,6 +35,8 @@ type DatePickerProps = {
   selectionMode?: 'single' | 'multiple' | 'range';
   /** ロケール */
   locale?: string;
+  /** カレンダーをポータルで描画するか。ダイアログ内では false を指定する。 */
+  portalled?: boolean;
 } & Omit<DatePickerRootProps, 'value' | 'onValueChange'>;
 
 /**
@@ -64,6 +66,7 @@ export const DatePicker = ({
   max,
   selectionMode = 'single',
   locale = 'ja-JP',
+  portalled = true,
   ...rest
 }: DatePickerProps) => {
   return (
@@ -77,6 +80,7 @@ export const DatePicker = ({
       selectionMode={selectionMode}
       locale={locale}
       className={styles.datePicker_root}
+      {...(portalled ? {} : { positioning: { strategy: 'fixed' as const } })}
       {...rest}
     >
       <ArkDatePicker.Control className={styles.datePicker_control}>
@@ -96,7 +100,7 @@ export const DatePicker = ({
           <Calendar size={16} />
         </ArkDatePicker.Trigger>
       </ArkDatePicker.Control>
-      <Portal>
+      <Portal disabled={!portalled}>
         <ArkDatePicker.Positioner className={styles.datePicker_positioner}>
           <ArkDatePicker.Content className={styles.datePicker_content}>
             <ArkDatePicker.View view="day">

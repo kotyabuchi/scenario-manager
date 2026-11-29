@@ -21,24 +21,25 @@ export type ToggleItem = {
   label?: string;
 };
 
-export type ToggleGroupProps = {
-  value?: string;
-  defaultValue?: string;
-  onValueChange?: (details: { value: string }) => void;
-  multiple?: false;
+type ToggleGroupBaseProps = {
+  'aria-label'?: string;
   disabled?: boolean;
   items: ToggleItem[];
   className?: string;
 };
 
-export type MultipleToggleGroupProps = {
+export type ToggleGroupProps = ToggleGroupBaseProps & {
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (details: { value: string }) => void;
+  multiple?: false;
+};
+
+export type MultipleToggleGroupProps = ToggleGroupBaseProps & {
   value?: string[];
   defaultValue?: string[];
   onValueChange?: (details: { value: string[] }) => void;
   multiple: true;
-  disabled?: boolean;
-  items: ToggleItem[];
-  className?: string;
 };
 
 /**
@@ -63,9 +64,11 @@ export const ToggleGroup = ({
   disabled = false,
   items,
   className,
+  'aria-label': ariaLabel,
 }: ToggleGroupProps | MultipleToggleGroupProps) => {
   return (
     <ArkToggleGroup.Root
+      aria-label={ariaLabel}
       value={value ? (multiple ? value : [value]) : undefined}
       defaultValue={
         defaultValue ? (multiple ? defaultValue : [defaultValue]) : undefined

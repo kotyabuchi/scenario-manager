@@ -1,7 +1,8 @@
-import { PublicTab } from '../sessions/_components/PublicTab';
 import { SessionBrowseShell } from '../sessions/_components/SessionBrowseShell/SessionBrowseShell';
 import { SessionPagePanel } from '../sessions/_components/SessionPagePanel';
 import { getAllSystems, getCurrentUserId } from '../sessions/adapter';
+import { RecruitmentBrowse } from './_components/RecruitmentBrowse';
+import { RECRUITMENT_PAGE_HEADING } from './_components/RecruitmentBrowse/recruitmentPageHeading';
 
 import { getAppLogger } from '@/lib/logger';
 
@@ -23,25 +24,13 @@ export default async function RecruitmentsLayout({
     <SessionBrowseShell
       basePath="/recruitments"
       list={
-        <SessionPagePanel
-          title="募集"
-          description="参加するセッションを見つける"
-          createAction={{
-            href: '/sessions/new',
-            label: 'セッションを募集',
-            compactLabel: '募集作成',
-          }}
-        >
-          {systems.success ? (
-            <PublicTab
-              viewerId={userId}
-              systems={systems.data}
-              isLoggedIn={Boolean(userId)}
-            />
-          ) : (
+        systems.success ? (
+          <RecruitmentBrowse viewerId={userId} systems={systems.data} />
+        ) : (
+          <SessionPagePanel {...RECRUITMENT_PAGE_HEADING}>
             <p role="alert">システム一覧を取得できませんでした</p>
-          )}
-        </SessionPagePanel>
+          </SessionPagePanel>
+        )
       }
     >
       {children}

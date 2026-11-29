@@ -1,33 +1,37 @@
 import { pageStoryUser } from '../../../../.storybook/components/PageStoryFrame';
-import { PublicTab } from '../sessions/_components/PublicTab';
-import {
-  Empty as EmptyContent,
-  Failed as FailedContent,
-  Loading as LoadingContent,
-} from '../sessions/_components/PublicTab/PublicTab.stories';
 import { SessionDetailContent } from '../sessions/[id]/_components/SessionDetailContent';
 import { AsGuest as DetailContent } from '../sessions/[id]/_components/SessionDetailContent.stories';
 import {
   RecruitmentsStoryFrame,
   recruitmentDetailPath,
+  recruitmentFiltersQuery,
   recruitmentId,
   recruitmentListArgs,
 } from './__mocks__/RecruitmentsStoryFrame';
+import { RecruitmentBrowse } from './_components/RecruitmentBrowse';
+import {
+  Empty as EmptyContent,
+  Failed as FailedContent,
+  Loading as LoadingContent,
+} from './_components/RecruitmentBrowse/RecruitmentBrowse.stories';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
   title: 'Pages/Recruitments/一覧',
-  component: PublicTab,
+  component: RecruitmentBrowse,
   parameters: {
     layout: 'fullscreen',
     nextjs: { appDirectory: true, navigation: { pathname: '/recruitments' } },
   },
-  args: { ...recruitmentListArgs, isLoggedIn: false, viewerId: null },
+  args: { ...recruitmentListArgs, viewerId: null },
   decorators: [
     (Story, { args, parameters }) => (
       <RecruitmentsStoryFrame
-        user={args.isLoggedIn ? pageStoryUser : null}
+        user={
+          args.viewerId ? { ...pageStoryUser, userId: args.viewerId } : null
+        }
+        searchParams={parameters.searchParams ?? ''}
         list={<Story />}
       >
         {parameters.showDetail === true ? (
@@ -43,23 +47,30 @@ const meta = {
     ),
   ],
   globals: { viewport: { value: 'desktop1920', isRotated: false } },
-} satisfies Meta<typeof PublicTab>;
+} satisfies Meta<typeof RecruitmentBrowse>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 export const Mobile: Story = {
+  name: 'スマホ',
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };
+export const WithActiveFilters: Story = {
+  name: '条件あり',
+  parameters: { searchParams: recruitmentFiltersQuery },
+};
 export const DetailOpen: Story = {
+  name: '詳細を開いた状態',
   parameters: {
     showDetail: true,
     nextjs: { navigation: { pathname: recruitmentDetailPath } },
   },
 };
 export const SignedIn: Story = {
-  args: { isLoggedIn: true, viewerId: pageStoryUser.userId },
+  name: 'ログイン済み',
+  args: { viewerId: pageStoryUser.userId },
 };
 export const Empty: Story = EmptyContent;
 export const Loading: Story = LoadingContent;
