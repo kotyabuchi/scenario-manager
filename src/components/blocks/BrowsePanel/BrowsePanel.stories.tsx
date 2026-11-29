@@ -15,7 +15,7 @@ const listContainer = css({ containerType: 'inline-size' });
 const detailHeader = css({
   px: '4',
   py: '3',
-  borderBottomWidth: '1px',
+  borderBottomWidth: 'hairline',
   borderColor: 'border.subtle',
 });
 const sessions = Array.from(

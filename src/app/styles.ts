@@ -45,7 +45,7 @@ export const heroContent = css({
   flexDirection: 'column',
   alignItems: 'center',
   gap: '6',
-  maxWidth: '[800px]',
+  maxWidth: 'contentWidth.standard',
   width: 'full',
 });
 
@@ -555,7 +555,8 @@ export const aboutLink = css({
   textDecoration: 'underline',
   textUnderlineOffset: '[3px]',
   _focusVisible: {
-    outline: '[2px solid]',
+    outlineWidth: 'thin',
+    outlineStyle: 'solid',
     outlineColor: 'primary.textOnPrimary',
     outlineOffset: '[3px]',
   },

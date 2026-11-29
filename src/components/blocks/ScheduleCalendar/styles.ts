@@ -158,7 +158,7 @@ export const calendar_dayButton = css({
   gap: '1',
   p: { base: '1', sm: '1.5' },
   rounded: 'lg',
-  borderWidth: '2px',
+  borderWidth: 'thin',
   borderStyle: 'solid',
   borderColor: 'transparent',
   cursor: 'pointer',

@@ -14,7 +14,7 @@ export const calendarHeader = css({
   alignItems: 'center',
   py: '4',
   px: '6',
-  borderBottomWidth: '1px',
+  borderBottomWidth: 'hairline',
   borderBottomStyle: 'solid',
   borderBottomColor: 'border.subtle',
 });
@@ -62,7 +62,7 @@ export const calendarWeek = css({
   display: 'grid',
   gridTemplateColumns: '[repeat(7, minmax(0, 1fr))]',
   gap: '0.5',
-  borderTopWidth: '1px',
+  borderTopWidth: 'hairline',
   borderTopStyle: 'solid',
   borderTopColor: 'primary.100',
   pt: '0.5',
@@ -122,7 +122,8 @@ export const calendarDay = cva({
     },
     isSelected: {
       true: {
-        outline: '[2px solid]',
+        outlineWidth: 'thin',
+        outlineStyle: 'solid',
         outlineColor: 'border.focus',
         outlineOffset: '-0.5',
       },
@@ -183,7 +184,7 @@ export const calendarSessionDot = css({
 export const calendarUnscheduledSection = css({
   px: '6',
   py: '4',
-  borderTopWidth: '1px',
+  borderTopWidth: 'hairline',
   borderTopStyle: 'solid',
   borderTopColor: 'border.subtle',
 });
@@ -210,7 +211,7 @@ export const calendarUnscheduledItem = css({
   borderRadius: 'md',
   cursor: 'pointer',
   transitionProperty: 'common',
-  transitionDuration: '[0.2s]',
+  transitionDuration: 'normal',
   _hover: {
     bg: 'orange.200',
   },

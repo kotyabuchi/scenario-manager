@@ -3,7 +3,7 @@ import { sectionSurface } from '@/styles/sectionSurface';
 
 export const form_card = css({
   w: 'full',
-  maxW: '[800px]',
+  maxW: 'contentWidth.standard',
 });
 
 export const form_body = css({
@@ -81,7 +81,7 @@ export const form_optionBadge = css({
   px: '3',
   py: '1',
   borderRadius: 'full',
-  borderWidth: '1px',
+  borderWidth: 'hairline',
   borderColor: 'green.200',
 });
 
@@ -165,6 +165,7 @@ export const form_scheduleRemoveWrap = css({
   alignItems: 'center',
   justifyContent: 'center',
   maxW: '0',
+  // biome-ignore lint/plugin: 空の日程欄では削除ボタンを幅ゼロまで畳んで隠す。
   opacity: '[0]',
   overflow: 'hidden',
   pointerEvents: 'none',
@@ -174,6 +175,7 @@ export const form_scheduleRemoveWrap = css({
   transitionDuration: 'fast',
   transitionTimingFunction: 'ease-out',
   '[data-has-value=true] &': {
+    // biome-ignore lint/plugin: 日程を入力した行だけ削除ボタンの幅を広げて表示する。
     opacity: '[1]',
     pointerEvents: 'auto',
     maxW: '9',
@@ -253,7 +255,7 @@ export const scenario_search_button_container = css({
   alignItems: 'center',
   justifyContent: 'center',
   flexDirection: 'column',
-  borderWidth: '2',
+  borderWidth: 'thin',
   borderStyle: 'dashed',
   borderColor: 'gray.200',
   borderRadius: 'md',
@@ -270,7 +272,7 @@ export const scenario_emptyState = css({
   alignItems: 'center',
   gap: '3',
   py: '8',
-  borderWidth: '2',
+  borderWidth: 'thin',
   borderStyle: 'dashed',
   borderColor: 'gray.200',
   borderRadius: 'md',
@@ -278,7 +280,7 @@ export const scenario_emptyState = css({
 
 export const scenario_emptyIcon = css({
   color: 'primary.default',
-  opacity: '[0.5]',
+  opacity: 'disabled',
 });
 
 export const scenario_comingSoon = css({

@@ -27,7 +27,7 @@ export const dayTimeline_row = css({
 export const dayTimeline_rowLabel = css({
   position: 'sticky',
   left: '0',
-  zIndex: '[1]',
+  zIndex: 'raised',
   alignSelf: 'stretch',
   display: 'flex',
   flexWrap: 'wrap',

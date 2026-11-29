@@ -12,7 +12,7 @@ export const form_card = css({
   borderRadius: '0',
   shadow: '[none]',
   w: 'full',
-  maxW: '[800px]',
+  maxW: 'contentWidth.standard',
   overflow: 'hidden',
   lg: {
     borderRadius: '2xl',
@@ -114,7 +114,7 @@ export const form_imageRemove = css({
   right: '2',
   px: '3',
   py: '1.5',
-  bg: '[rgba(0, 0, 0, 0.6)]',
+  bg: 'overlay.60',
   color: 'white',
   fontSize: 'xs',
   fontWeight: 'medium',
@@ -219,7 +219,7 @@ export const form_urlIcon = css({
   transform: 'translateY(-50%)',
   color: 'gray.400',
   pointerEvents: 'none',
-  zIndex: '[1]',
+  zIndex: 'raised',
 });
 
 // URL入力フィールド（左パディングでアイコン分確保）
@@ -268,7 +268,7 @@ export const form_importBanner_text = css({
 export const form_divider = css({
   borderStyle: 'none',
   borderTopStyle: 'solid',
-  borderTopWidth: '[1px]',
+  borderTopWidth: 'hairline',
   borderTopColor: 'gray.200',
   m: '0',
 });

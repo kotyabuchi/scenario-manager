@@ -22,7 +22,8 @@ export const datePicker_control = css({
   transitionDuration: 'fast',
   transitionTimingFunction: 'ease-out',
   _focusWithin: {
-    outline: '[2px solid]',
+    outlineWidth: 'thin',
+    outlineStyle: 'solid',
     outlineColor: 'border.focus',
   },
   _hover: {

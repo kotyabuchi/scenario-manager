@@ -18,7 +18,7 @@ const trigger = cva({
       outlined: {
         height: '9',
         px: '3.5',
-        borderWidth: '1px',
+        borderWidth: 'hairline',
         borderStyle: 'solid',
         borderColor: 'transparent',
         transitionProperty: '[background-color, border-color]',

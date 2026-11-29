@@ -43,9 +43,10 @@ const sizeVariants = {
 export const input = cva({
   base: {
     ...sharedBase,
-    outline: 'none',
+    outlineStyle: 'none',
     _focusVisible: {
-      outline: '[2px solid]',
+      outlineWidth: 'thin',
+      outlineStyle: 'solid',
       outlineColor: 'border.focus',
     },
     _placeholder: {
@@ -65,7 +66,8 @@ export const input = cva({
     hasError: {
       true: {
         bg: 'input.bgError',
-        outline: '[1px solid]',
+        outlineWidth: 'hairline',
+        outlineStyle: 'solid',
         outlineColor: 'input.errorBorder',
         _focusVisible: {
           outlineColor: 'input.errorBorder',
@@ -82,14 +84,15 @@ export const input = cva({
         _hover: { bg: 'bg.cardHover' },
         // クリック・キーボードを問わず、フォーカス中はホバーと同じ地にする
         _focus: {
-          outline: 'none',
+          outlineStyle: 'none',
           bg: 'bg.cardHover',
         },
         // クリック時はリングを出さない（base の _focusVisible と同じ条件で打ち消す。cva は同じ条件のキーを上書きしてから CSS を作る）
-        _focusVisible: { outline: 'none' },
+        _focusVisible: { outlineStyle: 'none' },
         // キーボード操作で入ったときだけリング（Input が data-focus-visible を付ける）。詳細度を上げるため :focus-visible と組み合わせる
         '&[data-focus-visible]:focus-visible': {
-          outline: '[2px solid]',
+          outlineWidth: 'thin',
+          outlineStyle: 'solid',
           outlineColor: 'border.focus',
         },
       },
@@ -119,7 +122,7 @@ export const inputInner = css({
   color: 'input.text',
   fontSize: '[inherit]',
   fontFamily: 'body',
-  outline: 'none',
+  outlineStyle: 'none',
   _placeholder: { color: 'input.placeholder' },
   _disabled: { cursor: 'not-allowed' },
 });
@@ -133,7 +136,8 @@ export const inputWrapper = cva({
     gap: '2',
     cursor: 'text',
     '&:has(input:focus-visible)': {
-      outline: '[2px solid]',
+      outlineWidth: 'thin',
+      outlineStyle: 'solid',
       outlineColor: 'border.focus',
     },
     '&:has(input:disabled)': {
@@ -150,7 +154,8 @@ export const inputWrapper = cva({
     hasError: {
       true: {
         bg: 'input.bgError',
-        outline: '[1px solid]',
+        outlineWidth: 'hairline',
+        outlineStyle: 'solid',
         outlineColor: 'input.errorBorder',
         '&:has(input:focus-visible)': {
           outlineColor: 'input.errorBorder',
@@ -167,15 +172,16 @@ export const inputWrapper = cva({
         _hover: { bg: 'bg.cardHover' },
         // クリック・キーボードを問わず、フォーカス中はホバーと同じ地にする
         _focusWithin: {
-          outline: 'none',
+          outlineStyle: 'none',
           bg: 'bg.cardHover',
         },
         // クリック時はリングを出さない。base の `&:has(input:focus-visible)` と同じ条件で打ち消す
         // （別の条件で書くと、詳細度の高い base 側のリングが勝つ）
-        '&:has(input:focus-visible)': { outline: 'none' },
+        '&:has(input:focus-visible)': { outlineStyle: 'none' },
         // キーボード操作で入ったときだけリング（Input が data-focus-visible を付ける）
         '&[data-focus-visible]:has(input:focus-visible)': {
-          outline: '[2px solid]',
+          outlineWidth: 'thin',
+          outlineStyle: 'solid',
           outlineColor: 'border.focus',
         },
       },

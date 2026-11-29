@@ -53,7 +53,7 @@ export const listPanel = cva({
   base: {
     transitionProperty: 'common',
     transitionDuration: 'slower',
-    transitionTimingFunction: '[cubic-bezier(0.4, 0, 0.2, 1)]',
+    transitionTimingFunction: 'ease-in-out',
     flexShrink: '0',
     overflow: 'hidden',
   },
@@ -75,7 +75,7 @@ export const calendarPanel = cva({
   base: {
     transitionProperty: 'common',
     transitionDuration: 'slower',
-    transitionTimingFunction: '[cubic-bezier(0.4, 0, 0.2, 1)]',
+    transitionTimingFunction: 'ease-in-out',
     overflow: 'hidden',
     flexShrink: '0',
   },
@@ -83,10 +83,12 @@ export const calendarPanel = cva({
     calendarView: {
       true: {
         width: '[calc(100% - 320px)]',
+        // biome-ignore lint/plugin: カレンダーを展開した状態では日付と予定を本来の濃さで表示する。
         opacity: '[1]',
       },
       false: {
         width: '0',
+        // biome-ignore lint/plugin: リスト表示へ戻すときはカレンダーを幅ゼロまで縮めながら完全に消す。
         opacity: '[0]',
       },
     },
@@ -96,7 +98,7 @@ export const calendarPanel = cva({
 export const sessionSection = css({
   minW: '0',
   bg: 'bg.card',
-  borderWidth: '1px',
+  borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'lightGreen.border',
   borderRadius: '2xl',

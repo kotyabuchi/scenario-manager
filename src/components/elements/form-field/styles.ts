@@ -29,7 +29,7 @@ export const formField_label = css({
   fontSize: 'sm',
   fontWeight: 'medium',
   color: 'input.label',
-  letterSpacing: '[0.01em]',
+  letterSpacing: 'slightlyLoose',
 });
 
 // 必須マーク

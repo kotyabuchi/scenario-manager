@@ -11,10 +11,10 @@ export const backdrop = css({
   backdropFilter: '[blur(4px)]',
   zIndex: 'overlay',
   _open: {
-    animation: '[fadeIn var(--durations-normal) ease-out]',
+    animation: '[fadeIn var(--durations-normal) var(--easings-standard-out)]',
   },
   _closed: {
-    animation: '[fadeOut var(--durations-normal) ease-in]',
+    animation: '[fadeOut var(--durations-normal) var(--easings-standard-in)]',
   },
 });
 
@@ -42,7 +42,7 @@ export const content = cva({
   base: {
     bg: 'dialog.bg',
     borderRadius: { base: 'xl', md: '2xl' },
-    borderWidth: '1px',
+    borderWidth: 'hairline',
     borderStyle: 'solid',
     borderColor: 'border.paper',
     boxShadow: 'dialog.default',
@@ -53,16 +53,18 @@ export const content = cva({
     flexDirection: 'column',
     overflow: 'hidden',
     _open: {
-      animation: '[slideInUp var(--durations-normal) ease-out]',
+      animation:
+        '[slideInUp var(--durations-normal) var(--easings-standard-out)]',
     },
     _closed: {
-      animation: '[slideOutDown var(--durations-normal) ease-in]',
+      animation:
+        '[slideOutDown var(--durations-normal) var(--easings-standard-in)]',
     },
   },
   variants: {
     size: {
       sm: { maxW: '[420px]' },
-      md: { maxW: '[560px]' },
+      md: { maxW: 'contentWidth.compact' },
       lg: { maxW: 'breakpoint-sm' },
     },
     mobileSheet: {

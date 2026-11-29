@@ -22,8 +22,14 @@ export const content = css({
   outline: 'none',
   px: '6',
   pb: { base: '[calc(1.5rem + env(safe-area-inset-bottom))]', md: '6' },
-  _open: { animation: '[slideInUp var(--durations-normal) ease-out]' },
-  _closed: { animation: '[slideOutDown var(--durations-normal) ease-in]' },
+  _open: {
+    animation:
+      '[slideInUp var(--durations-normal) var(--easings-standard-out)]',
+  },
+  _closed: {
+    animation:
+      '[slideOutDown var(--durations-normal) var(--easings-standard-in)]',
+  },
 });
 
 export const handle = css({

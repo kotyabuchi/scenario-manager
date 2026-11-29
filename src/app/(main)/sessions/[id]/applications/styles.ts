@@ -204,7 +204,7 @@ export const card_appliedAt = css({
 
 export const card_divider = css({
   border: 'none',
-  borderTopWidth: '[1px]',
+  borderTopWidth: 'hairline',
   borderTopStyle: 'solid',
   borderTopColor: 'border.subtle',
   my: '0',
@@ -266,7 +266,7 @@ export const card_approveButton = css({
     bg: 'primary.hover',
   },
   _disabled: {
-    opacity: '[0.5]',
+    opacity: 'disabled',
     cursor: 'not-allowed',
   },
   _focusVisible: {
@@ -297,7 +297,7 @@ export const card_rejectButton = css({
     color: 'error.text',
   },
   _disabled: {
-    opacity: '[0.5]',
+    opacity: 'disabled',
     cursor: 'not-allowed',
   },
   _focusVisible: {

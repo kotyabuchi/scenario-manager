@@ -60,7 +60,7 @@ export const stickySummaryStrong = css({
 
 export const panelEmptyMessage = css({
   borderRadius: 'xl',
-  borderWidth: '1px',
+  borderWidth: 'hairline',
   borderStyle: 'dashed',
   borderColor: 'border.subtle',
   bg: 'bg.sunken',

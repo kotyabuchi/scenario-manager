@@ -159,7 +159,7 @@ export const heading = cva({
     layout: {
       filter: {},
       list: {},
-      compact: { letterSpacing: '[-0.01em]' },
+      compact: { letterSpacing: 'slightlyTight' },
       detail: {
         display: 'flex',
         alignItems: 'center',

@@ -37,6 +37,6 @@ export const avatarTrigger = css({
   cursor: 'pointer',
   _focusVisible: {
     outline: 'focusRing',
-    outlineOffset: '[2px]',
+    outlineOffset: '0.5',
   },
 });

@@ -77,7 +77,7 @@ export const compactRow_date = cva({
     isPending: {
       true: {
         bg: 'transparent',
-        borderWidth: '1px',
+        borderWidth: 'hairline',
         borderStyle: 'dashed',
         borderColor: 'border.subtle',
         color: 'text.secondary',

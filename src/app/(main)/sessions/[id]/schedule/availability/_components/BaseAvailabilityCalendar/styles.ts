@@ -24,7 +24,7 @@ export const legendSwatch = css({
   height: '2.5',
   rounded: 'sm',
   flexShrink: '0',
-  borderWidth: '1px',
+  borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'border.subtle',
 });

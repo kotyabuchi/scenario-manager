@@ -43,7 +43,7 @@ export const ghostButton = css({
   px: '2.5',
   borderRadius: '2.5',
   bg: 'bg.sunken',
-  borderWidth: '1px',
+  borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'transparent',
   fontSize: 'xs',
@@ -95,7 +95,7 @@ export const chip = cva({
     pr: '1.5',
     borderRadius: '2',
     bg: 'bg.sunken',
-    borderWidth: '1px',
+    borderWidth: 'hairline',
     borderStyle: 'solid',
     borderColor: 'border.paper',
     fontSize: 'xs',
@@ -133,7 +133,7 @@ export const row = cva({
     p: '2',
     // 絞り込みの分類の行（RadioGroup の list）と同じ角丸
     borderRadius: '3.5',
-    borderWidth: '1px',
+    borderWidth: 'hairline',
     borderStyle: 'solid',
     textDecoration: 'none',
     transitionProperty: '[background-color, border-color]',
@@ -167,7 +167,7 @@ export const rowThumb = css({
   width: '10',
   height: '10',
   borderRadius: '3',
-  borderWidth: '2px',
+  borderWidth: 'thin',
   borderStyle: 'solid',
   borderColor: 'bg.card',
   overflow: 'hidden',
@@ -237,7 +237,7 @@ export const loadMore = css({
 export const dialogPositioner = css({
   position: 'absolute',
   inset: '0',
-  zIndex: '[2]',
+  zIndex: 'localOverlay',
 });
 
 export const dialogContent = css({
@@ -245,7 +245,7 @@ export const dialogContent = css({
   flexDirection: 'column',
   height: 'full',
   bg: 'card.bg',
-  borderWidth: '1px',
+  borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'border.paper',
   borderRadius: '7',
@@ -293,7 +293,7 @@ export const dialogFooter = css({
   px: '4.5',
   pt: '3.5',
   pb: '4.5',
-  borderTopWidth: '1px',
+  borderTopWidth: 'hairline',
   borderTopStyle: 'solid',
   borderTopColor: 'border.paper',
 });

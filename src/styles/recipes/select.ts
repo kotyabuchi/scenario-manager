@@ -11,7 +11,7 @@ export const select = defineSlotRecipe({
     root: {
       display: 'flex',
       flexDirection: 'column',
-      gap: '4px',
+      gap: '1',
       w: 'full',
     },
     trigger: {
@@ -19,18 +19,19 @@ export const select = defineSlotRecipe({
       alignItems: 'center',
       justifyContent: 'space-between',
       w: 'full',
-      h: '44px',
-      px: '12px',
-      gap: '8px',
+      h: '11',
+      px: '3',
+      gap: '2',
       border: 'none',
-      borderRadius: '8px',
+      borderRadius: 'lg',
       color: 'input.text',
-      fontSize: '14px',
+      fontSize: 'sm',
       fontFamily: 'body',
       cursor: 'pointer',
-      transition: 'all {durations.fast} ease-out',
+      transition: 'all {durations.fast} {easings.standardOut}',
       _focusVisible: {
-        outline: '2px solid',
+        outlineWidth: 'thin',
+        outlineStyle: 'solid',
         outlineColor: 'input.focusBorder',
       },
       _disabled: {
@@ -60,7 +61,7 @@ export const select = defineSlotRecipe({
     },
     indicator: {
       color: 'icon.muted',
-      transition: 'transform {durations.fast} ease-out',
+      transition: 'transform {durations.fast} {easings.standardOut}',
       '[data-state=open] &': {
         transform: 'rotate(180deg)',
       },
@@ -71,12 +72,12 @@ export const select = defineSlotRecipe({
       flexDirection: 'column',
       zIndex: 'dropdown',
       bg: 'white',
-      borderRadius: '8px',
+      borderRadius: 'lg',
       boxShadow: 'menu.default',
       p: '1',
       gap: '0',
       outline: 'none',
-      maxH: '300px',
+      maxH: 'popoverMaxHeight',
       overflowY: 'auto',
       _hidden: {
         display: 'none',
@@ -85,14 +86,14 @@ export const select = defineSlotRecipe({
     item: {
       display: 'flex',
       alignItems: 'center',
-      px: '12px',
-      py: '8px',
-      gap: '8px',
-      fontSize: '14px',
+      px: '3',
+      py: '2',
+      gap: '2',
+      fontSize: 'sm',
       color: 'menu.itemText',
       cursor: 'pointer',
-      borderRadius: '4px',
-      transition: 'background-color {durations.faster} ease-out',
+      borderRadius: 'sm',
+      transition: 'background-color {durations.faster} {easings.standardOut}',
       _hover: {
         bg: 'primary.subtleHover',
       },
@@ -102,7 +103,7 @@ export const select = defineSlotRecipe({
       _selected: {
         bg: 'primary.subtle',
         color: 'primary.text',
-        fontWeight: '500',
+        fontWeight: 'medium',
       },
       _disabled: {
         opacity: 'disabled',
@@ -140,16 +141,16 @@ export const select = defineSlotRecipe({
       color: 'primary.text',
     },
     itemGroup: {
-      py: '4px',
+      py: '1',
     },
     itemGroupLabel: {
-      px: '12px',
-      py: '4px',
-      fontSize: '12px',
-      fontWeight: '600',
+      px: '3',
+      py: '1',
+      fontSize: 'xs',
+      fontWeight: 'semibold',
       color: 'text.secondary',
       textTransform: 'uppercase',
-      letterSpacing: '0.05em',
+      letterSpacing: 'wider',
     },
   },
   variants: {
@@ -168,7 +169,7 @@ export const select = defineSlotRecipe({
       minimal: {
         trigger: {
           bg: 'white',
-          boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)',
+          boxShadow: 'sm',
           _hover: {
             bg: 'gray.50',
           },

@@ -1,4 +1,4 @@
-import { css } from '@/styled-system/css';
+import { css, cva } from '@/styled-system/css';
 
 /**
  * バー形式のルートスタイル
@@ -49,6 +49,7 @@ export const progressTrack = css({
  * フィルスタイル
  */
 export const progressFill = css({
+  w: 'var(--progress-value)',
   h: 'full',
   bg: 'primary.500',
   borderRadius: 'xs',
@@ -60,11 +61,21 @@ export const progressFill = css({
 /**
  * サークル形式のルートスタイル
  */
-export const progressCircleRoot = css({
-  position: 'relative',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
+export const progressCircleRoot = cva({
+  base: {
+    position: 'relative',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    boxSize: 'var(--progress-circle-size)',
+  },
+  variants: {
+    size: {
+      sm: { '--progress-circle-size': 'var(--spacing-12)' },
+      md: { '--progress-circle-size': 'var(--spacing-16)' },
+      lg: { '--progress-circle-size': 'var(--spacing-20)' },
+    },
+  },
 });
 
 /**
@@ -72,6 +83,7 @@ export const progressCircleRoot = css({
  */
 export const progressCircleBg = css({
   position: 'absolute',
+  boxSize: 'var(--progress-circle-size)',
   borderRadius: 'full',
   bg: 'gray.200',
 });
@@ -81,6 +93,7 @@ export const progressCircleBg = css({
  */
 export const progressCircleInner = css({
   position: 'absolute',
+  boxSize: '[calc(var(--progress-circle-size) - var(--spacing-2))]',
   borderRadius: 'full',
   bg: 'white',
 });
@@ -93,12 +106,3 @@ export const progressCircleValue = css({
   color: 'primary.500',
   fontWeight: 'semibold',
 });
-
-/**
- * サイズマップ
- */
-export const circleSizeMap = {
-  sm: { outer: 48, inner: 40, fontSize: '[12px]' },
-  md: { outer: 64, inner: 56, fontSize: '[14px]' },
-  lg: { outer: 80, inner: 72, fontSize: '[16px]' },
-} as const;

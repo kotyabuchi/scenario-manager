@@ -104,7 +104,7 @@ export const participantTypeCard = cva({
     selected: {
       true: {
         bg: 'primary.subtle',
-        outlineWidth: '1px',
+        outlineWidth: 'hairline',
         outlineStyle: 'solid',
         outlineColor: 'primary.default/30',
       },
@@ -180,7 +180,7 @@ export const participantTypeCard_radio = cva({
     w: '5',
     h: '5',
     rounded: 'full',
-    borderWidth: '2px',
+    borderWidth: 'thin',
     borderStyle: 'solid',
     borderColor: 'border.default',
     flexShrink: '0',

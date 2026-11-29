@@ -371,6 +371,12 @@ export const semanticTokens = {
   },
 
   sizes: {
+    contentWidth: {
+      compact: { value: '560px' },
+      standard: { value: '800px' },
+      wide: { value: '1120px' },
+    },
+    popoverMaxHeight: { value: '300px' },
     // PC（lg以上）でメイン領域が使えるビューポート高。
     // アプリ外枠の上下余白（spacing.6 ×2）・DesktopHeader の高さ（sizes.14）・ヘッダー下の間隔（spacing.5）を除く。
     // ペイン内でスクロールさせる画面（シナリオ・セッションの2ペイン）が画面に収める高さに使う
@@ -393,8 +399,8 @@ export const semanticTokens = {
   },
 
   borders: {
-    focusRing: { value: '2px solid {colors.accent.500}' },
-    soft: { value: '1px solid {colors.gray.100}' },
+    focusRing: { value: '{borderWidths.thin} solid {colors.accent.500}' },
+    soft: { value: '{borderWidths.hairline} solid {colors.gray.100}' },
   },
 
   shadows: {

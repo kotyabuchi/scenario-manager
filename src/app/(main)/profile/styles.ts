@@ -1,7 +1,7 @@
 import { css } from '@/styled-system/css';
 
 export const container = css({
-  maxW: '[800px]',
+  maxW: 'contentWidth.standard',
   mx: 'auto',
   px: '4',
   py: '8',
@@ -39,7 +39,8 @@ export const viewProfileLink = css({
     bg: 'primary.50',
   },
   _focusVisible: {
-    outline: '[2px solid]',
+    outlineWidth: 'thin',
+    outlineStyle: 'solid',
     outlineColor: 'border.focus',
   },
 });

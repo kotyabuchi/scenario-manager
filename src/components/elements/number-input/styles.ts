@@ -22,7 +22,7 @@ export const numberInput_label = css({
   fontSize: '[13px]',
   fontWeight: 'medium',
   color: 'gray.700',
-  letterSpacing: '[0.01em]',
+  letterSpacing: 'slightlyLoose',
 });
 
 export const numberInput_wrapper = css({
@@ -34,7 +34,8 @@ export const numberInput_wrapper = css({
   overflow: 'hidden',
   boxShadow: 'md',
   _focusWithin: {
-    outline: '[2px solid]',
+    outlineWidth: 'thin',
+    outlineStyle: 'solid',
     outlineColor: 'border.focus',
   },
 });

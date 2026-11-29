@@ -61,7 +61,7 @@ export const hero_media = css({
   overflow: 'hidden',
   borderRadius: '6',
   // ミニ一覧のサムネと同じ白の縁取り。システム色のフォールバックでも面と見分けられる
-  borderWidth: '2px',
+  borderWidth: 'thin',
   borderStyle: 'solid',
   borderColor: 'bg.card',
   padding: '4',
@@ -163,7 +163,7 @@ export const stats_value = css({
   // 「2〜4時間」が狭いカードでも折り返さない大きさ
   fontSize: 'xl',
   fontWeight: 'semibold',
-  letterSpacing: '[-0.01em]',
+  letterSpacing: 'slightlyTight',
   color: 'text.title',
   overflowWrap: 'anywhere',
 });
@@ -230,7 +230,7 @@ export const nextSession = css({
   gap: '2.5',
   p: '[calc(token(spacing.5) + token(sizes.0.5))]',
   bg: 'card.bg',
-  borderWidth: '1px',
+  borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'border.paper',
   borderRadius: '[calc(token(radii.6) + token(radii.0.5))]',
@@ -248,7 +248,7 @@ export const nextSession_time = css({
   m: '0',
   fontSize: '3xl',
   fontWeight: 'semibold',
-  letterSpacing: '[-0.01em]',
+  letterSpacing: 'slightlyTight',
   color: 'text.title',
 });
 

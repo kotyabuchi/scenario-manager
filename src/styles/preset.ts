@@ -35,7 +35,7 @@ export default definePreset({
         slideInFromTop: {
           '0%': {
             opacity: '0',
-            transform: 'translateY(-16px)',
+            transform: 'translateY(calc(-1 * var(--spacing-4)))',
           },
           '100%': {
             opacity: '1',
@@ -53,7 +53,7 @@ export default definePreset({
         slideInUp: {
           '0%': {
             opacity: '0',
-            transform: 'translateY(16px)',
+            transform: 'translateY(var(--spacing-4))',
           },
           '100%': {
             opacity: '1',
@@ -67,7 +67,7 @@ export default definePreset({
           },
           '100%': {
             opacity: '0',
-            transform: 'translateY(16px)',
+            transform: 'translateY(var(--spacing-4))',
           },
         },
         fadeIn: {

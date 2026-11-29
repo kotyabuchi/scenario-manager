@@ -47,7 +47,8 @@ export const radioControl = css({
     boxShadow: '[none]',
   },
   _focusVisible: {
-    outline: '[2px solid]',
+    outlineWidth: 'thin',
+    outlineStyle: 'solid',
     outlineColor: 'border.focus',
     outlineOffset: '0.5',
   },

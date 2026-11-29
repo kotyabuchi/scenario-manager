@@ -16,10 +16,12 @@ export const overlay = cva({
   variants: {
     visible: {
       true: {
+        // biome-ignore lint/plugin: 絞り込みシートの表示中は、背面の暗さを overlay.backdrop の色で決める。
         opacity: '[1]',
         pointerEvents: 'auto',
       },
       false: {
+        // biome-ignore lint/plugin: シートを閉じる際は背面の暗幕を完全に透明にする。
         opacity: '[0]',
         pointerEvents: 'none',
       },
@@ -89,7 +91,7 @@ export const header = css({
   alignItems: 'center',
   paddingX: '5',
   paddingBottom: '4',
-  borderBottomWidth: '1px',
+  borderBottomWidth: 'hairline',
   borderBottomStyle: 'solid',
   borderBottomColor: 'gray.100',
   flexShrink: '0',
@@ -117,7 +119,7 @@ export const footer = css({
   paddingX: '5',
   paddingTop: '4',
   paddingBottom: '6',
-  borderTopWidth: '1px',
+  borderTopWidth: 'hairline',
   borderTopStyle: 'solid',
   borderTopColor: 'gray.100',
   flexShrink: '0',

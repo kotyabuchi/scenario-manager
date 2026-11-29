@@ -7,4 +7,5 @@ export const durations = defineTokens.durations({
   slow: { value: '300ms' },
   slower: { value: '400ms' },
   slowest: { value: '500ms' },
+  loading: { value: '1.5s' },
 });

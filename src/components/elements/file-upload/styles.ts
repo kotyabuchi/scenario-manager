@@ -26,7 +26,7 @@ export const fileUpload_label = css({
   fontSize: 'sm',
   fontWeight: 'medium',
   color: 'input.label',
-  letterSpacing: '[0.01em]',
+  letterSpacing: 'slightlyLoose',
 });
 
 export const fileUpload_dropzone = css({
@@ -38,7 +38,7 @@ export const fileUpload_dropzone = css({
   p: '8',
   borderRadius: 'xl',
   borderStyle: 'dashed',
-  borderWidth: '[2px]',
+  borderWidth: 'thin',
   borderColor: 'gray.200',
   bg: 'input.bg',
   cursor: 'pointer',
@@ -49,13 +49,15 @@ export const fileUpload_dropzone = css({
     bg: 'gray.200',
   },
   _focusVisible: {
-    outline: '[2px solid]',
+    outlineWidth: 'thin',
+    outlineStyle: 'solid',
     outlineColor: 'border.focus',
   },
   // ドラッグ中のスタイル
   '&[data-dragging]': {
     bg: 'primary.subtle',
-    outline: '[2px dashed]',
+    outlineWidth: 'thin',
+    outlineStyle: 'dashed',
     outlineColor: 'border.focus',
   },
   _disabled: {

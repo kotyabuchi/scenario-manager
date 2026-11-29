@@ -161,7 +161,7 @@ export const members_list = css({
 });
 
 const dashedBorder = {
-  borderWidth: '1px',
+  borderWidth: 'hairline',
   borderStyle: 'dashed',
   borderColor: 'border.subtle',
 } as const;

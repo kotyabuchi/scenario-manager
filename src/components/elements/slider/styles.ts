@@ -87,7 +87,7 @@ export const slider_thumb = css({
   borderRadius: 'full',
   // グリーントーン: 影なし・白地に深緑の枠。ホバーでは動かさない
   bg: 'slider.thumb',
-  borderWidth: '2px',
+  borderWidth: 'thin',
   borderStyle: 'solid',
   borderColor: 'slider.fill',
   cursor: 'grab',
@@ -95,7 +95,8 @@ export const slider_thumb = css({
     cursor: 'grabbing',
   },
   _focusVisible: {
-    outline: '[2px solid]',
+    outlineWidth: 'thin',
+    outlineStyle: 'solid',
     outlineColor: 'border.focus',
     outlineOffset: '0.5',
   },

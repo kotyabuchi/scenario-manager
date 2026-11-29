@@ -54,7 +54,9 @@ export const tagsInputListError = css({
   padding: '2',
   bg: 'red.50',
   borderRadius: 'md',
-  border: '[1px solid #D54443]',
+  borderWidth: 'hairline',
+  borderStyle: 'solid',
+  borderColor: '[#D54443]',
   position: 'relative',
 });
 
@@ -131,7 +133,7 @@ export const tagsInputSuggestions = css({
   borderRadius: 'md',
   boxShadow: 'menu.default',
   padding: '1',
-  zIndex: '[10]',
+  zIndex: 'localDropdown',
 });
 
 /**

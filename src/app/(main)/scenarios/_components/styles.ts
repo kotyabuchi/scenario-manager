@@ -153,7 +153,7 @@ export const cardFavoriteButton = css({
   bg: 'overlay.25',
   transitionProperty: 'common',
   transitionDuration: 'fast',
-  zIndex: '[1]',
+  zIndex: 'raised',
   _hover: {
     bg: 'overlay.40',
   },
@@ -259,7 +259,7 @@ export const cardAlt_badge = css({
   position: 'absolute',
   top: '2',
   left: '2',
-  zIndex: '[1]',
+  zIndex: 'raised',
   borderRadius: 'full',
 });
 

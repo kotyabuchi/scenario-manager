@@ -38,7 +38,7 @@ export const timeBlockListItem = css({
   alignItems: 'center',
   '&:not(:last-child)': {
     pb: '2',
-    borderBottomWidth: '1px',
+    borderBottomWidth: 'hairline',
     borderBottomStyle: 'solid',
     borderBottomColor: 'border.subtle',
   },

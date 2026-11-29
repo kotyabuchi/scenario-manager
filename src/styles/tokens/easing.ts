@@ -6,4 +6,7 @@ export const easings = defineTokens.easings({
   'ease-out': { value: 'cubic-bezier(0.0, 0.0, 0.2, 1.0)' },
   'ease-in-out': { value: 'cubic-bezier(0.4, 0.0, 0.2, 1.0)' },
   'ease-in-out-cubic': { value: 'cubic-bezier(0.645, 0.045, 0.355, 1)' },
+  // CSS キーワードの曲線を使う既存のアニメーションとトランジション
+  standardIn: { value: 'ease-in' },
+  standardOut: { value: 'ease-out' },
 });

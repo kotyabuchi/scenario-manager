@@ -34,10 +34,10 @@ export const mobileDrawerBackdrop = css({
     display: 'none',
   },
   _open: {
-    animation: '[fadeIn var(--durations-normal) ease-out]',
+    animation: '[fadeIn var(--durations-normal) var(--easings-standard-out)]',
   },
   _closed: {
-    animation: '[fadeOut var(--durations-normal) ease-in]',
+    animation: '[fadeOut var(--durations-normal) var(--easings-standard-in)]',
   },
 });
 
@@ -64,10 +64,12 @@ export const mobileDrawerContent = css({
   display: 'grid',
   gridTemplateRows: 'auto auto minmax(0,1fr)',
   _open: {
-    animation: '[slideInUp var(--durations-normal) ease-out]',
+    animation:
+      '[slideInUp var(--durations-normal) var(--easings-standard-out)]',
   },
   _closed: {
-    animation: '[slideOutDown var(--durations-normal) ease-in]',
+    animation:
+      '[slideOutDown var(--durations-normal) var(--easings-standard-in)]',
   },
 });
 

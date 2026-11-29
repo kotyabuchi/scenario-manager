@@ -1,7 +1,7 @@
 import { css } from '@/styled-system/css';
 
 export const container = css({
-  maxW: '[800px]',
+  maxW: 'contentWidth.standard',
   mx: 'auto',
   px: '4',
   py: '8',

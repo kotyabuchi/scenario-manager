@@ -4,7 +4,7 @@ export const card = css({
   display: 'grid',
   gap: '4',
   p: { base: '4', sm: '5.5' },
-  borderWidth: '1px',
+  borderWidth: 'hairline',
   borderColor: 'border.subtle',
   borderRadius: '6',
   bg: 'card.bg',

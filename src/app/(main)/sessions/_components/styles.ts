@@ -36,7 +36,7 @@ export const tabContainer = css({
   display: 'flex',
   maxW: 'full',
   bg: 'tab.bg',
-  borderWidth: '1px',
+  borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'border.paper',
   borderRadius: 'md',
@@ -61,7 +61,7 @@ export const tabButton = cva({
     transitionProperty: 'common',
     transitionDuration: 'fast',
     _disabled: {
-      opacity: '[0.5]',
+      opacity: 'disabled',
       cursor: 'not-allowed',
     },
   },

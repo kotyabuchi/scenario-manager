@@ -88,7 +88,7 @@ export const searchPanel = css({
   mt: '-6',
   px: '6',
   py: '4',
-  borderBottomWidth: '1px',
+  borderBottomWidth: 'hairline',
   borderBottomStyle: 'solid',
   borderBottomColor: 'border.subtle',
 });
@@ -189,7 +189,7 @@ export const filterChip = cva({
     fontSize: 'sm',
     bg: 'bg.card',
     color: 'text.secondary',
-    borderWidth: '1px',
+    borderWidth: 'hairline',
     borderStyle: 'solid',
     borderColor: 'border.subtle',
     cursor: 'pointer',
@@ -210,6 +210,7 @@ export const filterChip = cva({
       alignItems: 'center',
       justifyContent: 'center',
       maxW: '0',
+      // biome-ignore lint/plugin: 未選択の絞り込みチップではチェック印を幅ゼロに畳んで隠す。
       opacity: '[0]',
       mr: '-1.5',
       overflow: 'hidden',
@@ -228,6 +229,7 @@ export const filterChip = cva({
         },
         '& [data-filter-check]': {
           maxW: '4',
+          // biome-ignore lint/plugin: 選択時はチェック印の幅を広げながら完全に表示する。
           opacity: '[1]',
           mr: '0',
         },
@@ -267,7 +269,7 @@ export const scenarioList_item = cva({
     cursor: 'pointer',
     bg: 'transparent',
     border: 'none',
-    borderBottomWidth: '1px',
+    borderBottomWidth: 'hairline',
     borderBottomStyle: 'solid',
     borderBottomColor: 'border.subtle',
     w: 'full',

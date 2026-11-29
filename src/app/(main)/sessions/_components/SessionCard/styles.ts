@@ -5,7 +5,7 @@ export const myCard = css({
   display: 'flex',
   minW: '0',
   bg: 'card.bg',
-  borderWidth: '1px',
+  borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'lightGreen.border',
   borderRadius: '2xl',
@@ -82,7 +82,7 @@ export const myCard_schedule = css({
 });
 export const myCard_divider = css({
   border: 'none',
-  borderTopWidth: '1px',
+  borderTopWidth: 'hairline',
   borderTopStyle: 'solid',
   borderTopColor: 'border.subtle',
   m: '0',

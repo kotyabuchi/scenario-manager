@@ -8,10 +8,12 @@ export const content = css({
   maxW: '[400px]',
   w: 'full',
   _open: {
-    animation: '[slideInUp var(--durations-normal) ease-out]',
+    animation:
+      '[slideInUp var(--durations-normal) var(--easings-standard-out)]',
   },
   _closed: {
-    animation: '[slideOutDown var(--durations-normal) ease-in]',
+    animation:
+      '[slideOutDown var(--durations-normal) var(--easings-standard-in)]',
   },
 });
 

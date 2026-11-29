@@ -22,7 +22,7 @@ export const checkboxControl = cva({
     width: '5',
     height: '5',
     borderRadius: '1.5',
-    borderWidth: '1.5px',
+    borderWidth: '[1.5px]',
     borderStyle: 'solid',
     display: 'flex',
     alignItems: 'center',
@@ -32,7 +32,8 @@ export const checkboxControl = cva({
     transitionTimingFunction: 'ease-out',
     flexShrink: '0',
     _focusVisible: {
-      outline: '[2px solid]',
+      outlineWidth: 'thin',
+      outlineStyle: 'solid',
       outlineColor: 'border.focus',
       outlineOffset: '0.5',
     },
@@ -85,3 +86,5 @@ export const checkboxLabel = cva({
     disabled: false,
   },
 });
+
+export const checkboxIcon = css({ color: 'icon.white' });

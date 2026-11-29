@@ -23,7 +23,7 @@ export const progressBadge = cva({
     borderRadius: 'full',
     fontSize: 'xs',
     fontWeight: 'semibold',
-    borderWidth: '1px',
+    borderWidth: 'hairline',
     borderStyle: 'solid',
   },
   variants: {

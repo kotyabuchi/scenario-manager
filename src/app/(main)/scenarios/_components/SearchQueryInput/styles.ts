@@ -40,6 +40,7 @@ export const textInput = cx(
     w: 'full',
     appearance: 'none',
     fontWeight: '[inherit]',
+    // biome-ignore lint/plugin: 入力欄の字間を親から継承するための CSS キーワード。
     letterSpacing: '[inherit]',
     lineHeight: '[inherit]',
   }),
@@ -204,7 +205,7 @@ export const optionShortcut = css({
 export const divider = css({
   mt: '1',
   border: 'none',
-  borderBlockStartWidth: '1px',
+  borderBlockStartWidth: 'hairline',
   borderColor: 'border.paper',
 });
 

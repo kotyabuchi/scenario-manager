@@ -112,6 +112,7 @@ export const Skeleton = ({
       <div
         {...a11yProps}
         className={`${styles.skeleton_linesContainer} ${className ?? ''}`}
+        // biome-ignore lint/plugin: 最終行の 60% 幅の基準となる親幅は、追加クラスの幅より width を優先する。
         style={{ width: formatSize(width) }}
       >
         {Array.from({ length: lines }).map((_, index) => (
@@ -130,6 +131,7 @@ export const Skeleton = ({
     <div
       {...a11yProps}
       className={`${baseStyle} ${getVariantStyle()} ${className ?? ''}`}
+      // biome-ignore lint/plugin: 円や矩形の寸法は props で決まり、追加のクラスに幅や高さがあってもこちらを優先する。
       style={{
         width: formatSize(width),
         height:

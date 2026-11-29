@@ -12,7 +12,7 @@ export const pageContainer = css({
 });
 
 export const mainContent = css({
-  maxW: '[1120px]',
+  maxW: 'contentWidth.wide',
   w: 'full',
   mx: 'auto',
   px: { base: '4', md: '6' },
@@ -89,7 +89,7 @@ export const phaseOverview_stepConnector = cva({
 
 export const phaseOverview_stepBlock = css({
   position: 'relative',
-  zIndex: '[1]',
+  zIndex: 'raised',
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
@@ -106,7 +106,7 @@ export const phaseOverview_stepCircle = cva({
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: '[1px]',
+    borderWidth: 'hairline',
     borderStyle: 'solid',
     transitionProperty: 'common',
     transitionDuration: 'fast',
@@ -176,7 +176,7 @@ export const phaseOverview_cancelNote = css({
   fontSize: 'xs',
   color: 'red.700',
   bg: 'red.50',
-  borderWidth: '[1px]',
+  borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'red.100',
   borderRadius: 'md',
@@ -274,7 +274,7 @@ export const embeddedSection = css({
     p: '3',
     bg: 'lightGreen.bg',
     borderRadius: '0',
-    borderLeftWidth: '3px',
+    borderLeftWidth: 'medium',
     borderLeftStyle: 'solid',
     borderLeftColor: 'primary.default',
     mb: '4',
@@ -291,7 +291,7 @@ export const embeddedSection = css({
 export const detailFrame = css({
   bg: 'bg.card',
   shadow: 'card.default',
-  borderWidth: '1px',
+  borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'lightGreen.border',
   borderRadius: '2xl',
@@ -300,7 +300,7 @@ export const detailFrame = css({
 });
 
 export const detailSectionHeading = css({
-  borderLeftWidth: '4px',
+  borderLeftWidth: 'thick',
   borderLeftStyle: 'solid',
   borderLeftColor: 'border.focus',
   pl: '3',
@@ -341,7 +341,7 @@ export const accentBar = css({
   bg: 'primary.default',
   borderRadius: 'full',
   flexShrink: '0',
-  opacity: '[0.8]',
+  opacity: 'hover',
 });
 
 // ========================================
@@ -364,7 +364,7 @@ const phaseBadgeBase = {
   fontSize: 'xs',
   fontWeight: 'medium',
   borderRadius: 'full',
-  borderWidth: '[1px]',
+  borderWidth: 'hairline',
   borderStyle: 'solid',
 } as const;
 
@@ -494,7 +494,7 @@ export const info_gmAvatar = css({
   bg: 'avatar.bg',
   objectFit: 'cover',
   overflow: 'hidden',
-  borderWidth: '[2px]',
+  borderWidth: 'thin',
   borderStyle: 'solid',
   borderColor: 'bg.card',
   boxShadow: 'sm',
@@ -561,7 +561,7 @@ export const info_cardDecor = css({
 
 export const info_cardInner = css({
   position: 'relative',
-  zIndex: '[1]',
+  zIndex: 'raised',
 });
 
 // ========================================
@@ -575,7 +575,7 @@ export const participants_count = css({
   py: '1',
   borderRadius: 'full',
   bg: 'gray.50',
-  borderWidth: '[1px]',
+  borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'gray.100',
 });
@@ -594,7 +594,7 @@ export const participants_item = cva({
     gap: '3',
     p: '3',
     borderRadius: 'lg',
-    borderWidth: '[1px]',
+    borderWidth: 'hairline',
     borderStyle: 'solid',
     borderColor: 'transparent',
     transitionProperty: 'common',
@@ -667,7 +667,7 @@ const roleBadgeBase = {
   fontWeight: 'bold',
   color: 'white',
   flexShrink: '0',
-  borderWidth: '[2px]',
+  borderWidth: 'thin',
   borderStyle: 'solid',
   borderColor: 'bg.card',
 } as const;
@@ -693,7 +693,7 @@ export const participants_roleBadge = cva({
         position: 'absolute',
         right: '-1',
         bottom: '-1',
-        zIndex: '[2]',
+        zIndex: 'localOverlay',
       },
     },
   },
@@ -708,7 +708,7 @@ export const participants_characterSheet = css({
   fontSize: 'xs',
   fontWeight: 'medium',
   borderRadius: 'full',
-  borderWidth: '[1px]',
+  borderWidth: 'hairline',
   borderStyle: 'solid',
 });
 
@@ -746,7 +746,7 @@ export const participants_empty = css({
   color: 'text.secondary',
   bg: 'bg.input',
   borderRadius: 'lg',
-  borderWidth: '[1px]',
+  borderWidth: 'hairline',
   borderStyle: 'dashed',
   borderColor: 'gray.100',
 });
@@ -835,7 +835,7 @@ export const memo_badge = css({
   bg: 'gray.50',
   borderRadius: 'full',
   color: 'text.secondary',
-  borderWidth: '[1px]',
+  borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'gray.100',
 });
@@ -865,7 +865,7 @@ export const memo_content = css({
   bg: 'gray.50',
   borderRadius: 'lg',
   p: '4',
-  borderWidth: '[1px]',
+  borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'gray.100',
 });
@@ -877,7 +877,7 @@ export const memo_empty = css({
   bg: 'gray.50',
   borderRadius: 'lg',
   p: '4',
-  borderWidth: '[1px]',
+  borderWidth: 'hairline',
   borderStyle: 'dashed',
   borderColor: 'gray.100',
 });
@@ -1015,7 +1015,7 @@ export const tools_calendarLink = css({
   fontWeight: 'medium',
   color: 'text.body',
   bg: 'transparent',
-  borderWidth: '[1px]',
+  borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'gray.100',
   borderRadius: 'lg',
@@ -1078,7 +1078,7 @@ const timeline_iconBase = {
   borderRadius: 'full',
   flexShrink: '0',
   position: 'relative',
-  zIndex: '[1]',
+  zIndex: 'raised',
 } as const;
 
 export const timeline_iconGreen = css({
@@ -1175,7 +1175,7 @@ export const tools_empty = css({
   py: '4',
   bg: 'gray.50',
   borderRadius: 'lg',
-  borderWidth: '[1px]',
+  borderWidth: 'hairline',
   borderStyle: 'dashed',
   borderColor: 'gray.100',
 });
@@ -1183,7 +1183,7 @@ export const tools_empty = css({
 export const sessionActions_menuContent = css({
   bg: 'bg.card',
   borderRadius: 'xl',
-  borderWidth: '[1px]',
+  borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'gray.100',
   boxShadow: 'card.default',
@@ -1336,7 +1336,7 @@ export const loading_lineShort = css({
 });
 
 export const detailContent = css({
-  maxW: '[1120px]',
+  maxW: 'contentWidth.wide',
   w: 'full',
   mx: 'auto',
   minW: '0',
@@ -1350,7 +1350,7 @@ export const detailBar = css({
   py: '3',
   fontSize: 'sm',
   color: 'text.secondary',
-  borderBottomWidth: '1px',
+  borderBottomWidth: 'hairline',
   borderBottomStyle: 'solid',
   borderColor: 'lightGreen.border',
 });
@@ -1412,7 +1412,7 @@ export const detailFooter = css({
   gap: '3',
   p: '4',
   bg: 'bg.card',
-  borderTopWidth: '1px',
+  borderTopWidth: 'hairline',
   borderTopStyle: 'solid',
   borderColor: 'lightGreen.border',
   borderBottomRadius: '2xl',

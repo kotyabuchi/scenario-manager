@@ -20,12 +20,12 @@ export const positioner = css({
 
 export const content = css({
   bg: 'dialog.bg',
-  borderWidth: '1px',
+  borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'border.paper',
   borderRadius: '2xl',
   boxShadow: 'dialog.default',
-  maxW: '[560px]',
+  maxW: 'contentWidth.compact',
   w: 'full',
   maxH: '[95dvh]',
   overflowY: 'auto',
@@ -220,5 +220,5 @@ export const visuallyHidden = css({
   overflow: 'hidden',
   clip: '[rect(0, 0, 0, 0)]',
   whiteSpace: 'nowrap',
-  borderWidth: '0',
+  borderWidth: '[0]',
 });

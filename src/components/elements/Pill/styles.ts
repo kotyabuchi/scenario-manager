@@ -25,7 +25,8 @@ export const pill = cva({
     transitionDuration: 'fast',
     transitionTimingFunction: 'ease-out',
     _focusVisible: {
-      outline: '[2px solid]',
+      outlineWidth: 'thin',
+      outlineStyle: 'solid',
       outlineColor: 'border.focus',
       outlineOffset: '[-1px]',
     },
@@ -74,7 +75,9 @@ export const pill = cva({
     {
       size: ['2xs', 'xs'],
       css: {
-        border: '[1px solid transparent]',
+        borderWidth: 'hairline',
+        borderStyle: 'solid',
+        borderColor: 'transparent',
         fontWeight: 'semibold',
         whiteSpace: 'normal',
       },
@@ -194,6 +197,7 @@ export const pillRemove = css({
   flexShrink: '0',
   opacity: '[0.7]',
   _hover: {
+    // biome-ignore lint/plugin: 削除アイコンのホバー時は通常時の 70% から完全な不透明に戻す。
     opacity: '[1]',
   },
 });

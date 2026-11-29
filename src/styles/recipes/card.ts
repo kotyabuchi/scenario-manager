@@ -9,9 +9,9 @@ export const card = defineRecipe({
     display: 'flex',
     flexDirection: 'column',
     bg: 'card.bg',
-    borderRadius: '16px',
+    borderRadius: '2xl',
     overflow: 'hidden',
-    transition: 'all {durations.fast} ease-out',
+    transition: 'all {durations.fast} {easings.standardOut}',
     boxShadow: 'card.default',
   },
   variants: {
@@ -36,16 +36,16 @@ export const card = defineRecipe({
         cursor: 'pointer',
         _hover: {
           boxShadow: 'card.hover',
-          transform: 'translateY(-2px)',
+          transform: 'translateY(calc(-1 * {spacing.0.5}))',
         },
       },
     },
     /** パディング */
     padding: {
       none: { p: '0' },
-      sm: { p: '12px' },
-      md: { p: '16px' },
-      lg: { p: '24px' },
+      sm: { p: '3' },
+      md: { p: '4' },
+      lg: { p: '6' },
     },
   },
   defaultVariants: {

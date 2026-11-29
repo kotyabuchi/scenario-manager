@@ -99,13 +99,7 @@ export const Tabs = ({
           >
             {item.label}
             {variant === 'underline' && (
-              <span
-                className={styles.tabsIndicator}
-                data-selected={false}
-                style={{
-                  background: 'transparent',
-                }}
-              />
+              <span className={styles.tabsIndicator} data-selected={false} />
             )}
           </ArkTabs.Trigger>
         ))}

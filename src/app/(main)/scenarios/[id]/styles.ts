@@ -24,7 +24,7 @@ export const mobileTocTrigger = css({
   px: '2.5',
   borderRadius: 'lg',
   bg: 'bg.card',
-  borderWidth: '1px',
+  borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'border.paper',
   color: 'text.body',
@@ -35,7 +35,8 @@ export const mobileTocTrigger = css({
   transitionDuration: 'fast',
   _hover: { borderColor: 'border.paperStrong' },
   _focusVisible: {
-    outline: '[2px solid]',
+    outlineWidth: 'thin',
+    outlineStyle: 'solid',
     outlineColor: 'border.focus',
     outlineOffset: '0.5',
   },
@@ -47,10 +48,10 @@ export const drawerBackdrop = css({
   bg: 'overlay.dark',
   zIndex: 'overlay',
   _open: {
-    animation: '[fadeIn var(--durations-normal) ease-out]',
+    animation: '[fadeIn var(--durations-normal) var(--easings-standard-out)]',
   },
   _closed: {
-    animation: '[fadeOut var(--durations-normal) ease-in]',
+    animation: '[fadeOut var(--durations-normal) var(--easings-standard-in)]',
   },
 });
 
@@ -74,10 +75,12 @@ export const drawerContent = css({
   p: '4.5',
   shadow: 'dialog.default',
   _open: {
-    animation: '[slideInUp var(--durations-normal) ease-out]',
+    animation:
+      '[slideInUp var(--durations-normal) var(--easings-standard-out)]',
   },
   _closed: {
-    animation: '[slideOutDown var(--durations-normal) ease-in]',
+    animation:
+      '[slideOutDown var(--durations-normal) var(--easings-standard-in)]',
   },
 });
 

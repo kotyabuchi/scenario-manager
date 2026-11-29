@@ -13,10 +13,10 @@ export const button = defineRecipe({
   base: {
     alignItems: 'center',
     appearance: 'none',
-    borderRadius: '8px',
+    borderRadius: 'lg',
     cursor: 'pointer',
     display: 'inline-flex',
-    fontWeight: '500',
+    fontWeight: 'medium',
     fontFamily: 'body',
     isolation: 'isolate',
     minWidth: 'fit-content',
@@ -29,11 +29,12 @@ export const button = defineRecipe({
     userSelect: 'none',
     verticalAlign: 'middle',
     whiteSpace: 'nowrap',
-    gap: '8px',
+    gap: '2',
     _focusVisible: {
-      outline: '2px solid',
+      outlineWidth: 'thin',
+      outlineStyle: 'solid',
       outlineColor: 'primary.default',
-      outlineOffset: '2px',
+      outlineOffset: '0.5',
     },
     _disabled: {
       cursor: 'not-allowed',
@@ -61,7 +62,7 @@ export const button = defineRecipe({
       ghost: {},
       // Outline: 枠線のみ
       outline: {
-        borderWidth: '[1px]',
+        borderWidth: 'hairline',
         borderStyle: 'solid',
         borderColor: 'border.paper',
       },
@@ -75,33 +76,33 @@ export const button = defineRecipe({
     /** サイズ */
     size: {
       sm: {
-        h: '36px',
-        minW: '36px',
-        fontSize: '14px',
-        px: '16px',
+        h: '9',
+        minW: '9',
+        fontSize: 'sm',
+        px: '4',
         '& :where(svg)': {
-          width: '16px',
-          height: '16px',
+          width: '4',
+          height: '4',
         },
       },
       md: {
-        h: '44px',
-        minW: '44px',
-        fontSize: '14px',
-        px: '20px',
+        h: '11',
+        minW: '11',
+        fontSize: 'sm',
+        px: '5',
         '& :where(svg)': {
-          width: '16px',
-          height: '16px',
+          width: '4',
+          height: '4',
         },
       },
       lg: {
-        h: '48px',
-        minW: '48px',
-        fontSize: '14px',
-        px: '24px',
+        h: '12',
+        minW: '12',
+        fontSize: 'sm',
+        px: '6',
         '& :where(svg)': {
-          width: '16px',
-          height: '16px',
+          width: '4',
+          height: '4',
         },
       },
     },
@@ -114,7 +115,7 @@ export const button = defineRecipe({
       css: {
         bg: 'button.primaryBg',
         color: 'button.primaryText',
-        fontWeight: '600',
+        fontWeight: 'semibold',
         _hover: {
           '&:not([disabled])': {
             bg: 'button.primaryBgHover',
@@ -143,7 +144,7 @@ export const button = defineRecipe({
       css: {
         bg: 'button.destructiveBg',
         color: 'button.destructiveText',
-        fontWeight: '600',
+        fontWeight: 'semibold',
         _hover: {
           '&:not([disabled])': {
             bg: 'button.destructiveBgHover',

@@ -56,7 +56,7 @@ export const switchLabel = css({
   fontSize: 'sm',
   fontWeight: 'medium',
   color: 'input.label',
-  letterSpacing: '[0.01em]',
+  letterSpacing: 'slightlyLoose',
   _disabled: {
     color: 'gray.400',
   },

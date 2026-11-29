@@ -9,7 +9,7 @@ export const skeleton_baseAnimated = css({
     '[linear-gradient(90deg, #E5E7EB 0%, #F3F4F6 50%, #E5E7EB 100%)]',
   backgroundSize: '[200% 100%]',
   animationName: 'shimmer',
-  animationDuration: '[1.5s]',
+  animationDuration: 'loading',
   animationIterationCount: 'infinite',
 });
 

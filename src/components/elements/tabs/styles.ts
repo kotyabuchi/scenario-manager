@@ -25,7 +25,9 @@ export const tabsList = cva({
       underline: {
         bg: 'transparent',
         borderRadius: '0',
-        borderBottom: '[2px solid #E5E7EB]',
+        borderBottomWidth: 'thin',
+        borderBottomStyle: 'solid',
+        borderBottomColor: '[#E5E7EB]',
         padding: '0',
       },
     },
@@ -57,7 +59,8 @@ export const tabsTrigger = cva({
   variants: {
     variant: {
       default: {
-        padding: '[0 16px]',
+        py: '0',
+        px: '4',
         height: '9',
         borderRadius: 'sm',
         _selected: {
@@ -67,7 +70,8 @@ export const tabsTrigger = cva({
         },
       },
       underline: {
-        padding: '[12px 16px]',
+        py: '3',
+        px: '4',
         height: 'auto',
         borderRadius: '0',
         _selected: {

@@ -14,7 +14,7 @@ export const textarea = cva({
     color: 'input.text',
     fontSize: 'sm',
     fontFamily: 'body',
-    outline: 'none',
+    outlineStyle: 'none',
     resize: 'vertical',
     minH: '[120px]',
     transitionProperty: 'common',
@@ -24,7 +24,8 @@ export const textarea = cva({
       bg: 'gray.200',
     },
     _focusVisible: {
-      outline: '[2px solid]',
+      outlineWidth: 'thin',
+      outlineStyle: 'solid',
       outlineColor: 'border.focus',
     },
     _placeholder: {
@@ -44,7 +45,8 @@ export const textarea = cva({
     hasError: {
       true: {
         bg: 'input.bgError',
-        outline: '[1px solid]',
+        outlineWidth: 'hairline',
+        outlineStyle: 'solid',
         outlineColor: 'input.errorBorder',
         _focusVisible: {
           outlineColor: 'input.errorBorder',

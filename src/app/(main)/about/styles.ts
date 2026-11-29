@@ -55,7 +55,8 @@ export const scenarioLink = css({
   textDecoration: 'underline',
   textUnderlineOffset: '[3px]',
   _focusVisible: {
-    outline: '[2px solid]',
+    outlineWidth: 'thin',
+    outlineStyle: 'solid',
     outlineColor: 'border.focus',
     outlineOffset: '[3px]',
   },

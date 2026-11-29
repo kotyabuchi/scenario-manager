@@ -103,7 +103,7 @@ export const addButton = css({
   bg: 'transparent',
   borderRadius: 'md',
   cursor: 'pointer',
-  borderWidth: '[1px]',
+  borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'transparent',
   transitionProperty: 'common',
@@ -134,7 +134,7 @@ export const deleteConfirm = css({
   p: '3',
   bg: 'error.subtle',
   borderRadius: 'lg',
-  borderWidth: '[1px]',
+  borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'red.200',
 });

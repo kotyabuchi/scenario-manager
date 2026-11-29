@@ -5,7 +5,9 @@ import { css } from '@/styled-system/css';
  */
 export const toggleGroupRoot = css({
   display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fit, minmax(40px, 1fr))',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(var(--spacing-10), 1fr))',
+  minWidth:
+    '[calc(var(--toggle-group-item-count) * var(--spacing-10) + var(--spacing-2))]',
   gap: '1',
   padding: '1',
   bg: 'gray.100',

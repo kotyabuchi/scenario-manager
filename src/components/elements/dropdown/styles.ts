@@ -29,7 +29,8 @@ export const dropdownTrigger = css({
     bg: 'gray.50',
   },
   _focusVisible: {
-    outline: '[2px solid]',
+    outlineWidth: 'thin',
+    outlineStyle: 'solid',
     outlineColor: 'border.focus',
     outlineOffset: '0.5',
   },
@@ -48,7 +49,7 @@ export const dropdownMenu = css({
   boxShadow: 'menu.default',
   p: '1',
   minW: '40',
-  zIndex: '[10]',
+  zIndex: 'localDropdown',
 });
 
 /**

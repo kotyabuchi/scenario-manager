@@ -38,7 +38,7 @@ const cardDate = css({
 
 const cardDatePending = css({
   bg: 'transparent',
-  borderWidth: '1px',
+  borderWidth: 'hairline',
   borderStyle: 'dashed',
   borderColor: 'border.subtle',
   color: 'text.secondary',

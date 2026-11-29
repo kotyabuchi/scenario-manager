@@ -97,7 +97,11 @@ export const Checkbox = ({
         })}
       >
         <ArkCheckbox.Indicator>
-          <Check size={14} color="#FFFFFF" />
+          <Check
+            size={14}
+            color="currentColor"
+            className={styles.checkboxIcon}
+          />
         </ArkCheckbox.Indicator>
       </ArkCheckbox.Control>
       {children && (

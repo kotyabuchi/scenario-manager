@@ -84,7 +84,10 @@ export const ToggleGroup = ({
       }}
       multiple={multiple}
       disabled={disabled}
-      style={{ minWidth: items.length * 40 + 8 }}
+      // biome-ignore lint/plugin: 項目数 × 40px に左右の余白 8px を足してグループの最小幅を決める。
+      style={
+        { '--toggle-group-item-count': items.length } as React.CSSProperties
+      }
       className={`${styles.toggleGroupRoot} ${className ?? ''}`}
     >
       {items.map((item) => (

@@ -30,7 +30,7 @@ export const nav = css({
   bg: 'bg.card',
   borderTopLeftRadius: '2xl',
   borderTopRightRadius: '2xl',
-  borderTopWidth: '1px',
+  borderTopWidth: 'hairline',
   borderTopStyle: 'solid',
   borderColor: 'border.paper',
   boxShadow: 'card.default',
@@ -94,7 +94,7 @@ export const fabWrapper = css({
 
 export const fab = css({
   position: 'relative',
-  zIndex: '[3]',
+  zIndex: 'floatingControl',
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
@@ -143,6 +143,7 @@ export const speedDial_overlay = cva({
     appearance: 'none',
     cursor: 'default',
     p: '0',
+    // biome-ignore lint/plugin: 下部ナビを閉じたときは背面を覆うボタンを完全に透明にする。
     opacity: '[0]',
     pointerEvents: 'none',
     transitionProperty: '[opacity]',
@@ -150,7 +151,11 @@ export const speedDial_overlay = cva({
   },
   variants: {
     visible: {
-      true: { opacity: '[1]', pointerEvents: 'auto' },
+      true: {
+        // biome-ignore lint/plugin: 下部ナビの展開時は、背景色に設定した暗さまでバックドロップを表示する。
+        opacity: '[1]',
+        pointerEvents: 'auto',
+      },
       false: {},
     },
   },
@@ -162,18 +167,19 @@ export const speedDial_menu = cva({
     position: 'absolute',
     bottom: '[calc(100% + 8px)]',
     left: '[50%]',
-    zIndex: '[1]',
+    zIndex: 'raised',
     width: '[min(300px,calc(100vw - 32px))]',
     maxH: '[60dvh]',
     overflowY: 'auto',
     px: '2',
     py: '1',
     bg: 'bg.card',
-    borderWidth: '1px',
+    borderWidth: 'hairline',
     borderStyle: 'solid',
     borderColor: 'border.paper',
     borderRadius: 'xl',
     boxShadow: 'card.default',
+    // biome-ignore lint/plugin: 下部ナビにメニューを格納するときは下方向への移動と同時にフェードアウトする。
     opacity: '[0]',
     visibility: 'hidden',
     pointerEvents: 'none',
@@ -185,6 +191,7 @@ export const speedDial_menu = cva({
   variants: {
     visible: {
       true: {
+        // biome-ignore lint/plugin: 下部ナビのメニューが所定の位置に着いたときに文字を完全に表示する。
         opacity: '[1]',
         visibility: 'visible',
         pointerEvents: 'auto',

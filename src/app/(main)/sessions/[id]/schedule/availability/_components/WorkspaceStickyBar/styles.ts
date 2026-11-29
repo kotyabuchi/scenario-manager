@@ -22,7 +22,7 @@ export const stickyBar = css({
 export const stickyBarInner = css({
   width: 'full',
   borderRadius: '2xl',
-  borderWidth: '1px',
+  borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'border.paper',
   bg: 'bg.card',

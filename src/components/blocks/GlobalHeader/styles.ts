@@ -181,7 +181,7 @@ export const authButton = cva({
     fontSize: 'sm',
     fontWeight: 'semibold',
     borderRadius: 'md',
-    borderWidth: '1px',
+    borderWidth: 'hairline',
     borderStyle: 'solid',
     borderColor: 'border.paper',
     cursor: 'pointer',
