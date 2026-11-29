@@ -1,12 +1,13 @@
 'use client';
 
 import { useOptimistic, useState, useTransition } from 'react';
-import { format } from 'date-fns';
+import { isSameDay } from 'date-fns';
 
 import { AvailabilityTimeBlockEditor } from './AvailabilityTimeBlockEditor';
 import { AvailabilityWorkspaceLayout } from './AvailabilityWorkspaceLayout';
 import { BaseAvailabilityCalendar } from './BaseAvailabilityCalendar';
 import { ConfirmSidebarContent } from './ConfirmSidebarContent';
+import { buildConfirmCalendarDays } from './calendarDays';
 import { SelectedTimeBlocksPanel } from './SelectedTimeBlocksPanel';
 import { SelectedTimeBlocksStickyBar } from './SelectedTimeBlocksStickyBar';
 import * as styles from './styles';
@@ -26,7 +27,6 @@ import { err, type Result } from '@/types/result';
 import type {
   AvailabilityTimeBlockInput,
   AvailabilityWorkspaceData,
-  CalendarDayBadge,
   ConfirmedScheduleTimeBlockRow,
   RecommendationGroup,
   RecommendationItem,
@@ -42,83 +42,8 @@ type ConfirmAvailabilityWorkspaceProps = {
     | Result<ConfirmedScheduleTimeBlockRow[]>;
 };
 
-const formatDateKey = (date: Date): string => format(date, 'yyyy-MM-dd');
-const getLocalDateKeyFromIso = (iso: string): string =>
-  format(new Date(iso), 'yyyy-MM-dd');
 const toBlockKey = (block: AvailabilityTimeBlockInput): string =>
   `${block.startAt}|${block.endAt}`;
-
-const buildConfirmDayBadges = (
-  workspaceData: AvailabilityWorkspaceData,
-  selectedTimeBlocks: AvailabilityTimeBlockInput[],
-  recommendationGroups: RecommendationGroup[],
-): CalendarDayBadge[] => {
-  const bucket = new Map<
-    string,
-    { markers: Set<string>; submissions: number; overlapStrong: number }
-  >();
-
-  const touch = (dateKey: string) => {
-    const existing = bucket.get(dateKey);
-    if (existing) {
-      return existing;
-    }
-    const created = {
-      markers: new Set<string>(),
-      submissions: 0,
-      overlapStrong: 0,
-    };
-    bucket.set(dateKey, created);
-    return created;
-  };
-
-  const allAvailability = [
-    ...workspaceData.myAvailabilityTimeBlocks.map((block) => ({
-      startAt: block.startAt,
-      endAt: block.endAt,
-      participantType: workspaceData.currentUserParticipantType,
-    })),
-    ...workspaceData.otherUserAvailabilityTimeBlocks.map((block) => ({
-      startAt: block.startAt,
-      endAt: block.endAt,
-      participantType: block.participantType,
-    })),
-  ];
-
-  for (const block of allAvailability) {
-    const item = touch(getLocalDateKeyFromIso(block.startAt));
-    item.submissions += 1;
-    item.overlapStrong += 1;
-    item.markers.add(
-      block.participantType === 'SPECTATOR' ? '#f59e0b' : '#60a5fa',
-    );
-  }
-
-  for (const group of recommendationGroups) {
-    for (const recommendation of group.items) {
-      for (const block of recommendation.timeBlocks) {
-        const item = touch(getLocalDateKeyFromIso(block.startAt));
-        item.markers.add(group.group === 'all_users' ? '#10b981' : '#a855f7');
-      }
-    }
-  }
-
-  for (const block of selectedTimeBlocks) {
-    const item = touch(getLocalDateKeyFromIso(block.startAt));
-    item.markers.add('#0ea5e9');
-  }
-
-  return [...bucket.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([dateKey, value]) => ({
-      dateKey,
-      markers: [...value.markers],
-      counts: {
-        submissions: value.submissions,
-        overlapStrong: value.overlapStrong,
-      },
-    }));
-};
 
 const normalizeTimeBlocks = (
   timeBlocks: AvailabilityTimeBlockInput[],
@@ -203,11 +128,7 @@ export const ConfirmAvailabilityWorkspace = ({
     () => new Set(),
   );
 
-  const dayBadges = buildConfirmDayBadges(
-    workspaceData,
-    selectedTimeBlocks,
-    recommendationGroups,
-  );
+  const days = buildConfirmCalendarDays(workspaceData, selectedTimeBlocks);
 
   const addTimeBlock = (
     block: AvailabilityTimeBlockInput,
@@ -271,10 +192,8 @@ export const ConfirmAvailabilityWorkspace = ({
         (count, group) =>
           count +
           group.items.filter((item) =>
-            item.timeBlocks.some(
-              (block) =>
-                getLocalDateKeyFromIso(block.startAt) ===
-                formatDateKey(selectedDate),
+            item.timeBlocks.some((block) =>
+              isSameDay(block.startAt, selectedDate),
             ),
           ).length,
         0,
@@ -302,9 +221,10 @@ export const ConfirmAvailabilityWorkspace = ({
         <BaseAvailabilityCalendar
           selectedDate={selectedDate}
           onSelectDate={setSelectedDate}
-          dayBadges={dayBadges}
+          days={days}
+          legend="confirm"
           title="日程確定カレンダー"
-          helperText="日単位で提出密度を見つつ、右側のおすすめ候補をクリックして確定日程を選びます。"
+          helperText="日ごとに参加できる必須参加者の人数を確認できます。"
         />
       }
       selectedTimeBlocksSection={(() => {

@@ -1,11 +1,12 @@
 'use client';
 
 import { useOptimistic, useState, useTransition } from 'react';
-import { format } from 'date-fns';
+import { isSameDay } from 'date-fns';
 
 import { AvailabilityTimeBlockEditor } from './AvailabilityTimeBlockEditor';
 import { AvailabilityWorkspaceLayout } from './AvailabilityWorkspaceLayout';
 import { BaseAvailabilityCalendar } from './BaseAvailabilityCalendar';
+import { buildSubmitCalendarDays } from './calendarDays';
 import { SelectedTimeBlocksPanel } from './SelectedTimeBlocksPanel';
 import { SelectedTimeBlocksStickyBar } from './SelectedTimeBlocksStickyBar';
 import { SubmitSidebarContent } from './SubmitSidebarContent';
@@ -24,7 +25,6 @@ import type {
   AvailabilityTimeBlockInput,
   AvailabilityTimeBlockRow,
   AvailabilityWorkspaceData,
-  CalendarDayBadge,
 } from '../interface';
 
 type SubmitAvailabilityWorkspaceProps = {
@@ -34,61 +34,6 @@ type SubmitAvailabilityWorkspaceProps = {
   ) =>
     | Promise<Result<AvailabilityTimeBlockRow[]>>
     | Result<AvailabilityTimeBlockRow[]>;
-};
-
-const formatDateKey = (date: Date): string => format(date, 'yyyy-MM-dd');
-
-const getLocalDateKeyFromIso = (iso: string): string =>
-  format(new Date(iso), 'yyyy-MM-dd');
-
-const buildDayBadges = (
-  myTimeBlocks: AvailabilityTimeBlockInput[],
-  otherTimeBlocks: AvailabilityWorkspaceData['otherUserAvailabilityTimeBlocks'],
-): CalendarDayBadge[] => {
-  const bucket = new Map<
-    string,
-    { submissions: number; markers: Set<string>; userIds: Set<string> }
-  >();
-
-  const touch = (dateKey: string) => {
-    const existing = bucket.get(dateKey);
-    if (existing) {
-      return existing;
-    }
-    const created = {
-      submissions: 0,
-      markers: new Set<string>(),
-      userIds: new Set<string>(),
-    };
-    bucket.set(dateKey, created);
-    return created;
-  };
-
-  for (const block of myTimeBlocks) {
-    const target = touch(getLocalDateKeyFromIso(block.startAt));
-    target.submissions += 1;
-    target.markers.add('#10b981');
-  }
-
-  for (const block of otherTimeBlocks) {
-    const target = touch(getLocalDateKeyFromIso(block.startAt));
-    target.submissions += 1;
-    target.userIds.add(block.userId);
-    target.markers.add(
-      block.participantType === 'SPECTATOR' ? '#f59e0b' : '#60a5fa',
-    );
-  }
-
-  return [...bucket.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([dateKey, value]) => ({
-      dateKey,
-      markers: [...value.markers],
-      counts: {
-        submissions: value.submissions,
-        overlapStrong: value.userIds.size,
-      },
-    }));
 };
 
 const validateNonOverlappingInsert = (
@@ -141,7 +86,7 @@ export const SubmitAvailabilityWorkspace = ({
         !isSameTimeBlock(block, serverTimeBlocks[index]),
     );
 
-  const dayBadges = buildDayBadges(
+  const days = buildSubmitCalendarDays(
     draftTimeBlocks,
     workspaceData.otherUserAvailabilityTimeBlocks,
   );
@@ -197,10 +142,8 @@ export const SubmitAvailabilityWorkspace = ({
   };
 
   const selectedDateTimeBlockCount = selectedDate
-    ? draftTimeBlocks.filter(
-        (block) =>
-          getLocalDateKeyFromIso(block.startAt) === formatDateKey(selectedDate),
-      ).length
+    ? draftTimeBlocks.filter((block) => isSameDay(block.startAt, selectedDate))
+        .length
     : draftTimeBlocks.length;
 
   const sidebarContent = (
@@ -221,7 +164,8 @@ export const SubmitAvailabilityWorkspace = ({
         <BaseAvailabilityCalendar
           selectedDate={selectedDate}
           onSelectDate={setSelectedDate}
-          dayBadges={dayBadges}
+          days={days}
+          legend="submit"
           title="スケジュールカレンダー"
           helperText="選択日の他ユーザーのスケジュールを右側で確認し、同じ時間帯をクリックで追加できます。"
         />
