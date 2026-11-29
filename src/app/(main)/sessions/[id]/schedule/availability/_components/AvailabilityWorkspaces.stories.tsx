@@ -4,23 +4,14 @@ import { ConfirmAvailabilityWorkspace } from './ConfirmAvailabilityWorkspace';
 import { SubmitAvailabilityWorkspace } from './SubmitAvailabilityWorkspace';
 import * as styles from './styles';
 
-import {
-  BottomNavSlotProvider,
-  useBottomNavSlotTarget,
-} from '@/hooks/useBottomNavSlot';
 import { buildScheduleMembers } from '@/lib/availability/scheduleMembers';
 
 import type { Meta, StoryObj } from '@storybook/react';
+import type { ComponentProps } from 'react';
 import type {
   AvailabilityWorkspaceData,
   RecommendationGroup,
 } from '../interface';
-
-/** Storybook/テスト用: BottomNavSlotPortal の描画先を提供する */
-const BottomNavSlotTargetStub = () => {
-  const ref = useBottomNavSlotTarget();
-  return <div ref={ref} />;
-};
 
 // カレンダーの候補がStorybookの閲覧時点で過去にならないようにする。
 const STORY_YEAR = new Date().getFullYear() + 1;
@@ -249,7 +240,16 @@ const recommendationGroupsBase: RecommendationGroup[] = [
   },
 ];
 
-const meta = {
+type WorkspaceStoryArgs = Pick<
+  ComponentProps<typeof SubmitAvailabilityWorkspace>,
+  'onSaveTimeBlocks'
+> &
+  Pick<
+    ComponentProps<typeof ConfirmAvailabilityWorkspace>,
+    'onConfirmTimeBlocks'
+  >;
+
+const meta: Meta<WorkspaceStoryArgs> = {
   title: 'Pages/Sessions/日程調整/Components/AvailabilityWorkspaces',
   tags: ['autodocs'],
   parameters: {
@@ -257,34 +257,37 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <BottomNavSlotProvider>
-        <div className={styles.storyCanvas}>
-          <div className={styles.storyCanvas_content}>
-            <Story />
-          </div>
+      <div className={styles.storyCanvas}>
+        <div className={styles.storyCanvas_content}>
+          <Story />
         </div>
-        <BottomNavSlotTargetStub />
-      </BottomNavSlotProvider>
+      </div>
     ),
   ],
-} satisfies Meta;
+};
 
 export default meta;
 
 type Story = StoryObj<typeof meta>;
 
 export const Submit: Story = {
-  render: () => {
+  render: ({ onSaveTimeBlocks }) => {
     const data = useMemo(
       () => buildStoryWorkspaceData(workspaceDataBase.currentUserId),
       [],
     );
-    return <SubmitAvailabilityWorkspace workspaceData={data} />;
+    return (
+      <SubmitAvailabilityWorkspace
+        workspaceData={data}
+        cancelHref="/sessions"
+        onSaveTimeBlocks={onSaveTimeBlocks}
+      />
+    );
   },
 };
 
 export const Confirm: Story = {
-  render: () => {
+  render: ({ onConfirmTimeBlocks }) => {
     const data = useMemo(
       () => buildStoryWorkspaceData('01JUSERKEEPER0000000000001'),
       [],
@@ -293,7 +296,9 @@ export const Confirm: Story = {
     return (
       <ConfirmAvailabilityWorkspace
         workspaceData={data}
+        cancelHref="/sessions"
         recommendationGroups={groups}
+        onConfirmTimeBlocks={onConfirmTimeBlocks}
       />
     );
   },

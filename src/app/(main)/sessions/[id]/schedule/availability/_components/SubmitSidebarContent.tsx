@@ -15,7 +15,6 @@ type SubmitSidebarContentProps = {
   myTimeBlocks: AvailabilityTimeBlockInput[];
   otherUserTimeBlocks: AvailabilityTimeBlockWithUser[];
   onClickTimeBlock: (timeBlock: AvailabilityTimeBlockInput) => void;
-  errorMessage?: string | null;
 };
 
 type GroupedTimeBlock = {
@@ -76,7 +75,6 @@ export const SubmitSidebarContent = ({
   myTimeBlocks,
   otherUserTimeBlocks,
   onClickTimeBlock,
-  errorMessage,
 }: SubmitSidebarContentProps) => {
   const grouped = groupTimeBlocks(otherUserTimeBlocks);
 
@@ -93,10 +91,6 @@ export const SubmitSidebarContent = ({
           {grouped.length}件
         </span>
       </div>
-
-      {errorMessage ? (
-        <p className={styles.messageBox({ tone: 'error' })}>{errorMessage}</p>
-      ) : null}
 
       {grouped.length === 0 ? (
         <div className={styles.emptyState}>

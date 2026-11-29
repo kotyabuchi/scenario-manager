@@ -13,8 +13,7 @@ import type { ReactNode } from 'react';
 type AvailabilityWorkspaceLayoutProps = {
   calendarSection: ReactNode;
   selectedTimeBlocksSection: ReactNode;
-  desktopSidebarSection: ReactNode;
-  mobileSidebarSection: ReactNode;
+  sidebarSection: ReactNode;
   mobileSidebarTitle: string;
   mobileSidebarOpen: boolean;
   onMobileSidebarOpenChange: (open: boolean) => void;
@@ -24,8 +23,7 @@ type AvailabilityWorkspaceLayoutProps = {
 export const AvailabilityWorkspaceLayout = ({
   calendarSection,
   selectedTimeBlocksSection,
-  desktopSidebarSection,
-  mobileSidebarSection,
+  sidebarSection,
   mobileSidebarTitle,
   mobileSidebarOpen,
   onMobileSidebarOpenChange,
@@ -36,21 +34,25 @@ export const AvailabilityWorkspaceLayout = ({
   return (
     <>
       <div className={styles.workspace}>
-        <div className={styles.leftColumn}>
-          <section className={styles.card}>
-            <div className={styles.cardBody}>{calendarSection}</div>
-          </section>
+        <div className={styles.workspaceMain}>
+          <div className={styles.workspacePanels}>
+            <div className={styles.workspacePanel}>{calendarSection}</div>
+            <div className={styles.workspacePanel}>
+              {selectedTimeBlocksSection}
+            </div>
+          </div>
 
-          <section className={styles.card}>
-            <div className={styles.cardBody}>{selectedTimeBlocksSection}</div>
-          </section>
+          {stickyBar}
         </div>
 
-        <div className={styles.desktopSidebar}>
-          <section className={styles.card}>
-            <div className={styles.cardBody}>{desktopSidebarSection}</div>
-          </section>
-        </div>
+        <aside
+          className={styles.desktopSidebar}
+          aria-label={mobileSidebarTitle}
+        >
+          <div className={styles.card}>
+            <div className={styles.cardBody}>{sidebarSection}</div>
+          </div>
+        </aside>
       </div>
 
       <Dialog.Root
@@ -78,15 +80,11 @@ export const AvailabilityWorkspaceLayout = ({
                   <ModalCloseButton />
                 </Dialog.CloseTrigger>
               </header>
-              <div className={styles.mobileDrawerBody}>
-                {mobileSidebarSection}
-              </div>
+              <div className={styles.mobileDrawerBody}>{sidebarSection}</div>
             </Dialog.Content>
           </Dialog.Positioner>
         </Portal>
       </Dialog.Root>
-
-      {stickyBar}
     </>
   );
 };

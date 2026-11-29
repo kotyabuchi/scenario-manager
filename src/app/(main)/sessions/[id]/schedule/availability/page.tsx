@@ -100,11 +100,17 @@ export default async function AvailabilityPage({
 
   return (
     <div className={styles.pageContainer}>
-      <PageHeader backHref={detailReturnTo} title="スケジュールを提出" />
-
       <div className={styles.mainContent}>
+        <PageHeader
+          backHref={detailReturnTo}
+          backLabel={workspaceResult.data.sessionName}
+          title="スケジュールの提出"
+          description="参加できる時間を出すと、GMが日程を決めやすくなります"
+        />
+
         <SubmitAvailabilityWorkspace
           workspaceData={workspaceResult.data}
+          cancelHref={detailReturnTo}
           onSaveTimeBlocks={saveTimeBlocksServerAction}
         />
       </div>

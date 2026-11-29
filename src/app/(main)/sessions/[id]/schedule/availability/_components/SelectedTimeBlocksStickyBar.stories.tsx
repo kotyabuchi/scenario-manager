@@ -1,18 +1,8 @@
 import { SelectedTimeBlocksStickyBar } from './SelectedTimeBlocksStickyBar';
-
-import {
-  BottomNavSlotProvider,
-  useBottomNavSlotTarget,
-} from '@/hooks/useBottomNavSlot';
+import * as styles from './styles';
 
 import type { Meta, StoryObj } from '@storybook/react';
 import type { AvailabilityTimeBlockInput } from '../interface';
-
-/** Storybook/テスト用: BottomNavSlotPortal の描画先を提供する */
-const BottomNavSlotTargetStub = () => {
-  const ref = useBottomNavSlotTarget();
-  return <div ref={ref} />;
-};
 
 const sampleTimeBlocks: AvailabilityTimeBlockInput[] = [
   {
@@ -34,16 +24,15 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <BottomNavSlotProvider>
-        <div style={{ minHeight: '200px', padding: 24, background: '#eef2f5' }}>
+      <div className={styles.storyCanvas}>
+        <div className={styles.storyCanvas_content}>
           <Story />
         </div>
-        <BottomNavSlotTargetStub />
-      </BottomNavSlotProvider>
+      </div>
     ),
   ],
   args: {
-    primaryActionLabel: 'スケジュールを提出',
+    primaryActionLabel: '提出を保存',
     minPlaytimeMinutes: 360,
   },
 } satisfies Meta<typeof SelectedTimeBlocksStickyBar>;
@@ -56,7 +45,9 @@ export const Default: Story = {
   name: 'Default（選択済みブロックあり）',
   args: {
     timeBlocks: sampleTimeBlocks,
-    sidebarToggleLabel: '選択中の日程',
+    cancelHref: '/sessions',
+    statusText: '未保存の変更があります',
+    sidebarToggleLabel: '他の人のスケジュール',
     sidebarOpen: false,
     primaryDisabled: false,
   },
@@ -66,8 +57,26 @@ export const Empty: Story = {
   name: 'Empty（タイムブロックなし）',
   args: {
     timeBlocks: [],
-    sidebarToggleLabel: '選択中の日程',
-    sidebarOpen: false,
     primaryDisabled: true,
+  },
+};
+
+export const SaveError: Story = {
+  name: '保存に失敗',
+  args: {
+    ...Default.args,
+    statusText: undefined,
+    errorText: 'スケジュールを保存できませんでした。再度お試しください。',
+  },
+};
+
+export const ConfirmError: Story = {
+  name: '日程の確定に失敗',
+  args: {
+    ...Default.args,
+    primaryActionLabel: '日程を確定',
+    sidebarToggleLabel: 'おすすめ',
+    statusText: undefined,
+    errorText: '日程を確定できませんでした。再度お試しください。',
   },
 };

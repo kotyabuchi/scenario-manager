@@ -15,19 +15,30 @@ export const storyCanvas_content = css({
 export const workspace = css({
   display: 'grid',
   gap: '4',
-  pb: '[84px]',
   md: {
     gridTemplateColumns: 'minmax(0, 1fr) 360px',
-    alignItems: 'start',
     gap: '6',
-    pb: '0',
   },
 });
 
-export const leftColumn = css({
-  display: 'grid',
+export const workspaceMain = css({
+  display: 'flex',
+  flexDirection: 'column',
+  minW: '0',
+  containerType: 'inline-size',
   gap: '4',
 });
+
+export const workspacePanels = css({
+  display: 'grid',
+  alignItems: 'start',
+  gap: '4',
+  '@container (min-width: 640px)': {
+    gridTemplateColumns: 'minmax(0, 3fr) minmax(0, 2fr)',
+  },
+});
+
+export const workspacePanel = cx(sectionSurface, css({ minW: '0' }));
 
 export const card = cx(
   sectionSurface,
@@ -62,6 +73,7 @@ export const cardBody = css({
 
 export const desktopSidebar = css({
   display: 'none',
+  alignSelf: 'start',
   md: {
     display: 'block',
   },
@@ -71,13 +83,6 @@ export const mobileOnly = css({
   display: 'block',
   md: {
     display: 'none',
-  },
-});
-
-export const desktopOnly = css({
-  display: 'none',
-  md: {
-    display: 'block',
   },
 });
 
@@ -346,23 +351,42 @@ export const miniButton = css({
 });
 
 export const stickyBar = css({
-  p: '3',
-  bg: '[linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,0.92) 18%, rgba(255,255,255,1) 42%)]',
-  backdropFilter: '[blur(8px)]',
+  position: 'sticky',
+  bottom: { base: '[var(--mobile-bottom-nav-offset, 0px)]', md: '0' },
+  transitionProperty: '[bottom]',
+  transitionDuration: 'normal',
+  transitionTimingFunction: 'ease-out',
+  zIndex: 'sticky',
+  width: 'full',
+  mt: 'auto',
+  py: '2',
 });
 
 export const stickyBarInner = css({
-  maxW: '[920px]',
-  mx: 'auto',
+  width: 'full',
   borderRadius: '2xl',
   borderWidth: '1px',
   borderStyle: 'solid',
-  borderColor: 'gray.100',
-  bg: 'white',
-  boxShadow: 'lg',
+  borderColor: 'border.paper',
+  bg: 'bg.card',
+  boxShadow: 'card.default',
   p: '3',
-  display: 'grid',
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  justifyContent: 'space-between',
   gap: '3',
+});
+
+export const stickySummary = css({
+  minW: '0',
+  flexGrow: '1',
+  flexBasis: { base: 'full', md: '[auto]' },
+  display: 'flex',
+  alignItems: 'center',
+  flexWrap: 'wrap',
+  columnGap: '3',
+  rowGap: '1',
 });
 
 export const stickySummaryRow = css({
@@ -386,9 +410,35 @@ export const stickySummaryStrong = css({
 });
 
 export const stickyActions = css({
-  display: 'grid',
-  gridTemplateColumns: '1fr auto',
+  display: 'flex',
+  flexWrap: 'wrap',
+  justifyContent: 'flex-end',
+  alignItems: 'center',
+  flexGrow: '1',
   gap: '2',
+});
+
+export const stickyStatus = css({
+  fontSize: 'xs',
+  fontWeight: 'semibold',
+  color: 'text.body',
+  overflowWrap: 'anywhere',
+  '&:empty': { position: 'absolute' },
+});
+
+export const stickyError = css({
+  display: 'flex',
+  alignItems: 'flex-start',
+  gap: '2',
+  px: '2',
+  py: '1',
+  rounded: 'md',
+  bg: 'bg.error',
+  color: 'error.text',
+  fontSize: 'xs',
+  fontWeight: 'semibold',
+  overflowWrap: 'anywhere',
+  '& svg': { flexShrink: '0', fontSize: 'md' },
 });
 
 export const sectionStack = css({
@@ -433,6 +483,7 @@ export const helperText = css({
 });
 
 export const fieldset = css({
+  containerType: 'inline-size',
   display: 'grid',
   gap: '2',
 });
@@ -441,14 +492,15 @@ export const fieldRow = css({
   display: 'grid',
   gridTemplateColumns: '1fr',
   gap: '2',
-  sm: {
-    gridTemplateColumns: '1fr 1fr auto',
+  '@container (min-width: 480px)': {
+    gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr) auto',
     alignItems: 'end',
   },
 });
 
 export const fieldLabel = css({
   display: 'grid',
+  minW: '0',
   gap: '1',
   fontSize: 'xs',
   color: 'gray.700',
@@ -457,6 +509,7 @@ export const fieldLabel = css({
 
 export const input = css({
   width: 'full',
+  minW: '0',
   minH: '[40px]',
   px: '3',
   py: '2',
@@ -616,35 +669,14 @@ export const recommendationGroupNote = css({
   rounded: 'md',
 });
 
-export const messageBox = cva({
-  base: {
-    rounded: 'lg',
-    px: '3',
-    py: '2.5',
-    fontSize: 'sm',
-    borderWidth: '1px',
-    borderStyle: 'solid',
-  },
-  variants: {
-    tone: {
-      neutral: {
-        bg: 'gray.50',
-        color: 'gray.700',
-        borderColor: 'gray.100',
-      },
-      error: {
-        bg: 'red.50',
-        color: 'red.700',
-        borderColor: 'red.200',
-      },
-      success: {
-        bg: 'green.50',
-        color: 'green.700',
-        borderColor: 'green.200',
-      },
-    },
-  },
-  defaultVariants: {
-    tone: 'neutral',
-  },
+export const recommendationError = css({
+  rounded: 'lg',
+  px: '3',
+  py: '2.5',
+  fontSize: 'sm',
+  borderWidth: '1px',
+  borderStyle: 'solid',
+  bg: 'bg.error',
+  color: 'error.text',
+  borderColor: 'border.error',
 });

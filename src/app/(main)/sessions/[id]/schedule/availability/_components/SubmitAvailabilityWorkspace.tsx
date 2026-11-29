@@ -13,14 +13,14 @@ import { SubmitSidebarContent } from './SubmitSidebarContent';
 import * as styles from './styles';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
-import { Button } from '@/components/elements/button/button';
 import {
   isOverlappingTimeBlock,
   isSameTimeBlock,
   sortTimeBlocksByStart,
 } from '@/lib/availability/timeBlockUtils';
-import { err, type Result } from '@/types/result';
+import { err, ok, type Result } from '@/types/result';
 
+import type { Route } from 'next';
 import type {
   AvailabilityTimeBlockInput,
   AvailabilityTimeBlockRow,
@@ -29,11 +29,14 @@ import type {
 
 type SubmitAvailabilityWorkspaceProps = {
   workspaceData: AvailabilityWorkspaceData;
-  onSaveTimeBlocks?: (
-    timeBlocks: AvailabilityTimeBlockInput[],
-  ) =>
-    | Promise<Result<AvailabilityTimeBlockRow[]>>
-    | Result<AvailabilityTimeBlockRow[]>;
+  cancelHref: Route<string>;
+  onSaveTimeBlocks?:
+    | ((
+        timeBlocks: AvailabilityTimeBlockInput[],
+      ) =>
+        | Promise<Result<AvailabilityTimeBlockRow[]>>
+        | Result<AvailabilityTimeBlockRow[]>)
+    | undefined;
 };
 
 const validateNonOverlappingInsert = (
@@ -57,6 +60,7 @@ const validateNonOverlappingInsert = (
 
 export const SubmitAvailabilityWorkspace = ({
   workspaceData,
+  cancelHref,
   onSaveTimeBlocks,
 }: SubmitAvailabilityWorkspaceProps) => {
   const serverTimeBlocks = sortTimeBlocksByStart(
@@ -72,10 +76,7 @@ export const SubmitAvailabilityWorkspace = ({
     serverTimeBlocks[0] ? new Date(serverTimeBlocks[0].startAt) : new Date(),
   );
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [message, setMessage] = useState<{
-    tone: 'success' | 'error';
-    text: string;
-  } | null>(null);
+  const [saveFeedback, setSaveFeedback] = useState<Result<string, string>>();
   const [isPending, startTransition] = useTransition();
 
   const isDirty =
@@ -85,6 +86,15 @@ export const SubmitAvailabilityWorkspace = ({
         !serverTimeBlocks[index] ||
         !isSameTimeBlock(block, serverTimeBlocks[index]),
     );
+  const statusText = saveFeedback?.success
+    ? saveFeedback.data
+    : !saveFeedback && isDirty
+      ? '未保存の変更があります'
+      : undefined;
+  const errorText =
+    saveFeedback?.success === false
+      ? `スケジュールを保存できませんでした。${saveFeedback.error}`
+      : undefined;
 
   const days = buildSubmitCalendarDays(
     draftTimeBlocks,
@@ -99,7 +109,7 @@ export const SubmitAvailabilityWorkspace = ({
 
     setDraftTimeBlocks(result.data);
     setSelectedDate(new Date(block.startAt));
-    setMessage(null);
+    setSaveFeedback(undefined);
     return { ok: true as const };
   };
 
@@ -110,7 +120,7 @@ export const SubmitAvailabilityWorkspace = ({
       setDraftTimeBlocks((prev) =>
         sortTimeBlocksByStart(prev.filter((b) => !isSameTimeBlock(b, block))),
       );
-      setMessage(null);
+      setSaveFeedback(undefined);
       return;
     }
     addTimeBlock(block);
@@ -122,22 +132,25 @@ export const SubmitAvailabilityWorkspace = ({
     }
 
     if (!onSaveTimeBlocks) {
-      setMessage({
-        tone: 'success',
-        text: 'Storybookモードのため保存は実行していません。',
-      });
+      setSaveFeedback(ok('Storybookモードのため保存は実行していません。'));
       return;
     }
 
+    setSaveFeedback(undefined);
     startTransition(async () => {
       setOptimisticTimeBlocks(draftTimeBlocks);
-      const result = await onSaveTimeBlocks(draftTimeBlocks);
-      if (!result.success) {
-        setMessage({ tone: 'error', text: result.error.message });
+      try {
+        const result = await onSaveTimeBlocks(draftTimeBlocks);
+        if (!result.success) {
+          setSaveFeedback(err(result.error.message));
+          return;
+        }
+      } catch {
+        setSaveFeedback(err('再度お試しください。'));
         return;
       }
       markSessionListsDirty();
-      setMessage({ tone: 'success', text: 'スケジュールを保存しました。' });
+      setSaveFeedback(ok('スケジュールを保存しました。'));
     });
   };
 
@@ -151,7 +164,6 @@ export const SubmitAvailabilityWorkspace = ({
       myTimeBlocks={draftTimeBlocks}
       otherUserTimeBlocks={workspaceData.otherUserAvailabilityTimeBlocks}
       onClickTimeBlock={toggleTimeBlock}
-      errorMessage={message?.tone === 'error' ? message.text : null}
     />
   );
 
@@ -177,11 +189,6 @@ export const SubmitAvailabilityWorkspace = ({
             onAddTimeBlock={addTimeBlock}
             disabled={isPending}
           />
-          {message ? (
-            <p className={styles.messageBox({ tone: message.tone })}>
-              {message.text}
-            </p>
-          ) : null}
           <div
             className={styles.pendingSection({ pending: isPending })}
             aria-busy={isPending}
@@ -191,28 +198,17 @@ export const SubmitAvailabilityWorkspace = ({
               timeBlocks={draftTimeBlocks}
               minPlaytimeMinutes={workspaceData.minPlaytimeMinutes}
               emptyMessage="まだスケジュールがありません。右側からコピーするか、上のフォームで追加してください。"
-              onRemoveTimeBlock={(index) =>
+              onRemoveTimeBlock={(index) => {
                 setDraftTimeBlocks((prev) =>
                   prev.filter((_, currentIndex) => currentIndex !== index),
-                )
-              }
+                );
+                setSaveFeedback(undefined);
+              }}
             />
-          </div>
-          <div className={styles.desktopOnly}>
-            <Button
-              type="button"
-              status="primary"
-              onClick={handleSave}
-              disabled={isPending || !isDirty}
-              width="full"
-            >
-              {isPending ? '保存中...' : '提出を保存'}
-            </Button>
           </div>
         </div>
       }
-      desktopSidebarSection={sidebarContent}
-      mobileSidebarSection={sidebarContent}
+      sidebarSection={sidebarContent}
       stickyBar={
         <SelectedTimeBlocksStickyBar
           timeBlocks={draftTimeBlocks}
@@ -220,6 +216,9 @@ export const SubmitAvailabilityWorkspace = ({
           primaryActionLabel={isPending ? '保存中...' : '提出を保存'}
           onPrimaryAction={handleSave}
           primaryDisabled={isPending || !isDirty}
+          cancelHref={cancelHref}
+          statusText={statusText}
+          errorText={errorText}
           sidebarToggleLabel={`他の人のスケジュール (${selectedDateTimeBlockCount})`}
           onToggleSidebar={() => setMobileSidebarOpen((open) => !open)}
           sidebarOpen={mobileSidebarOpen}

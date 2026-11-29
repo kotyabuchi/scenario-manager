@@ -90,11 +90,3 @@ export const Empty: Story = {
     otherUserTimeBlocks: [],
   },
 };
-
-export const WithError: Story = {
-  args: {
-    myTimeBlocks,
-    otherUserTimeBlocks,
-    errorMessage: '保存中にエラーが発生しました。再度お試しください。',
-  },
-};

@@ -2,7 +2,6 @@ import { BottomNav } from './BottomNav';
 
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { AuthProvider } from '@/context';
-import { BottomNavSlotProvider } from '@/hooks/useBottomNavSlot';
 import { styled } from '@/styled-system/jsx';
 
 import type { Meta, StoryObj } from '@storybook/react';
@@ -23,11 +22,9 @@ const meta = {
     (Story) => (
       <AuthProvider initialUser={null} initialDiscordMeta={null}>
         <AuthPromptProvider>
-          <BottomNavSlotProvider>
-            <styled.div minHeight="[844px]" bg="bg.page">
-              <Story />
-            </styled.div>
-          </BottomNavSlotProvider>
+          <styled.div minHeight="[844px]" bg="bg.page">
+            <Story />
+          </styled.div>
         </AuthPromptProvider>
       </AuthProvider>
     ),

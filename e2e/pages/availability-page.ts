@@ -29,26 +29,31 @@ export class AvailabilityPage extends BasePage {
     // ページヘッダー
     this.pageTitle = page.getByRole('heading', {
       level: 1,
-      name: 'スケジュールを提出',
+      name: 'スケジュールの提出',
+      exact: true,
     });
 
     // スケジュール入力
     this.startInput = page.getByLabel('開始');
     this.endInput = page.getByLabel('終了');
-    this.addButton = page.getByRole('button', { name: '追加' });
-    this.editorErrorAlert = page.getByRole('alert');
+    this.addButton = page.getByRole('button', { name: '追加', exact: true });
+    this.editorErrorAlert = page
+      .getByRole('region', { name: 'スケジュールを追加', exact: true })
+      .getByRole('alert');
 
     // 保存
-    this.saveButton = page.getByRole('button', { name: /提出を保存/ });
-    this.successMessage = page.getByText('スケジュールを保存しました。');
+    const actionBar = page.getByRole('region', { name: '選択内容と操作' });
+    this.saveButton = actionBar.getByRole('button', {
+      name: '提出を保存',
+      exact: true,
+    });
+    this.successMessage = actionBar.getByText('スケジュールを保存しました。', {
+      exact: true,
+    });
 
     // 状態表示
     this.emptyScheduleMessage = page.getByText('まだスケジュールがありません');
-    // aria-live="polite" 内のスケジュール件数に限定し strict mode violation を回避
-    this.scheduleCountText = page
-      .locator('[aria-live="polite"]')
-      .getByText(/\d+件/)
-      .first();
+    this.scheduleCountText = actionBar.getByText(/^\d+件 \/ 合計/);
   }
 
   /** スケジュール提出ページに遷移 */
@@ -63,21 +68,8 @@ export class AvailabilityPage extends BasePage {
     await this.addButton.click();
   }
 
-  /**
-   * スケジュール提出を保存する
-   *
-   * 「提出を保存」ボタンはモバイル用 StickyBar 内にあり、
-   * デスクトップ幅（md以上）では display:none のため、
-   * 一時的にビューポートをモバイル幅に切り替えてクリックする。
-   */
+  /** スケジュールの提出を保存する */
   async save() {
-    const viewport = this.page.viewportSize();
-    await this.page.setViewportSize({ width: 375, height: 812 });
-    // devツールのオーバーレイがポインタイベントを遮る場合があるため
-    // dispatchEvent で直接イベントを発火させる
-    await this.saveButton.dispatchEvent('click');
-    if (viewport) {
-      await this.page.setViewportSize(viewport);
-    }
+    await this.saveButton.click();
   }
 }

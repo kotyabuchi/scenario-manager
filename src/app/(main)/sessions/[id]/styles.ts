@@ -1417,7 +1417,7 @@ export const detailFooter = css({
   borderColor: 'lightGreen.border',
   borderBottomRadius: '2xl',
   position: 'sticky',
-  bottom: { base: '[calc(104px + env(safe-area-inset-bottom))]', md: '0' },
+  bottom: { base: '[var(--mobile-bottom-nav-height)]', md: '0' },
   zIndex: 'sticky',
   shadow: 'header.default',
 });

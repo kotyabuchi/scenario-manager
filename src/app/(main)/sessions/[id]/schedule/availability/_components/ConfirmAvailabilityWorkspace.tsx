@@ -22,8 +22,9 @@ import {
   isSameTimeBlock,
   sortTimeBlocksByStart,
 } from '@/lib/availability/timeBlockUtils';
-import { err, type Result } from '@/types/result';
+import { err, ok, type Result } from '@/types/result';
 
+import type { Route } from 'next';
 import type {
   AvailabilityTimeBlockInput,
   AvailabilityWorkspaceData,
@@ -34,12 +35,15 @@ import type {
 
 type ConfirmAvailabilityWorkspaceProps = {
   workspaceData: AvailabilityWorkspaceData;
+  cancelHref: Route<string>;
   recommendationGroups: RecommendationGroup[];
-  onConfirmTimeBlocks?: (
-    timeBlocks: AvailabilityTimeBlockInput[],
-  ) =>
-    | Promise<Result<ConfirmedScheduleTimeBlockRow[]>>
-    | Result<ConfirmedScheduleTimeBlockRow[]>;
+  onConfirmTimeBlocks?:
+    | ((
+        timeBlocks: AvailabilityTimeBlockInput[],
+      ) =>
+        | Promise<Result<ConfirmedScheduleTimeBlockRow[]>>
+        | Result<ConfirmedScheduleTimeBlockRow[]>)
+    | undefined;
 };
 
 const toBlockKey = (block: AvailabilityTimeBlockInput): string =>
@@ -99,6 +103,7 @@ const toggleRecommendationTimeBlocks = (
 
 export const ConfirmAvailabilityWorkspace = ({
   workspaceData,
+  cancelHref,
   recommendationGroups,
   onConfirmTimeBlocks,
 }: ConfirmAvailabilityWorkspaceProps) => {
@@ -119,10 +124,9 @@ export const ConfirmAvailabilityWorkspace = ({
         : new Date(),
   );
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [message, setMessage] = useState<{
-    tone: 'success' | 'error';
-    text: string;
-  } | null>(null);
+  const [confirmFeedback, setConfirmFeedback] =
+    useState<Result<string, string>>();
+  const [recommendationError, setRecommendationError] = useState<string>();
   const [isPending, startTransition] = useTransition();
   const [manualBlockKeys, setManualBlockKeys] = useState<Set<string>>(
     () => new Set(),
@@ -147,14 +151,15 @@ export const ConfirmAvailabilityWorkspace = ({
     );
     setManualBlockKeys((prev) => new Set([...prev, toBlockKey(block)]));
     setSelectedDate(new Date(block.startAt));
-    setMessage(null);
+    setConfirmFeedback(undefined);
+    setRecommendationError(undefined);
     return { ok: true };
   };
 
   const handleToggleRecommendation = (item: RecommendationItem) => {
     const result = toggleRecommendationTimeBlocks(selectedTimeBlocks, item);
     if (!result.success) {
-      setMessage({ tone: 'error', text: result.error.message });
+      setRecommendationError(result.error.message);
       return;
     }
 
@@ -163,27 +168,33 @@ export const ConfirmAvailabilityWorkspace = ({
     if (firstTimeBlock) {
       setSelectedDate(new Date(firstTimeBlock.startAt));
     }
-    setMessage(null);
+    setConfirmFeedback(undefined);
+    setRecommendationError(undefined);
   };
 
   const handleConfirm = () => {
     if (!onConfirmTimeBlocks) {
-      setMessage({
-        tone: 'success',
-        text: 'Storybookモードのため確定保存は実行していません。',
-      });
+      setConfirmFeedback(
+        ok('Storybookモードのため確定保存は実行していません。'),
+      );
       return;
     }
 
-    setOptimisticTimeBlocks(selectedTimeBlocks);
+    setConfirmFeedback(undefined);
     startTransition(async () => {
-      const result = await onConfirmTimeBlocks(selectedTimeBlocks);
-      if (!result.success) {
-        setMessage({ tone: 'error', text: result.error.message });
+      setOptimisticTimeBlocks(selectedTimeBlocks);
+      try {
+        const result = await onConfirmTimeBlocks(selectedTimeBlocks);
+        if (!result.success) {
+          setConfirmFeedback(err(result.error.message));
+          return;
+        }
+      } catch {
+        setConfirmFeedback(err('再度お試しください。'));
         return;
       }
       markSessionListsDirty();
-      setMessage({ tone: 'success', text: '確定日程を保存しました。' });
+      setConfirmFeedback(ok('確定日程を保存しました。'));
     });
   };
 
@@ -208,7 +219,7 @@ export const ConfirmAvailabilityWorkspace = ({
       groups={recommendationGroups}
       selectedTimeBlocks={selectedTimeBlocks}
       onClickRecommendation={handleToggleRecommendation}
-      errorMessage={message?.tone === 'error' ? message.text : null}
+      errorMessage={recommendationError ?? null}
     />
   );
 
@@ -246,11 +257,6 @@ export const ConfirmAvailabilityWorkspace = ({
               disabled={isPending}
               title="日程を追加"
             />
-            {message ? (
-              <p className={styles.messageBox({ tone: message.tone })}>
-                {message.text}
-              </p>
-            ) : null}
             <div
               className={styles.pendingSection({ pending: isPending })}
               aria-busy={isPending}
@@ -272,6 +278,8 @@ export const ConfirmAvailabilityWorkspace = ({
                   setSelectedTimeBlocks((prev) =>
                     prev.filter((_, currentIndex) => currentIndex !== index),
                   );
+                  setConfirmFeedback(undefined);
+                  setRecommendationError(undefined);
                 }}
               />
             </div>
@@ -290,8 +298,7 @@ export const ConfirmAvailabilityWorkspace = ({
           </div>
         );
       })()}
-      desktopSidebarSection={sidebarContent}
-      mobileSidebarSection={sidebarContent}
+      sidebarSection={sidebarContent}
       stickyBar={
         <SelectedTimeBlocksStickyBar
           timeBlocks={selectedTimeBlocks}
@@ -299,6 +306,15 @@ export const ConfirmAvailabilityWorkspace = ({
           primaryActionLabel={isPending ? '保存中...' : '日程を確定'}
           onPrimaryAction={handleConfirm}
           primaryDisabled={isPending || selectedTimeBlocks.length === 0}
+          cancelHref={cancelHref}
+          statusText={
+            confirmFeedback?.success ? confirmFeedback.data : undefined
+          }
+          errorText={
+            confirmFeedback?.success === false
+              ? `日程を確定できませんでした。${confirmFeedback.error}`
+              : undefined
+          }
           sidebarToggleLabel={`おすすめ (${selectedDateRecommendationCount})`}
           onToggleSidebar={() => setMobileSidebarOpen((open) => !open)}
           sidebarOpen={mobileSidebarOpen}

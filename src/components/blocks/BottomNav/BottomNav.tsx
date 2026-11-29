@@ -21,7 +21,6 @@ import { useSpeedDial } from '../SpeedDialFAB/useSpeedDial';
 import * as styles from './styles';
 
 import { useAuth } from '@/context';
-import { useBottomNavSlotTarget } from '@/hooks/useBottomNavSlot';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
 
 import type { Route } from 'next';
@@ -48,12 +47,12 @@ export const BottomNav = () => {
   const [visible, setVisible] = useState(true);
   const lastScrollY = useRef(0);
   const { isOpen, close, toggle } = useSpeedDial();
+  const isVisible = visible || isOpen;
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [isScenarioRegisterOpen, setIsScenarioRegisterOpen] = useState(false);
   const { addMessage } = useSystemMessageActions();
   const { isAuthenticated: isAuthenticatedNow } = useAuth();
   const openAuthPrompt = useAuthPrompt();
-  const slotTargetRef = useBottomNavSlotTarget();
   const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(false);
@@ -154,8 +153,10 @@ export const BottomNav = () => {
         aria-hidden="true"
         tabIndex={-1}
       />
-      <div className={styles.navWrapper({ visible: visible || isOpen })}>
-        <div ref={slotTargetRef} />
+      <div
+        className={styles.navWrapper({ visible: isVisible })}
+        data-bottom-nav-visible={isVisible}
+      >
         <nav className={styles.nav} aria-label="モバイルナビゲーション">
           {/* 左2つ */}
           {navItems.slice(0, 2).map((item) => {

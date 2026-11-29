@@ -129,14 +129,14 @@ test.describe('セッションライフサイクル', () => {
       scheduleConfirmPage = new ScheduleConfirmPage(page);
       await scheduleConfirmPage.goto(sessionId);
 
-      const isMobile = (page.viewportSize()?.width ?? 1280) < 768;
+      await expect(scheduleConfirmPage.confirmButton).toBeVisible();
+      const recommendationToggle = page.getByRole('button', {
+        name: /^おすすめ \(\d+\)$/,
+      });
+      const hasDrawer = await recommendationToggle.isVisible();
 
-      if (isMobile) {
-        // モバイルではおすすめ候補がドロワー内にあるため開く
-        // モバイルナビバーがStickyBarと重なるため dispatchEvent を使用
-        await page
-          .getByRole('button', { name: /おすすめ/ })
-          .dispatchEvent('click');
+      if (hasDrawer) {
+        await recommendationToggle.click();
       }
 
       // GMのスケジュールが提出済みのため、おすすめ候補が必ず表示される
@@ -148,14 +148,13 @@ test.describe('セッションライフサイクル', () => {
       await expect(firstRecommendation).toBeVisible();
       await firstRecommendation.click();
 
-      if (isMobile) {
+      if (hasDrawer) {
         // ドロワーを閉じる
         await page.keyboard.press('Escape');
       }
 
-      // 日程を確定できること（StickyBar内のボタンはモバイル幅でのみ表示）
       await scheduleConfirmPage.confirm();
-      await expect(page.getByText('確定日程を保存しました。')).toBeVisible();
+      await expect(scheduleConfirmPage.successMessage).toBeVisible();
     });
   });
 
