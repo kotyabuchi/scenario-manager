@@ -69,10 +69,29 @@ type CreateScenarioInput = {
   sourceFetchedAt?: string | undefined;
 };
 
+type CardTag = Pick<Tag, 'tagId' | 'name' | 'color'>;
+
+type ScenarioCardData = Pick<
+  Scenario,
+  | 'scenarioId'
+  | 'name'
+  | 'scenarioImageUrl'
+  | 'description'
+  | 'minPlayer'
+  | 'maxPlayer'
+  | 'minPlaytime'
+  | 'maxPlaytime'
+> & {
+  system: Pick<ScenarioSystem, 'name' | 'color'>;
+  tags?: CardTag[];
+  scenarioTags?: { tag: CardTag }[];
+};
+
 // Props型
 type ScenarioCardProps = {
-  scenario: ScenarioWithRelations;
+  scenario: ScenarioCardData;
   listHref?: string;
+  titleLevel?: 'h2' | 'h3';
 };
 
 type ScenarioListProps = {
@@ -92,5 +111,6 @@ export type {
   SearchResult,
   CreateScenarioInput,
   ScenarioCardProps,
+  ScenarioCardData,
   ScenarioListProps,
 };

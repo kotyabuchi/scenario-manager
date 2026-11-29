@@ -82,7 +82,9 @@ export const formatRelativeTime = (isoDateString: string): string => {
   if (days < 7) return `${days}日前`;
   if (days < 30) return `${weeks}週間前`;
   if (months < 12) return `${months}ヶ月前`;
-  return new Date(isoDateString).toLocaleDateString('ja-JP');
+  return new Date(isoDateString).toLocaleDateString('ja-JP', {
+    timeZone: 'Asia/Tokyo',
+  });
 };
 
 const jstDateFormatter = new Intl.DateTimeFormat('ja-JP', {

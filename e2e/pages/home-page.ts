@@ -21,9 +21,10 @@ export class HomePage extends BasePage {
     this.newScenariosHeading = page.getByRole('heading', {
       name: '新着おすすめシナリオ',
     });
-    this.viewAllSessionsLink = page.getByRole('link', {
-      name: 'すべて見る',
-    });
+    // 「新着おすすめシナリオ」にも同じ名前のリンクがあるので、セクションで絞る
+    this.viewAllSessionsLink = page
+      .getByRole('region', { name: '予定されているセッション' })
+      .getByRole('link', { name: 'すべて見る' });
   }
 
   async goto() {

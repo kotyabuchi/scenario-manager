@@ -1,180 +1,160 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useId, useState } from 'react';
 import { CaretLeft, CaretRight } from '@phosphor-icons/react/ssr';
 
+import { SECTION_LOAD_ERROR } from '../messages';
 import * as styles from '../styles';
 
-import type { MiniCalendarProps } from '../interface';
+import { Card } from '@/components/elements/card/card';
+import { IconButton } from '@/components/elements/icon-button/icon-button';
 
-const DAY_LABELS = ['日', '月', '火', '水', '木', '金', '土'];
+import type { CalendarSessionDate } from '../interface';
 
-const getDaysInMonth = (year: number, month: number) =>
-  new Date(year, month + 1, 0).getDate();
+type MiniCalendarProps = {
+  /** サーバーで確定した日本時間の日付（YYYY-MM-DD） */
+  today: string;
+  sessionDates: CalendarSessionDate[] | null;
+};
 
-const getFirstDayOfWeek = (year: number, month: number) =>
-  new Date(year, month, 1).getDay();
+const DAY_LABELS = ['月', '火', '水', '木', '金', '土', '日'];
+const DAYS_PER_WEEK = DAY_LABELS.length;
+const CALENDAR_WEEKS = 6;
 
-export const MiniCalendar = ({ sessionDates }: MiniCalendarProps) => {
-  const today = new Date();
-  const [year, setYear] = useState(today.getFullYear());
-  const [month, setMonth] = useState(today.getMonth());
+/** 開催日程がある日を示す月間カレンダー */
+export const MiniCalendar = ({ today, sessionDates }: MiniCalendarProps) => {
+  const monthHeadingId = useId();
+  const [monthOffset, setMonthOffset] = useState(0);
+  if (sessionDates === null) {
+    return (
+      <section
+        aria-labelledby={monthHeadingId}
+        className={styles.sidebarSection}
+      >
+        <h2 id={monthHeadingId} className={styles.sidebarHeading}>
+          セッションカレンダー
+        </h2>
+        {/* biome-ignore lint/a11y/useSemanticElements: カレンダーの取得結果を段落で通知する */}
+        <p role="status" className={styles.emptyStateText}>
+          {SECTION_LOAD_ERROR}
+        </p>
+      </section>
+    );
+  }
 
-  const sessionDateSet = useMemo(
-    () => new Set(sessionDates.map((d) => d.scheduleDate)),
-    [sessionDates],
+  // JST の日付として渡された年月日を UTC 上の暦日として扱い、閲覧者のタイムゾーンに依存させない。
+  const displayMonth = new Date(`${today}T00:00:00Z`);
+  displayMonth.setUTCMonth(displayMonth.getUTCMonth() + monthOffset, 1);
+  const year = displayMonth.getUTCFullYear();
+  const month = displayMonth.getUTCMonth();
+  const firstDay = new Date(Date.UTC(year, month, 1)).getUTCDay();
+  const leadingDays = (firstDay + DAYS_PER_WEEK - 1) % DAYS_PER_WEEK;
+  const sessionDateSet = new Set(
+    sessionDates.map(({ scheduleDate }) => scheduleDate),
   );
-
-  const daysInMonth = getDaysInMonth(year, month);
-  const firstDay = getFirstDayOfWeek(year, month);
-  const prevMonthDays = getDaysInMonth(year, month - 1);
-
-  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-
-  const cells: Array<{
-    day: number;
-    isOutside: boolean;
-    isToday: boolean;
-    hasSession: boolean;
-    dateStr: string;
-  }> = [];
-
-  // 前月の埋め草
-  for (let i = firstDay - 1; i >= 0; i--) {
-    const day = prevMonthDays - i;
-    const m = month === 0 ? 12 : month;
-    const y = month === 0 ? year - 1 : year;
-    const dateStr = `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    cells.push({
-      day,
-      isOutside: true,
-      isToday: false,
-      hasSession: sessionDateSet.has(dateStr),
-      dateStr,
-    });
-  }
-
-  // 当月
-  for (let day = 1; day <= daysInMonth; day++) {
-    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    cells.push({
-      day,
-      isOutside: false,
-      isToday: dateStr === todayStr,
-      hasSession: sessionDateSet.has(dateStr),
-      dateStr,
-    });
-  }
-
-  // 翌月の埋め草（42セル = 6行に揃える）
-  const remaining = 42 - cells.length;
-  for (let day = 1; day <= remaining; day++) {
-    const m = month === 11 ? 1 : month + 2;
-    const y = month === 11 ? year + 1 : year;
-    const dateStr = `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    cells.push({
-      day,
-      isOutside: true,
-      isToday: false,
-      hasSession: sessionDateSet.has(dateStr),
-      dateStr,
-    });
-  }
-
-  // セルを週(7日)ごとにグループ化
-  const weeks: (typeof cells)[] = [];
-  for (let i = 0; i < cells.length; i += 7) {
-    weeks.push(cells.slice(i, i + 7));
-  }
-
-  const goToPrevMonth = () => {
-    if (month === 0) {
-      setYear(year - 1);
-      setMonth(11);
-    } else {
-      setMonth(month - 1);
-    }
-  };
-
-  const goToNextMonth = () => {
-    if (month === 11) {
-      setYear(year + 1);
-      setMonth(0);
-    } else {
-      setMonth(month + 1);
-    }
-  };
+  const weeks = Array.from({ length: CALENDAR_WEEKS }, (_, week) => {
+    const firstDateInWeek = 1 - leadingDays + week * DAYS_PER_WEEK;
+    return DAY_LABELS.map(
+      (_, day) => new Date(Date.UTC(year, month, firstDateInWeek + day)),
+    );
+  });
 
   return (
     <section
-      className={styles.calendar_container}
       aria-label="セッションカレンダー"
+      className={styles.sidebarSection}
     >
-      <h3 className={styles.calendar_heading}>カレンダー</h3>
-      <div className={styles.calendar_inner}>
-        <div className={styles.calendar_header}>
-          <button
-            type="button"
-            className={styles.calendar_navButton}
-            onClick={goToPrevMonth}
-            aria-label="前の月"
-          >
-            <CaretLeft size={16} />
-          </button>
-          <span className={styles.calendar_monthLabel}>
-            {year}年{month + 1}月
-          </span>
-          <button
-            type="button"
-            className={styles.calendar_navButton}
-            onClick={goToNextMonth}
-            aria-label="次の月"
-          >
-            <CaretRight size={16} />
-          </button>
-        </div>
-
+      <div className={styles.calendar_header}>
+        <h2
+          id={monthHeadingId}
+          aria-live="polite"
+          className={styles.sidebarHeading}
+        >
+          {year}年{month + 1}月
+        </h2>
+        <IconButton
+          type="button"
+          variant="ghost"
+          status="secondary"
+          size="sm"
+          aria-disabled={monthOffset === -1}
+          onClick={() => {
+            if (monthOffset > -1) setMonthOffset(monthOffset - 1);
+          }}
+          aria-label="前の月"
+        >
+          <CaretLeft aria-hidden="true" />
+        </IconButton>
+        <IconButton
+          type="button"
+          variant="ghost"
+          status="secondary"
+          size="sm"
+          aria-disabled={monthOffset === 1}
+          onClick={() => {
+            if (monthOffset < 1) setMonthOffset(monthOffset + 1);
+          }}
+          aria-label="次の月"
+        >
+          <CaretRight aria-hidden="true" />
+        </IconButton>
+      </div>
+      <Card elevation="flat" padding="sm">
         <table
           className={styles.calendar_table}
-          aria-label={`${year}年${month + 1}月`}
+          aria-labelledby={monthHeadingId}
         >
           <thead>
             <tr>
               {DAY_LABELS.map((label) => (
-                <th
-                  key={label}
-                  scope="col"
-                  className={styles.calendar_dayHeaderCell}
-                >
+                <th key={label} scope="col" className={styles.calendar_weekday}>
                   {label}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {weeks.map((week, weekIndex) => (
-              <tr key={week[0]?.dateStr ?? weekIndex}>
-                {week.map((cell) => (
-                  <td
-                    key={cell.dateStr}
-                    className={`${styles.calendar_dayCell} ${cell.isOutside ? styles.calendar_dayCellOutside : ''} ${cell.isToday ? styles.calendar_dayCellToday : ''}`}
-                    title={
-                      cell.hasSession
-                        ? `${cell.dateStr} セッションあり`
-                        : undefined
-                    }
-                  >
-                    {cell.day}
-                    {cell.hasSession && (
-                      <span className={styles.calendar_sessionDot} />
-                    )}
-                  </td>
-                ))}
+            {weeks.map((week) => (
+              <tr key={week[0]?.toISOString()}>
+                {week.map((date) => {
+                  const dateString = date.toISOString().slice(0, 10);
+                  const cellMonth = date.getUTCMonth();
+                  const cellDay = date.getUTCDate();
+                  const isOutside = cellMonth !== month;
+                  const isToday = dateString === today;
+                  const hasSession = sessionDateSet.has(dateString);
+                  return (
+                    <td key={dateString}>
+                      <time
+                        dateTime={dateString}
+                        aria-current={isToday ? 'date' : undefined}
+                        className={styles.calendar_day({
+                          isOutside,
+                          isToday,
+                          hasSession,
+                        })}
+                      >
+                        <span aria-hidden="true">{cellDay}</span>
+                        <span className={styles.srOnly}>
+                          {cellMonth + 1}月{cellDay}日
+                          {isToday ? '（今日）' : null}
+                          {hasSession ? ' セッションあり' : null}
+                        </span>
+                        {hasSession ? (
+                          <span
+                            aria-hidden="true"
+                            className={styles.calendar_sessionDot}
+                          />
+                        ) : null}
+                      </time>
+                    </td>
+                  );
+                })}
               </tr>
             ))}
           </tbody>
         </table>
-      </div>
+      </Card>
     </section>
   );
 };

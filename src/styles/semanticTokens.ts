@@ -385,6 +385,8 @@ export const semanticTokens = {
     },
     // PC で一覧の横に常設するサイドパネル（絞り込みなど）の幅（312px）
     sidePanelWidth: { value: '19.5rem' },
+    // ホームなど、一覧の横に置く補助の面の幅（380px）
+    asideColumnWidth: { value: '23.75rem' },
     // スクロールバーの幅（globals.css の ::-webkit-scrollbar と ScrollArea のマスク除外幅で共有）
     scrollbar: { value: '16px' },
     // つまみをトラックの端から離す透明な余白（globals.css の thumb の border）。

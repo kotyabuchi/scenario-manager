@@ -1,132 +1,71 @@
+import { HomePanels } from './_components/HomePanels';
 import * as styles from './styles';
+
+import { BrowsePanel } from '@/components/blocks/BrowsePanel';
+import { Skeleton } from '@/components/elements/skeleton';
+
+const placeholderCards = ['first', 'second', 'third', 'fourth'];
 
 export default function HomeLoading() {
   return (
-    <div className={styles.pageContainer}>
-      {/* ヒーローセクション */}
-      <div className={styles.hero_container}>
-        <div className={styles.hero_textArea}>
-          <div className={styles.loading_flexColumn}>
-            <div
-              className={`${styles.loading_skeleton} ${styles.loading_heroTitle}`}
-            />
-            <div
-              className={`${styles.loading_skeleton} ${styles.loading_heroSubtitle}`}
-            />
+    <HomePanels
+      loading
+      sidebar={
+        <>
+          <div className={styles.greeting} aria-hidden="true">
+            <Skeleton width="40%" height={16} withA11y={false} />
+            <Skeleton width="70%" height={20} withA11y={false} />
+            <Skeleton width="90%" height={16} withA11y={false} />
           </div>
-        </div>
-        <div
-          className={`${styles.loading_skeleton} ${styles.loading_heroCard}`}
-        />
-      </div>
-
-      {/* メインコンテンツグリッド */}
-      <div className={styles.pageGrid}>
-        <div className={styles.mainColumn}>
-          {/* セッション一覧 */}
-          <section>
-            <div className={styles.sectionHeader}>
-              <div className={styles.loading_flexCenter}>
-                <div
-                  className={`${styles.loading_skeleton} ${styles.loading_accentBar}`}
+          <Skeleton variant="rectangle" height={160} withA11y={false} />
+          <div className={styles.loadingSection} aria-hidden="true">
+            <Skeleton width="50%" withA11y={false} />
+            <Skeleton variant="rectangle" height={252} withA11y={false} />
+          </div>
+          <div className={styles.loadingSection} aria-hidden="true">
+            <Skeleton width="30%" withA11y={false} />
+            <Skeleton variant="rectangle" height={98} withA11y={false} />
+          </div>
+        </>
+      }
+      main={
+        <>
+          <div className={styles.loadingSection} aria-hidden="true">
+            <Skeleton width="50%" height={20} withA11y={false} />
+            <div className={styles.sessions_grid}>
+              {placeholderCards.map((row) => (
+                <Skeleton
+                  key={row}
+                  variant="rectangle"
+                  height={96}
+                  withA11y={false}
                 />
-                <div
-                  className={`${styles.loading_skeleton} ${styles.loading_sectionTitleWide}`}
-                />
-              </div>
-            </div>
-            <div className={styles.sessions_list}>
-              {[1, 2, 3].map((i) => (
-                <div key={i} className={styles.sessions_card}>
-                  <div className={styles.sessions_leftBlock}>
-                    <div
-                      className={`${styles.loading_skeleton} ${styles.loading_thumbnail}`}
-                    />
-                    <div className={styles.loading_flexColumn}>
-                      <div
-                        className={`${styles.loading_skeleton} ${styles.loading_dateLabel}`}
-                      />
-                      <div
-                        className={`${styles.loading_skeleton} ${styles.loading_sessionName}`}
-                      />
-                    </div>
-                  </div>
-                </div>
               ))}
             </div>
-          </section>
-
-          {/* アクティビティ */}
-          <section>
-            <div className={styles.sectionHeader}>
-              <div className={styles.loading_flexCenter}>
-                <div
-                  className={`${styles.loading_skeleton} ${styles.loading_accentBar}`}
-                />
-                <div
-                  className={`${styles.loading_skeleton} ${styles.loading_sectionTitleMedium}`}
-                />
-              </div>
-            </div>
-            <div className={styles.activity_container}>
-              {[1, 2, 3].map((i) => (
-                <div key={i} className={styles.loading_activityRow}>
-                  <div
-                    className={`${styles.loading_skeletonRound} ${styles.loading_activityIcon}`}
-                  />
-                  <div
-                    className={`${styles.loading_skeleton} ${styles.loading_activityText}`}
-                  />
-                  <div
-                    className={`${styles.loading_skeleton} ${styles.loading_activityTimestamp}`}
-                  />
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* 新着シナリオ */}
-          <section>
-            <div className={styles.sectionHeader}>
-              <div className={styles.loading_flexCenter}>
-                <div
-                  className={`${styles.loading_skeleton} ${styles.loading_accentBar}`}
-                />
-                <div
-                  className={`${styles.loading_skeleton} ${styles.loading_sectionTitleNarrow}`}
-                />
-              </div>
-            </div>
+          </div>
+          <div className={styles.loadingSection} aria-hidden="true">
+            <Skeleton width="50%" height={20} withA11y={false} />
             <div className={styles.scenarioGrid}>
-              {[1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  className={`${styles.loading_skeleton} ${styles.loading_scenarioCard}`}
+              {placeholderCards.map((card) => (
+                <Skeleton
+                  key={card}
+                  variant="rectangle"
+                  height={200}
+                  withA11y={false}
                 />
               ))}
             </div>
-          </section>
-        </div>
-
-        {/* サイドバー */}
-        <div className={styles.sidebarColumn}>
-          <div className={styles.sidebarCard}>
-            <div
-              className={`${styles.loading_skeleton} ${styles.loading_sidebarLabel}`}
-            />
-            <div
-              className={`${styles.loading_skeleton} ${styles.loading_calendarArea}`}
-            />
-            <hr className={styles.sidebarDivider} />
-            <div
-              className={`${styles.loading_skeleton} ${styles.loading_noticeLabel}`}
-            />
-            <div
-              className={`${styles.loading_skeleton} ${styles.loading_noticeCard}`}
-            />
           </div>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+      activity={
+        <BrowsePanel>
+          <div className={styles.loadingSection} aria-hidden="true">
+            <Skeleton width="60%" height={20} withA11y={false} />
+            <Skeleton variant="rectangle" height={180} withA11y={false} />
+          </div>
+        </BrowsePanel>
+      }
+    />
   );
 }
