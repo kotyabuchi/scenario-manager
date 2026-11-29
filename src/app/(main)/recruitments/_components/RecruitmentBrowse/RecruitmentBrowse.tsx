@@ -2,12 +2,13 @@
 
 import { useState } from 'react';
 import { X } from '@phosphor-icons/react/ssr';
-import { usePathname } from 'next/navigation';
 import { isNil } from 'ramda';
 
 import { SessionLoadMore } from '../../../sessions/_components/SessionLoadMore/SessionLoadMore';
 import { SessionPagePanel } from '../../../sessions/_components/SessionPagePanel';
 import { RecruitmentCard } from '../RecruitmentCard';
+import { RecruitmentCompactList } from '../RecruitmentCompactList';
+import { RECRUITMENT_SORT_LABELS } from '../RecruitmentCompactList/filterSummary';
 import {
   getRecruitmentFilterChips,
   RecruitmentFilters,
@@ -34,11 +35,13 @@ type RecruitmentBrowseProps = {
   fetcher?: typeof fetch;
 };
 
-const SORT_OPTIONS = [
-  { value: 'date_asc', item: '開催日順', label: '開催日順' },
-  { value: 'created_desc', item: '新着順', label: '新着順' },
-  { value: 'seats_desc', item: '残り席順', label: '残り席順' },
-] satisfies { value: PublicSortOption; item: string; label: string }[];
+const SORT_OPTIONS = (
+  ['date_asc', 'created_desc', 'seats_desc'] satisfies PublicSortOption[]
+).map((value) => ({
+  value,
+  item: RECRUITMENT_SORT_LABELS[value],
+  label: RECRUITMENT_SORT_LABELS[value],
+}));
 
 /** 絞り込みと募集の検索結果を表示する。 */
 export const RecruitmentBrowse = ({
@@ -46,7 +49,6 @@ export const RecruitmentBrowse = ({
   viewerId,
   fetcher,
 }: RecruitmentBrowseProps) => {
-  const pathname = usePathname();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const {
     values,
@@ -57,6 +59,9 @@ export const RecruitmentBrowse = ({
     sessions,
     totalCount,
     isDetailOpen,
+    isListVisible,
+    isWide,
+    selectedSessionId,
     isFetching,
     isLoading,
     isFetchingNextPage,
@@ -69,7 +74,9 @@ export const RecruitmentBrowse = ({
     handleReset,
   } = useRecruitmentBrowse(viewerId, fetcher);
 
-  const chips = getRecruitmentFilterChips(values, systems);
+  const canUseFilterSheet = !isDetailOpen && isWide !== true;
+  if (!canUseFilterSheet && isSheetOpen) setIsSheetOpen(false);
+
   const filters = {
     systems,
     values,
@@ -79,32 +86,52 @@ export const RecruitmentBrowse = ({
   const queryLengthAlert = (
     <SearchQueryLengthAlert failureId={queryLengthErrorId} />
   );
+  if (isDetailOpen) {
+    return isListVisible ? (
+      <RecruitmentCompactList
+        sessions={sessions}
+        {...(isNil(selectedSessionId) ? {} : { selectedSessionId })}
+        listQuery={listQuery}
+        filters={filters}
+        publicSort={publicSort}
+        totalCount={totalCount}
+        queryLengthAlert={queryLengthAlert}
+        isLoading={isLoading}
+        hasMore={hasNextPage}
+        isLoadingMore={isFetchingNextPage}
+        onLoadMore={loadMore}
+        {...(isError && !isFetching ? { onRetry: retry } : {})}
+      />
+    ) : null;
+  }
+
+  const chips = getRecruitmentFilterChips(values, systems);
   const hasData = !isNil(data);
   const isSettled = !isFetching && !isError;
 
   return (
-    <div className={styles.browse_layout({ isDetailOpen })}>
-      {!isDetailOpen && (
+    <div className={styles.browse_layout}>
+      {isWide !== false && (
         <div className={styles.browse_filterColumn}>
           <RecruitmentFilters {...filters} />
         </div>
       )}
-      <div className={styles.browse_panel({ isDetailOpen })}>
+      <div className={styles.browse_panel}>
         <SessionPagePanel
           {...RECRUITMENT_PAGE_HEADING}
           headingAction={
-            <div
-              className={isDetailOpen ? undefined : styles.browse_narrowOnly}
-            >
-              <RecruitmentFilterSheet
-                {...filters}
-                activeFilterCount={chips.length}
-                totalCount={totalCount}
-                open={isSheetOpen}
-                onOpenChange={setIsSheetOpen}
-                queryLengthAlert={isSheetOpen ? queryLengthAlert : null}
-              />
-            </div>
+            canUseFilterSheet ? (
+              <div className={styles.browse_narrowOnly}>
+                <RecruitmentFilterSheet
+                  {...filters}
+                  activeFilterCount={chips.length}
+                  totalCount={totalCount}
+                  open={isSheetOpen}
+                  onOpenChange={setIsSheetOpen}
+                  queryLengthAlert={isSheetOpen ? queryLengthAlert : null}
+                />
+              </div>
+            ) : null
           }
         >
           <div className={styles.browse_results}>
@@ -180,7 +207,6 @@ export const RecruitmentBrowse = ({
                       key={session.gameSessionId}
                       session={session}
                       href={`${detailPath}${listQuery}` as Route}
-                      isSelected={pathname === detailPath}
                     />
                   );
                 })}

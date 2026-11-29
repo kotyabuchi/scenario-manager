@@ -1,5 +1,5 @@
 import { css, cx } from '@/styled-system/css';
-import { hatchSelected, underlineLabel } from '@/styles/interaction';
+import { underlineLabel } from '@/styles/interaction';
 
 const cardContainer = css({
   position: 'relative',
@@ -20,8 +20,7 @@ const cardContainer = css({
   _focusVisibleWithin: { outline: 'focusRing', outlineOffset: '[2px]' },
 });
 
-export const card_container = (isSelected: boolean) =>
-  cx('group', cardContainer, isSelected && hatchSelected);
+export const card_container = cx('group', cardContainer);
 
 const cardDate = css({
   display: 'flex',

@@ -61,9 +61,7 @@ describe('募集カードの表示用ラベル', () => {
 
 describe('募集カードの描画', () => {
   it('見出しのリンクに遷移先を設定し、開催日の確定した募集を表示する', () => {
-    render(
-      <RecruitmentCard session={session} href={href} isSelected={false} />,
-    );
+    render(<RecruitmentCard session={session} href={href} />);
 
     expect(screen.getByRole('article')).toBeInTheDocument();
     expect(
@@ -98,7 +96,6 @@ describe('募集カードの描画', () => {
           maxPlayer: null,
         }}
         href={href}
-        isSelected={false}
       />,
     );
 
@@ -108,7 +105,7 @@ describe('募集カードの描画', () => {
     expect(screen.getByText('定員なし')).toBeInTheDocument();
   });
 
-  it('準備中、初心者歓迎、満席を表示し、選択中はリンクに現在位置を付ける', () => {
+  it('準備中、初心者歓迎、満席を表示する', () => {
     const detailHref = `/sessions/${session.gameSessionId}` as const;
     render(
       <RecruitmentCard
@@ -119,7 +116,6 @@ describe('募集カードの描画', () => {
           isBeginnerFriendly: true,
         }}
         href={detailHref}
-        isSelected
       />,
     );
 
@@ -129,7 +125,5 @@ describe('募集カードの描画', () => {
     expect(screen.queryByText('/ 4人')).not.toBeInTheDocument();
     const link = screen.getByRole('link', { name: session.sessionName });
     expect(link).toHaveAttribute('href', detailHref);
-    expect(link).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('article')).not.toHaveAttribute('aria-current');
   });
 });

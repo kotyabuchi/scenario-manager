@@ -1,20 +1,12 @@
-import { css, cva, cx } from '@/styled-system/css';
+import { css, cx } from '@/styled-system/css';
 
-export const browse_layout = cva({
-  base: {
-    display: 'grid',
-    gridTemplateColumns: 'minmax(0, 1fr)',
-    alignItems: 'start',
-    gap: '5',
-  },
-  variants: {
-    isDetailOpen: {
-      false: {
-        '@container two-pane-shell (min-width: 1072px)': {
-          gridTemplateColumns: 'token(sizes.sidePanelWidth) minmax(0, 1fr)',
-        },
-      },
-    },
+export const browse_layout = css({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  alignItems: 'start',
+  gap: '5',
+  '@container two-pane-shell (min-width: 1072px)': {
+    gridTemplateColumns: 'token(sizes.sidePanelWidth) minmax(0, 1fr)',
   },
 });
 
@@ -31,21 +23,13 @@ export const browse_narrowOnly = css({
   '@container two-pane-shell (min-width: 1072px)': { display: 'none' },
 });
 
-export const browse_panel = cva({
-  base: {
-    minW: '0',
-    p: '3.5',
-    bg: 'bg.panel',
-    boxShadow: 'card.default',
-    borderRadius: '7',
-  },
-  variants: {
-    isDetailOpen: {
-      false: {
-        '@container two-pane-shell (min-width: 1072px)': { p: '7' },
-      },
-    },
-  },
+export const browse_panel = css({
+  minW: '0',
+  p: '3.5',
+  bg: 'bg.panel',
+  boxShadow: 'card.default',
+  borderRadius: '7',
+  '@container two-pane-shell (min-width: 1072px)': { p: '7' },
 });
 
 export const browse_results = css({

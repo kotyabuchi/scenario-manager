@@ -158,13 +158,114 @@ describe('募集一覧', { timeout: 15_000 }, () => {
     const { rerender } = render(view(false), {
       wrapper: createQueryTestWrapper({ queryClient }),
     });
+    expect(
+      screen.queryByRole('navigation', { name: '募集' }),
+    ).not.toBeInTheDocument();
     expect(fetcher).not.toHaveBeenCalled();
 
     rerender(view(true));
+    const nav = within(screen.getByRole('navigation', { name: '募集' }));
+    expect(nav.getByRole('heading', { level: 2, name: '募集' })).toBeVisible();
     expect(
-      await screen.findByRole('link', { name: '港町の募集' }),
+      await nav.findByRole('link', { name: /港町の募集/ }),
     ).toHaveAttribute('aria-current', 'page');
     expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('詳細の開閉に合わせて一覧の表示を切り替え、取得済みの検索結果を使う', async () => {
+    const queryClient = createTestQueryClient();
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(result('港町の募集')));
+    const view = (isDetailOpen: boolean) => (
+      <TwoPaneStateContext.Provider
+        value={{ isDetailOpen, isListVisible: true, openedInApp: isDetailOpen }}
+      >
+        <RecruitmentBrowse systems={[]} fetcher={fetcher} />
+      </TwoPaneStateContext.Provider>
+    );
+
+    const { rerender } = render(view(false), {
+      wrapper: createQueryTestWrapper({ queryClient, searchParams: '?q=港町' }),
+    });
+    expect(
+      await screen.findByRole('link', { name: '港町の募集' }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('navigation', { name: '募集' }),
+    ).not.toBeInTheDocument();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+
+    vi.mocked(usePathname).mockReturnValue(
+      `/recruitments/${createPublicSession().gameSessionId}`,
+    );
+    rerender(view(true));
+    const nav = within(screen.getByRole('navigation', { name: '募集' }));
+    expect(nav.getByRole('link', { name: /港町の募集/ })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(nav.getByText('募集中・準備中 / 港町 / 開催日順')).toBeVisible();
+    expect(nav.getByRole('link', { name: '一覧に戻る' })).toHaveAttribute(
+      'href',
+      `/recruitments?q=${encodeURIComponent('港町')}`,
+    );
+    expect(fetcher).toHaveBeenCalledTimes(1);
+
+    vi.mocked(usePathname).mockReturnValue('/recruitments');
+    rerender(view(false));
+    expect(
+      screen.queryByRole('navigation', { name: '募集' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '港町の募集' })).toBeVisible();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('狭い一覧では絞り込みを1つだけマウントし、画面が広がるとシートを閉じる', async () => {
+    const queryClient = createTestQueryClient();
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(result('港町の募集')));
+    const user = userEvent.setup();
+    const view = (isWide: boolean) => (
+      <TwoPaneStateContext.Provider
+        value={{
+          isDetailOpen: false,
+          isListVisible: true,
+          openedInApp: false,
+          isWide,
+        }}
+      >
+        <RecruitmentBrowse systems={[]} fetcher={fetcher} />
+      </TwoPaneStateContext.Provider>
+    );
+
+    const { rerender } = render(view(false), {
+      wrapper: createQueryTestWrapper({ queryClient }),
+    });
+    expect(
+      screen.queryByRole('searchbox', { hidden: true }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '絞り込み' }));
+    const dialog = await screen.findByRole('dialog', { name: '絞り込み' });
+    expect(screen.getAllByRole('searchbox', { hidden: true })).toHaveLength(1);
+    expect(
+      within(dialog).getByRole('searchbox', { name: 'キーワード' }),
+    ).toBeVisible();
+
+    rerender(view(true));
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    expect(screen.getByRole('searchbox', { name: 'キーワード' })).toBeVisible();
+
+    rerender(view(false));
+    expect(
+      screen.queryByRole('dialog', { name: '絞り込み' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '絞り込み' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
   });
 
   it('上限を超えるキーワードでは取得せず、URLと結果を保つ', async () => {

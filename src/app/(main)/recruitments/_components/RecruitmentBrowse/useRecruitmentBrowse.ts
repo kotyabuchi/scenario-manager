@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
+import { usePathname } from 'next/navigation';
 import { useQueryStates } from 'nuqs';
 
 import {
@@ -24,7 +25,9 @@ export const useRecruitmentBrowse = (
   viewerId?: string | null,
   fetcher?: typeof fetch,
 ) => {
-  const { isDetailOpen, isListVisible } = useTwoPaneState();
+  const pathname = usePathname();
+  const { isDetailOpen, isListVisible, isWide } = useTwoPaneState();
+  const selectedSessionId = isDetailOpen ? pathname?.split('/')[2] : undefined;
   const queryClient = useQueryClient();
   const [queryParams, setQueryParams] = useQueryStates(
     publicSearchParamsParsers,
@@ -120,6 +123,9 @@ export const useRecruitmentBrowse = (
     sessions,
     totalCount,
     isDetailOpen,
+    isListVisible,
+    isWide,
+    selectedSessionId,
     isFetching,
     isLoading: isFetching || (isPending && isListVisible),
     isFetchingNextPage,

@@ -14,6 +14,8 @@ type TwoPaneState = {
   isDetailOpen: boolean;
   isListVisible: boolean;
   openedInApp: boolean;
+  /** シェルの計測が済むまではコンテナクエリで表示を切り替える。 */
+  isWide?: boolean | null;
 };
 
 type TwoPaneStateProviderProps = PropsWithChildren<{
@@ -46,8 +48,8 @@ export const TwoPaneStateProvider = ({
   const isListVisible = !isDetailRoute || isWide === true;
   const { openedInApp } = navigation;
   const state = useMemo(
-    () => ({ isDetailOpen: isDetailRoute, isListVisible, openedInApp }),
-    [isDetailRoute, isListVisible, openedInApp],
+    () => ({ isDetailOpen: isDetailRoute, isListVisible, openedInApp, isWide }),
+    [isDetailRoute, isListVisible, openedInApp, isWide],
   );
 
   return (

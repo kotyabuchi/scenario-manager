@@ -16,14 +16,12 @@ import type { PublicSession } from '../../../sessions/interface';
 type RecruitmentCardProps<T extends string = string> = {
   session: PublicSession;
   href: Route<T>;
-  isSelected: boolean;
 };
 
 /** 開催日と参加条件を一覧で確認できる募集カード。 */
 export const RecruitmentCard = <T extends string>({
   session,
   href,
-  isSelected,
 }: RecruitmentCardProps<T>) => {
   const date = formatDateBlock(
     session.scheduleTimeBlocks,
@@ -40,7 +38,7 @@ export const RecruitmentCard = <T extends string>({
   const keeperName = session.keeperName?.trim();
 
   return (
-    <article className={styles.card_container(isSelected)}>
+    <article className={styles.card_container}>
       {isNil(date) ? (
         <div className={styles.card_date(true)}>
           <strong>未定</strong>
@@ -82,12 +80,7 @@ export const RecruitmentCard = <T extends string>({
           </Badge>
         </div>
         <h2 className={styles.card_title}>
-          <Link<T>
-            href={href}
-            prefetch={false}
-            aria-current={isSelected ? 'page' : undefined}
-            className={styles.card_link}
-          >
+          <Link<T> href={href} prefetch={false} className={styles.card_link}>
             {session.sessionName || session.scenarioName}
           </Link>
         </h2>
