@@ -4,6 +4,9 @@ import type { ScenarioCardData } from '../scenarios/interface';
 
 export type UpcomingSessionRole = SessionParticipantRow['participantType'];
 
+export type HomeTodo = Pick<GameSessionRow, 'gameSessionId' | 'sessionName'> &
+  ({ kind: 'application'; pendingCount: number } | { kind: 'availability' });
+
 export type UpcomingSession = Pick<
   GameSessionRow,
   'gameSessionId' | 'sessionName' | 'sessionPhase'

@@ -10,6 +10,7 @@ import {
 import {
   ParticipantStatuses,
   ParticipantTypes,
+  SchedulePhases,
   SessionPhases,
 } from '@/db/enum';
 import { toSessionSchedule } from '@/lib/sessionSchedule';
@@ -20,6 +21,7 @@ import type { ScenarioCardData } from '../scenarios/interface';
 import type {
   ActivityItem,
   CalendarSessionDate,
+  HomeTodo,
   UpcomingSessionsData,
 } from './interface';
 
@@ -136,6 +138,87 @@ export const getUpcomingSessions = async (
       hasMore: data.length === UPCOMING_SESSION_FETCH_LIMIT,
       sessions: sessions.slice(0, 4),
     });
+  } catch (e) {
+    return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
+};
+
+/** 主催卓の参加申請と、自分のスケジュール提出待ちを取得する。 */
+export const getHomeTodos = async (
+  userId: string,
+): Promise<Result<HomeTodo[]>> => {
+  try {
+    const supabase = await createDbClient();
+    const hostConditions = `created_by_id.eq.${userId},keeper_id.eq.${userId}`;
+    const adjustingSessions = <Columns extends string>(columns: Columns) =>
+      supabase
+        .from('game_sessions')
+        .select(columns)
+        .eq('schedule_phase', SchedulePhases.ADJUSTING.value)
+        .neq('session_phase', SessionPhases.COMPLETED.value)
+        .neq('session_phase', SessionPhases.CANCELLED.value);
+
+    const [applications, hosted, participating, submitted] = await Promise.all([
+      supabase
+        .from('game_sessions')
+        .select(
+          'game_session_id, session_name, pending_applications:session_participants!inner(user_id)',
+        )
+        .or(hostConditions)
+        .neq('session_phase', SessionPhases.COMPLETED.value)
+        .neq('session_phase', SessionPhases.CANCELLED.value)
+        .eq(
+          'pending_applications.participant_status',
+          ParticipantStatuses.PENDING.value,
+        )
+        .order('game_session_id', { ascending: false }),
+      adjustingSessions('game_session_id, session_name').or(hostConditions),
+      adjustingSessions(
+        'game_session_id, session_name, participant:session_participants!inner(user_id)',
+      )
+        .eq('participant.user_id', userId)
+        .eq(
+          'participant.participant_status',
+          ParticipantStatuses.CONFIRMED.value,
+        ),
+      adjustingSessions(
+        'game_session_id, submission:session_availability_time_blocks!inner(user_id)',
+      )
+        .eq('submission.user_id', userId)
+        .limit(1, { referencedTable: 'submission' }),
+    ]);
+
+    if (applications.error) return err(new Error(applications.error.message));
+    if (hosted.error) return err(new Error(hosted.error.message));
+    if (participating.error) return err(new Error(participating.error.message));
+    if (submitted.error) return err(new Error(submitted.error.message));
+
+    // 主催と参加で同じ卓を重ねず、本人の提出行がある卓を取り除く。
+    const awaitingSubmission = new Map(
+      [...hosted.data, ...participating.data].map((session) => [
+        session.game_session_id,
+        session.session_name,
+      ]),
+    );
+    for (const session of submitted.data) {
+      awaitingSubmission.delete(session.game_session_id);
+    }
+
+    return ok([
+      ...applications.data.map((session) => ({
+        kind: 'application' as const,
+        gameSessionId: session.game_session_id,
+        sessionName: session.session_name,
+        pendingCount: session.pending_applications.length,
+      })),
+      ...[...awaitingSubmission]
+        .sort(([a], [b]) => b.localeCompare(a))
+        .map(([gameSessionId, sessionName]) => ({
+          kind: 'availability' as const,
+          gameSessionId,
+          sessionName,
+        })),
+    ]);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }

@@ -9,6 +9,7 @@ import {
   mockHomeDate,
   mockNewScenarios,
   mockNextSession,
+  mockTodos,
   mockUpcomingSessions,
 } from './_mocks';
 import { HomeDashboard } from './HomeDashboard';
@@ -42,6 +43,7 @@ const meta = {
     userName: 'たろう',
     today: mockHomeDate,
     todayLabel: '3月8日（日）',
+    todos: mockTodos,
     upcoming: { sessions: mockUpcomingSessions, totalCount: 6, hasMore: false },
     nextSession: mockNextSession,
     scenarios: mockNewScenarios,
@@ -67,10 +69,16 @@ export const Guest: Story = {
 export const Empty: Story = {
   name: '予定なし',
   args: {
+    todos: [],
     upcoming: { sessions: [], totalCount: 0, hasMore: false },
     nextSession: null,
     calendarDates: [],
   },
+};
+
+export const TodoLoadError: Story = {
+  name: 'あなたの番のみ読み込み失敗',
+  args: { todos: null },
 };
 
 export const ActivityLoadError: Story = {

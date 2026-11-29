@@ -1,5 +1,6 @@
 import {
   getDashboardUser,
+  getHomeTodos,
   getNewScenarios,
   getRecentActivity,
   getSessionDatesForRange,
@@ -50,13 +51,17 @@ export const getHomeViewModel = async () => {
   const { userId, nickname } = dbUser.data;
   const today = getHomeDate();
   const { startDate, endDateExclusive } = getHomeCalendarRange(today);
-  const [upcoming, scenarios, activity, calendar] = await Promise.all([
+  const [todos, upcoming, scenarios, activity, calendar] = await Promise.all([
+    getHomeTodos(userId),
     getUpcomingSessions(userId, today),
     getNewScenarios(),
     getRecentActivity(userId),
     getSessionDatesForRange(userId, startDate, endDateExclusive),
   ]);
 
+  if (!todos.success) {
+    logger.error`あなたの番の取得に失敗しました ${todos.error}`;
+  }
   if (!upcoming.success) {
     logger.error`予定されているセッションの取得に失敗しました ${upcoming.error}`;
   }
@@ -77,6 +82,7 @@ export const getHomeViewModel = async () => {
       userName: nickname,
       today,
       todayLabel: formatSessionDateLong(today),
+      todos: todos.success ? todos.data : null,
       upcoming: upcomingSessions,
       nextSession: getNextSessionView(upcomingSessions?.sessions[0], today),
       scenarios: scenarios.success ? scenarios.data : null,

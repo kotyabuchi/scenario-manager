@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  getHomeTodos,
   getNewScenarios,
   getRecentActivity,
   getSessionDatesForRange,
@@ -28,6 +29,225 @@ const mockDbFetch = () => {
 afterEach(() => {
   vi.useRealTimers();
   vi.mocked(createDbClient).mockReset();
+});
+
+describe('getHomeTodos', () => {
+  const queryKind = (query: URLSearchParams) => {
+    const select = query.get('select') ?? '';
+    if (select.includes('pending_applications:')) return 'applications';
+    if (select.includes('participant:')) return 'participating';
+    if (select.includes('submission:')) return 'submitted';
+    return 'hosted';
+  };
+
+  const session = (id: string) => ({ game_session_id: id, session_name: id });
+
+  it('終了・中止した卓を除外し、調整中の卓だけをスケジュール提出の対象にする', async () => {
+    // いずれも主催かつ確定参加で、参加申請が1件あり、本人は未提出。
+    const sessions = [
+      { id: 'active', phase: 'PREPARATION', schedule: 'ADJUSTING' },
+      { id: 'completed', phase: 'COMPLETED', schedule: 'ADJUSTING' },
+      { id: 'cancelled', phase: 'CANCELLED', schedule: 'ADJUSTING' },
+      { id: 'fixed', phase: 'PREPARATION', schedule: 'CONFIRMED' },
+    ];
+    mockDbFetch().mockImplementation(async (request) => {
+      const query = new URL(String(request)).searchParams;
+      const kind = queryKind(query);
+      if (kind === 'submitted') return Response.json([]);
+
+      const rows = sessions
+        .filter(
+          ({ phase }) =>
+            !query.getAll('session_phase').includes(`neq.${phase}`),
+        )
+        .filter(
+          ({ schedule }) =>
+            !query.has('schedule_phase') ||
+            query.get('schedule_phase') === `eq.${schedule}`,
+        )
+        .map(({ id }) =>
+          kind === 'applications'
+            ? {
+                ...session(id),
+                pending_applications: [{ user_id: 'applicant' }],
+              }
+            : session(id),
+        );
+      return Response.json(rows);
+    });
+
+    expect(await getHomeTodos('viewer')).toMatchObject({
+      success: true,
+      data: [
+        { kind: 'application', gameSessionId: 'active', pendingCount: 1 },
+        { kind: 'application', gameSessionId: 'fixed', pendingCount: 1 },
+        { kind: 'availability', gameSessionId: 'active' },
+      ],
+    });
+  });
+
+  it('作成者またはキーパーの卓に未処理の申請があれば、卓ごとに件数を返す', async () => {
+    mockDbFetch().mockImplementation(async (request) => {
+      const query = new URL(String(request)).searchParams;
+      if (queryKind(query) !== 'applications') return Response.json([]);
+
+      const sessions = [
+        {
+          id: 'created',
+          createdBy: 'viewer',
+          keeper: 'other',
+          statuses: ['PENDING', 'CONFIRMED', 'PENDING'],
+        },
+        {
+          id: 'kept',
+          createdBy: 'other',
+          keeper: 'viewer',
+          statuses: ['PENDING'],
+        },
+        {
+          id: 'no-pending',
+          createdBy: 'viewer',
+          keeper: 'viewer',
+          statuses: ['CONFIRMED'],
+        },
+        {
+          id: 'not-hosted',
+          createdBy: 'other',
+          keeper: 'other',
+          statuses: ['PENDING'],
+        },
+      ];
+      const rows = sessions.flatMap(({ id, createdBy, keeper, statuses }) => {
+        const owners = query.get('or') ?? '';
+        const isHosted =
+          owners.includes(`created_by_id.eq.${createdBy}`) ||
+          owners.includes(`keeper_id.eq.${keeper}`);
+        if (!isHosted) return [];
+
+        const applications = statuses
+          .filter(
+            (status) =>
+              query.get('pending_applications.participant_status') ===
+              `eq.${status}`,
+          )
+          .map((_, index) => ({ user_id: `applicant-${index}` }));
+        if (
+          applications.length === 0 &&
+          query.get('select')?.includes('session_participants!inner(')
+        ) {
+          return [];
+        }
+        return [
+          {
+            game_session_id: id,
+            session_name: id,
+            pending_applications: applications,
+          },
+        ];
+      });
+      return Response.json(rows);
+    });
+
+    expect(await getHomeTodos('viewer')).toEqual({
+      success: true,
+      data: [
+        {
+          kind: 'application',
+          gameSessionId: 'created',
+          sessionName: 'created',
+          pendingCount: 2,
+        },
+        {
+          kind: 'application',
+          gameSessionId: 'kept',
+          sessionName: 'kept',
+          pendingCount: 1,
+        },
+      ],
+    });
+  });
+
+  it('主催卓と確定参加卓を合わせ、本人が未提出の卓だけを重複なく返す', async () => {
+    const memberships = [
+      { id: 'player', user: 'viewer', status: 'CONFIRMED' },
+      { id: 'both', user: 'viewer', status: 'CONFIRMED' },
+      { id: 'submitted-player', user: 'viewer', status: 'CONFIRMED' },
+      { id: 'pending', user: 'viewer', status: 'PENDING' },
+      { id: 'unrelated', user: 'other', status: 'CONFIRMED' },
+    ];
+    const submissions = [
+      { id: 'submitted-host', user: 'viewer' },
+      { id: 'submitted-player', user: 'viewer' },
+      { id: 'player', user: 'other' },
+    ];
+    mockDbFetch().mockImplementation(async (request) => {
+      const query = new URL(String(request)).searchParams;
+      switch (queryKind(query)) {
+        case 'applications':
+          return Response.json([]);
+        case 'hosted':
+          // created と kept には本人の参加者行がない。
+          expect(query.get('or')).toBe(
+            '(created_by_id.eq.viewer,keeper_id.eq.viewer)',
+          );
+          return Response.json(
+            ['created', 'kept', 'both', 'submitted-host'].map(session),
+          );
+        case 'participating':
+          expect(query.get('select')).toContain(
+            'participant:session_participants!inner(',
+          );
+          return Response.json(
+            memberships
+              .filter(
+                ({ user, status }) =>
+                  query.get('participant.user_id') === `eq.${user}` &&
+                  query.get('participant.participant_status') ===
+                    `eq.${status}`,
+              )
+              .map(({ id }) => session(id)),
+          );
+        case 'submitted':
+          expect(query.get('select')).toContain(
+            'submission:session_availability_time_blocks!inner(',
+          );
+          return Response.json(
+            submissions
+              .filter(
+                ({ user }) => query.get('submission.user_id') === `eq.${user}`,
+              )
+              .map(({ id }) => ({ game_session_id: id })),
+          );
+      }
+    });
+
+    expect(await getHomeTodos('viewer')).toEqual({
+      success: true,
+      data: ['player', 'kept', 'created', 'both'].map((id) => ({
+        kind: 'availability',
+        gameSessionId: id,
+        sessionName: id,
+      })),
+    });
+  });
+
+  it.each([
+    'applications',
+    'hosted',
+    'participating',
+    'submitted',
+  ])('%sの取得に失敗した場合はエラーを返す', async (failedQuery) => {
+    mockDbFetch().mockImplementation(async (request) =>
+      queryKind(new URL(String(request)).searchParams) === failedQuery
+        ? Response.json({ message: 'タスクの取得失敗' }, { status: 403 })
+        : Response.json([]),
+    );
+
+    expect(await getHomeTodos('viewer')).toEqual({
+      success: false,
+      error: new Error('タスクの取得失敗'),
+    });
+  });
 });
 
 const sessionRow = (id: string) => ({

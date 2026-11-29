@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import {
   getDashboardUser,
+  getHomeTodos,
   getNewScenarios,
   getRecentActivity,
   getSessionDatesForRange,
@@ -12,15 +13,19 @@ import { getHomeViewModel, getNextSessionView } from '../viewModel';
 
 import { err, ok } from '@/types/result';
 
-const { logError } = vi.hoisted(() => ({ logError: vi.fn() }));
+const { getUser, logError } = vi.hoisted(() => ({
+  getUser: vi.fn().mockResolvedValue({ data: { user: { id: 'auth-id' } } }),
+  logError: vi.fn(),
+}));
 vi.mock('@/lib/logger', () => ({ getAppLogger: () => ({ error: logError }) }));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
-    auth: { getUser: async () => ({ data: { user: { id: 'auth-id' } } }) },
+    auth: { getUser },
   }),
 }));
 vi.mock('../adapter', () => ({
   getDashboardUser: vi.fn(),
+  getHomeTodos: vi.fn(),
   getUpcomingSessions: vi.fn(),
   getRecentActivity: vi.fn(),
   getNewScenarios: vi.fn(),
@@ -81,7 +86,16 @@ describe('getNextSessionView', () => {
 });
 
 describe('getHomeViewModel', () => {
+  it('ゲストのときはタスクを取得しない', async () => {
+    vi.mocked(getHomeTodos).mockClear();
+    getUser.mockResolvedValueOnce({ data: { user: null } });
+
+    expect(await getHomeViewModel()).toEqual({ kind: 'guest' });
+    expect(getHomeTodos).not.toHaveBeenCalled();
+  });
+
   it.each([
+    'todos',
     'upcoming',
     'scenarios',
     'activities',
@@ -92,6 +106,9 @@ describe('getHomeViewModel', () => {
     const empty = { sessions: [], totalCount: 0, hasMore: false };
     vi.mocked(getDashboardUser).mockResolvedValueOnce(
       ok({ nickname: 'テスト', image: null, userId: 'viewer' }),
+    );
+    vi.mocked(getHomeTodos).mockResolvedValueOnce(
+      section === 'todos' ? err(error) : ok([]),
     );
     vi.mocked(getUpcomingSessions).mockResolvedValueOnce(
       section === 'upcoming' ? err(error) : ok(empty),
@@ -109,12 +126,14 @@ describe('getHomeViewModel', () => {
     expect(await getHomeViewModel()).toMatchObject({
       kind: 'dashboard',
       data: {
+        todos: section === 'todos' ? null : [],
         upcoming: section === 'upcoming' ? null : empty,
         scenarios: section === 'scenarios' ? null : [],
         activities: section === 'activities' ? null : [],
         calendarDates: section === 'calendar' ? null : [],
       },
     });
+    expect(getHomeTodos).toHaveBeenLastCalledWith('viewer');
     expect(logError).toHaveBeenCalledTimes(1);
     expect(logError).toHaveBeenCalledWith(expect.any(Array), error);
   });

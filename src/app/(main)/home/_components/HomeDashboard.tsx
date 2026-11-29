@@ -4,6 +4,7 @@ import { HomePanels } from './HomePanels';
 import { MiniCalendar } from './MiniCalendar';
 import { NewScenarios } from './NewScenarios';
 import { SystemNotice } from './SystemNotice';
+import { TodoSection } from './TodoSection';
 import { UpcomingSessions } from './UpcomingSessions';
 
 import type { HomeDashboardData } from '../viewModel';
@@ -13,6 +14,7 @@ export const HomeDashboard = ({
   today,
   todayLabel,
   nextSession,
+  todos,
   upcoming,
   scenarios,
   activities,
@@ -33,6 +35,7 @@ export const HomeDashboard = ({
     }
     main={
       <>
+        <TodoSection todos={todos} />
         <UpcomingSessions upcoming={upcoming} />
         <NewScenarios scenarios={scenarios} />
       </>

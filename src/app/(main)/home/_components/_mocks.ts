@@ -2,10 +2,30 @@ import type { ScenarioCardData } from '../../scenarios/interface';
 import type {
   ActivityItem,
   CalendarSessionDate,
+  HomeTodo,
   UpcomingSession,
 } from '../interface';
 
 // ── UpcomingSession モック ─────────────────────
+
+export const mockTodos: HomeTodo[] = [
+  {
+    kind: 'application',
+    gameSessionId: 'todo-applications',
+    sessionName: '夜明けのない図書館 タイマン',
+    pendingCount: 2,
+  },
+  {
+    kind: 'availability',
+    gameSessionId: 'todo-availability',
+    sessionName: '星喰みの庭',
+  },
+  {
+    kind: 'availability',
+    gameSessionId: 'session-1',
+    sessionName: '深淵の迷宮 初心者歓迎卓',
+  },
+];
 
 export const mockUpcomingSessions: UpcomingSession[] = [
   {
