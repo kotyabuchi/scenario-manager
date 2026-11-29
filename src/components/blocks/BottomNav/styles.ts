@@ -52,7 +52,7 @@ export const navItem = cva({
     textDecoration: 'none',
     transitionProperty: '[color]',
     transitionDuration: 'fast',
-    _focusVisible: { outline: 'focusRing', outlineOffset: '[-2px]' },
+    _focusVisible: { outline: 'focusRing', outlineOffset: '-0.5' },
   },
   variants: {
     active: {
@@ -105,7 +105,7 @@ export const fab = css({
   border: 'none',
   bg: 'transparent',
   cursor: 'pointer',
-  _focusVisible: { outline: 'focusRing', outlineOffset: '[-2px]' },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '-0.5' },
 });
 
 export const fabCircle = css({

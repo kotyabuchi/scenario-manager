@@ -16,8 +16,8 @@ export const card_header = css({
 });
 
 export const card_avatar = css({
-  w: '[128px]',
-  h: '[128px]',
+  w: '32',
+  h: '32',
   borderRadius: 'full',
   border: '[3px solid]',
   borderColor: 'gray.200',

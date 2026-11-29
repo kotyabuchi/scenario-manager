@@ -29,7 +29,7 @@ export const speedDialFAB_fab = css({
   _hover: {
     boxShadow: 'button.primaryHover',
   },
-  _focusVisible: { outline: 'focusRing', outlineOffset: '[2px]' },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
 export const speedDialFAB_overlay = cva({

@@ -54,7 +54,7 @@ export const textarea = css({
   border: 'none',
   outline: 'none',
   color: 'input.text',
-  minH: '[80px]',
+  minH: '20',
   resize: 'vertical',
   _placeholder: {
     color: 'input.placeholder',

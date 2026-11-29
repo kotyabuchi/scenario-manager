@@ -11,7 +11,7 @@ export const header = cva({
     variant: {
       compact: {
         alignItems: { base: 'stretch', md: 'center' },
-        minH: '[56px]',
+        minH: '14',
         px: { base: '4', md: '8' },
         py: '2',
         bg: 'white',
@@ -37,7 +37,7 @@ export const header_title = cva({
   variants: {
     variant: {
       compact: {
-        fontSize: '[18px]',
+        fontSize: 'lg',
         color: 'gray.800',
         overflow: 'hidden',
         textOverflow: 'ellipsis',
@@ -66,7 +66,7 @@ export const header_backLink = css({
   overflowWrap: 'anywhere',
   '& svg': { flexShrink: '0' },
   _hover: { textDecoration: 'underline' },
-  _focusVisible: { outline: 'focusRing', outlineOffset: '[2px]' },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
 export const header_description = css({

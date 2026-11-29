@@ -5,12 +5,12 @@ export const header = css({
   alignItems: 'center',
   justifyContent: 'space-between',
   width: 'full',
-  height: '[56px]',
+  height: '14',
   px: '4',
   bg: 'bg.card',
   boxShadow: 'header.default',
   md: {
-    height: '[64px]',
+    height: '16',
     px: '8',
   },
   lg: {
@@ -104,7 +104,7 @@ export const navLinkText = cva({
 export const navLinkLine = cva({
   base: {
     width: 'full',
-    height: '[2px]',
+    height: '0.5',
     borderRadius: 'full',
     transitionProperty: 'common',
     transitionDuration: 'normal',

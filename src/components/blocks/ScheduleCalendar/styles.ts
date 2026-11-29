@@ -72,7 +72,7 @@ export const calendar_navButton = css({
   },
   _focusVisible: {
     outline: 'focusRing',
-    outlineOffset: '[2px]',
+    outlineOffset: '0.5',
   },
   _disabled: {
     opacity: 'disabled',
@@ -99,7 +99,7 @@ export const calendar_weekdays = css({
 
 // 曜日ヘッダーのセル
 export const calendar_weekday = css({
-  h: '[28px]',
+  h: '7',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -171,7 +171,7 @@ export const calendar_dayButton = css({
   },
   _focusVisible: {
     outline: 'focusRing',
-    outlineOffset: '[2px]',
+    outlineOffset: '0.5',
   },
 });
 
