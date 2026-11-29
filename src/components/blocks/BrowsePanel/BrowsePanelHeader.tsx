@@ -1,10 +1,11 @@
 import * as styles from './styles';
 
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 type BrowsePanelHeaderProps = {
   id?: string;
   level?: 'h1' | 'h2';
+  headingRef?: Ref<HTMLHeadingElement>;
   title: ReactNode;
   layout?: 'filter' | 'list' | 'compact' | 'detail';
   titleAddon?: ReactNode;
@@ -16,6 +17,7 @@ type BrowsePanelHeaderProps = {
 export const BrowsePanelHeader = ({
   id,
   level: Heading = 'h2',
+  headingRef,
   title,
   layout = 'filter',
   titleAddon,
@@ -25,7 +27,12 @@ export const BrowsePanelHeader = ({
   const rowClassName = styles.headingRow({ layout });
   const heading = (
     <>
-      <Heading id={id} className={styles.heading({ layout })}>
+      <Heading
+        id={id}
+        ref={headingRef}
+        tabIndex={headingRef ? -1 : undefined}
+        className={styles.heading({ layout })}
+      >
         {title}
       </Heading>
       {titleAddon}

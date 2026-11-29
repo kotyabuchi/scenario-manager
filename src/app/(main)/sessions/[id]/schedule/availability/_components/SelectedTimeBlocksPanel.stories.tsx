@@ -1,4 +1,5 @@
-import { fn } from '@storybook/test';
+import { useState } from 'react';
+import { expect, fn, within } from '@storybook/test';
 
 import { SelectedTimeBlocksPanel } from './SelectedTimeBlocksPanel';
 
@@ -38,6 +39,37 @@ export const Default: Story = {
   name: 'Default（複数タイムブロック選択済み）',
   args: {
     timeBlocks: sampleTimeBlocks,
+  },
+};
+
+export const Submit: Story = {
+  name: 'あなたのスケジュール',
+  args: {
+    variant: 'submit',
+    timeBlocks: sampleTimeBlocks,
+  },
+  render: function Render(args) {
+    const [timeBlocks, setTimeBlocks] = useState(args.timeBlocks);
+    return (
+      <SelectedTimeBlocksPanel
+        {...args}
+        timeBlocks={timeBlocks}
+        onRemoveTimeBlock={(index) => {
+          args.onRemoveTimeBlock?.(index);
+          setTimeBlocks((blocks) =>
+            blocks.filter((_, currentIndex) => currentIndex !== index),
+          );
+        }}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole('heading', {
+        name: /^あなたのスケジュール \d+件$/,
+        level: 2,
+      }),
+    ).toBeVisible();
   },
 };
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useOptimistic, useState, useTransition } from 'react';
-import { isSameDay } from 'date-fns';
+import { format } from 'date-fns';
 
 import { AvailabilityTimeBlockEditor } from './AvailabilityTimeBlockEditor';
 import { AvailabilityWorkspaceLayout } from './AvailabilityWorkspaceLayout';
@@ -58,38 +58,54 @@ const validateNonOverlappingInsert = (
   };
 };
 
+const toTimeBlockInput = (
+  block: AvailabilityTimeBlockInput,
+): AvailabilityTimeBlockInput => ({
+  startAt: new Date(block.startAt).toISOString(),
+  endAt: new Date(block.endAt).toISOString(),
+});
+
 export const SubmitAvailabilityWorkspace = ({
   workspaceData,
   cancelHref,
   onSaveTimeBlocks,
 }: SubmitAvailabilityWorkspaceProps) => {
-  const serverTimeBlocks = sortTimeBlocksByStart(
-    workspaceData.myAvailabilityTimeBlocks.map((block) => ({
-      startAt: block.startAt,
-      endAt: block.endAt,
-    })),
+  const [savedSchedule, setSavedSchedule] = useState(() => ({
+    timeBlocks: sortTimeBlocksByStart(
+      workspaceData.myAvailabilityTimeBlocks.map(toTimeBlockInput),
+    ),
+    submittedAt: workspaceData.myLastSubmittedAt,
+  }));
+  const [optimisticTimeBlocks, setOptimisticTimeBlocks] = useOptimistic(
+    savedSchedule.timeBlocks,
   );
-  const [, setOptimisticTimeBlocks] = useOptimistic(serverTimeBlocks);
-  const [draftTimeBlocks, setDraftTimeBlocks] =
-    useState<AvailabilityTimeBlockInput[]>(serverTimeBlocks);
-  const [selectedDate, setSelectedDate] = useState<Date | null>(
-    serverTimeBlocks[0] ? new Date(serverTimeBlocks[0].startAt) : new Date(),
+  const [draftTimeBlocks, setDraftTimeBlocks] = useState(
+    savedSchedule.timeBlocks,
+  );
+  const [selectedDate, setSelectedDate] = useState(() =>
+    savedSchedule.timeBlocks[0]
+      ? new Date(savedSchedule.timeBlocks[0].startAt)
+      : new Date(),
   );
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [saveFeedback, setSaveFeedback] = useState<Result<string, string>>();
   const [isPending, startTransition] = useTransition();
 
   const isDirty =
-    draftTimeBlocks.length !== serverTimeBlocks.length ||
-    draftTimeBlocks.some(
-      (block, index) =>
-        !serverTimeBlocks[index] ||
-        !isSameTimeBlock(block, serverTimeBlocks[index]),
-    );
+    draftTimeBlocks.length !== optimisticTimeBlocks.length ||
+    !optimisticTimeBlocks.every((block, index) => {
+      const draftBlock = draftTimeBlocks[index];
+      return draftBlock && isSameTimeBlock(block, draftBlock);
+    });
+  const submittedStatus = savedSchedule.submittedAt
+    ? `${format(new Date(savedSchedule.submittedAt), 'M月d日')}に提出済み`
+    : '未提出';
   const statusText = saveFeedback?.success
     ? saveFeedback.data
-    : !saveFeedback && isDirty
-      ? '未保存の変更があります'
+    : !saveFeedback && !isPending
+      ? isDirty
+        ? '未保存の変更があります'
+        : submittedStatus
       : undefined;
   const errorText =
     saveFeedback?.success === false
@@ -113,28 +129,24 @@ export const SubmitAvailabilityWorkspace = ({
     return { ok: true as const };
   };
 
-  /** サイドバーからのクリック: 既存なら解除、なければ追加 */
   const toggleTimeBlock = (block: AvailabilityTimeBlockInput) => {
-    const exactExists = draftTimeBlocks.some((b) => isSameTimeBlock(b, block));
-    if (exactExists) {
-      setDraftTimeBlocks((prev) =>
-        sortTimeBlocksByStart(prev.filter((b) => !isSameTimeBlock(b, block))),
+    const normalizedBlock = toTimeBlockInput(block);
+    if (
+      draftTimeBlocks.some((current) =>
+        isSameTimeBlock(current, normalizedBlock),
+      )
+    ) {
+      setDraftTimeBlocks((current) =>
+        current.filter((item) => !isSameTimeBlock(item, normalizedBlock)),
       );
       setSaveFeedback(undefined);
-      return;
+      return { ok: true as const };
     }
-    addTimeBlock(block);
+    return addTimeBlock(normalizedBlock);
   };
 
   const handleSave = () => {
-    if (!isDirty) {
-      return;
-    }
-
-    if (!onSaveTimeBlocks) {
-      setSaveFeedback(ok('Storybookモードのため保存は実行していません。'));
-      return;
-    }
+    if (!isDirty || isPending || !onSaveTimeBlocks) return;
 
     setSaveFeedback(undefined);
     startTransition(async () => {
@@ -145,81 +157,83 @@ export const SubmitAvailabilityWorkspace = ({
           setSaveFeedback(err(result.error.message));
           return;
         }
+        setSavedSchedule({
+          timeBlocks: draftTimeBlocks,
+          submittedAt: result.data[0]?.updatedAt ?? null,
+        });
       } catch {
         setSaveFeedback(err('再度お試しください。'));
         return;
       }
+
       markSessionListsDirty();
       setSaveFeedback(ok('スケジュールを保存しました。'));
     });
   };
 
-  const selectedDateTimeBlockCount = selectedDate
-    ? draftTimeBlocks.filter((block) => isSameDay(block.startAt, selectedDate))
-        .length
-    : draftTimeBlocks.length;
-
-  const sidebarContent = (
-    <SubmitSidebarContent
-      myTimeBlocks={draftTimeBlocks}
-      otherUserTimeBlocks={workspaceData.otherUserAvailabilityTimeBlocks}
-      onClickTimeBlock={toggleTimeBlock}
-    />
-  );
-
   return (
     <AvailabilityWorkspaceLayout
+      variant="submit"
       mobileSidebarTitle="他の人のスケジュール"
       mobileSidebarOpen={mobileSidebarOpen}
       onMobileSidebarOpenChange={setMobileSidebarOpen}
       calendarSection={
         <BaseAvailabilityCalendar
           selectedDate={selectedDate}
-          onSelectDate={setSelectedDate}
+          onSelectDate={(date) => {
+            if (date) setSelectedDate(date);
+          }}
           days={days}
           legend="submit"
           title="スケジュールカレンダー"
-          helperText="選択日の他ユーザーのスケジュールを右側で確認し、同じ時間帯をクリックで追加できます。"
         />
       }
       selectedTimeBlocksSection={
-        <div className={styles.sectionStack}>
+        <div className={styles.sectionStack} aria-busy={isPending}>
           <AvailabilityTimeBlockEditor
+            variant="submit"
             selectedDate={selectedDate}
             onAddTimeBlock={addTimeBlock}
             disabled={isPending}
           />
-          <div
-            className={styles.pendingSection({ pending: isPending })}
-            aria-busy={isPending}
-          >
-            <SelectedTimeBlocksPanel
-              title="自分のスケジュール"
-              timeBlocks={draftTimeBlocks}
-              minPlaytimeMinutes={workspaceData.minPlaytimeMinutes}
-              emptyMessage="まだスケジュールがありません。右側からコピーするか、上のフォームで追加してください。"
-              onRemoveTimeBlock={(index) => {
-                setDraftTimeBlocks((prev) =>
-                  prev.filter((_, currentIndex) => currentIndex !== index),
-                );
-                setSaveFeedback(undefined);
-              }}
-            />
-          </div>
+          <hr className={styles.sectionDivider} />
+          <SelectedTimeBlocksPanel
+            variant="submit"
+            timeBlocks={draftTimeBlocks}
+            minPlaytimeMinutes={workspaceData.minPlaytimeMinutes}
+            disabled={isPending}
+            onRemoveTimeBlock={(index) => {
+              setDraftTimeBlocks((prev) =>
+                prev.filter((_, currentIndex) => currentIndex !== index),
+              );
+              setSaveFeedback(undefined);
+            }}
+          />
         </div>
       }
-      sidebarSection={sidebarContent}
+      sidebarSection={
+        <SubmitSidebarContent
+          key={format(selectedDate, 'yyyy-MM-dd')}
+          selectedDate={selectedDate}
+          members={workspaceData.members}
+          myTimeBlocks={draftTimeBlocks}
+          otherUserTimeBlocks={workspaceData.otherUserAvailabilityTimeBlocks}
+          onClickTimeBlock={toggleTimeBlock}
+          disabled={isPending}
+        />
+      }
       stickyBar={
         <SelectedTimeBlocksStickyBar
+          variant="submit"
           timeBlocks={draftTimeBlocks}
           minPlaytimeMinutes={workspaceData.minPlaytimeMinutes}
           primaryActionLabel={isPending ? '保存中...' : '提出を保存'}
           onPrimaryAction={handleSave}
-          primaryDisabled={isPending || !isDirty}
+          primaryDisabled={isPending || !isDirty || !onSaveTimeBlocks}
           cancelHref={cancelHref}
           statusText={statusText}
           errorText={errorText}
-          sidebarToggleLabel={`他の人のスケジュール (${selectedDateTimeBlockCount})`}
+          sidebarToggleLabel="他の人のスケジュール"
           onToggleSidebar={() => setMobileSidebarOpen((open) => !open)}
           sidebarOpen={mobileSidebarOpen}
         />

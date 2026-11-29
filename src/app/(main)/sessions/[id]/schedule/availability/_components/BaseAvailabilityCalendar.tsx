@@ -3,6 +3,7 @@
 import { calendarLegendItems } from './calendarDays';
 import * as styles from './styles';
 
+import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
 import { ScheduleCalendar } from '@/components/blocks/ScheduleCalendar/ScheduleCalendar';
 import { calendarLevel } from '@/components/blocks/ScheduleCalendar/styles';
 
@@ -29,12 +30,19 @@ export const BaseAvailabilityCalendar = ({
 }: BaseAvailabilityCalendarProps) => {
   return (
     <div className={styles.calendarShell}>
-      <div>
-        <p className={styles.cardTitle}>{title}</p>
-        {helperText ? (
-          <p className={styles.timeBlockListItemSub}>{helperText}</p>
-        ) : null}
-      </div>
+      {legend === 'submit' ? (
+        <BrowsePanelHeader
+          title={title}
+          {...(helperText ? { description: helperText } : {})}
+        />
+      ) : (
+        <div>
+          <p className={styles.cardTitle}>{title}</p>
+          {helperText ? (
+            <p className={styles.timeBlockListItemSub}>{helperText}</p>
+          ) : null}
+        </div>
+      )}
 
       <ul
         className={styles.calendarLegend}

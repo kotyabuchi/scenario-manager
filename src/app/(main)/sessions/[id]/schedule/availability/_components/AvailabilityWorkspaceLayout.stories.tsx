@@ -39,13 +39,13 @@ const sidebarContent = (title: string) => (
   <div className={styles.selectedTimeBlocksPanel}>
     <p className={styles.cardTitle}>{title}</p>
     <div className={styles.timeBlockList}>
-      <div className={styles.timeBlockListItem}>
+      <div className={styles.timeBlockListItem()}>
         <div className={styles.timeBlockListItemMain}>
           <p className={styles.timeBlockListItemLabel}>3/1(土) 12:00 - 15:00</p>
           <p className={styles.timeBlockListItemSub}>PL 田中 / 3時間</p>
         </div>
       </div>
-      <div className={styles.timeBlockListItem}>
+      <div className={styles.timeBlockListItem()}>
         <div className={styles.timeBlockListItemMain}>
           <p className={styles.timeBlockListItemLabel}>3/1(土) 18:00 - 22:00</p>
           <p className={styles.timeBlockListItemSub}>PL 鈴木 / 4時間</p>
