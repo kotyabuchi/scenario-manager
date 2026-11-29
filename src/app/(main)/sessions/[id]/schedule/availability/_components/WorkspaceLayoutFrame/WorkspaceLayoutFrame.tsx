@@ -6,63 +6,36 @@ import { Portal } from '@ark-ui/react/portal';
 
 import * as styles from './styles';
 
-import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 import { ModalCloseButton } from '@/components/elements/modal';
 
 import type { ReactNode } from 'react';
 
-type AvailabilityWorkspaceLayoutProps = {
-  variant?: 'submit' | 'confirm';
-  calendarSection: ReactNode;
-  selectedTimeBlocksSection: ReactNode;
-  sidebarSection: ReactNode;
-  mobileSidebarTitle: string;
+type WorkspaceLayoutFrameProps = {
+  main: ReactNode;
+  sidebar: ReactNode;
+  sidebarTitle: string;
+  hideMobileTitle?: boolean;
   mobileSidebarOpen: boolean;
   onMobileSidebarOpenChange: (open: boolean) => void;
-  stickyBar?: ReactNode;
 };
 
-export const AvailabilityWorkspaceLayout = ({
-  variant = 'submit',
-  calendarSection,
-  selectedTimeBlocksSection,
-  sidebarSection,
-  mobileSidebarTitle,
+export const WorkspaceLayoutFrame = ({
+  main,
+  sidebar,
+  sidebarTitle,
+  hideMobileTitle = false,
   mobileSidebarOpen,
   onMobileSidebarOpenChange,
-  stickyBar,
-}: AvailabilityWorkspaceLayoutProps) => {
-  const isSubmit = variant === 'submit';
+}: WorkspaceLayoutFrameProps) => {
   const mobileDrawerRef = useRef<HTMLDivElement>(null);
 
   return (
     <>
       <div className={styles.workspace}>
-        <div className={styles.workspaceMain}>
-          {isSubmit ? (
-            <div className={styles.workspacePanels}>
-              <BrowsePanel>{calendarSection}</BrowsePanel>
-              <BrowsePanel>{selectedTimeBlocksSection}</BrowsePanel>
-            </div>
-          ) : (
-            <div className={styles.sectionStack}>
-              {calendarSection}
-              {selectedTimeBlocksSection}
-            </div>
-          )}
+        <div className={styles.workspaceMain}>{main}</div>
 
-          {stickyBar}
-        </div>
-
-        <aside
-          className={styles.desktopSidebar}
-          aria-label={mobileSidebarTitle}
-        >
-          {isSubmit ? (
-            <BrowsePanel>{sidebarSection}</BrowsePanel>
-          ) : (
-            sidebarSection
-          )}
+        <aside className={styles.desktopSidebar} aria-label={sidebarTitle}>
+          {sidebar}
         </aside>
       </div>
 
@@ -85,24 +58,20 @@ export const AvailabilityWorkspaceLayout = ({
               </div>
               <header className={styles.mobileDrawerHeader}>
                 <Dialog.Title
-                  asChild={isSubmit}
+                  asChild={hideMobileTitle}
                   className={
-                    isSubmit
+                    hideMobileTitle
                       ? styles.mobileDrawerTitleHidden
                       : styles.mobileDrawerTitle
                   }
                 >
-                  {isSubmit ? (
-                    <span>{mobileSidebarTitle}</span>
-                  ) : (
-                    mobileSidebarTitle
-                  )}
+                  {hideMobileTitle ? <span>{sidebarTitle}</span> : sidebarTitle}
                 </Dialog.Title>
                 <Dialog.CloseTrigger asChild>
                   <ModalCloseButton />
                 </Dialog.CloseTrigger>
               </header>
-              <div className={styles.mobileDrawerBody}>{sidebarSection}</div>
+              <div className={styles.mobileDrawerBody}>{sidebar}</div>
             </Dialog.Content>
           </Dialog.Positioner>
         </Portal>

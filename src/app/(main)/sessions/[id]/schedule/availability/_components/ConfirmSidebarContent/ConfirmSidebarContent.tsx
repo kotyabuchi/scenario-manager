@@ -1,27 +1,29 @@
 'use client';
 
-import { useId, useLayoutEffect, useRef } from 'react';
-import { Check, Minus, Trash } from '@phosphor-icons/react/ssr';
-import { isNil } from 'ramda';
+import { useId } from 'react';
+import { Check, Minus } from '@phosphor-icons/react/ssr';
 
-import * as styles from './styles';
+import { ConfirmTimeBlocksPanel } from '../ConfirmTimeBlocksPanel';
+import { panelEmptyMessage, sectionStack, timeBlockDateTime } from '../styles';
 import {
   formatCandidateSum,
   formatCoverageLabel,
   formatTimeBlockDateTimeRange,
-} from './timeBlockPresentation';
+} from '../timeBlockPresentation';
+import * as styles from './styles';
 
 import {
   BrowsePanel,
   BrowsePanelHeader,
 } from '@/components/blocks/BrowsePanel';
+import { Pill } from '@/components/elements/Pill';
 import { isSameTimeBlock } from '@/lib/availability/timeBlockUtils';
 
 import type {
   AvailabilityTimeBlockInput,
   RecommendationGroup,
   RecommendationItem,
-} from '../interface';
+} from '../../interface';
 
 type ConfirmSidebarContentProps = {
   groups: RecommendationGroup[];
@@ -43,44 +45,19 @@ export const ConfirmSidebarContent = ({
   errorMessage,
 }: ConfirmSidebarContentProps) => {
   const recommendationHeadingId = useId();
-  const selectedHeadingId = useId();
-  const selectedHeadingRef = useRef<HTMLHeadingElement>(null);
-  const removeButtonRefs = useRef(new Map<string, HTMLButtonElement>());
-  const pendingFocus = useRef<{
-    removedStartAt: string;
-    nextStartAt: string | undefined;
-  }>(null);
   const items = groups.flatMap((group) => group.items);
 
-  useLayoutEffect(() => {
-    const request = pendingFocus.current;
-    if (
-      isNil(request) ||
-      selectedTimeBlocks.some(
-        ({ startAt }) => startAt === request.removedStartAt,
-      )
-    ) {
-      return;
-    }
-
-    pendingFocus.current = null;
-    const nextButton = isNil(request.nextStartAt)
-      ? undefined
-      : removeButtonRefs.current.get(request.nextStartAt);
-    (nextButton ?? selectedHeadingRef.current)?.focus();
-  }, [selectedTimeBlocks]);
-
   return (
-    <div className={styles.sectionStack}>
+    <div className={sectionStack}>
       <BrowsePanel aria-labelledby={recommendationHeadingId}>
-        <div className={styles.sectionStack}>
+        <div className={sectionStack}>
           <BrowsePanelHeader
             id={recommendationHeadingId}
             title="おすすめ候補"
             description="クリックで確定候補に追加 / 解除"
           />
           {items.length === 0 ? (
-            <p className={styles.emptyState}>{emptyMessage}</p>
+            <p className={panelEmptyMessage}>{emptyMessage}</p>
           ) : (
             <ul className={styles.sidebarList}>
               {items.map((item) => {
@@ -108,9 +85,9 @@ export const ConfirmSidebarContent = ({
                       onClick={() => onClickRecommendation(item)}
                     >
                       <span className={styles.sidebarItemMeta}>
-                        <span className={styles.tagBadge({ tone: 'success' })}>
+                        <Pill tone="green" shape="pill" size="2xs">
                           {formatCoverageLabel(item.coverage)}
-                        </span>
+                        </Pill>
                         <span>{formatCandidateSum(item)}</span>
                         <span
                           className={styles.recommendationCheck}
@@ -124,10 +101,7 @@ export const ConfirmSidebarContent = ({
                         </span>
                       </span>
                       {item.timeBlocks.map((block) => (
-                        <span
-                          key={block.startAt}
-                          className={styles.sidebarItemTitle}
-                        >
+                        <span key={block.startAt} className={timeBlockDateTime}>
                           {formatTimeBlockDateTimeRange(block).primary}
                         </span>
                       ))}
@@ -150,60 +124,11 @@ export const ConfirmSidebarContent = ({
         </div>
       </BrowsePanel>
 
-      <BrowsePanel aria-labelledby={selectedHeadingId} aria-busy={isPending}>
-        <div className={styles.sectionStack}>
-          <BrowsePanelHeader
-            id={selectedHeadingId}
-            headingRef={selectedHeadingRef}
-            tabIndex={-1}
-            title="選択中の日程"
-          />
-          {selectedTimeBlocks.length === 0 ? (
-            <p className={styles.emptyState}>日程がまだ選択されていません。</p>
-          ) : (
-            <ul className={styles.timeBlockList}>
-              {selectedTimeBlocks.map((block, index) => {
-                const label = formatTimeBlockDateTimeRange(block);
-                return (
-                  <li
-                    key={block.startAt}
-                    className={styles.timeBlockListItem({ variant: 'confirm' })}
-                  >
-                    <div className={styles.timeBlockListItemMain}>
-                      <p className={styles.sidebarItemTitle}>{label.primary}</p>
-                      <p className={styles.timeBlockListItemSub}>
-                        {label.secondary}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      className={styles.miniButton}
-                      aria-label={`${label.dateLabel} ${label.timeLabel.replace(' - ', 'から')}を削除`}
-                      disabled={isPending}
-                      ref={(button) => {
-                        if (isNil(button)) {
-                          removeButtonRefs.current.delete(block.startAt);
-                        } else {
-                          removeButtonRefs.current.set(block.startAt, button);
-                        }
-                      }}
-                      onClick={() => {
-                        pendingFocus.current = {
-                          removedStartAt: block.startAt,
-                          nextStartAt: selectedTimeBlocks[index + 1]?.startAt,
-                        };
-                        onRemoveTimeBlock(index);
-                      }}
-                    >
-                      <Trash aria-hidden="true" size={16} />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-      </BrowsePanel>
+      <ConfirmTimeBlocksPanel
+        timeBlocks={selectedTimeBlocks}
+        onRemoveTimeBlock={onRemoveTimeBlock}
+        isPending={isPending}
+      />
     </div>
   );
 };

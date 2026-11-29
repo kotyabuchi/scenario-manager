@@ -479,6 +479,11 @@ export const semanticTokens = {
     },
   },
 
+  fontSizes: {
+    // 省スペースのラベルに使う文字サイズ
+    labelSmall: { value: '{sizes.2.5}' },
+  },
+
   sizes: {
     // PC（lg以上）でメイン領域が使えるビューポート高。
     // アプリ外枠の上下余白（spacing.6 ×2）・DesktopHeader の高さ（sizes.14）・ヘッダー下の間隔（spacing.5）を除く。

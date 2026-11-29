@@ -1,18 +1,20 @@
 'use client';
 
-import { useOptimistic, useState, useTransition } from 'react';
+import { useId, useOptimistic, useState, useTransition } from 'react';
 import { format } from 'date-fns';
+import { ja } from 'date-fns/locale';
 
-import { AvailabilityTimeBlockEditor } from './AvailabilityTimeBlockEditor';
-import { AvailabilityWorkspaceLayout } from './AvailabilityWorkspaceLayout';
-import { BaseAvailabilityCalendar } from './BaseAvailabilityCalendar';
-import { buildSubmitCalendarDays } from './calendarDays';
-import { SelectedTimeBlocksPanel } from './SelectedTimeBlocksPanel';
-import { SelectedTimeBlocksStickyBar } from './SelectedTimeBlocksStickyBar';
-import { SubmitSidebarContent } from './SubmitSidebarContent';
-import * as styles from './styles';
+import { AvailabilityTimeBlockEditor } from '../AvailabilityTimeBlockEditor';
+import { BaseAvailabilityCalendar } from '../BaseAvailabilityCalendar';
+import { buildSubmitCalendarDays, calendarLegendItems } from '../calendarDays';
+import { SubmitSidebarContent } from '../SubmitSidebarContent';
+import { SubmitTimeBlocksPanel } from '../SubmitTimeBlocksPanel';
+import { SubmitWorkspaceLayout } from '../SubmitWorkspaceLayout';
+import { SubmitWorkspaceStickyBar } from '../SubmitWorkspaceStickyBar';
+import { sectionStack } from '../styles';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
+import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
 import {
   isOverlappingTimeBlock,
   isSameTimeBlock,
@@ -25,7 +27,7 @@ import type {
   AvailabilityTimeBlockInput,
   AvailabilityTimeBlockRow,
   AvailabilityWorkspaceData,
-} from '../interface';
+} from '../../interface';
 
 type SubmitAvailabilityWorkspaceProps = {
   workspaceData: AvailabilityWorkspaceData;
@@ -70,6 +72,7 @@ export const SubmitAvailabilityWorkspace = ({
   cancelHref,
   onSaveTimeBlocks,
 }: SubmitAvailabilityWorkspaceProps) => {
+  const editorHeadingId = useId();
   const [savedSchedule, setSavedSchedule] = useState(() => ({
     timeBlocks: sortTimeBlocksByStart(
       workspaceData.myAvailabilityTimeBlocks.map(toTimeBlockInput),
@@ -112,6 +115,7 @@ export const SubmitAvailabilityWorkspace = ({
       ? `スケジュールを保存できませんでした。${saveFeedback.error}`
       : undefined;
 
+  const editorTitle = `${format(selectedDate, 'M月d日（EEE）', { locale: ja })}に追加`;
   const days = buildSubmitCalendarDays(
     draftTimeBlocks,
     workspaceData.otherUserAvailabilityTimeBlocks,
@@ -172,9 +176,7 @@ export const SubmitAvailabilityWorkspace = ({
   };
 
   return (
-    <AvailabilityWorkspaceLayout
-      variant="submit"
-      mobileSidebarTitle="他の人のスケジュール"
+    <SubmitWorkspaceLayout
       mobileSidebarOpen={mobileSidebarOpen}
       onMobileSidebarOpenChange={setMobileSidebarOpen}
       calendarSection={
@@ -184,24 +186,32 @@ export const SubmitAvailabilityWorkspace = ({
             if (date) setSelectedDate(date);
           }}
           days={days}
-          legend="submit"
+          legendItems={Object.values(calendarLegendItems.submit)}
+          legendLabel="スケジュールの凡例"
           title="スケジュールカレンダー"
         />
       }
       selectedTimeBlocksSection={
-        <div className={styles.sectionStack} aria-busy={isPending}>
+        <div className={sectionStack}>
           <AvailabilityTimeBlockEditor
-            variant="submit"
+            labelledBy={editorHeadingId}
+            header={
+              <BrowsePanelHeader
+                id={editorHeadingId}
+                title={editorTitle}
+                description="30分単位 / 日跨ぎ可"
+              />
+            }
+            actionLabel="スケジュールを追加"
+            actionPlacement="below"
+            showTimeControls
             selectedDate={selectedDate}
             onAddTimeBlock={addTimeBlock}
-            disabled={isPending}
+            isPending={isPending}
           />
-          <hr className={styles.sectionDivider} />
-          <SelectedTimeBlocksPanel
-            variant="submit"
+          <SubmitTimeBlocksPanel
             timeBlocks={draftTimeBlocks}
-            minPlaytimeMinutes={workspaceData.minPlaytimeMinutes}
-            disabled={isPending}
+            isPending={isPending}
             onRemoveTimeBlock={(index) => {
               setDraftTimeBlocks((prev) =>
                 prev.filter((_, currentIndex) => currentIndex !== index),
@@ -223,10 +233,8 @@ export const SubmitAvailabilityWorkspace = ({
         />
       }
       stickyBar={
-        <SelectedTimeBlocksStickyBar
-          variant="submit"
+        <SubmitWorkspaceStickyBar
           timeBlocks={draftTimeBlocks}
-          minPlaytimeMinutes={workspaceData.minPlaytimeMinutes}
           primaryActionLabel={isPending ? '保存中...' : '提出を保存'}
           onPrimaryAction={handleSave}
           primaryDisabled={isPending || !isDirty || !onSaveTimeBlocks}

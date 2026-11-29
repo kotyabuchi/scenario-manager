@@ -54,6 +54,8 @@ export const pill = cva({
       pill: { borderRadius: 'full' },
     },
     size: {
+      '2xs': { px: '1.5', py: '0.5', fontSize: 'labelSmall' },
+      xs: { px: '2', py: '1', fontSize: 'xs' },
       // textTrim でハーフレディングが消える分、上下は 8px で確保する
       sm: { px: '2', py: '2', fontSize: '[12px]' },
       md: { px: '3', py: '2', fontSize: '[13px]' },
@@ -69,6 +71,19 @@ export const pill = cva({
     },
   },
   compoundVariants: [
+    {
+      size: ['2xs', 'xs'],
+      css: {
+        border: '[1px solid transparent]',
+        fontWeight: 'semibold',
+        whiteSpace: 'normal',
+      },
+    },
+    {
+      size: ['2xs', 'xs'],
+      interactive: false,
+      css: { cursor: 'inherit', userSelect: 'auto' },
+    },
     // subtle × tone（淡色塗り）
     {
       variant: 'subtle',

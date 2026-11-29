@@ -32,3 +32,49 @@ export const duration = css({
   fontSize: 'sm',
   fontVariantNumeric: 'tabular-nums',
 });
+
+export const inlineForm = css({
+  containerType: 'inline-size',
+  display: 'grid',
+  gap: '2',
+});
+
+export const inlineFields = css({
+  display: 'grid',
+  gridTemplateColumns: '1fr',
+  gap: '2',
+  '@container (min-width: 480px)': {
+    gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr) auto',
+    alignItems: 'end',
+  },
+});
+
+export const fieldLabel = css({
+  display: 'grid',
+  minW: '0',
+  gap: '1',
+  fontSize: 'xs',
+  color: 'input.label',
+  fontWeight: 'medium',
+});
+
+export const input = css({
+  width: 'full',
+  minW: '0',
+  minH: '[40px]',
+  px: '3',
+  py: '2',
+  borderRadius: 'md',
+  border: 'soft',
+  bg: 'bg.cardHover',
+  color: 'input.text',
+  fontSize: 'sm',
+  _focusVisible: {
+    outline: 'focusRing',
+  },
+});
+
+export const inlineError = css({
+  fontSize: 'xs',
+  color: 'error.text',
+});

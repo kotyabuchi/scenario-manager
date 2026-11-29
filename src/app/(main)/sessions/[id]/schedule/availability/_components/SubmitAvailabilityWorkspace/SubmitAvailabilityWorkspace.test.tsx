@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -11,7 +11,7 @@ import type {
   AvailabilityTimeBlockRow,
   AvailabilityWorkspaceData,
   ScheduleMember,
-} from '../interface';
+} from '../../interface';
 
 const myId = 'player-self';
 const sessionId = 'session';
@@ -123,7 +123,16 @@ describe('SubmitAvailabilityWorkspace', () => {
       />,
     );
 
-    const day = screen.getByRole('button', {
+    const calendar = screen.getByRole('region', {
+      name: 'スケジュールカレンダー',
+    });
+    const heading = within(calendar).getByRole('heading', {
+      name: 'スケジュールカレンダー',
+      level: 2,
+    });
+    expect(heading.id).not.toBe('');
+    expect(calendar).toHaveAttribute('aria-labelledby', heading.id);
+    const day = within(calendar).getByRole('button', {
       name: '12月12日 あなたのスケジュール1件 13:00–16:00 他2人が参加可能',
     });
     expect(day).toHaveAttribute('data-level', '0');
@@ -142,6 +151,64 @@ describe('SubmitAvailabilityWorkspace', () => {
     expect(
       screen.getByRole('heading', { name: '12月12日（土）に追加', level: 2 }),
     ).toBeVisible();
+  });
+
+  it('提出の各セクションを独立した面として表示する', () => {
+    render(
+      <SubmitAvailabilityWorkspace
+        workspaceData={workspaceData}
+        cancelHref="/sessions"
+      />,
+    );
+
+    const headings = [
+      'スケジュールカレンダー',
+      '12月12日（土）に追加',
+      'あなたのスケジュール 1件',
+      '他の人のスケジュール',
+    ];
+    const panels = headings.map((name) => {
+      const heading = screen.getByRole('heading', { name, level: 2 });
+      const panel = heading.closest('[data-browse-panel]');
+      expect(panel).toHaveAttribute('data-browse-panel', 'filter');
+      expect(panel?.parentElement?.closest('[data-browse-panel]')).toBeNull();
+      return panel;
+    });
+    expect(new Set(panels).size).toBe(headings.length);
+    const editor = screen.getByRole('region', { name: '12月12日（土）に追加' });
+    expect(editor).toBe(panels[1]);
+    expect(editor.nextElementSibling).toBe(panels[2]);
+
+    const remove = screen.getByRole('button', {
+      name: /13:00から16:00を削除$/,
+    });
+    expect(remove).toHaveAttribute('data-remove-time-block');
+    expect(remove.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('ドロワーでも他の人のスケジュールを面として表示する', async () => {
+    const user = userEvent.setup();
+    render(
+      <SubmitAvailabilityWorkspace
+        workspaceData={workspaceData}
+        cancelHref="/sessions"
+      />,
+    );
+
+    await user.click(
+      within(getBar()).getByRole('button', { name: '他の人のスケジュール' }),
+    );
+    const drawer = await screen.findByRole('dialog', {
+      name: '他の人のスケジュール',
+    });
+    const heading = within(drawer).getByRole('heading', {
+      name: '他の人のスケジュール',
+      level: 2,
+    });
+    expect(heading.closest('[data-browse-panel]')).toHaveAttribute(
+      'data-browse-panel',
+      'filter',
+    );
   });
 
   it('開始と終了をそれぞれ30分前後に動かし、日付をまたげる', async () => {
@@ -230,7 +297,8 @@ describe('SubmitAvailabilityWorkspace', () => {
 
   it('追加したスケジュールを一覧に出し、保存バーから提出できる', async () => {
     const user = userEvent.setup();
-    const onSaveTimeBlocks = vi.fn(savedRows);
+    const request = Promise.withResolvers<ReturnType<typeof savedRows>>();
+    const onSaveTimeBlocks = vi.fn(() => request.promise);
     render(
       <SubmitAvailabilityWorkspace
         workspaceData={workspaceData}
@@ -262,7 +330,17 @@ describe('SubmitAvailabilityWorkspace', () => {
     ).toBeVisible();
     expect(getBar()).toHaveTextContent('合計 5時間30分 / 2件');
     expect(getStatus()).toHaveTextContent('未保存の変更があります');
+    const editor = screen.getByRole('region', { name: /に追加$/ });
+    const ownSchedule = screen
+      .getByRole('heading', { name: 'あなたのスケジュール 2件', level: 2 })
+      .closest('[data-browse-panel]');
     await user.click(getSaveButton());
+    expect(editor).toHaveAttribute('aria-busy', 'true');
+    expect(ownSchedule).toHaveAttribute('aria-busy', 'true');
+
+    await act(async () => request.resolve(savedRows([myBlock, addedBlock])));
+    expect(editor).toHaveAttribute('aria-busy', 'false');
+    expect(ownSchedule).toHaveAttribute('aria-busy', 'false');
 
     expect(onSaveTimeBlocks).toHaveBeenCalledExactlyOnceWith([
       myBlock,

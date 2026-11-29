@@ -1,20 +1,21 @@
 'use client';
 
-import { useMemo, useOptimistic, useState, useTransition } from 'react';
+import { useId, useMemo, useOptimistic, useState, useTransition } from 'react';
 import { isSameDay } from 'date-fns';
 import { isNil } from 'ramda';
 
-import { AvailabilityTimeBlockEditor } from './AvailabilityTimeBlockEditor';
-import { AvailabilityWorkspaceLayout } from './AvailabilityWorkspaceLayout';
-import { BaseAvailabilityCalendar } from './BaseAvailabilityCalendar';
-import { ConfirmSidebarContent } from './ConfirmSidebarContent';
-import { buildConfirmCalendarDays } from './calendarDays';
-import { DayTimeline } from './DayTimeline';
-import { SelectedTimeBlocksStickyBar } from './SelectedTimeBlocksStickyBar';
+import { AvailabilityTimeBlockEditor } from '../AvailabilityTimeBlockEditor';
+import { BaseAvailabilityCalendar } from '../BaseAvailabilityCalendar';
+import { ConfirmSidebarContent } from '../ConfirmSidebarContent';
+import { ConfirmWorkspaceLayout } from '../ConfirmWorkspaceLayout';
+import { ConfirmWorkspaceStickyBar } from '../ConfirmWorkspaceStickyBar';
+import { buildConfirmCalendarDays, calendarLegendItems } from '../calendarDays';
+import { DayTimeline } from '../DayTimeline';
+import { sectionStack } from '../styles';
 import * as styles from './styles';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
-import { BrowsePanel } from '@/components/blocks/BrowsePanel';
+import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
 import {
   isOverlappingTimeBlock,
   isSameTimeBlock,
@@ -29,9 +30,7 @@ import type {
   ConfirmedScheduleTimeBlockRow,
   RecommendationGroup,
   RecommendationItem,
-} from '../interface';
-
-const ADD_SCHEDULE_TITLE_ID = 'availability-time-block-editor-title';
+} from '../../interface';
 
 type ConfirmAvailabilityWorkspaceProps = {
   workspaceData: AvailabilityWorkspaceData;
@@ -102,6 +101,8 @@ export const ConfirmAvailabilityWorkspace = ({
   recommendationGroups,
   onConfirmTimeBlocks,
 }: ConfirmAvailabilityWorkspaceProps) => {
+  const calendarHeadingId = useId();
+  const editorHeadingId = useId();
   const [selectedTimeBlocks, setSelectedTimeBlocks] = useState(() =>
     normalizeTimeBlocks(workspaceData.confirmedScheduleTimeBlocks),
   );
@@ -188,9 +189,7 @@ export const ConfirmAvailabilityWorkspace = ({
     ).length;
 
   return (
-    <AvailabilityWorkspaceLayout
-      variant="confirm"
-      mobileSidebarTitle="候補と選択中の日程"
+    <ConfirmWorkspaceLayout
       mobileSidebarOpen={mobileSidebarOpen}
       onMobileSidebarOpenChange={setMobileSidebarOpen}
       calendarSection={
@@ -202,26 +201,36 @@ export const ConfirmAvailabilityWorkspace = ({
             }
           }}
           days={days}
-          legend="confirm"
+          legendItems={Object.values(calendarLegendItems.confirm)}
+          legendLabel="参加できる必須参加者の凡例"
+          headingId={calendarHeadingId}
           title="日程確定カレンダー"
         />
       }
       selectedTimeBlocksSection={
-        <div className={styles.sectionStack}>
+        <div className={sectionStack}>
           <DayTimeline
             date={selectedDate}
             members={workspaceData.members}
             blocks={availabilityTimeBlocks}
           />
-          <BrowsePanel aria-labelledby={ADD_SCHEDULE_TITLE_ID}>
-            <AvailabilityTimeBlockEditor
-              selectedDate={selectedDate}
-              onAddTimeBlock={addTimeBlock}
-              disabled={isPending}
-              title="日程を追加"
-              titleId={ADD_SCHEDULE_TITLE_ID}
-            />
-          </BrowsePanel>
+          <AvailabilityTimeBlockEditor
+            selectedDate={selectedDate}
+            onAddTimeBlock={addTimeBlock}
+            isPending={isPending}
+            labelledBy={editorHeadingId}
+            header={
+              <BrowsePanelHeader
+                id={editorHeadingId}
+                title="日程を追加"
+                titleAddon={
+                  <p className={styles.editorNote}>30分単位 / 日跨ぎ可</p>
+                }
+              />
+            }
+            actionLabel="追加"
+            actionPlacement="inline"
+          />
         </div>
       }
       sidebarSection={
@@ -241,8 +250,7 @@ export const ConfirmAvailabilityWorkspace = ({
         />
       }
       stickyBar={
-        <SelectedTimeBlocksStickyBar
-          variant="confirm"
+        <ConfirmWorkspaceStickyBar
           timeBlocks={selectedTimeBlocks}
           minPlaytimeMinutes={workspaceData.minPlaytimeMinutes}
           primaryActionLabel={isPending ? '確定中...' : '日程を確定'}

@@ -6,7 +6,10 @@ import { ja } from 'date-fns/locale';
 
 import * as styles from './styles';
 
-import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
+import {
+  BrowsePanel,
+  BrowsePanelHeader,
+} from '@/components/blocks/BrowsePanel';
 import { Avatar } from '@/components/elements/avatar';
 import { Badge } from '@/components/elements/badge/badge';
 import { Chip } from '@/components/elements/Chip';
@@ -96,80 +99,82 @@ export const SubmitSidebarContent = ({
   };
 
   return (
-    <div className={styles.sidebar}>
-      <BrowsePanelHeader
-        title="他の人のスケジュール"
-        description={`${dayLabel} / 提出 ${submittedCount} / ${others.length}人`}
-      />
-      {blocksForDay.length > 0 ? (
-        <p className={styles.message}>
-          時間帯を選ぶと、自分のスケジュールに追加・解除できます。
-        </p>
-      ) : null}
-      {toggleError ? (
-        <p className={styles.error} role="alert">
-          {toggleError}
-        </p>
-      ) : null}
-      {others.length > 0 ? (
-        <ul className={styles.memberList}>
-          {others.map((member, index) => {
-            const blocks = blocksByUser.get(member.userId) ?? [];
-            const memberNameId = `${sidebarId}-${member.userId}`;
-            return (
-              <li key={member.userId} className={styles.member}>
-                {index > 0 ? <hr className={styles.divider} /> : null}
-                <div className={styles.memberHeader}>
-                  <Avatar
-                    size="sm"
-                    fallback={
-                      <span aria-hidden="true">
-                        {Array.from(member.userName)[0]}
-                      </span>
-                    }
-                  />
-                  <span id={memberNameId} className={styles.memberName}>
-                    {member.userName}
-                  </span>
-                  <Badge showDot={false}>
-                    {member.isHost
-                      ? '主催者'
-                      : ROLE_LABELS[member.participantType]}
-                  </Badge>
-                </div>
-                {blocks.length > 0 ? (
-                  <fieldset
-                    className={styles.chips}
-                    aria-labelledby={memberNameId}
-                  >
-                    {blocks.map((timeBlock) => {
-                      const key = timeBlockKey(timeBlock);
-                      return (
-                        <Chip
-                          key={key}
-                          className={styles.timeChip}
-                          label={formatTimeChipLabel(timeBlock)}
-                          selected={selectedKeys.has(key)}
-                          disabled={disabled}
-                          onClick={() => handleToggle(timeBlock)}
-                        />
-                      );
-                    })}
-                  </fieldset>
-                ) : (
-                  <p className={styles.message}>
-                    {member.hasSubmitted
-                      ? 'この日は参加できる時間がありません'
-                      : 'まだ提出していません'}
-                  </p>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <p className={styles.message}>他の参加者はいません</p>
-      )}
-    </div>
+    <BrowsePanel>
+      <div className={styles.sidebar}>
+        <BrowsePanelHeader
+          title="他の人のスケジュール"
+          description={`${dayLabel} / 提出 ${submittedCount} / ${others.length}人`}
+        />
+        {blocksForDay.length > 0 ? (
+          <p className={styles.message}>
+            時間帯を選ぶと、自分のスケジュールに追加・解除できます。
+          </p>
+        ) : null}
+        {toggleError ? (
+          <p className={styles.error} role="alert">
+            {toggleError}
+          </p>
+        ) : null}
+        {others.length > 0 ? (
+          <ul className={styles.memberList}>
+            {others.map((member, index) => {
+              const blocks = blocksByUser.get(member.userId) ?? [];
+              const memberNameId = `${sidebarId}-${member.userId}`;
+              return (
+                <li key={member.userId} className={styles.member}>
+                  {index > 0 ? <hr className={styles.divider} /> : null}
+                  <div className={styles.memberHeader}>
+                    <Avatar
+                      size="sm"
+                      fallback={
+                        <span aria-hidden="true">
+                          {Array.from(member.userName)[0]}
+                        </span>
+                      }
+                    />
+                    <span id={memberNameId} className={styles.memberName}>
+                      {member.userName}
+                    </span>
+                    <Badge showDot={false}>
+                      {member.isHost
+                        ? '主催者'
+                        : ROLE_LABELS[member.participantType]}
+                    </Badge>
+                  </div>
+                  {blocks.length > 0 ? (
+                    <fieldset
+                      className={styles.chips}
+                      aria-labelledby={memberNameId}
+                    >
+                      {blocks.map((timeBlock) => {
+                        const key = timeBlockKey(timeBlock);
+                        return (
+                          <Chip
+                            key={key}
+                            className={styles.timeChip}
+                            label={formatTimeChipLabel(timeBlock)}
+                            selected={selectedKeys.has(key)}
+                            disabled={disabled}
+                            onClick={() => handleToggle(timeBlock)}
+                          />
+                        );
+                      })}
+                    </fieldset>
+                  ) : (
+                    <p className={styles.message}>
+                      {member.hasSubmitted
+                        ? 'この日は参加できる時間がありません'
+                        : 'まだ提出していません'}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className={styles.message}>他の参加者はいません</p>
+        )}
+      </div>
+    </BrowsePanel>
   );
 };

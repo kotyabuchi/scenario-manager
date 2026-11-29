@@ -4,20 +4,20 @@ import { useEffect, useEffectEvent, useId } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { addMinutes, format } from 'date-fns';
-import { ja } from 'date-fns/locale';
 
-import * as sharedStyles from '../styles';
+import { sectionStack } from '../styles';
 import { formatMinutesLabel } from '../timeBlockPresentation';
 import { type TimeBlockEditorValues, timeBlockEditorSchema } from './schema';
 import * as styles from './styles';
 
-import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
+import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 import { Button } from '@/components/elements/button/button';
 import {
   calcTimeBlockMinutes,
   THIRTY_MINUTES_MINUTES,
 } from '@/lib/availability/timeBlockUtils';
 
+import type { ReactNode } from 'react';
 import type { AvailabilityTimeBlockInput } from '../../interface';
 
 type AvailabilityTimeBlockEditorProps = {
@@ -25,10 +25,12 @@ type AvailabilityTimeBlockEditorProps = {
   onAddTimeBlock: (
     timeBlock: AvailabilityTimeBlockInput,
   ) => { ok: true } | { ok: false; message: string };
-  disabled?: boolean;
-  title?: string;
-  titleId?: string;
-  variant?: 'submit' | 'confirm';
+  isPending?: boolean;
+  header: ReactNode;
+  labelledBy: string;
+  actionLabel: string;
+  actionPlacement: 'inline' | 'below';
+  showTimeControls?: boolean;
 };
 
 const fields = [
@@ -66,20 +68,16 @@ const roundToNearest30 = (value: string): string => {
 export const AvailabilityTimeBlockEditor = ({
   selectedDate,
   onAddTimeBlock,
-  disabled = false,
-  title = '日程を追加',
-  titleId: titleIdProp,
-  variant = 'confirm',
+  isPending = false,
+  header,
+  labelledBy,
+  actionLabel,
+  actionPlacement,
+  showTimeControls = false,
 }: AvailabilityTimeBlockEditorProps) => {
-  const isSubmit = variant === 'submit';
   const id = useId();
-  const titleId = titleIdProp ?? `${id}-title`;
-  const description = '30分単位 / 日跨ぎ可';
+  const inlineAction = actionPlacement === 'inline';
   const selectedDay = selectedDate ? format(selectedDate, 'yyyy-MM-dd') : null;
-  const heading =
-    isSubmit && selectedDate
-      ? `${format(selectedDate, 'M月d日（EEE）', { locale: ja })}に追加`
-      : title;
 
   const {
     control,
@@ -141,114 +139,98 @@ export const AvailabilityTimeBlockEditor = ({
   const errorMessage =
     errors.startAt?.message ?? errors.endAt?.message ?? errors.root?.message;
 
+  const addButton = (
+    <Button type="submit" status="primary" size="md" disabled={isPending}>
+      {actionLabel}
+    </Button>
+  );
+
   return (
-    <section className={sharedStyles.sectionStack} aria-labelledby={titleId}>
-      {isSubmit ? (
-        <BrowsePanelHeader
-          id={titleId}
-          title={heading}
-          description={description}
-        />
-      ) : (
-        <div className={sharedStyles.sectionHeader}>
-          <h2 id={titleId} className={sharedStyles.sectionTitle}>
-            {heading}
-          </h2>
-          <p className={sharedStyles.helperText}>{description}</p>
-        </div>
-      )}
+    <BrowsePanel aria-labelledby={labelledBy} aria-busy={isPending}>
+      <div className={sectionStack}>
+        {header}
 
-      <form
-        className={isSubmit ? styles.form : sharedStyles.fieldset}
-        onSubmit={handleSubmit(handleAdd)}
-        noValidate
-      >
-        <div className={isSubmit ? styles.fields : sharedStyles.fieldRow}>
-          {fields.map(([field, label]) => {
-            const inputId = `${id}-${field}`;
-            return (
-              <div key={field} className={sharedStyles.fieldLabel}>
-                <label htmlFor={inputId}>{label}</label>
-                <div className={isSubmit ? styles.inputRow : undefined}>
-                  <input
-                    {...register(field, {
-                      onBlur: () =>
-                        setValue(field, roundToNearest30(getValues(field))),
-                    })}
-                    id={inputId}
-                    type="datetime-local"
-                    className={sharedStyles.input}
-                    step={THIRTY_MINUTES_MINUTES * 60}
-                    disabled={disabled}
-                    aria-invalid={Boolean(errors[field])}
-                    aria-describedby={errors[field] ? `${id}-error` : undefined}
-                  />
-                  {isSubmit ? (
-                    <div className={styles.stepButtons}>
-                      <Button
-                        type="button"
-                        variant="subtle"
-                        status="secondary"
-                        size="sm"
-                        disabled={
-                          disabled || !(field === 'startAt' ? startAt : endAt)
-                        }
-                        aria-label={`${label}を30分早める`}
-                        onClick={() => handleShift(field, -1)}
-                      >
-                        30分早める
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="subtle"
-                        status="secondary"
-                        size="sm"
-                        disabled={
-                          disabled || !(field === 'startAt' ? startAt : endAt)
-                        }
-                        aria-label={`${label}を30分遅らせる`}
-                        onClick={() => handleShift(field, 1)}
-                      >
-                        30分遅らせる
-                      </Button>
-                    </div>
-                  ) : null}
+        <form
+          className={inlineAction ? styles.inlineForm : styles.form}
+          onSubmit={handleSubmit(handleAdd)}
+          noValidate
+        >
+          <div className={inlineAction ? styles.inlineFields : styles.fields}>
+            {fields.map(([field, label]) => {
+              const inputId = `${id}-${field}`;
+              return (
+                <div key={field} className={styles.fieldLabel}>
+                  <label htmlFor={inputId}>{label}</label>
+                  <div
+                    className={showTimeControls ? styles.inputRow : undefined}
+                  >
+                    <input
+                      {...register(field, {
+                        onBlur: () =>
+                          setValue(field, roundToNearest30(getValues(field))),
+                      })}
+                      id={inputId}
+                      type="datetime-local"
+                      className={styles.input}
+                      step={THIRTY_MINUTES_MINUTES * 60}
+                      disabled={isPending}
+                      aria-invalid={Boolean(errors[field])}
+                      aria-describedby={
+                        errors[field] ? `${id}-error` : undefined
+                      }
+                    />
+                    {showTimeControls ? (
+                      <div className={styles.stepButtons}>
+                        <Button
+                          type="button"
+                          variant="subtle"
+                          status="secondary"
+                          size="sm"
+                          disabled={
+                            isPending ||
+                            !(field === 'startAt' ? startAt : endAt)
+                          }
+                          aria-label={`${label}を30分早める`}
+                          onClick={() => handleShift(field, -1)}
+                        >
+                          30分早める
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="subtle"
+                          status="secondary"
+                          size="sm"
+                          disabled={
+                            isPending ||
+                            !(field === 'startAt' ? startAt : endAt)
+                          }
+                          aria-label={`${label}を30分遅らせる`}
+                          onClick={() => handleShift(field, 1)}
+                        >
+                          30分遅らせる
+                        </Button>
+                      </div>
+                    ) : null}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-          {isSubmit ? null : (
-            <Button
-              type="submit"
-              status="primary"
-              size="md"
-              disabled={disabled}
-            >
-              追加
-            </Button>
-          )}
-        </div>
+              );
+            })}
+            {inlineAction ? addButton : null}
+          </div>
 
-        {isSubmit && duration > 0 ? (
-          <output className={styles.duration}>
-            長さ {formatMinutesLabel(duration)}
-          </output>
-        ) : null}
-        {errorMessage ? (
-          <p
-            id={`${id}-error`}
-            role="alert"
-            className={sharedStyles.inlineError}
-          >
-            {errorMessage}
-          </p>
-        ) : null}
-        {isSubmit ? (
-          <Button type="submit" status="primary" size="md" disabled={disabled}>
-            スケジュールを追加
-          </Button>
-        ) : null}
-      </form>
-    </section>
+          {showTimeControls && duration > 0 ? (
+            <output className={styles.duration}>
+              長さ {formatMinutesLabel(duration)}
+            </output>
+          ) : null}
+          {errorMessage ? (
+            <p id={`${id}-error`} role="alert" className={styles.inlineError}>
+              {errorMessage}
+            </p>
+          ) : null}
+          {inlineAction ? null : addButton}
+        </form>
+      </div>
+    </BrowsePanel>
   );
 };

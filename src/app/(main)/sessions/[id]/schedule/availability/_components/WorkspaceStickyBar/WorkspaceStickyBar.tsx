@@ -1,24 +1,15 @@
-'use client';
-
 import { WarningCircle } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 
 import * as styles from './styles';
-import {
-  calcSelectedTimeBlocksTotalMinutes,
-  formatMinutesLabel,
-  getProgressStatus,
-} from './timeBlockPresentation';
 
 import { Button } from '@/components/elements/button/button';
 
 import type { Route } from 'next';
-import type { AvailabilityTimeBlockInput } from '../interface';
+import type { ReactNode } from 'react';
 
-type SelectedTimeBlocksStickyBarProps = {
-  variant?: 'submit' | 'confirm';
-  timeBlocks: AvailabilityTimeBlockInput[];
-  minPlaytimeMinutes: number | null;
+type WorkspaceStickyBarProps = {
+  summary: ReactNode;
   primaryActionLabel: string;
   onPrimaryAction?: () => void;
   primaryDisabled?: boolean;
@@ -30,10 +21,8 @@ type SelectedTimeBlocksStickyBarProps = {
   sidebarOpen?: boolean;
 };
 
-export const SelectedTimeBlocksStickyBar = ({
-  variant = 'submit',
-  timeBlocks,
-  minPlaytimeMinutes,
+export const WorkspaceStickyBar = ({
+  summary,
   primaryActionLabel,
   onPrimaryAction,
   primaryDisabled = false,
@@ -43,47 +32,12 @@ export const SelectedTimeBlocksStickyBar = ({
   sidebarToggleLabel,
   onToggleSidebar,
   sidebarOpen = false,
-}: SelectedTimeBlocksStickyBarProps) => {
-  const totalMinutes = calcSelectedTimeBlocksTotalMinutes(timeBlocks);
-  const isConfirm = variant === 'confirm';
-  const isUnselected = isConfirm && timeBlocks.length === 0;
-  const progressStatus = isUnselected
-    ? 'neutral'
-    : getProgressStatus(totalMinutes, minPlaytimeMinutes);
-  const confirmBadgeLabels = {
-    neutral: '最低時間未設定',
-    success: '最低時間達成',
-    warning: '時間不足',
-  };
-
+}: WorkspaceStickyBarProps) => {
   return (
     <section className={styles.stickyBar} aria-label="選択内容と操作">
       <div className={styles.stickyBarInner}>
         <div className={styles.stickySummary}>
-          {isConfirm ? (
-            <div className={styles.stickySummaryRow} aria-live="polite">
-              <div className={styles.stickySummaryText}>
-                <span>
-                  選択中{' '}
-                  <strong className={styles.stickySummaryStrong}>
-                    {formatMinutesLabel(totalMinutes)}
-                  </strong>
-                  {minPlaytimeMinutes === null
-                    ? ''
-                    : ` / 最低 ${formatMinutesLabel(minPlaytimeMinutes)}`}
-                </span>
-              </div>
-              <span
-                className={styles.progressBadge({ status: progressStatus })}
-              >
-                {isUnselected ? '未選択' : confirmBadgeLabels[progressStatus]}
-              </span>
-            </div>
-          ) : (
-            <div className={styles.stickySummaryStrong} aria-live="polite">
-              合計 {formatMinutesLabel(totalMinutes)} / {timeBlocks.length}件
-            </div>
-          )}
+          {summary}
           <output className={styles.stickyStatus} aria-live="polite">
             {statusText}
           </output>

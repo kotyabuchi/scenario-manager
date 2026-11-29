@@ -109,6 +109,12 @@ export const Sizes: Story = {
   args: { children: 'size' },
   render: () => (
     <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+      <Pill size="2xs" tone="green" shape="pill">
+        2XS
+      </Pill>
+      <Pill size="xs" tone="green" shape="pill">
+        XS
+      </Pill>
       <Pill size="sm" tone="green">
         Small
       </Pill>

@@ -1,5 +1,6 @@
 import { format } from 'date-fns';
 import { ja } from 'date-fns/locale';
+import { isNil } from 'ramda';
 
 import { calcTotalTimeBlockMinutes } from '@/lib/availability/timeBlockUtils';
 
@@ -57,7 +58,7 @@ export const getProgressStatus = (
   totalMinutes: number,
   minPlaytimeMinutes: number | null,
 ): 'neutral' | 'success' | 'warning' => {
-  if (minPlaytimeMinutes === null) {
+  if (isNil(minPlaytimeMinutes)) {
     return 'neutral';
   }
   return totalMinutes >= minPlaytimeMinutes ? 'success' : 'warning';

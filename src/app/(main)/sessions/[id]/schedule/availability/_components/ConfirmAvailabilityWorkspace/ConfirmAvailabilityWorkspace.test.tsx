@@ -1,15 +1,15 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ScheduleConfirmContent } from '../../confirm/_components/ScheduleConfirmContent';
+import { ScheduleConfirmContent } from '../../../confirm/_components/ScheduleConfirmContent';
 import meta, {
   BelowMinimum,
   NoCandidates,
   NotSubmitted,
   OverlapError,
   Selected,
-} from '../../confirm/ScheduleConfirmPage.stories';
+} from '../../../confirm/ScheduleConfirmPage.stories';
 
 import { ok } from '@/types/result';
 
@@ -20,9 +20,7 @@ const getSelectedSchedule = () =>
 const getActionBar = () =>
   within(screen.getByRole('region', { name: '選択内容と操作' }));
 const getAddSchedulePanel = () =>
-  screen
-    .getAllByRole('region', { name: '日程を追加' })
-    .find((region) => region.hasAttribute('data-browse-panel'));
+  screen.getByRole('region', { name: '日程を追加' });
 
 describe('日程の確定の作業面', () => {
   it('ページ見出し、カレンダー、タイムラインと自由追加を表示する', () => {
@@ -32,9 +30,15 @@ describe('日程の確定の作業面', () => {
       screen.getByRole('heading', { level: 1, name: '日程を確定する' }),
     ).toBeVisible();
     expect(screen.getByText('スケジュールの提出 3 / 3人')).toBeVisible();
-    expect(
-      screen.getByRole('heading', { level: 2, name: '日程確定カレンダー' }),
-    ).toBeVisible();
+    const calendar = screen.getByRole('region', {
+      name: '日程確定カレンダー',
+    });
+    const calendarHeading = within(calendar).getByRole('heading', {
+      level: 2,
+      name: '日程確定カレンダー',
+    });
+    expect(calendarHeading).toBeVisible();
+    expect(calendar).toHaveAttribute('aria-labelledby', calendarHeading.id);
     expect(
       screen.getByRole('heading', {
         level: 2,
@@ -46,10 +50,11 @@ describe('日程の確定の作業面', () => {
       name: '日程を追加',
     });
     expect(addHeading).toBeVisible();
-    expect(getAddSchedulePanel()).toHaveAttribute(
-      'aria-labelledby',
-      addHeading.id,
-    );
+    expect(addHeading.id).not.toBe('');
+    const editorPanel = getAddSchedulePanel();
+    expect(editorPanel).toHaveAttribute('data-browse-panel');
+    expect(editorPanel).toHaveAttribute('aria-labelledby', addHeading.id);
+    expect(within(editorPanel).getByLabelText('開始')).toBeVisible();
 
     const day = screen.getByRole('button', {
       name: /12月7日 全員 必須参加者2\/2人が参加可能/,
@@ -65,6 +70,39 @@ describe('日程の確定の作業面', () => {
         .getAllByRole('listitem')
         .map((item) => item.textContent),
     ).toEqual(['1人以上', '半数以上', '全員']);
+  });
+
+  it('確定の各セクションを独立した面として表示する', () => {
+    render(<ScheduleConfirmContent {...meta.args} />);
+
+    for (const name of [
+      '日程確定カレンダー',
+      '12月7日（月）の参加できる時間',
+      '日程を追加',
+      'おすすめ候補',
+      '選択中の日程',
+    ]) {
+      const panel = screen.getByRole('region', { name });
+      expect(panel).toHaveAttribute('data-browse-panel', 'filter');
+      expect(panel.parentElement?.closest('[data-browse-panel]')).toBeNull();
+    }
+  });
+
+  it('ドロワーでも候補と選択中の日程を別々の面として表示する', async () => {
+    const user = userEvent.setup();
+    render(<ScheduleConfirmContent {...meta.args} />);
+
+    await user.click(
+      getActionBar().getByRole('button', { name: /^おすすめ \(/ }),
+    );
+    const drawer = await screen.findByRole('dialog', {
+      name: '候補と選択中の日程',
+    });
+    for (const name of ['おすすめ候補', '選択中の日程']) {
+      const panel = within(drawer).getByRole('region', { name });
+      expect(panel).toHaveAttribute('data-browse-panel', 'filter');
+      expect(panel.parentElement?.closest('[data-browse-panel]')).toBeNull();
+    }
   });
 
   it('日を選び直すと必須参加者のタイムラインが変わる', async () => {
@@ -226,7 +264,9 @@ describe('日程の確定の作業面', () => {
 
   it('確定バーから選択中の日程を保存し、結果を通知する', async () => {
     const user = userEvent.setup();
-    const onConfirmTimeBlocks = vi.fn(() => ok([]));
+    const response = ok([]);
+    const request = Promise.withResolvers<typeof response>();
+    const onConfirmTimeBlocks = vi.fn(() => request.promise);
     render(
       <ScheduleConfirmContent
         {...meta.args}
@@ -240,7 +280,15 @@ describe('日程の確定の作業面', () => {
       'href',
       meta.args.cancelHref,
     );
+    const editor = getAddSchedulePanel();
+    const selection = screen.getByRole('region', { name: '選択中の日程' });
     await user.click(bar.getByRole('button', { name: '日程を確定' }));
+    expect(editor).toHaveAttribute('aria-busy', 'true');
+    expect(selection).toHaveAttribute('aria-busy', 'true');
+
+    await act(async () => request.resolve(response));
+    expect(editor).toHaveAttribute('aria-busy', 'false');
+    expect(selection).toHaveAttribute('aria-busy', 'false');
 
     expect(onConfirmTimeBlocks).toHaveBeenCalledExactlyOnceWith([
       { startAt: expect.any(String), endAt: expect.any(String) },

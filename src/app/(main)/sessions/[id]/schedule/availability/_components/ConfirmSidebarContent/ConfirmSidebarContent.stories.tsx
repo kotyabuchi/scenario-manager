@@ -6,7 +6,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import type {
   AvailabilityTimeBlockInput,
   RecommendationGroup,
-} from '../interface';
+} from '../../interface';
 
 const makeIso = (
   year: number,

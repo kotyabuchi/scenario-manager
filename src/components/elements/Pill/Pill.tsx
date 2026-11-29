@@ -13,7 +13,7 @@ export type PillTone =
   | 'custom';
 export type PillVariant = 'subtle' | 'outline';
 export type PillShape = 'rounded' | 'pill';
-export type PillSize = 'sm' | 'md' | 'lg';
+export type PillSize = '2xs' | 'xs' | 'sm' | 'md' | 'lg';
 
 export type PillProps = {
   /** ラベル本文 */
@@ -57,7 +57,7 @@ export type PillProps = {
 };
 
 const removeIconSize = (size: PillSize) =>
-  size === 'sm' ? 12 : size === 'lg' ? 18 : 14;
+  size === 'lg' ? 18 : size === 'md' ? 14 : 12;
 
 /**
  * Pill - Badge / Chip の共有基盤プリミティブ
@@ -91,6 +91,7 @@ export const Pill = ({
   'data-testid': dataTestId,
 }: PillProps) => {
   const interactive = onClick !== undefined || selected !== undefined;
+  const isCompact = size === '2xs' || size === 'xs';
 
   const resolvedRemoveLabel =
     removeLabel ??
@@ -112,7 +113,9 @@ export const Pill = ({
       {dot && (
         <span data-testid="pill-dot" className={styles.pillDot({ tone })} />
       )}
-      <span className={styles.pillLabel}>{children}</span>
+      <span className={isCompact ? undefined : styles.pillLabel}>
+        {children}
+      </span>
       {removable && (
         <X
           size={removeIconSize(size)}
