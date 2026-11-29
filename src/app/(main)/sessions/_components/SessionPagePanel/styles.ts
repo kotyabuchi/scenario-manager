@@ -1,36 +1,5 @@
 import { css } from '@/styled-system/css';
 
-export const page_container = css({
-  w: 'full',
-  minW: '0',
-  px: { base: '0', md: '1' },
-});
-export const page_header = css({
-  display: 'flex',
-  alignItems: 'flex-start',
-  justifyContent: 'space-between',
-  gap: '3',
-  mb: '5',
-});
-export const page_heading = css({ minW: '0' });
-export const page_headingRow = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  gap: '2',
-});
-export const page_title = css({
-  fontSize: { base: '2xl', md: '[25px]' },
-  fontWeight: 'semibold',
-  color: 'primary.text',
-  lineHeight: 'snug',
-  overflowWrap: 'anywhere',
-});
-export const page_description = css({
-  fontSize: 'sm',
-  color: 'text.secondary',
-  mt: '1',
-});
 export const page_create = css({
   display: 'inline-flex',
   alignItems: 'center',
@@ -73,7 +42,10 @@ export const page_historyLink = css({
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 export const page_content = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '5',
   minW: '0',
-  containerType: 'inline-size',
-  containerName: 'session-content',
 });
+
+export const page_results = css({ minW: '0' });

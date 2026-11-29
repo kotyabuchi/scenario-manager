@@ -6,7 +6,7 @@ import { isNil } from 'ramda';
 
 import { buildSessionListHref, getSessionListPath } from '../../routeState';
 import { SessionBrowseDetailPane } from './SessionBrowseDetailPane';
-import { scrollingListPane, singleListPane } from './styles';
+import { scrollingListPane } from './styles';
 
 import {
   TwoPaneStateProvider,
@@ -42,6 +42,12 @@ export const SessionBrowseShell = ({
       (!isDetailRoute && basePath === '/sessions' && path === '/sessions/new'),
     getScroller: () => {
       const pane = listRef.current;
+      const viewport = pane?.querySelector<HTMLElement>(
+        '[data-browse-panel="list"] [data-can-scroll-down]',
+      );
+      if (viewport && getComputedStyle(viewport).overflowY === 'auto') {
+        return viewport;
+      }
       if (
         !isNil(pane) &&
         ['auto', 'scroll'].includes(getComputedStyle(pane).overflowY)
@@ -73,7 +79,9 @@ export const SessionBrowseShell = ({
             onClickCapture={handleListClick}
             aria-label="セッション一覧"
             className={`${twoPaneStyles.listPane} ${scrollingListPane} ${
-              isDetailRoute ? twoPaneStyles.listPaneWithDetail : singleListPane
+              isDetailRoute
+                ? twoPaneStyles.listPaneWithDetail
+                : twoPaneStyles.singleListPane
             }`}
           >
             {list}

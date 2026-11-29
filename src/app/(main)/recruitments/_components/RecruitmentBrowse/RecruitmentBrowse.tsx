@@ -116,115 +116,111 @@ export const RecruitmentBrowse = ({
           <RecruitmentFilters {...filters} />
         </div>
       )}
-      <div className={styles.browse_panel}>
-        <SessionPagePanel
-          {...RECRUITMENT_PAGE_HEADING}
-          headingAction={
-            canUseFilterSheet ? (
-              <div className={styles.browse_narrowOnly}>
-                <RecruitmentFilterSheet
-                  {...filters}
-                  activeFilterCount={chips.length}
-                  totalCount={totalCount}
-                  open={isSheetOpen}
-                  onOpenChange={setIsSheetOpen}
-                  queryLengthAlert={isSheetOpen ? queryLengthAlert : null}
-                />
-              </div>
-            ) : null
-          }
-        >
-          <div className={styles.browse_results}>
-            <div
-              className={hasData ? styles.browse_resultHeader : styles.srOnly}
-            >
-              <span aria-live="polite" className={styles.browse_count}>
-                {hasData ? `${totalCount}件` : null}
-              </span>
-              {hasData && totalCount > 0 && (
-                <ToggleGroup
-                  aria-label="並び替え"
-                  className={styles.browse_sort}
-                  items={SORT_OPTIONS}
-                  value={publicSort}
-                  onValueChange={({ value }) => {
-                    const option = SORT_OPTIONS.find(
-                      (option) => option.value === value,
-                    );
-                    if (!isNil(option)) handleSortChange(option.value);
-                  }}
-                />
-              )}
+      <SessionPagePanel
+        {...RECRUITMENT_PAGE_HEADING}
+        headingAction={
+          canUseFilterSheet ? (
+            <div className={styles.browse_narrowOnly}>
+              <RecruitmentFilterSheet
+                {...filters}
+                activeFilterCount={chips.length}
+                totalCount={totalCount}
+                open={isSheetOpen}
+                onOpenChange={setIsSheetOpen}
+                queryLengthAlert={isSheetOpen ? queryLengthAlert : null}
+              />
             </div>
-            {chips.length > 0 && (
-              <div className={styles.browse_chips}>
-                <span>条件</span>
-                {chips.map((chip) => (
-                  <button
-                    key={chip.key}
-                    type="button"
-                    className={styles.browse_chip}
-                    aria-label={`${chip.label}の条件を外す`}
-                    onClick={() => handleSearch(removeChip(values, chip))}
-                  >
-                    <span>{chip.label}</span>
-                    <X size={14} aria-hidden="true" />
-                  </button>
-                ))}
-              </div>
-            )}
-            {!isSheetOpen && queryLengthAlert}
-            {isError && !isFetching && (
-              <div role="alert" className={styles.browse_notice}>
-                <p>一覧を取得できませんでした。もう一度お試しください。</p>
-                <Button type="button" size="sm" onClick={retry}>
-                  再試行
-                </Button>
-              </div>
-            )}
-            {isLoading && (
-              <output className={styles.browse_status}>読み込み中</output>
-            )}
-            {hasData && isSettled && sessions.length === 0 && (
-              <div className={styles.browse_empty}>
-                <h2 className={styles.browse_emptyTitle}>
-                  条件に合う募集はありません
-                </h2>
-                <p>状態やゲームシステムの条件を外してみてください</p>
-                {chips.length > 0 && (
-                  <Button type="button" size="sm" onClick={handleReset}>
-                    検索条件をクリア
-                  </Button>
-                )}
-              </div>
-            )}
-            {sessions.length > 0 && (
-              <div className={styles.browse_cards}>
-                {sessions.map((session) => {
-                  const detailPath = `/recruitments/${session.gameSessionId}`;
-                  return (
-                    <RecruitmentCard
-                      key={session.gameSessionId}
-                      session={session}
-                      href={`${detailPath}${listQuery}` as Route}
-                    />
+          ) : null
+        }
+      >
+        <div className={styles.browse_results}>
+          <div className={hasData ? styles.browse_resultHeader : styles.srOnly}>
+            <span aria-live="polite" className={styles.browse_count}>
+              {hasData ? `${totalCount}件` : null}
+            </span>
+            {hasData && totalCount > 0 && (
+              <ToggleGroup
+                aria-label="並び替え"
+                className={styles.browse_sort}
+                items={SORT_OPTIONS}
+                value={publicSort}
+                onValueChange={({ value }) => {
+                  const option = SORT_OPTIONS.find(
+                    (option) => option.value === value,
                   );
-                })}
-              </div>
-            )}
-            {!hasNextPage && sessions.length > 0 && isSettled && (
-              <p className={styles.browse_status}>すべての募集を表示しました</p>
-            )}
-            {hasNextPage && (
-              <SessionLoadMore
-                onClick={loadMore}
-                disabled={isFetching}
-                isLoading={isFetchingNextPage}
+                  if (!isNil(option)) handleSortChange(option.value);
+                }}
               />
             )}
           </div>
-        </SessionPagePanel>
-      </div>
+          {chips.length > 0 && (
+            <div className={styles.browse_chips}>
+              <span>条件</span>
+              {chips.map((chip) => (
+                <button
+                  key={chip.key}
+                  type="button"
+                  className={styles.browse_chip}
+                  aria-label={`${chip.label}の条件を外す`}
+                  onClick={() => handleSearch(removeChip(values, chip))}
+                >
+                  <span>{chip.label}</span>
+                  <X size={14} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          )}
+          {!isSheetOpen && queryLengthAlert}
+          {isError && !isFetching && (
+            <div role="alert" className={styles.browse_notice}>
+              <p>一覧を取得できませんでした。もう一度お試しください。</p>
+              <Button type="button" size="sm" onClick={retry}>
+                再試行
+              </Button>
+            </div>
+          )}
+          {isLoading && (
+            <output className={styles.browse_status}>読み込み中</output>
+          )}
+          {hasData && isSettled && sessions.length === 0 && (
+            <div className={styles.browse_empty}>
+              <h2 className={styles.browse_emptyTitle}>
+                条件に合う募集はありません
+              </h2>
+              <p>状態やゲームシステムの条件を外してみてください</p>
+              {chips.length > 0 && (
+                <Button type="button" size="sm" onClick={handleReset}>
+                  検索条件をクリア
+                </Button>
+              )}
+            </div>
+          )}
+          {sessions.length > 0 && (
+            <div className={styles.browse_cards}>
+              {sessions.map((session) => {
+                const detailPath = `/recruitments/${session.gameSessionId}`;
+                return (
+                  <RecruitmentCard
+                    key={session.gameSessionId}
+                    session={session}
+                    href={`${detailPath}${listQuery}` as Route}
+                  />
+                );
+              })}
+            </div>
+          )}
+          {!hasNextPage && sessions.length > 0 && isSettled && (
+            <p className={styles.browse_status}>すべての募集を表示しました</p>
+          )}
+          {hasNextPage && (
+            <SessionLoadMore
+              onClick={loadMore}
+              disabled={isFetching}
+              isLoading={isFetchingNextPage}
+            />
+          )}
+        </div>
+      </SessionPagePanel>
     </div>
   );
 };

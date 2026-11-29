@@ -202,24 +202,29 @@ describe('SessionBrowseShell', () => {
     ).toHaveTextContent('ページが見つかりません');
   });
 
-  it('リンクの検索条件で一覧に戻ると、元のスクロール位置と最後に開いたカードを復元する', () => {
+  it('リンクの検索条件で一覧に戻ると、パネル内のスクロール位置と最後に開いたカードを復元する', () => {
     vi.useFakeTimers({
       toFake: ['requestAnimationFrame', 'cancelAnimationFrame'],
     });
     window.history.replaceState({}, '', `${LIST_PATH}?q=変更前`);
     const list = (
-      <ul>
-        <li>
-          <a href={`${FIRST_DETAIL_PATH}?q=港町`} onClick={preventNavigation}>
-            港町の募集1
-          </a>
-        </li>
-        <li>
-          <a href={`${SECOND_DETAIL_PATH}?q=港町`} onClick={preventNavigation}>
-            港町の募集2
-          </a>
-        </li>
-      </ul>
+      <SessionPagePanel title="募集">
+        <ul>
+          <li>
+            <a href={`${FIRST_DETAIL_PATH}?q=港町`} onClick={preventNavigation}>
+              港町の募集1
+            </a>
+          </li>
+          <li>
+            <a
+              href={`${SECOND_DETAIL_PATH}?q=港町`}
+              onClick={preventNavigation}
+            >
+              港町の募集2
+            </a>
+          </li>
+        </ul>
+      </SessionPagePanel>
     );
     const view = (detailTitle?: string) => (
       <SessionBrowseShell basePath={LIST_PATH} list={list}>
@@ -234,13 +239,18 @@ describe('SessionBrowseShell', () => {
     const secondCard = within(listPane).getByRole('link', {
       name: '港町の募集2',
     });
+    const viewport = listPane.querySelector<HTMLElement>(
+      '[data-can-scroll-down]',
+    );
+    if (!viewport) throw new Error('募集のスクロール領域が見つかりません');
     listPane.style.overflowY = 'auto';
-    listPane.scrollTop = 240;
+    viewport.style.overflowY = 'auto';
+    viewport.scrollTop = 240;
     fireEvent.click(firstCard);
 
     window.history.replaceState({}, '', `${FIRST_DETAIL_PATH}?q=港町`);
     rerender(view('港町の募集1'));
-    listPane.scrollTop = 720;
+    viewport.scrollTop = 720;
     fireEvent.click(secondCard);
     window.history.replaceState({}, '', `${SECOND_DETAIL_PATH}?q=港町`);
     rerender(view('港町の募集2'));
@@ -249,7 +259,8 @@ describe('SessionBrowseShell', () => {
     rerender(view());
     act(() => vi.advanceTimersToNextFrame());
 
-    expect(listPane.scrollTop).toBe(240);
+    expect(viewport.scrollTop).toBe(240);
+    expect(listPane.scrollTop).toBe(0);
     expect(secondCard).toHaveFocus();
   });
 

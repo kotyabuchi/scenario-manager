@@ -2,38 +2,10 @@ import { css, cva, cx } from '@/styled-system/css';
 import { underlineLabel } from '@/styles/interaction';
 import { systemTint } from '@/styles/systemColor';
 
-/**
- * ScenarioCompactPane スタイル（詳細を開いている間の左ペイン）
- *
- * モック scenario-detail.mock.html の左ペインに合わせる。
- * - 面: パネル（bg.panel＋白の内側ヘアライン）の中に、検索欄だけ surface（card.bg＋border.paper）
- * - 行: 透明地。ホバーで bg.hover、選択中は bg.card の面だけ（絞り込みの分類の選択と同じ見た目）
- * - 絞り込みパネルは左ペインの上に重ねる surface。影は使わない
- */
-
-// ペイン全体。メイン領域の高さいっぱい（一覧の絞り込みパネルと同じ）に収め、
-// 行一覧だけをスクロールさせる（重ねるパネルの基準にもなる）
-export const root = css({
-  position: 'relative',
-  display: 'flex',
-  flexDirection: 'column',
-  height: 'desktopContentHeight',
-  minHeight: 'md',
-  minWidth: '0',
-  bg: 'bg.panel',
-  boxShadow: '[inset 0 0 0 1px token(colors.whiteA.50)]',
-  borderRadius: '7',
-  overflow: 'hidden',
-});
-
 export const head = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '3.5',
-  // 行一覧（外枠＋スクロールバー幅の空き＋内側の余白＝22px）と左端をそろえる
-  px: '5.5',
-  pt: '4.5',
-  pb: '3.5',
 });
 
 export const backLink = css({
@@ -51,20 +23,6 @@ export const backLink = css({
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
-// 「シナリオ」見出しと絞り込みボタンの行。左右の端は検索欄とそろえる（独自の余白は持たない）
-export const titleRow = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-});
-
-export const title = css({
-  fontSize: 'md',
-  fontWeight: 'semibold',
-  color: 'text.title',
-  letterSpacing: '[-0.01em]',
-});
-
 export const countBadge = css({
   px: '2',
   py: '0.5',
@@ -74,8 +32,6 @@ export const countBadge = css({
   fontWeight: 'semibold',
   color: 'text.title',
 });
-
-export const spacer = css({ flexGrow: '1' });
 
 // 補助ボタン（モックの .ghost）。開いている間は境界線を primary に
 export const ghostButton = css({
@@ -160,23 +116,6 @@ export const chip = cva({
       },
     },
   },
-});
-
-// 行一覧（ここだけスクロール）
-// 行一覧（ScrollArea の外枠）。ペインの残りの高さに収め、超えた分をスクロールする。
-// 面の右端からつまみまで 6px（つまみの透明な余白と合わせる）、下端は角丸の曲線を避けて12px 空ける
-export const body = css({
-  flex: '1',
-  minHeight: '0',
-  px: '[calc(token(spacing.1.5) - token(sizes.scrollbarThumbInset))]',
-  pb: '3',
-});
-
-// 余白はスクロール領域の内側に置く（端のぼかしが中身にかかるようにする）。
-// 左右は外枠で差し引いたつまみの余白の分だけ足し、外枠・スクロールバー幅の空きと合わせて 22px にする
-export const bodyViewport = css({
-  px: '[token(sizes.scrollbarThumbInset)]',
-  pb: '3',
 });
 
 export const rowList = css({
@@ -317,6 +256,7 @@ export const dialogContent = css({
 export const dialogHeader = css({
   display: 'flex',
   alignItems: 'center',
+  justifyContent: 'space-between',
   gap: '2',
   pt: '4.5',
   pb: '3',

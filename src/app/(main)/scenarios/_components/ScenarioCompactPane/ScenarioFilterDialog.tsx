@@ -57,7 +57,6 @@ export const ScenarioFilterDialog = ({
       <Dialog.Content className={styles.dialogContent}>
         <div className={styles.dialogHeader}>
           <Dialog.Title className={styles.dialogTitle}>絞り込み</Dialog.Title>
-          <div className={styles.spacer} />
           <Dialog.CloseTrigger
             className={styles.closeButtonClassName}
             aria-label="絞り込みを閉じる"

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 import { CaretDown } from '@phosphor-icons/react/ssr';
 
 import { requiresCategoryLogin } from '../../searchParams';
@@ -12,9 +12,12 @@ import { ScenarioKeywordSearch } from './ScenarioKeywordSearch';
 import * as styles from './styles';
 
 import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
+import {
+  BrowsePanel,
+  BrowsePanelHeader,
+} from '@/components/blocks/BrowsePanel';
 import { SearchQueryLengthAlert } from '@/components/blocks/SearchQueryLengthAlert';
 import { Button } from '@/components/elements/button/button';
-import { ScrollArea } from '@/components/elements/scroll-area';
 import {
   Select,
   type SelectItem,
@@ -110,6 +113,7 @@ export const ScenarioListPanel = ({
   listScrollRef,
 }: ScenarioListPanelProps) => {
   const openAuthPrompt = useAuthPrompt();
+  const titleId = useId();
   // クリアのたびに増やし、絞り込みパネルのスライダー表示を作り直す（反映待ちの操作の表示も残さない）
   const [filterResetKey, setFilterResetKey] = useState(0);
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
@@ -206,44 +210,58 @@ export const ScenarioListPanel = ({
           <ScenarioFilters {...filterProps} />
         </div>
 
-        <ScrollArea
-          className={styles.panel}
-          viewportClassName={styles.panelViewport}
+        <BrowsePanel
+          layout="list"
+          aria-labelledby={titleId}
           {...(listScrollRef ? { viewportRef: listScrollRef } : {})}
         >
           <div
             className={styles.panelBody}
             aria-busy={isFetching && !isShowingPreviousData}
           >
-            <div className={styles.header}>
-              <h1 className={styles.title}>シナリオ</h1>
-              <span className={styles.countBadge} aria-hidden="true">
-                {totalCount}
-              </span>
-              <span className={styles.srOnly}>検索結果：{totalCount}件</span>
-              {searchStatus}
-              <div className={styles.spacer} />
-              <div className={styles.sortSelectWrapper}>
-                <Select
-                  items={sortSelectItems}
-                  value={[sort]}
-                  onValueChange={(
-                    details: SelectValueChangeDetails<SelectItem>,
-                  ) => onSortChange(details.value[0] as SortOption)}
-                  variant="minimal"
-                  aria-label="並び替え"
-                />
-              </div>
-              <div className={styles.narrowOnly}>
-                <ScenarioFilterSheet
-                  {...filterProps}
-                  totalCount={totalCount}
-                  open={isFilterSheetOpen}
-                  onOpenChange={setIsFilterSheetOpen}
-                  queryLengthAlert={isFilterSheetOpen ? queryLengthAlert : null}
-                />
-              </div>
-            </div>
+            <BrowsePanelHeader
+              id={titleId}
+              level="h1"
+              layout="list"
+              title="シナリオ"
+              titleAddon={
+                <>
+                  <span className={styles.countBadge} aria-hidden="true">
+                    {totalCount}
+                  </span>
+                  <span className={styles.srOnly}>
+                    検索結果：{totalCount}件
+                  </span>
+                  {searchStatus}
+                </>
+              }
+              actions={
+                <>
+                  <div className={styles.sortSelectWrapper}>
+                    <Select
+                      items={sortSelectItems}
+                      value={[sort]}
+                      onValueChange={(
+                        details: SelectValueChangeDetails<SelectItem>,
+                      ) => onSortChange(details.value[0] as SortOption)}
+                      variant="minimal"
+                      aria-label="並び替え"
+                    />
+                  </div>
+                  <div className={styles.narrowOnly}>
+                    <ScenarioFilterSheet
+                      {...filterProps}
+                      totalCount={totalCount}
+                      open={isFilterSheetOpen}
+                      onOpenChange={setIsFilterSheetOpen}
+                      queryLengthAlert={
+                        isFilterSheetOpen ? queryLengthAlert : null
+                      }
+                    />
+                  </div>
+                </>
+              }
+            />
 
             <ScenarioKeywordSearch
               systems={systems}
@@ -286,7 +304,7 @@ export const ScenarioListPanel = ({
               </div>
             )}
           </div>
-        </ScrollArea>
+        </BrowsePanel>
       </div>
     </div>
   );

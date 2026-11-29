@@ -16,9 +16,9 @@ export const detailPaneVisible = cx(
   css({
     px: '6',
     py: '6',
+    // 広い画面は余白なし（シナリオ詳細と揃える）
     '@container two-pane-shell (min-width: 1072px)': {
-      pl: '0',
-      pr: '2',
+      px: '0',
     },
   }),
   css({
@@ -43,6 +43,3 @@ export {
   shell,
   twoPaneGrid,
 } from '@/components/blocks/TwoPaneLayout/styles';
-
-/** 一覧のみの表示でもサンプルと同じ左右の余白を保つ。 */
-export const singleListPane = css({ px: { base: '3', md: '6' } });

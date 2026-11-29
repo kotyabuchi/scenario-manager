@@ -1,23 +1,9 @@
 import { css, cva, cx } from '@/styled-system/css';
 
-export const compactList_root = css({
-  display: 'flex',
-  flexDirection: 'column',
-  height: 'desktopContentHeight',
-  minW: '0',
-  bg: 'bg.panel',
-  shadow: 'card.default',
-  borderRadius: '7',
-  overflow: 'hidden',
-});
-
 export const compactList_header = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '2',
-  px: '5.5',
-  pt: '4.5',
-  pb: '3.5',
 });
 
 export const compactList_backLink = cx(
@@ -35,30 +21,12 @@ export const compactList_backLink = cx(
   }),
 );
 
-export const compactList_titleRow = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: '2',
-});
-
-export const compactList_heading = css({
-  fontSize: 'lg',
-  fontWeight: 'semibold',
-  color: 'text.title',
-});
-
 export const compactList_summary = css({
   color: 'text.secondary',
   fontSize: 'xs',
   overflowWrap: 'anywhere',
   lineClamp: 3,
 });
-
-export const compactList_body = css({ flex: '1', minHeight: '0' });
-
-export const compactList_viewport = css({ px: '1.5', pb: '4' });
 
 export const compactList_rows = css({
   display: 'flex',

@@ -1,13 +1,8 @@
 'use client';
 
-import { FadersHorizontal } from '@phosphor-icons/react/ssr';
-
 import { RecruitmentFilters } from '../RecruitmentFilters';
-import * as styles from './styles';
 
-import { Button } from '@/components/elements/button/button';
-import { Modal } from '@/components/elements/modal';
-import { underlineLabel } from '@/styles/interaction';
+import { FilterSheet } from '@/components/blocks/FilterSheet';
 
 import type { ReactNode } from 'react';
 import type { RecruitmentFiltersProps } from '../RecruitmentFilters';
@@ -29,41 +24,14 @@ export const RecruitmentFilterSheet = ({
   queryLengthAlert,
   ...filters
 }: RecruitmentFilterSheetProps) => (
-  <>
-    <button
-      type="button"
-      aria-haspopup="dialog"
-      aria-expanded={open}
-      onClick={() => onOpenChange(true)}
-      className={styles.sheetTrigger}
-    >
-      <FadersHorizontal size={14} aria-hidden="true" />
-      <span className={underlineLabel}>絞り込み</span>
-      {activeFilterCount > 0 && (
-        <span className={styles.sheetTriggerBadge}>
-          {activeFilterCount}
-          <span className={styles.srOnly}>件適用中</span>
-        </span>
-      )}
-    </button>
-    <Modal
-      open={open}
-      onOpenChange={({ open }) => onOpenChange(open)}
-      title="絞り込み"
-      mobileSheet
-      footer={
-        <Button
-          type="button"
-          status="primary"
-          size="sm"
-          onClick={() => onOpenChange(false)}
-        >
-          {totalCount}件を表示
-        </Button>
-      }
-    >
-      {queryLengthAlert}
-      <RecruitmentFilters {...filters} variant="sheet" />
-    </Modal>
-  </>
+  <FilterSheet
+    activeFilterCount={activeFilterCount}
+    totalCount={totalCount}
+    open={open}
+    onOpenChange={onOpenChange}
+    triggerAppearance="simple"
+  >
+    {queryLengthAlert}
+    <RecruitmentFilters {...filters} variant="sheet" />
+  </FilterSheet>
 );
