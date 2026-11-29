@@ -170,7 +170,7 @@ export const NoComments: Story = {
   },
 };
 
-/** バグ報告（対応中） */
+/** 不具合（対応中） */
 export const BugInProgress: Story = {
   args: {
     feedback: {

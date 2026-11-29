@@ -5,9 +5,19 @@ import { SideMenu } from './SideMenu';
 
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { AuthProvider } from '@/context';
+import { css } from '@/styled-system/css';
 
 import type { Decorator, Meta, StoryObj } from '@storybook/react';
 import type { AuthUser } from '@/context/auth-context';
+
+const previewLayout = css({
+  display: 'flex',
+  gap: '6',
+  minHeight: 'dvh',
+  p: '6',
+  bg: 'bg.page',
+});
+const previewText = css({ m: '0', color: 'text.secondary' });
 
 // SideMenu は PC専用（lg以上）。スマホ等の狭い画面でも確認できるよう、
 // 既定でデスクトップ幅のビューポートで描画する。
@@ -56,17 +66,9 @@ const meta = {
   decorators: [
     // 実画面と同じく、外枠の余白の内側に置く（展開時はこの面の上に重なる）
     (Story) => (
-      <div
-        style={{
-          display: 'flex',
-          gap: '24px',
-          minHeight: '100dvh',
-          padding: '24px',
-          background: 'var(--colors-bg-page)',
-        }}
-      >
+      <div className={previewLayout}>
         <Story />
-        <p style={{ margin: 0, color: 'var(--colors-text-secondary)' }}>
+        <p className={previewText}>
           メイン領域（展開したメニューはこの上に重なる）
         </p>
       </div>
@@ -106,5 +108,22 @@ export const ActiveSessions: Story = {
   decorators: [withAuth(mockUser)],
   parameters: {
     nextjs: { appDirectory: true, navigation: { pathname: '/sessions' } },
+  },
+};
+
+/** フィードバック詳細で下のグループのリンクを現在地として表示する。 */
+export const ActiveFeedback: Story = {
+  decorators: [withAuth(mockUser)],
+  parameters: {
+    nextjs: {
+      appDirectory: true,
+      navigation: { pathname: '/feedback/example' },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole('link', { name: 'フィードバック' }),
+    ).toHaveAttribute('aria-current', 'page');
   },
 };

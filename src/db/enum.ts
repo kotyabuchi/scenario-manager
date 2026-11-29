@@ -98,7 +98,7 @@ export const ParticipantStatuses = {
 export const FeedbackCategories = {
   BUG: {
     value: 'BUG',
-    label: 'バグ報告',
+    label: '不具合',
   },
   FEATURE: {
     value: 'FEATURE',
@@ -106,7 +106,7 @@ export const FeedbackCategories = {
   },
   UI_UX: {
     value: 'UI_UX',
-    label: 'UI/UX改善',
+    label: '画面・操作性',
   },
   OTHER: {
     value: 'OTHER',
