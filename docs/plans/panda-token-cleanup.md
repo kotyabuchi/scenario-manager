@@ -1,0 +1,122 @@
+# PandaCSS のトークンと任意値を整理し、再発を止める
+
+## Context
+
+styles.ts の任意値 `'[...]'` が 922 件、semantic トークンが 252 個（解決後の色は 75 種類しかない）まで増えている。2026-02-02 の `0e885aea`（arbitrary 値をトークンへ全面移行）で 717 件まで減らしたが、止める仕組みが無かったので戻った。
+
+`panda.config.ts` はすでに `strictTokens` と `strictPropertyValues` を有効にしているが、`'[...]'` はその逃げ道として型を通る。そのため、型では止められない。Biome 2.3 の GritQL プラグインで、任意値・生の色・`style` 属性を検出できることを確かめた。
+
+調査の数字・スクリプト・プラグインの案は、scratchpad の `token-audit/`（`scan.mjs`・`report-arb.txt`・`tokens-usage.csv`・`*.grit`・`biome.proposal.json`）にある。Batch 1 で、プラグインと再計測の手順をリポジトリに入れる。
+
+## 現状の数字（2026-11-30、HEAD）
+
+| 対象 | 件数 | 内訳 |
+|---|---:|---|
+| 任意値 `'[...]'` | 922 | 同じ値のトークンがある（EXACT）270 / 近い値しか無い（NEAR）176 / トークンが無いカテゴリ（opacity・zIndex・letterSpacing など）97 / 正当（calc・grid・gradient・CSS 変数など）約 330 / その他 59 |
+| 壊れた指定 | 26 | `'[text.default]'` などトークン名を `[]` で包んだもの 25 件、定義の無い `{colors.bg.base}` 1 件 |
+| semantic トークン | 252 | 色 218（解決後 75 種類）。直接参照 0 が 65、1 回だけが 57。部品別の名前（button.*・chip.* など）133 |
+| base トークン | 264 | 誰からも参照されない色 40、使われない sizes・radii・zIndex・animations など |
+| preset-panda の値 | ― | spacing の半端値（0.5〜5.5）が 260 回、Tailwind 系の `amber.*` が 9 か所 |
+| 生の色 | 約 30 | system-badge・skeleton・tags-input・tabs・影の rgba など |
+| `style` 属性 | 21 | 例外（CSS 変数の注入）に当たらないもの 11 |
+| recipes の生の値 | 162 | strictTokens の型検査の外 |
+
+## 決定事項
+
+`★` はユーザーに確認して決めたもの（2026-11-30）。それ以外は推奨の案で決めている。
+
+| 項目 | 方針 | 理由 |
+|------|------|------|
+| 止める仕組み | Biome の GritQL プラグイン3本（任意値・生の色・`style` 属性）。まず warn で入れ、移行が済んだら error にする。lefthook の pre-commit はステージしたファイルだけを見るので、warn の間も「触ったファイルは直す」運用ができる | 型では止められない。ESLint を足さずに済み、エディタにも出る |
+| 許す例外 | calc・env・min・max・clamp・minmax・repeat・`var(--…)` はプラグインの正規表現で許す。トークンの無い表現（grid・gradient・mask・transform・transitionProperty・線の太さ）は、プロパティ名で許す規則に分ける。それ以外の例外は `// biome-ignore lint/plugin: 理由` で1件ずつ。`lib/tagColor.ts`・`lib/systemColor.ts`・`src/styles/tokens/`・`semanticTokens.ts`・stories・test・fixtures・mocks は対象外 | styling-rules の動的色の例外と、正当な任意値を区別する |
+| 壊れた指定を止める | `'[` の直後がトークン名の形（`[a-z]+\.[a-z]`）なら禁止する規則を足す | 許可の正規表現では区別できない |
+| 置き換えの分け方 | 見た目が変わらない置き換え（同じ値のトークン・同じ値の別名の統合）と、見た目が変わる置き換え（近い値への丸め・色の寄せ）を別の Batch にする。見た目が変わる Batch は Storybook で画面ごとに確かめる | 差分を読むだけで安全かどうか分かるようにする |
+| 分割の単位 | プロパティ別ではなく領域別（elements・blocks・画面ごと）。1 Batch 5〜15 ファイル | レビューと衝突の範囲を小さくする |
+| 使われていないトークン | 削除する（semantic 65・base の色 40・shadows 9・animations 11 ほか） | 原則1 |
+| ★ 13px の文字 | 14px（`sm`）に寄せる。11px・10px は `labelSmall`（10px）にまとめる。詰まる箇所は画面ごとに確かめる | ユーザー判断。`sm` のほうが多く使われている |
+| ★ spacing の半端値 | 0.5・1.5・2.5・3.5 を `tokens/spacing.ts` に自前で定義し、preset への依存をやめる。4.5・5.5（13 回）は 4・5 に寄せる | ユーザー判断 |
+| ★ radii の名前 | 名前（md・lg・xl・full など）に揃え、数値の radii は消す。2.5・3.5 のように名前の無い値は、近い名前に寄せるか名前を付ける（Batch 3 で決める） | ユーザー判断。意味が読め、使われ方も名前が多い |
+| ★ 部品別の semantic | recipe が参照する `button.*` だけ残し、ほかの部品別の名前（chip.*・menu.*・input.* など）は汎用の名前に統合する | ユーザー判断。semantic は約 120 個に減る見込み |
+| 線の太さ | `borderWidths.hairline`（1px）と `thin`（2px）を足す。focus ring の offset は `spacing.0.5` を使う | `1px`・`2px` が多く、トークンが無い |
+| zIndex | 局所の重なり用に `zIndex.raised`（1）などを足す。`1000`・`50` は既存の層に寄せる | 既存は 100 以上の層だけ |
+| opacity | `0` と `1` は表示の切り替えなので許す。`0.5` は `disabled` に寄せ、ほかの中間値は1件ずつ判断する | 状態の値にトークンは要らない |
+| amber | warning 系（yellow）に寄せる。TRIAGED のバッジとスケジュールの状態色なので、画面で確かめる | OKLCH の同一トーンから外れた preset の色 |
+| 一覧の最大幅 | `contentWidth.*` のような semantic を 3〜4 個に絞って足し、ばらばらの px はそれに寄せる | preset の名前付き sizes と食い違っている |
+| preset の色を使えなくする | `theme.tokens.colors` を `extend` でなく直接指定する案を、小さく試してから入れる | 他のカテゴリを巻き込むかが未検証 |
+| recipes | 生の値（162 件）も対象にし、Batch 5 で置き換える | 見た目の基準（button・menu・select）に直結する |
+| `style` 属性 | 実行時の値（割合・幾何）は CSS 変数の注入にする（`--progress-value` など）。静的な寸法表は cva のバリアントにする。DayTimeline の幾何は例外として許す | styling-rules の例外の形に揃える |
+| ホーム・フィードバックとの順番 | Batch 0〜2 を先に入れてから、ホーム・フィードバックの実装を始める。Batch 3 以降は、作り直す予定のホーム・フィードバックのファイルを対象外にする | 新しい画面を最初から規約どおりに書く。作り直すファイルを二度触らない |
+
+## 前提条件
+
+- スケジュールの部品の整理（`4299e36`）が入っていること。
+- トークンを変えたら `pnpm prepare` を実行する。生成物（styled-system）は手で編集しない。
+- Codex への制約は `codex-harness.md` のとおり。vitest は `--maxWorkers=2`。
+
+## Batch 0: 壊れた指定を直す
+
+- `'[text.default]'` などの 25 件（ApplicationModal・ApprovalModal・date-picker）と、`{colors.bg.base}`（app/styles.ts）。
+- 今は効いていない指定が効くようになるので、**見た目が変わる**。画面で使われている箇所かを先に確かめる。
+- コミット（`fix(styles): トークン名を任意値で包んで効いていなかった指定を直す`）
+
+## Batch 1: 検出の仕組み（warn）
+
+- `biome.json` に GritQL プラグイン3本（任意値・生の色・`style` 属性）と壊れた指定の規則を warn で入れる。対象外は `overrides` で指定する。正規表現の両端にダミーの選択肢を置く（Biome 2.3.10 では先頭と末尾の選択肢が無視されることがある）。
+- `styling-rules.md` に、任意値の決まりと許す例外の書き方を1節足す。
+- コミット（`chore(lint): 任意値・生の色・style 属性を Biome で検出する`）
+
+## Batch 2: 使われていないトークンを消す
+
+- semantic の色 65・shadows 9・animations 11・base の色 40・sizes 6・radii 7・zIndex 3・spacing 4 ほか。`Colors.stories.tsx` も合わせる。
+- 見た目は変わらない。
+- コミット（`refactor(styles): 使われていないトークンを削除する`）
+
+## Batch 3: 同じ値の別名をまとめる（見た目は変わらない）
+
+- 3a: recipes と elements。3b: blocks と app（ホーム・フィードバックは除く）。
+- 部品別の semantic を汎用の名前へ（`button.*` は残す）。`spacing.xs〜3xl` を消す。radii を名前に揃える。spacing の 0.5〜3.5 を自前で定義する。
+- コミット（`refactor(styles): 同じ値のトークンの別名をまとめる`）
+
+## Batch 4: 同じ値のトークンがある任意値を置き換える（見た目は変わらない）
+
+- 270 件。領域別に 4a: elements、4b: blocks、4c: app/styles.ts、4d: scenarios、4e: sessions、4f: recruitments。ホーム・フィードバックは除く。
+- fontSize 85・sizes 101・spacing 31・shadows 12・lineHeight 6・outlineOffset 31 ほか。
+- Batch 3 とは触るものが別なので、並行できる。
+- コミット（`refactor(styles): 同じ値のトークンがある任意値をトークンにする`）
+
+## Batch 5: トークンを足して残りを置き換える
+
+- 線の太さ・zIndex・letterSpacing・opacity・固定の duration と easing・`contentWidth.*`、recipes の生の値、生の色（system-badge・skeleton・tags-input・tabs・影の rgba）。
+- 足したトークンへの置き換えは、見た目が変わらない。
+- コミット（`refactor(styles): 足りないトークンを足し、生の値と生の色を置き換える`）
+
+## Batch 6: 近い値しか無い任意値を寄せる（見た目が変わる）
+
+- 176 件。13px の文字（→14px）、11px・10px の文字（→`labelSmall`）、spacing の 4.5・5.5（→4・5）、w・h の `280px`・`800px` など、lineHeight。領域別に3つに分ける。
+- Storybook で画面ごとに確かめる。
+- コミット（`style: 近い値しか無い任意値をトークンに寄せる`）
+
+## Batch 7: preset の色と style 属性
+
+- preset の色を使えなくし、`amber.*` を yellow に寄せる（見た目が変わる）。
+- `style` 属性を CSS 変数かバリアントにする（Divider・progress・rating・skeleton・toggle-group・tabs）。
+- コミット（`refactor(styles): preset の色を使えなくし、style 属性を CSS 変数にする`）
+
+## Batch 8: 検出を error にする
+
+- プラグインを error にし、残った正当な例外に `biome-ignore` と理由を付ける。`pnpm check` と lefthook で止まることを確かめる。
+- コミット（`chore(lint): 任意値・生の色・style 属性の検出をエラーにする`）
+
+## ファイル一覧
+
+| 種類 | ファイル |
+|---|---|
+| 新規 | `biome-plugins/*.grit`（置き場所は Batch 1 で決める） |
+| 変更 | `biome.json`、`panda.config.ts`、`src/styles/tokens/*.ts`、`src/styles/semanticTokens.ts`、`src/styles/recipes/*.ts`、`src/components/**/styles.ts`、`src/app/**/styles.ts`、`.claude/rules/styling-rules.md` |
+
+## 検証方法
+
+- 各 Batch: `pnpm prepare`・`pnpm check`・tsc・vitest（`--maxWorkers=2`）・`/review-diff`。
+- 見た目が変わらない Batch（2〜5）: `panda cssgen` の出力を Batch の前後で比べ、宣言の値が変わっていないことを確かめる（クラス名の変化は可）。
+- 見た目が変わる Batch（0・6・7）: Storybook とブラウザで、PC（1600px）とスマホ（390px）を確かめる。
+- 最後に、`pnpm check` の警告が0件（Batch 8 では error が0件）、E2E 全体が通ること。
