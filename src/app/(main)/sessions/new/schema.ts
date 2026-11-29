@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+import { sessionVisibilitySchema } from '../sessionVisibilitySchema';
+
+import { SessionVisibilities } from '@/db/enum';
+
 /**
  * セッション募集フォームのバリデーションスキーマ
  * 要件: requirements-session-flow.md Section 3.2
@@ -90,11 +94,7 @@ export const sessionFormSchema = z.object({
   isBeginnerFriendly: z.boolean().default(false),
 
   // 公開範囲
-  visibility: z
-    .enum(['PUBLIC', 'FOLLOWERS_ONLY'], {
-      message: '公開範囲を選択してください',
-    })
-    .default('PUBLIC'),
+  visibility: sessionVisibilitySchema.default(SessionVisibilities.PUBLIC.value),
 
   // 作成者の参加種別（作成時に必ず参加者として追加）
   creatorParticipantType: z

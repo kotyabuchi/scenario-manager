@@ -19,6 +19,7 @@ export const toSessionDetailView = (
   scheduleDate: session.scheduleDate,
   sessionDescription: session.sessionDescription,
   isBeginnerFriendly: session.isBeginnerFriendly,
+  visibility: session.visibility,
   maxParticipantCount: session.maxParticipantCount,
   updatedAt: session.updatedAt,
   ...(userRole === 'manager' ? { sessionMemo: session.sessionMemo } : {}),

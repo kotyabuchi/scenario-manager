@@ -49,6 +49,11 @@ export type SwitchProps = {
    * アクセシビリティ用ラベル参照
    */
   ariaLabelledBy?: string;
+
+  /**
+   * アクセシビリティ用の補足文参照
+   */
+  ariaDescribedBy?: string;
 };
 
 /**
@@ -76,6 +81,7 @@ export const Switch = ({
   className,
   ariaLabel,
   ariaLabelledBy,
+  ariaDescribedBy,
 }: SwitchProps) => {
   return (
     <ArkSwitch.Root
@@ -97,6 +103,7 @@ export const Switch = ({
       <ArkSwitch.HiddenInput
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
+        aria-describedby={ariaDescribedBy}
       />
     </ArkSwitch.Root>
   );

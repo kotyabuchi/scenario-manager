@@ -9,6 +9,7 @@ import { DotsThreeOutline, Wrench, XIcon } from '@phosphor-icons/react/ssr';
 
 import * as styles from './styles';
 
+import { SessionVisibilitySwitch } from '@/components/blocks/SessionVisibilitySwitch';
 import { FormField } from '@/components/elements/form-field';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
 import { Input } from '@/components/elements/input';
@@ -244,30 +245,16 @@ export const OtherSection = () => {
 
         <div className={styles.form_optionDivider} />
 
-        {/* 公開範囲 */}
-        <div className={styles.form_optionRow}>
-          <div className={styles.form_optionText}>
-            <div className={styles.form_optionTitle}>
-              <span>フォロワー限定公開</span>
-            </div>
-            <p className={styles.form_optionDescription}>
-              フォロワー限定に切り替えると非フォロワーには表示されません
-            </p>
-          </div>
-          <Controller
-            name="visibility"
-            control={control}
-            render={({ field }) => (
-              <Switch
-                checked={field.value === 'FOLLOWERS_ONLY'}
-                onCheckedChange={(d) =>
-                  field.onChange(d.checked ? 'FOLLOWERS_ONLY' : 'PUBLIC')
-                }
-                ariaLabel="フォロワー限定公開"
-              />
-            )}
-          />
-        </div>
+        <Controller
+          name="visibility"
+          control={control}
+          render={({ field }) => (
+            <SessionVisibilitySwitch
+              value={field.value}
+              onChange={field.onChange}
+            />
+          )}
+        />
       </div>
     </section>
   );

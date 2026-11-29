@@ -11,11 +11,14 @@ import {
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { updateBasicInfoAction } from '../../actions';
 import * as styles from '../../styles';
 import { BasicInfoEditForm } from './BasicInfoEditForm';
 
 import { SessionSchedule } from '@/components/blocks/SessionSchedule';
+import { FOLLOWERS_ONLY_LABEL } from '@/components/blocks/SessionVisibilitySwitch';
 import { Button } from '@/components/elements/button/button';
+import { SessionVisibilities } from '@/db/enum';
 import { toSessionSchedule } from '@/lib/sessionSchedule';
 
 import type { ScenarioSystem, SessionDetailView } from '../../../interface';
@@ -23,6 +26,7 @@ import type { SessionBasicInfoValues } from '../../schema';
 
 type BasicInfoSectionProps = {
   session: SessionDetailView;
+  onUpdate?: typeof updateBasicInfoAction;
   showEditButton?: boolean;
   systems?: ScenarioSystem[];
   embedded?: boolean;
@@ -33,6 +37,7 @@ type BasicInfoSectionProps = {
 
 export const BasicInfoSection = ({
   session,
+  onUpdate = updateBasicInfoAction,
   showEditButton = false,
   systems = [],
   embedded = false,
@@ -46,6 +51,7 @@ export const BasicInfoSection = ({
     sessionDescription: session.sessionDescription,
     maxParticipantCount: session.maxParticipantCount,
     isBeginnerFriendly: session.isBeginnerFriendly,
+    visibility: session.visibility,
     scenarioId: session.scenario?.scenarioId ?? null,
   };
   const [optimisticInfo, setOptimisticInfo] = useOptimistic(initialInfo);
@@ -118,6 +124,7 @@ export const BasicInfoSection = ({
               sessionId={session.gameSessionId}
               initialValues={optimisticInfo}
               expectedUpdatedAt={session.updatedAt}
+              onUpdate={onUpdate}
               onSaved={() => setIsEditing(false)}
               onCancel={() => setIsEditing(false)}
               onOptimisticUpdate={(values) => {
@@ -179,6 +186,15 @@ export const BasicInfoSection = ({
                       : `${optimisticInfo.maxParticipantCount}人`}
                   </span>
                 </div>
+                {optimisticInfo.visibility ===
+                  SessionVisibilities.FOLLOWERS_ONLY.value && (
+                  <div className={styles.info_detailItem}>
+                    <span className={styles.info_detailLabel}>公開範囲</span>
+                    <span className={styles.info_valueText}>
+                      {FOLLOWERS_ONLY_LABEL}
+                    </span>
+                  </div>
+                )}
                 {gmUser && (
                   <div className={styles.info_detailItem}>
                     <span className={styles.info_detailLabel}>

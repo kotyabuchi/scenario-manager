@@ -1,5 +1,9 @@
+import { fn, userEvent, within } from '@storybook/test';
+
 import { createScenarioSystem } from '../../../__mocks__/sessionMocks';
 import { BasicInfoSection } from './BasicInfoSection';
+
+import { ok } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ParticipantWithUser, SessionDetail } from '../../../interface';
@@ -8,6 +12,7 @@ const meta = {
   title: 'Pages/Sessions/詳細/Components/BasicInfoSection',
   component: BasicInfoSection,
   tags: ['autodocs'],
+  args: { onUpdate: fn(async () => ok(undefined)) },
 } satisfies Meta<typeof BasicInfoSection>;
 
 export default meta;
@@ -136,6 +141,26 @@ export const Default: Story = {
     session: mockSession,
     showEditButton: true,
     systems: mockSystems,
+  },
+};
+
+/** フォロワー限定公開の基本情報。 */
+export const FollowersOnly: Story = {
+  name: 'フォロワー限定公開',
+  args: {
+    ...Default.args,
+    session: { ...mockSession, visibility: 'FOLLOWERS_ONLY' },
+  },
+};
+
+/** 保存済みの公開範囲を初期値にした編集フォーム。 */
+export const Editing: Story = {
+  name: '編集中',
+  args: { ...FollowersOnly.args },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: '基本情報を編集' }),
+    );
   },
 };
 

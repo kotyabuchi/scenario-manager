@@ -6,7 +6,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { MagnifyingGlass, Trash } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
-import { updateBasicInfoAction } from '../../actions';
 import {
   type SessionBasicInfoValues,
   sessionBasicInfoSchema,
@@ -15,6 +14,7 @@ import * as styles from '../../styles';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { ScenarioSearchModal } from '@/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal';
+import { SessionVisibilitySwitch } from '@/components/blocks/SessionVisibilitySwitch';
 import { Button } from '@/components/elements/button/button';
 import { FormField } from '@/components/elements/form-field/form-field';
 import { Input } from '@/components/elements/input';
@@ -24,11 +24,13 @@ import { Textarea } from '@/components/elements/textarea/textarea';
 
 import type { ScenarioSummary } from '@/app/(main)/sessions/new/interface';
 import type { ScenarioSystem, SessionDetailView } from '../../../interface';
+import type { updateBasicInfoAction } from '../../actions';
 
 type BasicInfoEditFormProps = {
   sessionId: string;
   initialValues: SessionBasicInfoValues;
   expectedUpdatedAt: string;
+  onUpdate: typeof updateBasicInfoAction;
   onSaved: () => void;
   onCancel: () => void;
   onOptimisticUpdate: (data: SessionBasicInfoValues) => void;
@@ -42,6 +44,7 @@ export const BasicInfoEditForm = ({
   sessionId,
   initialValues,
   expectedUpdatedAt,
+  onUpdate,
   onSaved,
   onCancel,
   onOptimisticUpdate,
@@ -65,6 +68,7 @@ export const BasicInfoEditForm = ({
     formState: { errors },
     watch,
     setValue,
+    resetField,
   } = useForm<SessionBasicInfoValues>({
     resolver: zodResolver(sessionBasicInfoSchema),
     defaultValues: initialValues,
@@ -96,22 +100,17 @@ export const BasicInfoEditForm = ({
     startTransition(async () => {
       onOptimisticUpdate(data);
       try {
-        const result = await updateBasicInfoAction(
-          sessionId,
-          expectedUpdatedAt,
-          data,
-        );
-        if (result.success) markSessionListsDirty();
-        if (!result.success) {
-          setServerError(
-            result.error?.message ?? '基本情報の更新に失敗しました',
-          );
-        } else {
+        const result = await onUpdate(sessionId, expectedUpdatedAt, data);
+        if (result.success) {
+          markSessionListsDirty();
           onSaved();
+          return;
         }
+        setServerError(result.error?.message ?? '基本情報の更新に失敗しました');
       } catch {
         setServerError('基本情報の更新に失敗しました');
       }
+      resetField('visibility');
     });
   };
 
@@ -224,8 +223,22 @@ export const BasicInfoEditForm = ({
         />
       </div>
 
+      <Controller
+        name="visibility"
+        control={control}
+        render={({ field }) => (
+          <SessionVisibilitySwitch
+            value={field.value}
+            onChange={field.onChange}
+            disabled={isPending}
+          />
+        )}
+      />
+
       {!isNil(serverError) && (
-        <p className={styles.basicInfoEdit_error}>{serverError}</p>
+        <p role="alert" className={styles.basicInfoEdit_error}>
+          {serverError}
+        </p>
       )}
 
       <div className={styles.basicInfoEdit_actions}>

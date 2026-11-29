@@ -18,6 +18,7 @@ import type {
   TimelineEvent,
   User,
 } from '../interface';
+import type { SessionBasicInfoValues } from './schema';
 
 type SessionLinkType = Database['public']['Enums']['session_link_type'];
 
@@ -375,13 +376,7 @@ export const updateSessionMemo = async (
  */
 export const updateSessionBasicInfo = async (
   sessionId: string,
-  data: {
-    sessionName: string;
-    sessionDescription: string;
-    maxParticipantCount: number;
-    isBeginnerFriendly: boolean;
-    scenarioId: string | null;
-  },
+  data: SessionBasicInfoValues,
   expectedUpdatedAt: string,
 ): Promise<Result<void>> => {
   try {
@@ -447,6 +442,7 @@ export const updateSessionBasicInfo = async (
         max_participant_count: data.maxParticipantCount,
         remaining_seat_count: newRemaining,
         is_beginner_friendly: data.isBeginnerFriendly,
+        visibility: data.visibility,
         scenario_id: data.scenarioId,
       })
       .eq('game_session_id', sessionId)

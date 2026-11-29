@@ -26,6 +26,8 @@ import {
   createTestUser,
 } from '@/__tests__/helpers/fixtures';
 
+import type { SessionBasicInfoValues } from '../schema';
+
 /**
  * セッション詳細ページのアダプター関数テスト
  *
@@ -599,11 +601,12 @@ describe('Session Detail Adapter', () => {
       await cleanupSystems([scenarioSystemId]);
     });
 
-    const baseData = {
+    const baseData: SessionBasicInfoValues = {
       sessionName: '更新後セッション名',
       sessionDescription: '更新後の説明文',
       maxParticipantCount: 5,
       isBeginnerFriendly: true,
+      visibility: 'PUBLIC',
       scenarioId: null,
     };
 
