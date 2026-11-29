@@ -1,10 +1,10 @@
 'use client';
 
-import { BookOpen, Info, Plus } from '@phosphor-icons/react/ssr';
+import { BookOpen, Plus } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import { isNavItemActive, MAIN_NAV_ITEMS } from './navItems';
+import { BOTTOM_NAV_ITEMS, isNavItemActive, MAIN_NAV_ITEMS } from './navItems';
 import * as styles from './styles';
 
 import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
@@ -13,6 +13,7 @@ import { useAuth } from '@/context';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { MouseEvent } from 'react';
+import type { NavItem } from './navItems';
 
 /**
  * SideMenu - PC（lg以上）のグローバルナビゲーション
@@ -28,7 +29,6 @@ export const SideMenu = () => {
   const openAuthPrompt = useAuthPrompt();
 
   const isLoggedIn = !isLoading && isAuthenticated;
-  const isAboutActive = isNavItemActive('/about', pathname);
   const handleHomeClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (isAuthenticated) return;
     event.preventDefault();
@@ -36,6 +36,30 @@ export const SideMenu = () => {
       message: 'ホームを見るにはログインが必要です。',
       returnTo: '/home',
     });
+  };
+
+  const renderNavLink = (item: NavItem) => {
+    const active = isNavItemActive(item.href, pathname);
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        aria-current={active ? 'page' : undefined}
+        className={`group ${styles.item({ active })}`}
+        {...(item.href === '/home' ? { onClick: handleHomeClick } : {})}
+      >
+        <span className={styles.itemIcon({ active })}>
+          <item.icon
+            size={24}
+            weight={active ? 'fill' : 'regular'}
+            aria-hidden="true"
+          />
+        </span>
+        <span className={`${styles.itemLabel} ${underlineLabel}`}>
+          {item.label}
+        </span>
+      </Link>
+    );
   };
 
   return (
@@ -55,29 +79,7 @@ export const SideMenu = () => {
         </Link>
 
         <nav className={styles.nav} aria-label="メインメニュー">
-          {MAIN_NAV_ITEMS.map((item) => {
-            const active = isNavItemActive(item.href, pathname);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? 'page' : undefined}
-                className={`group ${styles.item({ active })}`}
-                {...(item.href === '/home' ? { onClick: handleHomeClick } : {})}
-              >
-                <span className={styles.itemIcon({ active })}>
-                  <item.icon
-                    size={24}
-                    weight={active ? 'fill' : 'regular'}
-                    aria-hidden="true"
-                  />
-                </span>
-                <span className={`${styles.itemLabel} ${underlineLabel}`}>
-                  {item.label}
-                </span>
-              </Link>
-            );
-          })}
+          {MAIN_NAV_ITEMS.map(renderNavLink)}
         </nav>
 
         <div className={styles.bottom}>
@@ -96,22 +98,7 @@ export const SideMenu = () => {
               </button>
             </ScenarioRegisterDialog>
           )}
-          <Link
-            href="/about"
-            aria-current={isAboutActive ? 'page' : undefined}
-            className={`group ${styles.item({ active: isAboutActive })}`}
-          >
-            <span className={styles.itemIcon({ active: isAboutActive })}>
-              <Info
-                size={24}
-                weight={isAboutActive ? 'fill' : 'regular'}
-                aria-hidden="true"
-              />
-            </span>
-            <span className={`${styles.itemLabel} ${underlineLabel}`}>
-              サービスについて
-            </span>
-          </Link>
+          {BOTTOM_NAV_ITEMS.map(renderNavLink)}
         </div>
       </div>
     </aside>

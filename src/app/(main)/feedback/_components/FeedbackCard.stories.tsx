@@ -36,14 +36,14 @@ export const FeatureVoted: Story = {
   },
 };
 
-/** バグ報告 - 未投票 */
+/** 不具合 - 未投票 */
 export const BugReport: Story = {
   args: {
     feedback: mockBugFeedback,
   },
 };
 
-/** UI/UX改善 - アバターなし */
+/** 画面・操作性 - アバターなし */
 export const UIUXNoAvatar: Story = {
   args: {
     feedback: mockUIFeedback,

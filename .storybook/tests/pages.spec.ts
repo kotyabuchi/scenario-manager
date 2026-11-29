@@ -158,7 +158,7 @@ test('フィードバック全画面Storyは実際の検索・カテゴリ・新
   ).toBeVisible();
   await search.clear();
   const bugCategory = page.getByRole('button', {
-    name: 'バグ報告',
+    name: '不具合',
     exact: true,
   });
   await bugCategory.click();

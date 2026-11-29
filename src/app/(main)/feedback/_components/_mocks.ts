@@ -42,7 +42,7 @@ export const mockFeatureFeedback: FeedbackWithUser = {
   user: baseUser,
 };
 
-/** バグ報告・未投票 */
+/** 不具合・未投票 */
 export const mockBugFeedback: FeedbackWithUser = {
   ...baseFeedback,
   feedbackId: '01JFEEDBACK0002',
@@ -63,7 +63,7 @@ export const mockBugFeedback: FeedbackWithUser = {
   },
 };
 
-/** UI/UX改善・アバターなし */
+/** 画面・操作性・アバターなし */
 export const mockUIFeedback: FeedbackWithUser = {
   ...baseFeedback,
   feedbackId: '01JFEEDBACK0003',

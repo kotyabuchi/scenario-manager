@@ -62,7 +62,7 @@ export const NoMergedCount: Story = {
   },
 };
 
-/** バグ報告カテゴリ */
+/** 不具合カテゴリ */
 export const BugCategory: Story = {
   args: {
     feedback: {

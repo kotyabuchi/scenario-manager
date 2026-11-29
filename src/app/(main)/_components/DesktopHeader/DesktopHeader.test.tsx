@@ -66,6 +66,17 @@ describe('DesktopHeader', () => {
     expect(within(banner).queryByText('シナリオ')).not.toBeInTheDocument();
   });
 
+  it.each([
+    '/feedback',
+    '/feedback/example',
+  ])('%s ではフィードバックの画面名を出す', (pathname) => {
+    mockPathname.mockReturnValue(pathname);
+    render(<DesktopHeader onLogout={vi.fn()} />);
+    expect(
+      within(screen.getByRole('banner')).getByText('フィードバック'),
+    ).toBeVisible();
+  });
+
   describe('未ログイン時', () => {
     it('ログインボタンを出し、押すとログインを始める', async () => {
       const user = userEvent.setup();

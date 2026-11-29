@@ -94,8 +94,16 @@ describe('SideMenu', () => {
       }
     });
 
-    it('下端にサービスについてへのリンクがある', () => {
+    it('下のグループにフィードバックとサービスについてへのリンクがある', () => {
       render(<SideMenu />);
+      const feedback = screen.getByRole('link', { name: 'フィードバック' });
+      expect(feedback).toHaveAttribute('href', '/feedback');
+      expect(feedback.querySelector('svg')).not.toBeNull();
+      expect(
+        within(
+          screen.getByRole('navigation', { name: 'メインメニュー' }),
+        ).queryByRole('link', { name: 'フィードバック' }),
+      ).not.toBeInTheDocument();
       expect(
         screen.getByRole('link', { name: 'サービスについて' }),
       ).toHaveAttribute('href', '/about');
@@ -134,6 +142,17 @@ describe('SideMenu', () => {
       const current = screen.getAllByRole('link', { current: 'page' });
       expect(current).toHaveLength(1);
       expect(current[0]).toHaveAccessibleName('募集');
+    });
+
+    it.each([
+      '/feedback',
+      '/feedback/example',
+    ])('%s ではフィードバックだけが現在地になる', (pathname) => {
+      mockPathname.mockReturnValue(pathname);
+      render(<SideMenu />);
+      const current = screen.getAllByRole('link', { current: 'page' });
+      expect(current).toHaveLength(1);
+      expect(current[0]).toHaveAccessibleName('フィードバック');
     });
 
     it('パスの先頭が似ている別ルートを現在地にしない', () => {
