@@ -19,7 +19,7 @@ const defaultValues: SearchFormValues = {
   q: '',
 };
 
-const previewColumn = css({ w: '[312px]', maxW: 'full' });
+const previewColumn = css({ w: 'sidePanelWidth', maxW: 'full' });
 
 const meta = {
   title: 'Pages/Recruitments/一覧/Components/RecruitmentFilters',

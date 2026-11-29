@@ -12,7 +12,7 @@ export const pageContainer = css({
 });
 
 export const mainContent = css({
-  maxW: '[1280px]',
+  maxW: '7xl',
   w: 'full',
   mx: 'auto',
   px: { base: '4', md: '6' },
@@ -271,7 +271,7 @@ export const card_approveButton = css({
   },
   _focusVisible: {
     outline: 'focusRing',
-    outlineOffset: '[2px]',
+    outlineOffset: '0.5',
   },
 });
 
@@ -302,7 +302,7 @@ export const card_rejectButton = css({
   },
   _focusVisible: {
     outline: 'focusRing',
-    outlineOffset: '[2px]',
+    outlineOffset: '0.5',
   },
 });
 
@@ -348,7 +348,7 @@ export const loading_skeleton = css({
 });
 
 export const loading_header = css({
-  h: '[56px]',
+  h: '14',
   w: 'full',
   borderRadius: '0',
 });

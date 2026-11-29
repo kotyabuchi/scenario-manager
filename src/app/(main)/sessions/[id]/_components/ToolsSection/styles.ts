@@ -76,7 +76,7 @@ export const linkItem_url = css({
   },
   _focusVisible: {
     outline: 'focusRing',
-    outlineOffset: '[2px]',
+    outlineOffset: '0.5',
     borderRadius: 'sm',
   },
 });
@@ -113,7 +113,7 @@ export const addButton = css({
   },
   _focusVisible: {
     outline: 'focusRing',
-    outlineOffset: '[2px]',
+    outlineOffset: '0.5',
   },
   _disabled: {
     cursor: 'not-allowed',

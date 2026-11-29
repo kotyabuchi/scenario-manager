@@ -97,7 +97,7 @@ export const participantTypeCard = cva({
     },
     _focusVisibleWithin: {
       outline: 'focusRing',
-      outlineOffset: '[2px]',
+      outlineOffset: '0.5',
     },
   },
   variants: {
@@ -425,7 +425,7 @@ export const dialog_cancelLink = css({
   },
   _focusVisible: {
     outline: 'focusRing',
-    outlineOffset: '[2px]',
+    outlineOffset: '0.5',
   },
 });
 

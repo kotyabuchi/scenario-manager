@@ -11,6 +11,6 @@ export const loginPrompt = css({
 });
 
 export const loginPromptText = css({
-  fontSize: '[16px]',
+  fontSize: 'md',
   color: 'gray.500',
 });

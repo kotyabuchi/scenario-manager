@@ -17,7 +17,7 @@ export const resultHeader = css({
 });
 
 export const resultHeader_count = css({
-  fontSize: '[14px]',
+  fontSize: 'sm',
   color: 'gray.500',
 });
 

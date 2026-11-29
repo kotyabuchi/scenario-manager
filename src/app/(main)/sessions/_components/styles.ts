@@ -10,7 +10,7 @@ export const pageLayout = css({
   display: 'flex',
   flexDirection: 'column',
   w: 'full',
-  maxW: '[1440px]',
+  maxW: '8xl',
   mx: 'auto',
   p: { base: '4', md: '8' },
 });
@@ -52,8 +52,8 @@ export const tabButton = cva({
     alignItems: 'center',
     justifyContent: 'center',
     textAlign: 'center',
-    lineHeight: '[1]',
-    fontSize: '[14px]',
+    lineHeight: 'none',
+    fontSize: 'sm',
     fontFamily: 'body',
     px: { base: '2', md: '4' },
     h: '9',
@@ -102,6 +102,6 @@ export const emptyState = css({
 });
 
 export const emptyState_title = css({
-  fontSize: '[16px]',
+  fontSize: 'md',
   color: 'gray.500',
 });

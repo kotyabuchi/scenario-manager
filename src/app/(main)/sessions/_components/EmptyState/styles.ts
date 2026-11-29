@@ -6,20 +6,20 @@ export const emptyState = css({
   alignItems: 'center',
   justifyContent: 'center',
   flex: '[1]',
-  minH: { base: '[240px]', md: '[400px]' },
+  minH: { base: '60', md: '[400px]' },
   gap: '3',
   py: '6',
   textAlign: 'center',
 });
 
 export const emptyState_icon = css({
-  w: '[48px]',
+  w: '12',
   h: '12',
   color: 'icon.muted',
 });
 
 export const emptyState_title = css({
-  fontSize: '[16px]',
+  fontSize: 'md',
   color: 'text.body',
 });
 

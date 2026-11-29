@@ -18,7 +18,7 @@ export const scenarioCard_content = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '1',
-  minW: '[0]',
+  minW: '0',
 });
 
 export const scenarioCard_system = css({
@@ -125,7 +125,7 @@ export const searchArea_idInput = css({
 
 export const searchArea_input = css({
   flex: '[1]',
-  minW: '[0]',
+  minW: '0',
 });
 
 export const clearButton = css({
@@ -227,7 +227,7 @@ export const filterChip = cva({
           bg: 'primary.subtle',
         },
         '& [data-filter-check]': {
-          maxW: '[16px]',
+          maxW: '4',
           opacity: '[1]',
           mr: '0',
         },
@@ -302,7 +302,7 @@ export const scenarioList_item = cva({
 
 export const scenarioList_itemContent = css({
   flex: '[1]',
-  minW: '[0]',
+  minW: '0',
 });
 
 export const scenarioList_itemHeader = css({
@@ -310,7 +310,7 @@ export const scenarioList_itemHeader = css({
   alignItems: 'center',
   gap: '2',
   mb: '1',
-  minW: '[0]',
+  minW: '0',
 });
 
 export const scenarioList_itemName = css({

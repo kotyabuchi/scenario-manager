@@ -20,7 +20,7 @@ export const calendarHeader = css({
 });
 
 export const calendarTitle = css({
-  fontSize: '[18px]',
+  fontSize: 'lg',
   fontWeight: 'semibold',
   color: 'text.title',
 });
@@ -29,7 +29,7 @@ export const calendarNavButton = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  w: '[32px]',
+  w: '8',
   h: '8',
   borderRadius: 'md',
   border: 'none',
@@ -79,7 +79,7 @@ export const calendarWeekDay = css({
 export const calendarDay = cva({
   base: {
     position: 'relative',
-    minH: { base: '[60px]', md: '[80px]' },
+    minH: { base: '[60px]', md: '20' },
     p: '2',
     border: 'none',
     borderRadius: 'sm',
@@ -96,7 +96,7 @@ export const calendarDay = cva({
         position: 'absolute',
         top: '0',
         bottom: '0',
-        right: '[-2px]',
+        right: '-0.5',
         w: '0.5',
         bg: 'bg.page',
       },
@@ -124,7 +124,7 @@ export const calendarDay = cva({
       true: {
         outline: '[2px solid]',
         outlineColor: 'border.focus',
-        outlineOffset: '[-2px]',
+        outlineOffset: '-0.5',
       },
     },
   },
@@ -134,7 +134,7 @@ export const calendarDayNumber = cva({
   base: {
     fontSize: '[13px]',
     fontWeight: 'medium',
-    mb: '[4px]',
+    mb: '1',
   },
   variants: {
     isCurrentMonth: {
@@ -150,7 +150,7 @@ export const calendarDayNumber = cva({
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
-        w: '[24px]',
+        w: '6',
         h: '6',
         borderRadius: 'full',
         bg: 'primary.default',
@@ -163,9 +163,9 @@ export const calendarDayNumber = cva({
 export const calendarSessionDot = css({
   display: 'flex',
   alignItems: 'center',
-  gap: '[2px]',
-  px: '[6px]',
-  py: '[2px]',
+  gap: '0.5',
+  px: '1.5',
+  py: '0.5',
   fontSize: '[11px]',
   bg: 'primary.subtle',
   color: 'primary.text',
@@ -174,7 +174,7 @@ export const calendarSessionDot = css({
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
   cursor: 'pointer',
-  mb: '[2px]',
+  mb: '0.5',
   _hover: {
     bg: 'primary.subtleHover',
   },
@@ -219,5 +219,5 @@ export const calendarUnscheduledItem = css({
 export const calendar_sessionDots = css({
   display: 'flex',
   flexWrap: 'wrap',
-  gap: '[2px]',
+  gap: '0.5',
 });

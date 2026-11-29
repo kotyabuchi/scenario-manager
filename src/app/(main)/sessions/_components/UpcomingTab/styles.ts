@@ -60,12 +60,12 @@ export const listPanel = cva({
   variants: {
     calendarView: {
       true: {
-        width: '[320px]',
-        minWidth: '[320px]',
+        width: '80',
+        minWidth: '80',
       },
       false: {
         width: 'full',
-        minWidth: '[0]',
+        minWidth: '0',
       },
     },
   },
@@ -86,7 +86,7 @@ export const calendarPanel = cva({
         opacity: '[1]',
       },
       false: {
-        width: '[0]',
+        width: '0',
         opacity: '[0]',
       },
     },

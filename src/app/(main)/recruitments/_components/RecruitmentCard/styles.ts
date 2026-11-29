@@ -17,7 +17,7 @@ const cardContainer = css({
   transitionDuration: 'fast',
   transitionTimingFunction: 'default',
   _hover: { bg: 'bg.cardHover', shadow: 'card.hover' },
-  _focusVisibleWithin: { outline: 'focusRing', outlineOffset: '[2px]' },
+  _focusVisibleWithin: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
 export const card_container = cx('group', cardContainer);
@@ -69,7 +69,7 @@ export const card_badges = css({
   alignItems: 'center',
   flexWrap: 'wrap',
   gap: '2',
-  fontSize: '[12px]',
+  fontSize: 'xs',
 });
 
 export const card_system = css({

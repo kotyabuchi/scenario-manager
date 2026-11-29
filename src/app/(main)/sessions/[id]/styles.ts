@@ -71,10 +71,10 @@ export const phaseOverview_trackItem = css({
 export const phaseOverview_stepConnector = cva({
   base: {
     position: 'absolute',
-    top: '[20px]',
+    top: '5',
     left: '[calc(50% + 20px)]',
     width: '[calc(100% - 40px)]',
-    h: '[2px]',
+    h: '0.5',
     bg: 'gray.100',
     zIndex: '[0]',
   },
@@ -203,7 +203,7 @@ export const backLink = css({
   },
   _focusVisible: {
     outline: 'focusRing',
-    outlineOffset: '[2px]',
+    outlineOffset: '0.5',
   },
 });
 
@@ -336,7 +336,7 @@ export const cardTitle = css({
 });
 
 export const accentBar = css({
-  w: '[4px]',
+  w: '1',
   h: '5',
   bg: 'primary.default',
   borderRadius: 'full',
@@ -423,7 +423,7 @@ export const info_scenarioName = css({
   },
   _focusVisible: {
     outline: 'focusRing',
-    outlineOffset: '[2px]',
+    outlineOffset: '0.5',
   },
 });
 
@@ -549,8 +549,8 @@ export const sectionHeaderIconPrimary = css({
 
 export const info_cardDecor = css({
   position: 'absolute',
-  top: '[-28px]',
-  right: '[-24px]',
+  top: '-7',
+  right: '-6',
   w: '[140px]',
   h: '[140px]',
   borderRadius: 'full',
@@ -659,8 +659,8 @@ const roleBadgeBase = {
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
-  minW: '[20px]',
-  h: '[20px]',
+  minW: '5',
+  h: '5',
   px: '1',
   borderRadius: 'full',
   fontSize: '[10px]',
@@ -691,8 +691,8 @@ export const participants_roleBadge = cva({
     overlay: {
       true: {
         position: 'absolute',
-        right: '[-4px]',
-        bottom: '[-4px]',
+        right: '-1',
+        bottom: '-1',
         zIndex: '[2]',
       },
     },
@@ -779,7 +779,7 @@ export const participants_csEditButton = css({
   },
   _focusVisible: {
     outline: 'focusRing',
-    outlineOffset: '[2px]',
+    outlineOffset: '0.5',
   },
 });
 
@@ -796,7 +796,7 @@ export const participants_csLink = css({
   },
   _focusVisible: {
     outline: 'focusRing',
-    outlineOffset: '[2px]',
+    outlineOffset: '0.5',
   },
 });
 
@@ -1025,7 +1025,7 @@ export const tools_calendarLink = css({
   },
   _focusVisible: {
     outline: 'focusRing',
-    outlineOffset: '[2px]',
+    outlineOffset: '0.5',
   },
 });
 
@@ -1047,9 +1047,9 @@ export const timeline_item = css({
     content: '""',
     position: 'absolute',
     left: '[15px]',
-    top: '[-8px]',
+    top: '-2',
     bottom: '[calc(50% + 18px)]',
-    w: '[2px]',
+    w: '0.5',
     bg: 'gray.100',
   },
   _after: {
@@ -1057,8 +1057,8 @@ export const timeline_item = css({
     position: 'absolute',
     left: '[15px]',
     top: '[calc(50% + 18px)]',
-    bottom: '[-8px]',
-    w: '[2px]',
+    bottom: '-2',
+    w: '0.5',
     bg: 'gray.100',
   },
   _first: {
@@ -1212,8 +1212,8 @@ export const sessionActions_menuItem = cva({
     '& svg': {
       color: 'primary.500',
       flexShrink: '0',
-      width: '[16px]',
-      height: '[16px]',
+      width: '4',
+      height: '4',
     },
   },
   variants: {
@@ -1319,7 +1319,7 @@ export const loading_phaseCircle = css({
   h: '10',
   borderRadius: 'full',
 });
-export const loading_phaseStepLabel = css({ h: '3', w: '[48px]' });
+export const loading_phaseStepLabel = css({ h: '3', w: '12' });
 
 export const loading_cardSkeleton = cx(sectionSurface, css({ minW: '0' }));
 

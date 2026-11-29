@@ -61,7 +61,7 @@ export const fieldLabel = css({
 export const input = css({
   width: 'full',
   minW: '0',
-  minH: '[40px]',
+  minH: '10',
   px: '3',
   py: '2',
   borderRadius: 'md',

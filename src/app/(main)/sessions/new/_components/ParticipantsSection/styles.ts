@@ -26,8 +26,8 @@ export const memberSearch_loadingIcon = css({
 export const memberSearch_dropdown = css({
   position: 'absolute',
   top: '[100%]',
-  left: '[0]',
-  right: '[0]',
+  left: '0',
+  right: '0',
   mt: '1',
   bg: 'bg.card',
   shadow: 'card.default',
@@ -91,14 +91,14 @@ export const memberItem_info = css({
   display: 'flex',
   alignItems: 'center',
   gap: '3',
-  minW: '[0]',
+  minW: '0',
 });
 
 export const memberItem_text = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '0.5',
-  minW: '[0]',
+  minW: '0',
 });
 
 export const memberItem_nickname = css({
