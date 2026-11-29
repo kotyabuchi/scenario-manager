@@ -23,15 +23,6 @@ export const browse_narrowOnly = css({
   '@container two-pane-shell (min-width: 1072px)': { display: 'none' },
 });
 
-export const browse_panel = css({
-  minW: '0',
-  p: '3.5',
-  bg: 'bg.panel',
-  boxShadow: 'card.default',
-  borderRadius: '7',
-  '@container two-pane-shell (min-width: 1072px)': { p: '7' },
-});
-
 export const browse_results = css({
   display: 'flex',
   flexDirection: 'column',
@@ -126,39 +117,6 @@ export const browse_emptyTitle = css({
   fontSize: 'md',
   fontWeight: 'semibold',
   color: 'text.title',
-});
-
-export const sheetTrigger = cx(
-  'group',
-  css({
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '2',
-    minH: '9',
-    px: '2.5',
-    bg: 'bg.sunken',
-    borderRadius: '3',
-    fontSize: 'xs',
-    color: 'text.body',
-    whiteSpace: 'nowrap',
-    cursor: 'pointer',
-    transitionProperty: '[background-color]',
-    transitionDuration: 'fast',
-    _hover: { bg: 'card.bg' },
-    _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
-  }),
-);
-
-export const sheetTriggerBadge = css({
-  minW: '4.5',
-  px: '1.5',
-  py: '0.5',
-  borderRadius: '2',
-  bg: 'primary.default',
-  color: 'primary.textOnPrimary',
-  fontSize: 'xs',
-  fontWeight: 'semibold',
-  textAlign: 'center',
 });
 
 export const srOnly = css({ srOnly: true });

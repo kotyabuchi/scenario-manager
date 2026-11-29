@@ -162,6 +162,8 @@ export const semanticTokens = {
     // ========================================
     border: {
       default: { value: '{colors.gray.300}' },
+      // パネル面の内側のヘアライン
+      panel: { value: '{colors.whiteA.50}' },
       subtle: { value: '{colors.gray.200}' },
       // 面（カード・条件カード・検索欄）の 1px 境界線
       paper: { value: '{colors.mist.200}' },

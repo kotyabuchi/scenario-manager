@@ -1,13 +1,8 @@
 'use client';
 
-import { FadersHorizontal } from '@phosphor-icons/react/ssr';
-
-import * as styles from './styles';
-
 import { FilterPanel } from '@/components/blocks/FilterPanel';
+import { FilterSheet } from '@/components/blocks/FilterSheet';
 import { Button } from '@/components/elements/button/button';
-import { Modal } from '@/components/elements/modal';
-import { underlineLabel } from '@/styles/interaction';
 
 import type { ReactNode } from 'react';
 import type { ScenarioFiltersProps } from './ScenarioFilters';
@@ -39,66 +34,36 @@ export const ScenarioFilterSheet = ({
   open,
   onOpenChange,
   queryLengthAlert,
-}: ScenarioFilterSheetProps) => {
-  const { activeFilterCount } = filterState;
-
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => onOpenChange(true)}
-        className={styles.sheetTriggerClassName}
-      >
-        <FadersHorizontal size={14} aria-hidden="true" />
-        <span className={underlineLabel}>絞り込み</span>
-        {activeFilterCount > 0 && (
-          <span className={styles.sheetTriggerBadge}>
-            {activeFilterCount}
-            <span className={styles.srOnly}>件適用中</span>
-          </span>
-        )}
-      </button>
-      <Modal
-        open={open}
-        onOpenChange={(details) => onOpenChange(details.open)}
-        title="絞り込み"
-        mobileSheet
-        footer={
-          <>
-            {canClear && (
-              <Button
-                type="button"
-                variant="ghost"
-                status="secondary"
-                size="sm"
-                onClick={onClear}
-              >
-                フィルターをクリア
-              </Button>
-            )}
-            <Button
-              type="button"
-              status="primary"
-              size="sm"
-              onClick={() => onOpenChange(false)}
-            >
-              {totalCount}件を表示
-            </Button>
-          </>
-        }
-      >
-        {queryLengthAlert}
-        <FilterPanel
-          key={resetKey}
-          variant="panel"
-          systems={systems}
-          tags={tags}
-          filterState={filterState}
-          showClear={false}
-          categoryCounts={categoryCounts}
-          onRequireLogin={onRequireLogin}
-        />
-      </Modal>
-    </>
-  );
-};
+}: ScenarioFilterSheetProps) => (
+  <FilterSheet
+    activeFilterCount={filterState.activeFilterCount}
+    totalCount={totalCount}
+    open={open}
+    onOpenChange={onOpenChange}
+    footerAction={
+      canClear ? (
+        <Button
+          type="button"
+          variant="ghost"
+          status="secondary"
+          size="sm"
+          onClick={onClear}
+        >
+          フィルターをクリア
+        </Button>
+      ) : null
+    }
+  >
+    {queryLengthAlert}
+    <FilterPanel
+      key={resetKey}
+      variant="panel"
+      systems={systems}
+      tags={tags}
+      filterState={filterState}
+      showClear={false}
+      categoryCounts={categoryCounts}
+      onRequireLogin={onRequireLogin}
+    />
+  </FilterSheet>
+);

@@ -13,8 +13,11 @@ import { formatFilterSummary } from './filterSummary';
 import { RecruitmentCompactRow } from './RecruitmentCompactRow';
 import * as styles from './styles';
 
+import {
+  BrowsePanel,
+  BrowsePanelHeader,
+} from '@/components/blocks/BrowsePanel';
 import { Button } from '@/components/elements/button/button';
-import { ScrollArea } from '@/components/elements/scroll-area';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { ReactNode } from 'react';
@@ -69,79 +72,79 @@ export const RecruitmentCompactList = ({
   }, [visibleSelectedId]);
 
   return (
-    <nav aria-labelledby={titleId} className={styles.compactList_root}>
-      <header className={styles.compactList_header}>
-        <Link
-          href={buildSessionListHref('/recruitments', listQuery)}
-          className={styles.compactList_backLink}
-        >
-          <ArrowLeft size={16} aria-hidden="true" />
-          <span className={underlineLabel}>一覧に戻る</span>
-        </Link>
-        <div className={styles.compactList_titleRow}>
-          <h2 id={titleId} className={styles.compactList_heading}>
-            募集
-          </h2>
-          <RecruitmentFilterSheet
-            {...filters}
-            activeFilterCount={activeFilterCount}
-            totalCount={totalCount}
-            open={isSheetOpen}
-            onOpenChange={setIsSheetOpen}
-            queryLengthAlert={isSheetOpen ? queryLengthAlert : null}
+    <BrowsePanel
+      as="nav"
+      layout="compact"
+      aria-labelledby={titleId}
+      fixedHeader={
+        <div className={styles.compactList_header}>
+          <Link
+            href={buildSessionListHref('/recruitments', listQuery)}
+            className={styles.compactList_backLink}
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span className={underlineLabel}>一覧に戻る</span>
+          </Link>
+          <BrowsePanelHeader
+            id={titleId}
+            title="募集"
+            layout="compact"
+            actions={
+              <RecruitmentFilterSheet
+                {...filters}
+                activeFilterCount={activeFilterCount}
+                totalCount={totalCount}
+                open={isSheetOpen}
+                onOpenChange={setIsSheetOpen}
+                queryLengthAlert={isSheetOpen ? queryLengthAlert : null}
+              />
+            }
           />
-        </div>
-        <p className={styles.compactList_summary}>
-          {formatFilterSummary(values, systems, publicSort)}
-        </p>
-        {isSheetOpen ? null : queryLengthAlert}
-      </header>
-
-      <ScrollArea
-        className={styles.compactList_body}
-        viewportClassName={styles.compactList_viewport}
-      >
-        {sessions.length > 0 ? (
-          <ul className={styles.compactList_rows}>
-            {sessions.map((session) => {
-              const isSelected = session.gameSessionId === selectedSessionId;
-              return (
-                <li key={session.gameSessionId}>
-                  <RecruitmentCompactRow
-                    session={session}
-                    listQuery={listQuery}
-                    isSelected={isSelected}
-                    {...(isSelected ? { ref: selectedRowRef } : {})}
-                  />
-                </li>
-              );
-            })}
-          </ul>
-        ) : null}
-        {hasMore && onLoadMore ? (
-          <SessionLoadMore
-            onClick={onLoadMore}
-            disabled={isLoading}
-            isLoading={isLoadingMore}
-          />
-        ) : null}
-        {isLoading && !isLoadingMore ? (
-          <output className={styles.compactList_notice}>読み込み中</output>
-        ) : null}
-        {onRetry ? (
-          <div role="alert" className={styles.compactList_notice}>
-            <p>一覧を取得できませんでした。もう一度お試しください。</p>
-            <Button type="button" size="sm" onClick={onRetry}>
-              再試行
-            </Button>
-          </div>
-        ) : null}
-        {!isLoading && !onRetry && sessions.length === 0 ? (
-          <p className={styles.compactList_notice}>
-            条件に合う募集はありません
+          <p className={styles.compactList_summary}>
+            {formatFilterSummary(values, systems, publicSort)}
           </p>
-        ) : null}
-      </ScrollArea>
-    </nav>
+          {isSheetOpen ? null : queryLengthAlert}
+        </div>
+      }
+    >
+      {sessions.length > 0 ? (
+        <ul className={styles.compactList_rows}>
+          {sessions.map((session) => {
+            const isSelected = session.gameSessionId === selectedSessionId;
+            return (
+              <li key={session.gameSessionId}>
+                <RecruitmentCompactRow
+                  session={session}
+                  listQuery={listQuery}
+                  isSelected={isSelected}
+                  {...(isSelected ? { ref: selectedRowRef } : {})}
+                />
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+      {hasMore && onLoadMore ? (
+        <SessionLoadMore
+          onClick={onLoadMore}
+          disabled={isLoading}
+          isLoading={isLoadingMore}
+        />
+      ) : null}
+      {isLoading && !isLoadingMore ? (
+        <output className={styles.compactList_notice}>読み込み中</output>
+      ) : null}
+      {onRetry ? (
+        <div role="alert" className={styles.compactList_notice}>
+          <p>一覧を取得できませんでした。もう一度お試しください。</p>
+          <Button type="button" size="sm" onClick={onRetry}>
+            再試行
+          </Button>
+        </div>
+      ) : null}
+      {!isLoading && !onRetry && sessions.length === 0 ? (
+        <p className={styles.compactList_notice}>条件に合う募集はありません</p>
+      ) : null}
+    </BrowsePanel>
   );
 };

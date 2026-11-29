@@ -16,6 +16,7 @@ import { ScenarioDetailHero } from './ScenarioDetailHero';
 import { ScenarioStats } from './ScenarioStats';
 import * as styles from './styles';
 
+import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { Tag } from '@/components/elements/Tag';
 
@@ -78,109 +79,111 @@ export const ScenarioDetailPanel = ({
 
   return (
     <div className={styles.container}>
-      <div className={styles.panel}>
-        <ScenarioDetailToc sections={sections} titleRef={titleRef} />
+      <BrowsePanel layout="detail">
+        <div className={styles.detailLayout}>
+          <ScenarioDetailToc sections={sections} titleRef={titleRef} />
 
-        <article className={styles.article}>
-          <ScenarioDetailHero
-            scenario={scenario}
-            titleRef={setTitleRef}
-            actions={
-              <ScenarioDetailActions
-                scenarioId={scenarioId}
-                isLoggedIn={isLoggedIn}
-                isFavorite={isFavorite}
-                isPlayed={isPlayed}
-                distributeUrl={
-                  getDistributionSource(scenario.distributeUrl)?.url ?? null
-                }
-                onToggleFavorite={onToggleFavorite}
-                onTogglePlayed={onTogglePlayed}
-              />
-            }
-          />
-          <ScenarioStats scenario={scenario} playedCount={playedCount} />
+          <article className={styles.article}>
+            <ScenarioDetailHero
+              scenario={scenario}
+              titleRef={setTitleRef}
+              actions={
+                <ScenarioDetailActions
+                  scenarioId={scenarioId}
+                  isLoggedIn={isLoggedIn}
+                  isFavorite={isFavorite}
+                  isPlayed={isPlayed}
+                  distributeUrl={
+                    getDistributionSource(scenario.distributeUrl)?.url ?? null
+                  }
+                  onToggleFavorite={onToggleFavorite}
+                  onTogglePlayed={onTogglePlayed}
+                />
+              }
+            />
+            <ScenarioStats scenario={scenario} playedCount={playedCount} />
 
-          {hasOverview ? (
-            <>
-              <section
-                id={ids.overview}
-                aria-labelledby={overviewHeadingId}
-                className={styles.sectionContent}
-              >
-                <h2 id={overviewHeadingId} className={styles.sectionTitle}>
-                  概要
-                </h2>
-                <p className={styles.overview_text}>{description}</p>
-              </section>
-              <hr className={styles.divider} />
-            </>
-          ) : null}
+            {hasOverview ? (
+              <>
+                <section
+                  id={ids.overview}
+                  aria-labelledby={overviewHeadingId}
+                  className={styles.sectionContent}
+                >
+                  <h2 id={overviewHeadingId} className={styles.sectionTitle}>
+                    概要
+                  </h2>
+                  <p className={styles.overview_text}>{description}</p>
+                </section>
+                <hr className={styles.divider} />
+              </>
+            ) : null}
 
-          <section
-            id={ids.info}
-            aria-labelledby={infoHeadingId}
-            className={styles.sectionContent}
-          >
-            <h2 id={infoHeadingId} className={styles.sectionTitle}>
-              基本情報
-            </h2>
-            <ScenarioBasicInfo scenario={scenario} />
-          </section>
-
-          {hasTags ? (
             <section
-              id={ids.tags}
-              aria-labelledby={tagsHeadingId}
+              id={ids.info}
+              aria-labelledby={infoHeadingId}
               className={styles.sectionContent}
             >
-              <h2 id={tagsHeadingId} className={styles.sectionTitle}>
-                タグ
+              <h2 id={infoHeadingId} className={styles.sectionTitle}>
+                基本情報
               </h2>
-              <ul className={styles.tagList}>
-                {tags.map(({ tagId, name, color }) => (
-                  <li key={tagId}>
-                    <Tag label={name} color={color} />
-                  </li>
-                ))}
-              </ul>
+              <ScenarioBasicInfo scenario={scenario} />
             </section>
-          ) : null}
 
-          <hr className={styles.divider} />
+            {hasTags ? (
+              <section
+                id={ids.tags}
+                aria-labelledby={tagsHeadingId}
+                className={styles.sectionContent}
+              >
+                <h2 id={tagsHeadingId} className={styles.sectionTitle}>
+                  タグ
+                </h2>
+                <ul className={styles.tagList}>
+                  {tags.map(({ tagId, name, color }) => (
+                    <li key={tagId}>
+                      <Tag label={name} color={color} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
 
-          <section id={ids.reviews} aria-labelledby={reviewsHeadingId}>
-            <ReviewSection
-              headingId={reviewsHeadingId}
-              reviews={reviews}
-              totalCount={reviewTotalCount}
-              {...(currentUserId ? { currentUserId } : {})}
-              scenarioId={scenarioId}
-              isPlayed={isPlayed}
-            />
-          </section>
+            <hr className={styles.divider} />
 
-          <section id={ids.sessions} aria-labelledby={sessionsHeadingId}>
-            <SessionSection
-              headingId={sessionsHeadingId}
-              scenarioId={scenarioId}
-              sessions={sessions}
-              isLoggedIn={isLoggedIn}
-              now={new Date(now)}
-            />
-          </section>
+            <section id={ids.reviews} aria-labelledby={reviewsHeadingId}>
+              <ReviewSection
+                headingId={reviewsHeadingId}
+                reviews={reviews}
+                totalCount={reviewTotalCount}
+                {...(currentUserId ? { currentUserId } : {})}
+                scenarioId={scenarioId}
+                isPlayed={isPlayed}
+              />
+            </section>
 
-          <section id={ids.videos} aria-labelledby={videosHeadingId}>
-            <VideoSection
-              headingId={videosHeadingId}
-              videos={videos}
-              isPlayed={isPlayed}
-            />
-          </section>
-        </article>
+            <section id={ids.sessions} aria-labelledby={sessionsHeadingId}>
+              <SessionSection
+                headingId={sessionsHeadingId}
+                scenarioId={scenarioId}
+                sessions={sessions}
+                isLoggedIn={isLoggedIn}
+                now={new Date(now)}
+              />
+            </section>
 
-        <ScenarioDetailAside sections={sections} nextSession={nextSession} />
-      </div>
+            <section id={ids.videos} aria-labelledby={videosHeadingId}>
+              <VideoSection
+                headingId={videosHeadingId}
+                videos={videos}
+                isPlayed={isPlayed}
+              />
+            </section>
+          </article>
+
+          <ScenarioDetailAside sections={sections} nextSession={nextSession} />
+        </div>
+      </BrowsePanel>
     </div>
   );
 };

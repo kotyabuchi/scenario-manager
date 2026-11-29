@@ -11,13 +11,16 @@ import { type SearchFormValues, searchFormSchema } from './schema';
 import * as styles from './styles';
 
 import { PUBLIC_SEARCH_PHASES } from '@/app/(main)/sessions/publicSearchPhases';
+import {
+  BrowseFilterClearButton,
+  BrowsePanel,
+  BrowsePanelHeader,
+} from '@/components/blocks/BrowsePanel';
 import { Chip } from '@/components/elements/Chip';
 import { Checkbox } from '@/components/elements/checkbox';
 import { DatePicker, parseDate } from '@/components/elements/date-picker';
 import { Input } from '@/components/elements/input';
-import { ScrollArea } from '@/components/elements/scroll-area';
 import { SessionPhases } from '@/db/enum';
-import { underlineLabel } from '@/styles/interaction';
 
 import type { ScenarioSystem } from '@/app/(main)/sessions/interface';
 
@@ -141,156 +144,139 @@ export const RecruitmentFilters = ({
   };
 
   const isSheet = variant === 'sheet';
-  const Container = isSheet ? 'div' : 'section';
+  const clearButton = canClear ? (
+    <BrowseFilterClearButton label="条件をクリア" onClick={handleClear} />
+  ) : null;
 
-  return (
-    <Container
-      aria-labelledby={isSheet ? undefined : titleId}
-      className={isSheet ? undefined : styles.panel}
-    >
-      <ScrollArea
-        className={styles.scrollArea}
-        {...(isSheet ? {} : { viewportClassName: styles.body })}
-      >
-        <form
-          className={styles.stack}
-          onSubmit={(event) => event.preventDefault()}
-        >
-          {(!isSheet || canClear) && (
-            <div className={styles.header}>
-              {!isSheet && (
-                <h2 id={titleId} className={styles.title}>
-                  絞り込み
-                </h2>
-              )}
-              {canClear && (
-                <button
-                  type="button"
-                  onClick={handleClear}
-                  className={styles.clearButtonClassName}
-                >
-                  <span className={underlineLabel}>条件をクリア</span>
-                </button>
-              )}
-            </div>
-          )}
-          <div>
-            <label htmlFor={keywordId} className={styles.srOnly}>
-              キーワード
-            </label>
-            <Input
-              id={keywordId}
-              type="search"
-              enterKeyHint="search"
-              appearance="onPanel"
-              size="lg"
-              prefix={<MagnifyingGlass size={18} aria-hidden="true" />}
-              placeholder="セッション名・募集文・シナリオ名"
-              {...register('q')}
-              onKeyDown={(event) => {
-                if (event.key !== 'Enter' || event.nativeEvent.isComposing)
-                  return;
-                event.preventDefault();
-                void handleApply(true);
+  const form = (
+    <form className={styles.stack} onSubmit={(event) => event.preventDefault()}>
+      {isSheet ? (
+        clearButton && <div className={styles.sheetActions}>{clearButton}</div>
+      ) : (
+        <BrowsePanelHeader
+          id={titleId}
+          title="絞り込み"
+          actions={clearButton}
+        />
+      )}
+      <div>
+        <label htmlFor={keywordId} className={styles.srOnly}>
+          キーワード
+        </label>
+        <Input
+          id={keywordId}
+          type="search"
+          enterKeyHint="search"
+          appearance="onPanel"
+          size="lg"
+          prefix={<MagnifyingGlass size={18} aria-hidden="true" />}
+          placeholder="セッション名・募集文・シナリオ名"
+          {...register('q')}
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            void handleApply(true);
+          }}
+        />
+      </div>
+      <fieldset className={styles.fieldset}>
+        <legend className={styles.legend}>状態</legend>
+        {PUBLIC_SEARCH_PHASES.map((phase) => (
+          <Checkbox
+            key={phase}
+            checked={draft.phases.includes(phase)}
+            className={styles.phaseOption}
+            onCheckedChange={({ checked }) => {
+              const phases = getValues('phases');
+              setValue(
+                'phases',
+                PUBLIC_SEARCH_PHASES.filter((value) =>
+                  value === phase ? checked === true : phases.includes(value),
+                ),
+              );
+              void handleApply();
+            }}
+          >
+            <span className={styles.phaseLabel}>
+              <span>{SessionPhases[phase].label}</span>
+              <span className={styles.hint}>{PHASE_HINTS[phase]}</span>
+            </span>
+          </Checkbox>
+        ))}
+      </fieldset>
+      <fieldset className={styles.fieldset}>
+        <legend className={styles.legend}>ゲームシステム</legend>
+        <div className={styles.systems}>
+          {systems.map(({ systemId, name }) => (
+            <Chip
+              key={systemId}
+              label={name}
+              selected={draft.systems.includes(systemId)}
+              onClick={() => {
+                const selectedSystems = getValues('systems');
+                setValue(
+                  'systems',
+                  selectedSystems.includes(systemId)
+                    ? selectedSystems.filter((value) => value !== systemId)
+                    : [...selectedSystems, systemId],
+                );
+                void handleApply();
               }}
             />
-          </div>
-          <fieldset className={styles.fieldset}>
-            <legend className={styles.legend}>状態</legend>
-            {PUBLIC_SEARCH_PHASES.map((phase) => (
-              <Checkbox
-                key={phase}
-                checked={draft.phases.includes(phase)}
-                className={styles.phaseOption}
-                onCheckedChange={({ checked }) => {
-                  const phases = getValues('phases');
-                  setValue(
-                    'phases',
-                    PUBLIC_SEARCH_PHASES.filter((value) =>
-                      value === phase
-                        ? checked === true
-                        : phases.includes(value),
-                    ),
-                  );
+          ))}
+        </div>
+      </fieldset>
+      <fieldset
+        className={styles.fieldset}
+        aria-describedby={
+          dateError ? `${dateHintId} ${dateErrorId}` : dateHintId
+        }
+      >
+        <legend className={styles.legend}>開催日</legend>
+        {DATE_FIELDS.map(({ name, label, accessibleLabel }) => {
+          const inputId = `${id}-${name}`;
+          const labelId = `${inputId}-label`;
+          return (
+            <div key={name} className={styles.dateRow}>
+              <label
+                id={labelId}
+                htmlFor={inputId}
+                className={styles.dateLabel}
+              >
+                <span className={styles.srOnly}>{accessibleLabel} </span>
+                {label}
+              </label>
+              <DatePicker
+                key={datePickerKey}
+                id={inputId}
+                ids={{ input: () => inputId, label: () => labelId }}
+                name={name}
+                invalid={!isNil(dateError)}
+                portalled={!isSheet}
+                value={toDatePickerValue(draft[name])}
+                onValueChange={({ valueAsString }) => {
+                  setValue(name, valueAsString[0] ?? '');
                   void handleApply();
                 }}
-              >
-                <span className={styles.phaseLabel}>
-                  <span>{SessionPhases[phase].label}</span>
-                  <span className={styles.hint}>{PHASE_HINTS[phase]}</span>
-                </span>
-              </Checkbox>
-            ))}
-          </fieldset>
-          <fieldset className={styles.fieldset}>
-            <legend className={styles.legend}>ゲームシステム</legend>
-            <div className={styles.systems}>
-              {systems.map(({ systemId, name }) => (
-                <Chip
-                  key={systemId}
-                  label={name}
-                  selected={draft.systems.includes(systemId)}
-                  onClick={() => {
-                    const selectedSystems = getValues('systems');
-                    setValue(
-                      'systems',
-                      selectedSystems.includes(systemId)
-                        ? selectedSystems.filter((value) => value !== systemId)
-                        : [...selectedSystems, systemId],
-                    );
-                    void handleApply();
-                  }}
-                />
-              ))}
+              />
             </div>
-          </fieldset>
-          <fieldset
-            className={styles.fieldset}
-            aria-describedby={
-              dateError ? `${dateHintId} ${dateErrorId}` : dateHintId
-            }
-          >
-            <legend className={styles.legend}>開催日</legend>
-            {DATE_FIELDS.map(({ name, label, accessibleLabel }) => {
-              const inputId = `${id}-${name}`;
-              const labelId = `${inputId}-label`;
-              return (
-                <div key={name} className={styles.dateRow}>
-                  <label
-                    id={labelId}
-                    htmlFor={inputId}
-                    className={styles.dateLabel}
-                  >
-                    <span className={styles.srOnly}>{accessibleLabel} </span>
-                    {label}
-                  </label>
-                  <DatePicker
-                    key={datePickerKey}
-                    id={inputId}
-                    ids={{ input: () => inputId, label: () => labelId }}
-                    name={name}
-                    invalid={!isNil(dateError)}
-                    portalled={!isSheet}
-                    value={toDatePickerValue(draft[name])}
-                    onValueChange={({ valueAsString }) => {
-                      setValue(name, valueAsString[0] ?? '');
-                      void handleApply();
-                    }}
-                  />
-                </div>
-              );
-            })}
-            <p id={dateHintId} className={styles.dateHint}>
-              日程が未定の募集は、開催日を指定すると外れます
-            </p>
-            {dateError && (
-              <p id={dateErrorId} role="alert" className={styles.dateError}>
-                {dateError}
-              </p>
-            )}
-          </fieldset>
-        </form>
-      </ScrollArea>
-    </Container>
+          );
+        })}
+        <p id={dateHintId} className={styles.dateHint}>
+          日程が未定の募集は、開催日を指定すると外れます
+        </p>
+        {dateError && (
+          <p id={dateErrorId} role="alert" className={styles.dateError}>
+            {dateError}
+          </p>
+        )}
+      </fieldset>
+    </form>
+  );
+
+  return isSheet ? (
+    form
+  ) : (
+    <BrowsePanel aria-labelledby={titleId}>{form}</BrowsePanel>
   );
 };

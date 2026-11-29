@@ -1,60 +1,15 @@
 import { css, cx } from '@/styled-system/css';
 
-export const panel = css({
-  display: 'flex',
-  flexDirection: 'column',
-  minW: '0',
-  minH: '0',
-  bg: 'bg.panel',
-  boxShadow: 'card.default',
-  borderRadius: '7',
-  overflow: 'hidden',
-});
-
-export const scrollArea = css({ flex: '1', minH: '0' });
-
-export const body = css({
-  px: '5',
-  py: '6',
-});
-
 export const stack = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '5',
 });
 
-export const header = css({
+export const sheetActions = css({
   display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: '2.5',
+  justifyContent: 'flex-end',
 });
-
-export const title = css({
-  fontSize: 'lg',
-  fontWeight: 'semibold',
-  letterSpacing: 'tight',
-  color: 'text.title',
-});
-
-const clearButton = css({
-  flexShrink: '0',
-  marginInlineStart: 'auto',
-  minH: '8',
-  px: '2',
-  borderRadius: '2',
-  fontSize: 'xs',
-  fontWeight: 'semibold',
-  color: 'text.secondary',
-  cursor: 'pointer',
-  transitionProperty: '[background-color, color]',
-  transitionDuration: 'fast',
-  _hover: { bg: 'bg.hover', color: 'text.body' },
-  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
-});
-
-export const clearButtonClassName = cx('group', clearButton);
 
 export const fieldset = css({
   display: 'flex',

@@ -19,9 +19,12 @@ import { ScenarioFilterDialog } from './ScenarioFilterDialog';
 import { ScenarioListRow } from './ScenarioListRow';
 import * as styles from './styles';
 
+import {
+  BrowsePanel,
+  BrowsePanelHeader,
+} from '@/components/blocks/BrowsePanel';
 import { SearchQueryLengthAlert } from '@/components/blocks/SearchQueryLengthAlert';
 import { Button } from '@/components/elements/button/button';
-import { ScrollArea } from '@/components/elements/scroll-area';
 import { Skeleton } from '@/components/elements/skeleton';
 import { underlineLabel } from '@/styles/interaction';
 
@@ -165,177 +168,183 @@ export const ScenarioCompactPane = ({
       modal={false}
       finalFocusEl={() => triggerRef.current}
     >
-      <div className={styles.root} aria-busy={isFetching && !searchStatus}>
-        <div className={styles.head}>
-          <Link href={listHref as Route} className={styles.backLinkClassName}>
-            <ArrowLeft size={16} aria-hidden="true" />
-            <span className={underlineLabel}>一覧に戻る</span>
-          </Link>
+      <BrowsePanel
+        layout="compact"
+        aria-busy={isFetching && !searchStatus}
+        fixedHeader={
+          <div className={styles.head}>
+            <Link href={listHref as Route} className={styles.backLinkClassName}>
+              <ArrowLeft size={16} aria-hidden="true" />
+              <span className={underlineLabel}>一覧に戻る</span>
+            </Link>
 
-          <div className={styles.titleRow}>
-            <h2 className={styles.title}>シナリオ</h2>
-            <span className={styles.countBadge}>
-              {totalCount}
-              <span className={styles.srOnly}>件</span>
-            </span>
-            {searchStatus}
-            <div className={styles.spacer} />
-            <Dialog.Trigger
-              ref={triggerRef}
-              className={styles.filterTriggerClassName}
-            >
-              <FadersHorizontal size={14} aria-hidden="true" />
-              <span className={underlineLabel}>絞り込み</span>
-              {chips.length > 0 && (
-                <span className={styles.filterCountBadge}>
-                  {chips.length}
-                  <span className={styles.srOnly}>件適用中</span>
-                </span>
-              )}
-            </Dialog.Trigger>
+            <BrowsePanelHeader
+              layout="compact"
+              title="シナリオ"
+              titleAddon={
+                <>
+                  <span className={styles.countBadge}>
+                    {totalCount}
+                    <span className={styles.srOnly}>件</span>
+                  </span>
+                  {searchStatus}
+                </>
+              }
+              actions={
+                <Dialog.Trigger
+                  ref={triggerRef}
+                  className={styles.filterTriggerClassName}
+                >
+                  <FadersHorizontal size={14} aria-hidden="true" />
+                  <span className={underlineLabel}>絞り込み</span>
+                  {chips.length > 0 && (
+                    <span className={styles.filterCountBadge}>
+                      {chips.length}
+                      <span className={styles.srOnly}>件適用中</span>
+                    </span>
+                  )}
+                </Dialog.Trigger>
+              }
+            />
+
+            {chips.length > 0 && (
+              <ul className={styles.chipList} aria-label="適用中の条件">
+                {chips.map((chip, index) => (
+                  <li key={chip.key}>
+                    <button
+                      ref={(node) => {
+                        if (!node) return;
+                        chipButtonRefs.current.set(chip.key, node);
+                        return () => {
+                          chipButtonRefs.current.delete(chip.key);
+                        };
+                      }}
+                      type="button"
+                      className={styles.chip({
+                        isExcluded: chip.isExcluded ?? false,
+                      })}
+                      aria-label={`条件「${chip.label}」を外す`}
+                      onClick={() => handleRemoveChip(index)}
+                    >
+                      {chip.isExcluded ? (
+                        <Minus size={12} weight="bold" aria-hidden="true" />
+                      ) : null}
+                      {chip.label}
+                      <X size={12} aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <ScenarioKeywordSearch
+              systems={systems}
+              tags={tags}
+              value={searchQueryText.value}
+              onChange={searchQueryText.setValue}
+              onSubmit={searchQueryText.submit}
+              unmatched={draftState.committed.unmatched}
+              size="sm"
+              showSubmitHint={false}
+            />
+            {isFilterOpen ? null : queryLengthAlert}
           </div>
-
-          {chips.length > 0 && (
-            <ul className={styles.chipList} aria-label="適用中の条件">
-              {chips.map((chip, index) => (
-                <li key={chip.key}>
-                  <button
-                    ref={(node) => {
-                      if (!node) return;
-                      chipButtonRefs.current.set(chip.key, node);
-                      return () => {
-                        chipButtonRefs.current.delete(chip.key);
-                      };
-                    }}
-                    type="button"
-                    className={styles.chip({
-                      isExcluded: chip.isExcluded ?? false,
-                    })}
-                    aria-label={`条件「${chip.label}」を外す`}
-                    onClick={() => handleRemoveChip(index)}
-                  >
-                    {chip.isExcluded ? (
-                      <Minus size={12} weight="bold" aria-hidden="true" />
-                    ) : null}
-                    {chip.label}
-                    <X size={12} aria-hidden="true" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <ScenarioKeywordSearch
+        }
+        overlay={
+          <ScenarioFilterDialog
             systems={systems}
             tags={tags}
-            value={searchQueryText.value}
-            onChange={searchQueryText.setValue}
-            onSubmit={searchQueryText.submit}
-            unmatched={draftState.committed.unmatched}
-            size="sm"
-            showSubmitHint={false}
+            draftState={draftState}
+            totalCount={totalCount}
+            queryLengthAlert={isFilterOpen ? queryLengthAlert : null}
+            {...(categoryCounts ? { categoryCounts } : {})}
+            {...(onRequireLogin ? { onRequireLogin } : {})}
+            onApply={handleApply}
           />
-          {isFilterOpen ? null : queryLengthAlert}
-        </div>
-
-        <ScrollArea
-          className={styles.body}
-          viewportClassName={styles.bodyViewport}
-        >
-          {isLoading ? (
-            // biome-ignore lint/a11y/useSemanticElements: ローディング表示は role="status" の div で通知する
-            <div role="status" aria-busy="true" aria-label="検索中">
-              {Array.from({ length: SKELETON_ROW_COUNT }).map((_, i) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: 固定数のスケルトンのためインデックスキーで十分
-                <div key={i} className={styles.skeletonRow} aria-hidden="true">
-                  <Skeleton
-                    variant="rectangle"
-                    width={48}
-                    height={48}
-                    withA11y={false}
-                  />
-                  <Skeleton width="60%" height={16} withA11y={false} />
-                </div>
-              ))}
-            </div>
-          ) : scenarios.length === 0 && !errorNotice ? (
-            <div className={styles.empty}>
-              <span>条件に一致するシナリオが見つかりませんでした</span>
-              {requiresLogin && (
-                <span>ログインするとお気に入りやプレイ記録で絞り込めます</span>
-              )}
-              {requiresLogin && (
-                <Button
-                  variant="outline"
-                  status="secondary"
-                  size="sm"
-                  onClick={onRequireLogin}
-                >
-                  ログイン
-                </Button>
-              )}
-              {onResetFilters && (
-                <Button
-                  variant="outline"
-                  status="secondary"
-                  size="sm"
-                  onClick={() => {
-                    searchQueryText.setValue('');
-                    onResetFilters();
-                  }}
-                >
-                  条件をリセット
-                </Button>
-              )}
-            </div>
-          ) : scenarios.length > 0 ? (
-            <ul className={styles.rowList}>
-              {scenarios.map((scenario) => {
-                const isSelected = scenario.scenarioId === selectedScenarioId;
-                return (
-                  <li key={scenario.scenarioId}>
-                    <ScenarioListRow
-                      {...(isSelected ? { ref: selectedRowRef } : {})}
-                      scenario={scenario}
-                      isSelected={isSelected}
-                      listHref={listHref}
-                    />
-                  </li>
-                );
-              })}
-            </ul>
-          ) : null}
-          {errorNotice}
-
-          {hasMore && !isLoading && (
-            <div className={styles.loadMore}>
+        }
+      >
+        {isLoading ? (
+          // biome-ignore lint/a11y/useSemanticElements: ローディング表示は role="status" の div で通知する
+          <div role="status" aria-busy="true" aria-label="検索中">
+            {Array.from({ length: SKELETON_ROW_COUNT }).map((_, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: 固定数のスケルトンのためインデックスキーで十分
+              <div key={i} className={styles.skeletonRow} aria-hidden="true">
+                <Skeleton
+                  variant="rectangle"
+                  width={48}
+                  height={48}
+                  withA11y={false}
+                />
+                <Skeleton width="60%" height={16} withA11y={false} />
+              </div>
+            ))}
+          </div>
+        ) : scenarios.length === 0 && !errorNotice ? (
+          <div className={styles.empty}>
+            <span>条件に一致するシナリオが見つかりませんでした</span>
+            {requiresLogin && (
+              <span>ログインするとお気に入りやプレイ記録で絞り込めます</span>
+            )}
+            {requiresLogin && (
               <Button
-                variant="ghost"
+                variant="outline"
                 status="secondary"
                 size="sm"
-                onClick={onLoadMore}
-                disabled={isFetching && !isLoadingMore}
-                loading={isLoadingMore}
-                loadingText="読み込み中..."
+                onClick={onRequireLogin}
               >
-                <CaretDown size={14} aria-hidden="true" />
-                もっと見る
+                ログイン
               </Button>
-            </div>
-          )}
-        </ScrollArea>
+            )}
+            {onResetFilters && (
+              <Button
+                variant="outline"
+                status="secondary"
+                size="sm"
+                onClick={() => {
+                  searchQueryText.setValue('');
+                  onResetFilters();
+                }}
+              >
+                条件をリセット
+              </Button>
+            )}
+          </div>
+        ) : scenarios.length > 0 ? (
+          <ul className={styles.rowList}>
+            {scenarios.map((scenario) => {
+              const isSelected = scenario.scenarioId === selectedScenarioId;
+              return (
+                <li key={scenario.scenarioId}>
+                  <ScenarioListRow
+                    {...(isSelected ? { ref: selectedRowRef } : {})}
+                    scenario={scenario}
+                    isSelected={isSelected}
+                    listHref={listHref}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+        {errorNotice}
 
-        <ScenarioFilterDialog
-          systems={systems}
-          tags={tags}
-          draftState={draftState}
-          totalCount={totalCount}
-          queryLengthAlert={isFilterOpen ? queryLengthAlert : null}
-          {...(categoryCounts ? { categoryCounts } : {})}
-          {...(onRequireLogin ? { onRequireLogin } : {})}
-          onApply={handleApply}
-        />
-      </div>
+        {hasMore && !isLoading && (
+          <div className={styles.loadMore}>
+            <Button
+              variant="ghost"
+              status="secondary"
+              size="sm"
+              onClick={onLoadMore}
+              disabled={isFetching && !isLoadingMore}
+              loading={isLoadingMore}
+              loadingText="読み込み中..."
+            >
+              <CaretDown size={14} aria-hidden="true" />
+              もっと見る
+            </Button>
+          </div>
+        )}
+      </BrowsePanel>
     </Dialog.Root>
   );
 };

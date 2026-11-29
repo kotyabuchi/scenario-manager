@@ -4,9 +4,12 @@ import { useId } from 'react';
 
 import * as styles from './styles';
 
+import {
+  BrowseFilterClearButton,
+  BrowsePanel,
+  BrowsePanelHeader,
+} from '@/components/blocks/BrowsePanel';
 import { FilterPanel } from '@/components/blocks/FilterPanel';
-import { ScrollArea } from '@/components/elements/scroll-area';
-import { underlineLabel } from '@/styles/interaction';
 
 import type {
   FilterStateBase,
@@ -55,36 +58,31 @@ export const ScenarioFilters = ({
   const titleId = useId();
 
   return (
-    <section aria-labelledby={titleId} className={styles.panel}>
-      <ScrollArea className={styles.scrollArea} viewportClassName={styles.body}>
-        {/* ScrollArea は中身を監視用の要素で包むため、縦並びの間隔はこの要素で取る */}
-        <div className={styles.stack}>
-          <div className={styles.header}>
-            <h2 id={titleId} className={styles.title}>
-              絞り込み
-            </h2>
-            {canClear && (
-              <button
-                type="button"
+    <BrowsePanel aria-labelledby={titleId}>
+      <div className={styles.stack}>
+        <BrowsePanelHeader
+          id={titleId}
+          title="絞り込み"
+          actions={
+            canClear ? (
+              <BrowseFilterClearButton
+                label="フィルターをクリア"
                 onClick={onClear}
-                className={styles.clearButtonClassName}
-              >
-                <span className={underlineLabel}>フィルターをクリア</span>
-              </button>
-            )}
-          </div>
-          <FilterPanel
-            key={resetKey}
-            variant="panel"
-            systems={systems}
-            tags={tags}
-            filterState={filterState}
-            showClear={false}
-            categoryCounts={categoryCounts}
-            onRequireLogin={onRequireLogin}
-          />
-        </div>
-      </ScrollArea>
-    </section>
+              />
+            ) : null
+          }
+        />
+        <FilterPanel
+          key={resetKey}
+          variant="panel"
+          systems={systems}
+          tags={tags}
+          filterState={filterState}
+          showClear={false}
+          categoryCounts={categoryCounts}
+          onRequireLogin={onRequireLogin}
+        />
+      </div>
+    </BrowsePanel>
   );
 };
