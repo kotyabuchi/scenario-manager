@@ -175,26 +175,22 @@ export const calendarLegend = css({
   gap: '2',
 });
 
-export const legendChip = css({
+export const legendItem = css({
   display: 'inline-flex',
   alignItems: 'center',
   gap: '1.5',
-  px: '2',
-  py: '1',
-  borderRadius: 'full',
-  bg: 'gray.50',
-  borderWidth: '1px',
-  borderStyle: 'solid',
-  borderColor: 'gray.100',
   fontSize: 'xs',
-  color: 'gray.700',
+  color: 'text.secondary',
 });
 
-export const legendDot = css({
-  width: '2',
-  height: '2',
-  rounded: 'full',
+export const legendSwatch = css({
+  width: '3.5',
+  height: '2.5',
+  rounded: 'sm',
   flexShrink: '0',
+  borderWidth: '1px',
+  borderStyle: 'solid',
+  borderColor: 'border.subtle',
 });
 
 export const emptyState = css({

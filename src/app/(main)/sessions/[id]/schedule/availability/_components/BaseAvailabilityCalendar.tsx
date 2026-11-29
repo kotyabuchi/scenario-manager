@@ -1,50 +1,32 @@
 'use client';
 
+import { calendarLegendItems } from './calendarDays';
 import * as styles from './styles';
 
 import { ScheduleCalendar } from '@/components/blocks/ScheduleCalendar/ScheduleCalendar';
+import { calendarLevel } from '@/components/blocks/ScheduleCalendar/styles';
 
-import type { CalendarDayBadge } from '../interface';
+import type { ComponentProps } from 'react';
 
 type BaseAvailabilityCalendarProps = {
   selectedDate: Date | null;
   onSelectDate: (date: Date | null) => void;
-  dayBadges?: CalendarDayBadge[];
+  days: NonNullable<ComponentProps<typeof ScheduleCalendar>['days']>;
+  legend: keyof typeof calendarLegendItems;
   disabled?: Date[] | ((date: Date) => boolean);
   title?: string;
   helperText?: string;
 };
 
-const markerKeyToLabel = (badge: CalendarDayBadge): string => {
-  const parts: string[] = [];
-  if (badge.counts?.submissions !== undefined) {
-    parts.push(`提出 ${badge.counts.submissions}件`);
-  }
-  if (badge.counts?.overlapStrong !== undefined) {
-    parts.push(`${badge.counts.overlapStrong}人が参加可能`);
-  }
-
-  return parts.length > 0
-    ? `${badge.dateKey}: ${parts.join(' / ')}`
-    : badge.dateKey;
-};
-
 export const BaseAvailabilityCalendar = ({
   selectedDate,
   onSelectDate,
-  dayBadges = [],
+  days,
+  legend,
   disabled,
   title = 'カレンダー',
   helperText,
 }: BaseAvailabilityCalendarProps) => {
-  const markers = Object.fromEntries(
-    dayBadges.map((badge) => [badge.dateKey, { dots: badge.markers }]),
-  );
-
-  const legendItems = dayBadges
-    .filter((badge) => badge.markers.length > 0 || badge.counts)
-    .slice(0, 6);
-
   return (
     <div className={styles.calendarShell}>
       <div>
@@ -54,33 +36,32 @@ export const BaseAvailabilityCalendar = ({
         ) : null}
       </div>
 
+      <ul
+        className={styles.calendarLegend}
+        aria-label={
+          legend === 'confirm'
+            ? '参加できる必須参加者の凡例'
+            : 'スケジュールの凡例'
+        }
+      >
+        {Object.values(calendarLegendItems[legend]).map(({ level, label }) => (
+          <li key={level} className={styles.legendItem}>
+            <span
+              className={`${styles.legendSwatch} ${calendarLevel({ level })}`}
+              aria-hidden="true"
+            />
+            {label}
+          </li>
+        ))}
+      </ul>
+
       <ScheduleCalendar
         selectedDates={selectedDate ? [selectedDate] : []}
         onSelect={(dates) => onSelectDate(dates[0] ?? null)}
         multiple={false}
-        markers={markers}
+        days={days}
         {...(disabled ? { disabled } : {})}
       />
-
-      {legendItems.length > 0 ? (
-        <ul
-          className={styles.calendarLegend}
-          aria-label="カレンダーの日別件数サマリー"
-        >
-          {legendItems.map((badge) => (
-            <li key={badge.dateKey} className={styles.legendChip}>
-              {badge.markers[0] ? (
-                <span
-                  className={styles.legendDot}
-                  style={{ backgroundColor: badge.markers[0] }}
-                  aria-hidden="true"
-                />
-              ) : null}
-              <span>{markerKeyToLabel(badge)}</span>
-            </li>
-          ))}
-        </ul>
-      ) : null}
     </div>
   );
 };

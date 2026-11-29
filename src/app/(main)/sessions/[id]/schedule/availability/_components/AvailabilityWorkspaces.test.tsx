@@ -1,5 +1,5 @@
 import { composeStories } from '@storybook/react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import * as stories from './AvailabilityWorkspaces.stories';
@@ -22,6 +22,30 @@ describe('SubmitAvailabilityWorkspace', () => {
       0,
     );
     expect(screen.getAllByText('GM 佐藤').length).toBeGreaterThan(0);
+  });
+
+  it('カレンダーのセルに自分の時間帯と他の人の人数を表示する', () => {
+    render(<Submit />);
+
+    const day = screen.getByRole('button', {
+      name: '3月1日 あなたのスケジュール1件 12:00–15:00 他3人が参加可能',
+    });
+    expect(day).toHaveAttribute('data-level', '0');
+    expect(day).toHaveTextContent('12:00–15:00');
+    expect(day).toHaveTextContent('他3人が参加可能');
+  });
+
+  it('提出画面の凡例に自分・他1人・他2人以上の3段階を表示する', () => {
+    render(<Submit />);
+
+    const legend = screen.getByRole('list', {
+      name: 'スケジュールの凡例',
+    });
+    expect(
+      within(legend)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['自分の参加可能時間', '他1人が参加可能', '他2人以上が参加可能']);
   });
 
   it('スケジュールのサマリーが表示される', () => {
@@ -63,6 +87,23 @@ describe('ConfirmAvailabilityWorkspace', () => {
     expect(
       screen.getAllByText('全ユーザー参加できる候補').length,
     ).toBeGreaterThan(0);
+  });
+
+  it('必須参加者のカレンダーに人数と濃さの凡例を表示する', () => {
+    render(<Confirm />);
+
+    const day = screen.getByRole('button', {
+      name: '3月1日 半数以上 必須参加者3/4人が参加可能 選択中の日程 12:00–15:00',
+    });
+    expect(day).toHaveAttribute('data-level', '2');
+    expect(day).toHaveTextContent('3/4');
+
+    const legend = screen.getByRole('list', {
+      name: '参加できる必須参加者の凡例',
+    });
+    expect(legend).toHaveTextContent('1人以上');
+    expect(legend).toHaveTextContent('半数以上');
+    expect(legend).toHaveTextContent('全員');
   });
 
   it('確定日程のサマリーが表示される', () => {

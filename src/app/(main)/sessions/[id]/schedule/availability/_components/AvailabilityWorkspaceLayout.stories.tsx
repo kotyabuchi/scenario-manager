@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
+import { format } from 'date-fns';
 
 import { AvailabilityWorkspaceLayout } from './AvailabilityWorkspaceLayout';
 import { BaseAvailabilityCalendar } from './BaseAvailabilityCalendar';
@@ -9,10 +10,8 @@ import * as styles from './styles';
 import { BottomNavSlotProvider } from '@/hooks/useBottomNavSlot';
 
 import type { Meta, StoryObj } from '@storybook/react';
-import type {
-  AvailabilityTimeBlockInput,
-  CalendarDayBadge,
-} from '../interface';
+import type { ScheduleCalendarDay } from '@/components/blocks/ScheduleCalendar';
+import type { AvailabilityTimeBlockInput } from '../interface';
 
 const makeDate = (offsetDays: number): Date => {
   const date = new Date();
@@ -124,22 +123,19 @@ export const ConfirmLikeLayout: Story = {
       },
     );
 
-    const dayBadges = useMemo<CalendarDayBadge[]>(() => {
-      const day1 = makeDate(3);
-      const day2 = makeDate(5);
-      return [
-        {
-          dateKey: day1.toISOString().slice(0, 10),
-          markers: ['#60a5fa', '#fb923c', '#c084fc'],
-          counts: { submissions: 6, overlapStrong: 2 },
-        },
-        {
-          dateKey: day2.toISOString().slice(0, 10),
-          markers: ['#34d399', '#60a5fa'],
-          counts: { submissions: 4, overlapStrong: 1 },
-        },
-      ];
-    }, []);
+    const days: Record<string, ScheduleCalendarDay> = {
+      [format(makeDate(3), 'yyyy-MM-dd')]: {
+        level: 3,
+        lines: ['12:00–15:00', '18:00–22:00'],
+        caption: '4/4',
+        label: '全員 必須参加者4/4人が参加可能',
+      },
+      [format(makeDate(5), 'yyyy-MM-dd')]: {
+        level: 1,
+        caption: '1/4',
+        label: '1人以上 必須参加者1/4人が参加可能',
+      },
+    };
 
     return (
       <AvailabilityWorkspaceLayout
@@ -150,9 +146,10 @@ export const ConfirmLikeLayout: Story = {
           <BaseAvailabilityCalendar
             selectedDate={selectedDate}
             onSelectDate={setSelectedDate}
-            dayBadges={dayBadges}
-            title="スケジュールカレンダー"
-            helperText="色ドット + 件数ラベルで日ごとの提出状況を確認できます。"
+            days={days}
+            legend="confirm"
+            title="日程確定カレンダー"
+            helperText="日ごとに参加できる必須参加者の人数を確認できます。"
           />
         }
         selectedTimeBlocksSection={

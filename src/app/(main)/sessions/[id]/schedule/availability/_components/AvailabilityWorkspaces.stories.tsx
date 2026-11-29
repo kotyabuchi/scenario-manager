@@ -8,6 +8,7 @@ import {
   BottomNavSlotProvider,
   useBottomNavSlotTarget,
 } from '@/hooks/useBottomNavSlot';
+import { buildScheduleMembers } from '@/lib/availability/scheduleMembers';
 
 import type { Meta, StoryObj } from '@storybook/react';
 import type {
@@ -30,15 +31,13 @@ const makeIso = (
   day: number,
   hour: number,
   minute = 0,
-) => new Date(Date.UTC(year, month - 1, day, hour, minute, 0, 0)).toISOString();
+) => new Date(year, month - 1, day, hour, minute).toISOString();
 
-const workspaceDataBase: AvailabilityWorkspaceData = {
+const workspaceDataBase = {
   sessionId: '01JSESSIONAVAILTEST0000000001',
   sessionName: '雪山密室セッション',
   minPlaytimeMinutes: 360,
   currentUserId: '01JUSERCURRENT0000000000001',
-  currentUserParticipantType: 'PLAYER',
-  currentUserIsHost: false,
   myAvailabilityTimeBlocks: [
     {
       availabilityTimeBlockId: '01JAVAIL000000000000000001',
@@ -112,6 +111,47 @@ const workspaceDataBase: AvailabilityWorkspaceData = {
       createdBy: '01JUSERKEEPER0000000000001',
     },
   ],
+} satisfies Omit<AvailabilityWorkspaceData, 'members' | 'myLastSubmittedAt'>;
+
+const buildStoryWorkspaceData = (
+  currentUserId: AvailabilityWorkspaceData['currentUserId'],
+): AvailabilityWorkspaceData => {
+  const hostUserId = '01JUSERKEEPER0000000000001';
+  const submittedBlocks = [
+    ...workspaceDataBase.myAvailabilityTimeBlocks.map((block) => ({
+      ...block,
+      userName: 'PL 山田',
+      participantType: 'PLAYER' as const,
+      isHost: false,
+    })),
+    ...workspaceDataBase.otherUserAvailabilityTimeBlocks,
+  ];
+  const members = buildScheduleMembers({
+    participants: submittedBlocks.map(({ userId, participantType }) => ({
+      user_id: userId,
+      participant_type: participantType,
+    })),
+    hostUserId,
+    userNames: new Map(
+      submittedBlocks.map(({ userId, userName }) => [userId, userName]),
+    ),
+    submittedUserIds: new Set(submittedBlocks.map(({ userId }) => userId)),
+    currentUserId,
+  });
+  const myAvailabilityTimeBlocks = submittedBlocks.filter(
+    ({ userId }) => userId === currentUserId,
+  );
+
+  return {
+    ...workspaceDataBase,
+    members,
+    currentUserId,
+    myAvailabilityTimeBlocks,
+    myLastSubmittedAt: myAvailabilityTimeBlocks[0]?.updatedAt ?? null,
+    otherUserAvailabilityTimeBlocks: submittedBlocks.filter(
+      ({ userId }) => userId !== currentUserId,
+    ),
+  };
 };
 
 const recommendationGroupsBase: RecommendationGroup[] = [
@@ -235,7 +275,10 @@ type Story = StoryObj<typeof meta>;
 
 export const Submit: Story = {
   render: () => {
-    const data = useMemo(() => workspaceDataBase, []);
+    const data = useMemo(
+      () => buildStoryWorkspaceData(workspaceDataBase.currentUserId),
+      [],
+    );
     return <SubmitAvailabilityWorkspace workspaceData={data} />;
   },
 };
@@ -243,11 +286,7 @@ export const Submit: Story = {
 export const Confirm: Story = {
   render: () => {
     const data = useMemo(
-      () => ({
-        ...workspaceDataBase,
-        currentUserIsHost: true,
-        currentUserParticipantType: 'KEEPER' as const,
-      }),
+      () => buildStoryWorkspaceData('01JUSERKEEPER0000000000001'),
       [],
     );
     const groups = useMemo(() => recommendationGroupsBase, []);
