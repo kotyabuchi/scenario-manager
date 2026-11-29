@@ -24,8 +24,6 @@ export const semanticTokens = {
       hover: { value: '{colors.whiteA.45}' },
       // 入力フィールド背景
       input: { value: '{colors.gray.100}' },
-      // 無効状態の背景
-      disabled: { value: '{colors.gray.200}' },
       // エラー入力背景
       error: { value: '{colors.red.50}' },
       // 成功/選択状態背景
@@ -64,8 +62,6 @@ export const semanticTokens = {
       error: { value: '{colors.red.500}' },
       // 成功テキスト
       success: { value: '{colors.green.800}' },
-      // 警告テキスト
-      warning: { value: '{colors.yellow.800}' },
     },
 
     // ========================================
@@ -115,7 +111,6 @@ export const semanticTokens = {
       hover: { value: '{colors.yellow.600}' },
       subtle: { value: '{colors.yellow.100}' },
       text: { value: '{colors.yellow.800}' },
-      textOnWarning: { value: '{colors.white}' },
     },
 
     // ========================================
@@ -123,38 +118,16 @@ export const semanticTokens = {
     // ========================================
     info: {
       default: { value: '{colors.info.500}' },
-      hover: { value: '{colors.info.600}' },
       subtle: { value: '{colors.info.100}' },
       text: { value: '{colors.info.800}' },
-      textOnInfo: { value: '{colors.white}' },
     },
 
     // ========================================
-    // パープル（システムバッジ用）
+    // パープル（ツールのバッジなど）
     // ========================================
     purple: {
       default: { value: '{colors.purple.500}' },
-      hover: { value: '{colors.purple.600}' },
       subtle: { value: '{colors.purple.100}' },
-      text: { value: '{colors.purple.800}' },
-      textOnPurple: { value: '{colors.white}' },
-    },
-
-    // ========================================
-    // レーティング（黄色）
-    // ========================================
-    rating: {
-      filled: { value: '{colors.yellow.500}' },
-      empty: { value: '{colors.gray.200}' },
-    },
-
-    // ========================================
-    // お気に入り
-    // ========================================
-    favorite: {
-      active: { value: '{colors.orange.500}' },
-      inactive: { value: '{colors.overlay.40}' },
-      inactiveHover: { value: '{colors.overlay.60}' },
     },
 
     // ========================================
@@ -189,7 +162,6 @@ export const semanticTokens = {
     overlay: {
       light: { value: '{colors.whiteA.85}' },
       dark: { value: '{colors.overlay.40}' },
-      darkHover: { value: '{colors.overlay.60}' },
       backdrop: { value: '{colors.overlay.20}' },
     },
 
@@ -201,7 +173,6 @@ export const semanticTokens = {
       muted: { value: '{colors.gray.400}' },
       white: { value: '{colors.white}' },
       primary: { value: '{colors.green.500}' },
-      error: { value: '{colors.red.500}' },
       idea: { value: '{colors.yellow.vivid}' },
     },
 
@@ -237,15 +208,9 @@ export const semanticTokens = {
     // チップ/タグ
     // ========================================
     chip: {
-      // Selectable (緑)
-      selectableBg: { value: '{colors.green.100}' },
-      selectableText: { value: '{colors.green.800}' },
       // Label (グレー)
       labelBg: { value: '{colors.mist.75}' },
       labelText: { value: '{colors.mist.600}' },
-      // Error (赤)
-      errorBg: { value: '{colors.red.100}' },
-      errorText: { value: '{colors.red.600}' },
       // Outline
       outlineBg: { value: '{colors.white}' },
       outlineBorder: { value: '{colors.mist.300}' },
@@ -286,9 +251,6 @@ export const semanticTokens = {
       // 未チェックのチェックボックスの枠
       uncheckedBorder: { value: '{colors.mist.400}' },
       checkedBg: { value: '{colors.accent.500}' },
-      disabledBg: { value: '{colors.gray.200}' },
-      switchTrack: { value: '{colors.mist.200}' },
-      switchTrackOn: { value: '{colors.accent.500}' },
     },
 
     // ========================================
@@ -296,7 +258,6 @@ export const semanticTokens = {
     // ========================================
     menu: {
       bg: { value: '{colors.white}' },
-      itemBg: { value: 'transparent' },
       itemBgHover: { value: '{colors.gray.50}' },
       itemBgSelected: { value: '{colors.green.50}' },
       itemText: { value: '{colors.gray.800}' },
@@ -308,44 +269,6 @@ export const semanticTokens = {
     // ========================================
     tab: {
       bg: { value: '{colors.white}' },
-      activeBg: { value: '{colors.white}' },
-      activeText: { value: '{colors.gray.800}' },
-      inactiveText: { value: '{colors.gray.500}' },
-      underlineActive: { value: '{colors.green.500}' },
-      underlineInactive: { value: '{colors.gray.200}' },
-    },
-
-    // ========================================
-    // ツールチップ
-    // ========================================
-    tooltip: {
-      bg: { value: '{colors.gray.800}' },
-      text: { value: '{colors.white}' },
-    },
-
-    // ========================================
-    // トースト
-    // ========================================
-    toast: {
-      bg: { value: '{colors.white}' },
-      successIcon: { value: '{colors.green.500}' },
-      successIconBg: { value: '{colors.green.100}' },
-      errorIcon: { value: '{colors.red.500}' },
-      errorIconBg: { value: '{colors.red.100}' },
-      title: { value: '{colors.gray.800}' },
-      description: { value: '{colors.gray.500}' },
-      close: { value: '{colors.gray.400}' },
-    },
-
-    // ========================================
-    // ページネーション
-    // ========================================
-    pagination: {
-      bg: { value: '{colors.white}' },
-      activeBg: { value: '{colors.green.500}' },
-      activeText: { value: '{colors.white}' },
-      inactiveText: { value: '{colors.gray.700}' },
-      icon: { value: '{colors.gray.500}' },
     },
 
     // ========================================
@@ -353,16 +276,12 @@ export const semanticTokens = {
     // ========================================
     badge: {
       successBg: { value: '{colors.green.100}' },
-      successDot: { value: '{colors.green.500}' },
       successText: { value: '{colors.green.800}' },
       warningBg: { value: '{colors.yellow.100}' },
-      warningDot: { value: '{colors.yellow.500}' },
       warningText: { value: '{colors.yellow.800}' },
       errorBg: { value: '{colors.red.100}' },
-      errorDot: { value: '{colors.red.500}' },
       errorText: { value: '{colors.red.800}' },
       neutralBg: { value: '{colors.gray.100}' },
-      neutralDot: { value: '{colors.gray.500}' },
       neutralText: { value: '{colors.gray.700}' },
       // ロールバッジ（白テキスト10pxでWCAG 4.5:1を確保するため700番台を使用）
       keeperBg: { value: '{colors.green.700}' },
@@ -371,23 +290,11 @@ export const semanticTokens = {
     },
 
     // ========================================
-    // プログレス
-    // ========================================
-    progress: {
-      track: { value: '{colors.gray.200}' },
-      fill: { value: '{colors.green.500}' },
-      text: { value: '{colors.green.500}' },
-      circleBg: { value: '{colors.gray.200}' },
-      circleFg: { value: '{colors.white}' },
-    },
-
-    // ========================================
     // アバター
     // ========================================
     avatar: {
       bg: { value: '{colors.green.100}' },
       icon: { value: '{colors.green.500}' },
-      placeholder: { value: '{colors.gray.200}' },
     },
 
     // ========================================
@@ -395,7 +302,6 @@ export const semanticTokens = {
     // ========================================
     skeleton: {
       base: { value: '{colors.gray.200}' },
-      highlight: { value: '{colors.gray.100}' },
     },
 
     // ========================================
@@ -406,17 +312,6 @@ export const semanticTokens = {
       title: { value: '{colors.gray.800}' },
       content: { value: '{colors.gray.800}' },
       close: { value: '{colors.gray.600}' },
-    },
-
-    // ========================================
-    // ヘッダー
-    // ========================================
-    header: {
-      bg: { value: '{colors.white}' },
-      text: { value: '{colors.gray.500}' },
-      textActive: { value: '{colors.green.500}' },
-      logo: { value: '{colors.green.500}' },
-      logoBg: { value: '{colors.green.100}' },
     },
 
     // ========================================
@@ -438,15 +333,6 @@ export const semanticTokens = {
       inactiveItemText: { value: '{colors.mist.800}' },
       inactiveItemIcon: { value: '{colors.mist.800}' },
       itemBgHover: { value: '{colors.mist.75}' },
-    },
-
-    // ========================================
-    // システムバッジ（TRPGシステム識別用）
-    // ========================================
-    systemBadge: {
-      green: { value: '{colors.green.500}' },
-      purple: { value: '{colors.purple.500}' },
-      orange: { value: '{colors.orange.500}' },
     },
 
     // ========================================
@@ -508,7 +394,6 @@ export const semanticTokens = {
 
   borders: {
     focusRing: { value: '2px solid {colors.accent.500}' },
-    focusRingDashed: { value: '2px dashed {colors.accent.500}' },
     soft: { value: '1px solid {colors.gray.100}' },
   },
 
@@ -522,9 +407,6 @@ export const semanticTokens = {
     md: {
       value: '0 1px 3px {colors.overlay.10}',
     },
-    lg: {
-      value: '0 4px 6px {colors.overlay.10}',
-    },
     xl: {
       value: '0 8px 16px {colors.overlay.15}',
     },
@@ -536,8 +418,6 @@ export const semanticTokens = {
     button: {
       primary: { value: '0 2px 4px {colors.greenShadow.25}' },
       primaryHover: { value: '0 4px 14px {colors.greenShadow.30}' },
-      secondary: { value: '0 1px 3px {colors.overlay.10}' },
-      destructive: { value: '0 2px 4px {colors.redShadow.25}' },
     },
     // カード（影の色は緑寄りに統一。強さは default/hover で変える）
     card: {
@@ -552,17 +432,9 @@ export const semanticTokens = {
     subHeader: {
       default: { value: '0 4px 8px -4px {colors.overlay.8}' },
     },
-    // 検索パネル
-    panel: {
-      default: { value: '0 4px 16px {colors.overlay.4}' },
-    },
     // ドロップダウン/メニュー
     menu: {
       default: { value: '0 4px 16px {colors.overlay.8}' },
-    },
-    // トースト
-    toast: {
-      default: { value: '0 4px 12px {colors.overlay.8}' },
     },
     // ダイアログ
     dialog: {
@@ -572,26 +444,12 @@ export const semanticTokens = {
     input: {
       default: { value: '0 1px 2px {colors.overlay.8}' },
     },
-    // スイッチつまみ
-    switch: {
-      thumb: { value: '0 1px 2px {colors.overlay.12}' },
-    },
-    // FAB
-    fab: {
-      default: { value: '0 4px 12px {colors.greenShadow.25}' },
-    },
-    // スクロールボタン
-    scrollButton: {
-      default: { value: '0 2px 8px {colors.overlay.8}' },
-    },
     // ランディングページ
     landing: {
       // ブラウズボタン
       browseBtn: { value: '0 2px 8px {colors.overlay.6}' },
       // CTAボタン（Hero）
       heroCta: { value: '0 4px 12px {colors.greenShadow.19}' },
-      // Feature カード
-      featureCard: { value: '0 4px 16px {colors.overlay.4}' },
       // CTAボタン（白背景）
       ctaBtn: { value: '0 4px 12px {colors.overlay.12}' },
     },

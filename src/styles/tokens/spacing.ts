@@ -25,17 +25,13 @@ export const spacing = defineTokens.spacing({
   9: { value: '36px' },
   10: { value: '40px' },
   12: { value: '48px' },
-  14: { value: '56px' },
   16: { value: '64px' },
   20: { value: '80px' },
-  24: { value: '96px' },
 
   // セマンティックエイリアス（後方互換 + 可読性）
   xs: { value: '{spacing.1}' }, // 4px
   sm: { value: '{spacing.2}' }, // 8px
   md: { value: '{spacing.4}' }, // 16px
   lg: { value: '{spacing.6}' }, // 24px
-  xl: { value: '{spacing.8}' }, // 32px
   '2xl': { value: '{spacing.12}' }, // 48px
-  '3xl': { value: '{spacing.16}' }, // 64px
 });

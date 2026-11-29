@@ -43,16 +43,11 @@ export const colorValues = {
 
   // Yellow（H=90）
   yellow: {
-    50: { value: 'oklch(0.965 0.018 90)' },
     100: { value: 'oklch(0.935 0.032 90)' },
     200: { value: 'oklch(0.875 0.055 90)' },
-    300: { value: 'oklch(0.805 0.075 90)' },
-    400: { value: 'oklch(0.740 0.092 90)' },
     500: { value: 'oklch(0.674 0.103 90)' },
     600: { value: 'oklch(0.585 0.097 90)' },
-    700: { value: 'oklch(0.490 0.082 90)' },
     800: { value: 'oklch(0.400 0.064 90)' },
-    900: { value: 'oklch(0.315 0.046 90)' },
     // モーダル案の鮮やかな電球色（#FACC15 相当）。通常の同一トーンランプとは別のアクセント。
     vivid: { value: 'oklch(0.861 0.173 92)' },
   },
@@ -76,13 +71,10 @@ export const colorValues = {
     50: { value: 'oklch(0.965 0.018 20)' },
     100: { value: 'oklch(0.935 0.032 20)' },
     200: { value: 'oklch(0.875 0.055 20)' },
-    300: { value: 'oklch(0.805 0.075 20)' },
-    400: { value: 'oklch(0.740 0.092 20)' },
     500: { value: 'oklch(0.674 0.103 20)' },
     600: { value: 'oklch(0.585 0.097 20)' },
     700: { value: 'oklch(0.490 0.082 20)' },
     800: { value: 'oklch(0.400 0.064 20)' },
-    900: { value: 'oklch(0.315 0.046 20)' },
   },
 
   // Orange（H=62）
@@ -90,13 +82,10 @@ export const colorValues = {
     50: { value: 'oklch(0.965 0.018 62)' },
     100: { value: 'oklch(0.935 0.032 62)' },
     200: { value: 'oklch(0.875 0.055 62)' },
-    300: { value: 'oklch(0.805 0.075 62)' },
     400: { value: 'oklch(0.740 0.092 62)' },
     500: { value: 'oklch(0.674 0.103 62)' },
     600: { value: 'oklch(0.585 0.097 62)' },
-    700: { value: 'oklch(0.490 0.082 62)' },
     800: { value: 'oklch(0.400 0.064 62)' },
-    900: { value: 'oklch(0.315 0.046 62)' },
   },
 
   // Blue（H=245）
@@ -104,13 +93,11 @@ export const colorValues = {
     50: { value: 'oklch(0.965 0.018 245)' },
     100: { value: 'oklch(0.935 0.032 245)' },
     200: { value: 'oklch(0.875 0.055 245)' },
-    300: { value: 'oklch(0.805 0.075 245)' },
     400: { value: 'oklch(0.740 0.092 245)' },
     500: { value: 'oklch(0.674 0.103 245)' },
     600: { value: 'oklch(0.585 0.097 245)' },
     700: { value: 'oklch(0.490 0.082 245)' },
     800: { value: 'oklch(0.400 0.064 245)' },
-    900: { value: 'oklch(0.315 0.046 245)' },
   },
 
   // Info（H=255）
@@ -118,55 +105,31 @@ export const colorValues = {
     50: { value: 'oklch(0.965 0.018 255)' },
     100: { value: 'oklch(0.935 0.032 255)' },
     200: { value: 'oklch(0.875 0.055 255)' },
-    300: { value: 'oklch(0.805 0.075 255)' },
-    400: { value: 'oklch(0.740 0.092 255)' },
     500: { value: 'oklch(0.674 0.103 255)' },
     600: { value: 'oklch(0.585 0.097 255)' },
-    700: { value: 'oklch(0.490 0.082 255)' },
     800: { value: 'oklch(0.400 0.064 255)' },
-    900: { value: 'oklch(0.315 0.046 255)' },
   },
 
   // Indigo（H=282）
   indigo: {
     50: { value: 'oklch(0.965 0.018 282)' },
-    100: { value: 'oklch(0.935 0.032 282)' },
-    200: { value: 'oklch(0.875 0.055 282)' },
-    300: { value: 'oklch(0.805 0.075 282)' },
-    400: { value: 'oklch(0.740 0.092 282)' },
     500: { value: 'oklch(0.674 0.103 282)' },
-    600: { value: 'oklch(0.585 0.097 282)' },
-    700: { value: 'oklch(0.490 0.082 282)' },
-    800: { value: 'oklch(0.400 0.064 282)' },
-    900: { value: 'oklch(0.315 0.046 282)' },
   },
 
   // Purple（H=312）
   purple: {
-    50: { value: 'oklch(0.965 0.018 312)' },
     100: { value: 'oklch(0.935 0.032 312)' },
-    200: { value: 'oklch(0.875 0.055 312)' },
-    300: { value: 'oklch(0.805 0.075 312)' },
-    400: { value: 'oklch(0.740 0.092 312)' },
     500: { value: 'oklch(0.674 0.103 312)' },
     600: { value: 'oklch(0.585 0.097 312)' },
-    700: { value: 'oklch(0.490 0.082 312)' },
     800: { value: 'oklch(0.400 0.064 312)' },
-    900: { value: 'oklch(0.315 0.046 312)' },
   },
 
   // Pink（H=352）
   pink: {
     50: { value: 'oklch(0.965 0.018 352)' },
     100: { value: 'oklch(0.935 0.032 352)' },
-    200: { value: 'oklch(0.875 0.055 352)' },
-    300: { value: 'oklch(0.805 0.075 352)' },
-    400: { value: 'oklch(0.740 0.092 352)' },
     500: { value: 'oklch(0.674 0.103 352)' },
-    600: { value: 'oklch(0.585 0.097 352)' },
     700: { value: 'oklch(0.490 0.082 352)' },
-    800: { value: 'oklch(0.400 0.064 352)' },
-    900: { value: 'oklch(0.315 0.046 352)' },
   },
 
   // Overlay（黒のアルファ）
@@ -178,10 +141,8 @@ export const colorValues = {
     10: { value: 'oklch(0 0 0 / 0.10)' },
     12: { value: 'oklch(0 0 0 / 0.12)' },
     15: { value: 'oklch(0 0 0 / 0.15)' },
-    19: { value: 'oklch(0 0 0 / 0.19)' },
     20: { value: 'oklch(0 0 0 / 0.20)' },
     25: { value: 'oklch(0 0 0 / 0.25)' },
-    30: { value: 'oklch(0 0 0 / 0.30)' },
     40: { value: 'oklch(0 0 0 / 0.40)' },
     60: { value: 'oklch(0 0 0 / 0.60)' },
   },
