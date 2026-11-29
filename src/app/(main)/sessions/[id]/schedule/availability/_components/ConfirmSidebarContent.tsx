@@ -54,6 +54,12 @@ export const ConfirmSidebarContent = ({
   emptyMessage = 'スケジュールが不足しています。参加者の提出後におすすめ候補を表示します。',
   errorMessage,
 }: ConfirmSidebarContentProps) => {
+  const error = errorMessage ? (
+    <p className={styles.recommendationError} role="alert">
+      {errorMessage}
+    </p>
+  ) : null;
+
   if (groups.length === 0) {
     return (
       <div className={styles.sectionStack}>
@@ -65,9 +71,7 @@ export const ConfirmSidebarContent = ({
             </p>
           </div>
         </div>
-        {errorMessage ? (
-          <p className={styles.messageBox({ tone: 'error' })}>{errorMessage}</p>
-        ) : null}
+        {error}
         <div className={styles.emptyState}>{emptyMessage}</div>
       </div>
     );
@@ -85,15 +89,13 @@ export const ConfirmSidebarContent = ({
         </span>
       </div>
 
-      {errorMessage ? (
-        <p className={styles.messageBox({ tone: 'error' })}>{errorMessage}</p>
-      ) : null}
+      {error}
 
       {groups.map((group) => (
         <section key={group.group} className={styles.recommendationGroup}>
           <div className={styles.sectionHeader}>
             <div>
-              <h3 className={styles.sectionTitle}>{group.title}</h3>
+              <h2 className={styles.sectionTitle}>{group.title}</h2>
               {group.note ? (
                 <p className={styles.recommendationGroupNote}>{group.note}</p>
               ) : null}

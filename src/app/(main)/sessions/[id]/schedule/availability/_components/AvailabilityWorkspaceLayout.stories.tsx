@@ -7,8 +7,6 @@ import { SelectedTimeBlocksPanel } from './SelectedTimeBlocksPanel';
 import { SelectedTimeBlocksStickyBar } from './SelectedTimeBlocksStickyBar';
 import * as styles from './styles';
 
-import { BottomNavSlotProvider } from '@/hooks/useBottomNavSlot';
-
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ScheduleCalendarDay } from '@/components/blocks/ScheduleCalendar';
 import type { AvailabilityTimeBlockInput } from '../interface';
@@ -69,19 +67,11 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <BottomNavSlotProvider>
-        <div
-          style={{
-            minHeight: '100vh',
-            padding: 24,
-            background: '#f4f7f9',
-          }}
-        >
-          <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-            <Story />
-          </div>
+      <div className={styles.storyCanvas}>
+        <div className={styles.storyCanvas_content}>
+          <Story />
         </div>
-      </BottomNavSlotProvider>
+      </div>
     ),
   ],
 } satisfies Meta<typeof AvailabilityWorkspaceLayout>;
@@ -94,8 +84,7 @@ export const ConfirmLikeLayout: Story = {
   args: {
     calendarSection: null,
     selectedTimeBlocksSection: null,
-    desktopSidebarSection: null,
-    mobileSidebarSection: null,
+    sidebarSection: null,
     mobileSidebarTitle: 'おすすめ候補',
     mobileSidebarOpen: false,
     onMobileSidebarOpenChange: () => {},
@@ -162,13 +151,13 @@ export const ConfirmLikeLayout: Story = {
             }
           />
         }
-        desktopSidebarSection={sidebarContent('おすすめ一覧')}
-        mobileSidebarSection={sidebarContent('おすすめ一覧')}
+        sidebarSection={sidebarContent('おすすめ一覧')}
         stickyBar={
           <SelectedTimeBlocksStickyBar
             timeBlocks={timeBlocks}
             minPlaytimeMinutes={360}
-            primaryActionLabel="確定する"
+            primaryActionLabel="日程を確定"
+            cancelHref="/sessions"
             onPrimaryAction={() => {}}
             sidebarToggleLabel="おすすめを表示"
             onToggleSidebar={() => setMobileSidebarOpen((open) => !open)}
@@ -178,4 +167,9 @@ export const ConfirmLikeLayout: Story = {
       />
     );
   },
+};
+
+export const MobileDrawer: Story = {
+  ...ConfirmLikeLayout,
+  globals: { viewport: { value: 'smartphone390' } },
 };

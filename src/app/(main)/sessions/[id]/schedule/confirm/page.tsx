@@ -81,11 +81,16 @@ export default async function ScheduleConfirmPage({
 
   return (
     <div className={styles.pageContainer}>
-      <PageHeader backHref={detailReturnTo} title="日程を確定する" />
-
       <div className={styles.mainContent}>
+        <PageHeader
+          backHref={detailReturnTo}
+          backLabel={workspaceResult.data.sessionName}
+          title="日程を確定する"
+        />
+
         <ConfirmAvailabilityWorkspace
           workspaceData={workspaceResult.data}
+          cancelHref={detailReturnTo}
           recommendationGroups={recommendationsResult.data}
           onConfirmTimeBlocks={confirmTimeBlocksServerAction}
         />

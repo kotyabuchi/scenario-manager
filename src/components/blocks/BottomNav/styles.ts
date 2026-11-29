@@ -25,7 +25,7 @@ export const nav = css({
   display: 'grid',
   gridTemplateColumns: '[repeat(5,minmax(0,1fr))]',
   alignItems: 'center',
-  height: '[calc(104px + env(safe-area-inset-bottom))]',
+  height: '[var(--mobile-bottom-nav-height)]',
   pb: '[calc(20px + env(safe-area-inset-bottom))]',
   bg: 'bg.card',
   borderTopLeftRadius: '2xl',

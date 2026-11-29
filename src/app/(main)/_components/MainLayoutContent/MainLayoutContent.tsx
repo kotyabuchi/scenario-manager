@@ -9,7 +9,6 @@ import { BottomNav } from '@/components/blocks/BottomNav';
 import { GlobalHeader } from '@/components/blocks/GlobalHeader';
 import { SideMenu } from '@/components/blocks/SideMenu';
 import { SpeedDialFAB } from '@/components/blocks/SpeedDialFAB';
-import { BottomNavSlotProvider } from '@/hooks/useBottomNavSlot';
 
 import type { PropsWithChildren } from 'react';
 
@@ -34,17 +33,15 @@ export const MainLayoutContent = ({
     <ResetListReturnPosition />
     <AuthPopupListener />
     <AuthPromptProvider>
-      <BottomNavSlotProvider>
-        <SideMenu />
-        <div className={styles.mainLayout_column}>
-          <GlobalHeader />
-          <DesktopHeader onLogout={onLogout} />
-          <main className={styles.mainLayout_content}>{children}</main>
-        </div>
-        <BottomNav />
-        <SpeedDialFAB isAuthenticated={isAuthenticated} />
-        <SignupModalWrapper />
-      </BottomNavSlotProvider>
+      <SideMenu />
+      <div className={styles.mainLayout_column}>
+        <GlobalHeader />
+        <DesktopHeader onLogout={onLogout} />
+        <main className={styles.mainLayout_content}>{children}</main>
+      </div>
+      <BottomNav />
+      <SpeedDialFAB isAuthenticated={isAuthenticated} />
+      <SignupModalWrapper />
     </AuthPromptProvider>
   </div>
 );

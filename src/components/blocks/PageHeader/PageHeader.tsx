@@ -10,26 +10,50 @@ import type { ReactNode } from 'react';
 
 type PageHeaderProps = {
   backHref: Route<string>;
+  backLabel?: string;
   title: string;
+  description?: string;
   actions?: ReactNode;
 };
 
-export const PageHeader = ({ backHref, title, actions }: PageHeaderProps) => {
+export const PageHeader = ({
+  backHref,
+  backLabel,
+  title,
+  description,
+  actions,
+}: PageHeaderProps) => {
+  const variant = backLabel || description ? 'stacked' : 'compact';
+
   return (
-    <header className={styles.header}>
-      <div className={styles.header_left}>
-        <IconButton
-          variant="ghost"
-          status="secondary"
-          size="sm"
-          fontSize="xl"
-          asChild
-        >
-          <Link href={backHref} aria-label="戻る">
-            <ArrowLeft />
+    <header className={styles.header({ variant })}>
+      <div className={styles.header_left({ variant })}>
+        {backLabel ? (
+          <Link
+            href={backHref}
+            className={styles.header_backLink}
+            aria-label={`${backLabel}に戻る`}
+          >
+            <ArrowLeft aria-hidden="true" />
+            {backLabel}
           </Link>
-        </IconButton>
-        <h1 className={styles.header_title}>{title}</h1>
+        ) : (
+          <IconButton
+            variant="ghost"
+            status="secondary"
+            size="sm"
+            fontSize="xl"
+            asChild
+          >
+            <Link href={backHref} aria-label="戻る">
+              <ArrowLeft />
+            </Link>
+          </IconButton>
+        )}
+        <h1 className={styles.header_title({ variant })}>{title}</h1>
+        {description ? (
+          <p className={styles.header_description}>{description}</p>
+        ) : null}
       </div>
       {actions}
     </header>

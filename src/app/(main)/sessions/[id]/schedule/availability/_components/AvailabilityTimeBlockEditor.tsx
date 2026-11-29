@@ -105,12 +105,12 @@ export const AvailabilityTimeBlockEditor = ({
       aria-labelledby="availability-time-block-editor-title"
     >
       <div className={styles.sectionHeader}>
-        <h3
+        <h2
           id="availability-time-block-editor-title"
           className={styles.sectionTitle}
         >
           {title}
-        </h3>
+        </h2>
         <p className={styles.helperText}>30分単位 / 日跨ぎ可</p>
       </div>
 

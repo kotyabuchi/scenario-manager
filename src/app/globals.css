@@ -1,6 +1,7 @@
 @layer reset, base, tokens, recipes, utilities;
 
 html {
+  --mobile-bottom-nav-height: calc(104px + env(safe-area-inset-bottom));
   scroll-behavior: smooth;
 }
 

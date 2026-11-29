@@ -1,5 +1,5 @@
 import { composeStories } from '@storybook/react';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -65,5 +65,33 @@ describe('BottomNav', () => {
     expect(
       screen.getByRole('button', { name: 'メニューを開く' }),
     ).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('下スクロールで非表示になり、メニューを開くか上に戻ると表示する', async () => {
+    const user = userEvent.setup();
+    const originalY = window.scrollY;
+    const scroll = (scrollY: number) =>
+      fireEvent.scroll(window, { target: { scrollY } });
+
+    try {
+      render(<Default />);
+      const wrapper = screen.getByRole('navigation', {
+        name: 'モバイルナビゲーション',
+      }).parentElement;
+      expect(wrapper).toHaveAttribute('data-bottom-nav-visible', 'true');
+
+      scroll(180);
+      expect(wrapper).toHaveAttribute('data-bottom-nav-visible', 'false');
+
+      await user.click(screen.getByRole('button', { name: 'メニューを開く' }));
+      expect(wrapper).toHaveAttribute('data-bottom-nav-visible', 'true');
+      await user.keyboard('{Escape}');
+      expect(wrapper).toHaveAttribute('data-bottom-nav-visible', 'false');
+
+      scroll(60);
+      expect(wrapper).toHaveAttribute('data-bottom-nav-visible', 'true');
+    } finally {
+      scroll(originalY);
+    }
   });
 });
