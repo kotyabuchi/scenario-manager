@@ -1,23 +1,25 @@
 import {
+  createParser,
   createSearchParamsCache,
   createSerializer,
+  type inferParserType,
   parseAsArrayOf,
   parseAsString,
   parseAsStringLiteral,
 } from 'nuqs/server';
 
-import { Constants } from '@/db/types';
+import { PUBLIC_SEARCH_PHASES } from './publicSearchPhases';
 
 import type {
   HistorySortOption,
   PublicSearchParams,
   PublicSortOption,
   RoleFilterValue,
-  SessionPhase,
   StatusFilterValue,
   TabType,
   UpcomingSortOption,
 } from './interface';
+import type { PublicSearchPhase } from './publicSearchPhases';
 
 // タブオプション
 const tabOptions = ['upcoming', 'history', 'public'] as const;
@@ -31,15 +33,29 @@ const upcomingSortOptions = ['date_asc', 'created_desc'] as const;
 // 履歴ソートオプション
 const historySortOptions = ['date_desc', 'date_asc'] as const;
 
-export const DEFAULT_PUBLIC_PHASES: SessionPhase[] = [
-  'RECRUITING',
-  'PREPARATION',
+export const DEFAULT_PUBLIC_PHASES: PublicSearchPhase[] = [
+  ...PUBLIC_SEARCH_PHASES,
 ];
+
+const phaseArrayParser = parseAsArrayOf(
+  parseAsStringLiteral(PUBLIC_SEARCH_PHASES),
+);
+
+const publicPhasesParser = createParser({
+  parse: (value) => {
+    if (value === '') return [];
+    const phases = phaseArrayParser.parse(value);
+    // 旧状態だけの URL は既定値に戻し、明示的な未選択と区別する。
+    return phases?.length ? phases : null;
+  },
+  serialize: phaseArrayParser.serialize,
+  eq: phaseArrayParser.eq,
+}).withDefault(DEFAULT_PUBLIC_PHASES);
 
 // 検索パラメータのパーサー定義
 export const publicSearchParamsParsers = {
   systems: parseAsArrayOf(parseAsString, ',').withDefault([]),
-  phases: parseAsArrayOf(parseAsString, ',').withDefault(DEFAULT_PUBLIC_PHASES),
+  phases: publicPhasesParser,
   dateFrom: parseAsString,
   dateTo: parseAsString,
   q: parseAsString.withDefault(''),
@@ -82,23 +98,14 @@ export const searchParamsParsers = {
 export const searchParamsCache = createSearchParamsCache(searchParamsParsers);
 
 // URLパラメータから PublicSearchParams 型に変換
-export const toPublicSearchParams = (parsed: {
-  systems: string[];
-  phases: string[];
-  dateFrom: string | null;
-  dateTo: string | null;
-  q: string;
-}): PublicSearchParams => {
-  const params: PublicSearchParams = {};
+export const toPublicSearchParams = (
+  parsed: Omit<inferParserType<typeof publicSearchParamsParsers>, 'publicSort'>,
+): PublicSearchParams => {
+  const params: PublicSearchParams = { phases: parsed.phases };
 
   if (parsed.systems.length > 0) {
     params.systemIds = parsed.systems;
   }
-
-  const phases = parsed.phases.filter((phase): phase is SessionPhase =>
-    Constants.public.Enums.session_phase.some((valid) => valid === phase),
-  );
-  if (phases.length > 0) params.phases = phases;
 
   const parseDate = (value: string | null): Date | undefined => {
     if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;

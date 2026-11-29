@@ -8,6 +8,7 @@ import type {
   UserRow,
 } from '@/db/helpers';
 import type { Database } from '@/db/types';
+import type { PublicSearchPhase } from './publicSearchPhases';
 
 // 基本型
 type GameSession = GameSessionRow;
@@ -155,7 +156,7 @@ type SessionPhase = Database['public']['Enums']['session_phase'];
 // 公開卓検索パラメータ
 type PublicSearchParams = {
   systemIds?: string[];
-  phases?: SessionPhase[];
+  phases?: PublicSearchPhase[];
   dateFrom?: Date;
   dateTo?: Date;
   scenarioName?: string;

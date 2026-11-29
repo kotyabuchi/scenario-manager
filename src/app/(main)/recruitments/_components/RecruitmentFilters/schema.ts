@@ -1,9 +1,11 @@
 import { z } from 'zod';
 
+import { publicSessionPhaseSchema } from '@/app/(main)/sessions/publicSearchPhases';
+
 export const searchFormSchema = z
   .object({
     systems: z.array(z.string()),
-    phases: z.array(z.string()),
+    phases: z.array(publicSessionPhaseSchema),
     dateFrom: z.string().optional(),
     dateTo: z.string().optional(),
     q: z.string(),

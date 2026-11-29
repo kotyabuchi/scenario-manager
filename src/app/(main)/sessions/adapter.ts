@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 
 import { getCalendarBlockDays, getCalendarRange } from './calendarRange';
+import { PUBLIC_SEARCH_PHASES } from './publicSearchPhases';
 
 import {
   ParticipantStatuses,
@@ -63,12 +64,9 @@ export const searchPublicSessions = async (
   try {
     if ((params.systemIds?.length ?? 0) > QUERY_ID_CHUNK)
       return err(new Error('システム条件が多すぎます'));
+    const targetPhases = params.phases ?? PUBLIC_SEARCH_PHASES;
+    if (targetPhases.length === 0) return ok({ sessions: [], totalCount: 0 });
     const supabase = await createDbClient();
-
-    const targetPhases = params.phases ?? [
-      SessionPhases.RECRUITING.value,
-      SessionPhases.PREPARATION.value,
-    ];
     const keyword = params.scenarioName;
     const hasKeyword = !isNil(keyword) && keyword.trim() !== '';
 

@@ -6,9 +6,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { CaretDown, MagnifyingGlass } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
-import { type SearchFormValues, searchFormSchema } from './schema';
 import * as styles from './styles';
 
+import {
+  type SearchFormValues,
+  searchFormSchema,
+} from '@/app/(main)/recruitments/_components/RecruitmentFilters/schema';
+import { PUBLIC_SEARCH_PHASES } from '@/app/(main)/sessions/publicSearchPhases';
 import { FieldError } from '@/components/elements';
 import { Button } from '@/components/elements/button/button';
 import {
@@ -25,31 +29,14 @@ import type { ScenarioSystem } from '../../interface';
 type SearchPanelProps = {
   systems: ScenarioSystem[];
   selectedSystems: string[];
-  selectedPhases: string[];
+  selectedPhases: SearchFormValues['phases'];
   dateFrom: string;
   dateTo: string;
   scenarioName: string;
   onSearch: (values: SearchFormValues) => boolean;
 };
 
-const phaseItems = [
-  {
-    value: SessionPhases.RECRUITING.value,
-    label: SessionPhases.RECRUITING.label,
-  },
-  {
-    value: SessionPhases.PREPARATION.value,
-    label: SessionPhases.PREPARATION.label,
-  },
-  {
-    value: SessionPhases.IN_PROGRESS.value,
-    label: SessionPhases.IN_PROGRESS.label,
-  },
-  {
-    value: SessionPhases.COMPLETED.value,
-    label: SessionPhases.COMPLETED.label,
-  },
-];
+const phaseItems = PUBLIC_SEARCH_PHASES.map((value) => SessionPhases[value]);
 
 /** 日付文字列(YYYY-MM-DD)をArk UI DateValue配列に変換 */
 const toDateValue = (dateStr: string) => {
@@ -259,7 +246,7 @@ export const SearchPanel = ({
                   items={phaseItems}
                   value={field.value ?? []}
                   onValueChange={(details) => field.onChange(details.value)}
-                  placeholder="すべて"
+                  placeholder="未選択"
                   multiple
                   variant="form"
                   aria-label="ステータス"

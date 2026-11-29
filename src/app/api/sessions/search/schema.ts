@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
+import { publicSessionPhaseSchema } from '@/app/(main)/sessions/publicSearchPhases';
 import { DEFAULT_PUBLIC_PHASES } from '@/app/(main)/sessions/searchParams';
-import { Constants } from '@/db/types';
 
 const dateSchema = z
   .string()
@@ -25,7 +25,7 @@ export const publicSessionSearchSchema = z
     phases: z
       .string()
       .transform(splitList)
-      .pipe(z.array(z.enum(Constants.public.Enums.session_phase)))
+      .pipe(z.array(publicSessionPhaseSchema))
       .default(DEFAULT_PUBLIC_PHASES),
     dateFrom: dateSchema.optional(),
     dateTo: dateSchema.optional(),

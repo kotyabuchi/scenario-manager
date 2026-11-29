@@ -19,11 +19,12 @@ import type {
   StatusFilterValue,
   UpcomingSortOption,
 } from './interface';
+import type { PublicSearchPhase } from './publicSearchPhases';
 
 type UpcomingGroup = 'scheduled' | 'unscheduled';
 type PublicListParams = {
   systems: string[];
-  phases: string[];
+  phases: PublicSearchPhase[];
   dateFrom?: string | null;
   dateTo?: string | null;
   q?: string;
@@ -55,7 +56,7 @@ export const buildApiQueryString = (
 ) => {
   const query = new URLSearchParams();
   if (params.systems.length > 0) query.set('systems', params.systems.join(','));
-  if (params.phases.length > 0) query.set('phases', params.phases.join(','));
+  query.set('phases', params.phases.join(','));
   if (!isNil(params.dateFrom) && params.dateFrom !== '')
     query.set('dateFrom', params.dateFrom);
   if (!isNil(params.dateTo) && params.dateTo !== '')

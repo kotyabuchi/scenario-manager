@@ -190,6 +190,16 @@ beforeEach(() => {
 });
 
 describe('セッション一覧の取得契約', () => {
+  it('募集の状態をすべて外した場合は DB に問い合わせず空の結果を返す', async () => {
+    const result = await searchPublicSessions({ phases: [] });
+
+    expect(result).toEqual({
+      success: true,
+      data: { sessions: [], totalCount: 0 },
+    });
+    expect(calls).toEqual([]);
+  });
+
   it('主催と非辞退参加の和集合を重複なく返し、日程別の件数とページ境界を保つ', async () => {
     data.game_sessions = [
       session('a', 'RECRUITING', '2026-11-01', true),

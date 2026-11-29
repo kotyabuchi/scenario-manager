@@ -80,14 +80,14 @@ describe('一覧 API の URL', () => {
     });
   });
 
-  it('募集の検索条件が空ならページ指定だけを付ける', () => {
+  it('募集の状態をすべて外す場合に空の状態条件を付ける', () => {
     const query = buildApiQueryString(
       { systems: [], phases: [], dateFrom: '', dateTo: '', q: '' },
       'date_asc',
     );
 
     expect(buildPublicListUrl(query, 0)).toBe(
-      '/api/sessions/search?limit=20&offset=0',
+      '/api/sessions/search?phases=&limit=20&offset=0',
     );
   });
 

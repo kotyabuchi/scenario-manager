@@ -24,9 +24,9 @@ import { useSearchQueryLengthError } from '@/hooks/useSearchQueryLengthError';
 import { isSearchQueryTooLong } from '@/lib/searchQueryLength';
 
 import type { Route } from 'next';
+import type { SearchFormValues } from '@/app/(main)/recruitments/_components/RecruitmentFilters/schema';
 import type { SelectValueChangeDetails } from '@/components/elements/select/select';
 import type { PublicSortOption, ScenarioSystem } from '../../interface';
-import type { SearchFormValues } from '../SearchPanel/schema';
 
 type PublicTabProps = {
   viewerId?: string | null;

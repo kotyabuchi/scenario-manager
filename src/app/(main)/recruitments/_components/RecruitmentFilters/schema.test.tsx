@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { searchFormSchema } from '../_components/SearchPanel/schema';
+import { searchFormSchema } from './schema';
 
 /**
- * セッション一覧ページの検索フォームスキーマテスト
+ * 募集一覧の検索フォームスキーマテスト
  * 要件: requirements-session-list.md セクション3.2, 6.2
  *
  * 対応テストケース:
@@ -14,8 +14,8 @@ import { searchFormSchema } from '../_components/SearchPanel/schema';
  * - T-SF-005: 全項目が有効な値でバリデーション成功
  */
 describe('searchFormSchema', () => {
-  // T-SF-001: 全項目デフォルト値でバリデーション成功
-  it('全項目デフォルト値でバリデーション成功する', () => {
+  // T-SF-001: 状態をすべて外してもバリデーション成功
+  it('状態をすべて外してもバリデーション成功する', () => {
     const result = searchFormSchema.safeParse({
       systems: [],
       phases: [],
@@ -23,6 +23,21 @@ describe('searchFormSchema', () => {
     });
 
     expect(result.success).toBe(true);
+  });
+
+  it.each([
+    'IN_PROGRESS',
+    'COMPLETED',
+    'CANCELLED',
+    'INVALID',
+  ])('募集一覧の対象外の状態 %s を拒否する', (phase) => {
+    const result = searchFormSchema.safeParse({
+      systems: [],
+      phases: ['RECRUITING', phase],
+      q: '',
+    });
+
+    expect(result.success).toBe(false);
   });
 
   // T-SF-002: dateToのみ指定でバリデーション失敗
