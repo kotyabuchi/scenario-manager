@@ -1,5 +1,7 @@
 import * as styles from './styles';
 
+import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
+
 const steps = [
   {
     title: '参加を申請',
@@ -33,9 +35,7 @@ export const RecruitmentJoinSteps = ({
 
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={styles.section}>
-      <h2 id={`${id}-title`} className={styles.section_title}>
-        {label}
-      </h2>
+      <BrowsePanelHeader id={`${id}-title`} layout="detail" title={label} />
       <ol className={styles.steps_list}>
         {steps.map(({ title, description }, index) => (
           <li

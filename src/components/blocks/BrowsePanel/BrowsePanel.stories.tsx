@@ -12,6 +12,12 @@ import type { Meta, StoryObj } from '@storybook/react';
 const stack = css({ display: 'grid', gap: '5' });
 const panelWidth = css({ maxW: 'sidePanelWidth' });
 const listContainer = css({ containerType: 'inline-size' });
+const detailHeader = css({
+  px: '4',
+  py: '3',
+  borderBottomWidth: '1px',
+  borderColor: 'border.subtle',
+});
 const sessions = Array.from(
   { length: 32 },
   (_, index) => 'セッション募集 ' + (index + 1),
@@ -114,6 +120,25 @@ export const CompactList: Story = {
           <li key={title}>{title}</li>
         ))}
       </ul>
+    ),
+  },
+};
+
+export const Detail: Story = {
+  name: '詳細の面',
+  args: {
+    layout: 'detail',
+    'aria-labelledby': 'browse-panel-detail',
+    fixedHeader: <div className={detailHeader}>募集詳細</div>,
+    children: (
+      <div className={stack}>
+        <BrowsePanelHeader
+          id="browse-panel-detail"
+          layout="detail"
+          title="募集文"
+        />
+        <p>土曜日の夜に「森の古城を探索する」を遊びます。</p>
+      </div>
     ),
   },
 };

@@ -5,8 +5,8 @@ import type { ReactNode } from 'react';
 type BrowsePanelHeaderProps = {
   id?: string;
   level?: 'h1' | 'h2';
-  title: string;
-  layout?: 'filter' | 'list' | 'compact';
+  title: ReactNode;
+  layout?: 'filter' | 'list' | 'compact' | 'detail';
   titleAddon?: ReactNode;
   actions?: ReactNode;
   description?: string;
@@ -22,6 +22,7 @@ export const BrowsePanelHeader = ({
   actions,
   description,
 }: BrowsePanelHeaderProps) => {
+  const rowClassName = styles.headingRow({ layout });
   const heading = (
     <>
       <Heading id={id} className={styles.heading({ layout })}>
@@ -32,10 +33,10 @@ export const BrowsePanelHeader = ({
   );
 
   return (
-    <header className={styles.headingRow({ layout })}>
+    <header className={rowClassName}>
       {description ? (
         <div className={styles.headingWithDescription}>
-          <div className={styles.headingRow({ layout })}>{heading}</div>
+          <div className={rowClassName}>{heading}</div>
           <p className={styles.description}>{description}</p>
         </div>
       ) : (

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -12,6 +12,30 @@ describe('BrowsePanelHeader', () => {
     expect(
       screen.getByRole('heading', { level: 2, name: '絞り込み' }),
     ).toBeInTheDocument();
+  });
+
+  it('詳細の h2 に ID と ReactNode のタイトルを設定する', () => {
+    render(
+      <BrowsePanelHeader
+        id="members-title"
+        layout="detail"
+        title={
+          <>
+            {'参加者 '}
+            <span>2 / 4人</span>
+          </>
+        }
+      />,
+    );
+
+    const heading = screen.getByRole('heading', {
+      level: 2,
+      name: '参加者 2 / 4人',
+    });
+
+    expect(heading.tagName).toBe('H2');
+    expect(heading).toHaveAttribute('id', 'members-title');
+    expect(within(heading).getByText('2 / 4人')).toBeInTheDocument();
   });
 
   it('指定された h1 と件数・説明・アクションを表示する', () => {

@@ -24,7 +24,7 @@ export const ScenarioDetailAside = ({
   const tocTitleId = useId();
 
   return (
-    <div data-scenario-detail-aside className={styles.aside}>
+    <div data-browse-panel-detail-aside className={styles.aside}>
       {sections.length > 0 ? (
         <div>
           <h2 id={tocTitleId} className={styles.aside_tocTitle}>

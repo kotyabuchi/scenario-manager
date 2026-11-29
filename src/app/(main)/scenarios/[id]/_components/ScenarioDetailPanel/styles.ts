@@ -1,31 +1,6 @@
 import { css, cx } from '@/styled-system/css';
 import { systemText, systemTint } from '@/styles/systemColor';
 
-export const container = css({
-  containerType: 'inline-size',
-  containerName: 'scenario-detail',
-  minWidth: '0',
-});
-
-export const detailLayout = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '4',
-  p: '4',
-  // 右列は詳細の列が広い時だけ出す（狭い時は目次ボタンに切り替わる）
-  '& > [data-scenario-detail-aside]': { display: 'none' },
-  '@container scenario-detail (min-width: 920px)': {
-    display: 'grid',
-    gridTemplateColumns: '[minmax(0, 1fr) 280px]',
-    alignItems: 'start',
-    gap: '12',
-    p: '10',
-    '& > [data-scenario-detail-aside]': { display: 'flex' },
-    '& > [data-scenario-detail-toc]': { display: 'none' },
-    '& > article > section': { scrollMarginTop: '10' },
-  },
-});
-
 export const article = css({
   display: 'flex',
   flexDirection: 'column',

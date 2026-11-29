@@ -7,6 +7,7 @@ import type { AriaAttributes, ReactNode, Ref } from 'react';
 type BrowsePanelProps = {
   as?: 'section' | 'nav';
   layout?: 'filter' | 'list' | 'compact' | 'detail';
+  detailLayout?: 'withToc' | 'withIntro';
   'aria-labelledby'?: AriaAttributes['aria-labelledby'];
   'aria-busy'?: AriaAttributes['aria-busy'];
   children: ReactNode;
@@ -15,10 +16,11 @@ type BrowsePanelProps = {
   viewportRef?: Ref<HTMLDivElement>;
 };
 
-/** 一覧・絞り込み・詳細で使う面。縮めた一覧ではヘッダーだけを固定する。 */
+/** 一覧・絞り込み・詳細で使う面。ヘッダーは本文のスクロール領域や余白の外に置く。 */
 export const BrowsePanel = ({
   as: Element = 'section',
   layout = 'filter',
+  detailLayout,
   'aria-labelledby': labelledBy,
   'aria-busy': busy,
   children,
@@ -33,10 +35,14 @@ export const BrowsePanel = ({
     data-browse-panel={layout}
   >
     {fixedHeader ? (
-      <div className={styles.fixedHeader}>{fixedHeader}</div>
+      <div className={layout === 'detail' ? undefined : styles.fixedHeader}>
+        {fixedHeader}
+      </div>
     ) : null}
     {layout === 'detail' ? (
-      children
+      <div className={styles.detailContent({ layout: detailLayout })}>
+        {children}
+      </div>
     ) : (
       <ScrollArea
         className={styles.scrollArea({ layout })}

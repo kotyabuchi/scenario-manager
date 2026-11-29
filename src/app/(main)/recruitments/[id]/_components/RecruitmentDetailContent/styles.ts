@@ -1,27 +1,6 @@
 import { css, cva, cx } from '@/styled-system/css';
 
-export const container = css({
-  containerType: 'inline-size',
-  containerName: 'recruitment-detail',
-  minW: '0',
-});
-
-export const panel = css({
-  display: 'grid',
-  gap: '6',
-  p: { base: '4', sm: '6' },
-  bg: 'bg.panel',
-  borderRadius: '7',
-  boxShadow: '[inset 0 0 0 1px token(colors.whiteA.50)]',
-  color: 'text.body',
-  '@container recruitment-detail (min-width: 960px)': {
-    gridTemplateColumns: '[minmax(0, 1fr) 380px]',
-    gridTemplateRows: 'auto 1fr',
-    alignItems: 'start',
-    gap: '7',
-    p: '8',
-  },
-});
+export const article = css({ color: 'text.body' });
 
 export const intro = css({
   containerType: 'inline-size',
@@ -32,8 +11,6 @@ export const intro = css({
 });
 
 export const intro_back = css({
-  mx: { base: '-4', sm: '-6' },
-  mt: { base: '-4', sm: '-6' },
   '@container two-pane-shell (min-width: 1072px)': { display: 'none' },
 });
 
@@ -109,22 +86,22 @@ export const summary = css({
   },
 });
 
-const surface = css({
+const cardSurface = css({
   bg: 'card.bg',
   borderRadius: '5',
   shadow: 'card.default',
 });
 
-export const summary_card = css({
-  display: 'grid',
-  alignContent: 'start',
-  gap: '1.5',
-  p: '4',
-  bg: 'card.bg',
-  borderRadius: '5',
-  shadow: 'card.default',
-  overflowWrap: 'anywhere',
-});
+export const summary_card = cx(
+  cardSurface,
+  css({
+    display: 'grid',
+    alignContent: 'start',
+    gap: '1.5',
+    p: '4',
+    overflowWrap: 'anywhere',
+  }),
+);
 
 export const summary_item = css({ display: 'grid', gap: '1' });
 export const summary_label = css({ color: 'text.secondary', fontSize: 'xs' });
@@ -143,22 +120,12 @@ export const aside = css({
   display: 'grid',
   gap: '4',
   minW: '0',
-  '@container recruitment-detail (min-width: 960px)': {
-    gridColumn: '2',
-    gridRow: '1 / span 2',
-    position: 'sticky',
-    top: '4',
-  },
 });
 
 export const body = css({
   display: 'grid',
   gap: '7',
   minW: '0',
-  '@container recruitment-detail (min-width: 960px)': {
-    gridColumn: '1',
-    gridRow: '2',
-  },
 });
 
 export const section = css({
@@ -167,18 +134,8 @@ export const section = css({
   scrollMarginTop: '4',
 });
 
-export const section_title = css({
-  display: 'flex',
-  alignItems: 'center',
-  flexWrap: 'wrap',
-  gap: '2.5',
-  color: 'text.title',
-  fontSize: 'lg',
-  fontWeight: 'semibold',
-});
-
 export const description = cx(
-  surface,
+  cardSurface,
   css({
     p: { base: '4', sm: '5' },
     lineHeight: 'relaxed',
@@ -209,23 +166,25 @@ const dashedBorder = {
   borderColor: 'border.subtle',
 } as const;
 
-export const members_card = cva({
-  base: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '3',
-    p: '4',
-    minW: '0',
-    borderRadius: '5',
-  },
-  variants: {
-    empty: {
-      true: { ...dashedBorder, color: 'text.secondary', fontSize: 'sm' },
-      false: { bg: 'card.bg', shadow: 'card.default' },
-    },
-  },
-  defaultVariants: { empty: false },
+const memberRow = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '3',
+  p: '4',
+  minW: '0',
 });
+
+export const members_card = cx(memberRow, cardSurface);
+
+export const members_emptyCard = cx(
+  memberRow,
+  css({
+    ...dashedBorder,
+    borderRadius: '5',
+    color: 'text.secondary',
+    fontSize: 'sm',
+  }),
+);
 
 export const members_name = css({
   flex: '1',
@@ -259,7 +218,7 @@ export const steps_list = css({
 });
 
 export const steps_card = cx(
-  surface,
+  cardSurface,
   css({ display: 'flex', gap: '2.5', p: '4' }),
 );
 

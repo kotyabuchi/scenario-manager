@@ -3,6 +3,7 @@ import Image from 'next/image';
 
 import * as styles from './styles';
 
+import { DETAIL_PANEL_MIN_WIDTH } from '@/components/blocks/BrowsePanel';
 import { systemColorStyle } from '@/lib/systemColor';
 
 import type { ReactNode, Ref } from 'react';
@@ -42,7 +43,7 @@ export const ScenarioDetailHero = ({
             src={scenarioImageUrl}
             alt=""
             fill
-            sizes="(min-width: 920px) 600px, 100vw"
+            sizes={`(min-width: ${DETAIL_PANEL_MIN_WIDTH}) 600px, 100vw`}
             className={styles.hero_image}
           />
         ) : (

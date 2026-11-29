@@ -1,5 +1,6 @@
 import * as styles from './styles';
 
+import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
 import { Avatar } from '@/components/elements/avatar';
 import { ParticipantStatuses, ParticipantTypes } from '@/db/enum';
 
@@ -39,14 +40,20 @@ export const RecruitmentMembers = ({
 
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={styles.section}>
-      <h2 id={`${id}-title`} className={styles.section_title}>
-        {label}{' '}
-        <span className={styles.members_count}>
-          {hasCapacity
-            ? `${occupiedSeatCount} / ${session.maxParticipantCount}人`
-            : `${participants.length}人`}
-        </span>
-      </h2>
+      <BrowsePanelHeader
+        id={`${id}-title`}
+        layout="detail"
+        title={
+          <>
+            {label}{' '}
+            <span className={styles.members_count}>
+              {hasCapacity
+                ? `${occupiedSeatCount} / ${session.maxParticipantCount}人`
+                : `${participants.length}人`}
+            </span>
+          </>
+        }
+      />
       {participants.length === 0 && emptySeats.length === 0 ? (
         <p className={styles.description}>確定した参加者はいません</p>
       ) : (
@@ -54,7 +61,7 @@ export const RecruitmentMembers = ({
           {participants.map(({ user, userId, participantType }) => {
             const name = user.nickname || user.userName;
             return (
-              <li key={userId} className={styles.members_card()}>
+              <li key={userId} className={styles.members_card}>
                 <Avatar
                   {...(user.image ? { src: user.image } : {})}
                   fallback={
@@ -69,7 +76,7 @@ export const RecruitmentMembers = ({
             );
           })}
           {emptySeats.map((seat) => (
-            <li key={seat} className={styles.members_card({ empty: true })}>
+            <li key={seat} className={styles.members_emptyCard}>
               <span className={styles.members_emptyAvatar} aria-hidden="true" />
               空き席
             </li>

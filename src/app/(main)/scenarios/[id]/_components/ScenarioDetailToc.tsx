@@ -40,7 +40,7 @@ export const ScenarioDetailToc = ({
   }, [isOpen]);
 
   return (
-    <div ref={tocRef} className={styles.mobileToc} data-scenario-detail-toc>
+    <div ref={tocRef} className={styles.mobileToc} data-browse-panel-detail-toc>
       <Dialog.Root
         open={isOpen}
         onOpenChange={(details) => setIsOpen(details.open)}

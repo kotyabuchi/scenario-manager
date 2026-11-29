@@ -12,6 +12,10 @@ import * as styles from './styles';
 
 import { useSessionDetailScrollRef } from '@/app/(main)/sessions/_components/SessionBrowseShell/DetailScrollContext';
 import { SessionDetailBackLink } from '@/app/(main)/sessions/[id]/_components/SessionDetailBackLink';
+import {
+  BrowsePanel,
+  BrowsePanelHeader,
+} from '@/components/blocks/BrowsePanel';
 import { SectionToc } from '@/components/blocks/SectionToc';
 import { Avatar } from '@/components/elements/avatar';
 import { Badge } from '@/components/elements/badge';
@@ -62,12 +66,17 @@ export const RecruitmentDetailContent = ({
     card,
     isPending,
   ) => (
-    <div className={styles.container}>
-      <article className={styles.panel}>
+    <BrowsePanel
+      layout="detail"
+      detailLayout="withIntro"
+      fixedHeader={
+        <div className={styles.intro_back}>
+          <SessionDetailBackLink />
+        </div>
+      }
+    >
+      <article className={styles.article}>
         <div className={styles.intro}>
-          <div className={styles.intro_back}>
-            <SessionDetailBackLink />
-          </div>
           <header className={styles.intro_header}>
             <div className={styles.intro_badges}>
               <Badge
@@ -149,15 +158,17 @@ export const RecruitmentDetailContent = ({
           />
         </aside>
 
-        <div className={styles.body}>
+        <div className={styles.body} data-browse-panel-detail-body>
           <section
             id={about.id}
             aria-labelledby={`${about.id}-title`}
             className={styles.section}
           >
-            <h2 id={`${about.id}-title`} className={styles.section_title}>
-              {about.label}
-            </h2>
+            <BrowsePanelHeader
+              id={`${about.id}-title`}
+              layout="detail"
+              title={about.label}
+            />
             <p className={styles.description}>
               {session.sessionDescription?.trim() || '募集文はありません'}
             </p>
@@ -174,7 +185,7 @@ export const RecruitmentDetailContent = ({
           />
         </div>
       </article>
-    </div>
+    </BrowsePanel>
   );
 
   return (
