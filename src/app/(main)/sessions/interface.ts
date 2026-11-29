@@ -57,6 +57,7 @@ type SessionDetailView = Pick<
   | 'scheduleDate'
   | 'sessionDescription'
   | 'isBeginnerFriendly'
+  | 'visibility'
   | 'maxParticipantCount'
   | 'updatedAt'
 > & {

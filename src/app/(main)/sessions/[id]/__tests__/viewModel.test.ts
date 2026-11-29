@@ -12,6 +12,7 @@ const session = {
   scheduleDate: null,
   sessionDescription: '',
   isBeginnerFriendly: false,
+  visibility: 'FOLLOWERS_ONLY',
   maxParticipantCount: 4,
   updatedAt: '2026-01-01',
   sessionMemo: '秘密',
@@ -41,6 +42,7 @@ const session = {
 describe('詳細の公開範囲', () => {
   it('ゲストに私有列を渡さず提出済みだけ表示できる', () => {
     const view = toSessionDetailView(session, 'guest', null);
+    expect(view.visibility).toBe('FOLLOWERS_ONLY');
     expect(view).not.toHaveProperty('sessionMemo');
     expect(view.participants[0]).toMatchObject({
       characterSheetUrl: null,

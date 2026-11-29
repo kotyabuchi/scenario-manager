@@ -77,7 +77,7 @@ const validatePhaseTransition = (current: string, next: string): boolean => {
 };
 
 /**
- * セッション基本情報を更新する（楽観的ロック付き）
+ * 管理者が公開範囲を含むセッションの基本情報を更新する（楽観的ロック付き）
  */
 export const updateBasicInfoAction = async (
   sessionId: string,
