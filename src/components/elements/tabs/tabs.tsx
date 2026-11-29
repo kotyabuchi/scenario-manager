@@ -46,12 +46,16 @@ export type TabsProps = {
    * バリアント
    * @default 'default'
    */
-  variant?: 'default' | 'underline';
+  variant?: 'default' | 'underline' | 'segmented';
 
   /**
    * タブアイテムの配列
    */
   items: TabItem[];
+  /**
+   * タブ一覧のアクセシブルな名前
+   */
+  listLabel?: string;
 
   /**
    * 追加のクラス名
@@ -79,6 +83,7 @@ export const Tabs = ({
   onValueChange,
   variant = 'default',
   items,
+  listLabel,
   className,
 }: TabsProps) => {
   return (
@@ -89,7 +94,10 @@ export const Tabs = ({
       className={`${styles.tabsRoot} ${className ?? ''}`}
       data-variant={variant}
     >
-      <ArkTabs.List className={styles.tabsList({ variant })}>
+      <ArkTabs.List
+        className={styles.tabsList({ variant })}
+        aria-label={listLabel}
+      >
         {items.map((item) => (
           <ArkTabs.Trigger
             key={item.value}
@@ -114,7 +122,7 @@ export const Tabs = ({
         <ArkTabs.Content
           key={item.value}
           value={item.value}
-          className={styles.tabsContent}
+          className={styles.tabsContent({ segmented: variant === 'segmented' })}
         >
           {item.content}
         </ArkTabs.Content>

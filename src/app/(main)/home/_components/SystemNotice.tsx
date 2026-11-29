@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 import * as styles from '../styles';
 
 import { Card } from '@/components/elements/card/card';
@@ -12,9 +14,12 @@ const notices = [
 
 /** ホームに掲載する運営からのお知らせ */
 export const SystemNotice = () => {
+  const headingId = useId();
   return (
-    <section className={styles.sidebarSection} aria-label="お知らせ">
-      <h2 className={styles.sidebarHeading}>お知らせ</h2>
+    <section className={styles.sidebarSection} aria-labelledby={headingId}>
+      <h2 id={headingId} className={styles.sidebarHeading}>
+        お知らせ
+      </h2>
       {notices.map((notice) => (
         <Card key={notice.id} elevation="flat" padding="md">
           <div className={styles.notice_content}>

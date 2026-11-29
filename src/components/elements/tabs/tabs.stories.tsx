@@ -47,6 +47,27 @@ export const Underline: Story = {
   },
 };
 
+export const Segmented: Story = {
+  name: '等幅のセグメント',
+  args: {
+    variant: 'segmented',
+    listLabel: 'アクティビティの絞り込み',
+    defaultValue: 'all',
+    items: [
+      { value: 'all', label: 'すべて', content: 'すべての活動' },
+      { value: 'session', label: 'セッション', content: 'セッションの活動' },
+      { value: 'scenario', label: 'シナリオ', content: 'シナリオの活動' },
+    ],
+  },
+  decorators: [
+    (Story) => (
+      <div className={css({ w: 'asideColumnWidth', maxW: 'full' })}>
+        <Story />
+      </div>
+    ),
+  ],
+};
+
 /**
  * 無効タブあり
  */

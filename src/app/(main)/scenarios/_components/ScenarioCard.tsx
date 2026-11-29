@@ -13,7 +13,11 @@ import { underlineLabel } from '@/styles/interaction';
 
 import type { ScenarioCardProps } from '../interface';
 
-export const ScenarioCard = ({ scenario, listHref }: ScenarioCardProps) => {
+export const ScenarioCard = ({
+  scenario,
+  listHref,
+  titleLevel: Title = 'h2',
+}: ScenarioCardProps) => {
   const tags = scenario.tags
     ? scenario.tags.slice(0, 3)
     : scenario.scenarioTags
@@ -33,7 +37,7 @@ export const ScenarioCard = ({ scenario, listHref }: ScenarioCardProps) => {
         {!isNil(scenario.scenarioImageUrl) ? (
           <Image
             src={scenario.scenarioImageUrl}
-            alt={scenario.name}
+            alt=""
             fill
             sizes="(max-width: 768px) 100vw, 280px"
             className={styles.cardThumbnailImage}
@@ -63,9 +67,9 @@ export const ScenarioCard = ({ scenario, listHref }: ScenarioCardProps) => {
       {/* コンテンツ */}
       <div className={styles.cardContent}>
         {/* シナリオ名 */}
-        <h2 className={styles.cardTitle}>
+        <Title className={styles.cardTitle}>
           <span className={underlineLabel}>{scenario.name}</span>
-        </h2>
+        </Title>
 
         {/* メタ情報 */}
         <div className={styles.cardMeta}>

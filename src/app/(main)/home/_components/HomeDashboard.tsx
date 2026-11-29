@@ -13,7 +13,7 @@ export const HomeDashboard = ({
   today,
   todayLabel,
   nextSession,
-  sessions,
+  upcoming,
   scenarios,
   activities,
   calendarDates,
@@ -33,7 +33,7 @@ export const HomeDashboard = ({
     }
     main={
       <>
-        <UpcomingSessions sessions={sessions} />
+        <UpcomingSessions upcoming={upcoming} />
         <NewScenarios scenarios={scenarios} />
       </>
     }

@@ -3,6 +3,7 @@
 import { useId, useState } from 'react';
 import { CaretLeft, CaretRight } from '@phosphor-icons/react/ssr';
 
+import { SECTION_LOAD_ERROR } from '../messages';
 import * as styles from '../styles';
 
 import { Card } from '@/components/elements/card/card';
@@ -13,7 +14,7 @@ import type { CalendarSessionDate } from '../interface';
 type MiniCalendarProps = {
   /** サーバーで確定した日本時間の日付（YYYY-MM-DD） */
   today: string;
-  sessionDates: CalendarSessionDate[];
+  sessionDates: CalendarSessionDate[] | null;
 };
 
 const DAY_LABELS = ['月', '火', '水', '木', '金', '土', '日'];
@@ -23,10 +24,27 @@ const CALENDAR_WEEKS = 6;
 /** 開催日程がある日を示す月間カレンダー */
 export const MiniCalendar = ({ today, sessionDates }: MiniCalendarProps) => {
   const monthHeadingId = useId();
+  const [monthOffset, setMonthOffset] = useState(0);
+  if (sessionDates === null) {
+    return (
+      <section
+        aria-labelledby={monthHeadingId}
+        className={styles.sidebarSection}
+      >
+        <h2 id={monthHeadingId} className={styles.sidebarHeading}>
+          セッションカレンダー
+        </h2>
+        {/* biome-ignore lint/a11y/useSemanticElements: カレンダーの取得結果を段落で通知する */}
+        <p role="status" className={styles.emptyStateText}>
+          {SECTION_LOAD_ERROR}
+        </p>
+      </section>
+    );
+  }
+
   // JST の日付として渡された年月日を UTC 上の暦日として扱い、閲覧者のタイムゾーンに依存させない。
-  const [displayMonth, setDisplayMonth] = useState(
-    () => new Date(`${today}T00:00:00Z`),
-  );
+  const displayMonth = new Date(`${today}T00:00:00Z`);
+  displayMonth.setUTCMonth(displayMonth.getUTCMonth() + monthOffset, 1);
   const year = displayMonth.getUTCFullYear();
   const month = displayMonth.getUTCMonth();
   const firstDay = new Date(Date.UTC(year, month, 1)).getUTCDay();
@@ -40,15 +58,6 @@ export const MiniCalendar = ({ today, sessionDates }: MiniCalendarProps) => {
       (_, day) => new Date(Date.UTC(year, month, firstDateInWeek + day)),
     );
   });
-
-  const handleChangeMonth = (offset: number) => {
-    setDisplayMonth(
-      (current) =>
-        new Date(
-          Date.UTC(current.getUTCFullYear(), current.getUTCMonth() + offset, 1),
-        ),
-    );
-  };
 
   return (
     <section
@@ -68,7 +77,10 @@ export const MiniCalendar = ({ today, sessionDates }: MiniCalendarProps) => {
           variant="ghost"
           status="secondary"
           size="sm"
-          onClick={() => handleChangeMonth(-1)}
+          aria-disabled={monthOffset === -1}
+          onClick={() => {
+            if (monthOffset > -1) setMonthOffset(monthOffset - 1);
+          }}
           aria-label="前の月"
         >
           <CaretLeft aria-hidden="true" />
@@ -78,7 +90,10 @@ export const MiniCalendar = ({ today, sessionDates }: MiniCalendarProps) => {
           variant="ghost"
           status="secondary"
           size="sm"
-          onClick={() => handleChangeMonth(1)}
+          aria-disabled={monthOffset === 1}
+          onClick={() => {
+            if (monthOffset < 1) setMonthOffset(monthOffset + 1);
+          }}
           aria-label="次の月"
         >
           <CaretRight aria-hidden="true" />
@@ -109,12 +124,7 @@ export const MiniCalendar = ({ today, sessionDates }: MiniCalendarProps) => {
                   const isToday = dateString === today;
                   const hasSession = sessionDateSet.has(dateString);
                   return (
-                    <td
-                      key={dateString}
-                      title={
-                        hasSession ? `${dateString} セッションあり` : undefined
-                      }
-                    >
+                    <td key={dateString}>
                       <time
                         dateTime={dateString}
                         aria-current={isToday ? 'date' : undefined}

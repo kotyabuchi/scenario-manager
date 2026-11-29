@@ -1,7 +1,10 @@
 import { HomePanels } from './_components/HomePanels';
 import * as styles from './styles';
 
+import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 import { Skeleton } from '@/components/elements/skeleton';
+
+const placeholderCards = ['first', 'second', 'third', 'fourth'];
 
 export default function HomeLoading() {
   return (
@@ -29,8 +32,8 @@ export default function HomeLoading() {
         <>
           <div className={styles.loadingSection} aria-hidden="true">
             <Skeleton width="50%" height={20} withA11y={false} />
-            <div className={styles.sessions_list}>
-              {['first', 'second', 'third'].map((row) => (
+            <div className={styles.sessions_grid}>
+              {placeholderCards.map((row) => (
                 <Skeleton
                   key={row}
                   variant="rectangle"
@@ -43,7 +46,7 @@ export default function HomeLoading() {
           <div className={styles.loadingSection} aria-hidden="true">
             <Skeleton width="50%" height={20} withA11y={false} />
             <div className={styles.scenarioGrid}>
-              {['first', 'second', 'third'].map((card) => (
+              {placeholderCards.map((card) => (
                 <Skeleton
                   key={card}
                   variant="rectangle"
@@ -56,10 +59,12 @@ export default function HomeLoading() {
         </>
       }
       activity={
-        <div className={styles.loadingSection} aria-hidden="true">
-          <Skeleton width="60%" height={20} withA11y={false} />
-          <Skeleton variant="rectangle" height={180} withA11y={false} />
-        </div>
+        <BrowsePanel>
+          <div className={styles.loadingSection} aria-hidden="true">
+            <Skeleton width="60%" height={20} withA11y={false} />
+            <Skeleton variant="rectangle" height={180} withA11y={false} />
+          </div>
+        </BrowsePanel>
       }
     />
   );

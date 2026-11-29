@@ -22,6 +22,10 @@ export const tabsList = cva({
         bg: 'gray.100',
         borderRadius: 'md',
       },
+      segmented: {
+        bg: 'bg.muted',
+        borderRadius: 'md',
+      },
       underline: {
         bg: 'transparent',
         borderRadius: '[0]',
@@ -66,6 +70,18 @@ export const tabsTrigger = cva({
           boxShadow: '[0 1px 2px rgba(0, 0, 0, 0.05)]',
         },
       },
+      segmented: {
+        flex: '1',
+        minW: '0',
+        minH: '9',
+        px: '1',
+        borderRadius: 'sm',
+        fontSize: 'sm',
+        fontWeight: 'semibold',
+        color: 'text.body',
+        _selected: { bg: 'bg.card', color: 'text.title', shadow: 'sm' },
+        _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+      },
       underline: {
         padding: '[12px 16px]',
         height: 'auto',
@@ -100,6 +116,9 @@ export const tabsIndicator = css({
 /**
  * タブコンテンツスタイル
  */
-export const tabsContent = css({
-  padding: '4',
+export const tabsContent = cva({
+  base: { p: '4' },
+  variants: {
+    segmented: { true: { p: '0', mt: '2' } },
+  },
 });

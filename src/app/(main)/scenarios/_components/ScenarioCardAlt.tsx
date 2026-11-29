@@ -14,7 +14,7 @@ import { underlineLabel } from '@/styles/interaction';
 
 import type { ScenarioCardProps } from '../interface';
 
-export type ScenarioCardAltProps = ScenarioCardProps & {
+export type ScenarioCardAltProps = Omit<ScenarioCardProps, 'titleLevel'> & {
   /** 左上に表示するバッジ（人気/新着/おすすめ 等） */
   badge?: { label: string; variant: BadgeVariant };
 };

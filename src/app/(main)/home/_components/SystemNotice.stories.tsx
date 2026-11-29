@@ -1,7 +1,7 @@
-import { sidebarStory } from '../styles';
 import { SystemNotice } from './SystemNotice';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
+import { css } from '@/styled-system/css';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -14,7 +14,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div className={sidebarStory}>
+      <div className={css({ maxW: 'sidePanelWidth', mx: 'auto' })}>
         <BrowsePanel layout="filter">
           <Story />
         </BrowsePanel>

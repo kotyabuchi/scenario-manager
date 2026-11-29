@@ -42,7 +42,7 @@ const meta = {
     userName: 'たろう',
     today: mockHomeDate,
     todayLabel: '3月8日（日）',
-    sessions: mockUpcomingSessions,
+    upcoming: { sessions: mockUpcomingSessions, totalCount: 6, hasMore: false },
     nextSession: mockNextSession,
     scenarios: mockNewScenarios,
     activities: mockActivities,
@@ -66,12 +66,37 @@ export const Guest: Story = {
 
 export const Empty: Story = {
   name: '予定なし',
-  args: { sessions: [], nextSession: null, calendarDates: [] },
+  args: {
+    upcoming: { sessions: [], totalCount: 0, hasMore: false },
+    nextSession: null,
+    calendarDates: [],
+  },
+};
+
+export const ActivityLoadError: Story = {
+  name: 'アクティビティのみ読み込み失敗',
+  args: { activities: null },
 };
 
 export const Mobile: Story = {
   name: 'スマホ',
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
+
+export const Medium: Story = {
+  name: '幅1280px',
+  parameters: {
+    viewport: {
+      options: {
+        home1280: {
+          name: 'PC 1280 × 800',
+          styles: { width: '1280px', height: '800px' },
+          type: 'desktop',
+        },
+      },
+    },
+  },
+  globals: { viewport: { value: 'home1280', isRotated: false } },
 };
 
 export const Unavailable: Story = {

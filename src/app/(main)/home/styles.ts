@@ -41,6 +41,8 @@ export const mainGrid = css({
 });
 
 export const mainColumn = css({
+  containerType: 'inline-size',
+  containerName: 'home-main-column',
   display: 'flex',
   flexDirection: 'column',
   minW: '0',
@@ -209,11 +211,6 @@ export const notice_description = css({
   color: 'text.body',
 });
 
-export const sidebarStory = css({
-  maxW: 'sidePanelWidth',
-  mx: 'auto',
-});
-
 export const statusContent = css({
   display: 'flex',
   flexDirection: 'column',
@@ -238,330 +235,208 @@ export const loadingSection = css({
   gap: '3',
 });
 
-export const sectionHeader = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  flexWrap: 'wrap',
-  gap: '2',
-  mb: '4',
-});
-
-export const sectionTitle = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-  fontSize: 'lg',
-  fontWeight: 'bold',
-  color: 'text.title',
-});
-
-export const sectionAccentBar = css({
-  w: '1',
-  h: '5',
-  bg: 'primary.default',
-  borderRadius: 'full',
-  flexShrink: '0',
-});
-
-export const sectionLink = css({
-  fontSize: 'sm',
-  color: 'primary.default',
-  textDecoration: 'none',
-  display: 'flex',
-  alignItems: 'center',
-  gap: 'xs',
-  _hover: {
-    color: 'primary.hover',
-    textDecoration: 'underline',
-  },
-});
-
-// ========================================
-// セッション一覧
-// ========================================
-export const sessions_list = css({
+export const mainSection = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '4',
+  gap: '3.5',
+});
+
+export const sessions_actions = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: '1.5',
+});
+
+export const sessions_grid = css({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  gap: '3.5',
+  '@container home-main-column (min-width: 560px)': {
+    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+  },
 });
 
 export const sessions_card = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '3',
-  bg: 'bg.card',
-  borderRadius: 'xl',
-  p: '5',
-  shadow: 'card.default',
-  transitionProperty: 'common',
-  transitionDuration: 'slow',
-  _hover: {
-    shadow: 'card.hover',
-  },
-  _focusVisible: {
-    outline: 'focusRing',
-    outlineOffset: '0.5',
-  },
-  sm: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+  display: 'grid',
+  gridTemplateColumns: 'auto minmax(0, 1fr)',
+  alignItems: 'center',
+  rowGap: '1.5',
+  columnGap: '3',
+  p: '3',
+  bg: 'card.bg',
+  borderRadius: '6',
+  '@container home-main-column (min-width: 960px)': {
+    gridTemplateColumns: 'auto minmax(0, 1fr) auto',
     gap: '4',
   },
 });
 
-export const sessions_cardCompleted = css({
-  '&:not(:hover)': {
-    opacity: 'hover',
+export const sessions_dateBox = cva({
+  base: {
+    gridRow: 'span 2',
+    alignSelf: 'start',
+    display: 'grid',
+    placeItems: 'center',
+    w: '16',
+    minH: '16',
+    borderRadius: '4',
+    bg: 'bg.muted',
+    color: 'text.body',
+    fontSize: 'xs',
+    lineHeight: 'tight',
+    '@container home-main-column (min-width: 960px)': {
+      gridRow: 'auto',
+      alignSelf: 'center',
+    },
+  },
+  variants: {
+    highlighted: {
+      true: {
+        bg: 'primary.default',
+        color: 'primary.textOnPrimary',
+      },
+    },
   },
 });
 
-export const sessions_leftBlock = css({
+export const sessions_date = css({
+  display: 'grid',
+  justifyItems: 'center',
+});
+
+export const sessions_day = css({
+  fontSize: '2xl',
+  fontWeight: 'semibold',
+  fontVariantNumeric: 'tabular-nums',
+});
+
+export const sessions_details = css({
   display: 'flex',
-  alignItems: 'center',
-  gap: '4',
-});
-
-export const sessions_thumbnail = css({
-  w: '14',
-  h: '14',
-  borderRadius: 'lg',
-  objectFit: 'cover',
-  flexShrink: '0',
-  bg: 'bg.input',
-  overflow: 'hidden',
-});
-
-export const sessions_thumbnailCompleted = css({
-  filter: 'auto',
-  grayscale: '100%',
-});
-
-export const sessions_topRow = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-  mb: '1',
-});
-
-const sessions_badgeBase = {
-  px: '2',
-  py: '0.5',
-  fontSize: 'labelSmall',
-  fontWeight: 'bold',
-  borderRadius: 'sm',
-  lineHeight: 'snug',
-  textTransform: 'uppercase',
-  letterSpacing: 'wide',
-} as const;
-
-export const sessions_badgeRecruiting = css({
-  ...sessions_badgeBase,
-  bg: 'badge.successBg',
-  color: 'badge.successText',
-});
-
-export const sessions_badgePreparation = css({
-  ...sessions_badgeBase,
-  bg: 'badge.warningBg',
-  color: 'badge.warningText',
-});
-
-export const sessions_badgeInProgress = css({
-  ...sessions_badgeBase,
-  bg: 'badge.successBg',
-  color: 'badge.successText',
-});
-
-export const sessions_badgeCompleted = css({
-  ...sessions_badgeBase,
-  bg: 'badge.neutralBg',
-  color: 'badge.neutralText',
+  flexDirection: 'column',
+  gap: '1.5',
+  minW: '0',
 });
 
 export const sessions_systemLabel = css({
   fontSize: 'xs',
   color: 'text.secondary',
+  overflowWrap: 'anywhere',
 });
 
 export const sessions_name = css({
   fontSize: 'sm',
   fontWeight: 'bold',
   color: 'text.title',
-  lineClamp: '1',
+  lineHeight: 'tight',
+  overflowWrap: 'anywhere',
 });
 
-export const sessions_nameCompleted = css({
-  textDecoration: 'line-through',
-  color: 'text.secondary',
+export const sessions_link = css({
+  textDecoration: 'underline',
+  textDecorationColor: 'transparent',
+  textUnderlineOffset: '2px',
+  transitionProperty: 'colors',
+  transitionDuration: 'fast',
+  _hover: { textDecorationColor: 'border.underline' },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
-export const sessions_rightBlock = css({
+export const sessions_meta = css({
   display: 'flex',
+  flexWrap: 'wrap',
   alignItems: 'center',
-  gap: '6',
-  justifyContent: 'flex-end',
-  borderTopWidth: '1px',
-  borderTopStyle: 'solid',
-  borderTopColor: 'border.subtle',
-  pt: '3',
-  sm: {
-    borderTop: 'none',
-    pt: '0',
-  },
+  rowGap: '1.5',
+  columnGap: '2',
 });
 
-export const sessions_avatarGroup = css({
-  display: 'flex',
+export const sessions_time = css({
+  display: 'inline-flex',
   alignItems: 'center',
-});
-
-export const sessions_avatar = css({
-  w: '8',
-  h: '8',
-  borderRadius: 'full',
-  borderWidth: '2px',
-  borderStyle: 'solid',
-  borderColor: 'text.white',
-  objectFit: 'cover',
-  bg: 'avatar.bg',
-  ml: '-2',
-  _first: { ml: '0' },
-});
-
-export const sessions_avatarOverflow = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  w: '8',
-  h: '8',
-  borderRadius: 'full',
-  borderWidth: '2px',
-  borderStyle: 'solid',
-  borderColor: 'text.white',
-  bg: 'bg.input',
-  ml: '-2',
-  fontSize: 'xs',
-  fontWeight: 'medium',
-  color: 'text.secondary',
-});
-
-export const sessions_dateBlock = css({
-  textAlign: 'right',
-  minW: '20',
-});
-
-export const sessions_dateText = css({
-  display: 'block',
-  fontSize: 'sm',
-  fontWeight: 'bold',
-  color: 'text.title',
-});
-
-export const sessions_timeText = css({
-  display: 'block',
+  gap: '1',
   fontSize: 'xs',
   color: 'text.secondary',
+  fontVariantNumeric: 'tabular-nums',
+  '& svg': { flexShrink: '0' },
 });
 
-// ========================================
-// アクティビティタイムライン
-// ========================================
-export const activity_container = css({
-  bg: 'bg.card',
-  borderRadius: 'xl',
-  px: '6',
-  py: '3',
-  shadow: 'card.default',
+export const sessions_status = css({
+  justifySelf: 'start',
+  whiteSpace: 'nowrap',
 });
 
-export const activity_list = css({
+export const activity_content = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '4',
 });
 
-export const activity_item = css({
+export const activity_list = css({
   display: 'flex',
-  alignItems: 'center',
-  gap: '3',
-  position: 'relative',
-  '--home-activity-line-edge': 'calc(50% + token(spacing.4))',
-  _before: {
-    content: '""',
-    position: 'absolute',
-    left: '4',
-    top: '-2',
-    bottom: 'var(--home-activity-line-edge)',
-    w: '0.5',
-    bg: 'border.subtle',
-  },
-  _after: {
-    content: '""',
-    position: 'absolute',
-    left: '4',
-    top: 'var(--home-activity-line-edge)',
-    bottom: '-2',
-    w: '0.5',
-    bg: 'border.subtle',
-  },
-  _first: {
-    _before: { display: 'none' },
-  },
-  _last: {
-    _after: { display: 'none' },
-  },
+  flexDirection: 'column',
 });
 
-const activity_iconCircleBase = {
+export const activity_item = css({
   display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  w: '8',
-  h: '8',
+  alignItems: 'flex-start',
+  gap: '3',
+  py: '3',
+});
+
+export const activity_details = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '1',
+  minW: '0',
+});
+
+const activityIconCircle = {
+  display: 'grid',
+  placeItems: 'center',
+  boxSize: '8',
   borderRadius: 'full',
   flexShrink: '0',
-  position: 'relative',
 } as const;
 
 export const activity_iconCircleBlue = css({
-  ...activity_iconCircleBase,
-  bg: 'blue.100',
-  color: 'blue.600',
+  ...activityIconCircle,
+  bg: 'info.subtle',
+  color: 'info.text',
 });
 
 export const activity_iconCircleGreen = css({
-  ...activity_iconCircleBase,
-  bg: 'primary.100',
-  color: 'primary.600',
+  ...activityIconCircle,
+  bg: 'badge.successBg',
+  color: 'badge.successText',
 });
 
-export const activity_iconCircleAmber = css({
-  ...activity_iconCircleBase,
-  bg: 'orange.100',
-  color: 'orange.600',
+export const activity_iconCirclePink = css({
+  ...activityIconCircle,
+  bg: 'pink.100',
+  color: 'pink.700',
 });
 
 export const activity_iconCircleDefault = css({
-  ...activity_iconCircleBase,
-  bg: 'gray.100',
+  ...activityIconCircle,
+  bg: 'bg.muted',
+  color: 'text.secondary',
+});
+
+export const activity_label = css({
+  fontSize: 'xs',
+  fontWeight: 'semibold',
   color: 'text.secondary',
 });
 
 export const activity_text = css({
-  flex: '1',
   fontSize: 'sm',
-  color: 'text.body',
-  fontWeight: 'medium',
-  lineHeight: 'normal',
+  color: 'text.title',
+  lineHeight: 'relaxed',
+  overflowWrap: 'anywhere',
 });
 
 export const activity_timestamp = css({
   fontSize: 'xs',
   color: 'text.secondary',
-  whiteSpace: 'nowrap',
-  flexShrink: '0',
 });
 
 export const activity_empty = css({
@@ -598,6 +473,12 @@ export const emptyStateText = css({
 // ========================================
 export const scenarioGrid = css({
   display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr))',
-  gap: '6',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  gap: '3.5',
+  '@container home-main-column (min-width: 480px)': {
+    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+  },
+  '@container home-main-column (min-width: 760px)': {
+    gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+  },
 });

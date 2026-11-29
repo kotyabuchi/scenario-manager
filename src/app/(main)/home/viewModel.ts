@@ -7,47 +7,30 @@ import {
 } from './adapter';
 import { getHomeCalendarRange, getHomeDate } from './date';
 
-import {
-  formatSessionDateLong,
-  toSessionSchedule,
-} from '@/lib/sessionSchedule';
+import { getAppLogger } from '@/lib/logger';
+import { formatSessionDateLong } from '@/lib/sessionSchedule';
 import { createClient } from '@/lib/supabase/server';
 
 import type { UpcomingSession } from './interface';
 
 const millisecondsPerDay = 24 * 60 * 60 * 1000;
+const logger = getAppLogger(['app', 'home']);
 
-/** 確定日程を優先し、日付だけの旧データは同日の候補時刻で補う。 */
+/** 先頭の予定を、左の面のカウントダウン用に組み立てる。 */
 export const getNextSessionView = (
   session:
-    | Pick<
-        UpcomingSession,
-        'gameSessionId' | 'sessionName' | 'scheduleDate' | 'scheduledAt'
-      >
+    | Pick<UpcomingSession, 'gameSessionId' | 'sessionName' | 'schedule'>
     | undefined,
   today: string,
 ) => {
-  if (!session) return null;
-  const [schedule] = toSessionSchedule([], session.scheduleDate);
-  if (!schedule) return null;
-
-  let startTime = schedule.startTime;
-  if (!startTime && session.scheduledAt) {
-    // 旧形式の scheduledAt はタイムゾーンを省略した UTC。
-    const instant = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(session.scheduledAt)
-      ? session.scheduledAt
-      : `${session.scheduledAt}Z`;
-    const [candidate] = toSessionSchedule([], instant);
-    if (candidate?.date === schedule.date) startTime = candidate.startTime;
-  }
-
-  const dateLabel = formatSessionDateLong(schedule.date);
+  if (!session?.schedule) return null;
+  const { date, startTime } = session.schedule;
+  const dateLabel = formatSessionDateLong(date);
   return {
     gameSessionId: session.gameSessionId,
     sessionName: session.sessionName,
-    daysUntil:
-      (Date.parse(schedule.date) - Date.parse(today)) / millisecondsPerDay,
-    dateTime: startTime ? `${schedule.date}T${startTime}+09:00` : schedule.date,
+    daysUntil: (Date.parse(date) - Date.parse(today)) / millisecondsPerDay,
+    dateTime: startTime ? `${date}T${startTime}+09:00` : date,
     dateLabel: startTime ? `${dateLabel} ${startTime}〜` : dateLabel,
   };
 };
@@ -74,7 +57,19 @@ export const getHomeViewModel = async () => {
     getSessionDatesForRange(userId, startDate, endDateExclusive),
   ]);
 
-  const sessions = upcoming.success ? upcoming.data : [];
+  if (!upcoming.success) {
+    logger.error`予定されているセッションの取得に失敗しました ${upcoming.error}`;
+  }
+  if (!scenarios.success) {
+    logger.error`新着おすすめシナリオの取得に失敗しました ${scenarios.error}`;
+  }
+  if (!activity.success) {
+    logger.error`最近のアクティビティの取得に失敗しました ${activity.error}`;
+  }
+  if (!calendar.success) {
+    logger.error`セッションカレンダーの取得に失敗しました ${calendar.error}`;
+  }
+  const upcomingSessions = upcoming.success ? upcoming.data : null;
 
   return {
     kind: 'dashboard' as const,
@@ -82,11 +77,11 @@ export const getHomeViewModel = async () => {
       userName: nickname,
       today,
       todayLabel: formatSessionDateLong(today),
-      sessions,
-      nextSession: getNextSessionView(sessions[0], today),
-      scenarios: scenarios.success ? scenarios.data : [],
-      activities: activity.success ? activity.data : [],
-      calendarDates: calendar.success ? calendar.data : [],
+      upcoming: upcomingSessions,
+      nextSession: getNextSessionView(upcomingSessions?.sessions[0], today),
+      scenarios: scenarios.success ? scenarios.data : null,
+      activities: activity.success ? activity.data : null,
+      calendarDates: calendar.success ? calendar.data : null,
     },
   };
 };
