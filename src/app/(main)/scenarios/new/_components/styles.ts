@@ -147,7 +147,7 @@ export const form_rightFields = css({
 export const form_radioRow = css({
   flexDirection: 'row',
   alignItems: 'center',
-  h: '[44px]',
+  h: '11',
 });
 
 // フル幅セクション（概要、タグ等）
@@ -261,7 +261,7 @@ export const form_importBanner_icon = css({
 export const form_importBanner_text = css({
   color: 'primary.700',
   fontSize: 'sm',
-  lineHeight: '[1.5]',
+  lineHeight: 'normal',
 });
 
 // フッター区切り線

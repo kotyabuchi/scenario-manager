@@ -27,7 +27,7 @@ export const scenarioCard = css({
   },
   _focusVisible: {
     outline: 'focusRing',
-    outlineOffset: '[2px]',
+    outlineOffset: '0.5',
   },
 });
 
@@ -107,8 +107,8 @@ export const cardSystemLabel = css({
     position: 'absolute',
     top: '0',
     left: '[100%]',
-    w: '[12px]',
-    h: '[12px]',
+    w: '3',
+    h: '3',
     bg: '[inherit]',
     maskImage:
       '[radial-gradient(circle at 100% 100%, transparent 11.5px, black calc(11.5px + 1px))]',
@@ -118,8 +118,8 @@ export const cardSystemLabel = css({
     position: 'absolute',
     top: '[100%]',
     left: '0',
-    w: '[12px]',
-    h: '[12px]',
+    w: '3',
+    h: '3',
     bg: '[inherit]',
     maskImage:
       '[radial-gradient(circle at 100% 100%, transparent 11.5px, black calc(11.5px + 1px))]',
@@ -146,9 +146,9 @@ export const cardFavoriteButton = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  w: '[28px]',
-  h: '[28px]',
-  borderRadius: '[14px]',
+  w: '7',
+  h: '7',
+  borderRadius: '3.5',
   // 画像上のスクリム（生rgba→overlayトークン。値は同値: 0.25 / 0.40）
   bg: 'overlay.25',
   transitionProperty: 'common',
@@ -186,7 +186,7 @@ export const cardMeta = css({
   display: 'flex',
   alignItems: 'center',
   gap: '3.5',
-  fontSize: '[12px]',
+  fontSize: 'xs',
   color: 'text.secondary',
 });
 
@@ -233,7 +233,7 @@ export const cardAlt = css({
   },
   _focusVisible: {
     outline: 'focusRing',
-    outlineOffset: '[2px]',
+    outlineOffset: '0.5',
   },
 });
 
@@ -271,7 +271,7 @@ export const cardAlt_content = css({
 });
 
 export const cardAlt_title = css({
-  fontSize: '[14px]',
+  fontSize: 'sm',
   fontWeight: 'bold',
   color: 'text.title',
   lineHeight: 'tight',
@@ -280,7 +280,7 @@ export const cardAlt_title = css({
 });
 
 export const cardAlt_system = css({
-  fontSize: '[12px]',
+  fontSize: 'xs',
   color: 'text.secondary',
 });
 
@@ -294,7 +294,7 @@ export const cardAlt_meta = css({
   display: 'flex',
   alignItems: 'center',
   gap: '3.5',
-  fontSize: '[12px]',
+  fontSize: 'xs',
   color: 'text.secondary',
 });
 
@@ -333,7 +333,7 @@ export const scenarioListEmptyIcon = css({
 });
 
 export const scenarioListEmptyText = css({
-  fontSize: '[16px]',
+  fontSize: 'md',
   fontWeight: 'semibold',
   color: 'text.title',
   textAlign: 'center',
@@ -371,7 +371,7 @@ export const resultHeader = css({
 });
 
 export const resultCount = css({
-  fontSize: '[12px]',
+  fontSize: 'xs',
   color: 'gray.500',
 });
 
@@ -383,7 +383,7 @@ export const sortArea = css({
 });
 
 export const sortLabel = css({
-  fontSize: '[12px]',
+  fontSize: 'xs',
   color: 'gray.500',
 });
 

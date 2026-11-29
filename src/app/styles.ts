@@ -66,7 +66,7 @@ export const heroLogoIcon = css({
 });
 
 export const heroLogoText = css({
-  fontSize: '[24px]',
+  fontSize: '2xl',
   fontWeight: 'bold',
   color: 'primary.default',
   md: {
@@ -80,12 +80,12 @@ export const heroCatch = css({
   color: 'gray.800',
   textAlign: 'center',
   md: {
-    fontSize: '[48px]',
+    fontSize: '5xl',
   },
 });
 
 export const heroSub = css({
-  fontSize: '[18px]',
+  fontSize: 'lg',
   fontWeight: 'normal',
   color: 'gray.500',
   textAlign: 'center',
@@ -103,10 +103,10 @@ export const browseBtn = css({
   display: 'flex',
   alignItems: 'center',
   gap: '2',
-  height: '[48px]',
+  height: '12',
   padding: '[0 24px]',
   md: {
-    height: '[56px]',
+    height: '14',
     padding: '[0 32px]',
   },
   borderRadius: 'xl',
@@ -126,7 +126,7 @@ export const browseBtnIcon = css({
 });
 
 export const browseBtnText = css({
-  fontSize: '[16px]',
+  fontSize: 'md',
   fontWeight: 'semibold',
   color: 'gray.500',
 });
@@ -135,10 +135,10 @@ export const heroCTABtn = css({
   display: 'flex',
   alignItems: 'center',
   gap: '2',
-  height: '[48px]',
+  height: '12',
   padding: '[0 24px]',
   md: {
-    height: '[56px]',
+    height: '14',
     padding: '[0 32px]',
   },
   borderRadius: 'xl',
@@ -158,7 +158,7 @@ export const heroCTABtnIcon = css({
 });
 
 export const heroCTABtnText = css({
-  fontSize: '[16px]',
+  fontSize: 'md',
   fontWeight: 'semibold',
   color: 'white',
 });
@@ -180,7 +180,7 @@ export const featuresSection = css({
 });
 
 export const featuresTitle = css({
-  fontSize: '[24px]',
+  fontSize: '2xl',
   fontWeight: 'bold',
   color: 'gray.800',
   md: {
@@ -207,7 +207,7 @@ export const featureCard = css({
   flexDirection: 'column',
   flexShrink: 0,
   gap: '4',
-  width: '[240px]',
+  width: '60',
   padding: '4',
   bg: 'white',
   md: {
@@ -284,13 +284,13 @@ export const iconColor_red = css({
 });
 
 export const featureTitle = css({
-  fontSize: '[18px]',
+  fontSize: 'lg',
   fontWeight: 'semibold',
   color: 'gray.800',
 });
 
 export const featureDesc = css({
-  fontSize: '[14px]',
+  fontSize: 'sm',
   fontWeight: 'normal',
   color: 'gray.500',
   whiteSpace: 'pre-line',
@@ -315,7 +315,7 @@ export const howtoSection = css({
 });
 
 export const howtoTitle = css({
-  fontSize: '[24px]',
+  fontSize: '2xl',
   fontWeight: 'bold',
   color: 'gray.800',
   md: {
@@ -355,19 +355,19 @@ export const stepNum = css({
 });
 
 export const stepNumText = css({
-  fontSize: '[20px]',
+  fontSize: 'xl',
   fontWeight: 'bold',
   color: 'white',
 });
 
 export const stepTitle = css({
-  fontSize: '[18px]',
+  fontSize: 'lg',
   fontWeight: 'semibold',
   color: 'gray.800',
 });
 
 export const stepDesc = css({
-  fontSize: '[14px]',
+  fontSize: 'sm',
   fontWeight: 'normal',
   color: 'gray.500',
   textAlign: 'center',
@@ -392,7 +392,7 @@ export const systemsSection = css({
 });
 
 export const systemsTitle = css({
-  fontSize: '[24px]',
+  fontSize: '2xl',
   fontWeight: 'bold',
   color: 'gray.800',
   md: {
@@ -401,7 +401,7 @@ export const systemsTitle = css({
 });
 
 export const systemsSub = css({
-  fontSize: '[16px]',
+  fontSize: 'md',
   fontWeight: 'normal',
   color: 'gray.500',
   textAlign: 'center',
@@ -420,7 +420,7 @@ export const systemBadge = css({
   py: '2',
   px: '4',
   borderRadius: 'xl',
-  fontSize: '[14px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
 });
 
@@ -431,7 +431,7 @@ export const systemBadge_coc = css({
   py: '2',
   px: '4',
   borderRadius: 'xl',
-  fontSize: '[14px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
   bg: 'green.50',
   color: 'green.700',
@@ -443,7 +443,7 @@ export const systemBadge_sw = css({
   py: '2',
   px: '4',
   borderRadius: 'xl',
-  fontSize: '[14px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
   bg: 'blue.50',
   color: 'blue.800',
@@ -455,7 +455,7 @@ export const systemBadge_insane = css({
   py: '2',
   px: '4',
   borderRadius: 'xl',
-  fontSize: '[14px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
   bg: '[#F3E8FF]',
   color: 'purple.600',
@@ -467,7 +467,7 @@ export const systemBadge_shinobigami = css({
   py: '2',
   px: '4',
   borderRadius: 'xl',
-  fontSize: '[14px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
   bg: 'pink.50',
   color: 'pink.700',
@@ -479,7 +479,7 @@ export const systemBadge_emochloa = css({
   py: '2',
   px: '4',
   borderRadius: 'xl',
-  fontSize: '[14px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
   bg: 'orange.100',
   color: 'orange.800',
@@ -503,7 +503,7 @@ export const ctaSection = css({
 });
 
 export const ctaTitle = css({
-  fontSize: '[24px]',
+  fontSize: '2xl',
   fontWeight: 'bold',
   color: 'white',
   md: {
@@ -512,7 +512,7 @@ export const ctaTitle = css({
 });
 
 export const ctaSub = css({
-  fontSize: '[16px]',
+  fontSize: 'md',
   fontWeight: 'normal',
   color: 'primary.100',
 });
@@ -521,10 +521,10 @@ export const ctaBtn = css({
   display: 'flex',
   alignItems: 'center',
   gap: '2',
-  height: '[48px]',
+  height: '12',
   padding: '[0 24px]',
   md: {
-    height: '[56px]',
+    height: '14',
     padding: '[0 32px]',
   },
   borderRadius: 'xl',
@@ -544,7 +544,7 @@ export const ctaBtnIcon = css({
 });
 
 export const ctaBtnText = css({
-  fontSize: '[16px]',
+  fontSize: 'md',
   fontWeight: 'semibold',
   color: 'primary.default',
 });

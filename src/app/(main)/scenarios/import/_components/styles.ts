@@ -45,7 +45,7 @@ export const urlStep_autoParseError = css({
   px: '4',
   borderRadius: 'lg',
   fontSize: 'sm',
-  lineHeight: '[1.5]',
+  lineHeight: 'normal',
   outline: 'none',
 });
 
@@ -260,7 +260,7 @@ export const form_rightFields = css({
 export const form_radioRow = css({
   flexDirection: 'row',
   alignItems: 'center',
-  h: '[44px]',
+  h: '11',
 });
 
 // チップ群

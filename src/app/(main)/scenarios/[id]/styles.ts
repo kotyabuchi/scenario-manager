@@ -37,7 +37,7 @@ export const mobileTocTrigger = css({
   _focusVisible: {
     outline: '[2px solid]',
     outlineColor: 'border.focus',
-    outlineOffset: '[2px]',
+    outlineOffset: '0.5',
   },
 });
 
