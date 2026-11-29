@@ -7,13 +7,11 @@ import {
   canSubmitAvailabilityInCurrentPhase,
   getSchedulingPhases,
 } from '../../scheduleFlowGuards';
-import { SubmitAvailabilityWorkspace } from './_components/SubmitAvailabilityWorkspace';
+import { SubmitAvailabilityPageContent } from './_components/SubmitAvailabilityPageContent';
 import { saveAvailabilityTimeBlocksAction } from './actions';
 import { getAvailabilityWorkspaceData } from './adapter';
-import * as styles from './styles';
 
 import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
-import { PageHeader } from '@/components/blocks/PageHeader';
 import { ParticipantStatuses } from '@/db/enum';
 import { createDbClient } from '@/lib/supabase/server';
 
@@ -99,21 +97,10 @@ export default async function AvailabilityPage({
   }
 
   return (
-    <div className={styles.pageContainer}>
-      <div className={styles.mainContent}>
-        <PageHeader
-          backHref={detailReturnTo}
-          backLabel={workspaceResult.data.sessionName}
-          title="スケジュールの提出"
-          description="参加できる時間を出すと、GMが日程を決めやすくなります"
-        />
-
-        <SubmitAvailabilityWorkspace
-          workspaceData={workspaceResult.data}
-          cancelHref={detailReturnTo}
-          onSaveTimeBlocks={saveTimeBlocksServerAction}
-        />
-      </div>
-    </div>
+    <SubmitAvailabilityPageContent
+      workspaceData={workspaceResult.data}
+      cancelHref={detailReturnTo}
+      onSaveTimeBlocks={saveTimeBlocksServerAction}
+    />
   );
 }

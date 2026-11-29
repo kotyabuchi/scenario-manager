@@ -34,11 +34,14 @@ export class AvailabilityPage extends BasePage {
     });
 
     // スケジュール入力
-    this.startInput = page.getByLabel('開始');
-    this.endInput = page.getByLabel('終了');
-    this.addButton = page.getByRole('button', { name: '追加', exact: true });
+    this.startInput = page.getByLabel('開始', { exact: true });
+    this.endInput = page.getByLabel('終了', { exact: true });
+    this.addButton = page.getByRole('button', {
+      name: 'スケジュールを追加',
+      exact: true,
+    });
     this.editorErrorAlert = page
-      .getByRole('region', { name: 'スケジュールを追加', exact: true })
+      .getByRole('region', { name: /に追加$/ })
       .getByRole('alert');
 
     // 保存
@@ -53,7 +56,7 @@ export class AvailabilityPage extends BasePage {
 
     // 状態表示
     this.emptyScheduleMessage = page.getByText('まだスケジュールがありません');
-    this.scheduleCountText = actionBar.getByText(/^\d+件 \/ 合計/);
+    this.scheduleCountText = actionBar.getByText(/^合計 .+ \/ \d+件$/);
   }
 
   /** スケジュール提出ページに遷移 */

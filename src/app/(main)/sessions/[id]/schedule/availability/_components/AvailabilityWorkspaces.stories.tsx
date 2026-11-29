@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 
 import { ConfirmAvailabilityWorkspace } from './ConfirmAvailabilityWorkspace';
-import { SubmitAvailabilityWorkspace } from './SubmitAvailabilityWorkspace';
 import * as styles from './styles';
 
 import { buildScheduleMembers } from '@/lib/availability/scheduleMembers';
@@ -241,13 +240,9 @@ const recommendationGroupsBase: RecommendationGroup[] = [
 ];
 
 type WorkspaceStoryArgs = Pick<
-  ComponentProps<typeof SubmitAvailabilityWorkspace>,
-  'onSaveTimeBlocks'
-> &
-  Pick<
-    ComponentProps<typeof ConfirmAvailabilityWorkspace>,
-    'onConfirmTimeBlocks'
-  >;
+  ComponentProps<typeof ConfirmAvailabilityWorkspace>,
+  'onConfirmTimeBlocks'
+>;
 
 const meta: Meta<WorkspaceStoryArgs> = {
   title: 'Pages/Sessions/日程調整/Components/AvailabilityWorkspaces',
@@ -269,22 +264,6 @@ const meta: Meta<WorkspaceStoryArgs> = {
 export default meta;
 
 type Story = StoryObj<typeof meta>;
-
-export const Submit: Story = {
-  render: ({ onSaveTimeBlocks }) => {
-    const data = useMemo(
-      () => buildStoryWorkspaceData(workspaceDataBase.currentUserId),
-      [],
-    );
-    return (
-      <SubmitAvailabilityWorkspace
-        workspaceData={data}
-        cancelHref="/sessions"
-        onSaveTimeBlocks={onSaveTimeBlocks}
-      />
-    );
-  },
-};
 
 export const Confirm: Story = {
   render: ({ onConfirmTimeBlocks }) => {

@@ -48,18 +48,6 @@ export const card = cx(
   }),
 );
 
-export const cardHeader = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: '3',
-  px: { base: '0', md: '4' },
-  py: '3',
-  borderBottomWidth: '1px',
-  borderBottomStyle: 'solid',
-  borderBottomColor: 'gray.100',
-});
-
 export const cardTitle = css({
   fontSize: 'sm',
   fontWeight: 'semibold',
@@ -155,7 +143,10 @@ export const mobileDrawerHeader = css({
   borderBottomWidth: '1px',
   borderBottomStyle: 'solid',
   borderBottomColor: 'gray.100',
+  '& > :last-child': { marginInlineStart: 'auto' },
 });
+
+export const mobileDrawerTitleHidden = css({ srOnly: true });
 
 export const mobileDrawerTitle = css({
   fontSize: 'sm',
@@ -274,17 +265,34 @@ export const timeBlockList = css({
   gap: '2',
 });
 
-export const timeBlockListItem = css({
-  display: 'grid',
-  gridTemplateColumns: 'minmax(0,1fr) auto',
-  gap: '2',
-  alignItems: 'center',
-  p: '3',
-  borderRadius: 'lg',
-  borderWidth: '1px',
-  borderStyle: 'solid',
-  borderColor: 'gray.100',
-  bg: 'white',
+export const timeBlockListItem = cva({
+  base: {
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0,1fr) auto',
+    gap: '2',
+    alignItems: 'center',
+  },
+  variants: {
+    variant: {
+      submit: {
+        '&:not(:last-child)': {
+          pb: '2',
+          borderBottomWidth: '1px',
+          borderBottomStyle: 'solid',
+          borderBottomColor: 'border.subtle',
+        },
+      },
+      confirm: {
+        p: '3',
+        borderRadius: 'lg',
+        borderWidth: '1px',
+        borderStyle: 'solid',
+        borderColor: 'gray.100',
+        bg: 'white',
+      },
+    },
+  },
+  defaultVariants: { variant: 'confirm' },
 });
 
 export const timeBlockListItemMain = css({
@@ -440,6 +448,8 @@ export const stickyError = css({
   overflowWrap: 'anywhere',
   '& svg': { flexShrink: '0', fontSize: 'md' },
 });
+
+export const sectionDivider = css({ borderTopColor: 'border.subtle' });
 
 export const sectionStack = css({
   display: 'grid',
