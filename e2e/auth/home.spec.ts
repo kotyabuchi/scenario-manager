@@ -31,8 +31,8 @@ test.describe('ホームダッシュボード', () => {
   });
 
   test('「すべて見る」リンクがセッション一覧に遷移する', async () => {
-    // 最初の「すべて見る」リンクはセッション一覧への遷移
-    const link = homePage.viewAllSessionsLink.first();
+    // 「予定されているセッション」の「すべて見る」はセッション一覧への遷移
+    const link = homePage.viewAllSessionsLink;
     await expect(link).toHaveAttribute('href', '/sessions');
   });
 

@@ -1,95 +1,249 @@
-import { css } from '@/styled-system/css';
+import { css, cva } from '@/styled-system/css';
 
-// ========================================
-// ページレイアウト
-// ========================================
+export const srOnly = css({ srOnly: true });
+
 export const pageContainer = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '10',
-  maxW: '[1280px]',
-  mx: 'auto',
-  px: '6',
-  py: '8',
-});
-
-export const guestCard = css({
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'flex-start',
-  gap: '4',
-  maxW: '[520px]',
-  mx: 'auto',
-  my: '12',
-  p: '8',
-  bg: 'bg.card',
-  borderRadius: '2xl',
-  shadow: 'card.default',
-});
-
-export const guestTitle = css({
-  fontSize: 'xl',
-  fontWeight: 'bold',
-  color: 'text.title',
-});
-
-export const guestDescription = css({
-  color: 'text.secondary',
-  lineHeight: 'relaxed',
+  containerType: 'inline-size',
+  containerName: 'home',
 });
 
 export const pageGrid = css({
   display: 'grid',
-  gap: '8',
-  lg: {
-    gridTemplateColumns: '[repeat(12, 1fr)]',
-  },
-});
-
-export const mainColumn = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '10',
-  order: '[1]',
-  lg: {
-    gridColumn: '[span 8]',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  gap: '5',
+  '@container home (min-width: 1072px)': {
+    gridTemplateColumns: 'token(sizes.sidePanelWidth) minmax(0, 1fr)',
+    gridTemplateRows: 'minmax(0, 1fr)',
+    h: 'desktopContentHeight',
   },
 });
 
 export const sidebarColumn = css({
   display: 'flex',
   flexDirection: 'column',
+  gap: '5',
+});
+
+export const mainContainer = css({
+  containerType: 'inline-size',
+  containerName: 'home-main',
+});
+
+export const mainGrid = css({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  alignItems: 'start',
   gap: '8',
-  order: '[2]',
-  lg: {
-    gridColumn: '[span 4]',
+  '@container home-main (min-width: 1080px)': {
+    gridTemplateColumns: 'minmax(0, 1fr) token(sizes.asideColumnWidth)',
+    gap: '7',
   },
 });
 
-export const sidebarCard = css({
-  bg: 'bg.card',
-  borderRadius: '2xl',
-  p: '6',
-  shadow: 'card.default',
-  position: 'sticky',
-  top: '[96px]',
+export const mainColumn = css({
+  display: 'flex',
+  flexDirection: 'column',
+  minW: '0',
+  gap: '8',
 });
 
-export const sidebarDivider = css({
-  border: 'none',
-  borderTopWidth: '[1px]',
-  borderTopStyle: 'solid',
-  borderTopColor: 'border.subtle',
-  my: '6',
+export const greeting = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '1.5',
 });
 
-// ========================================
-// セクション共通
-// ========================================
+export const greetingDate = css({
+  fontSize: 'sm',
+  color: 'text.secondary',
+});
+
+export const greetingTitle = css({
+  fontSize: 'md',
+  fontWeight: 'semibold',
+  color: 'text.title',
+  overflowWrap: 'anywhere',
+});
+
+export const greetingSubtitle = css({
+  fontSize: 'sm',
+  color: 'text.body',
+});
+
+export const countdownCard = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2',
+  p: '5',
+  bg: 'primary.default',
+  color: 'primary.textOnPrimary',
+  borderRadius: '6',
+  fontSize: 'sm',
+});
+
+export const countdownLabel = css({
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+});
+
+export const countdownDays = css({
+  display: 'flex',
+  alignItems: 'baseline',
+  gap: '1.5',
+});
+
+export const countdownNumber = css({
+  fontSize: '4xl',
+  fontWeight: 'semibold',
+  lineHeight: 'tight',
+  fontVariantNumeric: 'tabular-nums',
+});
+
+export const countdownLink = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  alignSelf: 'flex-start',
+  gap: '1.5',
+  mt: '1',
+  fontWeight: 'semibold',
+  textDecoration: 'underline',
+  textDecorationColor: 'transparent',
+  textUnderlineOffset: '3px',
+  overflowWrap: 'anywhere',
+  transitionProperty: 'colors',
+  transitionDuration: 'fast',
+  _hover: { textDecorationColor: 'border.underlineOnDark' },
+  _focusVisible: {
+    outline: 'focusRing',
+    outlineColor: 'primary.textOnPrimary',
+    outlineOffset: '0.5',
+  },
+  '& svg': { flexShrink: '0' },
+});
+
+export const sidebarSection = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '3',
+});
+
+export const sidebarHeading = css({
+  fontSize: 'md',
+  fontWeight: 'semibold',
+  color: 'text.title',
+});
+
+export const calendar_header = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '1',
+  '& > h2': { flex: '1' },
+});
+
+export const calendar_table = css({
+  width: 'full',
+  tableLayout: 'fixed',
+  textAlign: 'center',
+});
+
+export const calendar_weekday = css({
+  pb: '1',
+  fontSize: 'xs',
+  fontWeight: 'medium',
+  color: 'text.secondary',
+});
+
+export const calendar_day = cva({
+  base: {
+    position: 'relative',
+    display: 'grid',
+    placeItems: 'center',
+    h: '9',
+    fontSize: 'sm',
+    lineHeight: 'none',
+    fontVariantNumeric: 'tabular-nums',
+    color: 'text.body',
+  },
+  variants: {
+    isOutside: {
+      true: { color: 'text.placeholder' },
+    },
+    hasSession: {
+      true: { fontWeight: 'semibold' },
+    },
+    isToday: {
+      true: {
+        backgroundColor: 'primary.default',
+        borderRadius: 'md',
+        color: 'text.white',
+        fontWeight: 'bold',
+      },
+    },
+  },
+});
+
+export const calendar_sessionDot = css({
+  position: 'absolute',
+  bottom: '1',
+  boxSize: '1',
+  borderRadius: 'full',
+  bg: 'primary.default',
+  '[aria-current="date"] &': { bg: 'primary.textOnPrimary' },
+});
+
+export const notice_content = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '1',
+});
+
+export const notice_title = css({
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+  color: 'text.title',
+});
+
+export const notice_description = css({
+  fontSize: 'sm',
+  lineHeight: 'relaxed',
+  color: 'text.body',
+});
+
+export const sidebarStory = css({
+  maxW: 'sidePanelWidth',
+  mx: 'auto',
+});
+
+export const statusContent = css({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  gap: '4',
+});
+
+export const statusTitle = css({
+  fontSize: 'md',
+  fontWeight: 'semibold',
+  color: 'text.title',
+});
+
+export const statusDescription = css({
+  color: 'text.secondary',
+  lineHeight: 'relaxed',
+});
+
+export const loadingSection = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '3',
+});
+
 export const sectionHeader = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
+  flexWrap: 'wrap',
+  gap: '2',
   mb: '4',
 });
 
@@ -124,133 +278,6 @@ export const sectionLink = css({
 });
 
 // ========================================
-// ヒーロー
-// ========================================
-export const hero_container = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '4',
-  md: {
-    flexDirection: 'row',
-    alignItems: 'stretch',
-  },
-});
-
-export const hero_textArea = css({
-  flex: '1',
-  display: 'flex',
-  flexDirection: 'column',
-  justifyContent: 'center',
-});
-
-export const hero_title = css({
-  fontSize: '2xl',
-  fontWeight: 'bold',
-  color: 'text.title',
-  md: {
-    fontSize: '3xl',
-  },
-});
-
-export const hero_subtitle = css({
-  color: 'text.secondary',
-  fontSize: 'sm',
-});
-
-export const hero_countdownCard = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: '6',
-  bgGradient:
-    '[linear-gradient(135deg, token(colors.hero.gradient.from), token(colors.hero.gradient.to))]',
-  color: 'white',
-  borderRadius: '2xl',
-  p: '6',
-  shadow: 'landing.heroCta',
-  position: 'relative',
-  overflow: 'hidden',
-  flexShrink: '0',
-  w: 'full',
-  md: {
-    w: 'auto',
-    minW: '[400px]',
-  },
-});
-
-export const hero_countdownContent = css({
-  flex: '1',
-});
-
-export const hero_countdownLabel = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '1',
-  fontSize: 'sm',
-  color: 'primary.100',
-  fontWeight: 'medium',
-  mb: '1',
-});
-
-export const hero_countdownSessionName = css({
-  fontSize: 'xl',
-  fontWeight: 'bold',
-  mb: '4',
-  lineHeight: 'tight',
-  lineClamp: '2',
-});
-
-export const hero_countdownDate = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '1',
-  fontSize: 'sm',
-  bg: 'hero.glass.bg',
-  borderRadius: 'full',
-  px: '3',
-  py: '1',
-  w: 'fit',
-  color: 'hero.glass.text',
-});
-
-export const hero_countdownDays = css({
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  justifyContent: 'center',
-  bg: 'hero.glass.surface',
-  borderRadius: 'xl',
-  p: '3',
-  flexShrink: '0',
-  minW: '[100px]',
-  borderWidth: '[1px]',
-  borderStyle: 'solid',
-  borderColor: 'hero.glass.border',
-  backdropFilter: '[blur(8px)]',
-});
-
-export const hero_countdownPrefix = css({
-  fontSize: 'xs',
-  color: 'primary.100',
-  fontWeight: 'semibold',
-  textTransform: 'uppercase',
-  letterSpacing: 'wider',
-});
-
-export const hero_countdownNumber = css({
-  fontSize: '4xl',
-  fontWeight: 'bold',
-  color: 'white',
-  lineHeight: '[1]',
-});
-
-export const hero_countdownUnit = css({
-  fontSize: 'lg',
-  fontWeight: 'normal',
-  ml: '1',
-});
-
-// ========================================
 // セッション一覧
 // ========================================
 export const sessions_list = css({
@@ -274,7 +301,7 @@ export const sessions_card = css({
   },
   _focusVisible: {
     outline: 'focusRing',
-    outlineOffset: '[2px]',
+    outlineOffset: '0.5',
   },
   sm: {
     flexDirection: 'row',
@@ -285,9 +312,8 @@ export const sessions_card = css({
 });
 
 export const sessions_cardCompleted = css({
-  opacity: '[0.75]',
-  _hover: {
-    opacity: '[1]',
+  '&:not(:hover)': {
+    opacity: 'hover',
   },
 });
 
@@ -308,7 +334,8 @@ export const sessions_thumbnail = css({
 });
 
 export const sessions_thumbnailCompleted = css({
-  filter: '[grayscale(100%)]',
+  filter: 'auto',
+  grayscale: '100%',
 });
 
 export const sessions_topRow = css({
@@ -321,10 +348,10 @@ export const sessions_topRow = css({
 const sessions_badgeBase = {
   px: '2',
   py: '0.5',
-  fontSize: '[10px]',
+  fontSize: 'labelSmall',
   fontWeight: 'bold',
   borderRadius: 'sm',
-  lineHeight: '[1.4]',
+  lineHeight: 'snug',
   textTransform: 'uppercase',
   letterSpacing: 'wide',
 } as const;
@@ -375,7 +402,9 @@ export const sessions_rightBlock = css({
   alignItems: 'center',
   gap: '6',
   justifyContent: 'flex-end',
-  borderTop: '[1px solid token(colors.border.subtle)]',
+  borderTopWidth: '1px',
+  borderTopStyle: 'solid',
+  borderTopColor: 'border.subtle',
   pt: '3',
   sm: {
     borderTop: 'none',
@@ -392,12 +421,12 @@ export const sessions_avatar = css({
   w: '8',
   h: '8',
   borderRadius: 'full',
-  borderWidth: '[2px]',
+  borderWidth: '2px',
   borderStyle: 'solid',
-  borderColor: 'white',
+  borderColor: 'text.white',
   objectFit: 'cover',
   bg: 'avatar.bg',
-  ml: '[-8px]',
+  ml: '-2',
   _first: { ml: '0' },
 });
 
@@ -408,11 +437,11 @@ export const sessions_avatarOverflow = css({
   w: '8',
   h: '8',
   borderRadius: 'full',
-  borderWidth: '[2px]',
+  borderWidth: '2px',
   borderStyle: 'solid',
-  borderColor: 'white',
+  borderColor: 'text.white',
   bg: 'bg.input',
-  ml: '[-8px]',
+  ml: '-2',
   fontSize: 'xs',
   fontWeight: 'medium',
   color: 'text.secondary',
@@ -420,7 +449,7 @@ export const sessions_avatarOverflow = css({
 
 export const sessions_dateBlock = css({
   textAlign: 'right',
-  minW: '[80px]',
+  minW: '20',
 });
 
 export const sessions_dateText = css({
@@ -458,22 +487,23 @@ export const activity_item = css({
   alignItems: 'center',
   gap: '3',
   position: 'relative',
+  '--home-activity-line-edge': 'calc(50% + token(spacing.4))',
   _before: {
     content: '""',
     position: 'absolute',
-    left: '[16px]',
-    top: '[-8px]',
-    bottom: '[calc(50% + 16px)]',
-    w: '[2px]',
+    left: '4',
+    top: '-2',
+    bottom: 'var(--home-activity-line-edge)',
+    w: '0.5',
     bg: 'border.subtle',
   },
   _after: {
     content: '""',
     position: 'absolute',
-    left: '[16px]',
-    top: '[calc(50% + 16px)]',
-    bottom: '[-8px]',
-    w: '[2px]',
+    left: '4',
+    top: 'var(--home-activity-line-edge)',
+    bottom: '-2',
+    w: '0.5',
     bg: 'border.subtle',
   },
   _first: {
@@ -493,7 +523,6 @@ const activity_iconCircleBase = {
   borderRadius: 'full',
   flexShrink: '0',
   position: 'relative',
-  zIndex: '[1]',
 } as const;
 
 export const activity_iconCircleBlue = css({
@@ -525,7 +554,7 @@ export const activity_text = css({
   fontSize: 'sm',
   color: 'text.body',
   fontWeight: 'medium',
-  lineHeight: '[1.5]',
+  lineHeight: 'normal',
 });
 
 export const activity_timestamp = css({
@@ -540,131 +569,6 @@ export const activity_empty = css({
   color: 'text.secondary',
   textAlign: 'center',
   py: '6',
-});
-
-// ========================================
-// ミニカレンダー
-// ========================================
-export const calendar_container = css({});
-
-export const calendar_heading = css({
-  fontSize: 'sm',
-  fontWeight: 'bold',
-  color: 'text.secondary',
-  textTransform: 'uppercase',
-  letterSpacing: 'wider',
-  mb: '4',
-});
-
-export const calendar_inner = css({
-  bg: 'gray.50',
-  borderRadius: 'xl',
-  p: '4',
-});
-
-export const calendar_header = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  mb: '4',
-});
-
-export const calendar_monthLabel = css({
-  fontSize: 'sm',
-  fontWeight: 'bold',
-  color: 'text.title',
-});
-
-export const calendar_navButton = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  w: '7',
-  h: '7',
-  borderRadius: 'md',
-  bg: 'transparent',
-  color: 'text.secondary',
-  cursor: 'pointer',
-  border: 'none',
-  _hover: {
-    bg: 'bg.input',
-  },
-});
-
-export const calendar_table = css({
-  w: 'full',
-  tableLayout: 'fixed',
-  borderCollapse: 'collapse',
-});
-
-export const calendar_dayHeaderCell = css({
-  textAlign: 'center',
-  fontSize: 'xs',
-  color: 'text.secondary',
-  fontWeight: 'normal',
-  py: '1',
-  pb: '2',
-});
-
-export const calendar_dayCell = css({
-  textAlign: 'center',
-  verticalAlign: 'middle',
-  py: '1',
-  fontSize: 'xs',
-  color: 'text.body',
-  position: 'relative',
-  h: '8',
-});
-
-export const calendar_dayCellOutside = css({
-  color: 'text.placeholder',
-});
-
-export const calendar_dayCellToday = css({
-  fontWeight: 'bold',
-  color: 'primary.default',
-});
-
-export const calendar_sessionDot = css({
-  w: '1',
-  h: '1',
-  borderRadius: 'full',
-  bg: 'primary.default',
-  position: 'absolute',
-  bottom: '0',
-  left: '[50%]',
-  transform: 'translateX(-50%)',
-});
-
-// ========================================
-// お知らせ
-// ========================================
-export const notice_heading = css({
-  fontSize: 'sm',
-  fontWeight: 'bold',
-  color: 'text.secondary',
-  textTransform: 'uppercase',
-  letterSpacing: 'wider',
-  mb: '2',
-});
-
-export const notice_card = css({
-  fontSize: 'xs',
-  color: 'text.secondary',
-  lineHeight: 'relaxed',
-  bg: 'notice.bg',
-  p: '3',
-  borderRadius: 'lg',
-  borderWidth: '[1px]',
-  borderStyle: 'solid',
-  borderColor: 'notice.border',
-});
-
-export const notice_cardTitle = css({
-  display: 'block',
-  fontWeight: 'bold',
-  color: 'info.default',
-  mb: '1',
 });
 
 // ========================================
@@ -694,64 +598,6 @@ export const emptyStateText = css({
 // ========================================
 export const scenarioGrid = css({
   display: 'grid',
-  gridTemplateColumns: '[repeat(auto-fill, minmax(280px, 1fr))]',
+  gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr))',
   gap: '6',
 });
-
-// ========================================
-// スケルトン (loading.tsx)
-// ========================================
-export const loading_skeleton = css({
-  bg: 'skeleton.base',
-  borderRadius: 'lg',
-  animation: 'skeleton-pulse',
-});
-
-export const loading_skeletonRound = css({
-  bg: 'skeleton.base',
-  borderRadius: 'full',
-  animation: 'skeleton-pulse',
-});
-
-export const loading_flexColumn = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '2',
-});
-
-export const loading_flexCenter = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-});
-
-export const loading_activityRow = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '3',
-  py: '3',
-});
-
-// スケルトンサイズ（loading_skeleton / loading_skeletonRound と組み合わせて使用）
-export const loading_heroTitle = css({ w: '[200px]', h: '[32px]' });
-export const loading_heroSubtitle = css({ w: '[160px]', h: '[20px]' });
-export const loading_heroCard = css({ h: '[140px]', borderRadius: '2xl' });
-export const loading_accentBar = css({ w: '[4px]', h: '[20px]' });
-export const loading_sectionTitleWide = css({ w: '[140px]', h: '[20px]' });
-export const loading_sectionTitleMedium = css({ w: '[160px]', h: '[20px]' });
-export const loading_sectionTitleNarrow = css({ w: '[120px]', h: '[20px]' });
-export const loading_thumbnail = css({
-  w: '[56px]',
-  h: '[56px]',
-  borderRadius: 'md',
-});
-export const loading_dateLabel = css({ w: '[60px]', h: '[16px]' });
-export const loading_sessionName = css({ w: '[180px]', h: '[18px]' });
-export const loading_activityIcon = css({ w: '8', h: '8' });
-export const loading_activityText = css({ flex: '1', h: '[16px]' });
-export const loading_activityTimestamp = css({ w: '[40px]', h: '[14px]' });
-export const loading_scenarioCard = css({ h: '[200px]', borderRadius: 'xl' });
-export const loading_sidebarLabel = css({ w: '[80px]', h: '[16px]', mb: '4' });
-export const loading_calendarArea = css({ h: '[240px]', borderRadius: 'xl' });
-export const loading_noticeLabel = css({ w: '[60px]', h: '[16px]', mb: '2' });
-export const loading_noticeCard = css({ h: '[60px]', borderRadius: 'md' });

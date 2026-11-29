@@ -77,7 +77,7 @@ export const mockUpcomingSessions: UpcomingSession[] = [
     sessionPhase: 'RECRUITING',
     scenarioId: 'scenario-1',
     keeperId: 'user-1',
-    scheduledAt: '2026-03-15T21:00:00Z',
+    scheduledAt: '2026-03-15T04:00:00Z',
     scenario: {
       ...baseScenario,
       scenarioId: 'scenario-1',
@@ -103,7 +103,7 @@ export const mockUpcomingSessions: UpcomingSession[] = [
           userId: 'user-1',
           nickname: 'たろう',
           userName: 'taro',
-          image: 'https://api.dicebear.com/7.x/avataaars/svg?seed=taro',
+          image: null,
         },
       },
       {
@@ -117,7 +117,7 @@ export const mockUpcomingSessions: UpcomingSession[] = [
           userId: 'user-2',
           nickname: 'はなこ',
           userName: 'hanako',
-          image: 'https://api.dicebear.com/7.x/avataaars/svg?seed=hanako',
+          image: null,
         },
       },
       {
@@ -145,7 +145,7 @@ export const mockUpcomingSessions: UpcomingSession[] = [
     sessionPhase: 'PREPARATION',
     scenarioId: 'scenario-2',
     keeperId: 'user-4',
-    scheduledAt: '2026-03-22T20:00:00Z',
+    scheduledAt: '2026-03-22T11:00:00Z',
     scenario: {
       ...baseScenario,
       scenarioId: 'scenario-2',
@@ -171,7 +171,7 @@ export const mockUpcomingSessions: UpcomingSession[] = [
           userId: 'user-4',
           nickname: 'さくら',
           userName: 'sakura',
-          image: 'https://api.dicebear.com/7.x/avataaars/svg?seed=sakura',
+          image: null,
         },
       },
     ],
@@ -184,7 +184,7 @@ export const mockUpcomingSessions: UpcomingSession[] = [
     sessionPhase: 'IN_PROGRESS',
     scenarioId: 'scenario-3',
     keeperId: 'user-1',
-    scheduledAt: '2026-02-10T20:00:00Z',
+    scheduledAt: '2026-03-29T11:00:00Z',
     scenario: {
       ...baseScenario,
       scenarioId: 'scenario-3',
@@ -210,7 +210,7 @@ export const mockUpcomingSessions: UpcomingSession[] = [
           userId: 'user-1',
           nickname: 'たろう',
           userName: 'taro',
-          image: 'https://api.dicebear.com/7.x/avataaars/svg?seed=taro',
+          image: null,
         },
       },
       {
@@ -224,7 +224,7 @@ export const mockUpcomingSessions: UpcomingSession[] = [
           userId: 'user-2',
           nickname: 'はなこ',
           userName: 'hanako',
-          image: 'https://api.dicebear.com/7.x/avataaars/svg?seed=hanako',
+          image: null,
         },
       },
       {
@@ -238,7 +238,7 @@ export const mockUpcomingSessions: UpcomingSession[] = [
           userId: 'user-5',
           nickname: 'ゆうき',
           userName: 'yuki',
-          image: 'https://api.dicebear.com/7.x/avataaars/svg?seed=yuki',
+          image: null,
         },
       },
       {
@@ -252,11 +252,11 @@ export const mockUpcomingSessions: UpcomingSession[] = [
           userId: 'user-6',
           nickname: 'みさき',
           userName: 'misaki',
-          image: 'https://api.dicebear.com/7.x/avataaars/svg?seed=misaki',
+          image: null,
         },
       },
     ],
-    scheduleDate: '2026-02-10',
+    scheduleDate: '2026-03-29',
     schedulePhase: 'CONFIRMED' as const,
   },
 ];
@@ -295,7 +295,7 @@ export const mockCompletedSession: UpcomingSession = {
         userId: 'user-4',
         nickname: 'さくら',
         userName: 'sakura',
-        image: 'https://api.dicebear.com/7.x/avataaars/svg?seed=sakura',
+        image: null,
       },
     },
   ],
@@ -424,34 +424,40 @@ export const mockNewScenarios: NewScenario[] = [
 
 // ── CalendarSessionDate モック ─────────────────
 
-const currentYear = now.getFullYear();
-const currentMonth = now.getMonth() + 1;
-const mm = String(currentMonth).padStart(2, '0');
+export const mockHomeDate = '2026-03-08';
+export const mockNextSession = {
+  gameSessionId: 'session-1',
+  sessionName: '深淵の迷宮 初心者歓迎卓',
+  daysUntil: 7,
+  dateTime: '2026-03-15T13:00+09:00',
+  dateLabel: '3月15日（日） 13:00〜',
+};
+const calendarMonth = mockHomeDate.slice(0, 7);
 
 export const mockCalendarDates: CalendarSessionDate[] = [
   {
-    scheduleDate: `${currentYear}-${mm}-05`,
+    scheduleDate: `${calendarMonth}-05`,
     sessionId: 'session-cal-1',
     sessionName: '水曜定例卓',
   },
   {
-    scheduleDate: `${currentYear}-${mm}-12`,
+    scheduleDate: `${calendarMonth}-12`,
     sessionId: 'session-cal-2',
     sessionName: '週末卓',
   },
   {
-    scheduleDate: `${currentYear}-${mm}-15`,
+    scheduleDate: `${calendarMonth}-15`,
     sessionId: 'session-1',
     sessionName: '深淵の迷宮 初心者歓迎卓',
   },
   {
-    scheduleDate: `${currentYear}-${mm}-22`,
+    scheduleDate: `${calendarMonth}-22`,
     sessionId: 'session-2',
     sessionName: '星降る夜の物語',
   },
   {
-    scheduleDate: `${currentYear}-${mm}-28`,
-    sessionId: 'session-cal-3',
-    sessionName: '月末卓',
+    scheduleDate: `${calendarMonth}-29`,
+    sessionId: 'session-3',
+    sessionName: '黒き森の秘密',
   },
 ];

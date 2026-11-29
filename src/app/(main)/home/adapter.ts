@@ -1,5 +1,9 @@
 import { cache } from 'react';
 
+import { getHomeDate } from './date';
+
+import { ParticipantStatuses, SessionPhases } from '@/db/enum';
+import { toSessionSchedule } from '@/lib/sessionSchedule';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
@@ -45,31 +49,30 @@ export const getDashboardUser = cache(
 );
 
 /**
- * 参加予定のセッションを取得（最大3件）
- * RECRUITING/PREPARATION/IN_PROGRESS/COMPLETED を対象とし、UI側で視覚的に区別
+ * 今日以降に主催・参加するセッションを日程順で最大4件取得する。
  */
 export const getUpcomingSessions = async (
   userId: string,
+  today = getHomeDate(),
 ): Promise<Result<UpcomingSession[]>> => {
   try {
     const supabase = await createDbClient();
 
-    const { data: participantSessions, error: partError } = await supabase
+    const { data: participations, error: participationError } = await supabase
       .from('session_participants')
       .select('session_id')
-      .eq('user_id', userId);
+      .eq('user_id', userId)
+      .neq('participant_status', ParticipantStatuses.WITHDRAWN.value);
 
-    if (partError) {
-      return err(new Error(partError.message));
+    if (participationError) return err(new Error(participationError.message));
+
+    const conditions = [`created_by_id.eq.${userId}`, `keeper_id.eq.${userId}`];
+    const sessionIds = participations.map(({ session_id }) => session_id);
+    if (sessionIds.length > 0) {
+      conditions.push(`game_session_id.in.(${sessionIds.join(',')})`);
     }
 
-    if (!participantSessions || participantSessions.length === 0) {
-      return ok([]);
-    }
-
-    const sessionIds = participantSessions.map((p) => p.session_id);
-
-    const { data: sessions, error: sessError } = await supabase
+    const { data, error } = await supabase
       .from('game_sessions')
       .select(
         `
@@ -82,24 +85,22 @@ export const getUpcomingSessions = async (
           *,
           user:users(*)
         )
-      `,
+        `,
       )
-      .in('game_session_id', sessionIds)
-      .in('session_phase', [
-        'RECRUITING',
-        'PREPARATION',
-        'IN_PROGRESS',
-        'COMPLETED',
-      ])
-      .order('created_at', { ascending: false })
-      .limit(3);
+      .or(conditions.join(','))
+      .neq('session_phase', SessionPhases.COMPLETED.value)
+      .neq('session_phase', SessionPhases.CANCELLED.value)
+      .gte('schedule_date', today)
+      .order('schedule_date', { ascending: true })
+      .order('game_session_id', { ascending: true })
+      .limit(4);
 
-    if (sessError) {
-      return err(new Error(sessError.message));
+    if (error) {
+      return err(new Error(error.message));
     }
 
     return ok(
-      (sessions ?? []).map(
+      data.map(
         (s) => camelCaseKeys(s as Record<string, unknown>) as UpcomingSession,
       ),
     );
@@ -298,13 +299,13 @@ export const mergeAndSortActivities = (
 };
 
 /**
- * 指定期間のセッション日程を取得（カレンダー用）
+ * 指定期間（終了日を含まない）のセッション日程を取得（カレンダー用）
  * ユーザーが参加または主催しているセッションの日程を返す
  */
 export const getSessionDatesForRange = async (
   userId: string,
   startDate: string,
-  endDate: string,
+  endDateExclusive: string,
 ): Promise<Result<CalendarSessionDate[]>> => {
   try {
     const supabase = await createDbClient();
@@ -336,18 +337,20 @@ export const getSessionDatesForRange = async (
       .in('game_session_id', [...sessionIds])
       .not('schedule_date', 'is', null)
       .gte('schedule_date', startDate)
-      .lte('schedule_date', endDate);
+      .lt('schedule_date', endDateExclusive);
 
     if (error) {
       return err(new Error(error.message));
     }
 
     return ok(
-      (data ?? []).map((d) => ({
-        scheduleDate: d.schedule_date as string,
-        sessionId: d.game_session_id,
-        sessionName: d.session_name,
-      })),
+      (data ?? []).flatMap((session) =>
+        toSessionSchedule([], session.schedule_date).map(({ date }) => ({
+          scheduleDate: date,
+          sessionId: session.game_session_id,
+          sessionName: session.session_name,
+        })),
+      ),
     );
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));

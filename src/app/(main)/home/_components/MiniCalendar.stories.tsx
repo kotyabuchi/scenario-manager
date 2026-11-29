@@ -1,5 +1,8 @@
-import { mockCalendarDates } from './_mocks';
+import { sidebarStory } from '../styles';
+import { mockCalendarDates, mockHomeDate } from './_mocks';
 import { MiniCalendar } from './MiniCalendar';
+
+import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -10,10 +13,16 @@ const meta = {
   parameters: {
     layout: 'padded',
   },
+  args: {
+    today: mockHomeDate,
+    sessionDates: mockCalendarDates,
+  },
   decorators: [
     (Story) => (
-      <div style={{ maxWidth: '400px', margin: '0 auto' }}>
-        <Story />
+      <div className={sidebarStory}>
+        <BrowsePanel layout="filter">
+          <Story />
+        </BrowsePanel>
       </div>
     ),
   ],
@@ -22,14 +31,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** セッションドット付き */
-export const Default: Story = {
-  args: {
-    sessionDates: mockCalendarDates,
-  },
-};
+/** 開催日程のあるカレンダー */
+export const Default: Story = {};
 
-/** セッションなし */
+/** 開催日程のないカレンダー */
 export const Empty: Story = {
   args: {
     sessionDates: [],

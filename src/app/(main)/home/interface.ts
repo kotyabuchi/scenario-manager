@@ -59,15 +59,6 @@ export type NewScenariosProps = {
   scenarios: NewScenario[];
 };
 
-export type HeroSectionProps = {
-  userName: string;
-  nextSession: UpcomingSession | null;
-};
-
 export type ActivityTimelineProps = {
   activities: ActivityItem[];
-};
-
-export type MiniCalendarProps = {
-  sessionDates: CalendarSessionDate[];
 };

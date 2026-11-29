@@ -7,6 +7,8 @@ import * as styles from '../styles';
 
 import type { UpcomingSession, UpcomingSessionsProps } from '../interface';
 
+const HEADING_ID = 'home-upcoming-sessions-heading';
+
 const phaseStyles: Record<string, { label: string; style: string }> = {
   RECRUITING: {
     label: '募集中',
@@ -44,18 +46,16 @@ const formatSessionTime = (session: UpcomingSession): string | null => {
 
 export const UpcomingSessions = ({ sessions }: UpcomingSessionsProps) => {
   return (
-    <section>
+    <section aria-labelledby={HEADING_ID}>
       <div className={styles.sectionHeader}>
-        <h2 className={styles.sectionTitle}>
+        <h2 id={HEADING_ID} className={styles.sectionTitle}>
           <span className={styles.sectionAccentBar} />
           予定されているセッション
         </h2>
-        {sessions.length > 0 && (
-          <Link href="/sessions" className={styles.sectionLink}>
-            すべて見る
-            <CaretRight size={16} />
-          </Link>
-        )}
+        <Link href="/sessions" className={styles.sectionLink}>
+          すべて見る
+          <CaretRight size={16} aria-hidden="true" />
+        </Link>
       </div>
 
       {sessions.length === 0 ? (
