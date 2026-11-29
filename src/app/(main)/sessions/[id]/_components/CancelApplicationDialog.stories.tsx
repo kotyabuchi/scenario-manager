@@ -2,6 +2,8 @@ import { fn } from '@storybook/test';
 
 import { CancelApplicationDialog } from './CancelApplicationDialog';
 
+import { ok } from '@/types/result';
+
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
@@ -12,6 +14,7 @@ const meta = {
     layout: 'centered',
   },
   args: {
+    onCancel: fn(async () => ok(undefined)),
     onOpenChange: fn(),
   },
 } satisfies Meta<typeof CancelApplicationDialog>;

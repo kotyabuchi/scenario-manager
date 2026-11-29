@@ -1,12 +1,11 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useId, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { WarningCircle, XCircle } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
-import { cancelApplicationAction } from '../actions';
 import {
   type CancelApplicationValues,
   cancelApplicationSchema,
@@ -17,17 +16,25 @@ import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { Button } from '@/components/elements/button/button';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
 
-type CancelApplicationDialogProps = {
+import type { Result } from '@/types/result';
+
+export type CancelApplicationDialogProps = {
   sessionId: string;
   open: boolean;
   onOpenChange: (details: { open: boolean }) => void;
+  onCancel: (
+    sessionId: string,
+    values: CancelApplicationValues,
+  ) => Promise<Result<void>>;
 };
 
 export const CancelApplicationDialog = ({
   sessionId,
   open,
   onOpenChange,
+  onCancel,
 }: CancelApplicationDialogProps) => {
+  const formId = useId();
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -45,11 +52,11 @@ export const CancelApplicationDialog = ({
     setServerError(null);
   };
 
-  const onSubmit = (_data: CancelApplicationValues) => {
+  const onSubmit = (data: CancelApplicationValues) => {
     setServerError(null);
 
     startTransition(async () => {
-      const result = await cancelApplicationAction(sessionId, _data);
+      const result = await onCancel(sessionId, data);
 
       if (result.success) markSessionListsDirty();
       if (!result.success) {
@@ -72,7 +79,7 @@ export const CancelApplicationDialog = ({
         disabled={isPending}
         loading={isPending}
         loadingText="取り消し中..."
-        form="cancel-application-form"
+        form={formId}
       >
         <XCircle size={16} />
         申請を取り消す
@@ -91,7 +98,7 @@ export const CancelApplicationDialog = ({
       footer={footer}
     >
       <form
-        id="cancel-application-form"
+        id={formId}
         onSubmit={handleSubmit(onSubmit)}
         className={styles.dialog_form}
       >

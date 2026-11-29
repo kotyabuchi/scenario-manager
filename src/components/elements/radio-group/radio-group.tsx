@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import {
   RadioGroup as ArkRadioGroup,
   type RadioGroupRootProps,
@@ -16,6 +17,7 @@ import type { ComponentProps } from 'react';
 type RadioGroupItem = {
   label: string;
   value: string;
+  description?: string;
   disabled?: boolean;
   /**
    * 選ぼうとしたときに先に呼ぶ。event.preventDefault() すると選択を取り消し、
@@ -28,11 +30,11 @@ type RadioGroupItem = {
   count?: { value: number; unit: string };
 };
 
-type RadioGroupVariant = 'chip' | 'list';
+type RadioGroupVariant = 'chip' | 'list' | 'card';
 
 type RadioGroupProps = {
   /** 選択肢リスト */
-  items: RadioGroupItem[];
+  items: readonly RadioGroupItem[];
   /** 選択中の値 */
   value?: string;
   /** 値変更時のコールバック */
@@ -46,7 +48,7 @@ type RadioGroupProps = {
   /** 横方向に配置 */
   orientation?: 'horizontal' | 'vertical';
   /**
-   * 見た目。chip: 丸の印つきのチップ（既定） / list: 幅いっぱいの行を縦に並べる一覧
+   * 見た目。chip: チップ（既定） / list: 縦並びの一覧 / card: 説明つきの選択カード
    * @default 'chip'
    */
   variant?: RadioGroupVariant;
@@ -56,7 +58,6 @@ type RadioGroupProps = {
  * ラジオグループコンポーネント
  *
  * Ark UI RadioGroupをベースにしたラジオグループ。見た目は variant で切り替える
- * （chip: シナリオ登録画面のチップ風 / list: 絞り込みの分類などの縦の一覧）
  *
  * @example
  * const items = [
@@ -83,6 +84,7 @@ export const RadioGroup = ({
   ...rest
 }: RadioGroupProps) => {
   const isList = variant === 'list';
+  const descriptionId = useId();
   return (
     <ArkRadioGroup.Root
       value={value}
@@ -126,7 +128,22 @@ export const RadioGroup = ({
                 {item.count.value}
               </span>
             )}
-            <ArkRadioGroup.ItemHiddenInput />
+            {!isNil(item.description) && (
+              <span
+                className={styles.radioGroup_description}
+                id={`${descriptionId}-${item.value}`}
+              >
+                {item.description}
+              </span>
+            )}
+            <ArkRadioGroup.ItemHiddenInput
+              aria-label={isNil(item.description) ? undefined : item.label}
+              aria-describedby={
+                isNil(item.description)
+                  ? undefined
+                  : `${descriptionId}-${item.value}`
+              }
+            />
           </ArkRadioGroup.Item>
         ))}
       </div>

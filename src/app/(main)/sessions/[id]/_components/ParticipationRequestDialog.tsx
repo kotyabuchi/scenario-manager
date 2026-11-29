@@ -17,6 +17,7 @@ import {
   type ParticipationRequestValues,
   participationRequestSchema,
 } from '../schema';
+import { getParticipantTypeOptions } from './participantTypeOptions';
 import * as styles from './styles';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
@@ -37,26 +38,11 @@ type ParticipationRequestDialogProps = {
   onOpenChange: (details: { open: boolean }) => void;
 };
 
-const PARTICIPANT_TYPE_OPTIONS = [
-  {
-    value: 'KEEPER' as const,
-    label: 'GMとして参加',
-    description: 'このセッションのGMを担当します',
-    icon: Crown,
-  },
-  {
-    value: 'PLAYER' as const,
-    label: 'プレイヤーとして参加',
-    description: 'キャラクターを操作して参加します',
-    icon: User,
-  },
-  {
-    value: 'SPECTATOR' as const,
-    label: '観戦者として参加',
-    description: 'セッションを見学します',
-    icon: Eye,
-  },
-];
+const PARTICIPANT_TYPE_ICONS = {
+  KEEPER: Crown,
+  PLAYER: User,
+  SPECTATOR: Eye,
+};
 
 export const ParticipationRequestDialog = ({
   sessionId,
@@ -114,9 +100,7 @@ export const ParticipationRequestDialog = ({
     });
   };
 
-  const visibleOptions = PARTICIPANT_TYPE_OPTIONS.filter(
-    (option) => option.value !== 'KEEPER' || !hasKeeper,
-  );
+  const visibleOptions = getParticipantTypeOptions(hasKeeper);
 
   const memberLabel = hasKeeper
     ? `現${participantCount}人`
@@ -182,7 +166,7 @@ export const ParticipationRequestDialog = ({
             aria-label="参加タイプを選択"
           >
             {visibleOptions.map((option) => {
-              const Icon = option.icon;
+              const Icon = PARTICIPANT_TYPE_ICONS[option.value];
               const isSelected = selectedType === option.value;
 
               return (
@@ -214,7 +198,7 @@ export const ParticipationRequestDialog = ({
                         selected: isSelected,
                       })}
                     >
-                      {option.label}
+                      {option.label}として参加
                     </span>
                     <span
                       className={styles.participantTypeCard_description({

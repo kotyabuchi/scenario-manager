@@ -14,7 +14,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { isNil } from 'ramda';
 
 import { sessionSubpageHref } from '../../routeState';
-import { updateSessionPhaseAction } from '../actions';
+import { cancelApplicationAction, updateSessionPhaseAction } from '../actions';
 import * as styles from '../styles';
 import { CancelApplicationDialog } from './CancelApplicationDialog';
 import { CancelSessionDialog } from './CancelSessionDialog';
@@ -300,6 +300,7 @@ export const SessionActions = ({
       />
       <CancelApplicationDialog
         sessionId={session.gameSessionId}
+        onCancel={cancelApplicationAction}
         open={openDialog === 'cancelApplication'}
         onOpenChange={({ open }) => !open && setOpenDialog(null)}
       />

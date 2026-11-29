@@ -7,6 +7,7 @@ import { css, cva } from '@/styled-system/css';
  * - chip: チップ風のラジオボタン（丸の印つき。シナリオ登録画面など）
  * - list: 幅いっぱいの行を縦に並べる一覧（丸の印なし。絞り込みの分類など）。
  *   選択中はカードの面だけで示し（境界線なし）、ホバーは白を重ねて名前に下線を出す（モック scenario-list.mock.html の .cat を元にした）
+ * - card: 選択肢の名前と説明を縦に並べる選択カード
  */
 
 export const radioGroup_root = css({
@@ -23,6 +24,7 @@ export const radioGroup_items = cva({
     variant: {
       chip: { flexWrap: 'wrap', gap: '3' },
       list: { flexDirection: 'column', gap: '1' },
+      card: { flexDirection: 'column', gap: '2' },
     },
   },
   defaultVariants: { variant: 'chip' },
@@ -91,6 +93,22 @@ export const radioGroup_item = cva({
           _hover: { bg: 'bg.card' },
         },
       },
+      card: {
+        display: 'grid',
+        gridTemplateColumns: '[auto minmax(0, 1fr)]',
+        columnGap: '3',
+        rowGap: '0.5',
+        minH: '11',
+        px: '3.5',
+        py: '3',
+        borderRadius: '2xl',
+        borderWidth: '1px',
+        borderColor: 'transparent',
+        bg: 'bg.subtle',
+        color: 'text.title',
+        _hover: { bg: 'bg.card', borderColor: 'border.subtle' },
+        _checked: { bg: 'bg.cardHover', borderColor: 'primary.text' },
+      },
     },
   },
   defaultVariants: { variant: 'chip' },
@@ -134,6 +152,7 @@ export const radioGroup_itemControl = cva({
       chip: {},
       // 一覧では丸の印を出さない（選択は行の面で示す）。本物のラジオは隠し入力に残る
       list: { display: 'none' },
+      card: { gridRow: 'span 2', w: '4.5', h: '4.5' },
     },
   },
   defaultVariants: { variant: 'chip' },
@@ -147,9 +166,17 @@ export const radioGroup_itemText = cva({
     variant: {
       chip: {},
       list: { flexGrow: '1' },
+      card: { gridColumn: '2', fontSize: 'md', fontWeight: 'semibold' },
     },
   },
   defaultVariants: { variant: 'chip' },
+});
+
+export const radioGroup_description = css({
+  gridColumn: '2',
+  color: 'text.secondary',
+  fontSize: 'xs',
+  lineHeight: 'normal',
 });
 
 // 件数の札（一覧の見出しの件数バッジと同じ見た目）
