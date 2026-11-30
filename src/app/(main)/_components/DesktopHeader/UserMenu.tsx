@@ -40,7 +40,7 @@ export const UserMenu = ({
         className={styles.avatarTrigger}
         aria-label={`ユーザーメニュー: ${displayName}`}
       >
-        <Avatar size="md" {...(isNil(avatarUrl) ? {} : { src: avatarUrl })} />
+        <Avatar size="lg" {...(isNil(avatarUrl) ? {} : { src: avatarUrl })} />
       </Menu.Trigger>
       <Menu.Positioner>
         <Menu.Content>

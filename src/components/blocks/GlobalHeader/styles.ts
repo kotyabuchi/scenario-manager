@@ -127,23 +127,13 @@ export const userArea = css({
   flexShrink: '0',
 });
 
-export const avatar = css({
-  width: '11',
-  height: '11',
+export const avatarTrigger = css({
   borderRadius: 'full',
-  bg: 'primary.subtle',
-  color: 'primary.text',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  overflow: 'hidden',
   cursor: 'pointer',
-});
-
-export const avatarImage = css({
-  width: 'full',
-  height: 'full',
-  objectFit: 'cover',
+  _focusVisible: {
+    outline: 'focusRing',
+    outlineOffset: '0.5',
+  },
 });
 
 export const registerButton = css({

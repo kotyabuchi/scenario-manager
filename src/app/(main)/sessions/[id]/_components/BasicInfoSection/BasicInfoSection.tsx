@@ -5,10 +5,8 @@ import {
   CalendarDotsIcon,
   Clock,
   PencilSimple,
-  User,
   Users,
 } from '@phosphor-icons/react/ssr';
-import Image from 'next/image';
 import Link from 'next/link';
 
 import { updateBasicInfoAction } from '../../actions';
@@ -17,6 +15,7 @@ import { BasicInfoEditForm } from './BasicInfoEditForm';
 
 import { SessionSchedule } from '@/components/blocks/SessionSchedule';
 import { FOLLOWERS_ONLY_LABEL } from '@/components/blocks/SessionVisibilitySwitch';
+import { Avatar } from '@/components/elements/avatar';
 import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { SessionVisibilities } from '@/db/enum';
@@ -202,22 +201,15 @@ export const BasicInfoSection = ({
                       ゲームマスター（GM）
                     </span>
                     <div className={styles.info_gm}>
-                      <div className={styles.info_gmAvatar}>
-                        {gmParticipant?.user.image ? (
-                          <Image
-                            src={gmParticipant.user.image}
-                            alt={`${gmDisplayName ?? 'GM'}のアバター`}
-                            width={40}
-                            height={40}
-                            sizes="40px"
-                            className={styles.participants_avatarImage}
-                          />
-                        ) : (
-                          <div className={styles.info_gmAvatarInner}>
-                            <User size={24} aria-hidden="true" />
-                          </div>
-                        )}
-                      </div>
+                      <Avatar
+                        {...(gmParticipant?.user.image
+                          ? { src: gmParticipant.user.image }
+                          : {})}
+                        alt={`${gmDisplayName ?? 'GM'}のアバター`}
+                        size="lg"
+                        shape="square"
+                        initial={Array.from(gmDisplayName ?? '')[0] ?? ''}
+                      />
                       <div>
                         <p className={styles.info_gmName}>{gmDisplayName}</p>
                         {gmHandleName && (

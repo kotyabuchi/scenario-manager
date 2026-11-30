@@ -1,4 +1,5 @@
 import { Avatar } from './avatar';
+import * as styles from './styles';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -13,6 +14,10 @@ const meta = {
     size: {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg', 'xl'],
+    },
+    shape: {
+      control: 'select',
+      options: ['circle', 'square'],
     },
   },
 } satisfies Meta<typeof Avatar>;
@@ -32,7 +37,7 @@ export const Default: Story = {
  */
 export const WithImage: Story = {
   args: {
-    src: 'https://i.pravatar.cc/150?u=user1',
+    src: '/storybook/avatar-haruka.jpg',
     alt: 'ユーザーアバター',
   },
 };
@@ -56,7 +61,7 @@ export const SizeXs: Story = {
 };
 
 /**
- * サイズ: sm（32px）
+ * サイズ: sm（28px）
  */
 export const SizeSm: Story = {
   args: {
@@ -65,7 +70,7 @@ export const SizeSm: Story = {
 };
 
 /**
- * サイズ: md（40px、デフォルト）
+ * サイズ: md（36px、デフォルト）
  */
 export const SizeMd: Story = {
   args: {
@@ -74,7 +79,7 @@ export const SizeMd: Story = {
 };
 
 /**
- * サイズ: lg（48px）
+ * サイズ: lg（44px）
  */
 export const SizeLg: Story = {
   args: {
@@ -92,29 +97,34 @@ export const SizeXl: Story = {
 };
 
 /**
- * 全サイズ一覧
+ * 2つの形と5段のサイズをイニシャルで比較する。
  */
-export const AllSizes: Story = {
+export const ShapesAndSizes: Story = {
   render: () => (
-    <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-      <Avatar size="xs" />
-      <Avatar size="sm" />
-      <Avatar size="md" />
-      <Avatar size="lg" />
-      <Avatar size="xl" />
+    <div className={styles.avatarStory_grid}>
+      <div className={styles.avatarStory_row}>
+        <Avatar shape="circle" size="xs" initial="あ" />
+        <Avatar shape="circle" size="sm" initial="あ" />
+        <Avatar shape="circle" size="md" initial="あ" />
+        <Avatar shape="circle" size="lg" initial="あ" />
+        <Avatar shape="circle" size="xl" initial="あ" />
+      </div>
+      <div className={styles.avatarStory_row}>
+        <Avatar shape="square" size="xs" initial="あ" />
+        <Avatar shape="square" size="sm" initial="あ" />
+        <Avatar shape="square" size="md" initial="あ" />
+        <Avatar shape="square" size="lg" initial="あ" />
+        <Avatar shape="square" size="xl" initial="あ" />
+      </div>
     </div>
   ),
 };
 
 /**
- * カスタムフォールバック（イニシャル表示）
+ * カスタムフォールバック
  */
 export const CustomFallback: Story = {
   args: {
-    fallback: (
-      <span style={{ color: '#059568', fontWeight: 'bold', fontSize: '14px' }}>
-        AB
-      </span>
-    ),
+    fallback: <span>AB</span>,
   },
 };

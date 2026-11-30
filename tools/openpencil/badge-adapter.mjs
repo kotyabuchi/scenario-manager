@@ -20,7 +20,7 @@ export const parsedCva = (ctx, root, file, variable) => {
 
 /** Badge自身の対応表とPillの解析済定義から、実装と同じ投影を作る。 */
 export const badgeAdapter = (ctx, root) => {
-  const file = 'src/components/elements/pill/styles.ts';
+  const file = 'src/components/elements/Pill/styles.ts';
   const pill = parsedCva(ctx, root, file, 'pill');
   const dot = parsedCva(ctx, root, file, 'pillDot');
   const badgePath = resolve(root, 'src/components/elements/badge/badge.tsx');
@@ -50,16 +50,35 @@ export const badgeAdapter = (ctx, root) => {
     );
   if (elements.length !== 1)
     throw new Error('BadgeのPill JSXを一意に取得できません。');
-  const baseArgs = { ...pill.defaultVariants };
-  for (const name of ['variant', 'shape', 'size']) {
-    const value = elements[0]
-      .getAttribute(name)
-      ?.getInitializer()
-      ?.getLiteralValue?.();
-    if (typeof value !== 'string')
-      throw new Error(`BadgeのPill.${name}が静的文字列ではありません。`);
-    baseArgs[name] = value;
-  }
+  const { size: defaultSize, ...defaults } = Object.fromEntries(
+    source
+      .getVariableDeclaration('Badge')
+      .getInitializer()
+      .getParameters()[0]
+      .getNameNode()
+      .getElements()
+      .filter((entry) =>
+        ['variant', 'showDot', 'size'].includes(entry.getName()),
+      )
+      .map((entry) => [
+        entry.getName(),
+        entry.getInitializer()?.getLiteralValue?.(),
+      ]),
+  );
+  if (
+    !Object.hasOwn(tones, defaults.variant) ||
+    typeof defaults.showDot !== 'boolean'
+  )
+    throw new Error('Badgeの既定値が静的な対応値ではありません。');
+  const sizeInitializer = elements[0].getAttribute('size')?.getInitializer();
+  const size =
+    sizeInitializer?.getLiteralValue?.() ??
+    (sizeInitializer?.getExpression?.()?.getText() === 'size'
+      ? defaultSize
+      : undefined);
+  if (typeof size !== 'string' || !Object.hasOwn(pill.variants.size, size))
+    throw new Error('BadgeのPill.sizeが静的な既定値に対応していません。');
+  const baseArgs = { ...pill.defaultVariants, size };
   const projected = Object.fromEntries(
     Object.entries(tones).map(([variant, tone]) => [
       variant,
@@ -72,24 +91,6 @@ export const badgeAdapter = (ctx, root) => {
       resolveRecipe(dot, { tone }, 'default'),
     ]),
   );
-  const defaults = Object.fromEntries(
-    source
-      .getVariableDeclaration('Badge')
-      .getInitializer()
-      .getParameters()[0]
-      .getNameNode()
-      .getElements()
-      .filter((entry) => ['variant', 'showDot'].includes(entry.getName()))
-      .map((entry) => [
-        entry.getName(),
-        entry.getInitializer()?.getLiteralValue?.(),
-      ]),
-  );
-  if (
-    !Object.hasOwn(tones, defaults.variant) ||
-    typeof defaults.showDot !== 'boolean'
-  )
-    throw new Error('Badgeの既定値が静的な対応値ではありません。');
   return {
     recipeDefinition: {
       base: {},
@@ -101,7 +102,7 @@ export const badgeAdapter = (ctx, root) => {
     fixedPillProps: baseArgs,
     dependencies: [
       'src/components/elements/badge/badge.tsx',
-      'src/components/elements/pill/pill.tsx',
+      'src/components/elements/Pill/Pill.tsx',
       file,
     ],
   };

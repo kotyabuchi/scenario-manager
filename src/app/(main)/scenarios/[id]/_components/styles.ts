@@ -307,27 +307,6 @@ export const reviewCard_header = css({
   rowGap: '2',
 });
 
-export const reviewCard_avatar = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  w: '9',
-  h: '9',
-  flexShrink: '0',
-  borderRadius: 'xl',
-  bg: 'bg.subtle',
-  color: 'text.title',
-  fontSize: 'sm',
-  fontWeight: 'bold',
-  overflow: 'hidden',
-});
-
-export const reviewCard_avatarImage = css({
-  w: 'full',
-  h: 'full',
-  objectFit: 'cover',
-});
-
 export const reviewCard_userName = css({
   minW: '0',
   overflowWrap: 'anywhere',

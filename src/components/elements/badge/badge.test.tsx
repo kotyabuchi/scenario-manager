@@ -92,10 +92,9 @@ describe('Badge', () => {
     ] as const)('size=%sの角丸クラスが付く', (size) => {
       render(<Badge size={size}>ラベル</Badge>);
 
-      expect(screen.getByTestId('badge')).toHaveClass(
-        pill({ shape: 'rounded', size }),
-        { exact: true },
-      );
+      expect(screen.getByTestId('badge')).toHaveClass(pill({ size }), {
+        exact: true,
+      });
     });
 
     it.each([
@@ -106,7 +105,7 @@ describe('Badge', () => {
 
       expect(screen.getByTestId('badge')).toHaveTextContent(label);
       expect(screen.getByTestId('badge')).toHaveClass(
-        pill({ shape: 'rounded', size: 'md', tone }),
+        pill({ size: 'md', tone }),
         { exact: true },
       );
     });

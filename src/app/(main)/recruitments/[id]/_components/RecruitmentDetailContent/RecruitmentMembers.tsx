@@ -74,10 +74,10 @@ export const RecruitmentMembers = ({
               >
                 <li>
                   <Avatar
+                    size="lg"
+                    shape="square"
                     {...(user.image ? { src: user.image } : {})}
-                    fallback={
-                      <span aria-hidden="true">{Array.from(name)[0]}</span>
-                    }
+                    initial={Array.from(name)[0] ?? ''}
                   />
                   <strong className={styles.members_name}>{name}</strong>
                   <Badge size="xs" variant="subtle">

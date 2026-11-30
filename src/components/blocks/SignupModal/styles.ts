@@ -101,17 +101,6 @@ export const avatarSlot = css({
   justifyContent: 'center',
 });
 
-export const avatarCircle = css({
-  w: '16',
-  h: '16',
-  borderRadius: 'full',
-  bg: 'primary.subtle',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  color: 'primary.default',
-});
-
 export const titleGroup = css({
   display: 'flex',
   flexDirection: 'column',

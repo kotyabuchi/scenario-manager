@@ -1,9 +1,9 @@
-import { CheckCircleIcon, ClockIcon, User } from '@phosphor-icons/react/ssr';
-import Image from 'next/image';
+import { CheckCircleIcon, ClockIcon } from '@phosphor-icons/react/ssr';
 
 import * as styles from '../../styles';
 import { CharacterSheetEdit } from './CharacterSheetEdit';
 
+import { Avatar } from '@/components/elements/avatar';
 import { Badge } from '@/components/elements/badge';
 
 import type { ReactNode } from 'react';
@@ -121,22 +121,13 @@ export const ParticipantCard = ({
       <div className={styles.participants_left}>
         {/* アバター */}
         <div className={styles.participants_avatarWrap}>
-          <div className={styles.participants_avatar}>
-            {participant.user.image ? (
-              <Image
-                src={participant.user.image}
-                alt={`${displayName}のアバター`}
-                width={40}
-                height={40}
-                sizes="40px"
-                className={styles.participants_avatarImage}
-              />
-            ) : (
-              <div className={styles.participants_avatarInner}>
-                <User size={20} />
-              </div>
-            )}
-          </div>
+          <Avatar
+            {...(participant.user.image ? { src: participant.user.image } : {})}
+            alt={`${displayName}のアバター`}
+            size="md"
+            shape="square"
+            initial={Array.from(displayName)[0] ?? ''}
+          />
           <Badge
             size="xs"
             variant="subtle"

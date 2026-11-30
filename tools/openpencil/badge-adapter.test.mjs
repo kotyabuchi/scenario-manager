@@ -11,15 +11,15 @@ const panda = createRequire(require.resolve('@pandacss/dev'));
 const ctx = await panda('@pandacss/node').loadConfigAndCreateContext({
   cwd: root,
 });
-test('Panda解析のPillとBadgeの対応から10組の定義を得る', () => {
+test('Panda解析のPillとBadgeの対応から14組の定義を得る', () => {
   const adapter = badgeAdapter(ctx, root);
   assert.equal(
     Object.keys(adapter.recipeDefinition.variants.variant).length,
-    5,
+    7,
   );
   assert.deepEqual(adapter.recipeDefinition.defaultVariants, {
     variant: 'neutral',
-    showDot: true,
+    showDot: false,
   });
   assert.equal(
     adapter.recipeDefinition.variants.variant.success.bg,
@@ -28,24 +28,24 @@ test('Panda解析のPillとBadgeの対応から10組の定義を得る', () => {
   assert.equal(adapter.dotDefinition.success.backgroundColor, 'primary.500');
   assert.equal(
     adapter.recipeDefinition.variants.variant.success.fontSize,
-    '[12px]',
+    'xs',
   );
 });
-test('Badge JSXのsize変更は再投影され、対応表と既定値の変更も追従する', () => {
+test('Badgeのsize・variantの既定値と対応表の変更を再投影する', () => {
   const path = resolve(root, 'src/components/elements/badge/badge.tsx');
   const source = ctx.project.getSourceFile(path);
   const original = source.getFullText();
   try {
     source.replaceWithText(
       original
-        .replace('size="sm"', 'size="md"')
+        .replace("size = 'md'", "size = 'sm'")
         .replace("success: 'green'", "success: 'purple'")
         .replace("variant = 'neutral'", "variant = 'success'"),
     );
     const changed = badgeAdapter(ctx, root);
     assert.equal(
       changed.recipeDefinition.variants.variant.success.fontSize,
-      '[13px]',
+      'sm',
     );
     assert.equal(
       changed.recipeDefinition.variants.variant.success.bg,
@@ -56,13 +56,13 @@ test('Badge JSXのsize変更は再投影され、対応表と既定値の変更�
     source.replaceWithText(original);
   }
 });
-test('Badge JSXが動的なsizeへ変わったら古い投影を使わず停止する', () => {
+test('Badge JSXのsizeが既定値に対応しない式になったら停止する', () => {
   const path = resolve(root, 'src/components/elements/badge/badge.tsx');
   const source = ctx.project.getSourceFile(path);
   const original = source.getFullText();
   try {
-    source.replaceWithText(original.replace('size="sm"', 'size={size}'));
-    assert.throws(() => badgeAdapter(ctx, root), /静的文字列/);
+    source.replaceWithText(original.replace('size={size}', 'size={getSize()}'));
+    assert.throws(() => badgeAdapter(ctx, root), /静的な既定値/);
   } finally {
     source.replaceWithText(original);
   }

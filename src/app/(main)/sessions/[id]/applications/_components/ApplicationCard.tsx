@@ -125,6 +125,8 @@ export const ApplicationCard = ({
                 : {})}
               alt={displayName}
               size="md"
+              shape="square"
+              initial={Array.from(displayName)[0] ?? ''}
             />
             <div className={styles.card_userInfo}>
               <span className={styles.card_userName}>{displayName}</span>

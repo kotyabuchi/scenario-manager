@@ -74,8 +74,6 @@ export const Badge = ({
   return (
     <Pill
       tone={toneByVariant[variant]}
-      variant="subtle"
-      shape="rounded"
       size={size}
       dot={showDot}
       className={className}

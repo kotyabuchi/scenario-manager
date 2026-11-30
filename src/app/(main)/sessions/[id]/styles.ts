@@ -344,20 +344,6 @@ export const info_gm = css({
   '& > div:last-child': { minW: '0', overflowWrap: 'anywhere' },
 });
 
-export const info_gmAvatar = css({
-  w: { base: '8', md: '10' },
-  h: { base: '8', md: '10' },
-  flexShrink: '0',
-  borderRadius: 'full',
-  bg: 'avatar.bg',
-  objectFit: 'cover',
-  overflow: 'hidden',
-  borderWidth: 'thin',
-  borderStyle: 'solid',
-  borderColor: 'bg.card',
-  boxShadow: 'sm',
-});
-
 export const info_gmName = css({
   fontSize: 'sm',
   fontWeight: 'bold',
@@ -442,24 +428,7 @@ export const participants_left = css({
 
 export const participants_avatarWrap = css({
   position: 'relative',
-  w: '10',
-  h: '10',
   flexShrink: '0',
-});
-
-export const participants_avatar = css({
-  w: 'full',
-  h: 'full',
-  borderRadius: 'full',
-  bg: 'avatar.bg',
-  objectFit: 'cover',
-  overflow: 'hidden',
-});
-
-export const participants_avatarImage = css({
-  w: 'full',
-  h: 'full',
-  objectFit: 'cover',
 });
 
 export const participants_name = css({
@@ -837,26 +806,6 @@ export const timeline_empty = css({
 // ========================================
 // コンポーネント固有スタイル
 // ========================================
-
-// BasicInfoSection: GMアバター内アイコン中央寄せ
-export const info_gmAvatarInner = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  w: 'full',
-  h: 'full',
-  color: 'avatar.icon',
-});
-
-// ParticipantCard: アバター内アイコン中央寄せ
-export const participants_avatarInner = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  w: 'full',
-  h: 'full',
-  color: 'avatar.icon',
-});
 
 // ParticipantCard: 名前行
 export const participants_nameRow = css({

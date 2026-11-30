@@ -1,9 +1,9 @@
 import { GearSix } from '@phosphor-icons/react/ssr';
-import Image from 'next/image';
 import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
+import { Avatar } from '@/components/elements/avatar';
 import { LinkButton } from '@/components/elements/link-button';
 
 import type { ProfileCardProps } from './interface';
@@ -16,12 +16,10 @@ export const ProfileCard = ({
     <div className={styles.card_card}>
       <div className={styles.card_header}>
         {!isNil(user.image) && user.image !== '' && (
-          <Image
+          <Avatar
             src={user.image}
             alt={`${user.nickname}のプロフィール画像`}
-            width={128}
-            height={128}
-            className={styles.card_avatar}
+            size="xl"
           />
         )}
         <div className={styles.card_info}>

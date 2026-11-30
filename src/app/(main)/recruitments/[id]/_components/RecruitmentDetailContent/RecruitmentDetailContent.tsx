@@ -104,13 +104,10 @@ export const RecruitmentDetailContent = ({
                   className={styles.intro_link}
                 >
                   <Avatar
-                    size="xs"
+                    size="md"
+                    shape="square"
                     {...(keeperImage ? { src: keeperImage } : {})}
-                    fallback={
-                      <span aria-hidden="true">
-                        {Array.from(keeperName)[0]}
-                      </span>
-                    }
+                    initial={Array.from(keeperName)[0] ?? ''}
                   />
                   <span>
                     GM <strong>{keeperName}</strong>

@@ -1,10 +1,10 @@
 import { CaretDown, Star } from '@phosphor-icons/react/ssr';
-import Image from 'next/image';
 import Link from 'next/link';
 import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
+import { Avatar } from '@/components/elements/avatar';
 import { Badge } from '@/components/elements/badge';
 import { Card } from '@/components/elements/card/card';
 import { underlineLabel } from '@/styles/interaction';
@@ -20,8 +20,6 @@ type ReviewCardProps = {
   onHide: () => void;
   onShow: () => void;
 };
-
-const AVATAR_SIZE = 36;
 
 /** シナリオのレビューと、投稿者・表示状態に応じた操作を表示する。 */
 export const ReviewCard = ({
@@ -40,19 +38,13 @@ export const ReviewCard = ({
       <div className={styles.reviewCard_header}>
         {!isHidden ? (
           <>
-            <span className={styles.reviewCard_avatar} aria-hidden="true">
-              {user.image ? (
-                <Image
-                  src={user.image}
-                  alt=""
-                  width={AVATAR_SIZE}
-                  height={AVATAR_SIZE}
-                  className={styles.reviewCard_avatarImage}
-                />
-              ) : (
-                Array.from(user.nickname)[0]
-              )}
-            </span>
+            <Avatar
+              {...(user.image ? { src: user.image } : {})}
+              size="md"
+              initial={Array.from(user.nickname)[0] ?? ''}
+              alt=""
+              aria-hidden="true"
+            />
             <Link
               href={`/users/${user.userId}`}
               className={`group ${styles.reviewCard_userName}`}

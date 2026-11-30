@@ -1,7 +1,6 @@
 'use client';
 
-import { BookOpen, Plus, SignIn, User } from '@phosphor-icons/react/ssr';
-import Image from 'next/image';
+import { BookOpen, Plus, SignIn } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 
@@ -10,6 +9,7 @@ import * as styles from './styles';
 import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
 import { ScenarioRegisterDialog } from '@/components/blocks/ScenarioRegisterDialog';
 import { ToneToggle } from '@/components/blocks/ToneToggle';
+import { Avatar } from '@/components/elements/avatar';
 import { Button } from '@/components/elements/button/button';
 import { useAuth } from '@/context';
 import { useDiscordAuth } from '@/hooks/useDiscordAuth';
@@ -120,21 +120,15 @@ export const GlobalHeader = () => {
             )}
             <button
               type="button"
-              className={styles.avatar}
+              className={styles.avatarTrigger}
               onClick={handleClickProfile}
               aria-label="プロフィール"
             >
-              {userAvatarUrl ? (
-                <Image
-                  src={userAvatarUrl}
-                  alt="ユーザーアバター"
-                  width={36}
-                  height={36}
-                  className={styles.avatarImage}
-                />
-              ) : (
-                <User size={22} aria-hidden="true" />
-              )}
+              <Avatar
+                {...(userAvatarUrl ? { src: userAvatarUrl } : {})}
+                alt="ユーザーアバター"
+                size="lg"
+              />
             </button>
           </>
         ) : (

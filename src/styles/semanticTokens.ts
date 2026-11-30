@@ -18,6 +18,8 @@ export const semanticTokens = {
       sunken: { value: '{colors.mist.50}' },
       // 控えめな面（タグ・チップ）
       subtle: { value: '{colors.mist.75}' },
+      // 濃い塗りで強調する選択中の面
+      selectedStrong: { value: '{colors.mist.900}' },
       // 件数バッジなど、面より一段濃い小さな地
       muted: { value: '{colors.mist.100}' },
       // 行・項目のホバー（下地に白を重ねる。要素は動かさない）
@@ -210,10 +212,6 @@ export const semanticTokens = {
       // Label (グレー)
       labelBg: { value: '{colors.mist.75}' },
       labelText: { value: '{colors.mist.600}' },
-      // Outline
-      outlineBg: { value: '{colors.white}' },
-      outlineBorder: { value: '{colors.mist.300}' },
-      outlineText: { value: '{colors.gray.500}' },
     },
 
     // ========================================
@@ -461,7 +459,7 @@ export const semanticTokens = {
     },
     // ダイアログ
     dialog: {
-      default: { value: '0 8px 24px {colors.overlay.12}' },
+      default: { value: '0 30px 80px {colors.overlay.25}' },
     },
     // 入力フィールド（チェックボックス等）
     input: {

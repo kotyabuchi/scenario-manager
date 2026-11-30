@@ -129,12 +129,6 @@ export const card_keeper = css({
   overflowWrap: 'anywhere',
 });
 
-export const card_keeperInitial = css({
-  color: 'text.body',
-  fontSize: '[11px]',
-  fontWeight: 'bold',
-});
-
 export const card_duration = css({
   display: 'inline-flex',
   alignItems: 'center',

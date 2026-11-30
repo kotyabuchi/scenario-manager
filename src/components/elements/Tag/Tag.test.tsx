@@ -30,7 +30,7 @@ describe('Tag', () => {
     render(<Tag label="ホラー" color={color} />);
 
     expect(screen.getByText('ホラー').parentElement).toHaveClass(
-      pill({ shape: 'rounded', size: 'md', tone }),
+      pill({ size: 'md', tone }),
       { exact: true },
     );
   });

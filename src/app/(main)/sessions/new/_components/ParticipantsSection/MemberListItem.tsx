@@ -45,7 +45,9 @@ export const MemberListItem = ({
         <Avatar
           {...(user.image ? { src: user.image } : {})}
           alt={user.nickname}
-          size="sm"
+          size="md"
+          shape="square"
+          initial={Array.from(user.nickname)[0] ?? ''}
         />
         <div className={styles.memberItem_text}>
           <span className={styles.memberItem_nickname}>{user.nickname}</span>

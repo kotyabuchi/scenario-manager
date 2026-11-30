@@ -94,15 +94,9 @@ export const RecruitmentCard = <T extends string>({
             {keeperName ? (
               <div className={styles.card_keeper}>
                 <Avatar
-                  size="xs"
-                  fallback={
-                    <span
-                      aria-hidden="true"
-                      className={styles.card_keeperInitial}
-                    >
-                      {Array.from(keeperName)[0]}
-                    </span>
-                  }
+                  size="md"
+                  shape="square"
+                  initial={Array.from(keeperName)[0] ?? ''}
                 />
                 <span>GM {keeperName}</span>
               </div>

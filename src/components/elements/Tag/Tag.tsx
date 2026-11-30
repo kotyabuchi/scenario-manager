@@ -36,7 +36,7 @@ export const Tag = ({ label, color, size = 'md', className }: TagProps) => {
 
   if (isNil(colors)) {
     return (
-      <Pill tone="gray" shape="rounded" size={size} className={className}>
+      <Pill tone="gray" size={size} className={className}>
         {label}
       </Pill>
     );
@@ -48,13 +48,7 @@ export const Tag = ({ label, color, size = 'md', className }: TagProps) => {
   } as React.CSSProperties;
 
   return (
-    <Pill
-      tone="custom"
-      shape="rounded"
-      size={size}
-      style={style}
-      className={className}
-    >
+    <Pill tone="custom" size={size} style={style} className={className}>
       {label}
     </Pill>
   );

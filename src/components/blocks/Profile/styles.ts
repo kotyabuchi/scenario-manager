@@ -15,15 +15,6 @@ export const card_header = css({
   mb: '6',
 });
 
-export const card_avatar = css({
-  w: '32',
-  h: '32',
-  borderRadius: 'full',
-  borderWidth: 'medium',
-  borderStyle: 'solid',
-  borderColor: 'gray.200',
-});
-
 export const card_info = css({
   flex: '1',
 });

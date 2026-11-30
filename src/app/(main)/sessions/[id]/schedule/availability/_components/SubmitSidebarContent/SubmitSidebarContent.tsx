@@ -125,12 +125,9 @@ export const SubmitSidebarContent = ({
                   {index > 0 ? <hr className={styles.divider} /> : null}
                   <div className={styles.memberHeader}>
                     <Avatar
-                      size="sm"
-                      fallback={
-                        <span aria-hidden="true">
-                          {Array.from(member.userName)[0]}
-                        </span>
-                      }
+                      size="md"
+                      shape="square"
+                      initial={Array.from(member.userName)[0] ?? ''}
                     />
                     <span id={memberNameId} className={styles.memberName}>
                       {member.userName}

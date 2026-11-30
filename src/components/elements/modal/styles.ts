@@ -41,10 +41,8 @@ export const positioner = cva({
 export const content = cva({
   base: {
     bg: 'dialog.bg',
-    borderRadius: { base: 'xl', md: '2xl' },
-    borderWidth: 'hairline',
-    borderStyle: 'solid',
-    borderColor: 'border.paper',
+    borderTopRadius: { base: 'xl', md: '3xl-plus' },
+    borderBottomRadius: { base: 'xl', md: '3xl-plus' },
     boxShadow: 'dialog.default',
     outline: 'none',
     w: 'full',
@@ -69,7 +67,8 @@ export const content = cva({
     },
     mobileSheet: {
       true: {
-        borderRadius: { base: '[24px 24px 0 0]', md: '2xl' },
+        borderTopRadius: { base: '3xl' },
+        borderBottomRadius: { base: 'square' },
         maxH: { base: '[94dvh]', md: '[90dvh]' },
       },
     },
@@ -83,7 +82,7 @@ export const header = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  p: { base: '5', md: '6' },
+  p: { base: '5', md: '7' },
   flexShrink: '0',
 });
 
@@ -94,7 +93,7 @@ export const title = css({
 });
 
 export const body = css({
-  p: { base: '5', md: '6' },
+  p: { base: '5', md: '7' },
   color: 'dialog.content',
   overflowY: 'auto',
   minH: '0',
@@ -105,7 +104,7 @@ export const footer = css({
   display: 'flex',
   justifyContent: 'flex-end',
   gap: '2',
-  p: { base: '4', md: '6' },
+  p: { base: '4', md: '7' },
   flexShrink: '0',
   bg: 'dialog.bg',
 });
@@ -133,9 +132,9 @@ export const headerDanger = css({
   display: 'flex',
   alignItems: 'center',
   gap: '3',
-  p: { base: '4', md: '6' },
+  p: { base: '4', md: '7' },
   bg: 'error.default',
-  borderTopRadius: { base: 'lg', md: 'xl' },
+  borderTopRadius: { base: 'xl', md: '3xl-plus' },
 });
 
 export const titleDanger = css({

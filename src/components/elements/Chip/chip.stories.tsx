@@ -1,4 +1,8 @@
+import { fn } from 'storybook/test';
+
 import { Chip } from './Chip';
+
+import { css } from '@/styled-system/css';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -6,6 +10,7 @@ const meta: Meta<typeof Chip> = {
   title: 'UI/Chip',
   component: Chip,
   tags: ['autodocs'],
+  args: { onClick: fn() },
   argTypes: {
     label: {
       control: 'text',
@@ -14,11 +19,6 @@ const meta: Meta<typeof Chip> = {
     selected: {
       control: 'boolean',
       description: '選択状態',
-    },
-    size: {
-      control: 'select',
-      options: ['sm', 'md', 'lg'],
-      description: 'サイズ',
     },
     removable: {
       control: 'boolean',
@@ -35,6 +35,13 @@ export default meta;
 
 type Story = StoryObj<typeof Chip>;
 
+const chipGroup = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: '2',
+});
+
 /**
  * デフォルト
  */
@@ -42,7 +49,6 @@ export const Default: Story = {
   args: {
     label: 'CoC7版',
     selected: false,
-    size: 'md',
   },
 };
 
@@ -53,19 +59,19 @@ export const Selected: Story = {
   args: {
     label: 'CoC7版',
     selected: true,
-    size: 'md',
   },
 };
 
 /**
- * サイズバリエーション
+ * 通常・選択中・無効・削除可
  */
-export const Sizes: Story = {
+export const States: Story = {
   render: () => (
-    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-      <Chip label="Small" size="sm" />
-      <Chip label="Medium" size="md" />
-      <Chip label="Large" size="lg" />
+    <div className={chipGroup}>
+      <Chip label="通常" />
+      <Chip label="選択中" selected />
+      <Chip label="無効" disabled />
+      <Chip label="削除可" removable />
     </div>
   ),
 };
@@ -95,7 +101,7 @@ export const Disabled: Story = {
  */
 export const SelectableGroup: Story = {
   render: () => (
-    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+    <div className={chipGroup}>
       <Chip label="ホラー" selected />
       <Chip label="ファンタジー" />
       <Chip label="SF" />
@@ -110,7 +116,7 @@ export const SelectableGroup: Story = {
  */
 export const RemovableGroup: Story = {
   render: () => (
-    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+    <div className={chipGroup}>
       <Chip label="ホラー" removable />
       <Chip label="初心者向け" removable />
       <Chip label="1時間以内" removable />

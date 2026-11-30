@@ -188,7 +188,9 @@ export const MemberSearchInput = ({
               <Avatar
                 {...(user.image ? { src: user.image } : {})}
                 alt={user.nickname}
-                size="sm"
+                size="md"
+                shape="square"
+                initial={Array.from(user.nickname)[0] ?? ''}
               />
               <div className={styles.memberSearch_itemText}>
                 <span className={styles.memberSearch_nickname}>
