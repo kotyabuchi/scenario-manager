@@ -26,3 +26,7 @@ export const Voted: Story = {
 export const ZeroVotes: Story = {
   args: { initialVoteCount: 0 },
 };
+
+export const Large: Story = {
+  args: { size: 'large', initialHasVoted: true },
+};

@@ -6,17 +6,11 @@ import type { Locator, Page } from '@playwright/test';
  * フィードバック詳細ページのPage Object
  */
 export class FeedbackDetailPage extends BasePage {
-  readonly backButton: Locator;
+  readonly backLink: Locator;
   readonly heading: Locator;
-  readonly categoryBadge: Locator;
-  readonly statusBadge: Locator;
   readonly voteButton: Locator;
   readonly voteCount: Locator;
-  readonly description: Locator;
-  readonly commentSection: Locator;
   readonly commentInput: Locator;
-  readonly commentSubmitButton: Locator;
-  readonly commentList: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -25,22 +19,19 @@ export class FeedbackDetailPage extends BasePage {
       name: 'フィードバック詳細',
       exact: true,
     });
-    this.backButton = detail.getByRole('link', { name: '戻る' });
+    this.backLink = page
+      .getByRole('link', { name: '一覧へ', exact: true })
+      .filter({ visible: true });
     this.heading = detail.getByRole('heading', { level: 1 });
-    this.categoryBadge = detail.locator('[class*="categoryBadge"]').first();
-    this.statusBadge = detail.locator('[class*="statusBadge"]').first();
-    this.voteButton = detail.getByRole('button', { name: /投票/ });
-    // 投票数は投票ボタン内の aria-live span（PandaCSSアトミッククラスのため class 一致は使わない）
-    this.voteCount = this.voteButton.locator('[aria-live="polite"]');
-    this.description = detail.locator('[class*="detailBody"]');
-    this.commentSection = detail
-      .getByRole('region')
-      .filter({ hasText: 'コメント' });
-    this.commentInput = detail.getByPlaceholder(/議論に参加/);
-    this.commentSubmitButton = detail.getByRole('button', {
-      name: 'コメントする',
+    this.voteButton = detail.getByRole('button', {
+      name: '投票する',
+      exact: true,
     });
-    this.commentList = detail.locator('[class*="commentList"]');
+    this.voteCount = this.voteButton.locator('[aria-live="polite"]');
+    this.commentInput = detail.getByRole('textbox', {
+      name: 'コメント',
+      exact: true,
+    });
   }
 
   async goto(feedbackId: string) {

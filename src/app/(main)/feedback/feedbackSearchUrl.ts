@@ -6,6 +6,10 @@ export const FEEDBACK_PAGE_SIZE = 20;
 export const buildFeedbackIndexHref = (search: string) =>
   search ? (`/feedback?${search.slice(1)}` as const) : '/feedback';
 
+/** 一覧の検索条件を詳細の URL に引き継ぐ。 */
+export const buildFeedbackDetailHref = (feedbackId: string, search: string) =>
+  `/feedback/${feedbackId}${search}` as const;
+
 /** preload とクライアントの検索で共通の API URL を使う。 */
 export const buildFeedbackSearchUrl = (
   {

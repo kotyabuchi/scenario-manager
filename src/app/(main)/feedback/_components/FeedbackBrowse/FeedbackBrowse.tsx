@@ -3,8 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { MagnifyingGlass, Plus } from '@phosphor-icons/react/ssr';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useQueryStates } from 'nuqs';
 import { isNil } from 'ramda';
 
@@ -13,7 +12,7 @@ import {
   feedbackListKey,
   feedbackListQueryOptions,
 } from '../../feedbackQueries';
-import { buildFeedbackIndexHref } from '../../feedbackSearchUrl';
+import { buildFeedbackDetailHref } from '../../feedbackSearchUrl';
 import {
   DEFAULT_FEEDBACK_FILTERS,
   getActiveFeedbackFilterCount,
@@ -21,6 +20,8 @@ import {
   serializeFeedbackSearchParams,
 } from '../../searchParams';
 import { FeedbackCard } from '../FeedbackCard';
+import { FeedbackCompactList } from '../FeedbackCompactList';
+import { FEEDBACK_SORT_LABELS } from '../FeedbackCompactList/filterSummary';
 import { FeedbackFilters } from '../FeedbackFilters';
 import * as styles from './styles';
 
@@ -36,13 +37,15 @@ import { Input } from '@/components/elements/input/input';
 import { ToggleGroup } from '@/components/elements/toggle-group/toggle-group';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 
-import type { FeedbackCounts, FeedbackSortOption } from '../../interface';
+import type { FeedbackCounts } from '../../interface';
 
-const SORT_OPTIONS = [
-  { value: 'votes', item: '投票数順', label: '投票数順' },
-  { value: 'newest', item: '新着順', label: '新着順' },
-  { value: 'comments', item: 'コメント数順', label: 'コメント数順' },
-] satisfies { value: FeedbackSortOption; item: string; label: string }[];
+const SORT_OPTIONS = (['votes', 'newest', 'comments'] as const).map(
+  (value) => ({
+    value,
+    item: FEEDBACK_SORT_LABELS[value],
+    label: FEEDBACK_SORT_LABELS[value],
+  }),
+);
 
 const SEARCH_DEBOUNCE_MS = 400;
 
@@ -59,6 +62,7 @@ export const FeedbackBrowse = ({
   fetcher,
 }: FeedbackBrowseProps) => {
   const headingId = useId();
+  const pathname = usePathname();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { isDetailOpen, isListVisible, isWide } = useTwoPaneState();
@@ -99,6 +103,32 @@ export const FeedbackBrowse = ({
 
   if (!isListVisible) return null;
 
+  const listQuery = serializeFeedbackSearchParams(params);
+  const feedbacks = data?.pages.flatMap((page) => page.feedbacks) ?? [];
+  const isLoading = isFetching || isPending || q !== params.q;
+  const hasError = isError && !isLoading;
+  const handleLoadMore = () => void fetchNextPage({ cancelRefetch: false });
+  const handleRetry = () =>
+    void (isFetchNextPageError
+      ? fetchNextPage({ cancelRefetch: false })
+      : refetch({ cancelRefetch: false }));
+
+  if (isDetailOpen) {
+    const selectedFeedbackId = pathname?.split('/')[2];
+    return (
+      <FeedbackCompactList
+        feedbacks={feedbacks}
+        {...(selectedFeedbackId ? { selectedFeedbackId } : {})}
+        listQuery={listQuery}
+        filters={params}
+        isLoading={isLoading}
+        isLoadingMore={isFetchingNextPage}
+        {...(hasNextPage ? { onLoadMore: handleLoadMore } : {})}
+        {...(hasError ? { onRetry: handleRetry } : {})}
+      />
+    );
+  }
+
   const activeFilterCount = getActiveFeedbackFilterCount(params);
   const filters = {
     counts,
@@ -106,11 +136,8 @@ export const FeedbackBrowse = ({
     onChange: setParams,
     onClear: () => void setParams(DEFAULT_FEEDBACK_FILTERS),
   };
-  const listQuery = serializeFeedbackSearchParams(params);
   const lastPage = data?.pages.at(-1);
   const totalCount = lastPage?.totalCount;
-  const feedbacks = data?.pages.flatMap((page) => page.feedbacks) ?? [];
-  const isLoading = isFetching || isPending || q !== params.q;
   const isSettled = !isLoading && !isError;
   const hasNoPosts = counts?.total === 0;
 
@@ -120,8 +147,8 @@ export const FeedbackBrowse = ({
   };
 
   return (
-    <div className={isDetailOpen ? undefined : styles.layout}>
-      {!isDetailOpen && isWide !== false ? (
+    <div className={styles.layout}>
+      {isWide !== false ? (
         <div className={styles.filterColumn}>
           <FeedbackFilters {...filters} />
         </div>
@@ -130,102 +157,74 @@ export const FeedbackBrowse = ({
         <div className={styles.content}>
           <BrowsePanelHeader
             id={headingId}
-            level={isDetailOpen ? 'h2' : 'h1'}
+            level="h1"
             layout="list"
-            title={isDetailOpen ? '投稿一覧' : 'みんなのフィードバック'}
-            {...(isDetailOpen
-              ? {
-                  actions: (
-                    <Link
-                      href={buildFeedbackIndexHref(listQuery)}
-                      scroll={false}
-                    >
-                      一覧へ
-                    </Link>
-                  ),
-                }
-              : {
-                  description: '投票の多い声から優先して対応します',
-                  actions: (
-                    <Button
-                      type="button"
-                      status="primary"
-                      size="sm"
-                      onClick={() => setIsModalOpen(true)}
-                    >
-                      <Plus size={16} weight="bold" aria-hidden="true" />
-                      新規投稿
-                    </Button>
-                  ),
-                })}
-          />
-          {!isDetailOpen ? (
-            <>
-              <div className={styles.controls}>
-                {canUseSheet ? (
-                  <div className={styles.narrowOnly}>
-                    <FilterSheet
-                      activeFilterCount={activeFilterCount}
-                      totalCount={totalCount ?? 0}
-                      open={isSheetOpen}
-                      onOpenChange={setIsSheetOpen}
-                      triggerAppearance="simple"
-                    >
-                      <FeedbackFilters {...filters} variant="sheet" />
-                    </FilterSheet>
-                  </div>
-                ) : null}
-                <ToggleGroup
-                  aria-label="並び替え"
-                  className={styles.sort}
-                  items={SORT_OPTIONS}
-                  value={params.sort}
-                  onValueChange={({ value }) => {
-                    const option = SORT_OPTIONS.find(
-                      (item) => item.value === value,
-                    );
-                    if (!isNil(option)) void setParams({ sort: option.value });
-                  }}
-                />
-              </div>
-              <Input
-                type="search"
-                appearance="onPanel"
-                aria-label="フィードバックを検索"
-                placeholder="同じ要望がないか探す"
-                value={params.q}
-                onChange={(event) =>
-                  void setParams(
-                    { q: event.target.value },
-                    { history: 'replace' },
-                  )
-                }
-                prefix={<MagnifyingGlass size={16} aria-hidden="true" />}
-                suffix={
-                  <span className={styles.count} aria-live="polite">
-                    {isNil(totalCount) ? null : `${totalCount}件`}
-                  </span>
-                }
-              />
-              <FeedbackModal
-                open={isModalOpen}
-                onOpenChange={({ open }) => setIsModalOpen(open)}
-                onSuccess={handlePostSuccess}
-              />
-            </>
-          ) : null}
-          {isError && !isLoading ? (
-            <div role="alert" className={styles.notice}>
-              <p>一覧を取得できませんでした。もう一度お試しください。</p>
+            title="みんなのフィードバック"
+            description="投票の多い声から優先して対応します"
+            actions={
               <Button
                 type="button"
+                status="primary"
                 size="sm"
-                onClick={() =>
-                  void (isFetchNextPageError
-                    ? fetchNextPage({ cancelRefetch: false })
-                    : refetch({ cancelRefetch: false }))
-                }
+                onClick={() => setIsModalOpen(true)}
               >
+                <Plus size={16} weight="bold" aria-hidden="true" />
+                新規投稿
+              </Button>
+            }
+          />
+          <div className={styles.controls}>
+            {canUseSheet ? (
+              <div className={styles.narrowOnly}>
+                <FilterSheet
+                  activeFilterCount={activeFilterCount}
+                  totalCount={totalCount ?? 0}
+                  open={isSheetOpen}
+                  onOpenChange={setIsSheetOpen}
+                  triggerAppearance="simple"
+                >
+                  <FeedbackFilters {...filters} variant="sheet" />
+                </FilterSheet>
+              </div>
+            ) : null}
+            <ToggleGroup
+              aria-label="並び替え"
+              className={styles.sort}
+              items={SORT_OPTIONS}
+              value={params.sort}
+              onValueChange={({ value }) => {
+                const option = SORT_OPTIONS.find(
+                  (item) => item.value === value,
+                );
+                if (!isNil(option)) void setParams({ sort: option.value });
+              }}
+            />
+          </div>
+          <Input
+            type="search"
+            appearance="onPanel"
+            aria-label="フィードバックを検索"
+            placeholder="同じ要望がないか探す"
+            value={params.q}
+            onChange={(event) =>
+              void setParams({ q: event.target.value }, { history: 'replace' })
+            }
+            prefix={<MagnifyingGlass size={16} aria-hidden="true" />}
+            suffix={
+              <span className={styles.count} aria-live="polite">
+                {isNil(totalCount) ? null : `${totalCount}件`}
+              </span>
+            }
+          />
+          <FeedbackModal
+            open={isModalOpen}
+            onOpenChange={({ open }) => setIsModalOpen(open)}
+            onSuccess={handlePostSuccess}
+          />
+          {hasError ? (
+            <div role="alert" className={styles.notice}>
+              <p>一覧を取得できませんでした。もう一度お試しください。</p>
+              <Button type="button" size="sm" onClick={handleRetry}>
                 再試行
               </Button>
             </div>
@@ -254,7 +253,7 @@ export const FeedbackBrowse = ({
                   key={feedback.feedbackId}
                   feedback={feedback}
                   viewerId={lastPage?.userId ?? null}
-                  href={`/feedback/${feedback.feedbackId}${listQuery}`}
+                  href={buildFeedbackDetailHref(feedback.feedbackId, listQuery)}
                 />
               ))}
             </div>
@@ -266,7 +265,7 @@ export const FeedbackBrowse = ({
           ) : null}
           {hasNextPage ? (
             <SessionLoadMore
-              onClick={() => void fetchNextPage({ cancelRefetch: false })}
+              onClick={handleLoadMore}
               disabled={isLoading}
               isLoading={isFetchingNextPage}
             />

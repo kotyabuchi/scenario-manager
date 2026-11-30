@@ -1,188 +1,116 @@
-import { PageStoryFrame } from '../../../../../.storybook/components/PageStoryFrame';
+import { FeedbackStoryFrame } from '../__mocks__/FeedbackStoryFrame';
 import {
-  mockComments,
-  mockFeedbackDetail,
-  mockMergedFeedbackDetail,
-} from '../_components/_mocks';
-import { ActionSection } from './_components/ActionSection';
-import { AdminSection } from './_components/AdminSection';
-import { CommentSection } from './_components/CommentSection';
-import { FeedbackDetailContent } from './_components/FeedbackDetailContent';
-import * as styles from './styles';
-
-import { PageHeader } from '@/components/blocks/PageHeader/PageHeader';
+  authorFeedback,
+  feedbackCounts,
+  feedbackViewerId,
+  fetchStoryFeedbacks,
+} from '../__mocks__/feedbackMocks';
+import { mockComments, mockFeedbackDetail } from '../_components/_mocks';
+import { FeedbackBrowse } from '../_components/FeedbackBrowse';
+import { FeedbackDetail } from './_components/FeedbackDetail';
 
 import type { Meta, StoryObj } from '@storybook/react';
-import type { Route } from 'next';
-import type { FeedbackDetail } from '../interface';
-
-const mockUser = {
-  userId: '01JUSER00000000000000000001',
-  discordId: '123456789',
-  nickname: 'テストユーザー',
-  avatar: null,
-  role: 'MEMBER' as const,
-};
-
-type FeedbackDetailPageProps = {
-  feedback: FeedbackDetail;
-  isAuthor: boolean;
-  isModerator: boolean;
-  isLoggedIn: boolean;
-};
-
-/**
- * フィードバック詳細ページの全体レイアウト。
- * page.tsx (Server Component) が組み立てる構成を再現。
- */
-const FeedbackDetailPageLayout = ({
-  feedback,
-  isAuthor,
-  isModerator,
-  isLoggedIn,
-}: FeedbackDetailPageProps) => (
-  <>
-    <PageHeader backHref={'/feedback' as Route} title="フィードバック詳細" />
-    <div className={styles.pageContainer}>
-      <div className={styles.mainContent}>
-        <FeedbackDetailContent feedback={feedback} />
-
-        <ActionSection
-          feedbackId={feedback.feedbackId}
-          isAuthor={isAuthor}
-          status={feedback.status}
-          feedback={{
-            category: feedback.category,
-            title: feedback.title,
-            description: feedback.description,
-          }}
-        />
-
-        {isModerator && (
-          <AdminSection
-            feedbackId={feedback.feedbackId}
-            currentStatus={feedback.status}
-            currentPriority={feedback.priority}
-            currentAdminNote={feedback.adminNote}
-          />
-        )}
-
-        <CommentSection
-          feedbackId={feedback.feedbackId}
-          comments={feedback.comments}
-          isLoggedIn={isLoggedIn}
-        />
-      </div>
-    </div>
-  </>
-);
 
 const meta = {
   title: 'Pages/Feedback/詳細',
-  component: FeedbackDetailPageLayout,
+  component: FeedbackDetail,
   parameters: {
     layout: 'fullscreen',
     nextjs: {
       appDirectory: true,
-      navigation: { pathname: '/feedback/01ARZ3NDEKTSV4RRFFQ69G5FAV' },
+      navigation: { pathname: `/feedback/${mockFeedbackDetail.feedbackId}` },
     },
   },
+  args: {
+    feedback: { ...mockFeedbackDetail, mergedFeedbacks: [] },
+    isAuthor: false,
+    isModerator: false,
+    isLoggedIn: true,
+    listQuery: '',
+  },
   decorators: [
-    (Story, context) => (
-      <PageStoryFrame user={context.args.isLoggedIn ? mockUser : null}>
+    (Story, { args }) => (
+      <FeedbackStoryFrame
+        searchParams={args.listQuery}
+        user={{
+          userId: feedbackViewerId,
+          discordId: '100000000',
+          nickname: args.isModerator ? '運営' : 'GM太郎',
+          avatar: null,
+          role: args.isModerator ? 'MODERATOR' : 'MEMBER',
+        }}
+        list={
+          <FeedbackBrowse
+            viewerId={feedbackViewerId}
+            counts={feedbackCounts}
+            fetcher={fetchStoryFeedbacks}
+          />
+        }
+      >
         <Story />
-      </PageStoryFrame>
+      </FeedbackStoryFrame>
     ),
   ],
-} satisfies Meta<typeof FeedbackDetailPageLayout>;
+  globals: { viewport: { value: 'desktop1920', isRotated: false } },
+} satisfies Meta<typeof FeedbackDetail>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** 管理者として閲覧（全セクション表示） */
-export const AsModerator: Story = {
-  args: {
-    feedback: mockFeedbackDetail,
-    isAuthor: false,
-    isModerator: true,
-    isLoggedIn: true,
-  },
-};
-
-/** 投稿者として閲覧（編集・削除ボタン表示） */
 export const AsAuthor: Story = {
+  name: '作者',
   args: {
-    feedback: {
-      ...mockFeedbackDetail,
-      status: 'NEW',
-    },
     isAuthor: true,
-    isModerator: false,
-    isLoggedIn: true,
+    feedback: {
+      ...authorFeedback,
+      comments: mockComments.slice(0, 1).map((comment) => ({
+        ...comment,
+        feedbackId: authorFeedback.feedbackId,
+      })),
+      updatedAt: authorFeedback.createdAt,
+      mergedFeedbacks: [],
+    },
+  },
+  parameters: {
+    nextjs: {
+      appDirectory: true,
+      navigation: { pathname: `/feedback/${authorFeedback.feedbackId}` },
+    },
   },
 };
 
-/** 一般ユーザーとして閲覧 */
-export const AsUser: Story = {
-  args: {
-    feedback: mockFeedbackDetail,
-    isAuthor: false,
-    isModerator: false,
-    isLoggedIn: true,
-  },
-};
+export const AsUser: Story = { name: '他の人' };
 
-/** 未ログインユーザー（コメント投稿不可） */
-export const AsGuest: Story = {
+export const AsModerator: Story = {
+  name: '運営',
   args: {
+    isModerator: true,
     feedback: {
       ...mockFeedbackDetail,
-      hasVoted: false,
-      voteCount: 10,
+      mergedFeedbacks: [],
+      adminNote: '次のアップデートで対応予定です。',
     },
-    isAuthor: false,
-    isModerator: false,
-    isLoggedIn: false,
   },
 };
 
-/** 統合済みフィードバック */
 export const MergedFeedback: Story = {
-  args: {
-    feedback: mockMergedFeedbackDetail,
-    isAuthor: false,
-    isModerator: true,
-    isLoggedIn: true,
-  },
+  name: '統合あり',
+  args: { feedback: mockFeedbackDetail },
 };
 
-/** コメントなし */
 export const NoComments: Story = {
+  name: 'コメントなし',
   args: {
     feedback: {
       ...mockFeedbackDetail,
       commentCount: 0,
       comments: [],
+      mergedFeedbacks: [],
     },
-    isAuthor: false,
-    isModerator: true,
-    isLoggedIn: true,
   },
 };
 
-/** 不具合（対応中） */
-export const BugInProgress: Story = {
-  args: {
-    feedback: {
-      ...mockFeedbackDetail,
-      category: 'BUG',
-      status: 'IN_PROGRESS',
-      title: 'シナリオ検索でタグフィルタが正しく動作しない',
-      comments: mockComments.slice(0, 1),
-      commentCount: 1,
-    },
-    isAuthor: false,
-    isModerator: true,
-    isLoggedIn: true,
-  },
+export const Mobile: Story = {
+  name: 'スマホ',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };

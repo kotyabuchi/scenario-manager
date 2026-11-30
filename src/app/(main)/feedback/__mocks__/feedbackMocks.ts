@@ -29,6 +29,20 @@ export const exampleFeedback: FeedbackWithUser = {
   mergedIntoId: null,
 };
 
+export const authorFeedback: FeedbackWithUser = {
+  ...exampleFeedback,
+  feedbackId: '01ARZ3NDEKTSV4RRFFQ69G5FAY',
+  title: 'スケジュールを15分単位で提出したい',
+  description: '30分単位だと、21:15から参加できる卓で困ります。',
+  status: 'NEW',
+  createdAt: '2026-11-26T01:00:00Z',
+  voteCount: 6,
+  commentCount: 1,
+  hasVoted: true,
+  userId: feedbackViewerId,
+  user: { userId: feedbackViewerId, nickname: 'GM太郎', image: null },
+};
+
 const feedbacks: FeedbackWithUser[] = [
   exampleFeedback,
   {
@@ -59,19 +73,7 @@ const feedbacks: FeedbackWithUser[] = [
     userId: 'user-shiori',
     user: { userId: 'user-shiori', nickname: 'しおり', image: null },
   },
-  {
-    ...exampleFeedback,
-    feedbackId: '01ARZ3NDEKTSV4RRFFQ69G5FAY',
-    title: 'スケジュールを15分単位で提出したい',
-    description: '30分単位だと、21:15から参加できる卓で困ります。',
-    status: 'NEW',
-    createdAt: '2026-11-26T01:00:00Z',
-    voteCount: 6,
-    commentCount: 1,
-    hasVoted: true,
-    userId: feedbackViewerId,
-    user: { userId: feedbackViewerId, nickname: 'GM太郎', image: null },
-  },
+  authorFeedback,
   {
     ...exampleFeedback,
     feedbackId: '01ARZ3NDEKTSV4RRFFQ69G5FAZ',

@@ -8,13 +8,6 @@ const meta = {
   parameters: {
     layout: 'padded',
   },
-  decorators: [
-    (Story) => (
-      <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-        <Story />
-      </div>
-    ),
-  ],
 } satisfies Meta<typeof AdminSection>;
 
 export default meta;

@@ -9,6 +9,7 @@ import { FeedbackPage } from '../pages/feedback-page';
  */
 test.describe('フィードバック詳細', () => {
   let detailPage: FeedbackDetailPage;
+  let selectedTitle: string;
 
   test.beforeEach(async ({ page }) => {
     // 一覧から最初のカードをクリックして詳細に遷移
@@ -21,19 +22,20 @@ test.describe('フィードバック詳細', () => {
       test.skip();
       return;
     }
+    selectedTitle = await listPage.getCardLink().innerText();
     await listPage.clickCard(0);
 
     detailPage = new FeedbackDetailPage(page);
   });
 
-  test('戻るボタンが表示される', async () => {
-    await expect(detailPage.backButton).toBeVisible();
+  test('「一覧へ」リンクが1件表示される', async () => {
+    await expect(detailPage.backLink).toHaveCount(1);
+    await expect(detailPage.backLink).toBeVisible();
   });
 
-  test('タイトルが表示される', async () => {
+  test('選択した投稿のタイトルが見出しに表示される', async () => {
     await expect(detailPage.heading).toBeVisible();
-    const text = await detailPage.heading.textContent();
-    expect(text?.length).toBeGreaterThan(0);
+    await expect(detailPage.heading).toHaveText(selectedTitle);
   });
 
   test('投票ボタンが表示される', async () => {
@@ -49,8 +51,8 @@ test.describe('フィードバック詳細', () => {
     await expect(detailPage.commentInput).toBeVisible();
   });
 
-  test('戻るボタンで一覧に戻れる', async ({ page }) => {
-    await detailPage.backButton.click();
+  test('「一覧へ」リンクで一覧に戻れる', async ({ page }) => {
+    await detailPage.backLink.click();
     await page.waitForLoadState('domcontentloaded');
     await expect(page).toHaveURL(/\/feedback$/);
   });
