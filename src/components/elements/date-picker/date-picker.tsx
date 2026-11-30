@@ -11,6 +11,10 @@ import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
+import { datePickerControl } from '@/styled-system/recipes';
+
+import type { ControlSize, FieldFocusStyle } from '@/styles/recipes/input';
+
 // Ark UI DatePickerからparseDate関数をre-export
 export { parseDate } from '@ark-ui/react/date-picker';
 
@@ -37,6 +41,10 @@ type DatePickerProps = {
   locale?: string;
   /** カレンダーをポータルで描画するか。ダイアログ内では false を指定する。 */
   portalled?: boolean;
+  /** 高さと角丸の段。既定は md。 */
+  size?: ControlSize;
+  /** リングに加えてフォーカス時に線と背景を変える場合は field。 */
+  focusStyle?: FieldFocusStyle;
 } & Omit<DatePickerRootProps, 'value' | 'onValueChange'>;
 
 /**
@@ -62,11 +70,14 @@ export const DatePicker = ({
   disabled,
   name,
   id,
+  ids,
   min,
   max,
   selectionMode = 'single',
   locale = 'ja-JP',
   portalled = true,
+  size,
+  focusStyle,
   ...rest
 }: DatePickerProps) => {
   return (
@@ -75,6 +86,7 @@ export const DatePicker = ({
       onValueChange={onValueChange}
       disabled={disabled}
       name={name}
+      ids={id && !ids?.input ? { ...ids, input: () => id } : ids}
       min={min}
       max={max}
       selectionMode={selectionMode}
@@ -83,9 +95,10 @@ export const DatePicker = ({
       {...(portalled ? {} : { positioning: { strategy: 'fixed' as const } })}
       {...rest}
     >
-      <ArkDatePicker.Control className={styles.datePicker_control}>
+      <ArkDatePicker.Control
+        className={datePickerControl({ size, focusStyle })}
+      >
         <ArkDatePicker.Input
-          id={id}
           placeholder={placeholder}
           className={styles.datePicker_input}
         />

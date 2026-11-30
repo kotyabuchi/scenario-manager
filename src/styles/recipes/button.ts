@@ -79,9 +79,9 @@ export const button = defineRecipe({
     /** サイズ */
     size: {
       xs: {
-        h: 'button.xs',
-        minW: 'button.xs',
-        borderRadius: 'button.xs',
+        h: 'control.xs',
+        minW: 'control.xs',
+        borderRadius: 'control.xs',
         fontSize: 'sm',
         px: '3',
         '& :where(svg)': {
@@ -90,9 +90,9 @@ export const button = defineRecipe({
         },
       },
       sm: {
-        h: 'button.sm',
-        minW: 'button.sm',
-        borderRadius: 'button.sm',
+        h: 'control.sm',
+        minW: 'control.sm',
+        borderRadius: 'control.sm',
         fontSize: 'sm',
         px: '4',
         '& :where(svg)': {
@@ -101,9 +101,9 @@ export const button = defineRecipe({
         },
       },
       md: {
-        h: 'button.md',
-        minW: 'button.md',
-        borderRadius: 'button.md',
+        h: 'control.md',
+        minW: 'control.md',
+        borderRadius: 'control.md',
         fontSize: 'sm',
         px: '5',
         '& :where(svg)': {
@@ -112,9 +112,9 @@ export const button = defineRecipe({
         },
       },
       lg: {
-        h: 'button.lg',
-        minW: 'button.lg',
-        borderRadius: 'button.lg',
+        h: 'control.lg',
+        minW: 'control.lg',
+        borderRadius: 'control.lg',
         fontSize: 'sm',
         px: '5',
         '& :where(svg)': {

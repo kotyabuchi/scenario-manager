@@ -3395,100 +3395,100 @@
           "args": {
             "disabled": false,
             "multiple": false,
-            "variant": "ghost"
+            "variant": "subtle"
           },
           "bindings": {
-            "fills/0/color": "colors.transparent"
+            "fills/0/color": "colors.bg.sunken"
           },
           "designProperties": {
             "state": "default",
-            "variant": "ghost"
+            "variant": "subtle"
           },
-          "id": "ghost-default",
+          "id": "subtle-default",
           "selectLabels": [],
           "state": "rest",
           "storyId": "ui-select--default",
-          "textToken": "colors.input.text"
+          "textToken": "colors.button.subtleText"
         },
         {
           "args": {
             "disabled": false,
             "multiple": false,
-            "variant": "ghost"
+            "variant": "subtle"
           },
           "bindings": {
-            "fills/0/color": "colors.gray.100"
+            "fills/0/color": "colors.card.bg"
           },
           "designProperties": {
             "state": "hover",
-            "variant": "ghost"
+            "variant": "subtle"
           },
-          "id": "ghost-hover",
+          "id": "subtle-hover",
           "selectLabels": [],
           "state": "hover",
           "storyId": "ui-select--default",
-          "textToken": "colors.input.text"
+          "textToken": "colors.button.subtleText"
         },
         {
           "args": {
             "disabled": true,
             "multiple": false,
-            "variant": "ghost"
+            "variant": "subtle"
           },
           "bindings": {
-            "fills/0/color": "colors.transparent",
+            "fills/0/color": "colors.bg.sunken",
             "opacity": "opacity.disabled"
           },
           "designProperties": {
             "state": "disabled",
-            "variant": "ghost"
+            "variant": "subtle"
           },
-          "id": "ghost-disabled",
+          "id": "subtle-disabled",
           "selectLabels": [],
           "state": "rest",
           "storyId": "ui-select--default",
-          "textToken": "colors.input.text"
+          "textToken": "colors.button.subtleText"
         },
         {
           "args": {
             "disabled": false,
             "multiple": false,
-            "variant": "ghost"
+            "variant": "subtle"
           },
           "bindings": {
-            "fills/0/color": "colors.transparent"
+            "fills/0/color": "colors.bg.sunken"
           },
           "designProperties": {
             "state": "selected",
-            "variant": "ghost"
+            "variant": "subtle"
           },
-          "id": "ghost-selected",
+          "id": "subtle-selected",
           "selectLabels": ["クトゥルフ神話TRPG 第7版"],
           "state": "rest",
           "storyId": "ui-select--default",
-          "textToken": "colors.input.text"
+          "textToken": "colors.button.subtleText"
         },
         {
           "args": {
             "disabled": false,
             "multiple": true,
-            "variant": "ghost"
+            "variant": "subtle"
           },
           "bindings": {
-            "fills/0/color": "colors.transparent"
+            "fills/0/color": "colors.bg.sunken"
           },
           "designProperties": {
             "state": "multiple",
-            "variant": "ghost"
+            "variant": "subtle"
           },
-          "id": "ghost-multiple",
+          "id": "subtle-multiple",
           "selectLabels": [
             "クトゥルフ神話TRPG 第7版",
             "ダンジョンズ＆ドラゴンズ 5版"
           ],
           "state": "rest",
           "storyId": "ui-select--default",
-          "textToken": "colors.input.text"
+          "textToken": "colors.button.subtleText"
         },
         {
           "args": {

@@ -182,7 +182,6 @@ export const BasicInfoEditForm = ({
       </FormField>
 
       <FormField
-        id="maxParticipantCount"
         label="参加上限数"
         error={errors.maxParticipantCount}
         hint="0 = 制限なし"
@@ -193,7 +192,7 @@ export const BasicInfoEditForm = ({
             control={control}
             render={({ field }) => (
               <NumberInput
-                id="maxParticipantCount"
+                aria-label="参加上限数"
                 value={field.value != null ? String(field.value) : ''}
                 onValueChange={(d) => {
                   field.onChange(

@@ -154,12 +154,6 @@ export const form_scheduleRangeSeparator = css({
   color: 'text.secondary',
 });
 
-export const form_scheduleInput = css({
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  transitionTimingFunction: 'ease-out',
-});
-
 export const form_scheduleRemoveWrap = css({
   display: 'inline-flex',
   alignItems: 'center',

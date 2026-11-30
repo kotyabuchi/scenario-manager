@@ -2,6 +2,8 @@ import { useState } from 'react';
 
 import { NumberInput } from './number-input';
 
+import { Grid, VStack } from '@/styled-system/jsx';
+
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta: Meta<typeof NumberInput> = {
@@ -9,6 +11,9 @@ const meta: Meta<typeof NumberInput> = {
   component: NumberInput,
   tags: ['autodocs'],
   argTypes: {
+    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg'] },
+    focusStyle: { control: 'select', options: ['ring', 'field'] },
+    layout: { control: 'select', options: ['stacked', 'stepper'] },
     min: {
       control: 'number',
       description: '最小値',
@@ -152,4 +157,27 @@ export const FeeInput: Story = {
       </div>
     );
   },
+};
+
+export const SizesAndVariants: Story = {
+  render: () => (
+    <Grid columns={{ base: 1, md: 2 }} gap="3">
+      {(['stacked', 'stepper'] as const).map((layout) => (
+        <VStack key={layout} alignItems="stretch" gap="3">
+          {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
+            <NumberInput
+              key={size}
+              defaultValue="2"
+              min={1}
+              max={5}
+              size={size}
+              layout={layout}
+              focusStyle={size === 'lg' ? 'field' : 'ring'}
+              label={layout + ' / ' + size}
+            />
+          ))}
+        </VStack>
+      ))}
+    </Grid>
+  ),
 };

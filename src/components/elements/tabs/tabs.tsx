@@ -4,6 +4,10 @@ import { Tabs as ArkTabs } from '@ark-ui/react/tabs';
 
 import * as styles from './styles';
 
+import { tabs } from '@/styled-system/recipes';
+
+import type { ControlSize } from '@/styles/recipes/input';
+
 export type TabItem = {
   /**
    * タブの値（識別子）
@@ -47,6 +51,10 @@ export type TabsProps = {
    * @default 'default'
    */
   variant?: 'default' | 'underline' | 'segmented';
+  /** セグメントのサイズ */
+  size?: ControlSize;
+  /** セグメントの選択中のタブに付ける影 */
+  selectionShadow?: 'raised' | 'none';
 
   /**
    * タブアイテムの配列
@@ -82,10 +90,18 @@ export const Tabs = ({
   defaultValue,
   onValueChange,
   variant = 'default',
+  size = 'xs',
+  selectionShadow = 'raised',
   items,
   listLabel,
   className,
 }: TabsProps) => {
+  const isSegmented = variant === 'segmented';
+  const classes = tabs({
+    variant,
+    size: isSegmented ? size : undefined,
+    selectionShadow: isSegmented ? selectionShadow : undefined,
+  });
   return (
     <ArkTabs.Root
       value={value}
@@ -94,16 +110,13 @@ export const Tabs = ({
       className={`${styles.tabsRoot} ${className ?? ''}`}
       data-variant={variant}
     >
-      <ArkTabs.List
-        className={styles.tabsList({ variant })}
-        aria-label={listLabel}
-      >
+      <ArkTabs.List className={classes.list} aria-label={listLabel}>
         {items.map((item) => (
           <ArkTabs.Trigger
             key={item.value}
             value={item.value}
             disabled={item.disabled}
-            className={styles.tabsTrigger({ variant })}
+            className={classes.trigger}
           >
             {item.label}
             {variant === 'underline' && (
@@ -116,7 +129,7 @@ export const Tabs = ({
         <ArkTabs.Content
           key={item.value}
           value={item.value}
-          className={styles.tabsContent({ segmented: variant === 'segmented' })}
+          className={classes.content}
         >
           {item.content}
         </ArkTabs.Content>

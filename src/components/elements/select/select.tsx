@@ -13,6 +13,7 @@ import { createStyleContext } from '@/lib/create-style-context';
 import { type SelectVariantProps, select } from '@/styled-system/recipes';
 
 import type { ComponentPropsWithoutRef } from 'react';
+import type { ControlSize, FieldFocusStyle } from '@/styles/recipes/input';
 
 const { withProvider, withContext } = createStyleContext(select);
 
@@ -63,7 +64,7 @@ type SelectItem = {
   disabled?: boolean;
 };
 
-type SelectVariant = 'form' | 'minimal' | 'ghost';
+type SelectVariant = 'form' | 'minimal' | 'subtle';
 
 type SelectProps = {
   /** 選択肢リスト */
@@ -80,8 +81,12 @@ type SelectProps = {
   name?: string;
   /** 複数選択を許可 */
   multiple?: boolean;
-  /** スタイルバリアント: form（灰色背景）/ minimal（白背景）/ ghost（背景なし） */
+  /** スタイルバリアント: form（灰色背景）/ minimal（白背景）/ subtle（補助操作） */
   variant?: SelectVariant;
+  /** 高さと角丸の段。既定は md。 */
+  size?: ControlSize;
+  /** リングに加えてフォーカス時に線と背景を変える場合は field。 */
+  focusStyle?: FieldFocusStyle;
   /** トリガー先頭に表示するアイコン等 */
   prefix?: React.ReactNode;
   /** トリガーボタンのアクセシブル名 */
@@ -119,6 +124,8 @@ export const Select = ({
   name,
   multiple = false,
   variant = 'form',
+  size,
+  focusStyle,
   prefix,
   'aria-label': ariaLabel,
   ...rest
@@ -134,6 +141,8 @@ export const Select = ({
       name={name}
       multiple={multiple}
       variant={variant}
+      size={size}
+      focusStyle={focusStyle}
       {...rest}
     >
       {/* フォーム送信用の隠しネイティブ<select>にもラベルを付与（axe select-name違反対策） */}

@@ -1,6 +1,13 @@
 import { selectAnatomy } from '@ark-ui/react/select';
 import { defineSlotRecipe } from '@pandacss/dev';
 
+import {
+  controlSizes,
+  fieldBorder,
+  fieldFocus,
+  fieldSurface,
+} from '../control';
+
 /**
  * Select スロットレシピ - 画面設計準拠
  */
@@ -19,21 +26,15 @@ export const select = defineSlotRecipe({
       alignItems: 'center',
       justifyContent: 'space-between',
       w: 'full',
-      h: '11',
       px: '3',
       gap: '2',
-      border: 'none',
-      borderRadius: 'lg',
+      ...fieldBorder,
       color: 'input.text',
       fontSize: 'sm',
       fontFamily: 'body',
       cursor: 'pointer',
       transition: 'all {durations.fast} {easings.standardOut}',
-      _focusVisible: {
-        outlineWidth: 'thin',
-        outlineStyle: 'solid',
-        outlineColor: 'input.focusBorder',
-      },
+      _focusVisible: { outline: 'focusRing' },
       _disabled: {
         opacity: 'disabled',
         cursor: 'not-allowed',
@@ -154,6 +155,12 @@ export const select = defineSlotRecipe({
     },
   },
   variants: {
+    size: {
+      xs: { trigger: controlSizes.xs },
+      sm: { trigger: controlSizes.sm },
+      md: { trigger: controlSizes.md },
+      lg: { trigger: controlSizes.lg },
+    },
     variant: {
       form: {
         trigger: {
@@ -178,21 +185,34 @@ export const select = defineSlotRecipe({
           },
         },
       },
-      // 背景なし。ラベル的に馴染ませたい箇所（並び替え等）向け
-      ghost: {
+      // 並び替えなど、補助操作向けの沈んだ面。
+      subtle: {
         trigger: {
-          bg: 'transparent',
+          bg: 'bg.sunken',
+          color: 'button.subtleText',
           _hover: {
-            bg: 'gray.100',
+            '&:not([disabled])': {
+              bg: 'card.bg',
+              borderColor: 'border.paper',
+            },
           },
-          _disabled: {
-            bg: 'transparent',
-          },
+        },
+      },
+    },
+    focusStyle: {
+      ring: {},
+      field: {
+        trigger: {
+          ...fieldSurface,
+          _hover: { bg: 'bg.muted' },
+          _focus: fieldFocus,
         },
       },
     },
   },
   defaultVariants: {
     variant: 'form',
+    size: 'md',
+    focusStyle: 'ring',
   },
 });

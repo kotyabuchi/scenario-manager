@@ -1,17 +1,14 @@
 'use client';
 
-import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
+import { forwardRef, useCallback, useRef } from 'react';
 import { ark } from '@ark-ui/react/factory';
-import {
-  getInteractionModality,
-  trackInteractionModality,
-} from '@zag-js/focus-visible';
 import { styled } from 'styled-system/jsx';
 
-import { input, inputAddon, inputInner, inputWrapper } from './styles';
+import { input, inputGroup } from '@/styled-system/recipes';
 
 import type { ReactNode } from 'react';
 import type { ComponentProps } from 'styled-system/types';
+import type { ControlSize, FieldFocusStyle } from '@/styles/recipes/input';
 
 const StyledInput = styled(ark.input, input);
 // prefix/suffix 使用時の内部 input。レシピを持たず、スタイル用 props だけ受け付ける
@@ -19,22 +16,20 @@ const InnerInput = styled(ark.input);
 
 type StyledInputProps = ComponentProps<typeof StyledInput>;
 
-type InputSize = 'sm' | 'md' | 'lg';
-type InputAppearance = 'onCard' | 'onPanel';
-
-type InputProps = Omit<StyledInputProps, 'prefix' | 'suffix' | 'size'> & {
+type InputProps = Omit<
+  StyledInputProps,
+  'prefix' | 'suffix' | 'size' | 'focusStyle'
+> & {
   /** 入力欄の左側に配置する要素（アイコン、テキスト等） */
   prefix?: ReactNode;
   /** 入力欄の右側に配置する要素（単位、ボタン等） */
   suffix?: ReactNode;
-  /** サイズバリアント */
-  size?: InputSize;
-  /**
-   * 置き場所に合わせた見た目。
-   * - `onCard`（既定）: 白い面（カード・ダイアログ）の上に置く。灰色の地
-   * - `onPanel`: 暗めの背景（ページ背景・パネル）の上に置く。白い地で、フォーカス中は地を少し変える
-   */
-  appearance?: InputAppearance;
+  /** 高さと角丸の段。既定は md。 */
+  size?: ControlSize;
+  /** リングに加えてフォーカス時に線と背景を変える場合は field。 */
+  focusStyle?: FieldFocusStyle;
+  /** 入力エラーを表示する。 */
+  hasError?: boolean;
 };
 
 /**
@@ -58,7 +53,7 @@ type InputProps = Omit<StyledInputProps, 'prefix' | 'suffix' | 'size'> & {
  */
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   (
-    { prefix, suffix, size, appearance, hasError, className, ...inputProps },
+    { prefix, suffix, size, focusStyle, hasError, className, ...inputProps },
     ref,
   ) => {
     const innerRef = useRef<HTMLInputElement | null>(null);
@@ -72,37 +67,24 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       [ref],
     );
 
-    // テキスト入力はマウスのクリックでも :focus-visible になるため、CSS だけではキーボード操作と区別できない。
-    // 直前の操作がキーボードのときだけ data-focus-visible を付け、onPanel はそれでリングを出す（React Aria の isTextInput と同じ考え方）
-    const [isKeyboardFocus, setIsKeyboardFocus] = useState(false);
-    useEffect(() => trackInteractionModality({ onChange: () => {} }), []);
-    const { onFocus, onBlur } = inputProps;
-    const focusProps = {
-      onFocus: (event: React.FocusEvent<HTMLInputElement>) => {
-        setIsKeyboardFocus(getInteractionModality() === 'keyboard');
-        onFocus?.(event);
-      },
-      onBlur: (event: React.FocusEvent<HTMLInputElement>) => {
-        setIsKeyboardFocus(false);
-        onBlur?.(event);
-      },
-    };
-    const focusVisibleAttr = isKeyboardFocus ? '' : undefined;
+    const ariaInvalid = inputProps['aria-invalid'];
+    const invalid = hasError || ariaInvalid === true || ariaInvalid === 'true';
+    const invalidAttr = invalid ? '' : undefined;
 
     if (!prefix && !suffix) {
       return (
         <StyledInput
           size={size}
-          appearance={appearance}
-          hasError={hasError}
+          focusStyle={focusStyle}
           className={className}
           {...inputProps}
-          {...focusProps}
-          data-focus-visible={focusVisibleAttr}
+          data-invalid={invalidAttr}
           ref={ref}
         />
       );
     }
+
+    const group = inputGroup({ size, focusStyle });
 
     // prefix/suffix の余白やアイコンをクリックしても入力欄にフォーカスする（MUI InputBase と同じ方式）。
     // suffix 内のボタン等、操作できる要素のクリックはそのまま通す
@@ -120,23 +102,18 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       // biome-ignore lint/a11y/noStaticElementInteractions: マウスで当たる範囲を広げる補助。キーボードは入力欄自体にフォーカスできる
       <div
-        className={inputWrapper({
-          size,
-          appearance,
-          hasError,
-        })}
+        className={group.root}
         onMouseDown={handleWrapperMouseDown}
-        data-focus-visible={focusVisibleAttr}
+        data-invalid={invalidAttr}
       >
-        {prefix && <span className={inputAddon}>{prefix}</span>}
-        {/* 地・サイズ・フォーカス表示は外枠が持つので、input の cva は当てない（styles.ts の inputInner 参照） */}
+        {prefix && <span className={group.addon}>{prefix}</span>}
+        {/* 外枠が地・サイズ・フォーカス表示を持つ。 */}
         <InnerInput
           {...inputProps}
-          {...focusProps}
           ref={setRefs}
-          className={className ? `${inputInner} ${className}` : inputInner}
+          className={className ? `${group.input} ${className}` : group.input}
         />
-        {suffix && <span className={inputAddon}>{suffix}</span>}
+        {suffix && <span className={group.addon}>{suffix}</span>}
       </div>
     );
   },

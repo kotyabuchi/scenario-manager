@@ -409,18 +409,13 @@ export const ScenarioForm = ({ systems, tags }: ScenarioFormProps) => {
             label="配布URL"
             error={errors.distributeUrl}
           >
-            <div className={styles.form_urlInputWrapper}>
-              <span className={styles.form_urlIcon}>
-                <LinkIcon size={18} />
-              </span>
-              <Input
-                type="url"
-                id="distributeUrl"
-                {...register('distributeUrl')}
-                placeholder="https://..."
-                className={styles.form_urlInput}
-              />
-            </div>
+            <Input
+              type="url"
+              id="distributeUrl"
+              {...register('distributeUrl')}
+              placeholder="https://..."
+              prefix={<LinkIcon size={18} aria-hidden="true" />}
+            />
           </FormField>
 
           {showImportBanner && (

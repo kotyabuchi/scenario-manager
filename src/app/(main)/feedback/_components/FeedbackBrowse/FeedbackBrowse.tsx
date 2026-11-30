@@ -201,7 +201,8 @@ export const FeedbackBrowse = ({
           </div>
           <Input
             type="search"
-            appearance="onPanel"
+            focusStyle="field"
+            size="lg"
             aria-label="フィードバックを検索"
             placeholder="同じ要望がないか探す"
             value={params.q}

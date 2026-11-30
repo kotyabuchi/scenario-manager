@@ -127,7 +127,7 @@ Button（5b）と同じく、共通部品の作りがモックと合わず、画
 | 項目 | 方針 |
 |---|---|
 | ★ 入力要素の高さと角丸 | 統一感のため、Button と入力要素（Input・Textarea・Select・DatePicker・Combobox・NumberInput）・セグメント（ToggleGroup・Tabs）で、同じ高さと角丸の段を使う |
-| 段の名前 | 5b の `sizes.button.*`・`radii.button.*` を、部品に依らない `sizes.control.*`・`radii.control.*`（xs 36/10・sm 40/12・md 44/14・lg 50/16）に名前を広げ、Button も入力要素もこれを参照する。高さ 48・56px の検索欄は `lg` に寄せるか段を足すかを 5e で決める |
+| 段の名前 | Button と入力要素は、部品に依らない `sizes.control.*`・`radii.control.*`（xs 36/10・sm 40/12・md 44/14・lg 50/16）を参照する。モックで高さ 48・56px の検索欄や入力欄は `lg` にそろえる |
 | セグメントの外枠 | 外枠の角丸は「中のボタンの角丸＋外枠の余白（4px）」（中 sm 12px なら外枠 16px）。モックの作り |
 
 ### Batch 5c: 札（Pill・Badge・Tag）

@@ -1,0 +1,84 @@
+import { defineSlotRecipe } from '@pandacss/dev';
+
+import { controlSizes, segmentSizes } from '../control';
+
+/** 等幅または折り返しのセグメント。 */
+export const toggleGroup = defineSlotRecipe({
+  className: 'toggleGroup',
+  slots: ['root', 'item'],
+  base: {
+    root: { gap: '1', p: '1' },
+    item: {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      px: '2.5',
+      fontSize: 'xs',
+      fontWeight: 'semibold',
+      cursor: 'pointer',
+      transitionProperty: 'common',
+      transitionDuration: 'fast',
+      bg: 'transparent',
+      border: 'none',
+      _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+      _disabled: {
+        color: 'gray.300',
+        cursor: 'not-allowed',
+      },
+    },
+  },
+  variants: {
+    size: {
+      xs: { root: segmentSizes.xs, item: controlSizes.xs },
+      sm: { root: segmentSizes.sm, item: controlSizes.sm },
+      md: { root: segmentSizes.md, item: controlSizes.md },
+      lg: { root: segmentSizes.lg, item: controlSizes.lg },
+    },
+    variant: {
+      default: {
+        root: {
+          display: 'flex',
+          minWidth: 'min',
+          bg: 'gray.100',
+        },
+        item: {
+          flexGrow: '1',
+          flexShrink: '0',
+          flexBasis: '0',
+          minW: '10',
+          color: 'gray.400',
+          '&[data-state=on]': {
+            bg: 'white',
+            boxShadow: 'sm',
+            color: 'gray.800',
+          },
+          '&:hover&:not([data-state=on])': {
+            color: 'gray.500',
+            bg: 'gray.200',
+          },
+        },
+      },
+      wrapped: {
+        root: {
+          display: 'flex',
+          flexWrap: 'wrap',
+          bg: 'bg.muted',
+        },
+        item: {
+          flexGrow: '1',
+          flexShrink: '0',
+          whiteSpace: 'nowrap',
+          color: 'text.body',
+          '&[data-state=on]': {
+            bg: 'bg.card',
+            boxShadow: 'sm',
+            color: 'text.title',
+          },
+          '&:hover:not([data-state=on]):not(:disabled)': {
+            bg: 'bg.input',
+          },
+        },
+      },
+    },
+  },
+});

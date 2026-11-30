@@ -84,7 +84,7 @@ export const CharacterSheetEdit = ({
           <Input
             type="url"
             placeholder="https://..."
-            size="sm"
+            size="xs"
             {...register('url')}
           />
         </div>

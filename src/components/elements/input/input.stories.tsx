@@ -6,6 +6,8 @@ import {
 
 import { Input } from './input';
 
+import { Grid, VStack } from '@/styled-system/jsx';
+
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
@@ -13,9 +15,10 @@ const meta = {
   component: Input,
   tags: ['autodocs'],
   argTypes: {
+    focusStyle: { control: 'select', options: ['ring', 'field'] },
     size: {
       control: 'select',
-      options: ['sm', 'md', 'lg'],
+      options: ['xs', 'sm', 'md', 'lg'],
       description: 'サイズバリアント',
     },
     type: {
@@ -52,11 +55,12 @@ export const Default: Story = {
  */
 export const Sizes: Story = {
   render: () => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+    <VStack alignItems="stretch" gap="3">
+      <Input size="xs" placeholder="Extra Small" />
       <Input size="sm" placeholder="Small" />
       <Input size="md" placeholder="Medium（デフォルト）" />
       <Input size="lg" placeholder="Large" />
-    </div>
+    </VStack>
   ),
 };
 
@@ -187,39 +191,19 @@ export const PrefixDisabled: Story = {
   },
 };
 
-/**
- * 置き場所に合わせた見た目。
- * onCard（既定）は白い面の上、onPanel は暗めの背景の上に置く
- */
-export const Appearances: Story = {
+export const FocusStyles: Story = {
   render: () => (
-    <div style={{ display: 'grid', gap: '16px', maxWidth: '520px' }}>
-      <div
-        style={{
-          padding: '20px',
-          borderRadius: '16px',
-          background: 'var(--colors-bg-card)',
-        }}
-      >
-        <Input
-          appearance="onCard"
-          prefix={<MagnifyingGlass size={16} />}
-          placeholder="onCard: 白い面の上（灰色の地）"
-        />
-      </div>
-      <div
-        style={{
-          padding: '20px',
-          borderRadius: '16px',
-          background: 'var(--colors-bg-page)',
-        }}
-      >
-        <Input
-          appearance="onPanel"
-          prefix={<MagnifyingGlass size={16} />}
-          placeholder="onPanel: 暗めの背景の上（白い地）"
-        />
-      </div>
-    </div>
+    <Grid columns={{ base: 1, md: 2 }} gap="3">
+      {(['ring', 'field'] as const).map((focusStyle) => (
+        <VStack key={focusStyle} alignItems="stretch" gap="3">
+          <Input focusStyle={focusStyle} placeholder={focusStyle} />
+          <Input
+            focusStyle={focusStyle}
+            prefix={<MagnifyingGlass aria-hidden="true" />}
+            placeholder={`アイコン付き / ${focusStyle}`}
+          />
+        </VStack>
+      ))}
+    </Grid>
   ),
 };

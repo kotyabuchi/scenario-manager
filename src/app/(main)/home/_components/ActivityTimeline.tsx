@@ -119,6 +119,7 @@ export const ActivityTimeline = ({ activities }: ActivityTimelineProps) => {
         {activities ? (
           <Tabs
             variant="segmented"
+            selectionShadow="none"
             defaultValue="all"
             listLabel="アクティビティの絞り込み"
             items={getActivityTabs(activities)}

@@ -139,7 +139,7 @@ export const ReviewSection = ({
                   setSortOption(next);
                 }
               }}
-              variant="ghost"
+              variant="subtle"
               prefix={<ArrowsDownUp size={14} aria-hidden="true" />}
               aria-label="コメントの並び順"
             />

@@ -10,6 +10,8 @@ import * as styles from './styles';
 
 import { FieldError } from '@/components/elements';
 import { Button } from '@/components/elements/button/button';
+import { Input } from '@/components/elements/input';
+import { Textarea } from '@/components/elements/textarea';
 
 import type { ProfileEditFormProps } from './interface';
 
@@ -69,12 +71,12 @@ export const ProfileEditForm = ({ user, onUpdate }: ProfileEditFormProps) => {
             ユーザーID
             <span className={styles.editForm_required}>*</span>
           </label>
-          <input
+          <Input
             type="text"
             id="userName"
             {...register('userName')}
-            className={styles.editForm_input}
             maxLength={30}
+            aria-invalid={!isNil(errors.userName)}
           />
           <FieldError error={errors.userName} />
           <p className={styles.editForm_hint}>
@@ -87,12 +89,12 @@ export const ProfileEditForm = ({ user, onUpdate }: ProfileEditFormProps) => {
             表示名
             <span className={styles.editForm_required}>*</span>
           </label>
-          <input
+          <Input
             type="text"
             id="nickname"
             {...register('nickname')}
-            className={styles.editForm_input}
             maxLength={50}
+            aria-invalid={!isNil(errors.nickname)}
           />
           <FieldError error={errors.nickname} />
           <p className={styles.editForm_hint}>
@@ -104,11 +106,11 @@ export const ProfileEditForm = ({ user, onUpdate }: ProfileEditFormProps) => {
           <label htmlFor="bio" className={styles.editForm_label}>
             自己紹介
           </label>
-          <textarea
+          <Textarea
             id="bio"
             {...register('bio')}
-            className={styles.editForm_textarea}
             maxLength={500}
+            aria-invalid={!isNil(errors.bio)}
             rows={4}
             placeholder="自己紹介を入力してください..."
           />

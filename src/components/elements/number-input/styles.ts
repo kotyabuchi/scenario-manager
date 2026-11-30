@@ -19,25 +19,16 @@ export const numberInput_root = css({
 });
 
 export const numberInput_label = css({
-  fontSize: '[13px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
   color: 'gray.700',
   letterSpacing: 'slightlyLoose',
 });
 
-export const numberInput_wrapper = css({
+export const numberInput_stepper = css({
   display: 'flex',
-  alignItems: 'stretch',
-  h: '11',
-  borderRadius: 'md',
-  bg: 'white',
-  overflow: 'hidden',
-  boxShadow: 'md',
-  _focusWithin: {
-    outlineWidth: 'thin',
-    outlineStyle: 'solid',
-    outlineColor: 'border.focus',
-  },
+  alignItems: 'center',
+  gap: '2',
 });
 
 export const numberInput_control = css({
@@ -45,26 +36,6 @@ export const numberInput_control = css({
   flexDirection: 'column',
   width: '8',
   flexShrink: '0',
-});
-
-export const numberInput_input = css({
-  flex: '1',
-  minWidth: '0',
-  px: '3',
-  py: '2',
-  border: 'none',
-  bg: 'transparent',
-  color: 'gray.800',
-  fontSize: 'sm',
-  fontFamily: 'body',
-  outline: 'none',
-  _placeholder: {
-    color: 'gray.400',
-  },
-  _disabled: {
-    opacity: 'disabled',
-    cursor: 'not-allowed',
-  },
 });
 
 export const numberInput_button = css({
@@ -91,12 +62,4 @@ export const numberInput_button = css({
       bg: 'gray.50',
     },
   },
-});
-
-export const numberInput_incrementButton = css({
-  borderTopRightRadius: 'md',
-});
-
-export const numberInput_decrementButton = css({
-  borderBottomRightRadius: 'md',
 });

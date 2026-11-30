@@ -138,50 +138,6 @@ export const editForm_required = css({
   ml: '1',
 });
 
-export const editForm_input = css({
-  w: 'full',
-  px: '3',
-  py: '2',
-  borderWidth: 'hairline',
-  borderStyle: 'solid',
-  borderColor: 'gray.300',
-  borderRadius: 'md',
-  fontSize: 'sm',
-  outline: 'none',
-  transitionProperty: 'colors',
-  transitionDuration: 'fast',
-  _focusVisible: {
-    borderColor: 'primary.500',
-    outline: 'none',
-  },
-  _placeholder: {
-    color: 'gray.400',
-  },
-});
-
-export const editForm_textarea = css({
-  w: 'full',
-  px: '3',
-  py: '2',
-  borderWidth: 'hairline',
-  borderStyle: 'solid',
-  borderColor: 'gray.300',
-  borderRadius: 'md',
-  fontSize: 'sm',
-  outline: 'none',
-  resize: 'vertical',
-  minH: '[100px]',
-  transitionProperty: 'colors',
-  transitionDuration: 'fast',
-  _focusVisible: {
-    borderColor: 'primary.500',
-    outline: 'none',
-  },
-  _placeholder: {
-    color: 'gray.400',
-  },
-});
-
 export const editForm_hint = css({
   fontSize: 'xs',
   color: 'gray.400',

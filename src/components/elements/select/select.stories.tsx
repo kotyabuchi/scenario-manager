@@ -2,6 +2,8 @@ import { useState } from 'react';
 
 import { Select } from './select';
 
+import { Grid, VStack } from '@/styled-system/jsx';
+
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta: Meta<typeof Select> = {
@@ -9,7 +11,9 @@ const meta: Meta<typeof Select> = {
   component: Select,
   tags: ['autodocs'],
   argTypes: {
-    variant: { control: 'select', options: ['form', 'minimal', 'ghost'] },
+    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg'] },
+    focusStyle: { control: 'select', options: ['ring', 'field'] },
+    variant: { control: 'select', options: ['form', 'minimal', 'subtle'] },
     placeholder: {
       control: 'text',
       description: 'プレースホルダー',
@@ -139,4 +143,25 @@ export const LongList: Story = {
     })),
     placeholder: 'オプションを選択',
   },
+};
+
+export const SizesAndVariants: Story = {
+  render: () => (
+    <Grid columns={{ base: 1, md: 2 }} gap="3">
+      {(['form', 'minimal', 'subtle'] as const).map((variant) => (
+        <VStack key={variant} alignItems="stretch" gap="3">
+          {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
+            <Select
+              key={size}
+              items={systems}
+              size={size}
+              variant={variant}
+              focusStyle={size === 'lg' ? 'field' : 'ring'}
+              placeholder={variant + ' / ' + size}
+            />
+          ))}
+        </VStack>
+      ))}
+    </Grid>
+  ),
 };

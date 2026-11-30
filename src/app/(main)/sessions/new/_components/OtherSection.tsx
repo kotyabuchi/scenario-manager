@@ -143,7 +143,7 @@ export const OtherSection = () => {
                           {...register(
                             `scheduleCandidates.${index}.from` as const,
                           )}
-                          className={styles.form_scheduleInput}
+                          focusStyle="field"
                         />
                         <span className={styles.form_scheduleRangeSeparator}>
                           〜
@@ -155,7 +155,7 @@ export const OtherSection = () => {
                           {...register(
                             `scheduleCandidates.${index}.to` as const,
                           )}
-                          className={styles.form_scheduleInput}
+                          focusStyle="field"
                         />
                       </div>
                       <span className={styles.form_scheduleRemoveWrap}>
@@ -182,6 +182,8 @@ export const OtherSection = () => {
         {/* 使用ツール */}
         <FormField id="tools" label="使用ツール">
           <Input
+            size="lg"
+            focusStyle="field"
             id="tools"
             {...register('tools')}
             placeholder="例: Discord + ココフォリア"
@@ -198,6 +200,8 @@ export const OtherSection = () => {
               control={control}
               render={({ field }) => (
                 <NumberInput
+                  size="lg"
+                  focusStyle="field"
                   aria-label="追加募集人数"
                   value={field.value != null ? String(field.value) : ''}
                   onValueChange={(d) => {

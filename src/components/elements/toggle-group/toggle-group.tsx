@@ -2,7 +2,9 @@
 
 import { ToggleGroup as ArkToggleGroup } from '@ark-ui/react/toggle-group';
 
-import * as styles from './styles';
+import { toggleGroup } from '@/styled-system/recipes';
+
+import type { ControlSize } from '@/styles/recipes/input';
 
 export type ToggleItem = {
   /**
@@ -27,6 +29,8 @@ type ToggleGroupBaseProps = {
   items: ToggleItem[];
   className?: string;
   variant?: 'default' | 'wrapped';
+  /** 各項目の高さと角丸の段。既定は通常 sm、折り返し時 xs。 */
+  size?: ControlSize;
 };
 
 export type ToggleGroupProps = ToggleGroupBaseProps & {
@@ -66,9 +70,10 @@ export const ToggleGroup = ({
   items,
   className,
   variant = 'default',
+  size = variant === 'wrapped' ? 'xs' : 'sm',
   'aria-label': ariaLabel,
 }: ToggleGroupProps | MultipleToggleGroupProps) => {
-  const isWrapped = variant === 'wrapped';
+  const classes = toggleGroup({ variant, size });
   return (
     <ArkToggleGroup.Root
       aria-label={ariaLabel}
@@ -87,24 +92,14 @@ export const ToggleGroup = ({
       }}
       multiple={multiple}
       disabled={disabled}
-      // biome-ignore lint/plugin: 項目数 × 40px に左右の余白 8px を足してグループの最小幅を決める。
-      style={
-        isWrapped
-          ? undefined
-          : ({
-              '--toggle-group-item-count': items.length,
-            } as React.CSSProperties)
-      }
-      className={`${
-        isWrapped ? styles.wrappedToggleGroupRoot : styles.toggleGroupRoot
-      } ${className ?? ''}`}
+      className={className ? `${classes.root} ${className}` : classes.root}
     >
       {items.map((item) => (
         <ArkToggleGroup.Item
           key={item.value}
           value={item.value}
           aria-label={item.label ?? item.value}
-          className={styles.toggleGroupItem({ variant })}
+          className={classes.item}
         >
           {item.item}
         </ArkToggleGroup.Item>

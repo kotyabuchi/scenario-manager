@@ -1,5 +1,4 @@
-import { inputInner } from '@/components/elements/input/styles';
-import { css, cva, cx } from '@/styled-system/css';
+import { css, cva } from '@/styled-system/css';
 
 export const field = css({ position: 'relative' });
 
@@ -12,12 +11,18 @@ export const textArea = cva({
     fontFamily: 'body',
     fontWeight: 'normal',
     letterSpacing: 'normal',
-    lineHeight: '[var(--search-query-line-height)]',
+    lineHeight: 'var(--search-query-line-height)',
   },
   variants: {
     size: {
-      sm: { '--search-query-line-height': 'token(spacing.9)' },
-      lg: { '--search-query-line-height': 'token(spacing.12)' },
+      sm: {
+        '--search-query-line-height':
+          'calc(token(sizes.control.xs) - 2 * token(borderWidths.hairline))',
+      },
+      lg: {
+        '--search-query-line-height':
+          'calc(token(sizes.control.lg) - 2 * token(borderWidths.hairline))',
+      },
     },
   },
 });
@@ -32,19 +37,15 @@ export const mirror = css({
   pointerEvents: 'none',
 });
 
-export const textInput = cx(
-  inputInner,
-  css({
-    position: 'absolute',
-    inset: '0',
-    w: 'full',
-    appearance: 'none',
-    fontWeight: '[inherit]',
-    // biome-ignore lint/plugin: 入力欄の字間を親から継承するための CSS キーワード。
-    letterSpacing: '[inherit]',
-    lineHeight: '[inherit]',
-  }),
-);
+export const textInput = css({
+  position: 'absolute',
+  inset: '0',
+  w: 'full',
+  appearance: 'none',
+  fontWeight: 'normal',
+  letterSpacing: 'normal',
+  lineHeight: 'var(--search-query-line-height)',
+});
 
 export const highlightKey = cva({
   base: {

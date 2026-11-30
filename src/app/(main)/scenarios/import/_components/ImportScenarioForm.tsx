@@ -286,9 +286,6 @@ export const ImportScenarioForm = ({
                     placeholder="作者名を入力（任意）"
                     maxLength={100}
                     readOnly={authorReadonly}
-                    className={
-                      authorReadonly ? styles.form_readonlyInput : undefined
-                    }
                   />
                   {authorReadonly && (
                     <span className={styles.form_readonlyIcon}>
@@ -313,7 +310,6 @@ export const ImportScenarioForm = ({
                             : '未設定'
                         }
                         readOnly
-                        className={styles.form_readonlyInput}
                       />
                       <span className={styles.form_readonlyIcon}>
                         <Lock size={14} />
@@ -341,7 +337,6 @@ export const ImportScenarioForm = ({
                             : '未設定'
                         }
                         readOnly
-                        className={styles.form_readonlyInput}
                       />
                       <span className={styles.form_readonlyIcon}>
                         <Lock size={14} />

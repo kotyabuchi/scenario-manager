@@ -31,6 +31,8 @@ export const BasicInfoSection = ({ errors }: BasicInfoSectionProps) => {
         error={errors?.sessionName}
       >
         <Input
+          size="lg"
+          focusStyle="field"
           id="sessionName"
           {...register('sessionName')}
           placeholder="例: 週末CoC7版セッション"
@@ -46,6 +48,7 @@ export const BasicInfoSection = ({ errors }: BasicInfoSectionProps) => {
           error={errors?.sessionDescription}
         >
           <Textarea
+            focusStyle="field"
             id="sessionDescription"
             {...register('sessionDescription')}
             placeholder="セッションの概要や参加者への呼びかけを書いてください"

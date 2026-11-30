@@ -45,21 +45,3 @@ export const label = css({
   fontWeight: 'medium',
   color: 'text.body',
 });
-
-export const textarea = css({
-  px: '3',
-  py: '2',
-  borderRadius: 'md',
-  bg: 'input.bg',
-  border: 'none',
-  outline: 'none',
-  color: 'input.text',
-  minH: '20',
-  resize: 'vertical',
-  _placeholder: {
-    color: 'input.placeholder',
-  },
-  _focusVisible: {
-    outline: 'focusRing',
-  },
-});

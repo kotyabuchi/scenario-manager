@@ -224,11 +224,7 @@ describe('SubmitAvailabilityWorkspace', () => {
     const end = screen.getByLabelText('終了', { exact: true });
     fillTimeBlock('2026-12-12T00:00', '2026-12-12T23:30');
 
-    const earlierStart = screen.getByRole('button', {
-      name: '開始を30分早める',
-    });
-    expect(earlierStart).toHaveTextContent('30分早める');
-    await user.click(earlierStart);
+    await user.click(screen.getByRole('button', { name: '開始を30分早める' }));
     expect(start).toHaveValue('2026-12-11T23:30');
     expect(end).toHaveValue('2026-12-12T23:30');
     await user.click(
@@ -236,11 +232,9 @@ describe('SubmitAvailabilityWorkspace', () => {
     );
     expect(start).toHaveValue('2026-12-12T00:00');
 
-    const laterEnd = screen.getByRole('button', {
-      name: '終了を30分遅らせる',
-    });
-    expect(laterEnd).toHaveTextContent('30分遅らせる');
-    await user.click(laterEnd);
+    await user.click(
+      screen.getByRole('button', { name: '終了を30分遅らせる' }),
+    );
     expect(end).toHaveValue('2026-12-13T00:00');
     const editor = within(screen.getByRole('region', { name: /に追加$/ }));
     expect(editor.getByRole('status')).toHaveTextContent('長さ 24時間');

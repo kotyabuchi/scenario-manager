@@ -134,6 +134,7 @@ export const semanticTokens = {
     // ボーダー
     // ========================================
     border: {
+      strong: { value: '{colors.mist.900}' },
       default: { value: '{colors.gray.300}' },
       // パネル面の内側のヘアライン
       panel: { value: '{colors.whiteA.50}' },
@@ -227,7 +228,6 @@ export const semanticTokens = {
       text: { value: '{colors.mist.800}' },
       placeholder: { value: '{colors.mist.600}' },
       label: { value: '{colors.gray.700}' },
-      focusBorder: { value: '{colors.accent.500}' },
       errorBorder: { value: '{colors.red.500}' },
     },
 
@@ -368,21 +368,28 @@ export const semanticTokens = {
   },
 
   radii: {
-    button: {
+    control: {
       xs: { value: '{radii.lg-plus}' },
       sm: { value: '{radii.xl}' },
       md: { value: '{radii.xl-plus}' },
       lg: { value: '{radii.2xl}' },
     },
+    segment: {
+      xs: { value: 'calc({radii.control.xs} + {spacing.1})' },
+      sm: { value: 'calc({radii.control.sm} + {spacing.1})' },
+      md: { value: 'calc({radii.control.md} + {spacing.1})' },
+      lg: { value: 'calc({radii.control.lg} + {spacing.1})' },
+    },
   },
 
   sizes: {
-    button: {
+    control: {
       xs: { value: '{sizes.9}' },
       sm: { value: '{sizes.10}' },
       md: { value: '{sizes.11}' },
       lg: { value: '{sizes.12.5}' },
     },
+    multilineField: { value: '7.5rem' },
     contentWidth: {
       compact: { value: '560px' },
       standard: { value: '800px' },

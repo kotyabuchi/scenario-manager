@@ -7,9 +7,78 @@ import { describe, expect, it, vi } from 'vitest';
 import { Input } from './input';
 import * as stories from './input.stories';
 
+import {
+  inputGroup as inputGroupRecipe,
+  input as inputRecipe,
+} from '@/styles/recipes/input';
+
 const { Default, Sizes, Types, Disabled, WithValue } = composeStories(stories);
 
 describe('Input', () => {
+  it('アイコン付きの field で線と地を変え、フォーカスリングも表示する', () => {
+    render(
+      <Input
+        size="lg"
+        focusStyle="field"
+        prefix={<span aria-hidden="true" />}
+      />,
+    );
+
+    expect(screen.getByRole('textbox').closest('div')).toHaveClass(
+      'inputGroup__root--size_lg',
+      'inputGroup__root--focusStyle_field',
+    );
+    expect(inputGroupRecipe.variants?.focusStyle?.field?.root).toMatchObject({
+      bg: 'bg.sunken',
+      _focusWithin: {
+        bg: 'bg.cardHover',
+        borderColor: 'border.strong',
+        outline: 'focusRing',
+      },
+    });
+  });
+
+  it.each([
+    [false, '_focus'],
+    [true, '_focusWithin'],
+  ] as const)('エラー時はフォーカス中もエラー色の境界線を使う（アイコン付き %s）', (hasPrefix, focusCondition) => {
+    render(
+      <Input
+        focusStyle="field"
+        hasError
+        prefix={hasPrefix ? <span aria-hidden="true" /> : undefined}
+      />,
+    );
+
+    const input = screen.getByRole('textbox');
+    const field = hasPrefix ? input.parentElement : input;
+    expect(field).toHaveAttribute('data-invalid');
+    const fieldStyles = hasPrefix
+      ? inputGroupRecipe.variants?.focusStyle?.field?.root
+      : inputRecipe.variants?.focusStyle?.field;
+    expect(fieldStyles).toMatchObject({
+      [focusCondition]: { _invalid: { borderColor: 'input.errorBorder' } },
+    });
+  });
+
+  it.each([
+    'xs',
+    'sm',
+    'md',
+    'lg',
+  ] as const)('サイズ %s の高さと角丸を適用する', (size) => {
+    render(<Input size={size} />);
+    expect(screen.getByRole('textbox')).toHaveClass(`input--size_${size}`);
+    const dimensions = {
+      h: `control.${size}`,
+      borderRadius: `control.${size}`,
+    };
+    expect(inputRecipe.variants?.size?.[size]).toMatchObject(dimensions);
+    expect(inputGroupRecipe.variants?.size?.[size]?.root).toMatchObject(
+      dimensions,
+    );
+  });
+
   describe('レンダリング', () => {
     // INP-01: 必須Propsなしで正しくレンダリングされる
     it('デフォルト状態でレンダリングできる', () => {

@@ -9,6 +9,7 @@ import * as styles from './styles';
 
 import { Button } from '@/components/elements/button/button';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
+import { Textarea } from '@/components/elements/textarea/textarea';
 
 type CancelType =
   | 'cancel_session'
@@ -144,9 +145,10 @@ export const CancelModal = ({
           <label htmlFor="cancel-reason" className={styles.label}>
             理由（任意）
           </label>
-          <textarea
+          <Textarea
             id="cancel-reason"
-            className={styles.textarea}
+            size="sm"
+            focusStyle="field"
             placeholder={
               type === 'cancel_session'
                 ? 'キャンセルの理由を参加者に伝えます'

@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useId } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Minus, Plus } from '@phosphor-icons/react/ssr';
 import { addMinutes, format } from 'date-fns';
 
 import { sectionStack } from '../styles';
@@ -12,6 +13,8 @@ import * as styles from './styles';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 import { Button } from '@/components/elements/button/button';
+import { IconButton } from '@/components/elements/icon-button/icon-button';
+import { Input } from '@/components/elements/input/input';
 import {
   calcTimeBlockMinutes,
   THIRTY_MINUTES_MINUTES,
@@ -157,6 +160,8 @@ export const AvailabilityTimeBlockEditor = ({
         >
           <div className={inlineAction ? styles.inlineFields : styles.fields}>
             {fields.map(([field, label]) => {
+              const isShiftDisabled =
+                isPending || !(field === 'startAt' ? startAt : endAt);
               const inputId = `${id}-${field}`;
               return (
                 <div key={field} className={styles.fieldLabel}>
@@ -164,14 +169,29 @@ export const AvailabilityTimeBlockEditor = ({
                   <div
                     className={showTimeControls ? styles.inputRow : undefined}
                   >
-                    <input
+                    {showTimeControls ? (
+                      <IconButton
+                        type="button"
+                        variant="subtle"
+                        status="secondary"
+                        size="xs"
+                        disabled={isShiftDisabled}
+                        aria-label={`${label}を30分早める`}
+                        onClick={() => handleShift(field, -1)}
+                      >
+                        <Minus aria-hidden="true" />
+                      </IconButton>
+                    ) : null}
+                    <Input
                       {...register(field, {
                         onBlur: () =>
                           setValue(field, roundToNearest30(getValues(field))),
                       })}
                       id={inputId}
                       type="datetime-local"
-                      className={styles.input}
+                      focusStyle="field"
+                      hasError={Boolean(errors[field])}
+                      minW="0"
                       step={THIRTY_MINUTES_MINUTES * 60}
                       disabled={isPending}
                       aria-invalid={Boolean(errors[field])}
@@ -180,36 +200,17 @@ export const AvailabilityTimeBlockEditor = ({
                       }
                     />
                     {showTimeControls ? (
-                      <div className={styles.stepButtons}>
-                        <Button
-                          type="button"
-                          variant="subtle"
-                          status="secondary"
-                          size="sm"
-                          disabled={
-                            isPending ||
-                            !(field === 'startAt' ? startAt : endAt)
-                          }
-                          aria-label={`${label}を30分早める`}
-                          onClick={() => handleShift(field, -1)}
-                        >
-                          30分早める
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="subtle"
-                          status="secondary"
-                          size="sm"
-                          disabled={
-                            isPending ||
-                            !(field === 'startAt' ? startAt : endAt)
-                          }
-                          aria-label={`${label}を30分遅らせる`}
-                          onClick={() => handleShift(field, 1)}
-                        >
-                          30分遅らせる
-                        </Button>
-                      </div>
+                      <IconButton
+                        type="button"
+                        variant="subtle"
+                        status="secondary"
+                        size="xs"
+                        disabled={isShiftDisabled}
+                        aria-label={`${label}を30分遅らせる`}
+                        onClick={() => handleShift(field, 1)}
+                      >
+                        <Plus aria-hidden="true" />
+                      </IconButton>
                     ) : null}
                   </div>
                 </div>

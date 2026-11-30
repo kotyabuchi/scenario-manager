@@ -172,11 +172,6 @@ export const form_readonlyIcon = css({
   color: 'text.placeholder',
 });
 
-// readOnly入力フィールドの背景
-export const form_readonlyInput = css({
-  bg: 'input.bgReadonly',
-});
-
 // トップ行（画像 + 右フィールド群）
 export const form_topRow = css({
   display: 'flex',

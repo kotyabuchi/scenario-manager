@@ -11,28 +11,9 @@ export const datePicker_root = css({
   w: 'full',
 });
 
-export const datePicker_control = css({
-  display: 'flex',
-  alignItems: 'center',
-  h: '11',
-  borderRadius: 'lg',
-  bg: 'input.bg',
-  overflow: 'hidden',
-  transitionProperty: 'background',
-  transitionDuration: 'fast',
-  transitionTimingFunction: 'ease-out',
-  _focusWithin: {
-    outlineWidth: 'thin',
-    outlineStyle: 'solid',
-    outlineColor: 'border.focus',
-  },
-  _hover: {
-    bg: 'gray.200',
-  },
-});
-
 export const datePicker_input = css({
   w: 'full',
+  minW: '0',
   pl: '3',
   py: '2',
   border: 'none',

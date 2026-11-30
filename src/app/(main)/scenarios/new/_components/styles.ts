@@ -148,27 +148,6 @@ export const form_sliderMinMax = css({
   color: 'gray.400',
 });
 
-// URL入力ラッパー（Linkアイコン配置用）
-export const form_urlInputWrapper = css({
-  position: 'relative',
-});
-
-// URLアイコン（入力フィールド左端）
-export const form_urlIcon = css({
-  position: 'absolute',
-  left: '3',
-  top: '[50%]',
-  transform: 'translateY(-50%)',
-  color: 'gray.400',
-  pointerEvents: 'none',
-  zIndex: 'raised',
-});
-
-// URL入力フィールド（左パディングでアイコン分確保）
-export const form_urlInput = css({
-  pl: '9',
-});
-
 // チップ群
 export const form_chips = css({
   display: 'flex',

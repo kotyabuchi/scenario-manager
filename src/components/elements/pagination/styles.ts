@@ -16,8 +16,8 @@ export const paginationEllipsis = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  w: 'button.xs',
-  h: 'button.xs',
+  w: 'control.xs',
+  h: 'control.xs',
   color: 'gray.500',
   fontSize: 'sm',
 });

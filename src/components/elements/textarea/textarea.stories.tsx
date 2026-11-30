@@ -1,5 +1,7 @@
 import { Textarea } from './textarea';
 
+import { Grid, VStack } from '@/styled-system/jsx';
+
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
@@ -7,6 +9,7 @@ const meta = {
   component: Textarea,
   tags: ['autodocs'],
   argTypes: {
+    focusStyle: { control: 'select', options: ['ring', 'field'] },
     size: {
       control: 'select',
       options: ['sm', 'md', 'lg'],
@@ -45,11 +48,11 @@ export const Default: Story = {
  */
 export const Sizes: Story = {
   render: () => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '[16px]' }}>
+    <VStack alignItems="stretch" gap="3">
       <Textarea size="sm" placeholder="Small" />
       <Textarea size="md" placeholder="Medium（デフォルト）" />
       <Textarea size="lg" placeholder="Large" />
-    </div>
+    </VStack>
   ),
 };
 
@@ -91,4 +94,23 @@ export const WithMaxLength: Story = {
     placeholder: '最大200文字まで',
     maxLength: 200,
   },
+};
+
+export const FocusStyles: Story = {
+  render: () => (
+    <Grid columns={{ base: 1, md: 2 }} gap="3">
+      {(['ring', 'field'] as const).map((focusStyle) => (
+        <VStack key={focusStyle} alignItems="stretch" gap="3">
+          {(['sm', 'md', 'lg'] as const).map((size) => (
+            <Textarea
+              key={size}
+              size={size}
+              focusStyle={focusStyle}
+              placeholder={focusStyle + ' / ' + size}
+            />
+          ))}
+        </VStack>
+      ))}
+    </Grid>
+  ),
 };

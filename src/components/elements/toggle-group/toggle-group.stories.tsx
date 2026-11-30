@@ -5,10 +5,12 @@ import {
   SquaresFour,
   Table,
 } from '@phosphor-icons/react/ssr';
+import { expect } from 'storybook/test';
 
 import { ToggleGroup } from './toggle-group';
 
 import { css } from '@/styled-system/css';
+import { Grid, VStack } from '@/styled-system/jsx';
 
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ToggleItem } from './toggle-group';
@@ -142,14 +144,25 @@ export const MultipleInteractive: Story = {
   },
 };
 
-/**
- *
- */
+/** 文字の長さが異なる項目も等幅で並ぶ。 */
 export const Wide: Story = {
   args: {
-    items: textItems,
+    items: [
+      { value: 'menu', item: 'メニュー' },
+      { value: 'list', item: 'リストで表示する' },
+      { value: 'grid', item: '表' },
+    ],
     defaultValue: 'menu',
     className: css({ width: '96' }),
+  },
+  play: async ({ canvas }) => {
+    const [first = 0, ...others] = canvas
+      .getAllByRole('radio')
+      .map((item) => item.getBoundingClientRect().width);
+    await expect(first).toBeGreaterThan(0);
+    for (const width of others) {
+      await expect(width).toBeCloseTo(first, 0);
+    }
   },
 };
 
@@ -160,4 +173,27 @@ export const Wrapped: Story = {
     defaultValue: 'menu',
     className: css({ width: '36' }),
   },
+};
+
+export const SizesAndVariants: Story = {
+  args: { items: textItems },
+  render: () => (
+    <Grid columns={{ base: 1, md: 2 }} gap="3">
+      {(['default', 'wrapped'] as const).map((variant) => (
+        <VStack key={variant} alignItems="stretch" gap="3">
+          {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
+            <div key={size}>
+              <p>{variant + ' / ' + size}</p>
+              <ToggleGroup
+                items={textItems}
+                defaultValue="menu"
+                variant={variant}
+                size={size}
+              />
+            </div>
+          ))}
+        </VStack>
+      ))}
+    </Grid>
+  ),
 };

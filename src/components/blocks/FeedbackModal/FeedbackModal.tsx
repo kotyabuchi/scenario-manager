@@ -323,6 +323,8 @@ export const FeedbackModal = ({
           >
             <Input
               id={titleId}
+              size="lg"
+              focusStyle="field"
               {...register('title')}
               placeholder={placeholders.title}
               maxLength={100}
@@ -339,6 +341,7 @@ export const FeedbackModal = ({
           >
             <Textarea
               id={descriptionId}
+              focusStyle="field"
               {...register('description')}
               placeholder={placeholders.description}
               rows={5}

@@ -2,6 +2,8 @@ import { useState } from 'react';
 
 import { DatePicker, parseDate } from './date-picker';
 
+import { Grid, VStack } from '@/styled-system/jsx';
+
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta: Meta<typeof DatePicker> = {
@@ -9,6 +11,8 @@ const meta: Meta<typeof DatePicker> = {
   component: DatePicker,
   tags: ['autodocs'],
   argTypes: {
+    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg'] },
+    focusStyle: { control: 'select', options: ['ring', 'field'] },
     placeholder: {
       control: 'text',
       description: 'プレースホルダー',
@@ -148,4 +152,23 @@ export const SessionDate: Story = {
       </div>
     );
   },
+};
+
+export const SizesAndVariants: Story = {
+  render: () => (
+    <Grid columns={{ base: 1, md: 2 }} gap="3">
+      {(['ring', 'field'] as const).map((focusStyle) => (
+        <VStack key={focusStyle} alignItems="stretch" gap="3">
+          {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
+            <DatePicker
+              key={size}
+              size={size}
+              focusStyle={focusStyle}
+              placeholder={focusStyle + ' / ' + size}
+            />
+          ))}
+        </VStack>
+      ))}
+    </Grid>
+  ),
 };

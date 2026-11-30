@@ -146,6 +146,7 @@ export const CommentSection = ({
             <Textarea
               {...register('content')}
               aria-label="コメント"
+              focusStyle="field"
               aria-invalid={Boolean(errors.content)}
               placeholder="議論に参加したり、応援コメントを書きましょう..."
               rows={3}

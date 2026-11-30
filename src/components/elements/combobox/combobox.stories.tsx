@@ -2,6 +2,8 @@ import { useState } from 'react';
 
 import { Combobox } from './combobox';
 
+import { Grid, VStack } from '@/styled-system/jsx';
+
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta: Meta<typeof Combobox> = {
@@ -9,6 +11,8 @@ const meta: Meta<typeof Combobox> = {
   component: Combobox,
   tags: ['autodocs'],
   argTypes: {
+    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg'] },
+    focusStyle: { control: 'select', options: ['ring', 'field'] },
     placeholder: {
       control: 'text',
       description: 'プレースホルダー',
@@ -127,4 +131,25 @@ export const CustomNoResults: Story = {
     placeholder: 'タグを検索',
     noResultsText: '一致するタグが見つかりません',
   },
+};
+
+export const SizesAndVariants: Story = {
+  render: () => (
+    <Grid columns={{ base: 1, md: 2 }} gap="3">
+      {(['form', 'minimal'] as const).map((variant) => (
+        <VStack key={variant} alignItems="stretch" gap="3">
+          {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
+            <Combobox
+              key={size}
+              items={tags}
+              size={size}
+              variant={variant}
+              focusStyle={size === 'lg' ? 'field' : 'ring'}
+              placeholder={variant + ' / ' + size}
+            />
+          ))}
+        </VStack>
+      ))}
+    </Grid>
+  ),
 };

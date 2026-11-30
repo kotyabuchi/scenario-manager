@@ -1,8 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import {
-  getInteractionModality,
-  trackInteractionModality,
-} from '@zag-js/focus-visible';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { isNil, isNotNil } from 'ramda';
 
 import { applySearchCompletion, getSearchCompletions } from '../../searchQuery';
@@ -47,7 +43,6 @@ export const useSearchCompletion = ({
   } | null>(null);
   const isComposing = useRef(false);
   const [selection, setSelection] = useState<CompletionState | null>(null);
-  const [hasKeyboardFocus, setHasKeyboardFocus] = useState(false);
   // 左の条件やURLから値が書き戻されたときは、前回の補完位置を破棄する。
   if (isNotNil(selection) && selection.text !== value) setSelection(null);
   const caret =
@@ -65,8 +60,6 @@ export const useSearchCompletion = ({
   const selectedIndex = selection?.index ?? 0;
   const activeIndex = isNotNil(items?.[selectedIndex]) ? selectedIndex : 0;
   const activeItem = items?.[activeIndex];
-
-  useEffect(() => trackInteractionModality({ onChange: () => {} }), []);
 
   useLayoutEffect(() => {
     const pending = pendingSelection.current;
@@ -96,16 +89,11 @@ export const useSearchCompletion = ({
     });
   };
 
-  const handleFocus = () => {
-    setHasKeyboardFocus(getInteractionModality() === 'keyboard');
-  };
-
   const handleBlur = () => {
     pendingSelection.current = null;
     selectionBeforeNavigation.current = null;
     isComposing.current = false;
     setSelection(null);
-    setHasKeyboardFocus(false);
   };
 
   const handleCompositionEnd = (input: HTMLInputElement) => {
@@ -196,9 +184,7 @@ export const useSearchCompletion = ({
     inputRef,
     completion,
     activeIndex,
-    hasKeyboardFocus,
     updateSelection,
-    handleFocus,
     handleBlur,
     handleChange,
     handleCompositionStart: () => {

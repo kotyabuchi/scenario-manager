@@ -1,6 +1,13 @@
 import { comboboxAnatomy } from '@ark-ui/react/combobox';
 import { defineSlotRecipe } from '@pandacss/dev';
 
+import {
+  controlSizes,
+  fieldBorder,
+  fieldFocus,
+  fieldSurface,
+} from '../control';
+
 /**
  * Combobox スロットレシピ - 画面設計準拠
  */
@@ -18,15 +25,10 @@ export const combobox = defineSlotRecipe({
       display: 'flex',
       alignItems: 'center',
       gap: '0.5',
-      h: '11',
-      borderRadius: 'lg',
+      ...fieldBorder,
       overflow: 'hidden',
       transition: 'all {durations.fast} {easings.standardOut}',
-      _focusWithin: {
-        outlineWidth: 'thin',
-        outlineStyle: 'solid',
-        outlineColor: 'input.focusBorder',
-      },
+      _focusWithin: { outline: 'focusRing' },
     },
     input: {
       w: 'full',
@@ -137,6 +139,12 @@ export const combobox = defineSlotRecipe({
     },
   },
   variants: {
+    size: {
+      xs: { control: controlSizes.xs },
+      sm: { control: controlSizes.sm },
+      md: { control: controlSizes.md },
+      lg: { control: controlSizes.lg },
+    },
     variant: {
       form: {
         control: {
@@ -156,8 +164,20 @@ export const combobox = defineSlotRecipe({
         },
       },
     },
+    focusStyle: {
+      ring: {},
+      field: {
+        control: {
+          ...fieldSurface,
+          _hover: { bg: 'bg.muted' },
+          _focusWithin: fieldFocus,
+        },
+      },
+    },
   },
   defaultVariants: {
     variant: 'form',
+    size: 'md',
+    focusStyle: 'ring',
   },
 });

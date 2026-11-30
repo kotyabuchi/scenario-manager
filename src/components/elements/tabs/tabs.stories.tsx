@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Tabs } from './tabs';
 
 import { css } from '@/styled-system/css';
+import { Grid, VStack } from '@/styled-system/jsx';
 
 import type { Meta, StoryObj } from '@storybook/react';
 import type { TabItem } from './tabs';
@@ -109,4 +110,32 @@ export const Interactive: Story = {
       </div>
     );
   },
+};
+
+export const SizesAndVariants: Story = {
+  args: { items: defaultItems, defaultValue: 'tab1' },
+  render: (args) => (
+    <VStack alignItems="stretch" gap="4">
+      <Tabs {...args} variant="default" listLabel="デフォルト" />
+      <Tabs {...args} variant="underline" listLabel="下線" />
+      <Grid columns={{ base: 1, md: 2 }} gap="3">
+        {(['raised', 'none'] as const).map((selectionShadow) => (
+          <VStack key={selectionShadow} alignItems="stretch" gap="3">
+            {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
+              <div key={size}>
+                <p>{selectionShadow + ' / ' + size}</p>
+                <Tabs
+                  {...args}
+                  variant="segmented"
+                  size={size}
+                  selectionShadow={selectionShadow}
+                  listLabel={selectionShadow + ' / ' + size}
+                />
+              </div>
+            ))}
+          </VStack>
+        ))}
+      </Grid>
+    </VStack>
+  ),
 };

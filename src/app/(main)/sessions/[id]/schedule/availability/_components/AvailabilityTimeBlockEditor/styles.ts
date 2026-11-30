@@ -10,21 +10,9 @@ export const fields = css({ display: 'grid', gap: '3' });
 
 export const inputRow = css({
   display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1fr)',
+  gridTemplateColumns: 'auto minmax(0, 1fr) auto',
   alignItems: 'center',
-  gap: '2',
-  '@container (min-width: 288px)': {
-    gridTemplateColumns: 'minmax(0, 1fr) auto',
-  },
-});
-
-export const stepButtons = css({
-  display: 'flex',
-  flexWrap: 'wrap',
   gap: '1',
-  '@container (min-width: 288px) and (max-width: 415px)': {
-    flexDirection: 'column',
-  },
 });
 
 export const duration = css({
@@ -56,22 +44,6 @@ export const fieldLabel = css({
   fontSize: 'xs',
   color: 'input.label',
   fontWeight: 'medium',
-});
-
-export const input = css({
-  width: 'full',
-  minW: '0',
-  minH: '10',
-  px: '3',
-  py: '2',
-  borderRadius: 'md',
-  border: 'soft',
-  bg: 'bg.cardHover',
-  color: 'input.text',
-  fontSize: 'sm',
-  _focusVisible: {
-    outline: 'focusRing',
-  },
 });
 
 export const inlineError = css({

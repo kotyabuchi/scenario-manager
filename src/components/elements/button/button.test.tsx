@@ -71,9 +71,9 @@ describe('Button', () => {
       render(<Default size={size} />);
       expect(screen.getByRole('button')).toHaveClass(`button--size_${size}`);
       expect(buttonRecipe.variants?.size?.[size]).toMatchObject({
-        h: `button.${size}`,
-        minW: `button.${size}`,
-        borderRadius: `button.${size}`,
+        h: `control.${size}`,
+        minW: `control.${size}`,
+        borderRadius: `control.${size}`,
       });
     });
 

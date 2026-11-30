@@ -167,7 +167,7 @@ export const RecruitmentFilters = ({
           id={keywordId}
           type="search"
           enterKeyHint="search"
-          appearance="onPanel"
+          focusStyle="field"
           size="lg"
           prefix={<MagnifyingGlass size={18} aria-hidden="true" />}
           placeholder="セッション名・募集文・シナリオ名"
@@ -248,10 +248,10 @@ export const RecruitmentFilters = ({
               </label>
               <DatePicker
                 key={datePickerKey}
-                id={inputId}
                 ids={{ input: () => inputId, label: () => labelId }}
                 name={name}
                 invalid={!isNil(dateError)}
+                focusStyle="field"
                 portalled={!isSheet}
                 value={toDatePickerValue(draft[name])}
                 onValueChange={({ valueAsString }) => {

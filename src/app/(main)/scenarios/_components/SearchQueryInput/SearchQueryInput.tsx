@@ -8,7 +8,7 @@ import { getSearchQueryHighlights } from '../../searchQuery';
 import * as styles from './styles';
 import { useSearchCompletion } from './useSearchCompletion';
 
-import { inputAddon, inputWrapper } from '@/components/elements/input/styles';
+import { inputGroup } from '@/styled-system/recipes';
 
 import type { SearchQueryOptions } from '../../searchQuery';
 
@@ -39,6 +39,10 @@ export const SearchQueryInput = ({
   size = 'lg',
   showSubmitHint = true,
 }: SearchQueryInputProps) => {
+  const group = inputGroup({
+    focusStyle: 'field',
+    size: size === 'sm' ? 'xs' : 'lg',
+  });
   const listId = useId();
   const headingId = `${listId}-heading`;
   const keysId = `${listId}-keys`;
@@ -50,9 +54,7 @@ export const SearchQueryInput = ({
     inputRef,
     completion,
     activeIndex,
-    hasKeyboardFocus,
     updateSelection,
-    handleFocus,
     handleBlur,
     handleChange,
     handleCompositionStart,
@@ -98,15 +100,14 @@ export const SearchQueryInput = ({
     <form onSubmit={handleSubmit} className={styles.field}>
       {/* biome-ignore lint/a11y/noStaticElementInteractions: 入力欄の余白を押した場合も入力欄にフォーカスする */}
       <div
-        className={inputWrapper({ appearance: 'onPanel', size })}
-        data-focus-visible={hasKeyboardFocus ? '' : undefined}
+        className={group.root}
         onMouseDown={(event) => {
           if (event.target === inputRef.current) return;
           event.preventDefault();
           inputRef.current?.focus();
         }}
       >
-        <span className={inputAddon} aria-hidden="true">
+        <span className={group.addon} aria-hidden="true">
           <MagnifyingGlass size={size === 'sm' ? 16 : 18} />
         </span>
         <div className={styles.textArea({ size })}>
@@ -139,7 +140,7 @@ export const SearchQueryInput = ({
           </div>
           <input
             ref={inputRef}
-            className={styles.textInput}
+            className={`${group.input} ${styles.textInput}`}
             type="text"
             inputMode="search"
             enterKeyHint="search"
@@ -158,7 +159,6 @@ export const SearchQueryInput = ({
             onChange={(event) => handleChange(event.currentTarget)}
             onClick={(event) => updateSelection(event.currentTarget, true)}
             onScroll={syncScroll}
-            onFocus={handleFocus}
             onBlur={handleBlur}
             onCompositionStart={handleCompositionStart}
             onCompositionEnd={(event) =>
