@@ -913,6 +913,14 @@ export type Database = {
         Args: { p_delta: number; p_session_id: string };
         Returns: undefined;
       };
+      count_feedbacks_by_category_and_status: {
+        Args: never;
+        Returns: {
+          category: Database['public']['Enums']['feedback_category'];
+          status: Database['public']['Enums']['feedback_status'];
+          total: number;
+        }[];
+      };
       count_scenario_players: {
         Args: { p_scenario_ids: string[] };
         Returns: {
