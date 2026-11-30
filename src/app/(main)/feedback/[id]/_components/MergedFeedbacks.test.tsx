@@ -34,25 +34,4 @@ describe('統合された投稿', () => {
       ).toHaveAttribute('href', `/feedback/${feedbackId}${listQuery}`);
     }
   });
-
-  it('統合された側の投稿は統合先へのリンクを表示する', () => {
-    render(
-      <MergedFeedbacks
-        feedback={{
-          status: 'DUPLICATE',
-          mergedFeedbacks: [],
-          mergedIntoId: mockFeedbackDetail.feedbackId,
-        }}
-        listQuery={listQuery}
-      />,
-    );
-
-    expect(screen.getByRole('link', { name: '統合先を見る' })).toHaveAttribute(
-      'href',
-      `/feedback/${mockFeedbackDetail.feedbackId}${listQuery}`,
-    );
-    expect(
-      screen.queryByRole('heading', { name: '統合された投稿' }),
-    ).not.toBeInTheDocument();
-  });
 });

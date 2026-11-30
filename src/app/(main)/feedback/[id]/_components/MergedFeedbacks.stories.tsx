@@ -13,13 +13,3 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const MultiplePosts: Story = {};
-
-export const Duplicate: Story = {
-  args: {
-    feedback: {
-      status: 'DUPLICATE',
-      mergedIntoId: mockFeedbackDetail.feedbackId,
-      mergedFeedbacks: [],
-    },
-  },
-};

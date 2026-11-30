@@ -1,5 +1,6 @@
 import type { FeedbackCommentRow, FeedbackRow, UserRow } from '@/db/helpers';
-import type { Enums } from '@/db/types';
+import type { Enums, Tables } from '@/db/types';
+import type { CamelCaseKeys } from '@/lib/supabase/transform';
 
 // ユーザー情報（一覧・詳細で表示する最小限のフィールド）
 type FeedbackUser = Pick<UserRow, 'userId' | 'nickname' | 'image'>;
@@ -21,12 +22,17 @@ type MergedFeedback = Pick<
   'feedbackId' | 'title' | 'status' | 'createdAt'
 >;
 
+type FeedbackStatusHistory = CamelCaseKeys<
+  Pick<Tables<'feedback_status_history'>, 'status' | 'changed_at'>
+>;
+
 // 詳細用
 type FeedbackDetail = FeedbackRow & {
   user: FeedbackUser;
   comments: CommentWithUser[];
   hasVoted: boolean;
   mergedFeedbacks: MergedFeedback[];
+  statusHistory: FeedbackStatusHistory[];
 };
 
 // 検索結果

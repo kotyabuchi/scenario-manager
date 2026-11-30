@@ -1,19 +1,24 @@
-import { useId } from 'react';
+'use client';
+
+import { useId, useOptimistic } from 'react';
 import { ArrowLeft } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 
 import { buildFeedbackIndexHref } from '../../feedbackSearchUrl';
+import { buildStatusProgress } from '../viewModel';
 import { ActionSection } from './ActionSection';
 import { AdminSection } from './AdminSection';
 import { CommentSection } from './CommentSection';
 import { FeedbackDetailHeader } from './FeedbackDetailHeader';
 import { MergedFeedbacks } from './MergedFeedbacks';
+import { StatusProgress } from './StatusProgress';
 import * as styles from './styles';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 import { Button } from '@/components/elements/button/button';
 
 import type { FeedbackDetail as FeedbackDetailData } from '../../interface';
+import type { AdminSectionFormValues } from '../schema';
 
 type FeedbackDetailProps = {
   feedback: FeedbackDetailData;
@@ -23,7 +28,7 @@ type FeedbackDetailProps = {
   listQuery: string;
 };
 
-/** 投稿の見出し・本文・コメントと、運営用の列を組み立てる。 */
+/** 投稿の見出し・本文・コメントと、対応の状況・管理者設定を組み立てる。 */
 export const FeedbackDetail = ({
   feedback,
   isAuthor,
@@ -32,8 +37,24 @@ export const FeedbackDetail = ({
   listQuery,
 }: FeedbackDetailProps) => {
   const headingId = useId();
+  const [displayFeedback, updateOptimistically] = useOptimistic(
+    feedback,
+    (current, update: AdminSectionFormValues & { changedAt: string }) => ({
+      ...current,
+      status: update.status,
+      priority: update.priority,
+      statusHistory:
+        current.status === update.status
+          ? current.statusHistory
+          : [
+              ...current.statusHistory,
+              { status: update.status, changedAt: update.changedAt },
+            ],
+    }),
+  );
   const paragraphs = feedback.description.trim().split(/\r?\n(?:[ \t]*\r?\n)+/);
   const listHref = buildFeedbackIndexHref(listQuery);
+  const progress = buildStatusProgress(displayFeedback);
 
   return (
     <BrowsePanel
@@ -52,14 +73,14 @@ export const FeedbackDetail = ({
             </Button>
           </div>
           <FeedbackDetailHeader
-            feedback={feedback}
+            feedback={displayFeedback}
             headingId={headingId}
             isModerator={isModerator}
           />
           <ActionSection
             feedbackId={feedback.feedbackId}
             isAuthor={isAuthor}
-            status={feedback.status}
+            status={displayFeedback.status}
             feedback={{
               category: feedback.category,
               title: feedback.title,
@@ -81,17 +102,21 @@ export const FeedbackDetail = ({
             isLoggedIn={isLoggedIn}
           />
         </div>
-        {isModerator ? (
-          // 詳細のペイン（region）の中にあるので、aside ではなく section にする（aside は入れ子にできない）
-          <section className={styles.detail_aside} aria-label="運営向け情報">
+        <div className={styles.detail_aside} data-browse-panel-detail-aside>
+          <StatusProgress progress={progress} listQuery={listQuery} />
+          {isModerator ? (
             <AdminSection
-              feedbackId={feedback.feedbackId}
-              currentStatus={feedback.status}
-              currentPriority={feedback.priority}
-              currentAdminNote={feedback.adminNote}
+              key={feedback.feedbackId}
+              feedback={feedback}
+              onOptimisticSave={(values) =>
+                updateOptimistically({
+                  ...values,
+                  changedAt: new Date().toISOString(),
+                })
+              }
             />
-          </section>
-        ) : null}
+          ) : null}
+        </div>
       </article>
     </BrowsePanel>
   );

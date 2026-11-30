@@ -1,4 +1,4 @@
-import { css } from '@/styled-system/css';
+import { css, cva } from '@/styled-system/css';
 
 /**
  * ToggleGroupルートスタイル
@@ -17,34 +17,69 @@ export const toggleGroupRoot = css({
 /**
  * ToggleGroupアイテムスタイル
  */
-export const toggleGroupItem = css({
+export const toggleGroupItem = cva({
+  base: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    px: '2.5',
+    borderRadius: 'sm',
+    cursor: 'pointer',
+    transitionProperty: 'common',
+    transitionDuration: 'fast',
+    bg: 'transparent',
+    border: 'none',
+    outlineColor: 'primary.default',
+    outlineOffset: '0.5',
+    _disabled: {
+      color: 'gray.300',
+      cursor: 'not-allowed',
+    },
+  },
+  variants: {
+    variant: {
+      default: {
+        height: '10',
+        color: 'gray.400',
+        '&[data-state=on]': {
+          bg: 'white',
+          boxShadow: 'sm',
+          color: 'gray.800',
+          fontWeight: 'bold',
+        },
+        '&:hover&:not([data-state=on])': {
+          color: 'gray.500',
+          bg: 'gray.200',
+          fontWeight: 'medium',
+        },
+      },
+      wrapped: {
+        flexGrow: '1',
+        flexShrink: '0',
+        minH: '9',
+        whiteSpace: 'nowrap',
+        fontSize: 'xs',
+        color: 'text.body',
+        '&[data-state=on]': {
+          bg: 'bg.card',
+          boxShadow: 'sm',
+          color: 'text.title',
+          fontWeight: 'bold',
+        },
+        '&:hover:not([data-state=on]):not(:disabled)': {
+          bg: 'bg.input',
+        },
+        _focusVisible: { outline: 'focusRing' },
+      },
+    },
+  },
+});
+
+export const wrappedToggleGroupRoot = css({
   display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  height: '10',
-  px: '2.5',
-  borderRadius: 'sm',
-  cursor: 'pointer',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  bg: 'transparent',
-  border: 'none',
-  color: 'gray.400',
-  outlineColor: 'primary.default',
-  outlineOffset: '0.5',
-  '&[data-state=on]': {
-    bg: 'white',
-    boxShadow: 'sm',
-    color: 'gray.800',
-    fontWeight: 'bold',
-  },
-  '&:hover&:not([data-state=on])': {
-    color: 'gray.500',
-    bg: 'gray.200',
-    fontWeight: 'medium',
-  },
-  _disabled: {
-    color: 'gray.300',
-    cursor: 'not-allowed',
-  },
+  flexWrap: 'wrap',
+  gap: '1',
+  p: '1',
+  bg: 'bg.muted',
+  borderRadius: 'md',
 });

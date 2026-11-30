@@ -1,5 +1,5 @@
 import { FeedbackDetail } from './_components/FeedbackDetail';
-import { getFeedbackDetailViewModel } from './viewModel';
+import { getFeedbackDetailViewModel } from './loadDetailViewModel';
 
 import type { Metadata } from 'next';
 import type { SearchParams } from 'nuqs/server';

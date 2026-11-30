@@ -26,6 +26,7 @@ type ToggleGroupBaseProps = {
   disabled?: boolean;
   items: ToggleItem[];
   className?: string;
+  variant?: 'default' | 'wrapped';
 };
 
 export type ToggleGroupProps = ToggleGroupBaseProps & {
@@ -64,8 +65,10 @@ export const ToggleGroup = ({
   disabled = false,
   items,
   className,
+  variant = 'default',
   'aria-label': ariaLabel,
 }: ToggleGroupProps | MultipleToggleGroupProps) => {
+  const isWrapped = variant === 'wrapped';
   return (
     <ArkToggleGroup.Root
       aria-label={ariaLabel}
@@ -86,16 +89,22 @@ export const ToggleGroup = ({
       disabled={disabled}
       // biome-ignore lint/plugin: 項目数 × 40px に左右の余白 8px を足してグループの最小幅を決める。
       style={
-        { '--toggle-group-item-count': items.length } as React.CSSProperties
+        isWrapped
+          ? undefined
+          : ({
+              '--toggle-group-item-count': items.length,
+            } as React.CSSProperties)
       }
-      className={`${styles.toggleGroupRoot} ${className ?? ''}`}
+      className={`${
+        isWrapped ? styles.wrappedToggleGroupRoot : styles.toggleGroupRoot
+      } ${className ?? ''}`}
     >
       {items.map((item) => (
         <ArkToggleGroup.Item
           key={item.value}
           value={item.value}
           aria-label={item.label ?? item.value}
-          className={styles.toggleGroupItem}
+          className={styles.toggleGroupItem({ variant })}
         >
           {item.item}
         </ArkToggleGroup.Item>

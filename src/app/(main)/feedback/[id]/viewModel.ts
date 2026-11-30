@@ -1,48 +1,67 @@
-import { notFound, redirect } from 'next/navigation';
-import { isNil } from 'ramda';
+import type { FeedbackDetail } from '../interface';
 
-import { getFeedbackById } from '../adapter';
-import {
-  loadFeedbackSearchParams,
-  serializeFeedbackSearchParams,
-} from '../searchParams';
+const PROGRESS_STATUSES = [
+  'NEW',
+  'TRIAGED',
+  'PLANNED',
+  'IN_PROGRESS',
+  'DONE',
+] as const;
 
-import { Roles } from '@/db/enum';
-import { createClient } from '@/lib/supabase/server';
-import { isValidUlid } from '@/lib/validateUlid';
+type StatusProgressStep = {
+  status: (typeof PROGRESS_STATUSES)[number];
+  state: 'reached' | 'current' | 'upcoming';
+  changedAt: string | null;
+};
 
-import type { SearchParams } from 'nuqs/server';
+type StatusProgressModel =
+  | { kind: 'steps'; steps: readonly StatusProgressStep[] }
+  | {
+      kind: 'closed';
+      status: 'WONT_FIX' | 'DUPLICATE';
+      changedAt: string | null;
+      mergedIntoId: string | null;
+    };
 
-/** 詳細の表示データに閲覧者の権限と一覧の検索条件を組み合わせる。 */
-export const getFeedbackDetailViewModel = async (
-  id: string,
-  searchParams: Promise<SearchParams>,
-) => {
-  if (!isValidUlid(id)) notFound();
+/** 日付の昇順で取得した履歴から、各段階に最後に到達した日を組み立てる。 */
+export const buildStatusProgress = ({
+  status,
+  statusHistory,
+  createdAt,
+  mergedIntoId,
+}: Pick<
+  FeedbackDetail,
+  'status' | 'statusHistory' | 'createdAt' | 'mergedIntoId'
+>): StatusProgressModel => {
+  const lastDates = new Map(
+    statusHistory.map(({ status, changedAt }) => [status, changedAt]),
+  );
 
-  const supabase = await createClient();
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
-  if (isNil(authUser)) redirect('/');
+  if (status === 'WONT_FIX' || status === 'DUPLICATE') {
+    return {
+      kind: 'closed',
+      status,
+      changedAt: lastDates.get(status) ?? null,
+      mergedIntoId: status === 'DUPLICATE' ? mergedIntoId : null,
+    };
+  }
 
-  const { data: user } = await supabase
-    .from('users')
-    .select('user_id, role')
-    .eq('auth_user_id', authUser.id)
-    .maybeSingle();
-
-  const [result, filters] = await Promise.all([
-    getFeedbackById(id, user?.user_id),
-    loadFeedbackSearchParams(searchParams),
-  ]);
-  if (!result.success || isNil(result.data)) notFound();
-
+  const currentIndex = PROGRESS_STATUSES.indexOf(status);
   return {
-    feedback: result.data,
-    isAuthor: user?.user_id === result.data.userId,
-    isLoggedIn: !isNil(user),
-    isModerator: user?.role === Roles.MODERATOR.value,
-    listQuery: serializeFeedbackSearchParams(filters),
+    kind: 'steps',
+    steps: PROGRESS_STATUSES.map((status, index): StatusProgressStep => {
+      if (index > currentIndex) {
+        return { status, state: 'upcoming', changedAt: null };
+      }
+
+      return {
+        status,
+        state: index === currentIndex ? 'current' : 'reached',
+        changedAt:
+          status === 'NEW' ? createdAt : (lastDates.get(status) ?? null),
+      };
+    }),
   };
 };
+
+export type { StatusProgressModel };

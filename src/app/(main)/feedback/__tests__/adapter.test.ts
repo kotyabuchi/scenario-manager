@@ -127,7 +127,9 @@ describe('Feedback Adapter の単体テスト', () => {
       { description: '統合された投稿が複数ある場合', rows: mergedRows },
     ])('$descriptionに投稿の一覧を返す', async ({ rows }) => {
       const fetch = mockDbFetch()
-        .mockResolvedValueOnce(Response.json([{ feedback_id: feedbackId }]))
+        .mockResolvedValueOnce(
+          Response.json([{ feedback_id: feedbackId, status_history: [] }]),
+        )
         .mockImplementation(async (url) => {
           const query = new URL(String(url)).searchParams;
           return Response.json(query.has('merged_into_id') ? rows : []);
@@ -137,6 +139,7 @@ describe('Feedback Adapter の単体テスト', () => {
         success: true,
         data: {
           feedbackId,
+          statusHistory: [],
           mergedFeedbacks: rows.map((row) => ({
             feedbackId: row.feedback_id,
             title: row.title,
@@ -153,6 +156,108 @@ describe('Feedback Adapter の単体テスト', () => {
         'feedback_id,title,status,created_at',
       );
       expect(mergedQuery?.get('order')).toBe('created_at.asc');
+    });
+
+    it('投稿と状態履歴を一緒に取得し、履歴を変更日の昇順で返す', async () => {
+      const statusHistory = [
+        { status: 'TRIAGED', changed_at: '2026-11-20T01:00:00Z' },
+        { status: 'PLANNED', changed_at: '2026-11-25T01:00:00Z' },
+      ];
+      const fetch = mockDbFetch()
+        .mockResolvedValueOnce(
+          Response.json([
+            { feedback_id: feedbackId, status_history: statusHistory },
+          ]),
+        )
+        .mockResolvedValue(Response.json([]));
+
+      expect(await getFeedbackById(feedbackId)).toMatchObject({
+        success: true,
+        data: {
+          statusHistory: statusHistory.map(({ status, changed_at }) => ({
+            status,
+            changedAt: changed_at,
+          })),
+        },
+      });
+
+      const query = new URL(String(fetch.mock.calls[0]?.[0])).searchParams;
+      expect(query.get('feedback_id')).toBe(`eq.${feedbackId}`);
+      expect(query.get('select')).toContain(
+        'status_history:feedback_status_history(status,changed_at)',
+      );
+      expect(query.get('status_history.order')).toBe('changed_at.asc');
+    });
+  });
+
+  describe('updateFeedbackStatus', () => {
+    const feedbackId = 'test-feedback-id';
+
+    it('完了に変わるときだけ完了日時を設定する', async () => {
+      const fetch = mockDbFetch()
+        .mockResolvedValueOnce(Response.json([{ status: 'IN_PROGRESS' }]))
+        .mockResolvedValueOnce(Response.json([{ feedback_id: feedbackId }]));
+
+      expect(await updateFeedbackStatus(feedbackId, 'DONE')).toMatchObject({
+        success: true,
+      });
+      expect(fetch).toHaveBeenCalledTimes(2);
+
+      const read = new URL(String(fetch.mock.calls[0]?.[0])).searchParams;
+      expect(read.get('select')).toBe('status');
+      expect(read.get('feedback_id')).toBe(`eq.${feedbackId}`);
+
+      const [url, request] = fetch.mock.calls[1] ?? [];
+      expect(request?.method).toBe('PATCH');
+      expect(new URL(String(url)).searchParams.get('status')).toBe(
+        'eq.IN_PROGRESS',
+      );
+      expect(JSON.parse(String(request?.body))).toEqual({
+        status: 'DONE',
+        resolved_at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+      });
+    });
+
+    it('完了のまま優先度と運営メモを保存しても完了日時を変えない', async () => {
+      const fetch = mockDbFetch()
+        .mockResolvedValueOnce(Response.json([{ status: 'DONE' }]))
+        .mockResolvedValueOnce(Response.json([{ feedback_id: feedbackId }]));
+
+      expect(
+        await updateFeedbackStatus(feedbackId, 'DONE', null, '確認済み'),
+      ).toMatchObject({ success: true });
+      const [url, request] = fetch.mock.calls[1] ?? [];
+      expect(new URL(String(url)).searchParams.get('status')).toBe('eq.DONE');
+      expect(JSON.parse(String(request?.body))).toEqual({
+        status: 'DONE',
+        priority: null,
+        admin_note: '確認済み',
+      });
+    });
+
+    it('読み取った状態が別の保存で変わった場合は成功を返さない', async () => {
+      const fetch = mockDbFetch()
+        .mockResolvedValueOnce(Response.json([{ status: 'IN_PROGRESS' }]))
+        .mockResolvedValueOnce(Response.json([]));
+
+      expect(await updateFeedbackStatus(feedbackId, 'DONE')).toMatchObject({
+        success: false,
+      });
+      expect(fetch).toHaveBeenCalledTimes(2);
+    });
+
+    it('完了以外への更新では完了日時を送らない', async () => {
+      const fetch = mockDbFetch().mockResolvedValueOnce(
+        Response.json([{ feedback_id: feedbackId }]),
+      );
+
+      expect(await updateFeedbackStatus(feedbackId, 'TRIAGED')).toMatchObject({
+        success: true,
+      });
+      expect(fetch).toHaveBeenCalledTimes(1);
+      expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({
+        status: 'TRIAGED',
+      });
     });
   });
 });
@@ -357,24 +462,6 @@ describe('Feedback Adapter', () => {
       } else {
         expect(typeof result.data).toBe('boolean');
       }
-    });
-  });
-
-  describe('updateFeedbackStatus', () => {
-    // T-FA-050: ステータス更新が成功する
-    it.skip('ステータス更新が成功する', async () => {
-      const feedbackId = 'test-feedback-id';
-      const result = await updateFeedbackStatus(feedbackId, 'TRIAGED');
-
-      expect(result.success).toBe(true);
-    });
-
-    // T-FA-051: DONE への更新で resolved_at が設定される
-    it.skip('DONE への更新で resolved_at が設定される', async () => {
-      const feedbackId = 'test-feedback-id';
-      const result = await updateFeedbackStatus(feedbackId, 'DONE');
-
-      expect(result.success).toBe(true);
     });
   });
 

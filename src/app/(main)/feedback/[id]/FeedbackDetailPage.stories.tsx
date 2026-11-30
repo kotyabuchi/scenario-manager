@@ -5,7 +5,11 @@ import {
   feedbackViewerId,
   fetchStoryFeedbacks,
 } from '../__mocks__/feedbackMocks';
-import { mockComments, mockFeedbackDetail } from '../_components/_mocks';
+import {
+  mockComments,
+  mockDuplicateFeedback,
+  mockFeedbackDetail,
+} from '../_components/_mocks';
 import { FeedbackBrowse } from '../_components/FeedbackBrowse';
 import { FeedbackDetail } from './_components/FeedbackDetail';
 
@@ -22,7 +26,7 @@ const meta = {
     },
   },
   args: {
-    feedback: { ...mockFeedbackDetail, mergedFeedbacks: [] },
+    feedback: { ...mockFeedbackDetail, statusHistory: [], mergedFeedbacks: [] },
     isAuthor: false,
     isModerator: false,
     isLoggedIn: true,
@@ -68,6 +72,7 @@ export const AsAuthor: Story = {
         feedbackId: authorFeedback.feedbackId,
       })),
       updatedAt: authorFeedback.createdAt,
+      statusHistory: [],
       mergedFeedbacks: [],
     },
   },
@@ -81,8 +86,53 @@ export const AsAuthor: Story = {
 
 export const AsUser: Story = { name: '他の人' };
 
+export const PlannedWithHistory: Story = {
+  name: '対応予定（履歴あり）',
+  args: {
+    feedback: { ...mockFeedbackDetail, mergedFeedbacks: [] },
+  },
+};
+
+export const WontFix: Story = {
+  name: '対応しない',
+  args: {
+    feedback: {
+      ...mockFeedbackDetail,
+      status: 'WONT_FIX',
+      statusHistory: [
+        { status: 'WONT_FIX', changedAt: mockFeedbackDetail.updatedAt },
+      ],
+      mergedFeedbacks: [],
+    },
+  },
+};
+
+export const Duplicate: Story = {
+  name: '重複',
+  args: {
+    feedback: {
+      ...mockFeedbackDetail,
+      ...mockDuplicateFeedback,
+      description: '夜間に画面を開いたときのまぶしさを軽減したいです。',
+      commentCount: 0,
+      comments: [],
+      statusHistory: [
+        { status: 'DUPLICATE', changedAt: mockFeedbackDetail.updatedAt },
+      ],
+      mergedIntoId: mockFeedbackDetail.feedbackId,
+      mergedFeedbacks: [],
+    },
+  },
+  parameters: {
+    nextjs: {
+      appDirectory: true,
+      navigation: { pathname: `/feedback/${mockDuplicateFeedback.feedbackId}` },
+    },
+  },
+};
+
 export const AsModerator: Story = {
-  name: '運営',
+  name: '運営（管理者設定）',
   args: {
     isModerator: true,
     feedback: {

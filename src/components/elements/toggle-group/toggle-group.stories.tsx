@@ -152,3 +152,12 @@ export const Wide: Story = {
     className: css({ width: '96' }),
   },
 };
+
+export const Wrapped: Story = {
+  args: {
+    variant: 'wrapped',
+    items: textItems,
+    defaultValue: 'menu',
+    className: css({ width: '36' }),
+  },
+};

@@ -36,6 +36,13 @@ export const mockComments: CommentWithUser[] = [
   },
 ];
 
+export const mockDuplicateFeedback = {
+  feedbackId: '01ARZ3NDEKTSV4RRFFQ69G5FB1',
+  title: '夜に画面がまぶしい',
+  status: 'DUPLICATE',
+  createdAt: '2026-11-20T12:00:00Z',
+} satisfies FeedbackDetail['mergedFeedbacks'][number];
+
 export const mockFeedbackDetail: FeedbackDetail = {
   ...exampleFeedback,
   description:
@@ -44,13 +51,12 @@ export const mockFeedbackDetail: FeedbackDetail = {
   priority: 'HIGH',
   commentCount: mockComments.length,
   comments: mockComments,
+  statusHistory: [
+    { status: 'TRIAGED', changedAt: '2026-11-20T10:00:00Z' },
+    { status: 'PLANNED', changedAt: '2026-11-25T10:00:00Z' },
+  ],
   mergedFeedbacks: [
-    {
-      feedbackId: '01ARZ3NDEKTSV4RRFFQ69G5FB1',
-      title: '夜に画面がまぶしい',
-      status: 'DUPLICATE',
-      createdAt: '2026-11-20T12:00:00Z',
-    },
+    mockDuplicateFeedback,
     {
       feedbackId: '01ARZ3NDEKTSV4RRFFQ69G5FB2',
       title: '夜間に使える暗いテーマがほしい',

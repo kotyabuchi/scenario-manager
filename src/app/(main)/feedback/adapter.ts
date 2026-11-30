@@ -10,6 +10,7 @@ import type { Database } from '@/db/types';
 
 type FeedbackCategory = Database['public']['Enums']['feedback_category'];
 type FeedbackStatus = Database['public']['Enums']['feedback_status'];
+type FeedbackPriority = Database['public']['Enums']['feedback_priority'];
 
 import type {
   CommentWithUser,
@@ -53,6 +54,7 @@ const toFeedbackDetail = <T extends Record<string, unknown>>(
   comments: CommentWithUser[],
   hasVoted: boolean,
   mergedFeedbacks: MergedFeedback[],
+  statusHistory: FeedbackDetail['statusHistory'],
 ): FeedbackDetail => {
   const camel = camelCaseKeys(row) as Record<string, unknown>;
   return {
@@ -60,6 +62,7 @@ const toFeedbackDetail = <T extends Record<string, unknown>>(
     comments,
     hasVoted,
     mergedFeedbacks,
+    statusHistory,
   } as unknown as FeedbackDetail;
 };
 
@@ -219,7 +222,13 @@ export const getFeedbackById = async (
 
     const { data, error } = await supabase
       .from('feedbacks')
-      .select('*, user:users!feedbacks_user_id_fkey(user_id, nickname, image)')
+      .select(
+        '*, user:users!feedbacks_user_id_fkey(user_id, nickname, image), status_history:feedback_status_history(status, changed_at)',
+      )
+      .order('changed_at', {
+        ascending: true,
+        referencedTable: 'status_history',
+      })
       .eq('feedback_id', id)
       .maybeSingle();
 
@@ -263,7 +272,16 @@ export const getFeedbackById = async (
       toCommentWithUser(c),
     );
 
-    return ok(toFeedbackDetail(data, comments, hasVoted, mergedFeedbacks));
+    const { status_history, ...feedback } = data;
+    return ok(
+      toFeedbackDetail(
+        feedback,
+        comments,
+        hasVoted,
+        mergedFeedbacks,
+        camelCaseRows(status_history),
+      ),
+    );
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }
@@ -354,35 +372,54 @@ export const createFeedbackComment = async (
  */
 export const updateFeedbackStatus = async (
   feedbackId: string,
-  status: string,
-  priority?: string,
+  status: FeedbackStatus,
+  priority?: FeedbackPriority | null,
   adminNote?: string,
 ): Promise<Result<void>> => {
   try {
     const supabase = await createDbClient();
 
     const updateData: Database['public']['Tables']['feedbacks']['Update'] = {
-      status: status as FeedbackStatus,
+      status,
     };
-    if (!isNil(priority)) {
-      updateData.priority =
-        priority as Database['public']['Enums']['feedback_priority'];
+    if (priority !== undefined) {
+      updateData.priority = priority;
     }
     if (!isNil(adminNote)) {
       updateData.admin_note = adminNote;
     }
-    // DONE の場合は resolved_at を設定
+    let previousStatus: FeedbackStatus | undefined;
     if (status === 'DONE') {
-      updateData.resolved_at = new Date().toISOString();
+      const { data, error } = await supabase
+        .from('feedbacks')
+        .select('status')
+        .eq('feedback_id', feedbackId)
+        .maybeSingle();
+      if (error) return err(new Error(error.message));
+      if (isNil(data)) {
+        return err(new Error('フィードバックが見つかりません'));
+      }
+      previousStatus = data.status;
+      if (previousStatus !== 'DONE') {
+        updateData.resolved_at = new Date().toISOString();
+      }
     }
 
-    const { error } = await supabase
+    const update = supabase
       .from('feedbacks')
       .update(updateData)
       .eq('feedback_id', feedbackId);
+    // 同時更新で完了日時を上書きしないよう、読み取った状態を更新条件にする。
+    const query = isNil(previousStatus)
+      ? update
+      : update.eq('status', previousStatus);
 
+    const { data, error } = await query.select('feedback_id');
     if (error) {
       return err(new Error(error.message));
+    }
+    if (isNil(data) || data.length === 0) {
+      return err(new Error('フィードバックを更新できませんでした'));
     }
 
     return ok(undefined);

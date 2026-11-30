@@ -2,7 +2,6 @@ import { feedbackStatusTone } from '../../_components/feedbackStatusStyles';
 
 import { css, cva, cx } from '@/styled-system/css';
 
-import type { SystemStyleObject } from '@/styled-system/types';
 import type { FeedbackDetail } from '../../interface';
 
 export const detail_intro = css({ display: 'grid', gap: '4', minW: '0' });
@@ -27,8 +26,8 @@ export const detail_description = css({
 });
 
 export const detail_aside = css({
-  containerType: 'inline-size',
-  containerName: 'feedback-admin',
+  display: 'grid',
+  gap: '4',
   minW: '0',
 });
 
@@ -93,8 +92,6 @@ export const detailHeader_metadata = css({
 });
 
 export const mergedFeedbacks = css({
-  display: 'grid',
-  gap: '2',
   borderBlockWidth: 'hairline',
   borderBlockStyle: 'solid',
   borderBlockColor: 'border.paper',
@@ -132,121 +129,39 @@ export const mergedFeedbacks_link = css({
 export const adminSection_header = css({
   display: 'flex',
   alignItems: 'center',
+  flexWrap: 'wrap',
   gap: '2',
-});
-
-export const adminSection_divider = css({
-  borderTopWidth: 'hairline',
-  borderTopStyle: 'solid',
-  borderTopColor: 'border.subtle',
-  my: '4',
-});
-
-export const adminSection_headerIcon = css({
-  color: 'primary.default',
+  color: 'text.body',
 });
 
 export const adminSection_title = css({
-  fontSize: 'lg',
-  fontWeight: 'bold',
+  fontSize: 'md',
+  fontWeight: 'semibold',
   color: 'text.title',
 });
 
-export const adminSection_headerBadge = css({
-  ml: 'auto',
-  px: '2',
-  py: '0.5',
-  bg: 'bg.muted',
-  color: 'text.secondary',
+export const adminSection_visibility = css({
+  ms: 'auto',
   fontSize: 'xs',
-  fontWeight: 'bold',
-  borderRadius: 'md',
-  textTransform: 'uppercase',
+  color: 'text.secondary',
 });
 
-export const adminSection_grid = css({
+export const adminSection_form = css({
   display: 'grid',
-  gridTemplateColumns: '1fr',
-  gap: '8',
-  '@container feedback-admin (min-width: 560px)': {
-    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-  },
+  gap: '4',
+  mt: '4',
 });
-
-export const adminSection_leftCol = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '6',
-});
-
-export const adminSection_rightCol = css({
-  display: 'flex',
-  flexDirection: 'column',
-});
-
-export const adminSection_priorityPills = css({
-  display: 'inline-flex',
-  p: '1',
-  bg: 'bg.muted',
-  borderRadius: 'lg',
-  w: 'full',
-});
-
-export const adminSection_priorityPill = cva({
-  base: {
-    flex: '1',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    py: '2',
-    fontSize: 'xs',
-    fontWeight: 'medium',
-    borderRadius: 'md',
-    cursor: 'pointer',
-    transitionProperty: 'common',
-    transitionDuration: 'fast',
-    border: 'none',
-    bg: 'transparent',
-    color: 'text.secondary',
-    _focusVisible: {
-      outline: 'focusRing',
-    },
-  },
-  variants: {
-    isActive: {
-      true: {
-        bg: 'bg.card',
-        color: 'text.title',
-        shadow: 'sm',
-        fontWeight: 'medium',
-      },
-      false: {
-        _hover: {
-          color: 'text.body',
-        },
-      },
-    },
-  },
-  defaultVariants: {
-    isActive: false,
-  },
-});
-
-export const adminSection_mergeButton = css({
-  w: 'full',
-  justifyContent: 'center',
-});
-
-/** 共通 Textarea コンポーネントの css prop オーバーライド */
-export const adminSection_textareaOverrides = {
-  flex: '1',
-  minH: '36',
-} satisfies SystemStyleObject;
 
 export const adminSection_actions = css({
   display: 'flex',
-  justifyContent: 'flex-end',
-  mt: '8',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '2',
+});
+
+export const adminSection_result = cva({
+  base: { fontSize: 'sm', fontWeight: 'semibold', color: 'primary.default' },
+  variants: { isError: { true: { color: 'error.default' } } },
 });
 
 // === ActionSection ===

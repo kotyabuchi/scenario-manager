@@ -110,12 +110,13 @@ const detailLayout = cva({
             alignItems: 'start',
             gap: '7',
           },
-          '& > article > aside': {
-            gridColumn: '2',
-            gridRow: '1 / span 2',
-            position: 'sticky',
-            top: '4',
-          },
+          '& > article > aside, & > article > [data-browse-panel-detail-aside]':
+            {
+              gridColumn: '2',
+              gridRow: '1 / span 2',
+              position: 'sticky',
+              top: '4',
+            },
           '& > article > [data-browse-panel-detail-body]': {
             gridColumn: '1',
             gridRow: '2',
