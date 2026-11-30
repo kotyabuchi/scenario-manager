@@ -1,29 +1,41 @@
+import { ArrowLeft } from '@phosphor-icons/react/ssr';
+import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { isNil } from 'ramda';
 
 import { getFeedbackById } from '../adapter';
+import { buildFeedbackIndexHref } from '../feedbackSearchUrl';
+import {
+  loadFeedbackSearchParams,
+  serializeFeedbackSearchParams,
+} from '../searchParams';
 import { ActionSection } from './_components/ActionSection';
 import { AdminSection } from './_components/AdminSection';
 import { CommentSection } from './_components/CommentSection';
 import { FeedbackDetailContent } from './_components/FeedbackDetailContent';
 import * as styles from './styles';
 
-import { PageHeader } from '@/components/blocks/PageHeader/PageHeader';
+import { IconButton } from '@/components/elements/icon-button/icon-button';
 import { Roles } from '@/db/enum';
 import { createClient } from '@/lib/supabase/server';
 import { isValidUlid } from '@/lib/validateUlid';
 
-import type { Route } from 'next';
+import type { Metadata } from 'next';
+import type { SearchParams } from 'nuqs/server';
 
-export const metadata = {
+export const metadata: Metadata = {
   title: 'フィードバック詳細',
 };
 
 type PageProps = {
   params: Promise<{ id: string }>;
+  searchParams: Promise<SearchParams>;
 };
 
-export default async function FeedbackDetailPage({ params }: PageProps) {
+export default async function FeedbackDetailPage({
+  params,
+  searchParams,
+}: PageProps) {
   const { id } = await params;
 
   if (!isValidUlid(id)) {
@@ -65,41 +77,53 @@ export default async function FeedbackDetailPage({ params }: PageProps) {
   const feedback = result.data;
   const isLoggedIn = !isNil(currentUserId);
   const isModerator = userRole === Roles.MODERATOR.value;
+  const listQuery = serializeFeedbackSearchParams(
+    await loadFeedbackSearchParams(searchParams),
+  );
 
   return (
-    <>
-      <PageHeader backHref={'/feedback' as Route} title="フィードバック詳細" />
-      <div className={styles.pageContainer}>
-        <div className={styles.mainContent}>
-          <FeedbackDetailContent feedback={feedback} />
+    <div className={styles.pageContainer}>
+      <div className={styles.mainContent}>
+        {/* 2ペインの詳細の側に出るので、ページの h1 は投稿のタイトルだけにする */}
+        <IconButton
+          variant="ghost"
+          status="secondary"
+          size="sm"
+          fontSize="xl"
+          asChild
+        >
+          <Link href={buildFeedbackIndexHref(listQuery)} aria-label="戻る">
+            <ArrowLeft aria-hidden="true" />
+          </Link>
+        </IconButton>
+        <FeedbackDetailContent feedback={feedback} />
 
-          <ActionSection
+        <ActionSection
+          feedbackId={id}
+          isAuthor={currentUserId === feedback.userId}
+          status={feedback.status}
+          feedback={{
+            category: feedback.category,
+            title: feedback.title,
+            description: feedback.description,
+          }}
+        />
+
+        {isModerator && (
+          <AdminSection
             feedbackId={id}
-            isAuthor={currentUserId === feedback.userId}
-            status={feedback.status}
-            feedback={{
-              category: feedback.category,
-              title: feedback.title,
-              description: feedback.description,
-            }}
+            currentStatus={feedback.status}
+            currentPriority={feedback.priority}
+            currentAdminNote={feedback.adminNote}
           />
+        )}
 
-          {isModerator && (
-            <AdminSection
-              feedbackId={id}
-              currentStatus={feedback.status}
-              currentPriority={feedback.priority}
-              currentAdminNote={feedback.adminNote}
-            />
-          )}
-
-          <CommentSection
-            feedbackId={id}
-            comments={feedback.comments}
-            isLoggedIn={isLoggedIn}
-          />
-        </div>
+        <CommentSection
+          feedbackId={id}
+          comments={feedback.comments}
+          isLoggedIn={isLoggedIn}
+        />
       </div>
-    </>
+    </div>
   );
 }

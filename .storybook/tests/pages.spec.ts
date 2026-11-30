@@ -145,6 +145,7 @@ test('フィードバックのゲストStoryは共有ナビも未ログインに
 test('フィードバック全画面Storyは実際の検索・カテゴリ・新規投稿を操作できる', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
   const apiRequests: string[] = [];
   page.on('request', (request) => {
     if (request.url().includes('/api/feedback/'))
@@ -152,20 +153,18 @@ test('フィードバック全画面Storyは実際の検索・カテゴリ・新
   });
   await openPageStory(page, 'pages-feedback-一覧--default');
   const search = page.getByRole('searchbox', { name: 'フィードバックを検索' });
-  await search.fill('存在しない固有のフィードバック');
-  await expect(
-    page.getByText('0件のフィードバック', { exact: true }),
-  ).toBeVisible();
-  await search.clear();
-  const bugCategory = page.getByRole('button', {
-    name: '不具合',
+  const results = page.getByRole('region', {
+    name: 'みんなのフィードバック',
     exact: true,
   });
-  await bugCategory.click();
-  await expect(bugCategory).toHaveAttribute('aria-pressed', 'true');
-  await expect(
-    page.getByText('2件のフィードバック', { exact: true }),
-  ).toBeVisible();
+  await search.fill('存在しない固有のフィードバック');
+  await expect(results.getByText('0件', { exact: true })).toBeVisible();
+  await search.clear();
+  const categories = page.getByRole('radiogroup', { name: '種類' });
+  const bugCategory = categories.getByRole('radio', { name: /不具合/ });
+  await categories.getByText('不具合', { exact: true }).click();
+  await expect(bugCategory).toBeChecked();
+  await expect(results.getByText('2件', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: '新規投稿', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   expect(apiRequests).toEqual([]);

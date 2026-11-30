@@ -12,7 +12,7 @@ import * as styles from './styles';
 
 import { underlineLabel } from '@/styles/interaction';
 
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
 type RadioGroupItem = {
   label: string;
@@ -28,6 +28,8 @@ type RadioGroupItem = {
    * 行の右端に出す件数（list で使う）。見た目は数だけ、読み上げは「{value}{unit}」
    */
   count?: { value: number; unit: string };
+  /** list の行頭に置く装飾。 */
+  leadingVisual?: ReactNode;
 };
 
 type RadioGroupVariant = 'chip' | 'list' | 'card';
@@ -109,6 +111,9 @@ export const RadioGroup = ({
             <ArkRadioGroup.ItemControl
               className={styles.radioGroup_itemControl({ variant })}
             />
+            {isList && !isNil(item.leadingVisual) && (
+              <span aria-hidden="true">{item.leadingVisual}</span>
+            )}
             <ArkRadioGroup.ItemText
               className={styles.radioGroup_itemText({ variant })}
             >

@@ -96,3 +96,25 @@ const jstDateFormatter = new Intl.DateTimeFormat('ja-JP', {
 export const formatDateJst = (isoDateString: string): string => {
   return jstDateFormatter.format(new Date(isoDateString));
 };
+
+const jstYearFormatter = new Intl.DateTimeFormat('ja-JP', {
+  year: 'numeric',
+  timeZone: 'Asia/Tokyo',
+});
+
+const jstMonthDayFormatter = new Intl.DateTimeFormat('ja-JP', {
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'Asia/Tokyo',
+});
+
+/** 日本標準時の当年だけ年を省略して表示する。 */
+export const formatCompactDateJst = (isoDateString: string): string => {
+  const date = new Date(isoDateString);
+  const isCurrentYear =
+    jstYearFormatter.format(date) === jstYearFormatter.format(new Date());
+
+  return isCurrentYear
+    ? jstMonthDayFormatter.format(date)
+    : jstDateFormatter.format(date);
+};

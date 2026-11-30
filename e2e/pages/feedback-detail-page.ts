@@ -21,22 +21,26 @@ export class FeedbackDetailPage extends BasePage {
   constructor(page: Page) {
     super(page);
 
-    this.backButton = page.getByRole('link', { name: '戻る' });
-    this.heading = page.locator('h1').first();
-    this.categoryBadge = page.locator('[class*="categoryBadge"]').first();
-    this.statusBadge = page.locator('[class*="statusBadge"]').first();
-    this.voteButton = page.getByRole('button', { name: /投票/ });
+    const detail = page.getByRole('region', {
+      name: 'フィードバック詳細',
+      exact: true,
+    });
+    this.backButton = detail.getByRole('link', { name: '戻る' });
+    this.heading = detail.getByRole('heading', { level: 1 });
+    this.categoryBadge = detail.locator('[class*="categoryBadge"]').first();
+    this.statusBadge = detail.locator('[class*="statusBadge"]').first();
+    this.voteButton = detail.getByRole('button', { name: /投票/ });
     // 投票数は投票ボタン内の aria-live span（PandaCSSアトミッククラスのため class 一致は使わない）
     this.voteCount = this.voteButton.locator('[aria-live="polite"]');
-    this.description = page.locator('[class*="detailBody"]');
-    this.commentSection = page
+    this.description = detail.locator('[class*="detailBody"]');
+    this.commentSection = detail
       .getByRole('region')
       .filter({ hasText: 'コメント' });
-    this.commentInput = page.getByPlaceholder(/議論に参加/);
-    this.commentSubmitButton = page.getByRole('button', {
+    this.commentInput = detail.getByPlaceholder(/議論に参加/);
+    this.commentSubmitButton = detail.getByRole('button', {
       name: 'コメントする',
     });
-    this.commentList = page.locator('[class*="commentList"]');
+    this.commentList = detail.locator('[class*="commentList"]');
   }
 
   async goto(feedbackId: string) {

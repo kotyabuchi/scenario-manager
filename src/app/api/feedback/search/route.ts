@@ -85,6 +85,14 @@ export async function GET(request: NextRequest) {
     .maybeSingle();
   const userId = user?.user_id;
 
+  if (statuses === '' || (params.mine && isNil(userId))) {
+    return NextResponse.json<FeedbackSearchResponse>({
+      feedbacks: [],
+      totalCount: 0,
+      userId: userId ?? null,
+    });
+  }
+
   if (params.mine && !isNil(userId)) {
     params.userId = userId;
   }

@@ -79,12 +79,14 @@ type EditTarget = {
 type FeedbackModalProps = {
   open: boolean;
   onOpenChange: (details: { open: boolean }) => void;
+  onSuccess?: () => void;
   editTarget?: EditTarget;
 };
 
 export const FeedbackModal = ({
   open,
   onOpenChange,
+  onSuccess,
   editTarget,
 }: FeedbackModalProps) => {
   const isEditMode = !isNil(editTarget);
@@ -155,6 +157,7 @@ export const FeedbackModal = ({
   const handleSuccess = () => {
     setIsSubmitted(true);
     reset();
+    onSuccess?.();
     if (successTimerRef.current) clearTimeout(successTimerRef.current);
     successTimerRef.current = setTimeout(() => {
       onOpenChange({ open: false });

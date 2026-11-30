@@ -54,6 +54,9 @@ export type SwitchProps = {
    * アクセシビリティ用の補足文参照
    */
   ariaDescribedBy?: string;
+
+  /** オン・オフのスイッチとして読み上げる場合に指定する。 */
+  role?: 'switch';
 };
 
 /**
@@ -82,6 +85,7 @@ export const Switch = ({
   ariaLabel,
   ariaLabelledBy,
   ariaDescribedBy,
+  role,
 }: SwitchProps) => {
   return (
     <ArkSwitch.Root
@@ -101,6 +105,7 @@ export const Switch = ({
         </ArkSwitch.Label>
       )}
       <ArkSwitch.HiddenInput
+        role={role}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
         aria-describedby={ariaDescribedBy}

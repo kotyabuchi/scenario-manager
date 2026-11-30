@@ -14,6 +14,7 @@ test.describe('フィードバック詳細', () => {
     // 一覧から最初のカードをクリックして詳細に遷移
     const listPage = new FeedbackPage(page);
     await listPage.goto();
+    await expect(listPage.resultCount).toBeVisible();
 
     const count = await listPage.feedbackCards.count();
     if (count === 0) {
@@ -70,6 +71,7 @@ test.describe('フィードバック投票', () => {
   test.beforeEach(async ({ page }) => {
     const listPage = new FeedbackPage(page);
     await listPage.goto();
+    await expect(listPage.resultCount).toBeVisible();
 
     const count = await listPage.feedbackCards.count();
     if (count === 0) {
@@ -172,6 +174,7 @@ test.describe('フィードバック一覧の投票', () => {
   test.beforeEach(async ({ page }) => {
     listPage = new FeedbackPage(page);
     await listPage.goto();
+    await expect(listPage.resultCount).toBeVisible();
 
     const count = await listPage.feedbackCards.count();
     if (count === 0) {
@@ -184,21 +187,27 @@ test.describe('フィードバック一覧の投票', () => {
     await expect(voteButton).toBeVisible();
   });
 
-  test('一覧で投票→取り消ししてもカウントが負にならない', async ({ page }) => {
-    const voteButton = listPage.getVoteButton(0);
-    const voteCount = listPage.getVoteCount(0);
-
-    const initialCount = Number.parseInt(
-      (await voteCount.textContent()) ?? '0',
-      10,
+  test('一覧で投票→取り消ししてもカウントが負にならない', async ({
+    page,
+  }, testInfo) => {
+    test.skip(
+      testInfo.project.name !== 'chromium-auth',
+      'PC とスマホが同じ E2E ユーザーで同じ投稿の投票を同時に切り替えると競合する',
     );
+    const href = await listPage.getCardLink().getAttribute('href');
+    const card = listPage.feedbackCards.filter({
+      has: page.locator(`a[href=${JSON.stringify(href)}]`),
+    });
+    const voteButton = card.getByRole('button', { name: /投票/ });
+    const voteCount = voteButton.locator('[aria-live="polite"]');
 
-    // 投票or取り消し
+    const initialPressed = await voteButton.getAttribute('aria-pressed');
+    const togglePressed = initialPressed === 'true' ? 'false' : 'true';
+
+    // 投票or取り消し。一覧の再取得まで終わってから次の操作をする
     await voteButton.click();
-
-    // 少し待ってから確認
-    await page.waitForTimeout(500);
-
+    await expect(voteButton).toHaveAttribute('aria-pressed', togglePressed);
+    await expect(voteButton).toBeEnabled();
     const afterCount = Number.parseInt(
       (await voteCount.textContent()) ?? '0',
       10,
@@ -207,12 +216,16 @@ test.describe('フィードバック一覧の投票', () => {
 
     // 元に戻す
     await voteButton.click();
-    await page.waitForTimeout(500);
-
+    await expect(voteButton).toHaveAttribute(
+      'aria-pressed',
+      initialPressed ?? 'false',
+    );
+    await expect(voteButton).toBeEnabled();
+    // 件数は他の並列の実行（同じ E2E ユーザー）でも動くので、元の値との一致は見ない
     const restoredCount = Number.parseInt(
       (await voteCount.textContent()) ?? '0',
       10,
     );
-    expect(restoredCount).toBe(initialCount);
+    expect(restoredCount).toBeGreaterThanOrEqual(0);
   });
 });

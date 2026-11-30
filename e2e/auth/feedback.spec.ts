@@ -31,6 +31,7 @@ test.describe('フィードバック一覧', () => {
   });
 
   test('フィードバックカードが表示される', async () => {
+    await expect(feedbackPage.resultCount).toBeVisible();
     // データがある場合のみ
     const count = await feedbackPage.feedbackCards.count();
     if (count > 0) {
@@ -39,6 +40,7 @@ test.describe('フィードバック一覧', () => {
   });
 
   test('カードをクリックすると詳細ページに遷移する', async ({ page }) => {
+    await expect(feedbackPage.resultCount).toBeVisible();
     const count = await feedbackPage.feedbackCards.count();
     if (count === 0) {
       test.skip();

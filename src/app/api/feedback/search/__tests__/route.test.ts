@@ -19,9 +19,19 @@ describe('GET /api/feedback/search', () => {
   });
 
   it.each([
-    { description: 'ユーザー行がある場合', user: { user_id: 'app-user-id' } },
-    { description: 'ユーザー行がない場合', user: null },
-  ])('$descriptionに検索結果とuserIdを返す', async ({ user }) => {
+    { user: { user_id: 'app-user-id' }, query: '', shouldSearch: true },
+    { user: null, query: '', shouldSearch: true },
+    {
+      user: { user_id: 'app-user-id' },
+      query: '?statuses=',
+      shouldSearch: false,
+    },
+    { user: null, query: '?mine=true', shouldSearch: false },
+  ])('検索条件 $query とユーザー $user に応じて結果と userId を返す', async ({
+    user,
+    query,
+    shouldSearch,
+  }) => {
     const userQuery = {
       select: vi.fn().mockReturnThis(),
       eq: vi.fn().mockReturnThis(),
@@ -41,10 +51,11 @@ describe('GET /api/feedback/search', () => {
     });
 
     const response = await GET(
-      new NextRequest('http://localhost/api/feedback/search'),
+      new NextRequest(`http://localhost/api/feedback/search${query}`),
     );
 
     expect(userQuery.eq).toHaveBeenCalledWith('auth_user_id', 'auth-user-id');
+    expect(searchFeedbacksMock).toHaveBeenCalledTimes(shouldSearch ? 1 : 0);
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
       feedbacks: [],
