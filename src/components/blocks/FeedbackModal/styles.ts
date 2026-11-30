@@ -6,141 +6,54 @@ export const form = css({
   gap: '5',
 });
 
-export const field = css({
+export const categoryGrid = css({
+  display: 'grid',
+  gridTemplateColumns: {
+    base: 'repeat(2, minmax(0, 1fr))',
+    sm: 'repeat(4, minmax(0, 1fr))',
+  },
+  gap: '2',
+});
+
+export const categoryTile = css({
+  position: 'relative',
   display: 'flex',
   flexDirection: 'column',
-  gap: '2',
-});
-
-export const label = css({
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  color: 'text.body',
-});
-
-export const required = css({
-  color: 'error.default',
-  ml: '1',
-});
-
-export const radioGroup = css({
-  display: 'grid',
-  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-  gap: '2',
-});
-
-export const categoryItem = css({
-  minH: '12',
   alignItems: 'center',
-  justifyContent: 'flex-start',
-  pl: '3',
+  justifyContent: 'center',
+  gap: '1.5',
+  minH: '16',
   py: '2',
-  borderRadius: 'lg',
+  borderRadius: '2xl',
   borderWidth: 'hairline',
   borderStyle: 'solid',
-  borderColor: 'border.default',
-  bg: 'bg.card',
-  color: 'text.secondary',
+  borderColor: 'transparent',
+  bg: 'bg.subtle',
+  color: 'text.body',
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+  textAlign: 'center',
+  cursor: 'pointer',
   transitionProperty: 'common',
   transitionDuration: 'fast',
+  _hover: {
+    bg: 'bg.card',
+    borderColor: 'border.subtle',
+  },
   _checked: {
+    bg: 'bg.card',
     borderColor: 'primary.text',
-    bg: 'primary.subtleHover',
-    color: 'primary.text',
-    '& [data-part="item-text"]': {
-      color: 'primary.text',
-      fontWeight: 'semibold',
-    },
-    '& [data-part="item-control"]': {
-      bg: 'primary.text',
-      borderColor: 'primary.text',
-    },
+    color: 'text.title',
   },
   '&:has(input:focus-visible)': {
     outline: 'focusRing',
-  },
-  '& [data-part="item-control"]': {
-    w: '4.5',
-    h: '4.5',
-    alignSelf: 'center',
-    borderWidth: 'thin',
-    borderStyle: 'solid',
-    borderColor: 'border.default',
-    boxShadow: '[none]',
-    bg: 'bg.card',
-  },
-  '& [data-part="item-text"]': {
-    display: 'flex',
-    alignItems: 'center',
-    alignSelf: 'center',
-    lineHeight: 'none',
+    outlineOffset: '1',
   },
 });
 
-export const categoryOption = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-  whiteSpace: 'nowrap',
-  fontSize: 'sm',
-  lineHeight: 'none',
-});
-
-export const hintBox = css({
-  display: 'flex',
-  flexDirection: 'column',
+export const notices = css({
+  display: 'grid',
   gap: '1',
-  py: '3',
-  px: '4',
-  borderRadius: 'lg',
-  bg: 'primary.subtleHover',
-});
-
-export const hintRow = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-});
-
-export const hintIcon = css({
-  color: 'icon.idea',
-  flexShrink: '0',
-});
-
-export const hintText = css({
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  color: 'text.body',
-});
-
-export const hintLink = css({
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  color: 'primary.text',
-  cursor: 'pointer',
-  _hover: {
-    textDecoration: 'underline',
-  },
-});
-
-export const hintSpacer = css({
-  w: '4',
-  h: '4',
-  flexShrink: '0',
-});
-
-export const noticeRow = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '1.5',
-});
-
-export const noticeIcon = css({
-  color: 'text.secondary',
-  flexShrink: '0',
-});
-
-export const noticeText = css({
   fontSize: 'xs',
   color: 'text.secondary',
 });
@@ -153,10 +66,47 @@ export const serverError = css({
   fontSize: 'sm',
 });
 
+export const completion = css({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  gap: '4',
+  py: '3',
+  textAlign: 'center',
+});
+
 export const successMessage = css({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  gap: '3',
+  fontSize: 'sm',
+  color: 'text.body',
+});
+
+export const successIcon = css({
+  display: 'grid',
+  placeItems: 'center',
+  w: '14',
+  h: '14',
+  borderRadius: '2xl',
+  bg: 'bg.success',
+  color: 'text.success',
+});
+
+export const rateLimitMessage = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '1',
   fontSize: 'sm',
   color: 'text.secondary',
+});
+
+export const feedbackLink = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  alignSelf: 'flex-start',
+  gap: '1',
+  color: 'primary.text',
+  textDecoration: 'underline',
 });

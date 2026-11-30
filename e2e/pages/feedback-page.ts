@@ -9,6 +9,7 @@ export class FeedbackPage extends BasePage {
   readonly heading: Locator;
   readonly searchInput: Locator;
   readonly newPostButton: Locator;
+  readonly postDialog: Locator;
   readonly categoryOptions: Locator;
   readonly feedbackCards: Locator;
   readonly sortOptions: Locator;
@@ -29,7 +30,13 @@ export class FeedbackPage extends BasePage {
     this.searchInput = results.getByRole('searchbox', {
       name: 'フィードバックを検索',
     });
-    this.newPostButton = page.getByRole('button', { name: /新規投稿/ });
+    this.newPostButton = results.getByRole('button', {
+      name: '新規投稿',
+      exact: true,
+    });
+    this.postDialog = page.getByRole('dialog', {
+      name: 'フィードバックを送る',
+    });
     this.categoryOptions = page
       .getByRole('radiogroup', { name: '種類' })
       .getByRole('radio');
@@ -41,6 +48,16 @@ export class FeedbackPage extends BasePage {
 
   async goto() {
     await this.navigate('/feedback');
+  }
+
+  async openPostDialogFromBottomNav() {
+    const navigation = this.page.getByRole('navigation', {
+      name: 'モバイルナビゲーション',
+    });
+    await navigation.getByRole('button', { name: 'メニューを開く' }).click();
+    await navigation
+      .getByRole('button', { name: 'フィードバック', exact: true })
+      .click();
   }
 
   /** 最初のフィードバックカードの投票ボタンを取得 */

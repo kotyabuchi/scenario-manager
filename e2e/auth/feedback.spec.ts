@@ -26,6 +26,35 @@ test.describe('フィードバック一覧', () => {
     await expect(feedbackPage.newPostButton).toBeVisible();
   });
 
+  test('投稿モーダルを開いて種類のタイルを選べる', async ({ isMobile }) => {
+    if (isMobile) {
+      await feedbackPage.openPostDialogFromBottomNav();
+    } else {
+      await feedbackPage.newPostButton.click();
+    }
+
+    const dialog = feedbackPage.postDialog;
+    await expect(dialog).toBeVisible();
+    const categories = dialog.getByRole('radiogroup', { name: '種類' });
+    await expect(categories.getByRole('radio')).toHaveCount(4);
+    await categories.getByText('画面・操作性', { exact: true }).click();
+    await expect(
+      categories.getByRole('radio', { name: '画面・操作性' }),
+    ).toBeChecked();
+    await expect(
+      categories.getByRole('radio', { name: '機能要望' }),
+    ).not.toBeChecked();
+  });
+
+  test('投稿モーダルの必須欄を空で送ると検証メッセージが表示される', async () => {
+    await feedbackPage.newPostButton.click();
+
+    const dialog = feedbackPage.postDialog;
+    await dialog.getByRole('button', { name: '送信する' }).click();
+    await expect(dialog.getByText('タイトルを入力してください')).toBeVisible();
+    await expect(dialog.getByText('内容を入力してください')).toBeVisible();
+  });
+
   test('フィードバック件数が表示される', async () => {
     await expect(feedbackPage.resultCount).toBeVisible();
   });
