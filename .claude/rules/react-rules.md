@@ -78,7 +78,7 @@ src/app/(auth)/login/
 ### 状態とイベント処理
 
 - 状態・副作用・イベント処理が表示の見通しを悪くするほど増えたら、カスタムフック（`useXxx.ts`）に切り出す。1か所でしか使わないフックはそのコンポーネントと同じ階層に置き、複数画面で使うものだけ `src/hooks/` に置く。
-- 表示コンポーネントは props を受け取って描画することに専念させ、Server Action などは props か呼び出し側から渡す（Storybook でモックできる形にする）。
+- 表示コンポーネントは props を受け取って描画することに専念させる。ただし Server Action は、Storybook でモックするためだけに props や引数で外から渡す形にしない。部品の中で `actions.ts` から import してよい（モックは下の「Server Actionsのモック」の `sb.mock` で行う）。
 
 ### 置き場所
 
@@ -135,18 +135,37 @@ src/app/(auth)/login/
 - インタラクション状態（入力中、送信中、エラー等）
 - エッジケース（データなし、長文テキスト等）
 
-### Server Actionsのモック
-Server Actionsを受け取るコンポーネントでは、Storybookの`args`でモック関数を渡す:
+### Server Actionsのモック（`sb.mock` で統一）
 
-```typescript
-export const Default: Story = {
-  args: {
-    onSubmit: async (data) => {
-      console.log('Mock submit:', data)
+Server Action は、部品を props 化せずに、Storybook 10 の **`sb.mock`** でモジュールごと差し替える（Vitest の `vi.mock` と同じ考え方）。ボタンを押したときの挙動を、全 Story で揃えるため。
+
+- **登録**: `.storybook/preview.ts` で `actions.ts` を登録する。`sb.mock` は `preview.ts` でしか登録できない。パスは `preview.ts` からの相対パスで拡張子を付ける（`@/` の別名は使えない）。
+
+  ```typescript
+  import { sb } from 'storybook/test'
+
+  sb.mock(import('../src/app/(main)/feedback/actions.ts'))
+  ```
+
+- **既定の動き**: 登録した `actions.ts` の隣に `__mocks__/actions.ts` を置き、すべての関数を「一定時間待ってから成功を返す」実装にする。送信中の表示（`isPending`・楽観的更新・`aria-disabled`）を Story で確かめられるようにするため、すぐには成功させない。
+- **待ち時間**: 各モックに `setTimeout` の数値を直書きせず、`.storybook/mocks/` の共通の待ち時間と待つ関数を使う（1か所を変えれば全体の待ち時間が変わる）。
+- **Story ごとの変更**: 失敗・長い待ち・特定の戻り値は、Story の `beforeEach` で `mocked(関数).mockResolvedValue(...)` / `mockImplementation(...)` で変える。呼ばれたかどうかは `play` で `expect(関数).toHaveBeenCalledWith(...)` で確かめられる。
+
+  ```typescript
+  import { mocked } from 'storybook/test'
+
+  import { toggleVoteAction } from '../actions'
+
+  export const VoteFailed: Story = {
+    beforeEach: () => {
+      mocked(toggleVoteAction).mockResolvedValue(err(new Error('投票できませんでした')))
     },
-  },
-}
-```
+  }
+  ```
+
+- **新しく `actions.ts` を作ったら**、同じ変更の中で `__mocks__/actions.ts` と `preview.ts` の登録を足す。
+- Server Action を Storybook のためだけに props や引数で差し替える口（`onToggle?: typeof toggleVoteAction` のようなもの）を足さない。
+- フォームの送信など、親から受け取ること自体が部品の責務になっている props（`onSubmit` など）は、そのまま args でモックしてよい。`sb.mock` の対象は、部品が `actions.ts` から直接 import している Server Action。
 
 ---
 
