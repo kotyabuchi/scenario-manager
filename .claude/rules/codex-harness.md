@@ -104,7 +104,9 @@ Codex に渡すプロンプトのテンプレート（Codex は `AGENTS.md` を�
 - 初回実装: `codex exec -s workspace-write -c approval_policy="never" -c sandbox_workspace_write.network_access=false -m <models.json.implementer.default> -c model_reasoning_effort="<models.json.implementer.reasoningEffort>" <prompt>`（`-s workspace-write` でワークスペース書込を許可、`network_access=false` で外部接続を止める、`approval_policy="never"` でサンドボックス外での実行の申請自体をさせない。プロンプトは引数 or stdin）。
   - `approval_policy="never"` は必須。利用者の `~/.codex/config.toml` は `approval_policy = "on-request"` と `approvals_reviewer = "guardian_subagent"` で、Codex の「サンドボックス外で実行したい」申請を Codex 側の審査役が自動で承認しうる（2026-11 の psql 直接接続はこの経路と考えられる）。
   - 起動時に「Loaded only N of M bytes from ... AGENTS.md」の警告が出ていないことを確かめる。出ていたら AGENTS.md が Codex の読み込み上限（`project_doc_max_bytes`、既定 32KB）を超えて切り捨てられている。上限を引き上げてしのがず、AGENTS.md（目次）を小さくする。
-- **差し戻し（同一セッション継続）**: `codex exec resume --last -c sandbox_mode="workspace-write" -c approval_policy="never" -c sandbox_workspace_write.network_access=false <prompt>` を使う。
+- **差し戻し（同一セッション継続）**: `codex exec resume <SESSION_ID> -m <models.json.implementer.default> -c model_reasoning_effort="<models.json.implementer.reasoningEffort>" -c sandbox_mode="workspace-write" -c approval_policy="never" -c sandbox_workspace_write.network_access=false <prompt>` を使う。
+  - **`-m` は必須**。resume はセッションの文脈を引き継ぐが、モデルは引き継がず `~/.codex/config.toml` の既定に戻る（2026-11 に、初回は `models.json` のモデルで、差し戻しだけ config の既定の別モデルで動いていた）。
+  - セッションは `--last` ではなく、初回の起動ログに出る SESSION_ID で指定する（並行して別の Codex が動いていると、`--last` は別のセッションを拾う）。
 - ドライバーは Codex の出力に `.env` の読み取りや DB・外部への接続が見えたら、その場で Codex を止めてエスカレーションする。
   - 注意: `resume` サブコマンドは `-s` を受け付けない。sandbox は **`-c sandbox_mode="..."`** で指定する（`--last` は直近セッション、`SESSION_ID` 指定も可）。
   - resume はセッションの文脈（前回何を実装したか）を保持するため、レビュー/ゲートの指摘だけを渡せば足りる。
