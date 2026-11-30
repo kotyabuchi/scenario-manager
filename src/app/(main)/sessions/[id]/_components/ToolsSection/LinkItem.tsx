@@ -143,7 +143,7 @@ export const LinkItem = ({
         <div className={styles.linkItem_actions}>
           <IconButton
             type="button"
-            size="sm"
+            size="xs"
             variant="ghost"
             status="secondary"
             aria-label={`${displayLabel}を編集`}
@@ -154,7 +154,7 @@ export const LinkItem = ({
           </IconButton>
           <IconButton
             type="button"
-            size="sm"
+            size="xs"
             variant="ghost"
             status="secondary"
             aria-label={`${displayLabel}を削除`}

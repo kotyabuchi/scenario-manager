@@ -11,6 +11,7 @@ import {
   BrowsePanelHeader,
 } from '@/components/blocks/BrowsePanel';
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
+import { LinkButton } from '@/components/elements/link-button';
 
 import type { Route } from 'next';
 import type { PropsWithChildren, ReactNode } from 'react';
@@ -45,7 +46,7 @@ export const SessionPagePanel = ({
           {...(description ? { description } : {})}
           actions={
             createAction ? (
-              <Link
+              <LinkButton
                 href={createAction.href}
                 className={styles.page_create}
                 aria-label={createAction.label}
@@ -57,7 +58,7 @@ export const SessionPagePanel = ({
                 <span className={styles.page_compactLabel}>
                   {createAction.compactLabel}
                 </span>
-              </Link>
+              </LinkButton>
             ) : null
           }
         />

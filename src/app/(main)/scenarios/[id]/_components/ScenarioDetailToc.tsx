@@ -8,6 +8,7 @@ import { ListBullets } from '@phosphor-icons/react/ssr';
 import * as styles from '../styles';
 
 import { SectionToc, type TocSection } from '@/components/blocks/SectionToc';
+import { Button } from '@/components/elements/button/button';
 import { ModalCloseButton } from '@/components/elements/modal';
 
 import type { RefObject } from 'react';
@@ -55,9 +56,16 @@ export const ScenarioDetailToc = ({
             : triggerRef.current;
         }}
       >
-        <Dialog.Trigger ref={triggerRef} className={styles.mobileTocTrigger}>
-          <ListBullets size={16} />
-          目次
+        <Dialog.Trigger asChild>
+          <Button
+            ref={triggerRef}
+            size="xs"
+            variant="outline"
+            status="secondary"
+          >
+            <ListBullets size={16} />
+            目次
+          </Button>
         </Dialog.Trigger>
         <Portal>
           <Dialog.Backdrop className={styles.drawerBackdrop} />

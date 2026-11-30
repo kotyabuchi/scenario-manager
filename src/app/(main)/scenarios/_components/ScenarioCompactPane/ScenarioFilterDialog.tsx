@@ -6,6 +6,8 @@ import { X } from '@phosphor-icons/react/ssr';
 import * as styles from './styles';
 
 import { FilterPanel } from '@/components/blocks/FilterPanel';
+import { Button } from '@/components/elements/button/button';
+import { IconButton } from '@/components/elements/icon-button/icon-button';
 import { ScrollArea } from '@/components/elements/scroll-area';
 import { underlineLabel, underlineLabelOnDark } from '@/styles/interaction';
 
@@ -57,11 +59,15 @@ export const ScenarioFilterDialog = ({
       <Dialog.Content className={styles.dialogContent}>
         <div className={styles.dialogHeader}>
           <Dialog.Title className={styles.dialogTitle}>絞り込み</Dialog.Title>
-          <Dialog.CloseTrigger
-            className={styles.closeButtonClassName}
-            aria-label="絞り込みを閉じる"
-          >
-            <X size={16} aria-hidden="true" />
+          <Dialog.CloseTrigger asChild>
+            <IconButton
+              size="xs"
+              variant="subtle"
+              status="secondary"
+              aria-label="絞り込みを閉じる"
+            >
+              <X size={16} aria-hidden="true" />
+            </IconButton>
           </Dialog.CloseTrigger>
         </div>
 
@@ -82,20 +88,19 @@ export const ScenarioFilterDialog = ({
 
         <div className={styles.dialogFeedback}>{queryLengthAlert}</div>
         <div className={styles.dialogFooter}>
-          <button
+          <Button
             type="button"
-            className={styles.resetButtonClassName}
+            size="sm"
+            variant="subtle"
+            status="secondary"
+            className="group"
             onClick={draftState.clearAll}
           >
             <span className={underlineLabel}>リセット</span>
-          </button>
-          <button
-            type="button"
-            className={styles.applyButtonClassName}
-            onClick={onApply}
-          >
+          </Button>
+          <Button type="button" size="sm" className="group" onClick={onApply}>
             <span className={underlineLabelOnDark}>{applyLabel}</span>
-          </button>
+          </Button>
         </div>
       </Dialog.Content>
     </Dialog.Positioner>

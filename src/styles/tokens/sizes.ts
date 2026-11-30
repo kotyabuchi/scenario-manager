@@ -19,6 +19,7 @@ export const sizes = defineTokens.sizes({
   10: { value: '2.5rem' },
   11: { value: '2.75rem' },
   12: { value: '3rem' },
+  12.5: { value: '3.125rem' },
   14: { value: '3.5rem' },
   16: { value: '4rem' },
   20: { value: '5rem' },

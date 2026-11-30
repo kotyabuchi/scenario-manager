@@ -6,6 +6,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { Button } from './button';
 import * as stories from './button.stories';
 
+import { button as buttonRecipe } from '@/styles/recipes/button';
+
 // StorybookのStoryからテスト用コンポーネントを生成
 const { Default } = composeStories(stories);
 
@@ -60,22 +62,35 @@ describe('Button', () => {
       expect(screen.getByRole('button')).toBeInTheDocument();
     });
 
-    // BTN-08: size="sm"が正しく表示される
-    it('size="sm"がレンダリングできる', () => {
-      render(<Default size="sm" />);
-      expect(screen.getByRole('button')).toBeInTheDocument();
+    it.each([
+      'xs',
+      'sm',
+      'md',
+      'lg',
+    ] as const)('size="%s" の高さと角丸を適用する', (size) => {
+      render(<Default size={size} />);
+      expect(screen.getByRole('button')).toHaveClass(`button--size_${size}`);
+      expect(buttonRecipe.variants?.size?.[size]).toMatchObject({
+        h: `button.${size}`,
+        minW: `button.${size}`,
+        borderRadius: `button.${size}`,
+      });
     });
 
-    // BTN-09: size="md"が正しく表示される
-    it('size="md"がレンダリングできる', () => {
-      render(<Default size="md" />);
-      expect(screen.getByRole('button')).toBeInTheDocument();
-    });
+    it('subtle secondary の展開中はホバー中も primary の線を使う', () => {
+      render(<Default variant="subtle" status="secondary" aria-expanded />);
 
-    // BTN-10: size="lg"が正しく表示される
-    it('size="lg"がレンダリングできる', () => {
-      render(<Default size="lg" />);
-      expect(screen.getByRole('button')).toBeInTheDocument();
+      const control = screen.getByRole('button', {
+        name: 'Button',
+        expanded: true,
+      });
+      expect(control).toHaveClass(
+        'bg_bg.sunken',
+        'expanded:bd-c_border.primary',
+        'hover:[&:not([disabled])]:bg_card.bg',
+        'hover:[&:not([disabled])]:bd-c_border.paper',
+        'hover:[&:not([disabled])]:expanded:bd-c_border.primary',
+      );
     });
 
     // BTN-11: propsでvariantを変更できる

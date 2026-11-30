@@ -53,21 +53,12 @@ export const header_title = cva({
 });
 
 export const header_backLink = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '2',
-  minH: '10',
-  px: '3',
-  rounded: 'xl',
-  bg: 'bg.subtle',
-  color: 'text.body',
-  fontSize: 'sm',
-  fontWeight: 'semibold',
-  overflowWrap: 'anywhere',
+  maxW: 'full',
+  minW: '0',
   '& svg': { flexShrink: '0' },
-  _hover: { textDecoration: 'underline' },
-  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
+
+export const header_backLabel = css({ truncate: true });
 
 export const header_description = css({
   fontSize: 'sm',

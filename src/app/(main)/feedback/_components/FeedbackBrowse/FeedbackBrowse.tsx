@@ -181,7 +181,6 @@ export const FeedbackBrowse = ({
                   totalCount={totalCount ?? 0}
                   open={isSheetOpen}
                   onOpenChange={setIsSheetOpen}
-                  triggerAppearance="simple"
                 >
                   <FeedbackFilters {...filters} variant="sheet" />
                 </FilterSheet>

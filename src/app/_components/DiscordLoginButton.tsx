@@ -2,25 +2,27 @@
 
 import { SignIn } from '@phosphor-icons/react/ssr';
 
+import { Button } from '@/components/elements/button/button';
 import { useDiscordAuth } from '@/hooks/useDiscordAuth';
 
 type DiscordLoginButtonProps = {
-  className: string;
-  iconClassName: string;
-  textClassName: string;
+  status?: 'primary' | 'secondary';
 };
 
 export const DiscordLoginButton = ({
-  className,
-  iconClassName,
-  textClassName,
+  status = 'primary',
 }: DiscordLoginButtonProps) => {
   const { login } = useDiscordAuth();
 
   return (
-    <button type="button" onClick={() => login()} className={className}>
-      <SignIn size={20} className={iconClassName} />
-      <span className={textClassName}>Discordではじめる</span>
-    </button>
+    <Button
+      type="button"
+      size="lg"
+      status={status}
+      prefix={<SignIn />}
+      onClick={() => login()}
+    >
+      Discordではじめる
+    </Button>
   );
 };

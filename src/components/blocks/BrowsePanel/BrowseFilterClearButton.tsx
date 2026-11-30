@@ -1,7 +1,6 @@
 'use client';
 
-import * as styles from './styles';
-
+import { Button } from '@/components/elements/button/button';
 import { underlineLabel } from '@/styles/interaction';
 
 type BrowseFilterClearButtonProps = {
@@ -14,7 +13,15 @@ export const BrowseFilterClearButton = ({
   label,
   onClick,
 }: BrowseFilterClearButtonProps) => (
-  <button type="button" className={styles.clearButton} onClick={onClick}>
+  <Button
+    type="button"
+    size="xs"
+    variant="subtle"
+    status="secondary"
+    className="group"
+    flexShrink="0"
+    onClick={onClick}
+  >
     <span className={underlineLabel}>{label}</span>
-  </button>
+  </Button>
 );

@@ -26,32 +26,6 @@ export const timeBlockListItemSub = css({
   color: 'text.secondary',
 });
 
-export const miniButton = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  minW: '7',
-  height: '7',
-  px: '2',
-  borderRadius: 'md',
-  bg: 'transparent',
-  color: 'icon.default',
-  fontSize: 'xs',
-  fontWeight: 'medium',
-  cursor: 'pointer',
-  _hover: {
-    bg: 'bg.input',
-    color: 'text.body',
-  },
-  _disabled: {
-    opacity: '[0.4]',
-    cursor: 'not-allowed',
-  },
-  _focusVisible: {
-    outline: 'focusRing',
-  },
-});
-
 export const stickySummaryStrong = css({
   fontSize: 'sm',
   fontWeight: 'semibold',

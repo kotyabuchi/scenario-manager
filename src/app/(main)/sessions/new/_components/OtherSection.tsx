@@ -163,8 +163,7 @@ export const OtherSection = () => {
                           type="button"
                           variant="ghost"
                           status="danger"
-                          size="sm"
-                          className={styles.form_scheduleRemoveButton}
+                          size="xs"
                           aria-label="日時を削除"
                           onClick={() => remove(index)}
                           disabled={!hasValue}

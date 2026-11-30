@@ -8,6 +8,7 @@ import * as styles from '../styles';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { Avatar } from '@/components/elements/avatar';
+import { Button } from '@/components/elements/button/button';
 import { Tooltip } from '@/components/elements/tooltip';
 import { formatRelativeTime } from '@/lib/formatters';
 
@@ -172,25 +173,29 @@ export const ApplicationCard = ({
       {/* アクション */}
       {currentStatus === 'PENDING' ? (
         <div className={styles.card_actions}>
-          <button
+          <Button
             type="button"
-            className={styles.card_rejectButton}
+            size="sm"
+            variant="outline"
+            status="danger"
+            className={styles.card_actionButton}
             onClick={handleReject}
             disabled={isPending}
             aria-label={`${displayName}の申請を拒否する`}
           >
             拒否する
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            className={styles.card_approveButton}
+            size="sm"
+            className={styles.card_actionButton}
             onClick={handleApprove}
             disabled={isPending}
             aria-label={`${displayName}の申請を承認する`}
+            prefix={<Check size={16} aria-hidden="true" />}
           >
-            <Check size={16} aria-hidden="true" />
             承認する
-          </button>
+          </Button>
         </div>
       ) : currentStatus === 'CONFIRMED' ? (
         <div className={styles.card_confirmedBadge}>

@@ -10,6 +10,8 @@ import Link from 'next/link';
 import { DiscordLoginButton } from './_components/DiscordLoginButton';
 import * as styles from './styles';
 
+import { LinkButton } from '@/components/elements/link-button';
+
 export const metadata = {
   title: 'シナプレ管理くん',
   description: 'TRPGセッションをもっと快適に。',
@@ -37,15 +39,11 @@ export default function Home() {
 
           {/* CTA buttons */}
           <div className={styles.heroCTA}>
-            <Link href="/scenarios" className={styles.browseBtn}>
-              <MagnifyingGlass size={20} className={styles.browseBtnIcon} />
-              <span className={styles.browseBtnText}>まずは見てみる</span>
-            </Link>
-            <DiscordLoginButton
-              className={styles.heroCTABtn}
-              iconClassName={styles.heroCTABtnIcon}
-              textClassName={styles.heroCTABtnText}
-            />
+            <LinkButton href="/scenarios" size="lg" status="secondary">
+              <MagnifyingGlass />
+              まずは見てみる
+            </LinkButton>
+            <DiscordLoginButton />
           </div>
         </div>
       </section>
@@ -170,11 +168,7 @@ export default function Home() {
       <section className={styles.ctaSection}>
         <h2 className={styles.ctaTitle}>さあ、はじめよう</h2>
         <p className={styles.ctaSub}>無料で今すぐ始められます</p>
-        <DiscordLoginButton
-          className={styles.ctaBtn}
-          iconClassName={styles.ctaBtnIcon}
-          textClassName={styles.ctaBtnText}
-        />
+        <DiscordLoginButton status="secondary" />
         <Link href="/about" className={styles.aboutLink}>
           サービスについて
         </Link>

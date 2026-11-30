@@ -59,7 +59,7 @@ export const myCard_meta = css({
 });
 export const myCard_role = css({
   borderRadius: 'full',
-  bg: 'button.subtleBg',
+  bg: 'bg.sunken',
   color: 'text.secondary',
   px: '2',
   py: '0.5',
@@ -118,7 +118,7 @@ export const myCard_phase = cva({
       RECRUITING: { bg: 'primary.subtle', color: 'primary.text' },
       PREPARATION: { bg: 'primary.subtleHover', color: 'primary.text' },
       IN_PROGRESS: { bg: 'info.subtle', color: 'info.text' },
-      COMPLETED: { bg: 'button.subtleBg', color: 'text.secondary' },
+      COMPLETED: { bg: 'bg.sunken', color: 'text.secondary' },
       CANCELLED: { bg: 'error.subtle', color: 'error.text' },
     },
   },

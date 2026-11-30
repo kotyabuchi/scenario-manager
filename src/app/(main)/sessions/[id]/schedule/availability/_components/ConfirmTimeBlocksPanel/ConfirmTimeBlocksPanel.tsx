@@ -12,6 +12,7 @@ import {
   BrowsePanel,
   BrowsePanelHeader,
 } from '@/components/blocks/BrowsePanel';
+import { IconButton } from '@/components/elements/icon-button/icon-button';
 
 import type { AvailabilityTimeBlockInput } from '../../interface';
 
@@ -77,9 +78,11 @@ export const ConfirmTimeBlocksPanel = ({
                       {label.secondary}
                     </p>
                   </div>
-                  <button
+                  <IconButton
                     type="button"
-                    className={sharedStyles.miniButton}
+                    size="xs"
+                    variant="ghost"
+                    status="secondary"
                     aria-label={`${label.dateLabel} ${label.timeLabel.replace(' - ', 'から')}を削除`}
                     disabled={isPending}
                     ref={(button) => {
@@ -98,7 +101,7 @@ export const ConfirmTimeBlocksPanel = ({
                     }}
                   >
                     <Trash aria-hidden="true" size={16} />
-                  </button>
+                  </IconButton>
                 </li>
               );
             })}

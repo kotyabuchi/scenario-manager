@@ -125,13 +125,7 @@ export const actions_controls = css({
   display: 'flex',
   flexWrap: 'wrap',
   // 2ペインの詳細（1440px 幅で本文 560px）でも、募集・お気に入り・プレイ済み・配布が1行に収まる間隔
-  gap: '2',
-});
-
-export const actions_button = css({
-  borderRadius: 'xl-plus',
-  height: '[calc(token(spacing.12) - token(spacing.0.5))]',
-  minWidth: '[calc(token(spacing.12) - token(spacing.0.5))]',
+  gap: '1.5',
 });
 
 export const stats = css({

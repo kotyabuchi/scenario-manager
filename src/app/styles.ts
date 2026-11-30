@@ -99,70 +99,6 @@ export const heroCTA = css({
   justifyContent: 'center',
 });
 
-export const browseBtn = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-  height: '12',
-  padding: '[0 24px]',
-  md: {
-    height: '14',
-    padding: '[0 32px]',
-  },
-  borderRadius: 'xl',
-  bg: 'white',
-  shadow: 'landing.browseBtn',
-  cursor: 'pointer',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  transitionTimingFunction: 'ease-out',
-  _hover: {
-    shadow: 'md',
-  },
-});
-
-export const browseBtnIcon = css({
-  color: 'gray.500',
-});
-
-export const browseBtnText = css({
-  fontSize: 'md',
-  fontWeight: 'semibold',
-  color: 'gray.500',
-});
-
-export const heroCTABtn = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-  height: '12',
-  padding: '[0 24px]',
-  md: {
-    height: '14',
-    padding: '[0 32px]',
-  },
-  borderRadius: 'xl',
-  bg: 'primary.default',
-  shadow: 'landing.heroCta',
-  cursor: 'pointer',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  transitionTimingFunction: 'ease-out',
-  _hover: {
-    bg: 'primary.hover',
-  },
-});
-
-export const heroCTABtnIcon = css({
-  color: 'white',
-});
-
-export const heroCTABtnText = css({
-  fontSize: 'md',
-  fontWeight: 'semibold',
-  color: 'white',
-});
-
 // ========================================
 // Features Section
 // ========================================
@@ -477,6 +413,9 @@ export const ctaSection = css({
   px: '6',
   py: '12',
   bg: 'primary.default',
+  '& button:focus-visible': {
+    outlineColor: 'primary.textOnPrimary',
+  },
   md: {
     px: '[120px]',
     py: '20',
@@ -496,38 +435,6 @@ export const ctaSub = css({
   fontSize: 'md',
   fontWeight: 'normal',
   color: 'primary.100',
-});
-
-export const ctaBtn = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-  height: '12',
-  padding: '[0 24px]',
-  md: {
-    height: '14',
-    padding: '[0 32px]',
-  },
-  borderRadius: 'xl',
-  bg: 'white',
-  shadow: 'landing.ctaBtn',
-  cursor: 'pointer',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  transitionTimingFunction: 'ease-out',
-  _hover: {
-    shadow: 'xl',
-  },
-});
-
-export const ctaBtnIcon = css({
-  color: 'primary.default',
-});
-
-export const ctaBtnText = css({
-  fontSize: 'md',
-  fontWeight: 'semibold',
-  color: 'primary.default',
 });
 
 export const aboutLink = css({

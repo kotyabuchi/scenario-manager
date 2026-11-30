@@ -296,7 +296,6 @@ export const ScenarioListPanel = ({
                   disabled={isFetching && !isLoadingMore}
                   loading={isLoadingMore}
                   loadingText="読み込み中..."
-                  className={styles.loadMoreButton}
                 >
                   <CaretDown size={16} className={styles.loadMoreIcon} />
                   もっと見る

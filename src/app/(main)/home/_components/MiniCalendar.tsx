@@ -76,7 +76,7 @@ export const MiniCalendar = ({ today, sessionDates }: MiniCalendarProps) => {
           type="button"
           variant="ghost"
           status="secondary"
-          size="sm"
+          size="xs"
           aria-disabled={monthOffset === -1}
           onClick={() => {
             if (monthOffset > -1) setMonthOffset(monthOffset - 1);
@@ -89,7 +89,7 @@ export const MiniCalendar = ({ today, sessionDates }: MiniCalendarProps) => {
           type="button"
           variant="ghost"
           status="secondary"
-          size="sm"
+          size="xs"
           aria-disabled={monthOffset === 1}
           onClick={() => {
             if (monthOffset < 1) setMonthOffset(monthOffset + 1);

@@ -16,32 +16,6 @@ export const mobileToc = css({
   justifyContent: 'flex-end',
 });
 
-export const mobileTocTrigger = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '2',
-  py: '2',
-  px: '2.5',
-  borderRadius: 'lg',
-  bg: 'bg.card',
-  borderWidth: 'hairline',
-  borderStyle: 'solid',
-  borderColor: 'border.paper',
-  color: 'text.body',
-  fontSize: 'xs',
-  fontWeight: 'semibold',
-  cursor: 'pointer',
-  transitionProperty: '[background-color, border-color]',
-  transitionDuration: 'fast',
-  _hover: { borderColor: 'border.paperStrong' },
-  _focusVisible: {
-    outlineWidth: 'thin',
-    outlineStyle: 'solid',
-    outlineColor: 'border.focus',
-    outlineOffset: '0.5',
-  },
-});
-
 export const drawerBackdrop = css({
   position: 'fixed',
   inset: '0',

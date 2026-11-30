@@ -65,7 +65,7 @@ export const MemberListItem = ({
           onClick={onRemove}
           variant="ghost"
           status="secondary"
-          size="sm"
+          size="xs"
         >
           <Trash size={16} />
         </IconButton>

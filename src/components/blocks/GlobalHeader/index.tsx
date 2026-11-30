@@ -10,6 +10,7 @@ import * as styles from './styles';
 import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
 import { ScenarioRegisterDialog } from '@/components/blocks/ScenarioRegisterDialog';
 import { ToneToggle } from '@/components/blocks/ToneToggle';
+import { Button } from '@/components/elements/button/button';
 import { useAuth } from '@/context';
 import { useDiscordAuth } from '@/hooks/useDiscordAuth';
 
@@ -108,10 +109,13 @@ export const GlobalHeader = () => {
           <>
             {showScenarioRegisterButton && (
               <ScenarioRegisterDialog>
-                <button type="button" className={styles.registerButton}>
-                  <Plus size={16} />
+                <Button
+                  type="button"
+                  className={styles.registerButton}
+                  prefix={<Plus aria-hidden />}
+                >
                   シナリオを登録
-                </button>
+                </Button>
               </ScenarioRegisterDialog>
             )}
             <button
@@ -134,14 +138,16 @@ export const GlobalHeader = () => {
             </button>
           </>
         ) : (
-          <button
+          <Button
             type="button"
-            className={styles.authButton({ variant: 'login' })}
+            size="sm"
+            variant="outline"
+            status="secondary"
+            prefix={<SignIn aria-hidden />}
             onClick={handleClickLogin}
           >
-            <SignIn size={16} />
             ログイン
-          </button>
+          </Button>
         )}
       </div>
     </header>

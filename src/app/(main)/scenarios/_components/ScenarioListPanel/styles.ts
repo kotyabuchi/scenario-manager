@@ -175,10 +175,6 @@ export const loadMoreContainer = css({
   pt: '3.5',
 });
 
-export const loadMoreButton = css({
-  px: '7',
-});
-
 export const loadMoreIcon = css({
   color: 'text.secondary',
 });

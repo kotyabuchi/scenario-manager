@@ -184,12 +184,6 @@ export const form_scheduleRemoveWrap = css({
   },
 });
 
-export const form_scheduleRemoveButton = css({
-  w: '9',
-  h: '9',
-  p: '0',
-});
-
 export const form_membersList = css({
   display: 'flex',
   flexDirection: 'column',

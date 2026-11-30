@@ -229,13 +229,15 @@ export const ScenarioForm = ({ systems, tags }: ScenarioFormProps) => {
                       className={styles.form_previewImage}
                       unoptimized
                     />
-                    <button
+                    <Button
+                      size="xs"
+                      status="secondary"
                       type="button"
                       className={styles.form_imageRemove}
                       onClick={handleImageRemove}
                     >
                       削除
-                    </button>
+                    </Button>
                   </div>
                 ) : (
                   <div className={styles.form_imageUploadWrapper}>

@@ -136,7 +136,6 @@ export const colorValues = {
   overlay: {
     4: { value: 'oklch(0 0 0 / 0.04)' },
     5: { value: 'oklch(0 0 0 / 0.05)' },
-    6: { value: 'oklch(0 0 0 / 0.06)' },
     8: { value: 'oklch(0 0 0 / 0.08)' },
     10: { value: 'oklch(0 0 0 / 0.10)' },
     12: { value: 'oklch(0 0 0 / 0.12)' },
@@ -144,7 +143,6 @@ export const colorValues = {
     20: { value: 'oklch(0 0 0 / 0.20)' },
     25: { value: 'oklch(0 0 0 / 0.25)' },
     40: { value: 'oklch(0 0 0 / 0.40)' },
-    60: { value: 'oklch(0 0 0 / 0.60)' },
   },
 
   // White overlay（白のアルファ。暗背景上のガラス/オーバーレイ）
@@ -160,7 +158,6 @@ export const colorValues = {
 
   // Green shadow（green.500 のアルファ。semantic では primary 影として参照）
   greenShadow: {
-    19: { value: 'oklch(0.674 0.103 148 / 0.19)' },
     25: { value: 'oklch(0.674 0.103 148 / 0.25)' },
     30: { value: 'oklch(0.674 0.103 148 / 0.30)' },
   },

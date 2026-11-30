@@ -15,6 +15,7 @@ import {
 import * as styles from './styles';
 
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
+import { IconButton } from '@/components/elements/icon-button/icon-button';
 
 import type { Route } from 'next';
 import type { CalendarSession } from '../../interface';
@@ -207,25 +208,30 @@ export const CalendarView = ({
           <p>この期間に予定はありません</p>
         )}
         <div className={styles.calendarHeader}>
-          <button
+          <IconButton
             type="button"
-            className={styles.calendarNavButton}
+            variant="ghost"
+            status="secondary"
+            size="xs"
             onClick={handlePrevMonth}
             aria-label="前月"
           >
-            <CaretLeft size={20} />
-          </button>
+            <CaretLeft aria-hidden />
+          </IconButton>
           <h2 className={styles.calendarTitle}>
             {currentYear}年{currentMonth + 1}月
           </h2>
-          <button
+          <IconButton
             type="button"
-            className={styles.calendarNavButton}
+            variant="ghost"
+            status="secondary"
+            size="xs"
+            className={styles.calendarNextMonth}
             onClick={handleNextMonth}
             aria-label="次月"
           >
-            <CaretRight size={20} />
-          </button>
+            <CaretRight aria-hidden />
+          </IconButton>
         </div>
 
         <div className={styles.calendarGrid}>

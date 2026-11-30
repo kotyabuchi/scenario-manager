@@ -29,7 +29,6 @@ export const RecruitmentFilterSheet = ({
     totalCount={totalCount}
     open={open}
     onOpenChange={onOpenChange}
-    triggerAppearance="simple"
   >
     {queryLengthAlert}
     <RecruitmentFilters {...filters} variant="sheet" />

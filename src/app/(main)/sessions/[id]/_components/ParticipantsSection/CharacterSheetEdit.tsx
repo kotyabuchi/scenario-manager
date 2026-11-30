@@ -155,7 +155,7 @@ export const CharacterSheetEdit = ({
         type="button"
         variant="ghost"
         status="secondary"
-        size="sm"
+        size="xs"
         aria-label="キャラクターシートURLを編集"
         onClick={() => setIsEditing(true)}
       >
@@ -173,26 +173,30 @@ export const CharacterSheetEdit = ({
       </span>,
     );
     labels.push(
-      <button
+      <Button
         key="cs-register"
         type="button"
-        className={styles.participants_csEditButton}
+        size="xs"
+        variant="subtle"
+        status="secondary"
         onClick={() => setIsEditing(true)}
       >
         登録
-      </button>,
+      </Button>,
     );
   } else {
     // SPECTATOR with no URL
     labels.push(
-      <button
+      <Button
         key="cs-register"
         type="button"
-        className={styles.participants_csEditButton}
+        size="xs"
+        variant="subtle"
+        status="secondary"
         onClick={() => setIsEditing(true)}
       >
         登録
-      </button>,
+      </Button>,
     );
   }
 

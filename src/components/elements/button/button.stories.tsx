@@ -1,6 +1,10 @@
 import { Button } from './button';
 
+import { button } from '@/styled-system/recipes';
+
 import type { Meta, StoryObj } from '@storybook/react';
+
+const { size: sizes, variant: variants, status: statuses } = button.variantMap;
 
 const meta = {
   title: 'UI/Button',
@@ -9,17 +13,17 @@ const meta = {
   argTypes: {
     status: {
       control: 'select',
-      options: ['primary', 'secondary', 'danger'],
+      options: statuses,
       defaultValue: 'primary',
     },
     variant: {
       control: 'select',
-      options: ['solid', 'subtle', 'ghost', 'outline'],
+      options: variants,
       defaultValue: 'solid',
     },
     size: {
       control: 'select',
-      options: ['sm', 'md', 'lg'],
+      options: sizes,
       defaultValue: 'md',
     },
     loading: {
@@ -58,4 +62,44 @@ export const PrimaryOutline: Story = {
 export const SecondaryOutline: Story = {
   args: { variant: 'outline', status: 'secondary' },
   render: (args) => <Button {...args}>Secondary Outline</Button>,
+};
+
+export const AllVariants: Story = {
+  render: () => (
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Variant / Status</th>
+          {sizes.map((size) => (
+            <th key={size} scope="col">
+              {size}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {variants.flatMap((variant) =>
+          statuses.map((status) => (
+            <tr key={`${variant}-${status}`}>
+              <th scope="row">
+                {variant} / {status}
+              </th>
+              {sizes.map((size) => (
+                <td key={size}>
+                  <Button size={size} variant={variant} status={status}>
+                    Button
+                  </Button>
+                </td>
+              ))}
+            </tr>
+          )),
+        )}
+      </tbody>
+    </table>
+  ),
+};
+
+export const Expanded: Story = {
+  args: { variant: 'subtle', status: 'secondary', 'aria-expanded': true },
+  render: (args) => <Button {...args}>絞り込み</Button>,
 };

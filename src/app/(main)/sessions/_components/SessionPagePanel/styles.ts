@@ -1,22 +1,7 @@
 import { css } from '@/styled-system/css';
 
 export const page_create = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: '2',
   flexShrink: '0',
-  minH: '11',
-  px: { base: '3', md: '4' },
-  borderRadius: 'lg',
-  bg: 'primary.default',
-  color: 'primary.textOnPrimary',
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  shadow: 'button.primary',
-  textDecoration: 'none',
-  _hover: { bg: 'primary.hover' },
-  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 export const page_createLabel = css({
   display: { base: 'none', md: 'inline' },

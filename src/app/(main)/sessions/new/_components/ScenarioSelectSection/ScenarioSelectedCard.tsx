@@ -60,7 +60,7 @@ export const ScenarioSelectedCard = ({
           onClick={onClear}
           variant="ghost"
           status="secondary"
-          size="sm"
+          size="xs"
         >
           <X size={16} />
         </IconButton>

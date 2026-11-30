@@ -93,29 +93,6 @@ export const title = css({
   color: 'dialog.title',
 });
 
-export const closeButton = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  w: '11',
-  h: '11',
-  borderRadius: 'md',
-  border: 'none',
-  bg: 'transparent',
-  color: 'dialog.close',
-  cursor: 'pointer',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  transitionTimingFunction: 'ease-out',
-  _hover: {
-    bg: 'primary.subtleHover',
-    color: 'text.title',
-  },
-  _focusVisible: {
-    outline: 'focusRing',
-  },
-});
-
 export const body = css({
   p: { base: '5', md: '6' },
   color: 'dialog.content',

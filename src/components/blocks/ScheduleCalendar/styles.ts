@@ -55,30 +55,6 @@ export const calendar_nav = css({
 
 // ナビゲーションボタン（前月・次月）
 export const calendar_navButton = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  w: '9',
-  h: '9',
-  p: '1.5',
-  rounded: 'full',
-  cursor: 'pointer',
-  color: 'text.secondary',
-  transitionProperty: 'common',
-  transitionDuration: 'normal',
-  _hover: {
-    bg: 'bg.sunken',
-    color: 'text.title',
-  },
-  _focusVisible: {
-    outline: 'focusRing',
-    outlineOffset: '0.5',
-  },
-  _disabled: {
-    opacity: 'disabled',
-    cursor: 'not-allowed',
-    pointerEvents: 'none',
-  },
   gridRow: '[1]',
   '&[aria-label="前の月"]': {
     gridColumn: '[1]',

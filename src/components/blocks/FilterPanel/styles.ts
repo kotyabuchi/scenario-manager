@@ -64,35 +64,6 @@ export const filterSection_content = css({
   gap: '2',
 });
 
-// 「すべて表示」ボタン（未選択チップと同じ見た目に揃える）
-export const showAllButton = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '1',
-  height: '8',
-  paddingX: '3',
-  fontSize: 'xs',
-  fontWeight: 'medium',
-  color: 'text.body',
-  bg: 'bg.sunken',
-  borderWidth: 'hairline',
-  borderStyle: 'solid',
-  borderColor: 'transparent',
-  borderRadius: 'lg-plus',
-  cursor: 'pointer',
-  transitionProperty: '[background-color, border-color]',
-  transitionDuration: 'fast',
-  transitionTimingFunction: 'default',
-  _hover: {
-    bg: 'card.bg',
-    borderColor: 'border.paper',
-  },
-  _focusVisible: {
-    outline: 'focusRing',
-    outlineOffset: '0.5',
-  },
-});
-
 // クリアボタン
 export const clearButton = css({
   display: 'flex',

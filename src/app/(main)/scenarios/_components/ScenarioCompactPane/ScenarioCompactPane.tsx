@@ -191,18 +191,23 @@ export const ScenarioCompactPane = ({
                 </>
               }
               actions={
-                <Dialog.Trigger
-                  ref={triggerRef}
-                  className={styles.filterTriggerClassName}
-                >
-                  <FadersHorizontal size={14} aria-hidden="true" />
-                  <span className={underlineLabel}>絞り込み</span>
-                  {chips.length > 0 && (
-                    <span className={styles.filterCountBadge}>
-                      {chips.length}
-                      <span className={styles.srOnly}>件適用中</span>
-                    </span>
-                  )}
+                <Dialog.Trigger asChild>
+                  <Button
+                    ref={triggerRef}
+                    size="xs"
+                    variant="subtle"
+                    status="secondary"
+                    className="group"
+                  >
+                    <FadersHorizontal size={14} aria-hidden="true" />
+                    <span className={underlineLabel}>絞り込み</span>
+                    {chips.length > 0 && (
+                      <span className={styles.filterCountBadge}>
+                        {chips.length}
+                        <span className={styles.srOnly}>件適用中</span>
+                      </span>
+                    )}
+                  </Button>
                 </Dialog.Trigger>
               }
             />

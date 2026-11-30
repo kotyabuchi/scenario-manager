@@ -8,6 +8,8 @@ import { ja } from 'date-fns/locale';
 
 import * as styles from './styles';
 
+import { IconButton } from '@/components/elements/icon-button/icon-button';
+
 import type { ComponentProps } from 'react';
 
 type ScheduleCalendarDay = {
@@ -60,40 +62,24 @@ const mergeClassNames = (baseClassName: string, className?: string): string =>
   className ? `${baseClassName} ${className}` : baseClassName;
 
 /** ナビゲーションボタン（DayPicker の components prop に渡す内部ヘルパー） */
-const PreviousMonthButton = ({
-  onClick,
-  disabled,
-  className,
-  ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement>) => (
-  <button
-    type="button"
-    onClick={onClick}
-    disabled={disabled}
-    {...props}
-    className={mergeClassNames(styles.calendar_navButton, className)}
-    aria-label="前の月"
-  >
-    <CaretLeft size={16} weight="bold" />
-  </button>
+const PreviousMonthButton = (
+  props: React.ButtonHTMLAttributes<HTMLButtonElement>,
+) => (
+  <IconButton asChild variant="subtle" status="secondary" size="sm">
+    <button type="button" {...props} aria-label="前の月">
+      <CaretLeft weight="bold" aria-hidden />
+    </button>
+  </IconButton>
 );
 
-const NextMonthButton = ({
-  onClick,
-  disabled,
-  className,
-  ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement>) => (
-  <button
-    type="button"
-    onClick={onClick}
-    disabled={disabled}
-    {...props}
-    className={mergeClassNames(styles.calendar_navButton, className)}
-    aria-label="次の月"
-  >
-    <CaretRight size={16} weight="bold" />
-  </button>
+const NextMonthButton = (
+  props: React.ButtonHTMLAttributes<HTMLButtonElement>,
+) => (
+  <IconButton asChild variant="subtle" status="secondary" size="sm">
+    <button type="button" {...props} aria-label="次の月">
+      <CaretRight weight="bold" aria-hidden />
+    </button>
+  </IconButton>
 );
 
 const CalendarDayButton = ({

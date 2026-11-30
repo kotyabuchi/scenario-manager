@@ -591,31 +591,6 @@ export const participants_csEditWrap = css({
   gap: '2',
 });
 
-export const participants_csEditButton = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '1',
-  px: '2',
-  py: '1',
-  fontSize: 'xs',
-  fontWeight: 'medium',
-  color: 'text.secondary',
-  bg: 'transparent',
-  border: 'none',
-  borderRadius: 'md',
-  cursor: 'pointer',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  _hover: {
-    color: 'primary.default',
-    bg: 'bg.input',
-  },
-  _focusVisible: {
-    outline: 'focusRing',
-    outlineOffset: '0.5',
-  },
-});
-
 export const participants_csLink = css({
   fontSize: 'xs',
   color: 'primary.default',
@@ -1193,7 +1168,7 @@ export const detailChip = css({
   py: '1',
   borderRadius: 'full',
   fontSize: 'xs',
-  bg: 'button.subtleBg',
+  bg: 'bg.sunken',
   color: 'text.secondary',
 });
 export const detailPhase = css({

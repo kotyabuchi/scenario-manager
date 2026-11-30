@@ -74,19 +74,6 @@ export const form_imageRemove = css({
   position: 'absolute',
   bottom: '2',
   right: '2',
-  px: '3',
-  py: '1.5',
-  bg: 'overlay.60',
-  color: 'white',
-  fontSize: 'xs',
-  fontWeight: 'medium',
-  borderRadius: 'md',
-  cursor: 'pointer',
-  transitionProperty: '[background]',
-  transitionDuration: 'normal',
-  _hover: {
-    bg: '[rgba(0, 0, 0, 0.8)]',
-  },
 });
 
 // 右側フィールド群（name → system → handout → author を縦積み）

@@ -12,6 +12,7 @@ import {
   BrowsePanel,
   BrowsePanelHeader,
 } from '@/components/blocks/BrowsePanel';
+import { IconButton } from '@/components/elements/icon-button/icon-button';
 
 import type { AvailabilityTimeBlockInput } from '../../interface';
 
@@ -81,16 +82,18 @@ export const SubmitTimeBlocksPanel = ({
                   </div>
 
                   <div className={styles.timeBlockListItemActions}>
-                    <button
+                    <IconButton
                       type="button"
                       data-remove-time-block
-                      className={sharedStyles.miniButton}
+                      size="xs"
+                      variant="ghost"
+                      status="secondary"
                       aria-label={`${label.dateLabel} ${label.timeLabel.replace(' - ', 'から')}を削除`}
                       disabled={isPending}
                       onClick={() => handleRemove(index)}
                     >
                       <Trash aria-hidden="true" size={14} />
-                    </button>
+                    </IconButton>
                   </div>
                 </li>
               );

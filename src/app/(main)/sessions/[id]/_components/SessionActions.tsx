@@ -236,7 +236,7 @@ export const SessionActions = ({
           <Menu.Trigger asChild>
             <IconButton
               type="button"
-              size="sm"
+              size="xs"
               variant="outline"
               status="secondary"
               className={styles.sessionActions_menuTrigger}

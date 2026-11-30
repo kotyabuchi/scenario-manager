@@ -20,31 +20,6 @@ export const title = css({
   color: 'gray.900',
 });
 
-export const viewProfileLink = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '2',
-  px: '3',
-  py: '2',
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  color: 'primary.600',
-  bg: 'transparent',
-  borderRadius: 'md',
-  cursor: 'pointer',
-  transitionProperty: 'colors',
-  transitionDuration: 'fast',
-  textDecoration: 'none',
-  _hover: {
-    bg: 'primary.50',
-  },
-  _focusVisible: {
-    outlineWidth: 'thin',
-    outlineStyle: 'solid',
-    outlineColor: 'border.focus',
-  },
-});
-
 export const content = css({
   display: 'flex',
   flexDirection: 'column',

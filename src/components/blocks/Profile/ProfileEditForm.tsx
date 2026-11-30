@@ -9,6 +9,7 @@ import { type ProfileFormValues, profileFormSchema } from './schema';
 import * as styles from './styles';
 
 import { FieldError } from '@/components/elements';
+import { Button } from '@/components/elements/button/button';
 
 import type { ProfileEditFormProps } from './interface';
 
@@ -115,13 +116,14 @@ export const ProfileEditForm = ({ user, onUpdate }: ProfileEditFormProps) => {
           <p className={styles.editForm_hint}>500文字以内</p>
         </div>
 
-        <button
+        <Button
           type="submit"
+          size="lg"
           disabled={isPending}
           className={styles.editForm_submitButton}
         >
           {isPending ? '更新中...' : '更新する'}
-        </button>
+        </Button>
       </form>
     </div>
   );

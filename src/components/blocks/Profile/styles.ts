@@ -82,31 +82,6 @@ export const card_editButtonWrapper = css({
   mt: '4',
 });
 
-export const card_editButton = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '2',
-  px: '4',
-  py: '2',
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  color: 'primary.600',
-  bg: 'transparent',
-  borderRadius: 'md',
-  cursor: 'pointer',
-  transitionProperty: 'colors',
-  transitionDuration: 'fast',
-  border: 'none',
-  _hover: {
-    bg: 'primary.50',
-  },
-  _focusVisible: {
-    outlineWidth: 'thin',
-    outlineStyle: 'solid',
-    outlineColor: 'border.focus',
-  },
-});
-
 // ProfileEditForm用スタイル
 export const editForm_container = css({
   bg: 'white',
@@ -214,23 +189,5 @@ export const editForm_hint = css({
 
 export const editForm_submitButton = css({
   w: 'full',
-  py: '3',
-  px: '4',
-  bg: 'primary.600',
-  color: 'primary.textOnPrimary',
-  borderRadius: 'lg',
-  fontWeight: 'medium',
-  cursor: 'pointer',
-  transitionProperty: 'background',
-  transitionDuration: 'fast',
-  border: 'none',
-  fontSize: 'md',
   mt: '2',
-  _hover: {
-    bg: 'primary.700',
-  },
-  _disabled: {
-    bg: 'gray.400',
-    cursor: 'not-allowed',
-  },
 });

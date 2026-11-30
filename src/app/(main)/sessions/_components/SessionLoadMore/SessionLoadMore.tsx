@@ -2,6 +2,9 @@ import { CaretDown } from '@phosphor-icons/react/ssr';
 
 import * as styles from './styles';
 
+import { Button } from '@/components/elements/button/button';
+import { underlineLabel } from '@/styles/interaction';
+
 type SessionLoadMoreProps = {
   onClick: () => void;
   disabled?: boolean;
@@ -15,15 +18,19 @@ export const SessionLoadMore = ({
   isLoading = false,
 }: SessionLoadMoreProps) => (
   <div className={styles.loadMore_container}>
-    <button
+    <Button
       type="button"
-      className={styles.loadMore_button}
+      variant="ghost"
+      size="sm"
+      className="group"
       onClick={onClick}
       disabled={disabled || isLoading}
       aria-busy={isLoading}
+      suffix={<CaretDown size={14} aria-hidden="true" />}
     >
-      {isLoading ? '読み込み中…' : 'もっと見る'}
-      <CaretDown size={14} aria-hidden="true" />
-    </button>
+      <span className={underlineLabel}>
+        {isLoading ? '読み込み中…' : 'もっと見る'}
+      </span>
+    </Button>
   </div>
 );

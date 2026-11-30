@@ -1,5 +1,4 @@
 import { ArrowSquareOut } from '@phosphor-icons/react/ssr';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { isNil } from 'ramda';
 
@@ -7,6 +6,7 @@ import { ProfileEditFormWrapper } from './_components';
 import { getUserByAuthUserId } from './adapter';
 import * as styles from './styles';
 
+import { LinkButton } from '@/components/elements/link-button';
 import { createClient } from '@/lib/supabase/server';
 
 export const metadata = {
@@ -35,10 +35,15 @@ export default async function ProfilePage() {
     <div className={styles.container}>
       <div className={styles.header}>
         <h1 className={styles.title}>プロフィール設定</h1>
-        <Link href={`/users/${user.userId}`} className={styles.viewProfileLink}>
-          <ArrowSquareOut size={16} />
+        <LinkButton
+          href={`/users/${user.userId}`}
+          variant="ghost"
+          status="primary"
+          size="sm"
+        >
+          <ArrowSquareOut size={16} aria-hidden="true" />
           公開プロフィールを見る
-        </Link>
+        </LinkButton>
       </div>
 
       <div className={styles.content}>

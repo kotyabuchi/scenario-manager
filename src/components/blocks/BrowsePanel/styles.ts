@@ -181,22 +181,3 @@ export const description = css({
   color: 'text.secondary',
   mt: '1',
 });
-
-export const clearButton = cx(
-  'group',
-  css({
-    flexShrink: '0',
-    minH: '8',
-    px: '2',
-    py: '1',
-    borderRadius: 'lg',
-    fontSize: 'xs',
-    color: 'text.secondary',
-    cursor: 'pointer',
-    transitionProperty: '[background-color, color]',
-    transitionDuration: 'fast',
-    transitionTimingFunction: 'default',
-    _hover: { bg: 'bg.hover', color: 'text.body' },
-    _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
-  }),
-);

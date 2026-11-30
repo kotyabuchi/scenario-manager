@@ -188,9 +188,7 @@ export const semanticTokens = {
       secondaryBg: { value: '{colors.mist.0}' },
       secondaryBgHover: { value: '{colors.white}' },
       secondaryText: { value: '{colors.mist.800}' },
-      // Subtle Button（一段沈んだ面。ホバーで一段濃く）
-      subtleBg: { value: '{colors.mist.50}' },
-      subtleBgHover: { value: '{colors.mist.75}' },
+      // Subtle Button
       subtleText: { value: '{colors.mist.800}' },
       // Destructive Button
       destructiveBg: { value: '{colors.red.500}' },
@@ -311,7 +309,6 @@ export const semanticTokens = {
       bg: { value: '{colors.mist.0}' },
       title: { value: '{colors.gray.800}' },
       content: { value: '{colors.gray.800}' },
-      close: { value: '{colors.gray.600}' },
     },
 
     // ========================================
@@ -370,7 +367,22 @@ export const semanticTokens = {
     labelSmall: { value: '{sizes.2.5}' },
   },
 
+  radii: {
+    button: {
+      xs: { value: '{radii.lg-plus}' },
+      sm: { value: '{radii.xl}' },
+      md: { value: '{radii.xl-plus}' },
+      lg: { value: '{radii.2xl}' },
+    },
+  },
+
   sizes: {
+    button: {
+      xs: { value: '{sizes.9}' },
+      sm: { value: '{sizes.10}' },
+      md: { value: '{sizes.11}' },
+      lg: { value: '{sizes.12.5}' },
+    },
     contentWidth: {
       compact: { value: '560px' },
       standard: { value: '800px' },
@@ -451,15 +463,6 @@ export const semanticTokens = {
     // 入力フィールド（チェックボックス等）
     input: {
       default: { value: '0 1px 2px {colors.overlay.8}' },
-    },
-    // ランディングページ
-    landing: {
-      // ブラウズボタン
-      browseBtn: { value: '0 2px 8px {colors.overlay.6}' },
-      // CTAボタン（Hero）
-      heroCta: { value: '0 4px 12px {colors.greenShadow.19}' },
-      // CTAボタン（白背景）
-      ctaBtn: { value: '0 4px 12px {colors.overlay.12}' },
     },
   },
 };

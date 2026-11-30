@@ -4,6 +4,7 @@ import Link from 'next/link';
 import * as styles from './styles';
 
 import { IconButton } from '@/components/elements/icon-button/icon-button';
+import { LinkButton } from '@/components/elements/link-button';
 
 import type { Route } from 'next';
 import type { ReactNode } from 'react';
@@ -29,19 +30,22 @@ export const PageHeader = ({
     <header className={styles.header({ variant })}>
       <div className={styles.header_left({ variant })}>
         {backLabel ? (
-          <Link
+          <LinkButton
             href={backHref}
+            variant="subtle"
+            status="secondary"
+            size="sm"
             className={styles.header_backLink}
             aria-label={`${backLabel}に戻る`}
           >
             <ArrowLeft aria-hidden="true" />
-            {backLabel}
-          </Link>
+            <span className={styles.header_backLabel}>{backLabel}</span>
+          </LinkButton>
         ) : (
           <IconButton
             variant="ghost"
             status="secondary"
-            size="sm"
+            size="xs"
             fontSize="xl"
             asChild
           >

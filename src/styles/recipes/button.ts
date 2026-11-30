@@ -13,7 +13,6 @@ export const button = defineRecipe({
   base: {
     alignItems: 'center',
     appearance: 'none',
-    borderRadius: 'lg',
     cursor: 'pointer',
     display: 'inline-flex',
     fontWeight: 'medium',
@@ -57,7 +56,11 @@ export const button = defineRecipe({
       // Solid: 塗りつぶし
       solid: {},
       // Subtle: 薄い背景
-      subtle: {},
+      subtle: {
+        borderWidth: 'hairline',
+        borderStyle: 'solid',
+        borderColor: 'transparent',
+      },
       // Ghost: 背景なし
       ghost: {},
       // Outline: 枠線のみ
@@ -75,9 +78,21 @@ export const button = defineRecipe({
     },
     /** サイズ */
     size: {
+      xs: {
+        h: 'button.xs',
+        minW: 'button.xs',
+        borderRadius: 'button.xs',
+        fontSize: 'sm',
+        px: '3',
+        '& :where(svg)': {
+          width: '4',
+          height: '4',
+        },
+      },
       sm: {
-        h: '9',
-        minW: '9',
+        h: 'button.sm',
+        minW: 'button.sm',
+        borderRadius: 'button.sm',
         fontSize: 'sm',
         px: '4',
         '& :where(svg)': {
@@ -86,8 +101,9 @@ export const button = defineRecipe({
         },
       },
       md: {
-        h: '11',
-        minW: '11',
+        h: 'button.md',
+        minW: 'button.md',
+        borderRadius: 'button.md',
         fontSize: 'sm',
         px: '5',
         '& :where(svg)': {
@@ -96,10 +112,11 @@ export const button = defineRecipe({
         },
       },
       lg: {
-        h: '12',
-        minW: '12',
+        h: 'button.lg',
+        minW: 'button.lg',
+        borderRadius: 'button.lg',
         fontSize: 'sm',
-        px: '6',
+        px: '5',
         '& :where(svg)': {
           width: '4',
           height: '4',
@@ -108,6 +125,12 @@ export const button = defineRecipe({
     },
   },
   compoundVariants: [
+    {
+      variant: 'subtle',
+      css: {
+        _expanded: { borderColor: 'border.primary' },
+      },
+    },
     // Solid + Primary
     {
       variant: 'solid',
@@ -171,11 +194,13 @@ export const button = defineRecipe({
       variant: 'subtle',
       status: 'secondary',
       css: {
-        bg: 'button.subtleBg',
+        bg: 'bg.sunken',
         color: 'button.subtleText',
         _hover: {
           '&:not([disabled])': {
-            bg: 'button.subtleBgHover',
+            bg: 'card.bg',
+            borderColor: 'border.paper',
+            _expanded: { borderColor: 'border.primary' },
           },
         },
       },

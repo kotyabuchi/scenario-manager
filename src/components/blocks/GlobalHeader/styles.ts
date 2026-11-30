@@ -23,7 +23,6 @@ export const logo = css({
   alignItems: 'center',
   gap: '2',
   minW: '0',
-  flexShrink: '0',
   cursor: 'pointer',
   textDecoration: 'none',
 });
@@ -47,7 +46,7 @@ export const logoText = css({
   fontSize: { base: 'md', md: 'lg' },
   fontWeight: 'bold',
   color: 'primary.text',
-  whiteSpace: 'nowrap',
+  truncate: true,
 });
 
 export const navLinks = css({
@@ -125,6 +124,7 @@ export const userArea = css({
   display: 'flex',
   alignItems: 'center',
   gap: '3',
+  flexShrink: '0',
 });
 
 export const avatar = css({
@@ -147,63 +147,5 @@ export const avatarImage = css({
 });
 
 export const registerButton = css({
-  display: 'none',
-  alignItems: 'center',
-  md: {
-    display: 'flex',
-  },
-  gap: '2',
-  px: '4',
-  height: '11',
-  fontSize: 'sm',
-  fontWeight: 'semibold',
-  color: 'button.primaryText',
-  bg: 'button.primaryBg',
-  boxShadow: 'button.primary',
-  borderRadius: 'md',
-  cursor: 'pointer',
-  transitionProperty: 'common',
-  transitionDuration: 'normal',
-  textDecoration: 'none',
-  border: 'none',
-  _hover: {
-    bg: 'button.primaryBgHover',
-  },
-});
-
-export const authButton = cva({
-  base: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '2',
-    px: '3',
-    minH: '11',
-    fontSize: 'sm',
-    fontWeight: 'semibold',
-    borderRadius: 'md',
-    borderWidth: 'hairline',
-    borderStyle: 'solid',
-    borderColor: 'border.paper',
-    cursor: 'pointer',
-    transitionProperty: 'common',
-    transitionDuration: 'normal',
-  },
-  variants: {
-    variant: {
-      login: {
-        color: 'primary.text',
-        bg: 'bg.card',
-        _hover: {
-          bg: 'primary.subtleHover',
-        },
-      },
-      signup: {
-        color: 'primary.textOnPrimary',
-        bg: 'primary.default',
-        _hover: {
-          bg: 'primary.hover',
-        },
-      },
-    },
-  },
+  display: { base: 'none', md: 'inline-flex' },
 });

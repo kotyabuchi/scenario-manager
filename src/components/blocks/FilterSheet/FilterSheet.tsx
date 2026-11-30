@@ -15,7 +15,6 @@ type FilterSheetProps = {
   totalCount: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  triggerAppearance?: 'outlined' | 'simple';
   footerAction?: ReactNode;
   children: ReactNode;
 };
@@ -26,19 +25,21 @@ export const FilterSheet = ({
   totalCount,
   open,
   onOpenChange,
-  triggerAppearance = 'outlined',
   footerAction,
   children,
 }: FilterSheetProps) => (
   <>
-    <button
+    <Button
       type="button"
+      variant="subtle"
+      status="secondary"
+      size="sm"
       aria-haspopup="dialog"
       aria-expanded={open}
       onClick={() => onOpenChange(true)}
-      className={styles.triggerClassName(triggerAppearance)}
+      className="group"
+      prefix={<FadersHorizontal aria-hidden />}
     >
-      <FadersHorizontal size={14} aria-hidden="true" />
       <span className={underlineLabel}>絞り込み</span>
       {activeFilterCount > 0 ? (
         <span className={styles.triggerBadge}>
@@ -46,7 +47,7 @@ export const FilterSheet = ({
           <span className={styles.srOnly}>件適用中</span>
         </span>
       ) : null}
-    </button>
+    </Button>
     <Modal
       open={open}
       onOpenChange={({ open }) => onOpenChange(open)}

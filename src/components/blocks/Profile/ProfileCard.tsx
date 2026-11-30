@@ -1,9 +1,10 @@
 import { GearSix } from '@phosphor-icons/react/ssr';
 import Image from 'next/image';
-import Link from 'next/link';
 import { isNil } from 'ramda';
 
 import * as styles from './styles';
+
+import { LinkButton } from '@/components/elements/link-button';
 
 import type { ProfileCardProps } from './interface';
 
@@ -59,10 +60,15 @@ export const ProfileCard = ({
 
       {showEditButton && (
         <div className={styles.card_editButtonWrapper}>
-          <Link href="/profile" className={styles.card_editButton}>
-            <GearSix size={16} />
+          <LinkButton
+            href="/profile"
+            variant="ghost"
+            status="primary"
+            size="sm"
+          >
+            <GearSix size={16} aria-hidden="true" />
             プロフィール設定
-          </Link>
+          </LinkButton>
         </div>
       )}
     </div>

@@ -33,35 +33,6 @@ export const countBadge = css({
   color: 'text.title',
 });
 
-// 補助ボタン（モックの .ghost）。開いている間は境界線を primary に
-export const ghostButton = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: '2',
-  height: '9',
-  px: '2.5',
-  borderRadius: 'lg-plus',
-  bg: 'bg.sunken',
-  borderWidth: 'hairline',
-  borderStyle: 'solid',
-  borderColor: 'transparent',
-  fontSize: 'xs',
-  color: 'text.body',
-  cursor: 'pointer',
-  transitionProperty: '[background-color, border-color]',
-  transitionDuration: 'fast',
-  transitionTimingFunction: 'default',
-  _hover: { bg: 'card.bg', borderColor: 'border.paper' },
-  _expanded: { bg: 'card.bg', borderColor: 'border.primary' },
-  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
-});
-
-export const iconButton = css({
-  width: '9',
-  px: '0',
-});
-
 export const filterCountBadge = css({
   minW: '4.5',
   px: '1.5',
@@ -288,7 +259,8 @@ export const dialogFeedback = css({
 
 // フッターは同じ面の中の区切りなので border（styling-rules: 同一 elevation の境界）
 export const dialogFooter = css({
-  display: 'flex',
+  display: 'grid',
+  gridTemplateColumns: 'auto minmax(0, 1fr)',
   gap: '2',
   px: '4.5',
   pt: '3.5',
@@ -298,43 +270,9 @@ export const dialogFooter = css({
   borderTopColor: 'border.paper',
 });
 
-export const applyButton = css({
-  flexGrow: '1',
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  height: '10',
-  px: '3.5',
-  borderRadius: 'xl',
-  border: 'none',
-  bg: 'primary.default',
-  color: 'primary.textOnPrimary',
-  fontSize: 'xs',
-  fontWeight: 'semibold',
-  cursor: 'pointer',
-  transitionProperty: '[background-color]',
-  transitionDuration: 'fast',
-  transitionTimingFunction: 'default',
-  _hover: { bg: 'primary.hover' },
-  _active: { bg: 'primary.active' },
-  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
-});
-
-export const resetButton = css({
-  height: '10',
-});
-
 // ===== クラス合成（親 group のホバーでラベル下線を出すため group を付ける） =====
 
 export const backLinkClassName = cx('group', backLink);
-
-export const filterTriggerClassName = cx('group', ghostButton);
-
-export const closeButtonClassName = cx(ghostButton, iconButton);
-
-export const resetButtonClassName = cx('group', ghostButton, resetButton);
-
-export const applyButtonClassName = cx('group', applyButton);
 
 export const rowClassName = (selected: boolean) =>
   cx('group', row({ selected }));

@@ -83,7 +83,7 @@ export const ScenarioDetailActions = ({
   return (
     <div className={styles.actions}>
       <div className={styles.actions_controls}>
-        <Button asChild className={styles.actions_button}>
+        <Button asChild size="lg">
           <Link
             href={sessionHref}
             onClick={handleCreateSession}
@@ -97,7 +97,8 @@ export const ScenarioDetailActions = ({
           type="button"
           variant="subtle"
           status="secondary"
-          className={`group ${styles.actions_button}`}
+          size="lg"
+          className="group"
           aria-pressed={favorite.pressed}
           aria-busy={favorite.isPending}
           // 保存中もフォーカスを外さない（二重実行は usePreferenceToggle が防ぐ）
@@ -115,7 +116,8 @@ export const ScenarioDetailActions = ({
           type="button"
           variant="subtle"
           status="secondary"
-          className={`group ${styles.actions_button}`}
+          size="lg"
+          className="group"
           aria-pressed={played.pressed}
           aria-busy={played.isPending}
           aria-disabled={played.isPending}
@@ -129,12 +131,7 @@ export const ScenarioDetailActions = ({
           <span className={underlineLabel}>プレイ済み</span>
         </Button>
         {distributeUrl && (
-          <IconButton
-            asChild
-            variant="subtle"
-            status="secondary"
-            className={styles.actions_button}
-          >
+          <IconButton asChild variant="subtle" status="secondary" size="lg">
             <a
               href={distributeUrl}
               aria-label="配布ページを開く"

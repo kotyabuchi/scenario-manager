@@ -12,6 +12,7 @@ export const calendarHeader = css({
   display: 'grid',
   gridTemplateColumns: '1fr auto 1fr',
   alignItems: 'center',
+  justifyItems: 'start',
   py: '4',
   px: '6',
   borderBottomWidth: 'hairline',
@@ -25,24 +26,8 @@ export const calendarTitle = css({
   color: 'text.title',
 });
 
-export const calendarNavButton = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  w: '8',
-  h: '8',
-  borderRadius: 'md',
-  border: 'none',
-  bg: 'transparent',
-  cursor: 'pointer',
-  color: 'icon.default',
-  transitionProperty: 'common',
-  transitionDuration: 'normal',
-  _hover: {
-    bg: 'primary.subtleHover',
-    color: 'primary.text',
-  },
-  _last: { justifySelf: 'end' },
+export const calendarNextMonth = css({
+  justifySelf: 'end',
 });
 
 export const calendarGrid = css({

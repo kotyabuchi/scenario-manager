@@ -245,65 +245,8 @@ export const card_actions = css({
   gap: '2',
 });
 
-export const card_approveButton = css({
+export const card_actionButton = css({
   flex: '1',
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: '1.5',
-  px: '4',
-  py: '2',
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  bg: 'primary.default',
-  color: 'white',
-  borderRadius: 'lg',
-  border: 'none',
-  cursor: 'pointer',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  _hover: {
-    bg: 'primary.hover',
-  },
-  _disabled: {
-    opacity: 'disabled',
-    cursor: 'not-allowed',
-  },
-  _focusVisible: {
-    outline: 'focusRing',
-    outlineOffset: '0.5',
-  },
-});
-
-export const card_rejectButton = css({
-  flex: '1',
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: '1.5',
-  px: '4',
-  py: '2',
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  bg: 'bg.input',
-  color: 'text.body',
-  borderRadius: 'lg',
-  border: 'none',
-  cursor: 'pointer',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  _hover: {
-    bg: 'error.subtle',
-    color: 'error.text',
-  },
-  _disabled: {
-    opacity: 'disabled',
-    cursor: 'not-allowed',
-  },
-  _focusVisible: {
-    outline: 'focusRing',
-    outlineOffset: '0.5',
-  },
 });
 
 export const card_confirmedBadge = css({
