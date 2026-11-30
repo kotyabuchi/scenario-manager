@@ -1,8 +1,9 @@
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
+import { extractValues, FeedbackCategories, FeedbackStatuses } from '@/db/enum';
 import { createDbClient } from '@/lib/supabase/server';
-import { camelCaseKeys } from '@/lib/supabase/transform';
+import { camelCaseKeys, camelCaseRows } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
 
 import type { Database } from '@/db/types';
@@ -12,11 +13,13 @@ type FeedbackStatus = Database['public']['Enums']['feedback_status'];
 
 import type {
   CommentWithUser,
+  FeedbackCounts,
   FeedbackDetail,
   FeedbackSearchParams,
   FeedbackSearchResult,
   FeedbackSortOption,
   FeedbackWithUser,
+  MergedFeedback,
 } from './interface';
 
 // --- 型安全マッピング関数 ---
@@ -49,15 +52,60 @@ const toFeedbackDetail = <T extends Record<string, unknown>>(
   row: T,
   comments: CommentWithUser[],
   hasVoted: boolean,
-  mergedCount: number,
+  mergedFeedbacks: MergedFeedback[],
 ): FeedbackDetail => {
   const camel = camelCaseKeys(row) as Record<string, unknown>;
   return {
     ...camel,
     comments,
     hasVoted,
-    mergedCount,
+    mergedFeedbacks,
   } as unknown as FeedbackDetail;
+};
+
+type FeedbackCountRow = Omit<
+  Database['public']['Functions']['count_feedbacks_by_category_and_status']['Returns'][number],
+  'total'
+> & { total: number | string };
+
+const createZeroCounts = <Key extends string>(keys: readonly Key[]) =>
+  Object.fromEntries(keys.map((key) => [key, 0])) as Record<Key, number>;
+
+const aggregateFeedbackCounts = (
+  rows: readonly FeedbackCountRow[],
+): FeedbackCounts => {
+  const counts: FeedbackCounts = {
+    byCategory: createZeroCounts(extractValues(FeedbackCategories)),
+    byStatus: createZeroCounts(extractValues(FeedbackStatuses)),
+    total: 0,
+  };
+
+  for (const { category, status, total } of rows) {
+    const count = Number(total);
+    counts.byCategory[category] += count;
+    counts.byStatus[status] += count;
+    counts.total += count;
+  }
+
+  return counts;
+};
+
+/** フィードバック全体の種類別・状態別・合計の件数を取得する。 */
+export const getFeedbackCounts = async (): Promise<Result<FeedbackCounts>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data, error } = await supabase.rpc(
+      'count_feedbacks_by_category_and_status',
+    );
+
+    if (error) {
+      return err(new Error(error.message));
+    }
+
+    return ok(aggregateFeedbackCounts(data ?? []));
+  } catch (e) {
+    return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
 };
 
 /**
@@ -183,7 +231,7 @@ export const getFeedbackById = async (
       return ok(null);
     }
 
-    // コメント・投票済みフラグ・マージ元カウントを並列取得
+    // コメント・投票済みフラグ・統合元の投稿を並列取得
     const [commentsResult, voteResult, mergedResult] = await Promise.all([
       supabase
         .from('feedback_comments')
@@ -202,19 +250,20 @@ export const getFeedbackById = async (
         : Promise.resolve({ data: null }),
       supabase
         .from('feedbacks')
-        .select('feedback_id', { count: 'exact', head: true })
-        .eq('merged_into_id', id),
+        .select('feedback_id, title, status, created_at')
+        .eq('merged_into_id', id)
+        .order('created_at', { ascending: true }),
     ]);
 
     const commentsData = commentsResult.data;
     const hasVoted = !isNil(voteResult.data);
-    const mergedCount = mergedResult.count;
+    const mergedFeedbacks = camelCaseRows(mergedResult.data ?? []);
 
     const comments: CommentWithUser[] = (commentsData ?? []).map((c) =>
       toCommentWithUser(c),
     );
 
-    return ok(toFeedbackDetail(data, comments, hasVoted, mergedCount ?? 0));
+    return ok(toFeedbackDetail(data, comments, hasVoted, mergedFeedbacks));
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }

@@ -25,7 +25,11 @@ import {
 import { FeedbackCategories } from '@/db/enum';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 
-import type { FeedbackSearchResult, FeedbackSortOption } from '../interface';
+import type {
+  FeedbackSearchResponse,
+  FeedbackSearchResult,
+  FeedbackSortOption,
+} from '../interface';
 
 const sortSelectItems: SelectItem[] = [
   { value: 'votes', label: '投票数順' },
@@ -123,8 +127,11 @@ export const FeedbackContent = ({
         });
         const response = await fetcher(url, { signal: abortController.signal });
         if (response.ok) {
-          const data = (await response.json()) as FeedbackSearchResult;
-          setResult(data);
+          const data = (await response.json()) as FeedbackSearchResponse;
+          setResult({
+            feedbacks: data.feedbacks,
+            totalCount: data.totalCount,
+          });
         } else {
           setFetchError('フィードバックの取得に失敗しました');
         }
@@ -170,7 +177,7 @@ export const FeedbackContent = ({
       });
       const response = await fetcher(url, { signal: controller.signal });
       if (response.ok) {
-        const data = (await response.json()) as FeedbackSearchResult;
+        const data = (await response.json()) as FeedbackSearchResponse;
         setResult((prev) => ({
           feedbacks: [...prev.feedbacks, ...data.feedbacks],
           totalCount: data.totalCount,

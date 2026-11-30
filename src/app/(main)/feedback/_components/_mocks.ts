@@ -247,7 +247,20 @@ export const mockFeedbackDetail: FeedbackDetail = {
   userId: 'user-1',
   createdAt: '2026-01-10T09:00:00Z',
   hasVoted: true,
-  mergedCount: 2,
+  mergedFeedbacks: [
+    {
+      feedbackId: '01JFEEDBACK0006',
+      title: 'ナイトモード対応のお願い',
+      status: 'DUPLICATE',
+      createdAt: '2026-01-14T12:00:00Z',
+    },
+    {
+      feedbackId: '01JFEEDBACK0009',
+      title: '夜間に使える暗いテーマがほしい',
+      status: 'DUPLICATE',
+      createdAt: '2026-01-17T12:00:00Z',
+    },
+  ],
   user: baseUser,
   comments: mockComments,
 };
@@ -265,7 +278,7 @@ export const mockMergedFeedbackDetail: FeedbackDetail = {
   userId: 'user-5',
   createdAt: '2026-01-14T12:00:00Z',
   hasVoted: false,
-  mergedCount: 0,
+  mergedFeedbacks: [],
   mergedIntoId: '01JFEEDBACK0001',
   user: {
     userId: 'user-5',

@@ -133,11 +133,11 @@ export const FeedbackDetailContent = ({
         </div>
       )}
 
-      {feedback.mergedCount > 0 && (
+      {feedback.mergedFeedbacks.length > 0 && (
         <div className={styles.mergedInfo_count}>
           <Info size={16} />
           <span>
-            このフィードバックには{feedback.mergedCount}
+            このフィードバックには{feedback.mergedFeedbacks.length}
             件の類似投稿が統合されています。
           </span>
         </div>

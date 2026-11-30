@@ -1,15 +1,161 @@
-import { describe, expect, it } from 'vitest';
+import { createClient } from '@supabase/supabase-js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   checkCommentRateLimit,
   checkFeedbackRateLimit,
   deleteFeedback,
   getFeedbackById,
+  getFeedbackCounts,
   searchFeedbacks,
   toggleFeedbackVote,
   updateFeedback,
   updateFeedbackStatus,
 } from '../adapter';
+
+import { extractValues, FeedbackCategories, FeedbackStatuses } from '@/db/enum';
+import * as supabaseServer from '@/lib/supabase/server';
+
+import type { Database } from '@/db/types';
+
+const mockDbFetch = () => {
+  const fetch = vi.fn<typeof globalThis.fetch>();
+  vi.spyOn(supabaseServer, 'createDbClient').mockResolvedValue(
+    createClient<Database>('https://supabase.example.test', 'test-key', {
+      auth: { persistSession: false },
+      global: { fetch },
+    }),
+  );
+  return fetch;
+};
+
+describe('Feedback Adapter の単体テスト', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  describe('getFeedbackCounts', () => {
+    const emptyCounts = {
+      byCategory: Object.fromEntries(
+        extractValues(FeedbackCategories).map((category) => [category, 0]),
+      ),
+      byStatus: Object.fromEntries(
+        extractValues(FeedbackStatuses).map((status) => [status, 0]),
+      ),
+      total: 0,
+    };
+
+    it('RPCを1回呼び、結果が空なら全種類・状態と総数に0を返す', async () => {
+      const fetch = mockDbFetch().mockResolvedValueOnce(Response.json([]));
+
+      expect(await getFeedbackCounts()).toEqual({
+        success: true,
+        data: emptyCounts,
+      });
+      expect(fetch).toHaveBeenCalledTimes(1);
+      const request = new URL(String(fetch.mock.calls[0]?.[0]));
+      expect(request.pathname).toBe(
+        '/rest/v1/rpc/count_feedbacks_by_category_and_status',
+      );
+    });
+
+    it('複数行を種類別・状態別の件数と総数に集計する', async () => {
+      mockDbFetch().mockResolvedValueOnce(
+        Response.json([
+          { category: 'BUG', status: 'NEW', total: 2 },
+          { category: 'BUG', status: 'TRIAGED', total: 3 },
+          { category: 'FEATURE', status: 'NEW', total: 4 },
+        ]),
+      );
+
+      expect(await getFeedbackCounts()).toEqual({
+        success: true,
+        data: {
+          byCategory: { ...emptyCounts.byCategory, BUG: 5, FEATURE: 4 },
+          byStatus: { ...emptyCounts.byStatus, NEW: 6, TRIAGED: 3 },
+          total: 9,
+        },
+      });
+    });
+
+    it('文字列で返された件数を数値に変換する', async () => {
+      mockDbFetch().mockResolvedValueOnce(
+        Response.json([{ category: 'OTHER', status: 'DONE', total: '12' }]),
+      );
+
+      expect(await getFeedbackCounts()).toEqual({
+        success: true,
+        data: {
+          byCategory: { ...emptyCounts.byCategory, OTHER: 12 },
+          byStatus: { ...emptyCounts.byStatus, DONE: 12 },
+          total: 12,
+        },
+      });
+    });
+
+    it('RPCが失敗した場合はエラーを返す', async () => {
+      mockDbFetch().mockResolvedValueOnce(
+        Response.json({ message: '集計に失敗しました' }, { status: 500 }),
+      );
+
+      expect(await getFeedbackCounts()).toEqual({
+        success: false,
+        error: new Error('集計に失敗しました'),
+      });
+    });
+  });
+
+  describe('getFeedbackById', () => {
+    const feedbackId = 'test-feedback-id';
+    const mergedRows = [
+      {
+        feedback_id: 'first-duplicate',
+        title: '最初の重複投稿',
+        status: 'DUPLICATE',
+        created_at: '2026-11-01T00:00:00Z',
+      },
+      {
+        feedback_id: 'second-duplicate',
+        title: '次の重複投稿',
+        status: 'DUPLICATE',
+        created_at: '2026-11-02T00:00:00Z',
+      },
+    ];
+
+    it.each([
+      { description: '統合された投稿がない場合', rows: [] },
+      { description: '統合された投稿が複数ある場合', rows: mergedRows },
+    ])('$descriptionに投稿の一覧を返す', async ({ rows }) => {
+      const fetch = mockDbFetch()
+        .mockResolvedValueOnce(Response.json([{ feedback_id: feedbackId }]))
+        .mockImplementation(async (url) => {
+          const query = new URL(String(url)).searchParams;
+          return Response.json(query.has('merged_into_id') ? rows : []);
+        });
+
+      expect(await getFeedbackById(feedbackId)).toMatchObject({
+        success: true,
+        data: {
+          feedbackId,
+          mergedFeedbacks: rows.map((row) => ({
+            feedbackId: row.feedback_id,
+            title: row.title,
+            status: row.status,
+            createdAt: row.created_at,
+          })),
+        },
+      });
+      const mergedQuery = fetch.mock.calls
+        .map(([url]) => new URL(String(url)).searchParams)
+        .find((query) => query.has('merged_into_id'));
+      expect(mergedQuery?.get('merged_into_id')).toBe(`eq.${feedbackId}`);
+      expect(mergedQuery?.get('select')).toBe(
+        'feedback_id,title,status,created_at',
+      );
+      expect(mergedQuery?.get('order')).toBe('created_at.asc');
+    });
+  });
+});
 
 /**
  * フィードバック機能のアダプター関数テスト

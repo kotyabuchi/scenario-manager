@@ -39,6 +39,7 @@ const fetchFeedbacks: typeof fetch = async (input) => {
     JSON.stringify({
       feedbacks: filtered.slice(offset, offset + limit),
       totalCount: filtered.length,
+      userId: null,
     }),
     { status: 200 },
   );

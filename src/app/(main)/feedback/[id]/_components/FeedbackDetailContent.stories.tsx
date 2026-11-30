@@ -52,12 +52,12 @@ export const Merged: Story = {
   },
 };
 
-/** マージ件数なし */
-export const NoMergedCount: Story = {
+/** 統合された投稿なし */
+export const NoMergedFeedbacks: Story = {
   args: {
     feedback: {
       ...mockFeedbackDetail,
-      mergedCount: 0,
+      mergedFeedbacks: [],
     },
   },
 };

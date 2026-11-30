@@ -1,4 +1,5 @@
 import type { FeedbackCommentRow, FeedbackRow, UserRow } from '@/db/helpers';
+import type { Enums } from '@/db/types';
 
 // ユーザー情報（一覧・詳細で表示する最小限のフィールド）
 type FeedbackUser = Pick<UserRow, 'userId' | 'nickname' | 'image'>;
@@ -15,18 +16,33 @@ type CommentWithUser = FeedbackCommentRow & {
   user: FeedbackUser;
 };
 
+type MergedFeedback = Pick<
+  FeedbackRow,
+  'feedbackId' | 'title' | 'status' | 'createdAt'
+>;
+
 // 詳細用
 type FeedbackDetail = FeedbackRow & {
   user: FeedbackUser;
   comments: CommentWithUser[];
   hasVoted: boolean;
-  mergedCount: number;
+  mergedFeedbacks: MergedFeedback[];
 };
 
 // 検索結果
 type FeedbackSearchResult = {
   feedbacks: FeedbackWithUser[];
   totalCount: number;
+};
+
+type FeedbackSearchResponse = FeedbackSearchResult & {
+  userId: string | null;
+};
+
+type FeedbackCounts = {
+  byCategory: Record<Enums<'feedback_category'>, number>;
+  byStatus: Record<Enums<'feedback_status'>, number>;
+  total: number;
 };
 
 // ソートオプション
@@ -46,7 +62,10 @@ export type {
   FeedbackWithUser,
   CommentWithUser,
   FeedbackDetail,
+  MergedFeedback,
   FeedbackSearchResult,
+  FeedbackSearchResponse,
+  FeedbackCounts,
   FeedbackSortOption,
   FeedbackSearchParams,
 };
