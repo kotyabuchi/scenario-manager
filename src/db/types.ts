@@ -84,6 +84,42 @@ export type Database = {
           },
         ];
       };
+      feedback_status_history: {
+        Row: {
+          changed_at: string;
+          changed_by: string | null;
+          feedback_id: string;
+          status: Database['public']['Enums']['feedback_status'];
+        };
+        Insert: {
+          changed_at?: string;
+          changed_by?: string | null;
+          feedback_id: string;
+          status: Database['public']['Enums']['feedback_status'];
+        };
+        Update: {
+          changed_at?: string;
+          changed_by?: string | null;
+          feedback_id?: string;
+          status?: Database['public']['Enums']['feedback_status'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'feedback_status_history_changed_by_fkey';
+            columns: ['changed_by'];
+            isOneToOne: false;
+            referencedRelation: 'users';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'feedback_status_history_feedback_id_fkey';
+            columns: ['feedback_id'];
+            isOneToOne: false;
+            referencedRelation: 'feedbacks';
+            referencedColumns: ['feedback_id'];
+          },
+        ];
+      };
       feedback_votes: {
         Row: {
           created_at: string;

@@ -285,7 +285,7 @@
 | `src/app/(main)/sessions/_components/SessionCompactList/` | 詳細の左の縮めた一覧 |
 | `src/app/(main)/sessions/[id]/_components/SessionStats.tsx`・`SessionCountdownCard.tsx` | 詳細の数値の行と右の列のカード |
 | `src/app/(main)/sessions/new/_components/`（外枠・目次・プレビュー） | 作成の2列 |
-| `supabase/migrations/0030_*.sql` | `schedule_confirmed_at` |
+| `supabase/migrations/0031_*.sql` | `schedule_confirmed_at` |
 
 ### 変更ファイル
 
