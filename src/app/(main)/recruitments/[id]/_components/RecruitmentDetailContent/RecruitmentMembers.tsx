@@ -3,6 +3,7 @@ import * as styles from './styles';
 import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
 import { Avatar } from '@/components/elements/avatar';
 import { Badge } from '@/components/elements/badge';
+import { Card } from '@/components/elements/card/card';
 import { ParticipantStatuses, ParticipantTypes } from '@/db/enum';
 
 import type { SessionDetailView } from '@/app/(main)/sessions/interface';
@@ -56,24 +57,34 @@ export const RecruitmentMembers = ({
         }
       />
       {participants.length === 0 && emptySeats.length === 0 ? (
-        <p className={styles.description}>確定した参加者はいません</p>
+        <Card asChild radius="md" padding="none" className={styles.description}>
+          <p>確定した参加者はいません</p>
+        </Card>
       ) : (
         <ul className={styles.members_list}>
           {participants.map(({ user, userId, participantType }) => {
             const name = user.nickname || user.userName;
             return (
-              <li key={userId} className={styles.members_card}>
-                <Avatar
-                  {...(user.image ? { src: user.image } : {})}
-                  fallback={
-                    <span aria-hidden="true">{Array.from(name)[0]}</span>
-                  }
-                />
-                <strong className={styles.members_name}>{name}</strong>
-                <Badge size="xs" variant="subtle">
-                  {roleLabels[participantType]}
-                </Badge>
-              </li>
+              <Card
+                key={userId}
+                asChild
+                radius="md"
+                padding="md"
+                className={styles.members_card}
+              >
+                <li>
+                  <Avatar
+                    {...(user.image ? { src: user.image } : {})}
+                    fallback={
+                      <span aria-hidden="true">{Array.from(name)[0]}</span>
+                    }
+                  />
+                  <strong className={styles.members_name}>{name}</strong>
+                  <Badge size="xs" variant="subtle">
+                    {roleLabels[participantType]}
+                  </Badge>
+                </li>
+              </Card>
             );
           })}
           {emptySeats.map((seat) => (

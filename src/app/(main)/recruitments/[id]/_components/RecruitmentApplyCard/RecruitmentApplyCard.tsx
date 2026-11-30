@@ -16,6 +16,7 @@ import {
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { useAuthPrompt } from '@/components/blocks/AuthPrompt/authPromptContext';
 import { Button } from '@/components/elements/button/button';
+import { Card } from '@/components/elements/card/card';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { RadioGroup } from '@/components/elements/radio-group/radio-group';
 import { Textarea } from '@/components/elements/textarea/textarea';
@@ -188,11 +189,13 @@ export const RecruitmentApplyCard = ({
 
   if (sessionPhase !== SessionPhases.RECRUITING.value) {
     return renderLayout(
-      <section className={styles.card} aria-labelledby={headingId}>
-        <h2 id={headingId} className={styles.card_title}>
-          募集を締め切りました
-        </h2>
-      </section>,
+      <Card asChild padding="none">
+        <section className={styles.card} aria-labelledby={headingId}>
+          <h2 id={headingId} className={styles.card_title}>
+            募集を締め切りました
+          </h2>
+        </section>
+      </Card>,
       isPending,
     );
   }
@@ -201,62 +204,64 @@ export const RecruitmentApplyCard = ({
     register('applicationMessage');
 
   return renderLayout(
-    <section className={styles.card} aria-labelledby={headingId}>
-      <div className={styles.card_heading}>
-        <h2
-          id={headingId}
-          className={styles.card_title}
-          tabIndex={-1}
-          ref={(element) => focusRequestedElement('formHeading', element)}
-        >
-          参加を申請する
-        </h2>
-        <p className={styles.card_hint}>GMが承認すると参加が決まります</p>
-      </div>
-
-      <form className={styles.card_form} onSubmit={handleSubmit(handleApply)}>
-        {!isNil(serverError) && (
-          <p className={styles.card_error} role="alert">
-            {serverError}
-          </p>
-        )}
-        <RadioGroup
-          aria-label="参加タイプ"
-          name="participantType"
-          variant="card"
-          orientation="vertical"
-          items={options}
-          value={selectedType.value}
-          onValueChange={({ value }) => {
-            const option = options.find((option) => option.value === value);
-            if (!isNil(option)) setValue('participantType', option.value);
-          }}
-        />
-        <FieldError error={errors.participantType} />
-
-        <div className={styles.card_message}>
-          <label className={styles.card_label} htmlFor={messageId}>
-            GMへのメッセージ <span className={styles.card_hint}>任意</span>
-          </label>
-          <Textarea
-            id={messageId}
-            {...messageField}
-            ref={(element) => {
-              registerMessageRef(element);
-              focusRequestedElement('message', element);
-            }}
-            placeholder="経験や、楽しみにしていることなど"
-            maxLength={MESSAGE_MAX_LENGTH}
-            rows={4}
-            aria-invalid={Boolean(errors.applicationMessage)}
-          />
-          <FieldError error={errors.applicationMessage} />
+    <Card asChild padding="none">
+      <section className={styles.card} aria-labelledby={headingId}>
+        <div className={styles.card_heading}>
+          <h2
+            id={headingId}
+            className={styles.card_title}
+            tabIndex={-1}
+            ref={(element) => focusRequestedElement('formHeading', element)}
+          >
+            参加を申請する
+          </h2>
+          <p className={styles.card_hint}>GMが承認すると参加が決まります</p>
         </div>
-        <Button type="submit" size="lg" disabled={isSubmitting || isApplying}>
-          {`${selectedType.label}として申請する`}
-        </Button>
-      </form>
-    </section>,
+
+        <form className={styles.card_form} onSubmit={handleSubmit(handleApply)}>
+          {!isNil(serverError) && (
+            <p className={styles.card_error} role="alert">
+              {serverError}
+            </p>
+          )}
+          <RadioGroup
+            aria-label="参加タイプ"
+            name="participantType"
+            variant="card"
+            orientation="vertical"
+            items={options}
+            value={selectedType.value}
+            onValueChange={({ value }) => {
+              const option = options.find((option) => option.value === value);
+              if (!isNil(option)) setValue('participantType', option.value);
+            }}
+          />
+          <FieldError error={errors.participantType} />
+
+          <div className={styles.card_message}>
+            <label className={styles.card_label} htmlFor={messageId}>
+              GMへのメッセージ <span className={styles.card_hint}>任意</span>
+            </label>
+            <Textarea
+              id={messageId}
+              {...messageField}
+              ref={(element) => {
+                registerMessageRef(element);
+                focusRequestedElement('message', element);
+              }}
+              placeholder="経験や、楽しみにしていることなど"
+              maxLength={MESSAGE_MAX_LENGTH}
+              rows={4}
+              aria-invalid={Boolean(errors.applicationMessage)}
+            />
+            <FieldError error={errors.applicationMessage} />
+          </div>
+          <Button type="submit" size="lg" disabled={isSubmitting || isApplying}>
+            {`${selectedType.label}として申請する`}
+          </Button>
+        </form>
+      </section>
+    </Card>,
     isPending,
   );
 };

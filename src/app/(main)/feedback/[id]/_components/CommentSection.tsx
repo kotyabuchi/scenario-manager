@@ -100,7 +100,7 @@ export const CommentSection = ({
       ) : (
         <ol className={styles.commentList}>
           {sortedComments.map((comment) => (
-            <Card asChild elevation="flat" key={comment.commentId} padding="md">
+            <Card asChild key={comment.commentId} padding="md" radius="md">
               <li>
                 <div className={styles.commentCard_inner}>
                   <Avatar
@@ -140,7 +140,7 @@ export const CommentSection = ({
       )}
 
       {isLoggedIn ? (
-        <Card elevation="flat" padding="md">
+        <Card padding="md" radius="md">
           <form
             onSubmit={handleSubmit(onSubmit)}
             className={styles.commentForm}

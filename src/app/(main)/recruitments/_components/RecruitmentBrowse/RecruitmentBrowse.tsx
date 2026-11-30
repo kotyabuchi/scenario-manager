@@ -21,6 +21,7 @@ import { useRecruitmentBrowse } from './useRecruitmentBrowse';
 
 import { SearchQueryLengthAlert } from '@/components/blocks/SearchQueryLengthAlert';
 import { Button } from '@/components/elements/button/button';
+import { Card } from '@/components/elements/card/card';
 import { ToggleGroup } from '@/components/elements/toggle-group/toggle-group';
 
 import type { Route } from 'next';
@@ -183,7 +184,7 @@ export const RecruitmentBrowse = ({
             <output className={styles.browse_status}>読み込み中</output>
           )}
           {hasData && isSettled && sessions.length === 0 && (
-            <div className={styles.browse_empty}>
+            <Card padding="none" className={styles.browse_empty}>
               <h2 className={styles.browse_emptyTitle}>
                 条件に合う募集はありません
               </h2>
@@ -193,7 +194,7 @@ export const RecruitmentBrowse = ({
                   検索条件をクリア
                 </Button>
               )}
-            </div>
+            </Card>
           )}
           {sessions.length > 0 && (
             <div className={styles.browse_cards}>

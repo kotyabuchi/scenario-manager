@@ -1,6 +1,7 @@
 import * as styles from './styles';
 
 import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
+import { Card } from '@/components/elements/card/card';
 
 const steps = [
   {
@@ -38,21 +39,25 @@ export const RecruitmentJoinSteps = ({
       <BrowsePanelHeader id={`${id}-title`} layout="detail" title={label} />
       <ol className={styles.steps_list}>
         {steps.map(({ title, description }, index) => (
-          <li
+          <Card
             key={title}
+            asChild
+            radius="md"
+            padding="md"
             className={styles.steps_card}
-            aria-current={index === current ? 'step' : undefined}
           >
-            <span
-              className={styles.steps_number({ reached: index <= current })}
-            >
-              {index < current ? '済' : index + 1}
-            </span>
-            <div className={styles.steps_copy}>
-              <strong>{title}</strong>
-              <p>{description}</p>
-            </div>
-          </li>
+            <li aria-current={index === current ? 'step' : undefined}>
+              <span
+                className={styles.steps_number({ reached: index <= current })}
+              >
+                {index < current ? '済' : index + 1}
+              </span>
+              <div className={styles.steps_copy}>
+                <strong>{title}</strong>
+                <p>{description}</p>
+              </div>
+            </li>
+          </Card>
         ))}
       </ol>
     </section>

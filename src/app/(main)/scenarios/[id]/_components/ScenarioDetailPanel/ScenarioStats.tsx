@@ -2,6 +2,7 @@ import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
+import { Card } from '@/components/elements/card/card';
 import { formatPlayerCount, formatPlaytime } from '@/lib/formatters';
 
 import type { ScenarioDetail } from '../../interface';
@@ -51,10 +52,10 @@ export const ScenarioStats = ({
   return (
     <dl className={styles.stats}>
       {stats.map(({ label, value }) => (
-        <div key={label} className={styles.stats_card}>
+        <Card key={label} className={styles.stats_card} padding="none">
           <dt className={styles.stats_label}>{label}</dt>
           <dd className={styles.stats_value}>{value}</dd>
-        </div>
+        </Card>
       ))}
     </dl>
   );

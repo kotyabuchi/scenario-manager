@@ -86,22 +86,12 @@ export const summary = css({
   },
 });
 
-const cardSurface = css({
-  bg: 'card.bg',
-  borderRadius: '3xl-minus',
-  shadow: 'card.default',
+export const summary_card = css({
+  display: 'grid',
+  alignContent: 'start',
+  gap: '1.5',
+  overflowWrap: 'anywhere',
 });
-
-export const summary_card = cx(
-  cardSurface,
-  css({
-    display: 'grid',
-    alignContent: 'start',
-    gap: '1.5',
-    p: '4',
-    overflowWrap: 'anywhere',
-  }),
-);
 
 export const summary_item = css({ display: 'grid', gap: '1' });
 export const summary_label = css({ color: 'text.secondary', fontSize: 'xs' });
@@ -134,15 +124,13 @@ export const section = css({
   scrollMarginTop: '4',
 });
 
-export const description = cx(
-  cardSurface,
-  css({
-    p: { base: '4', sm: '5' },
-    lineHeight: 'relaxed',
-    overflowWrap: 'anywhere',
-    whiteSpace: 'pre-wrap',
-  }),
-);
+export const description = css({
+  display: 'block',
+  p: { base: '4', sm: '5' },
+  lineHeight: 'relaxed',
+  overflowWrap: 'anywhere',
+  whiteSpace: 'pre-wrap',
+});
 
 export const members_list = css({
   display: 'grid',
@@ -157,20 +145,19 @@ const dashedBorder = {
   borderColor: 'border.subtle',
 } as const;
 
-const memberRow = css({
+export const members_card = css({
   display: 'flex',
+  flexDirection: 'row',
   alignItems: 'center',
   gap: '3',
-  p: '4',
   minW: '0',
 });
 
-export const members_card = cx(memberRow, cardSurface);
-
 export const members_emptyCard = cx(
-  memberRow,
+  members_card,
   css({
     ...dashedBorder,
+    p: '4',
     borderRadius: '3xl-minus',
     color: 'text.secondary',
     fontSize: 'sm',
@@ -198,10 +185,7 @@ export const steps_list = css({
   listStyleType: 'decimal',
 });
 
-export const steps_card = cx(
-  cardSurface,
-  css({ display: 'flex', gap: '2.5', p: '4' }),
-);
+export const steps_card = css({ flexDirection: 'row', gap: '2.5' });
 
 export const steps_number = cva({
   base: {

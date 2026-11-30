@@ -99,7 +99,7 @@ export const MiniCalendar = ({ today, sessionDates }: MiniCalendarProps) => {
           <CaretRight aria-hidden="true" />
         </IconButton>
       </div>
-      <Card elevation="flat" padding="sm">
+      <Card padding="sm">
         <table
           className={styles.calendar_table}
           aria-labelledby={monthHeadingId}

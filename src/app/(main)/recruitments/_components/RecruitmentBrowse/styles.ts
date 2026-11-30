@@ -105,12 +105,7 @@ export const browse_notice = css({
 
 export const browse_empty = cx(
   browse_notice,
-  css({
-    p: { base: '6', md: '10' },
-    bg: 'card.bg',
-    boxShadow: 'card.default',
-    borderRadius: '3xl',
-  }),
+  css({ p: { base: '6', md: '10' } }),
 );
 
 export const browse_emptyTitle = css({

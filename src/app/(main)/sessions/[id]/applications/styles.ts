@@ -113,19 +113,8 @@ export const approval_empty = css({
 // 申請カード
 // ========================================
 export const card_root = css({
-  bg: 'bg.card',
-  borderRadius: '2xl',
   p: '5',
-  shadow: 'card.default',
-  border: 'soft',
-  display: 'flex',
-  flexDirection: 'column',
   gap: '4',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  _hover: {
-    shadow: 'card.hover',
-  },
 });
 
 export const card_header = css({
@@ -310,13 +299,6 @@ export const loading_pagination = css({
   w: '[200px]',
   mx: 'auto',
   mt: '8',
-});
-
-export const loading_cardSkeleton = css({
-  bg: 'bg.card',
-  borderRadius: '2xl',
-  p: '6',
-  shadow: 'card.default',
 });
 
 export const loading_line = css({

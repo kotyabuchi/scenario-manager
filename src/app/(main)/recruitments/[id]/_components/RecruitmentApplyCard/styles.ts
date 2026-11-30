@@ -4,12 +4,7 @@ export const card = css({
   display: 'grid',
   gap: '4',
   p: { base: '4', sm: '5.5' },
-  borderWidth: 'hairline',
-  borderColor: 'border.subtle',
-  borderRadius: '3xl',
-  bg: 'card.bg',
   color: 'text.body',
-  shadow: 'card.default',
 });
 
 export const card_heading = css({

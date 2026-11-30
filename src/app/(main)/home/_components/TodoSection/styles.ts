@@ -13,12 +13,7 @@ export const grid = css({
 });
 
 export const card = css({
-  display: 'flex',
-  flexDirection: 'column',
   gap: '2',
-  p: '3',
-  bg: 'card.bg',
-  borderRadius: '3xl',
 });
 
 export const card_header = css({

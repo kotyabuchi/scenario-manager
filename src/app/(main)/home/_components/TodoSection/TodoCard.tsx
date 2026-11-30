@@ -5,6 +5,7 @@ import Link from 'next/link';
 import * as styles from './styles';
 
 import { Badge } from '@/components/elements/badge';
+import { Card } from '@/components/elements/card/card';
 import { LinkButton } from '@/components/elements/link-button';
 
 import type { HomeTodo } from '../../interface';
@@ -20,51 +21,53 @@ export const TodoCard = ({ todo }: TodoCardProps) => {
   const sessionHref = `/sessions/${todo.gameSessionId}` as const;
 
   return (
-    <li className={styles.card}>
-      <div className={styles.card_header}>
-        <span
-          className={
+    <Card asChild padding="sm" className={styles.card}>
+      <li>
+        <div className={styles.card_header}>
+          <span
+            className={
+              isApplication
+                ? styles.card_iconApplication
+                : styles.card_iconAvailability
+            }
+          >
+            <Icon size={18} aria-hidden="true" />
+          </span>
+          <span className={styles.card_kind}>
+            {isApplication ? '参加申請' : 'スケジュール提出'}
+          </span>
+          {isApplication ? (
+            <Badge size="sm" variant="muted">
+              {todo.pendingCount}件の申請
+            </Badge>
+          ) : null}
+        </div>
+        <h3 id={titleId} className={styles.card_sessionName}>
+          <Link href={sessionHref} className={styles.card_sessionLink}>
+            {todo.sessionName}
+          </Link>
+        </h3>
+        <p className={styles.description}>
+          {isApplication
+            ? '承認を待っている参加申請があります。'
+            : '日程調整に向けて、空き時間を提出してください。'}
+        </p>
+        <LinkButton
+          href={
             isApplication
-              ? styles.card_iconApplication
-              : styles.card_iconAvailability
+              ? `${sessionHref}/applications`
+              : `${sessionHref}/schedule/availability`
           }
+          variant="ghost"
+          status="secondary"
+          size="sm"
+          className={styles.card_action}
+          aria-describedby={titleId}
         >
-          <Icon size={18} aria-hidden="true" />
-        </span>
-        <span className={styles.card_kind}>
-          {isApplication ? '参加申請' : 'スケジュール提出'}
-        </span>
-        {isApplication ? (
-          <Badge size="sm" variant="muted">
-            {todo.pendingCount}件の申請
-          </Badge>
-        ) : null}
-      </div>
-      <h3 id={titleId} className={styles.card_sessionName}>
-        <Link href={sessionHref} className={styles.card_sessionLink}>
-          {todo.sessionName}
-        </Link>
-      </h3>
-      <p className={styles.description}>
-        {isApplication
-          ? '承認を待っている参加申請があります。'
-          : '日程調整に向けて、空き時間を提出してください。'}
-      </p>
-      <LinkButton
-        href={
-          isApplication
-            ? `${sessionHref}/applications`
-            : `${sessionHref}/schedule/availability`
-        }
-        variant="ghost"
-        status="secondary"
-        size="sm"
-        className={styles.card_action}
-        aria-describedby={titleId}
-      >
-        {isApplication ? '申請を確認' : 'スケジュールを提出'}
-        <CaretRight size={16} aria-hidden="true" />
-      </LinkButton>
-    </li>
+          {isApplication ? '申請を確認' : 'スケジュールを提出'}
+          <CaretRight size={16} aria-hidden="true" />
+        </LinkButton>
+      </li>
+    </Card>
   );
 };

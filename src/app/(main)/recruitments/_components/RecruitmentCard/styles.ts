@@ -9,14 +9,7 @@ const cardContainer = css({
   gap: { base: '3', sm: '4' },
   p: { base: '3', sm: '3.5' },
   pr: { sm: '5' },
-  borderRadius: '3xl',
-  bg: 'card.bg',
   color: 'text.body',
-  shadow: 'card.default',
-  transitionProperty: '[background-color, box-shadow]',
-  transitionDuration: 'fast',
-  transitionTimingFunction: 'default',
-  _hover: { bg: 'bg.cardHover', shadow: 'card.hover' },
   _focusVisibleWithin: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
@@ -106,7 +99,6 @@ const cardLink = css({
     position: 'absolute',
     inset: '0',
     borderRadius: '3xl',
-    cursor: 'pointer',
   },
   _focusVisible: { outline: 'none' },
 });

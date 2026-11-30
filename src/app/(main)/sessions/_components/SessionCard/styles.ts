@@ -2,27 +2,7 @@ import { css } from '@/styled-system/css';
 
 export const myCard = css({
   w: 'full',
-  display: 'flex',
   minW: '0',
-  bg: 'card.bg',
-  borderWidth: 'hairline',
-  borderStyle: 'solid',
-  borderColor: 'lightGreen.border',
-  borderRadius: '2xl',
-  shadow: 'card.default',
-  cursor: 'pointer',
-  transitionProperty: 'common',
-  transitionDuration: 'normal',
-  _hover: {
-    shadow: 'card.hover',
-    transform: '[translateY(-2px)]',
-  },
-});
-
-export const myCard_selected = css({
-  bg: 'primary.subtleHover',
-  borderColor: 'border.focus',
-  boxShadow: 'card.hover',
 });
 
 export const myCard_content = css({

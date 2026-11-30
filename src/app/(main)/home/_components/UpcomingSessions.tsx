@@ -8,6 +8,7 @@ import * as styles from '../styles';
 
 import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
 import { Badge, type BadgeVariant } from '@/components/elements/badge';
+import { Card } from '@/components/elements/card/card';
 import { LinkButton } from '@/components/elements/link-button';
 import { SessionPhases } from '@/db/enum';
 import { formatSessionTime } from '@/lib/sessionSchedule';
@@ -103,63 +104,70 @@ export const UpcomingSessions = ({ upcoming }: UpcomingSessionsProps) => {
               ? getHomeSessionDateParts(schedule.date)
               : null;
             return (
-              <li key={gameSessionId} className={styles.sessions_card}>
-                <div
-                  className={styles.sessions_dateBox({
-                    highlighted: index === 0,
-                  })}
-                >
-                  {date && schedule ? (
-                    <time
-                      dateTime={schedule.date}
-                      className={styles.sessions_date}
-                    >
-                      <span>{date.month}月</span>
-                      <strong className={styles.sessions_day}>
-                        {date.day}
-                        <span className={styles.srOnly}>日</span>
-                      </strong>
-                      <span>{date.weekday}</span>
-                    </time>
-                  ) : (
-                    <span>日程未定</span>
-                  )}
-                </div>
-                <div className={styles.sessions_details}>
-                  {systemName ? (
-                    <span className={styles.sessions_systemLabel}>
-                      {systemName}
-                    </span>
-                  ) : null}
-                  <h3 className={styles.sessions_name}>
-                    <Link
-                      href={`/sessions/${gameSessionId}`}
-                      className={styles.sessions_link}
-                    >
-                      {sessionName}
-                    </Link>
-                  </h3>
-                  <div className={styles.sessions_meta}>
-                    {role ? (
-                      <Badge size="xs" variant="subtle">
-                        {roleLabels[role]}
-                      </Badge>
-                    ) : null}
-                    <span className={styles.sessions_time}>
-                      <Clock size={15} aria-hidden="true" />
-                      {schedule?.endTime
-                        ? formatSessionTime(schedule)
-                        : (schedule?.startTime ?? '未定')}
-                    </span>
+              <Card
+                key={gameSessionId}
+                asChild
+                padding="sm"
+                className={styles.sessions_card}
+              >
+                <li>
+                  <div
+                    className={styles.sessions_dateBox({
+                      highlighted: index === 0,
+                    })}
+                  >
+                    {date && schedule ? (
+                      <time
+                        dateTime={schedule.date}
+                        className={styles.sessions_date}
+                      >
+                        <span>{date.month}月</span>
+                        <strong className={styles.sessions_day}>
+                          {date.day}
+                          <span className={styles.srOnly}>日</span>
+                        </strong>
+                        <span>{date.weekday}</span>
+                      </time>
+                    ) : (
+                      <span>日程未定</span>
+                    )}
                   </div>
-                </div>
-                <Badge
-                  variant={phaseVariants[sessionPhase] ?? 'neutral'}
-                  className={styles.sessions_status}
-                >
-                  {SessionPhases[sessionPhase].label}
-                </Badge>
-              </li>
+                  <div className={styles.sessions_details}>
+                    {systemName ? (
+                      <span className={styles.sessions_systemLabel}>
+                        {systemName}
+                      </span>
+                    ) : null}
+                    <h3 className={styles.sessions_name}>
+                      <Link
+                        href={`/sessions/${gameSessionId}`}
+                        className={styles.sessions_link}
+                      >
+                        {sessionName}
+                      </Link>
+                    </h3>
+                    <div className={styles.sessions_meta}>
+                      {role ? (
+                        <Badge size="xs" variant="subtle">
+                          {roleLabels[role]}
+                        </Badge>
+                      ) : null}
+                      <span className={styles.sessions_time}>
+                        <Clock size={15} aria-hidden="true" />
+                        {schedule?.endTime
+                          ? formatSessionTime(schedule)
+                          : (schedule?.startTime ?? '未定')}
+                      </span>
+                    </div>
+                  </div>
+                  <Badge
+                    variant={phaseVariants[sessionPhase] ?? 'neutral'}
+                    className={styles.sessions_status}
+                  >
+                    {SessionPhases[sessionPhase].label}
+                  </Badge>
+                </li>
+              </Card>
             );
           })}
         </ul>

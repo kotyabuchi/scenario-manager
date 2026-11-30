@@ -31,7 +31,7 @@ export const StatusProgress = ({
   const headingId = useId();
 
   return (
-    <Card asChild elevation="flat" padding="lg">
+    <Card asChild padding="lg">
       <section aria-labelledby={headingId} className={styles.progress_section}>
         <h2 id={headingId} className={styles.progress_title}>
           対応の状況

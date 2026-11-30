@@ -6,6 +6,7 @@ import { isNil } from 'ramda';
 import * as styles from './styles';
 
 import { Badge } from '@/components/elements/badge';
+import { Card } from '@/components/elements/card/card';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { ReviewWithUser } from '../interface';
@@ -35,7 +36,7 @@ export const ReviewCard = ({
   const { user, rating, role, openComment, spoilerComment } = review;
 
   return (
-    <div className={styles.reviewCard}>
+    <Card className={styles.reviewCard} padding="none">
       <div className={styles.reviewCard_header}>
         {!isHidden ? (
           <>
@@ -122,6 +123,6 @@ export const ReviewCard = ({
           ) : null}
         </>
       )}
-    </div>
+    </Card>
   );
 };

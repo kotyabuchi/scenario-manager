@@ -59,26 +59,15 @@ export const relatedList = css({
 });
 
 export const relatedCard = css({
-  display: 'flex',
+  flexDirection: 'row',
   alignItems: 'center',
   gap: '4',
-  p: '3',
-  bg: 'card.bg',
-  borderWidth: 'hairline',
-  borderStyle: 'solid',
-  borderColor: 'border.paper',
-  borderRadius: '3xl-minus',
   minW: '0',
 });
 
 export const sessionRow = css({
   color: 'text.title',
   textDecoration: 'none',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  transitionTimingFunction: 'default',
-  _hover: { bg: 'bg.cardHover', borderColor: 'border.paperStrong' },
-  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
 export const sessionRow_date = cva({
@@ -304,16 +293,9 @@ export const reviewSection_list = css({
 // レビューカード
 // ========================================
 export const reviewCard = css({
-  display: 'flex',
-  flexDirection: 'column',
   gap: '2.5',
   py: '5',
   px: '[calc(token(spacing.5) + token(sizes.0.5))]',
-  bg: 'card.bg',
-  borderWidth: 'hairline',
-  borderStyle: 'solid',
-  borderColor: 'border.paper',
-  borderRadius: '[calc(token(radii.3xl-minus) + token(radii.xs))]',
   minW: '0',
 });
 

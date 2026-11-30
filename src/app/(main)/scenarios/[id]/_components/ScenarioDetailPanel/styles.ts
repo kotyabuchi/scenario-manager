@@ -138,13 +138,9 @@ export const stats = css({
 });
 
 export const stats_card = css({
-  display: 'flex',
-  flexDirection: 'column',
   gap: '1.5',
   px: '4',
   py: '5',
-  bg: 'card.bg',
-  borderRadius: '3xl',
 });
 
 export const stats_label = css({
@@ -219,15 +215,8 @@ export const aside_tocTitle = css({
 });
 
 export const nextSession = css({
-  display: 'flex',
-  flexDirection: 'column',
   gap: '2.5',
   p: '[calc(token(spacing.5) + token(sizes.0.5))]',
-  bg: 'card.bg',
-  borderWidth: 'hairline',
-  borderStyle: 'solid',
-  borderColor: 'border.paper',
-  borderRadius: '[calc(token(radii.3xl) + token(radii.xs))]',
   minW: '0',
 });
 

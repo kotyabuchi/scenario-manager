@@ -21,7 +21,7 @@ export const SystemNotice = () => {
         お知らせ
       </h2>
       {notices.map((notice) => (
-        <Card key={notice.id} elevation="flat" padding="md">
+        <Card key={notice.id} padding="md">
           <div className={styles.notice_content}>
             <h3 className={styles.notice_title}>{notice.title}</h3>
             <p className={styles.notice_description}>{notice.text}</p>

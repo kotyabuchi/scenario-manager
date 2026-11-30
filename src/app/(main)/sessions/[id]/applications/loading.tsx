@@ -1,5 +1,7 @@
 import * as styles from './styles';
 
+import { Card } from '@/components/elements/card/card';
+
 export default function ApplicationsLoading() {
   return (
     <div className={styles.pageContainer}>
@@ -13,14 +15,14 @@ export default function ApplicationsLoading() {
         />
         <div className={styles.approval_grid}>
           {[1, 2, 3].map((i) => (
-            <div key={i} className={styles.loading_cardSkeleton}>
+            <Card key={i}>
               <div
                 className={`${styles.loading_skeleton} ${styles.loading_line}`}
               />
               <div
                 className={`${styles.loading_skeleton} ${styles.loading_lineShort}`}
               />
-            </div>
+            </Card>
           ))}
         </div>
         <div

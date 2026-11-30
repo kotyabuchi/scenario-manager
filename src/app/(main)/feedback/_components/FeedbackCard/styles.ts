@@ -9,14 +9,7 @@ const cardContainer = css({
   gap: { base: '3', sm: '4' },
   p: { base: '3', sm: '4' },
   pr: { sm: '5' },
-  borderRadius: '3xl-minus',
-  bg: 'card.bg',
   color: 'text.body',
-  shadow: 'card.default',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  transitionTimingFunction: 'default',
-  _hover: { bg: 'bg.cardHover', shadow: 'card.hover' },
 });
 
 export const card_container = cx('group', cardContainer);
@@ -57,7 +50,6 @@ export const card_link = css({
     position: 'absolute',
     inset: '0',
     borderRadius: '3xl-minus',
-    cursor: 'pointer',
   },
   _focusVisible: {
     outline: 'none',

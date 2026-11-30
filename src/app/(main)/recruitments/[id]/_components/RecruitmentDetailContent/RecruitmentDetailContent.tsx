@@ -19,6 +19,7 @@ import {
 import { SectionToc } from '@/components/blocks/SectionToc';
 import { Avatar } from '@/components/elements/avatar';
 import { Badge } from '@/components/elements/badge';
+import { Card } from '@/components/elements/card/card';
 import { SessionPhases } from '@/db/enum';
 
 import type { SessionDetailView } from '@/app/(main)/sessions/interface';
@@ -162,9 +163,16 @@ export const RecruitmentDetailContent = ({
               layout="detail"
               title={about.label}
             />
-            <p className={styles.description}>
-              {session.sessionDescription?.trim() || '募集文はありません'}
-            </p>
+            <Card
+              asChild
+              radius="md"
+              padding="none"
+              className={styles.description}
+            >
+              <p>
+                {session.sessionDescription?.trim() || '募集文はありません'}
+              </p>
+            </Card>
           </section>
           <RecruitmentMembers
             id={members.id}

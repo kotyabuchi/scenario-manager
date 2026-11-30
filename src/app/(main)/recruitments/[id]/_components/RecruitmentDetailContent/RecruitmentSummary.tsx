@@ -2,6 +2,7 @@ import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
+import { Card } from '@/components/elements/card/card';
 import { SessionLinkTypes } from '@/db/enum';
 import { formatPlaytime } from '@/lib/formatters';
 import {
@@ -44,7 +45,7 @@ export const RecruitmentSummary = ({
 
   return (
     <dl className={styles.summary}>
-      <div className={styles.summary_card}>
+      <Card radius="md" padding="md" className={styles.summary_card}>
         <dt className={styles.summary_label}>開催日</dt>
         {rows.length === 0 ? (
           <dd className={styles.summary_value}>日程未定</dd>
@@ -63,8 +64,8 @@ export const RecruitmentSummary = ({
             </dd>
           ))
         )}
-      </div>
-      <div className={styles.summary_card}>
+      </Card>
+      <Card radius="md" padding="md" className={styles.summary_card}>
         <dt className={styles.summary_label}>空き</dt>
         <dd className={styles.summary_item}>
           <span className={styles.summary_value}>
@@ -76,12 +77,12 @@ export const RecruitmentSummary = ({
             </span>
           ) : null}
         </dd>
-      </div>
-      <div className={styles.summary_card}>
+      </Card>
+      <Card radius="md" padding="md" className={styles.summary_card}>
         <dt className={styles.summary_label}>プレイ時間</dt>
         <dd className={styles.summary_value}>{playtime}</dd>
-      </div>
-      <div className={styles.summary_card}>
+      </Card>
+      <Card radius="md" padding="md" className={styles.summary_card}>
         <dt className={styles.summary_label}>ツール</dt>
         {toolNames.map((name, index) => (
           <dd
@@ -91,7 +92,7 @@ export const RecruitmentSummary = ({
             {name}
           </dd>
         ))}
-      </div>
+      </Card>
     </dl>
   );
 };

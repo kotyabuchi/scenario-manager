@@ -13,6 +13,7 @@ import Link from 'next/link';
 import * as styles from './styles';
 
 import { Button } from '@/components/elements/button/button';
+import { Card } from '@/components/elements/card/card';
 import { Switch } from '@/components/elements/switch';
 import { underlineLabel } from '@/styles/interaction';
 
@@ -98,76 +99,78 @@ const VideoRow = ({
   const labelContext = `${video.user.nickname}の投稿、${position}件目`;
 
   return (
-    <li className={styles.relatedCard}>
-      <div className={styles.videoRow_thumbnail}>
-        {video.spoiler && !isRevealed ? (
-          // ネタバレ未解除時はリンクにせず、解除ボタンのみ
-          <button
-            type="button"
-            aria-label={`ネタバレ表示（${labelContext}）`}
-            className={styles.videoRow_spoilerOverlay}
-            onClick={onReveal}
-          >
-            <EyeSlash size={14} aria-hidden="true" />
-            <span>ネタバレ表示</span>
-          </button>
-        ) : (
+    <Card asChild className={styles.relatedCard} padding="sm" radius="md">
+      <li>
+        <div className={styles.videoRow_thumbnail}>
+          {video.spoiler && !isRevealed ? (
+            // ネタバレ未解除時はリンクにせず、解除ボタンのみ
+            <button
+              type="button"
+              aria-label={`ネタバレ表示（${labelContext}）`}
+              className={styles.videoRow_spoilerOverlay}
+              onClick={onReveal}
+            >
+              <EyeSlash size={14} aria-hidden="true" />
+              <span>ネタバレ表示</span>
+            </button>
+          ) : (
+            <a
+              href={video.videoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.videoRow_thumbnailLink}
+            >
+              {thumbnailUrl ? (
+                <>
+                  <Image
+                    src={thumbnailUrl}
+                    alt=""
+                    fill
+                    sizes="120px"
+                    className={styles.video_thumbnailImage}
+                  />
+                  <PlayCircle
+                    aria-hidden="true"
+                    size={20}
+                    className={styles.videoRow_playIcon}
+                  />
+                </>
+              ) : (
+                <div className={styles.videoRow_placeholder}>
+                  <PlayCircle size={20} aria-hidden="true" />
+                </div>
+              )}
+              <span className={styles.srOnly}>
+                {title}を開く（{labelContext}）
+              </span>
+            </a>
+          )}
+        </div>
+        <div className={styles.videoRow_info}>
           <a
             href={video.videoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className={styles.videoRow_thumbnailLink}
+            className={`group ${styles.videoRow_title}`}
+            aria-label={`${title}（${labelContext}）`}
           >
-            {thumbnailUrl ? (
-              <>
-                <Image
-                  src={thumbnailUrl}
-                  alt=""
-                  fill
-                  sizes="120px"
-                  className={styles.video_thumbnailImage}
-                />
-                <PlayCircle
-                  aria-hidden="true"
-                  size={20}
-                  className={styles.videoRow_playIcon}
-                />
-              </>
-            ) : (
-              <div className={styles.videoRow_placeholder}>
-                <PlayCircle size={20} aria-hidden="true" />
-              </div>
-            )}
-            <span className={styles.srOnly}>
-              {title}を開く（{labelContext}）
-            </span>
+            <span className={underlineLabel}>{title}</span>
           </a>
-        )}
-      </div>
-      <div className={styles.videoRow_info}>
-        <a
-          href={video.videoUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`group ${styles.videoRow_title}`}
-          aria-label={`${title}（${labelContext}）`}
-        >
-          <span className={underlineLabel}>{title}</span>
-        </a>
-        <div className={styles.videoRow_meta}>
-          <FilmSlate size={12} aria-hidden="true" />
-          <span>
-            投稿者:{' '}
-            <Link
-              href={`/users/${video.user.userId}`}
-              className={`group ${styles.userLink}`}
-            >
-              <span className={underlineLabel}>{video.user.nickname}</span>
-            </Link>
-          </span>
+          <div className={styles.videoRow_meta}>
+            <FilmSlate size={12} aria-hidden="true" />
+            <span>
+              投稿者:{' '}
+              <Link
+                href={`/users/${video.user.userId}`}
+                className={`group ${styles.userLink}`}
+              >
+                <span className={underlineLabel}>{video.user.nickname}</span>
+              </Link>
+            </span>
+          </div>
         </div>
-      </div>
-    </li>
+      </li>
+    </Card>
   );
 };
 

@@ -262,9 +262,6 @@ export const sessions_card = css({
   alignItems: 'center',
   rowGap: '1.5',
   columnGap: '3',
-  p: '3',
-  bg: 'card.bg',
-  borderRadius: '3xl',
   '@container home-main-column (min-width: 960px)': {
     gridTemplateColumns: 'auto minmax(0, 1fr) auto',
     gap: '4',

@@ -103,7 +103,7 @@ export const AdminSection = ({
   });
 
   return (
-    <Card asChild elevation="flat" padding="lg">
+    <Card asChild padding="lg">
       <section aria-labelledby={headingId}>
         <div className={styles.adminSection_header}>
           <LockSimple size={16} aria-hidden="true" />
