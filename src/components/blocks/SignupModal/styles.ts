@@ -19,7 +19,7 @@ export const positioner = css({
 });
 
 export const content = css({
-  bg: 'dialog.bg',
+  bg: 'bg.card',
   borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'border.paper',
@@ -67,7 +67,7 @@ export const stepIndicator_barBg = css({
   w: 'full',
   h: '1',
   borderRadius: 'full',
-  bg: 'input.bg',
+  bg: 'bg.subtle',
   overflow: 'hidden',
 });
 

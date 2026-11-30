@@ -41,7 +41,7 @@ export const slider_valueContainer = css({
 export const slider_output = css({
   fontSize: '[13px]',
   fontWeight: 'medium',
-  color: 'slider.valueText',
+  color: 'primary.default',
 });
 
 export const slider_control = css({
@@ -61,14 +61,14 @@ export const slider_track = css({
   w: 'full',
   h: '1.5',
   borderRadius: 'full',
-  bg: 'slider.track',
+  bg: 'bg.track',
 });
 
 export const slider_range = css({
   position: 'absolute',
   h: 'full',
   borderRadius: 'full',
-  bg: 'slider.fill',
+  bg: 'primary.default',
 });
 
 export const slider_thumb = css({
@@ -79,10 +79,10 @@ export const slider_thumb = css({
   h: '5',
   borderRadius: 'full',
   // グリーントーン: 影なし・白地に深緑の枠。ホバーでは動かさない
-  bg: 'slider.thumb',
+  bg: 'bg.control',
   borderWidth: 'thin',
   borderStyle: 'solid',
-  borderColor: 'slider.fill',
+  borderColor: 'primary.default',
   cursor: 'grab',
   _active: {
     cursor: 'grabbing',

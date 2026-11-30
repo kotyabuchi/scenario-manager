@@ -67,8 +67,8 @@ export const avatarFallback = cva({
     justifyContent: 'center',
     width: 'full',
     height: 'full',
-    bg: 'avatar.bg',
-    color: 'avatar.icon',
+    bg: 'primary.subtle',
+    color: 'icon.primary',
   },
 });
 

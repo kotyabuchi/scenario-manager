@@ -166,7 +166,7 @@ export const createNativeEngine = async ({
           ? 'colors.icon.muted'
           : asset.checked
             ? 'colors.primary.text'
-            : 'colors.menu.itemText';
+            : 'colors.text.onRaised';
       if (token)
         for (const child of walkNodes(graph, graph.getNode(vector.id)))
           if (child.type === 'VECTOR' && child.fills.length)

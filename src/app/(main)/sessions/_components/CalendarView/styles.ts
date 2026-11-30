@@ -94,7 +94,7 @@ export const calendarDay = cva({
   variants: {
     isCurrentMonth: {
       true: {
-        bg: 'card.bg',
+        bg: 'bg.card',
       },
       false: {
         bg: 'bg.page',

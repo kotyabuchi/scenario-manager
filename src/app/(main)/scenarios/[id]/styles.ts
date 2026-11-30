@@ -43,7 +43,7 @@ export const drawerContent = css({
   width: 'full',
   maxH: '[85dvh]',
   overflowY: 'auto',
-  bg: 'card.bg',
+  bg: 'bg.card',
   borderTopLeftRadius: 'xl-plus',
   borderTopRightRadius: 'xl-plus',
   p: '4.5',

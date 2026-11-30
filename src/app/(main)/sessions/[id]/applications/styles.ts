@@ -169,14 +169,14 @@ const typeBadgeBase = {
 
 export const card_typePlayer = css({
   ...typeBadgeBase,
-  bg: 'badge.successBg',
-  color: 'badge.successText',
+  bg: 'primary.subtle',
+  color: 'text.success',
 });
 
 export const card_typeSpectator = css({
   ...typeBadgeBase,
-  bg: 'badge.neutralBg',
-  color: 'badge.neutralText',
+  bg: 'bg.neutral',
+  color: 'text.neutral',
 });
 
 export const card_typeKeeper = css({

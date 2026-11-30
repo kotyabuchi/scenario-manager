@@ -29,7 +29,7 @@ export const select = defineSlotRecipe({
       px: '3',
       gap: '2',
       ...fieldBorder,
-      color: 'input.text',
+      color: 'text.body',
       fontSize: 'sm',
       fontFamily: 'body',
       cursor: 'pointer',
@@ -42,7 +42,7 @@ export const select = defineSlotRecipe({
       whiteSpace: 'nowrap',
       overflow: 'hidden',
       '& [data-placeholder]': {
-        color: 'input.placeholder',
+        color: 'text.secondary',
       },
       // 先頭アイコン（prefix）
       '& [data-prefix]': {
@@ -91,7 +91,7 @@ export const select = defineSlotRecipe({
       py: '2',
       gap: '2',
       fontSize: 'sm',
-      color: 'menu.itemText',
+      color: 'text.onRaised',
       cursor: 'pointer',
       borderRadius: 'sm',
       transition: 'background-color {durations.faster} {easings.standardOut}',
@@ -116,7 +116,7 @@ export const select = defineSlotRecipe({
       // マルチセレクト: チェックアイコン表示切替
       '& [data-icon=unchecked]': {
         display: 'inline-flex',
-        color: 'menu.itemText',
+        color: 'text.onRaised',
       },
       '& [data-icon=checked]': {
         display: 'none',
@@ -164,12 +164,12 @@ export const select = defineSlotRecipe({
     variant: {
       form: {
         trigger: {
-          bg: 'input.bg',
+          bg: 'bg.subtle',
           _hover: {
             bg: 'gray.200',
           },
           _disabled: {
-            bg: 'input.bgDisabled',
+            bg: 'bg.disabled',
           },
         },
       },
@@ -192,7 +192,7 @@ export const select = defineSlotRecipe({
           color: 'button.subtleText',
           _hover: {
             '&:not([disabled])': {
-              bg: 'card.bg',
+              bg: 'bg.card',
               borderColor: 'border.paper',
             },
           },

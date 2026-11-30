@@ -6,13 +6,13 @@ import { systemText, systemTint } from '@/styles/systemColor';
  */
 
 // ScenarioCard スタイル（グリーントーンのモック準拠）
-// 影も境界線も使わず、カード面（card.bg）とパネルの明るさの差で分ける。
+// 影も境界線も使わず、カード面（bg.card）とパネルの明るさの差で分ける。
 // ホバーでは動かさず、面を白に寄せるだけ。
 export const scenarioCard = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '2.5',
-  bg: 'card.bg',
+  bg: 'bg.card',
   borderRadius: '[22px]',
   p: '2',
   pb: '3.5',
@@ -94,7 +94,7 @@ export const cardSystemLabel = css({
   display: 'flex',
   alignItems: 'center',
   // カード面と同色にしてカード角の切り欠きとして見せる（ホバーで面と一緒に白へ）
-  bg: 'card.bg',
+  bg: 'bg.card',
   borderBottomRightRadius: 'xl-plus',
   transitionProperty: '[background-color]',
   transitionDuration: 'fast',
@@ -221,7 +221,7 @@ export const cardAlt = css({
   display: 'flex',
   flexDirection: 'column',
   // ScenarioCard と同じ面の表現（影・境界線なし、ホバーで白へ）
-  bg: 'card.bg',
+  bg: 'bg.card',
   borderRadius: '[22px]',
   overflow: 'hidden',
   cursor: 'pointer',

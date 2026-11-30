@@ -36,12 +36,12 @@ export const combobox = defineSlotRecipe({
       py: '2',
       border: 'none',
       bg: 'transparent',
-      color: 'input.text',
+      color: 'text.body',
       fontSize: 'sm',
       fontFamily: 'body',
       outline: 'none',
       _placeholder: {
-        color: 'input.placeholder',
+        color: 'text.secondary',
       },
       _disabled: {
         opacity: 'disabled',
@@ -82,7 +82,7 @@ export const combobox = defineSlotRecipe({
     positioner: {},
     content: {
       zIndex: 'dropdown',
-      bg: 'menu.bg',
+      bg: 'bg.raised',
       borderRadius: 'lg',
       boxShadow: 'menu.default',
       py: '1',
@@ -100,18 +100,18 @@ export const combobox = defineSlotRecipe({
       px: '3',
       py: '2',
       fontSize: 'sm',
-      color: 'menu.itemText',
+      color: 'text.onRaised',
       cursor: 'pointer',
       transition: 'background-color {durations.faster} {easings.standardOut}',
       _hover: {
-        bg: 'menu.itemBgHover',
+        bg: 'bg.highlighted',
       },
       _highlighted: {
-        bg: 'menu.itemBgHover',
+        bg: 'bg.highlighted',
       },
       _selected: {
-        bg: 'menu.itemBgSelected',
-        color: 'menu.itemTextSelected',
+        bg: 'primary.50',
+        color: 'primary.500',
         fontWeight: 'medium',
       },
       _disabled: {
@@ -148,7 +148,7 @@ export const combobox = defineSlotRecipe({
     variant: {
       form: {
         control: {
-          bg: 'input.bg',
+          bg: 'bg.subtle',
           _hover: {
             bg: 'gray.200',
           },

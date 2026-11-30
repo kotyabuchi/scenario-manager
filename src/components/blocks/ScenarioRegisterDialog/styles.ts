@@ -1,7 +1,7 @@
 import { css } from '@/styled-system/css';
 
 export const content = css({
-  bg: 'dialog.bg',
+  bg: 'bg.card',
   borderRadius: 'xl',
   boxShadow: 'dialog.default',
   outline: 'none',
@@ -29,7 +29,7 @@ export const header = css({
 export const title = css({
   fontSize: 'md',
   fontWeight: 'bold',
-  color: 'dialog.title',
+  color: 'text.onRaised',
 });
 
 export const nav = css({

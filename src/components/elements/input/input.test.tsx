@@ -57,7 +57,7 @@ describe('Input', () => {
       ? inputGroupRecipe.variants?.focusStyle?.field?.root
       : inputRecipe.variants?.focusStyle?.field;
     expect(fieldStyles).toMatchObject({
-      [focusCondition]: { _invalid: { borderColor: 'input.errorBorder' } },
+      [focusCondition]: { _invalid: { borderColor: 'border.error' } },
     });
   });
 

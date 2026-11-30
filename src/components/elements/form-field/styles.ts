@@ -28,7 +28,7 @@ export const formField_fieldset = css({
 export const formField_label = css({
   fontSize: 'sm',
   fontWeight: 'medium',
-  color: 'input.label',
+  color: 'text.neutral',
   letterSpacing: 'slightlyLoose',
 });
 

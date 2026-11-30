@@ -32,7 +32,7 @@ export const phaseOption = css({
   px: '3',
   py: '2',
   borderRadius: 'xl',
-  bg: 'card.bg',
+  bg: 'bg.card',
   '& [data-part=label]': { flex: '1', minW: '0' },
 });
 

@@ -39,7 +39,7 @@ export const panel = css({
   overflowY: 'auto',
   // 内側の項目の角丸（radii.lg）に余白を足し、外側と内側の曲線を同心にする
   borderRadius: '[calc(token(radii.lg) + token(spacing.3))]',
-  bg: 'sideMenu.bg',
+  bg: 'bg.frame',
   transitionProperty: '[width, box-shadow]',
   transitionDuration: 'normal',
   transitionTimingFunction: 'default',
@@ -86,14 +86,14 @@ export const brandTile = css({
   width: '11',
   height: '11',
   borderRadius: 'lg',
-  bg: 'sideMenu.brand',
+  bg: 'primary.default',
   color: 'primary.textOnPrimary',
 });
 
 export const brandLabel = css({
   fontSize: 'md',
   fontWeight: 'bold',
-  color: 'sideMenu.brand',
+  color: 'primary.default',
   whiteSpace: 'nowrap',
 });
 
@@ -139,13 +139,13 @@ export const item = cva({
   variants: {
     active: {
       true: {
-        bg: 'sideMenu.activeItemBg',
-        color: 'sideMenu.activeItemText',
+        bg: 'bg.muted',
+        color: 'text.title',
         fontWeight: 'semibold',
       },
       false: {
-        color: 'sideMenu.inactiveItemText',
-        _hover: { bg: 'sideMenu.itemBgHover' },
+        color: 'text.body',
+        _hover: { bg: 'bg.subtle' },
       },
     },
   },
@@ -163,8 +163,8 @@ export const itemIcon = cva({
   },
   variants: {
     active: {
-      true: { color: 'sideMenu.activeItemIcon' },
-      false: { color: 'sideMenu.inactiveItemIcon' },
+      true: { color: 'text.title' },
+      false: { color: 'text.body' },
     },
   },
 });

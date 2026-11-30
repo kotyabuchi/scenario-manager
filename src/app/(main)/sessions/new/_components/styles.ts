@@ -185,7 +185,7 @@ export const form_submitArea = css({
 });
 
 export const form_storyCanvas = css({
-  bg: { base: 'card.bg', md: 'bg.page' },
+  bg: { base: 'bg.card', md: 'bg.page' },
   minH: 'screen',
   p: { base: '4', md: '8' },
   display: 'flex',

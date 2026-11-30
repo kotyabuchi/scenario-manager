@@ -53,7 +53,7 @@ export const chip = cva({
     transitionProperty: '[background-color]',
     transitionDuration: 'fast',
     transitionTimingFunction: 'default',
-    _hover: { bg: 'card.bg' },
+    _hover: { bg: 'bg.card' },
     _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
   },
   variants: {
@@ -193,7 +193,7 @@ export const dialogContent = css({
   display: 'flex',
   flexDirection: 'column',
   height: 'full',
-  bg: 'card.bg',
+  bg: 'bg.card',
   borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'border.paper',

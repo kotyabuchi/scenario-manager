@@ -25,7 +25,7 @@ export const fileUpload_dropzoneSquare = css({
 export const fileUpload_label = css({
   fontSize: 'sm',
   fontWeight: 'medium',
-  color: 'input.label',
+  color: 'text.neutral',
   letterSpacing: 'slightlyLoose',
 });
 
@@ -40,7 +40,7 @@ export const fileUpload_dropzone = css({
   borderStyle: 'dashed',
   borderWidth: 'thin',
   borderColor: 'gray.200',
-  bg: 'input.bg',
+  bg: 'bg.subtle',
   cursor: 'pointer',
   transitionProperty: 'common',
   transitionDuration: 'fast',
@@ -64,7 +64,7 @@ export const fileUpload_dropzone = css({
     opacity: 'disabled',
     cursor: 'not-allowed',
     _hover: {
-      bg: 'input.bg',
+      bg: 'bg.subtle',
     },
   },
 });
@@ -97,7 +97,7 @@ export const fileUpload_item = css({
   gap: '2',
   p: '2',
   borderRadius: 'md',
-  bg: 'input.bg',
+  bg: 'bg.subtle',
 });
 
 export const fileUpload_itemPreview = css({

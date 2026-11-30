@@ -8,7 +8,7 @@ export const pageContainer = css({
   display: 'flex',
   flexDirection: 'column',
   minH: 'screen',
-  bg: { base: 'card.bg', md: 'bg.page' },
+  bg: { base: 'bg.card', md: 'bg.page' },
 });
 
 export const mainContent = css({
@@ -465,15 +465,15 @@ export const participants_characterSheet = css({
 });
 
 export const participants_csSubmitted = css({
-  bg: 'badge.successBg',
-  color: 'badge.successText',
+  bg: 'primary.subtle',
+  color: 'text.success',
   borderColor: 'green.200',
   whiteSpace: 'nowrap',
 });
 
 export const participants_csNone = css({
-  bg: 'badge.errorBg',
-  color: 'badge.errorText',
+  bg: 'error.subtle',
+  color: 'error.textDark',
   borderColor: 'red.200',
 });
 

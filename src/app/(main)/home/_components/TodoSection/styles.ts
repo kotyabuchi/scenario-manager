@@ -46,8 +46,8 @@ export const card_iconApplication = css({
 
 export const card_iconAvailability = css({
   ...cardIcon,
-  bg: 'badge.successBg',
-  color: 'badge.successText',
+  bg: 'primary.subtle',
+  color: 'text.success',
 });
 
 export const card_sessionName = css({

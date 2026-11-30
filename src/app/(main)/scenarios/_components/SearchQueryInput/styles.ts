@@ -100,7 +100,7 @@ export const clearButton = css({
   flexShrink: '0',
   boxSize: '7',
   borderRadius: 'full',
-  color: 'input.placeholder',
+  color: 'text.secondary',
   cursor: 'pointer',
   transitionProperty: '[background-color, color]',
   transitionDuration: 'fast',
@@ -129,7 +129,7 @@ export const popup = css({
   maxW: '[22.5rem]',
   p: '1.5',
   borderRadius: 'xl',
-  bg: 'card.bg',
+  bg: 'bg.card',
   boxShadow: 'menu.default',
 });
 

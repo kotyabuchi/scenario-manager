@@ -25,7 +25,7 @@ export const fieldFocus = {
   bg: 'bg.cardHover',
   borderColor: 'border.strong',
   outline: 'focusRing',
-  _invalid: { borderColor: 'input.errorBorder' },
+  _invalid: { borderColor: 'border.error' },
 } as const;
 
 export const fieldFocusStyles = {

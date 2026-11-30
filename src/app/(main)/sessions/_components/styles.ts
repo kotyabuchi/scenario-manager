@@ -10,7 +10,7 @@ export const tabBar = css({
 export const tabContainer = css({
   display: 'flex',
   maxW: 'full',
-  bg: 'tab.bg',
+  bg: 'bg.raised',
   borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'border.paper',

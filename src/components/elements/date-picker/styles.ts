@@ -18,12 +18,12 @@ export const datePicker_input = css({
   py: '2',
   border: 'none',
   bg: 'transparent',
-  color: 'input.text',
+  color: 'text.body',
   fontSize: 'sm',
   fontFamily: 'body',
   outline: 'none',
   _placeholder: {
-    color: 'input.placeholder',
+    color: 'text.secondary',
   },
   _disabled: {
     opacity: 'disabled',
@@ -75,7 +75,7 @@ export const datePicker_positioner = css({
 });
 
 export const datePicker_content = css({
-  bg: 'menu.bg',
+  bg: 'bg.raised',
   borderRadius: 'xl',
   boxShadow: 'menu.default',
   p: '4',

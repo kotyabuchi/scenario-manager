@@ -198,7 +198,7 @@ export const button = defineRecipe({
         color: 'button.subtleText',
         _hover: {
           '&:not([disabled])': {
-            bg: 'card.bg',
+            bg: 'bg.card',
             borderColor: 'border.paper',
             _expanded: { borderColor: 'border.primary' },
           },

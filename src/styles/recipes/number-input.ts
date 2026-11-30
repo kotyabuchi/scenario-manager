@@ -12,12 +12,12 @@ const numberInputInputBase = {
   minWidth: '0',
   px: '3',
   py: '2',
-  color: 'input.text',
+  color: 'text.body',
   fontSize: 'sm',
   fontFamily: 'body',
   outline: 'none',
   _placeholder: {
-    color: 'input.placeholder',
+    color: 'text.secondary',
   },
   _disabled: {
     opacity: 'disabled',

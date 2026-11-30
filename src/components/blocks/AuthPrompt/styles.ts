@@ -15,7 +15,7 @@ export const content = css({
   maxW: { base: 'full', md: '[440px]' },
   maxH: '[90dvh]',
   overflowY: 'auto',
-  bg: 'dialog.bg',
+  bg: 'bg.card',
   borderTopRadius: '2xl',
   borderBottomRadius: { base: 'square', md: '2xl' },
   shadow: 'dialog.default',

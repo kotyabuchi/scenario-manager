@@ -40,7 +40,7 @@ export const positioner = cva({
 
 export const content = cva({
   base: {
-    bg: 'dialog.bg',
+    bg: 'bg.card',
     borderTopRadius: { base: 'xl', md: '3xl-plus' },
     borderBottomRadius: { base: 'xl', md: '3xl-plus' },
     boxShadow: 'dialog.default',
@@ -89,12 +89,12 @@ export const header = css({
 export const title = css({
   fontSize: 'xl',
   fontWeight: 'semibold',
-  color: 'dialog.title',
+  color: 'text.onRaised',
 });
 
 export const body = css({
   p: { base: '5', md: '7' },
-  color: 'dialog.content',
+  color: 'text.onRaised',
   overflowY: 'auto',
   minH: '0',
   flex: '1',
@@ -106,7 +106,7 @@ export const footer = css({
   gap: '2',
   p: { base: '4', md: '7' },
   flexShrink: '0',
-  bg: 'dialog.bg',
+  bg: 'bg.card',
 });
 
 export const divider = css({

@@ -120,7 +120,7 @@ export const participantTypeCard_iconWrapper = cva({
     w: '9',
     h: '9',
     borderRadius: 'md',
-    bg: 'chip.labelBg',
+    bg: 'bg.subtle',
     // shadow: 'sm',
     color: 'text.secondary',
     transitionProperty: 'common',
@@ -242,10 +242,10 @@ export const serverError = css({
   alignItems: 'flex-start',
   gap: '2',
   p: '3',
-  bg: 'badge.errorBg',
+  bg: 'error.subtle',
   borderRadius: 'lg',
   fontSize: 'sm',
-  color: 'badge.errorText',
+  color: 'error.textDark',
 });
 
 // ========================================

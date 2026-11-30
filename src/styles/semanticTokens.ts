@@ -14,18 +14,34 @@ export const semanticTokens = {
       cardHover: { value: '{colors.white}' },
       // パネル背景（ページ背景に白を重ねた半透明の面。中にカードを置く。背景とカードの中間の明るさ）
       panel: { value: '{colors.whiteA.45}' },
+      // メイン領域の外枠を構成する明るい面
+      frame: { value: '{colors.mist.25}' },
+      // 手前に浮く白い面
+      raised: { value: '{colors.white}' },
       // 一段沈んだ面（補助ボタン・情報タイル）
       sunken: { value: '{colors.mist.50}' },
-      // 控えめな面（タグ・チップ）
+      // 控えめな面（タグ・入力欄・項目のホバー）
       subtle: { value: '{colors.mist.75}' },
       // 濃い塗りで強調する選択中の面
       selectedStrong: { value: '{colors.mist.900}' },
-      // 件数バッジなど、面より一段濃い小さな地
+      // 小さなラベルや選択中の項目など、面より一段濃い地
       muted: { value: '{colors.mist.100}' },
       // 行・項目のホバー（下地に白を重ねる。要素は動かさない）
       hover: { value: '{colors.whiteA.45}' },
       // 入力フィールド背景
       input: { value: '{colors.gray.100}' },
+      // 操作する部分の白い面（選択前のチェックや、つまみなど）
+      control: { value: '{colors.white}' },
+      // 値の範囲を示す軌道の下地
+      track: { value: '{colors.mist.200}' },
+      // 無効状態を示す地
+      disabled: { value: '{colors.gray.200}' },
+      // 読み取り専用の地
+      readOnly: { value: '{colors.gray.50}' },
+      // ホバーやキーボード操作で強調している項目の地
+      highlighted: { value: '{colors.gray.50}' },
+      // 中立の状態を示す淡いグレーの地
+      neutral: { value: '{colors.gray.100}' },
       // エラー入力背景
       error: { value: '{colors.red.50}' },
       // 成功/選択状態背景
@@ -50,12 +66,16 @@ export const semanticTokens = {
     // テキスト色
     // ========================================
     text: {
-      // タイトル・見出し
+      // タイトル・見出しや、選択中の項目の文字・アイコン
       title: { value: '{colors.mist.900}' },
-      // 本文・ラベル（タイトルより一段淡く）
+      // 本文・ラベルと、同じ色で表示するアイコン（タイトルより一段淡く）
       body: { value: '{colors.mist.800}' },
       // サブテキスト・補足
       secondary: { value: '{colors.mist.600}' },
+      // 入力欄や中立の状態を示すラベルの文字
+      neutral: { value: '{colors.gray.700}' },
+      // 手前に浮く面の見出し・本文・項目の前景
+      onRaised: { value: '{colors.gray.800}' },
       // プレースホルダー・無効テキスト
       placeholder: { value: '{colors.gray.500}' },
       // 白テキスト（濃い背景上）
@@ -68,7 +88,7 @@ export const semanticTokens = {
 
     // ========================================
     // プライマリ（ブランド色 = green のセマンティックエイリアス）
-    // base は colors.green。primary.50-900 は緑スケールの別名、
+    // base は colors.green。数値キーは緑スケールの別名、
     // primary.default/hover/... は役割。コンポーネントは primary.* を参照する。
     // ========================================
     primary: {
@@ -76,16 +96,13 @@ export const semanticTokens = {
       100: { value: '{colors.green.100}' },
       200: { value: '{colors.green.200}' },
       300: { value: '{colors.green.300}' },
-      400: { value: '{colors.green.400}' },
       500: { value: '{colors.green.500}' },
       600: { value: '{colors.green.600}' },
       700: { value: '{colors.green.700}' },
       800: { value: '{colors.green.800}' },
-      900: { value: '{colors.green.900}' },
       // 塗りの主役割（主ボタン・選択中・チェック）は深緑のアクセント。淡い地(50-200)は従来の緑
       default: { value: '{colors.accent.500}' },
       hover: { value: '{colors.accent.600}' },
-      active: { value: '{colors.accent.700}' },
       subtle: { value: '{colors.green.100}' },
       subtleHover: { value: '{colors.green.50}' },
       text: { value: '{colors.green.800}' },
@@ -145,6 +162,8 @@ export const semanticTokens = {
       paper: { value: '{colors.mist.200}' },
       // 面のホバー時・強調時の境界線
       paperStrong: { value: '{colors.mist.300}' },
+      // 未選択の操作部の輪郭
+      control: { value: '{colors.mist.400}' },
       // ホバー時に出す下線の色（text-decoration-color）
       underline: { value: '{colors.mist.450}' },
       // 濃い地（主ボタン等）の上のホバー下線
@@ -176,7 +195,6 @@ export const semanticTokens = {
       muted: { value: '{colors.gray.400}' },
       white: { value: '{colors.white}' },
       primary: { value: '{colors.green.500}' },
-      idea: { value: '{colors.yellow.vivid}' },
     },
 
     // ========================================
@@ -206,153 +224,12 @@ export const semanticTokens = {
     },
 
     // ========================================
-    // チップ/タグ
-    // ========================================
-    chip: {
-      // Label (グレー)
-      labelBg: { value: '{colors.mist.75}' },
-      labelText: { value: '{colors.mist.600}' },
-    },
-
-    // ========================================
-    // 入力フィールド
-    // ========================================
-    input: {
-      bg: { value: '{colors.mist.75}' },
-      bgHover: { value: '{colors.mist.100}' },
-      bgDisabled: { value: '{colors.gray.200}' },
-      bgError: { value: '{colors.red.50}' },
-      bgReadonly: { value: '{colors.gray.50}' },
-      text: { value: '{colors.mist.800}' },
-      placeholder: { value: '{colors.mist.600}' },
-      label: { value: '{colors.gray.700}' },
-      errorBorder: { value: '{colors.red.500}' },
-    },
-
-    // ========================================
-    // スライダー
-    // ========================================
-    slider: {
-      track: { value: '{colors.mist.200}' },
-      fill: { value: '{colors.accent.500}' },
-      thumb: { value: '{colors.white}' },
-      valueText: { value: '{colors.accent.500}' },
-    },
-
-    // ========================================
-    // チェックボックス/ラジオ/スイッチ
-    // ========================================
-    toggle: {
-      uncheckedBg: { value: '{colors.white}' },
-      // 未チェックのチェックボックスの枠
-      uncheckedBorder: { value: '{colors.mist.400}' },
-      checkedBg: { value: '{colors.accent.500}' },
-    },
-
-    // ========================================
-    // ドロップダウン/メニュー
-    // ========================================
-    menu: {
-      bg: { value: '{colors.white}' },
-      itemBgHover: { value: '{colors.gray.50}' },
-      itemBgSelected: { value: '{colors.green.50}' },
-      itemText: { value: '{colors.gray.800}' },
-      itemTextSelected: { value: '{colors.green.500}' },
-    },
-
-    // ========================================
-    // タブ
-    // ========================================
-    tab: {
-      bg: { value: '{colors.white}' },
-    },
-
-    // ========================================
-    // バッジ
-    // ========================================
-    badge: {
-      successBg: { value: '{colors.green.100}' },
-      successText: { value: '{colors.green.800}' },
-      warningBg: { value: '{colors.yellow.100}' },
-      warningText: { value: '{colors.yellow.800}' },
-      errorBg: { value: '{colors.red.100}' },
-      errorText: { value: '{colors.red.800}' },
-      neutralBg: { value: '{colors.gray.100}' },
-      neutralText: { value: '{colors.gray.700}' },
-    },
-
-    // ========================================
-    // アバター
-    // ========================================
-    avatar: {
-      bg: { value: '{colors.green.100}' },
-      icon: { value: '{colors.green.500}' },
-    },
-
-    // ========================================
-    // スケルトン
-    // ========================================
-    skeleton: {
-      base: { value: '{colors.gray.200}' },
-    },
-
-    // ========================================
-    // ダイアログ
-    // ========================================
-    dialog: {
-      bg: { value: '{colors.mist.0}' },
-      title: { value: '{colors.gray.800}' },
-      content: { value: '{colors.gray.800}' },
-    },
-
-    // ========================================
-    // カード
-    // ========================================
-    card: {
-      bg: { value: '{colors.mist.0}' },
-    },
-
-    // ========================================
-    // サイドメニュー（PCグローバルナビ）
-    // ========================================
-    sideMenu: {
-      bg: { value: '{colors.mist.25}' },
-      brand: { value: '{colors.accent.500}' },
-      activeItemBg: { value: '{colors.mist.100}' },
-      activeItemText: { value: '{colors.mist.900}' },
-      activeItemIcon: { value: '{colors.mist.900}' },
-      inactiveItemText: { value: '{colors.mist.800}' },
-      inactiveItemIcon: { value: '{colors.mist.800}' },
-      itemBgHover: { value: '{colors.mist.75}' },
-    },
-
-    // ========================================
     // スクロールバー
     // ========================================
     scrollbar: {
       track: { value: '{colors.transparent}' },
       // 配色ごとの値は tone.ts の TONES が持つ（青の配色では themes で差し替える）
       thumb: { value: TONES[DEFAULT_TONE].scrollbarThumb },
-    },
-
-    // ========================================
-    // ダッシュボード
-    // ========================================
-    hero: {
-      gradient: {
-        from: { value: '{colors.green.700}' },
-        to: { value: '{colors.green.600}' },
-      },
-      glass: {
-        bg: { value: '{colors.overlay.10}' },
-        surface: { value: '{colors.whiteA.10}' },
-        border: { value: '{colors.whiteA.20}' },
-        text: { value: '{colors.whiteA.90}' },
-      },
-    },
-    notice: {
-      bg: { value: '{colors.info.50}' },
-      border: { value: '{colors.info.200}' },
     },
   },
 

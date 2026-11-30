@@ -87,7 +87,7 @@ describe('Button', () => {
       expect(control).toHaveClass(
         'bg_bg.sunken',
         'expanded:bd-c_border.primary',
-        'hover:[&:not([disabled])]:bg_card.bg',
+        'hover:[&:not([disabled])]:bg_bg.card',
         'hover:[&:not([disabled])]:bd-c_border.paper',
         'hover:[&:not([disabled])]:expanded:bd-c_border.primary',
       );

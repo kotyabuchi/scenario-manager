@@ -12,8 +12,8 @@ export const textarea = defineRecipe({
     py: '3',
     ...fieldBorder,
     borderRadius: 'control.md',
-    bg: 'input.bg',
-    color: 'input.text',
+    bg: 'bg.subtle',
+    color: 'text.body',
     fontSize: 'sm',
     fontFamily: 'body',
     outlineStyle: 'none',
@@ -22,20 +22,20 @@ export const textarea = defineRecipe({
     transitionDuration: 'fast',
     transitionTimingFunction: 'ease-out',
     _hover: {
-      bg: 'input.bgHover',
+      bg: 'bg.muted',
     },
     _focusVisible: {
       outline: 'focusRing',
     },
     _placeholder: {
-      color: 'input.placeholder',
+      color: 'text.secondary',
     },
     _disabled: {
       opacity: 'disabled',
       cursor: 'not-allowed',
-      bg: 'input.bgDisabled',
+      bg: 'bg.disabled',
       _hover: {
-        bg: 'input.bgDisabled',
+        bg: 'bg.disabled',
       },
     },
   },
@@ -45,9 +45,9 @@ export const textarea = defineRecipe({
     /** エラー状態 */
     hasError: {
       true: {
-        bg: 'input.bgError',
-        borderColor: 'input.errorBorder',
-        _focus: { borderColor: 'input.errorBorder' },
+        bg: 'bg.error',
+        borderColor: 'border.error',
+        _focus: { borderColor: 'border.error' },
       },
     },
     /** 最小高さと余白の段。角丸は全サイズで共通。 */

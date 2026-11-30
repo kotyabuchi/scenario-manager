@@ -1,7 +1,7 @@
 import { css } from '@/styled-system/css';
 
 export const pageContainer = css({
-  bg: { base: 'card.bg', md: 'bg.page' },
+  bg: { base: 'bg.card', md: 'bg.page' },
   minH: 'screen',
   display: 'flex',
   flexDirection: 'column',

@@ -42,13 +42,13 @@ export const checkboxControl = cva({
     // グリーントーン: 影なし。チェック時は深緑の塗り、未チェックは白地に枠
     checked: {
       true: {
-        backgroundColor: 'toggle.checkedBg',
-        borderColor: 'toggle.checkedBg',
+        backgroundColor: 'primary.default',
+        borderColor: 'primary.default',
         color: 'primary.textOnPrimary',
       },
       false: {
-        backgroundColor: 'toggle.uncheckedBg',
-        borderColor: 'toggle.uncheckedBorder',
+        backgroundColor: 'bg.control',
+        borderColor: 'border.control',
       },
     },
     disabled: {

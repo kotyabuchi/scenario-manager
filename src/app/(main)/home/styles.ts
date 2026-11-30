@@ -399,8 +399,8 @@ export const activity_iconCircleBlue = css({
 
 export const activity_iconCircleGreen = css({
   ...activityIconCircle,
-  bg: 'badge.successBg',
-  color: 'badge.successText',
+  bg: 'primary.subtle',
+  color: 'text.success',
 });
 
 export const activity_iconCirclePink = css({

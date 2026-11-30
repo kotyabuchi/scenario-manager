@@ -15,19 +15,19 @@ const sharedBase = {
   w: 'full',
   px: '3',
   ...fieldBorder,
-  bg: 'input.bg',
-  color: 'input.text',
+  bg: 'bg.subtle',
+  color: 'text.body',
   fontSize: 'sm',
   fontFamily: 'body',
   transitionProperty: 'common',
   transitionDuration: 'fast',
   transitionTimingFunction: 'ease-out',
   _hover: {
-    bg: 'input.bgHover',
+    bg: 'bg.muted',
   },
   '&[data-invalid]': {
-    bg: 'input.bgError',
-    borderColor: 'input.errorBorder',
+    bg: 'bg.error',
+    borderColor: 'border.error',
   },
 } as const;
 
@@ -42,15 +42,15 @@ export const input = defineRecipe({
       outline: 'focusRing',
     },
     _placeholder: {
-      color: 'input.placeholder',
+      color: 'text.secondary',
     },
-    _readOnly: { bg: 'input.bgReadonly' },
+    _readOnly: { bg: 'bg.readOnly' },
     _disabled: {
       opacity: 'disabled',
       cursor: 'not-allowed',
-      bg: 'input.bgDisabled',
+      bg: 'bg.disabled',
       _hover: {
-        bg: 'input.bgDisabled',
+        bg: 'bg.disabled',
       },
     },
   },
@@ -78,13 +78,13 @@ export const inputGroup = defineSlotRecipe({
       '&:has(input:focus-visible)': {
         outline: 'focusRing',
       },
-      '&:has(input[readonly])': { bg: 'input.bgReadonly' },
+      '&:has(input[readonly])': { bg: 'bg.readOnly' },
       '&:has(input:disabled)': {
         opacity: 'disabled',
         cursor: 'not-allowed',
-        bg: 'input.bgDisabled',
+        bg: 'bg.disabled',
         _hover: {
-          bg: 'input.bgDisabled',
+          bg: 'bg.disabled',
         },
       },
     },
@@ -95,18 +95,18 @@ export const inputGroup = defineSlotRecipe({
       p: '0',
       border: 'none',
       bg: 'transparent',
-      color: 'input.text',
+      color: 'text.body',
       // preflight の font: inherit で外枠の文字サイズを継承する。
       fontFamily: 'body',
       outlineStyle: 'none',
-      _placeholder: { color: 'input.placeholder' },
+      _placeholder: { color: 'text.secondary' },
       _disabled: { cursor: 'not-allowed' },
     },
     addon: {
       display: 'flex',
       alignItems: 'center',
       flexShrink: 0,
-      color: 'input.placeholder',
+      color: 'text.secondary',
     },
   },
   variants: {

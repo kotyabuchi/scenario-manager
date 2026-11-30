@@ -291,6 +291,6 @@ export const asideStory_article = css({
 export const asideStory_section = css({
   minH: '96',
   p: '4',
-  bg: 'card.bg',
+  bg: 'bg.card',
   borderRadius: '3xl',
 });

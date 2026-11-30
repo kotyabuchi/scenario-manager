@@ -37,7 +37,7 @@ export const menu = defineSlotRecipe({
     positioner: {},
     content: {
       zIndex: 'dropdown',
-      bg: 'menu.bg',
+      bg: 'bg.raised',
       borderRadius: 'xl',
       boxShadow: 'menu.default',
       display: 'flex',
@@ -66,15 +66,15 @@ export const menu = defineSlotRecipe({
       px: '3',
       py: '2',
       fontSize: 'sm',
-      color: 'menu.itemText',
+      color: 'text.onRaised',
       transitionDuration: 'faster',
       transitionProperty: 'background, color',
       transitionTimingFunction: 'ease-out',
       _hover: {
-        bg: 'menu.itemBgHover',
+        bg: 'bg.highlighted',
       },
       _highlighted: {
-        bg: 'menu.itemBgHover',
+        bg: 'bg.highlighted',
       },
       _disabled: {
         color: 'text.placeholder',
@@ -121,7 +121,7 @@ export const menu = defineSlotRecipe({
     },
     arrow: {
       '--arrow-size': '{sizes.2}',
-      '--arrow-background': 'token(colors.menu.bg)',
+      '--arrow-background': 'token(colors.bg.raised)',
     },
     arrowTip: {
       borderTopWidth: 'hairline',

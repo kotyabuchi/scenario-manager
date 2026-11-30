@@ -3043,7 +3043,7 @@
             "variant": "subtle"
           },
           "bindings": {
-            "fills/0/color": "colors.card.bg"
+            "fills/0/color": "colors.bg.card"
           },
           "designProperties": {
             "size": "lg",
@@ -3133,7 +3133,7 @@
             "variant": "subtle"
           },
           "bindings": {
-            "fills/0/color": "colors.card.bg"
+            "fills/0/color": "colors.bg.card"
           },
           "designProperties": {
             "size": "md",
@@ -3223,7 +3223,7 @@
             "variant": "subtle"
           },
           "bindings": {
-            "fills/0/color": "colors.card.bg"
+            "fills/0/color": "colors.bg.card"
           },
           "designProperties": {
             "size": "sm",
@@ -3299,7 +3299,7 @@
             "variant": "form"
           },
           "bindings": {
-            "fills/0/color": "colors.input.bg"
+            "fills/0/color": "colors.bg.subtle"
           },
           "designProperties": {
             "state": "default",
@@ -3309,7 +3309,7 @@
           "selectLabels": [],
           "state": "rest",
           "storyId": "ui-select--default",
-          "textToken": "colors.input.text"
+          "textToken": "colors.text.body"
         },
         {
           "args": {
@@ -3328,7 +3328,7 @@
           "selectLabels": [],
           "state": "hover",
           "storyId": "ui-select--default",
-          "textToken": "colors.input.text"
+          "textToken": "colors.text.body"
         },
         {
           "args": {
@@ -3337,7 +3337,7 @@
             "variant": "form"
           },
           "bindings": {
-            "fills/0/color": "colors.input.bgDisabled",
+            "fills/0/color": "colors.bg.disabled",
             "opacity": "opacity.disabled"
           },
           "designProperties": {
@@ -3348,7 +3348,7 @@
           "selectLabels": [],
           "state": "rest",
           "storyId": "ui-select--default",
-          "textToken": "colors.input.text"
+          "textToken": "colors.text.body"
         },
         {
           "args": {
@@ -3357,7 +3357,7 @@
             "variant": "form"
           },
           "bindings": {
-            "fills/0/color": "colors.input.bg"
+            "fills/0/color": "colors.bg.subtle"
           },
           "designProperties": {
             "state": "selected",
@@ -3367,7 +3367,7 @@
           "selectLabels": ["クトゥルフ神話TRPG 第7版"],
           "state": "rest",
           "storyId": "ui-select--default",
-          "textToken": "colors.input.text"
+          "textToken": "colors.text.body"
         },
         {
           "args": {
@@ -3376,7 +3376,7 @@
             "variant": "form"
           },
           "bindings": {
-            "fills/0/color": "colors.input.bg"
+            "fills/0/color": "colors.bg.subtle"
           },
           "designProperties": {
             "state": "multiple",
@@ -3389,7 +3389,7 @@
           ],
           "state": "rest",
           "storyId": "ui-select--default",
-          "textToken": "colors.input.text"
+          "textToken": "colors.text.body"
         },
         {
           "args": {
@@ -3417,7 +3417,7 @@
             "variant": "subtle"
           },
           "bindings": {
-            "fills/0/color": "colors.card.bg"
+            "fills/0/color": "colors.bg.card"
           },
           "designProperties": {
             "state": "hover",
@@ -3507,7 +3507,7 @@
           "selectLabels": [],
           "state": "rest",
           "storyId": "ui-select--default",
-          "textToken": "colors.input.text"
+          "textToken": "colors.text.body"
         },
         {
           "args": {
@@ -3526,7 +3526,7 @@
           "selectLabels": [],
           "state": "hover",
           "storyId": "ui-select--default",
-          "textToken": "colors.input.text"
+          "textToken": "colors.text.body"
         },
         {
           "args": {
@@ -3546,7 +3546,7 @@
           "selectLabels": [],
           "state": "rest",
           "storyId": "ui-select--default",
-          "textToken": "colors.input.text"
+          "textToken": "colors.text.body"
         },
         {
           "args": {
@@ -3565,7 +3565,7 @@
           "selectLabels": ["クトゥルフ神話TRPG 第7版"],
           "state": "rest",
           "storyId": "ui-select--default",
-          "textToken": "colors.input.text"
+          "textToken": "colors.text.body"
         },
         {
           "args": {
@@ -3587,7 +3587,7 @@
           ],
           "state": "rest",
           "storyId": "ui-select--default",
-          "textToken": "colors.input.text"
+          "textToken": "colors.text.body"
         }
       ],
       "name": "Select",
@@ -6700,7 +6700,7 @@
             "variant": "subtle"
           },
           "bindings": {
-            "fills/0/color": "colors.card.bg"
+            "fills/0/color": "colors.bg.card"
           },
           "designProperties": {
             "size": "lg",
@@ -6790,7 +6790,7 @@
             "variant": "subtle"
           },
           "bindings": {
-            "fills/0/color": "colors.card.bg"
+            "fills/0/color": "colors.bg.card"
           },
           "designProperties": {
             "size": "md",
@@ -6880,7 +6880,7 @@
             "variant": "subtle"
           },
           "bindings": {
-            "fills/0/color": "colors.card.bg"
+            "fills/0/color": "colors.bg.card"
           },
           "designProperties": {
             "size": "sm",
