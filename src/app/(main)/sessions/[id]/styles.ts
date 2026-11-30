@@ -184,46 +184,6 @@ export const phaseOverview_cancelNote = css({
   py: '2',
 });
 
-export const backLink = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '1',
-  fontSize: 'sm',
-  color: 'text.secondary',
-  textDecoration: 'none',
-  mb: '4',
-  borderRadius: 'md',
-  px: '1',
-  py: '0.5',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  _hover: {
-    color: 'primary.default',
-    bg: 'bg.input',
-  },
-  _focusVisible: {
-    outline: 'focusRing',
-    outlineOffset: '0.5',
-  },
-});
-
-export const pageHeader = css({
-  display: 'flex',
-  flexDirection: { base: 'column', md: 'row' },
-  alignItems: { base: 'flex-start', md: 'center' },
-  justifyContent: 'space-between',
-  gap: '4',
-  mb: '6',
-});
-
-export const pageTitle = css({
-  fontSize: { base: '3xl', md: '4xl' },
-  fontWeight: 'bold',
-  color: 'text.title',
-  lineHeight: 'tight',
-  letterSpacing: 'tight',
-});
-
 export const pageGrid = css({
   display: 'grid',
   minW: '0',
@@ -299,14 +259,6 @@ export const detailFrame = css({
   position: 'relative',
 });
 
-export const detailSectionHeading = css({
-  borderLeftWidth: 'thick',
-  borderLeftStyle: 'solid',
-  borderLeftColor: 'border.focus',
-  pl: '3',
-  fontWeight: 'bold',
-});
-
 export const detailToc = css({ mb: '1', minW: '0' });
 
 export const info_sectionLabel = css({
@@ -335,74 +287,6 @@ export const cardTitle = css({
   minW: '0',
 });
 
-export const accentBar = css({
-  w: '1',
-  h: '5',
-  bg: 'primary.default',
-  borderRadius: 'full',
-  flexShrink: '0',
-  opacity: 'hover',
-});
-
-// ========================================
-// セッション情報カード
-// ========================================
-export const info_tags = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-  flexWrap: 'wrap',
-  mb: '4',
-});
-
-const phaseBadgeBase = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '1',
-  px: '3',
-  py: '1',
-  fontSize: 'xs',
-  fontWeight: 'medium',
-  borderRadius: 'full',
-  borderWidth: 'hairline',
-  borderStyle: 'solid',
-} as const;
-
-export const info_phaseRecruiting = css({
-  ...phaseBadgeBase,
-  bg: 'badge.successBg',
-  color: 'badge.successText',
-  borderColor: 'green.200',
-});
-
-export const info_phasePreparation = css({
-  ...phaseBadgeBase,
-  bg: 'badge.warningBg',
-  color: 'badge.warningText',
-  borderColor: 'yellow.200',
-});
-
-export const info_phaseInProgress = css({
-  ...phaseBadgeBase,
-  bg: 'badge.successBg',
-  color: 'badge.successText',
-  borderColor: 'green.200',
-});
-
-export const info_phaseCompleted = css({
-  ...phaseBadgeBase,
-  bg: 'badge.neutralBg',
-  color: 'badge.neutralText',
-  borderColor: 'gray.100',
-});
-
-export const info_phaseCancelled = css({
-  ...phaseBadgeBase,
-  bg: 'badge.errorBg',
-  color: 'badge.errorText',
-  borderColor: 'red.200',
-});
-
 export const info_scenarioLabel = css({
   fontSize: 'sm',
   color: 'text.secondary',
@@ -425,32 +309,6 @@ export const info_scenarioName = css({
     outline: 'focusRing',
     outlineOffset: '0.5',
   },
-});
-
-export const info_scenarioSystemText = css({
-  fontSize: 'xs',
-  color: 'text.secondary',
-  lineHeight: 'tight',
-});
-
-export const info_scenarioHeader = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: '2',
-});
-
-export const info_scenarioActions = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-  flexShrink: '0',
-});
-
-export const info_scenarioError = css({
-  fontSize: 'sm',
-  color: 'error.default',
-  mt: '2',
 });
 
 export const info_details = css({
@@ -500,13 +358,6 @@ export const info_gmAvatar = css({
   boxShadow: 'sm',
 });
 
-export const info_gmLabel = css({
-  fontSize: 'sm',
-  color: 'text.secondary',
-  mb: '2',
-  fontWeight: 'medium',
-});
-
 export const info_gmName = css({
   fontSize: 'sm',
   fontWeight: 'bold',
@@ -518,28 +369,10 @@ export const info_gmSubtext = css({
   color: 'text.secondary',
 });
 
-export const info_gmBlock = css({
-  display: 'flex',
-  flexDirection: 'column',
-});
-
 export const info_valueText = css({
   fontSize: 'sm',
   color: 'text.body',
   fontWeight: 'medium',
-  lineHeight: 'relaxed',
-});
-
-export const info_scheduleTimeBlockList = css({
-  listStyle: 'none',
-  m: '0',
-  p: '0',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '1',
-});
-
-export const info_scheduleTimeBlockItem = css({
   lineHeight: 'relaxed',
 });
 
@@ -1001,32 +834,6 @@ export const tools_list = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '3',
-});
-
-export const tools_calendarLink = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: '2',
-  w: 'full',
-  px: '4',
-  py: '3',
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  color: 'text.body',
-  bg: 'transparent',
-  borderWidth: 'hairline',
-  borderStyle: 'solid',
-  borderColor: 'gray.100',
-  borderRadius: 'lg',
-  cursor: 'pointer',
-  _hover: {
-    bg: 'bg.input',
-  },
-  _focusVisible: {
-    outline: 'focusRing',
-    outlineOffset: '0.5',
-  },
 });
 
 // ========================================

@@ -15,19 +15,6 @@ export const toastContainer = css({
 });
 
 /**
- * アイコンコンテナスタイル
- */
-export const toastIconContainer = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: '6',
-  height: '6',
-  borderRadius: 'lg',
-  flexShrink: '0',
-});
-
-/**
  * コンテンツコンテナスタイル
  */
 export const toastContent = css({
@@ -68,28 +55,6 @@ export const toastCloseButton = css({
   flexShrink: '0',
   _hover: { color: 'gray.500' },
 });
-
-/**
- * ステータスごとの設定
- */
-export const statusConfig = {
-  success: {
-    iconBg: 'primary.100',
-    iconColor: 'primary.500',
-  },
-  error: {
-    iconBg: 'red.100',
-    iconColor: 'red.500',
-  },
-  info: {
-    iconBg: 'info.100',
-    iconColor: 'info.500',
-  },
-  warning: {
-    iconBg: 'orange.100',
-    iconColor: 'orange.500',
-  },
-} as const;
 
 /**
  * Successアイコンコンテナスタイル

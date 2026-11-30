@@ -216,15 +216,6 @@ export const featureCard = css({
   },
 });
 
-export const featureIcon = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: '12',
-  height: '12',
-  borderRadius: 'xl',
-});
-
 // Feature icon variants (with background colors)
 export const featureIcon_search = css({
   display: 'flex',
@@ -412,16 +403,6 @@ export const systemsGrid = css({
   justifyContent: 'center',
   gap: '4',
   flexWrap: 'wrap',
-});
-
-export const systemBadge = css({
-  display: 'flex',
-  alignItems: 'center',
-  py: '2',
-  px: '4',
-  borderRadius: 'xl',
-  fontSize: 'sm',
-  fontWeight: 'medium',
 });
 
 // System badge variants (with colors)

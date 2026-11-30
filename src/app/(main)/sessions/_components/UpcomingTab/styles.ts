@@ -1,4 +1,4 @@
-import { css, cva } from '@/styled-system/css';
+import { css } from '@/styled-system/css';
 
 export const contentArea_upcoming = css({
   w: 'full',
@@ -28,71 +28,6 @@ export const resultHeader_sortLabel = css({
   color: 'text.secondary',
   whiteSpace: 'nowrap',
   flexShrink: 0,
-});
-
-export const moreButtonArea = css({
-  display: 'flex',
-  justifyContent: 'center',
-  pt: '4',
-});
-
-export const viewContainer = css({
-  display: 'flex',
-  gap: '0',
-  overflow: 'hidden',
-  position: 'relative',
-});
-
-export const viewContainer_pending = css({
-  opacity: 'disabled',
-  transitionProperty: '[opacity]',
-  transitionDuration: 'normal',
-});
-
-export const listPanel = cva({
-  base: {
-    transitionProperty: 'common',
-    transitionDuration: 'slower',
-    transitionTimingFunction: 'ease-in-out',
-    flexShrink: '0',
-    overflow: 'hidden',
-  },
-  variants: {
-    calendarView: {
-      true: {
-        width: '80',
-        minWidth: '80',
-      },
-      false: {
-        width: 'full',
-        minWidth: '0',
-      },
-    },
-  },
-});
-
-export const calendarPanel = cva({
-  base: {
-    transitionProperty: 'common',
-    transitionDuration: 'slower',
-    transitionTimingFunction: 'ease-in-out',
-    overflow: 'hidden',
-    flexShrink: '0',
-  },
-  variants: {
-    calendarView: {
-      true: {
-        width: '[calc(100% - 320px)]',
-        // biome-ignore lint/plugin: カレンダーを展開した状態では日付と予定を本来の濃さで表示する。
-        opacity: '[1]',
-      },
-      false: {
-        width: '0',
-        // biome-ignore lint/plugin: リスト表示へ戻すときはカレンダーを幅ゼロまで縮めながら完全に消す。
-        opacity: '[0]',
-      },
-    },
-  },
 });
 
 export const sessionSection = css({

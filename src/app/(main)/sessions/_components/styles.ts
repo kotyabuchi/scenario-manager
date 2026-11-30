@@ -1,29 +1,4 @@
-import { css, cva, cx } from '@/styled-system/css';
-import { pageSurface } from '@/styles/sectionSurface';
-
-export const pageContainer = css({
-  bg: { base: 'card.bg', md: 'bg.page' },
-  minH: '[100vh]',
-});
-
-export const pageLayout = css({
-  display: 'flex',
-  flexDirection: 'column',
-  w: 'full',
-  maxW: '8xl',
-  mx: 'auto',
-  p: { base: '4', md: '8' },
-});
-
-export const pagePanel = cx(
-  pageSurface,
-  css({
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '4',
-    minW: '0',
-  }),
-);
+import { css, cva } from '@/styled-system/css';
 
 export const tabBar = css({
   display: 'flex',
@@ -89,19 +64,4 @@ export const tabButton = cva({
       },
     },
   },
-});
-
-export const emptyState = css({
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  justifyContent: 'center',
-  flex: '[1]',
-  minH: '[400px]',
-  gap: '4',
-});
-
-export const emptyState_title = css({
-  fontSize: 'md',
-  color: 'gray.500',
 });

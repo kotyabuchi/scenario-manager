@@ -60,11 +60,6 @@ export const card_bio = css({
   whiteSpace: 'pre-wrap',
 });
 
-export const card_meta = css({
-  display: 'flex',
-  gap: '6',
-});
-
 export const card_metaItem = css({
   display: 'flex',
   flexDirection: 'column',
@@ -187,20 +182,6 @@ export const editForm_input = css({
   _placeholder: {
     color: 'gray.400',
   },
-});
-
-export const editForm_inputDisabled = css({
-  w: 'full',
-  px: '3',
-  py: '2',
-  borderWidth: 'hairline',
-  borderStyle: 'solid',
-  borderColor: 'gray.200',
-  borderRadius: 'md',
-  fontSize: 'sm',
-  bg: 'gray.50',
-  color: 'gray.500',
-  cursor: 'not-allowed',
 });
 
 export const editForm_textarea = css({

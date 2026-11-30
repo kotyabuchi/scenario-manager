@@ -11,13 +11,6 @@ export const slider_root = css({
   w: 'full',
 });
 
-// 後方互換性のため残す（旧レイアウト用）
-export const slider_header = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-});
-
 export const slider_label = css({
   fontSize: '[13px]',
   fontWeight: 'medium',

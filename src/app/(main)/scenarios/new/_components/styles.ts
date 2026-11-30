@@ -47,44 +47,6 @@ export const form_imageSection = css({
   },
 });
 
-// 画像アップロードエリア
-export const form_imageUpload = css({
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: '3',
-  w: '[280px]',
-  h: '[280px]',
-  bg: 'gray.50',
-  borderRadius: 'xl',
-  shadow: 'sm',
-  cursor: 'pointer',
-  transitionProperty: 'common',
-  transitionDuration: 'normal',
-  _hover: {
-    bg: 'gray.100',
-  },
-});
-
-// 画像アップロードアイコン
-export const form_uploadIcon = css({
-  color: 'gray.400',
-});
-
-// 画像アップロードテキスト
-export const form_uploadText = css({
-  fontSize: '[13px]',
-  color: 'gray.500',
-  textAlign: 'center',
-});
-
-// 画像アップロードヒント
-export const form_uploadHint = css({
-  fontSize: 'xs',
-  color: 'gray.400',
-});
-
 // 画像アップロードラッパー
 export const form_imageUploadWrapper = css({
   w: '[280px]',
@@ -125,13 +87,6 @@ export const form_imageRemove = css({
   _hover: {
     bg: '[rgba(0, 0, 0, 0.8)]',
   },
-});
-
-// 画像アップロードエラー
-export const form_uploadError = css({
-  fontSize: 'xs',
-  color: 'red.500',
-  textAlign: 'center',
 });
 
 // 右側フィールド群（name → system → handout → author を縦積み）

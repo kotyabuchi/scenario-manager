@@ -89,42 +89,6 @@ export const linkItem_actions = css({
 });
 
 // ========================================
-// 追加ボタン
-// ========================================
-export const addButton = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '1',
-  px: '3',
-  py: '1.5',
-  fontSize: 'xs',
-  fontWeight: 'medium',
-  color: 'primary.default',
-  bg: 'transparent',
-  borderRadius: 'md',
-  cursor: 'pointer',
-  borderWidth: 'hairline',
-  borderStyle: 'solid',
-  borderColor: 'transparent',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  _hover: {
-    bg: 'primary.50',
-  },
-  _focusVisible: {
-    outline: 'focusRing',
-    outlineOffset: '0.5',
-  },
-  _disabled: {
-    cursor: 'not-allowed',
-    opacity: '[0.56]',
-    _hover: {
-      bg: 'transparent',
-    },
-  },
-});
-
-// ========================================
 // 削除確認（インライン）
 // ========================================
 export const deleteConfirm = css({

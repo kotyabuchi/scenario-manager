@@ -360,27 +360,6 @@ export const dialog_requiredBadge = css({
   ml: '2',
 });
 
-// 完了ヘッダー
-export const dialog_successHeader = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '3',
-  p: '4',
-  borderRadius: 'xl',
-  bg: 'primary.subtle',
-});
-
-export const dialog_successIcon = css({
-  color: 'primary.default',
-  flexShrink: '0',
-});
-
-export const dialog_successTitle = css({
-  fontSize: 'md',
-  fontWeight: 'bold',
-  color: 'primary.text',
-});
-
 // 確認メッセージ
 export const dialog_message = css({
   fontSize: 'sm',

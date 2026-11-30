@@ -100,22 +100,9 @@ export const searchPanel_idRow = css({
   gap: '2',
 });
 
-export const searchPanel_idLabel = css({
-  fontSize: 'sm',
-  fontWeight: 'bold',
-  color: 'text.secondary',
-  whiteSpace: 'nowrap',
-});
-
 export const searchArea = css({
   display: 'flex',
   flexDirection: { base: 'column', md: 'row' },
-  gap: '3',
-});
-
-export const searchArea_stack = css({
-  display: 'flex',
-  flexDirection: 'column',
   gap: '3',
 });
 

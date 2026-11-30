@@ -25,15 +25,6 @@ export const urlStep_supportedSites = css({
   color: 'text.secondary',
 });
 
-export const urlStep_error = css({
-  bg: 'red.50',
-  color: 'text.error',
-  py: '3',
-  px: '4',
-  borderRadius: 'lg',
-  fontSize: 'sm',
-});
-
 // 自動解析エラーバナー
 export const urlStep_autoParseError = css({
   display: 'flex',

@@ -34,9 +34,3 @@ export const resultHeader_sortLabel = css({
   whiteSpace: 'nowrap',
   flexShrink: 0,
 });
-
-export const moreButtonArea = css({
-  display: 'flex',
-  justifyContent: 'center',
-  pt: '4',
-});

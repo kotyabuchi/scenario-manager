@@ -243,12 +243,6 @@ export const datePicker_day = css({
   },
 });
 
-export const datePicker_monthYear = css({
-  display: 'grid',
-  gridTemplateColumns: '[repeat(3, 1fr)]',
-  gap: '1',
-});
-
 export const datePicker_monthYearCell = css({
   display: 'flex',
   alignItems: 'center',

@@ -216,56 +216,6 @@ export const form_storyCanvas = css({
   justifyContent: 'center',
 });
 
-export const scenario_select_divider = css({
-  display: 'grid',
-  gridTemplateColumns: '1fr auto 1fr',
-  alignItems: 'center',
-  w: 'full',
-  gap: '2',
-  py: '4',
-  fontSize: 'sm',
-  color: 'text.secondary',
-});
-
-export const divider = css({
-  border: 'none',
-  h: '[1px]',
-  bg: 'gray.200',
-});
-
-export const scenario_select_container = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '4',
-  padding: '1',
-  borderRadius: 'md',
-  bg: 'gray.50',
-});
-
-export const scenario_select_type_tab = css({
-  w: 'full',
-  fontSize: 'sm',
-  '&>[data-state=on]': {
-    color: 'primary.default',
-  },
-});
-
-export const scenario_search_button_container = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  flexDirection: 'column',
-  borderWidth: 'thin',
-  borderStyle: 'dashed',
-  borderColor: 'gray.200',
-  borderRadius: 'md',
-});
-
-export const scenario_loading = css({
-  color: 'primary.default',
-  animation: 'spin',
-});
-
 export const scenario_emptyState = css({
   display: 'flex',
   flexDirection: 'column',
@@ -276,18 +226,6 @@ export const scenario_emptyState = css({
   borderStyle: 'dashed',
   borderColor: 'gray.200',
   borderRadius: 'md',
-});
-
-export const scenario_emptyIcon = css({
-  color: 'primary.default',
-  opacity: 'disabled',
-});
-
-export const scenario_comingSoon = css({
-  textAlign: 'center',
-  color: 'text.secondary',
-  py: '6',
-  fontSize: 'sm',
 });
 
 export const text_body = css({
