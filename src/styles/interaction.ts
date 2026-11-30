@@ -11,8 +11,8 @@ import { css } from '@/styled-system/css';
 const underlineBase = {
   textDecorationLine: 'underline',
   textDecorationColor: 'transparent',
-  textDecorationThickness: '[1px]',
-  textUnderlineOffset: '[3px]',
+  textDecorationThickness: '1px',
+  textUnderlineOffset: 'var(--spacing-1)',
   transitionProperty: '[text-decoration-color]',
   transitionDuration: 'fast',
   transitionTimingFunction: 'default',
@@ -38,7 +38,9 @@ export const hatchSelected = css({
     content: '""',
     position: 'absolute',
     inset: '0',
+    // biome-ignore lint/plugin: inherit で親の角丸を受け継ぐ
     borderRadius: '[inherit]',
+    // biome-ignore lint/plugin: 選択中の斜線をラベルの背面に置く z-index: -1 のトークンがない
     zIndex: '[-1]',
     pointerEvents: 'none',
     backgroundImage:

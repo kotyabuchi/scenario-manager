@@ -14,6 +14,7 @@ export const surface = cva({
     minWidth: '0',
     minHeight: '0',
     bg: 'bg.panel',
+    // biome-ignore lint/plugin: パネルの内側を border.panel の 1px の線で囲む影トークンがない
     boxShadow: '[inset 0 0 0 1px token(colors.border.panel)]',
     borderRadius: '3xl-plus',
     overflow: 'hidden',
@@ -70,7 +71,7 @@ export const viewport = cva({
         py: '7',
         [desktopList]: { px: panelInset, py: '4' },
       },
-      compact: { px: '[token(sizes.scrollbarThumbInset)]', pb: '3' },
+      compact: { px: 'var(--sizes-scrollbar-thumb-inset)', pb: '3' },
     },
   },
 });

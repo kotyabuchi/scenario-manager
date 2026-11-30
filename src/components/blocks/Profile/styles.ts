@@ -32,8 +32,9 @@ export const card_userName = css({
 
 export const card_divider = css({
   border: 'none',
-  h: '[1px]',
-  bg: 'gray.100',
+  borderTopWidth: 'hairline',
+  borderTopStyle: 'solid',
+  borderTopColor: 'gray.100',
   my: '4',
 });
 
@@ -47,7 +48,7 @@ export const card_sectionTitle = css({
 export const card_bio = css({
   fontSize: 'sm',
   color: 'gray.600',
-  lineHeight: '[1.6]',
+  lineHeight: 'relaxed',
   whiteSpace: 'pre-wrap',
 });
 

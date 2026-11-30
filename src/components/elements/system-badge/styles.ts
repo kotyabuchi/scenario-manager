@@ -7,15 +7,15 @@ export const badge = (size: 'sm' | 'md') =>
     justifyContent: 'center',
     fontWeight: 'semibold',
     color: 'white',
-    borderRadius: '[0 0 8px 0]',
+    borderBottomRightRadius: 'lg',
     ...(size === 'sm'
       ? {
-          fontSize: '[10px]',
+          fontSize: 'labelSmall',
           py: '1',
           px: '2',
         }
       : {
-          fontSize: '[11px]',
+          fontSize: 'labelSmall',
           py: '1.5',
           px: '3',
         }),

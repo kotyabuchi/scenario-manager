@@ -19,6 +19,7 @@ export const skeleton_baseAnimated = css({
 export const skeleton_baseStatic = css({
   bg: 'gray.200',
   backgroundImage: 'none',
+  // biome-ignore lint/plugin: 静止状態に切り替える none が Panda の animations トークンにない
   animation: '[none]',
 });
 

@@ -35,7 +35,7 @@ export const toastTitle = css({
  * 説明スタイル
  */
 export const toastDescription = css({
-  fontSize: '[13px]',
+  fontSize: 'sm',
   color: 'gray.500',
   mt: '0.5',
 });

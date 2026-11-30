@@ -3,7 +3,7 @@ import { css, cva } from '@/styled-system/css';
 export const header = cva({
   base: {
     display: 'grid',
-    gridTemplateColumns: { base: '[1fr]', md: '[minmax(0,1fr) auto]' },
+    gridTemplateColumns: { base: '1fr', md: '[minmax(0,1fr) auto]' },
     gap: '3',
     w: 'full',
   },

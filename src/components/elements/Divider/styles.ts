@@ -8,9 +8,9 @@ import { css } from '@/styled-system/css';
  */
 export const divider = css({
   width: 'var(--divider-width, 100%)',
-  height: '[1px]',
+  borderTopWidth: 'hairline',
+  borderTopStyle: 'solid',
+  borderTopColor: 'border.subtle',
   flexShrink: '0',
-  border: 'none',
-  backgroundColor: 'border.subtle',
   mx: 'auto',
 });

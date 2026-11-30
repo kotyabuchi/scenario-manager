@@ -139,7 +139,7 @@ export const datePicker_viewTrigger = css({
 export const datePicker_table = css({
   w: 'full',
   borderCollapse: 'separate',
-  borderSpacing: '[1px]',
+  borderSpacing: '0.5',
 });
 
 export const datePicker_tableHeader = css({
@@ -158,7 +158,7 @@ export const datePicker_tableHeader = css({
 
 export const datePicker_tableCell = css({
   textAlign: 'center',
-  p: '[1px]',
+  p: '0.5',
 });
 
 export const datePicker_day = css({

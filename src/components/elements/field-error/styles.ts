@@ -14,5 +14,5 @@ export const fieldError = css({
 });
 
 export const fieldError_message = css({
-  lineHeight: '[1.4]',
+  lineHeight: 'snug',
 });

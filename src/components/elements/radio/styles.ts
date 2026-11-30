@@ -40,10 +40,12 @@ export const radioControl = css({
   flexShrink: '0',
   _checked: {
     bg: 'primary.500',
+    // biome-ignore lint/plugin: 影を解除する none が Panda の shadows トークンにない
     boxShadow: '[none]',
   },
   _disabled: {
     bg: 'gray.200',
+    // biome-ignore lint/plugin: 影を解除する none が Panda の shadows トークンにない
     boxShadow: '[none]',
   },
   _focusVisible: {

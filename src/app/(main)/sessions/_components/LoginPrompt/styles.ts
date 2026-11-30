@@ -6,7 +6,7 @@ export const loginPrompt = css({
   alignItems: 'center',
   justifyContent: 'center',
   flex: '1',
-  minH: '[400px]',
+  minH: '100',
   gap: '4',
 });
 

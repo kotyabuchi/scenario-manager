@@ -38,6 +38,7 @@ export const stickyBarInner = css({
 export const stickySummary = css({
   minW: '0',
   flexGrow: '1',
+  // biome-ignore lint/plugin: デスクトップでは内容に応じた flex-basis: auto が必要で、Panda の型に auto がない
   flexBasis: { base: 'full', md: '[auto]' },
   display: 'flex',
   alignItems: 'center',

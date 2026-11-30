@@ -47,7 +47,7 @@ export const filterPanel_fieldStatus = css({
 });
 
 export const filterPanel_label = css({
-  fontSize: '[13px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
   color: 'text.secondary',
 });

@@ -124,7 +124,7 @@ export const sessionRow_caret = css({
 
 // 動画の投稿者ページへのリンク
 export const userLink = css({
-  color: '[inherit]',
+  color: 'current',
   textDecoration: 'none',
   transitionProperty: '[color]',
   transitionDuration: 'fast',
@@ -151,7 +151,7 @@ export const srOnly = css({
 
 export const videoRow_thumbnail = css({
   position: 'relative',
-  width: '[102px]',
+  width: '25',
   aspectRatio: 'wide',
   borderRadius: 'lg',
   overflow: 'hidden',
@@ -340,7 +340,7 @@ export const reviewCard_commentText = css({
   m: '0',
   fontSize: 'sm',
   color: 'text.body',
-  lineHeight: '[1.8]',
+  lineHeight: 'relaxed',
   whiteSpace: 'pre-wrap',
   overflowWrap: 'anywhere',
 });

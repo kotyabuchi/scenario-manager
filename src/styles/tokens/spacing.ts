@@ -35,4 +35,5 @@ export const spacing = defineTokens.spacing({
   12: { value: '48px' },
   16: { value: '64px' },
   20: { value: '80px' },
+  30: { value: '7.5rem' },
 });

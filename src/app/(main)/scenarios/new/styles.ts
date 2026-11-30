@@ -22,7 +22,7 @@ export const pageHeaderLink = css({
   display: 'flex',
   alignItems: 'center',
   gap: '1.5',
-  fontSize: '[13px]',
+  fontSize: 'sm',
   color: 'primary.700',
   textDecoration: 'none',
   _hover: {

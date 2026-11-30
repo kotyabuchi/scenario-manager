@@ -249,7 +249,7 @@ export const OtherSection = () => {
           />
         </div>
 
-        <div className={styles.form_optionDivider} />
+        <hr className={styles.form_optionDivider} />
 
         <Controller
           name="visibility"

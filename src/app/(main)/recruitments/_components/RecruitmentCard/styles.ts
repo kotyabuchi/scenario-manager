@@ -21,11 +21,11 @@ const cardDate = css({
   alignItems: 'center',
   justifyContent: 'center',
   gap: '0.5',
-  w: { base: '14', sm: '[72px]' },
+  w: { base: '14', sm: '18' },
   h: '20',
   borderRadius: '2xl-plus',
   bg: 'bg.subtle',
-  fontSize: '[13px]',
+  fontSize: 'sm',
   lineHeight: 'tight',
 });
 
@@ -42,7 +42,7 @@ export const card_date = (isPending: boolean) =>
 
 export const card_dateAccessible = css({ srOnly: true });
 
-export const card_dateCaption = css({ fontSize: '[11px]' });
+export const card_dateCaption = css({ fontSize: 'labelSmall' });
 
 export const card_dateDay = css({
   fontSize: '2xl',
@@ -87,7 +87,7 @@ export const card_phase = css({ marginInlineStart: 'auto' });
 
 export const card_title = css({
   color: 'text.title',
-  fontSize: '[17px]',
+  fontSize: 'lg',
   fontWeight: 'bold',
   lineHeight: 'snug',
   overflowWrap: 'anywhere',
@@ -107,8 +107,8 @@ export const card_link = cx(cardLink, underlineLabel);
 
 export const card_description = css({
   lineClamp: 2,
-  fontSize: '[13px]',
-  lineHeight: '[1.6]',
+  fontSize: 'sm',
+  lineHeight: 'relaxed',
   overflowWrap: 'anywhere',
 });
 
@@ -119,7 +119,7 @@ export const card_metadata = css({
   columnGap: '3.5',
   rowGap: '1.5',
   color: 'text.secondary',
-  fontSize: '[13px]',
+  fontSize: 'sm',
 });
 
 export const card_keeper = css({

@@ -10,6 +10,7 @@ import { css } from '@/styled-system/css';
 export const form_card = css({
   bg: 'white',
   borderRadius: 'square',
+  // biome-ignore lint/plugin: 影を解除する none が Panda の shadows トークンにない
   shadow: '[none]',
   w: 'full',
   maxW: 'contentWidth.standard',
@@ -49,14 +50,14 @@ export const form_imageSection = css({
 
 // 画像アップロードラッパー
 export const form_imageUploadWrapper = css({
-  w: '[280px]',
+  w: '70',
 });
 
 // 画像プレビュー
 export const form_imagePreview = css({
   position: 'relative',
-  w: '[280px]',
-  h: '[280px]',
+  w: '70',
+  h: '70',
   borderRadius: 'xl',
   overflow: 'hidden',
   shadow: 'sm',
@@ -120,7 +121,7 @@ export const form_field = css({
 
 // ラベル
 export const form_label = css({
-  fontSize: '[13px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
   color: 'gray.700',
 });
@@ -134,7 +135,7 @@ export const form_sliderControls = css({
 
 // スライダーの現在値表示
 export const form_sliderValue = css({
-  fontSize: '[13px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
   color: 'primary.700',
   textAlign: 'center',

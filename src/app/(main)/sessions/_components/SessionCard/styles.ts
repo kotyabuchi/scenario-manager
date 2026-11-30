@@ -22,7 +22,7 @@ export const myCard_system = css({
   overflowWrap: 'anywhere',
 });
 export const myCard_title = css({
-  fontSize: '[17px]',
+  fontSize: 'lg',
   fontWeight: 'semibold',
   lineHeight: 'normal',
   color: 'text.title',

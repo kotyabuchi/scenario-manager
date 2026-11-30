@@ -5,8 +5,8 @@ export const emptyState = css({
   flexDirection: 'column',
   alignItems: 'center',
   justifyContent: 'center',
-  flex: '[1]',
-  minH: { base: '60', md: '[400px]' },
+  flex: '1',
+  minH: { base: '60', md: '100' },
   gap: '3',
   py: '6',
   textAlign: 'center',
@@ -24,6 +24,6 @@ export const emptyState_title = css({
 });
 
 export const emptyState_subtitle = css({
-  fontSize: '[13px]',
+  fontSize: 'sm',
   color: 'text.secondary',
 });

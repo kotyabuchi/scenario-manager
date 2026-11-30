@@ -5,7 +5,7 @@ export const content = css({
   borderRadius: 'xl',
   boxShadow: 'dialog.default',
   outline: 'none',
-  maxW: '[400px]',
+  maxW: '105',
   w: 'full',
   _open: {
     animation:

@@ -24,7 +24,7 @@ export const ratingButton = css({
   _disabled: {
     cursor: 'default',
     _hover: {
-      transform: '[none]',
+      transform: 'none',
     },
   },
 });

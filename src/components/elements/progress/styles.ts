@@ -21,7 +21,7 @@ export const progressLabel = css({
  * ラベルテキストスタイル
  */
 export const progressLabelText = css({
-  fontSize: '[13px]',
+  fontSize: 'sm',
   color: 'gray.700',
 });
 
@@ -29,7 +29,7 @@ export const progressLabelText = css({
  * 値テキストスタイル
  */
 export const progressValueText = css({
-  fontSize: '[13px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
   color: 'primary.500',
 });

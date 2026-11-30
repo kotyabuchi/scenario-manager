@@ -5,7 +5,7 @@ export const container = css({
   flexDirection: 'column',
   gap: '10',
   width: 'full',
-  maxW: '[720px]',
+  maxW: 'contentWidth.standard',
   mx: 'auto',
   px: '6',
   py: '12',
@@ -53,11 +53,11 @@ export const scenarioLink = css({
   fontSize: 'sm',
   fontWeight: 'medium',
   textDecoration: 'underline',
-  textUnderlineOffset: '[3px]',
+  textUnderlineOffset: 'var(--spacing-1)',
   _focusVisible: {
     outlineWidth: 'thin',
     outlineStyle: 'solid',
     outlineColor: 'border.focus',
-    outlineOffset: '[3px]',
+    outlineOffset: '0.5',
   },
 });

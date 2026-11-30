@@ -56,7 +56,7 @@ export const calendarWeek = css({
 export const calendarWeekDay = css({
   py: '3',
   textAlign: 'center',
-  fontSize: '[13px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
   color: 'text.secondary',
 });
@@ -64,7 +64,7 @@ export const calendarWeekDay = css({
 export const calendarDay = cva({
   base: {
     position: 'relative',
-    minH: { base: '[60px]', md: '20' },
+    minH: { base: '15', md: '20' },
     p: '2',
     border: 'none',
     borderRadius: 'sm',
@@ -118,7 +118,7 @@ export const calendarDay = cva({
 
 export const calendarDayNumber = cva({
   base: {
-    fontSize: '[13px]',
+    fontSize: 'sm',
     fontWeight: 'medium',
     mb: '1',
   },
@@ -152,7 +152,7 @@ export const calendarSessionDot = css({
   gap: '0.5',
   px: '1.5',
   py: '0.5',
-  fontSize: '[11px]',
+  fontSize: 'labelSmall',
   bg: 'primary.subtle',
   color: 'primary.text',
   borderRadius: 'sm',
@@ -175,7 +175,7 @@ export const calendarUnscheduledSection = css({
 });
 
 export const calendarUnscheduledTitle = css({
-  fontSize: '[13px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
   color: 'gray.500',
   mb: '3',
@@ -190,7 +190,7 @@ export const calendarUnscheduledList = css({
 export const calendarUnscheduledItem = css({
   px: '3',
   py: '1.5',
-  fontSize: '[13px]',
+  fontSize: 'sm',
   bg: 'orange.100',
   color: 'orange.600',
   borderRadius: 'md',

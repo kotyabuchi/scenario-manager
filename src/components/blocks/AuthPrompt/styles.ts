@@ -12,7 +12,7 @@ export const positioner = css({
 
 export const content = css({
   w: 'full',
-  maxW: { base: 'full', md: '[440px]' },
+  maxW: { base: 'full', md: '105' },
   maxH: '[90dvh]',
   overflowY: 'auto',
   bg: 'bg.card',

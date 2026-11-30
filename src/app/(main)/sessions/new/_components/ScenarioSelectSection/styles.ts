@@ -10,7 +10,8 @@ export const scenarioCard = css({
   bg: 'bg.card',
   rounded: 'lg',
   shadow: 'card.default',
-  borderLeft: '[4px solid]',
+  borderLeftWidth: 'thick',
+  borderLeftStyle: 'solid',
   borderLeftColor: 'primary.default',
 });
 
@@ -29,14 +30,14 @@ export const scenarioCard_system = css({
   px: '2',
   py: '0.5',
   rounded: 'sm',
-  w: '[fit-content]',
+  w: 'fit',
 });
 
 export const scenarioCard_title = css({
   fontSize: 'md',
   fontWeight: 'bold',
   color: 'text.title',
-  lineClamp: '[1]',
+  lineClamp: '1',
 });
 
 export const scenarioCard_meta = css({
@@ -57,7 +58,7 @@ export const scenarioCard_actions = css({
   display: 'flex',
   alignItems: 'center',
   gap: '1',
-  flexShrink: '[0]',
+  flexShrink: '0',
 });
 
 export const scenarioCard_changeLink = css({
@@ -111,7 +112,7 @@ export const searchArea_idInput = css({
 });
 
 export const searchArea_input = css({
-  flex: '[1]',
+  flex: '1',
   minW: '0',
 });
 
@@ -141,8 +142,8 @@ export const clearButton = css({
 });
 
 export const searchArea_select = css({
-  w: { base: 'full', md: '[200px]' },
-  flexShrink: '[0]',
+  w: { base: 'full', md: '50' },
+  flexShrink: '0',
 });
 
 export const filterRow = css({
@@ -231,7 +232,7 @@ export const filterChip = cva({
 export const scenarioList = css({
   display: 'flex',
   flexDirection: 'column',
-  maxH: '[420px]',
+  maxH: '105',
   overflowY: 'auto',
   mx: '-6',
   bg: 'bg.card',
@@ -290,7 +291,7 @@ export const scenarioList_item = cva({
 });
 
 export const scenarioList_itemContent = css({
-  flex: '[1]',
+  flex: '1',
   minW: '0',
 });
 
@@ -306,7 +307,7 @@ export const scenarioList_itemName = css({
   fontSize: 'md',
   fontWeight: 'bold',
   color: 'text.title',
-  lineClamp: '[1]',
+  lineClamp: '1',
 });
 
 export const scenarioList_itemSystem = css({
@@ -338,7 +339,7 @@ export const scenarioList_itemActions = css({
   display: 'flex',
   alignItems: 'center',
   gap: '3',
-  flexShrink: '[0]',
+  flexShrink: '0',
 });
 
 export const scenarioList_itemCheckIcon = cva({

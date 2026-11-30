@@ -35,10 +35,11 @@ export const switchControl = css({
  */
 export const switchThumb = css({
   position: 'absolute',
-  top: '[3px]',
-  left: '[3px]',
-  w: '4.5',
-  h: '4.5',
+  // 地（高さ 24px）の上下左右に 2px ずつ空けて、つまみを中央に置く
+  top: '0.5',
+  left: '0.5',
+  w: '5',
+  h: '5',
   borderRadius: 'lg-plus',
   bg: 'white',
   boxShadow: '[0 1px 2px rgba(0, 0, 0, 0.12)]',

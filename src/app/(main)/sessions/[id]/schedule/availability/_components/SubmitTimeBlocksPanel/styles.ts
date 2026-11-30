@@ -14,7 +14,7 @@ export const timeBlockListItemLabel = css({
   fontSize: 'sm',
   fontWeight: 'semibold',
   color: 'text.title',
-  lineHeight: '[1.3]',
+  lineHeight: 'tight',
 });
 
 export const timeBlockListItemTimeGroup = css({

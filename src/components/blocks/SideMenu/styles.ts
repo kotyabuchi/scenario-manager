@@ -57,6 +57,7 @@ export const panel = css({
   _focusVisibleWithin: {
     width: '60',
     boxShadow: 'menu.default',
+    // biome-ignore lint/plugin: キーボード操作時に開く遅延をなくす 0s のトークンがない
     transitionDelay: '[0s]',
   },
 });
@@ -74,7 +75,7 @@ export const brand = css({
   textDecoration: 'none',
   _focusVisible: {
     outline: 'focusRing',
-    outlineOffset: '[-2px]',
+    outlineOffset: '-0.5',
   },
 });
 
@@ -133,7 +134,7 @@ export const item = cva({
     transitionTimingFunction: 'default',
     _focusVisible: {
       outline: 'focusRing',
-      outlineOffset: '[-2px]',
+      outlineOffset: '-0.5',
     },
   },
   variants: {

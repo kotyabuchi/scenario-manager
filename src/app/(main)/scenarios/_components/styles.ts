@@ -13,7 +13,7 @@ export const scenarioCard = css({
   flexDirection: 'column',
   gap: '2.5',
   bg: 'bg.card',
-  borderRadius: '[22px]',
+  borderRadius: '3xl',
   p: '2',
   pb: '3.5',
   cursor: 'pointer',
@@ -33,13 +33,13 @@ export const scenarioCard = css({
 
 export const cardThumbnail = css({
   position: 'relative',
-  height: '[153px]',
+  height: '40',
   bg: 'bg.subtle',
   overflow: 'hidden',
   borderTopLeftRadius: 'square',
-  borderTopRightRadius: '[17px]',
-  borderBottomLeftRadius: '[17px]',
-  borderBottomRightRadius: '[17px]',
+  borderTopRightRadius: '2xl-plus',
+  borderBottomLeftRadius: '2xl-plus',
+  borderBottomRightRadius: '2xl-plus',
 });
 
 export const cardThumbnailImage = css({
@@ -109,6 +109,7 @@ export const cardSystemLabel = css({
     left: '[100%]',
     w: '3',
     h: '3',
+    // biome-ignore lint/plugin: タブの擬似要素に親の背景を継承する
     bg: '[inherit]',
     maskImage:
       '[radial-gradient(circle at 100% 100%, transparent 11.5px, black calc(11.5px + 1px))]',
@@ -120,6 +121,7 @@ export const cardSystemLabel = css({
     left: '0',
     w: '3',
     h: '3',
+    // biome-ignore lint/plugin: タブの擬似要素に親の背景を継承する
     bg: '[inherit]',
     maskImage:
       '[radial-gradient(circle at 100% 100%, transparent 11.5px, black calc(11.5px + 1px))]',
@@ -174,7 +176,7 @@ export const cardContent = css({
 });
 
 export const cardTitle = css({
-  fontSize: '[15px]',
+  fontSize: 'md',
   fontWeight: 'bold',
   color: 'text.title',
   lineClamp: 2,
@@ -222,7 +224,7 @@ export const cardAlt = css({
   flexDirection: 'column',
   // ScenarioCard と同じ面の表現（影・境界線なし、ホバーで白へ）
   bg: 'bg.card',
-  borderRadius: '[22px]',
+  borderRadius: '3xl',
   overflow: 'hidden',
   cursor: 'pointer',
   transitionProperty: '[background-color]',
@@ -240,6 +242,7 @@ export const cardAlt = css({
 export const cardAlt_thumb = css({
   position: 'relative',
   width: 'full',
+  // biome-ignore lint/plugin: カード画像の 3:2 を保つトークンがない
   aspectRatio: '[3/2]',
   bg: 'bg.subtle',
   overflow: 'hidden',

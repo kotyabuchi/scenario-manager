@@ -40,10 +40,10 @@ export const tagList = css({
 });
 
 export const divider = css({
-  border: 'none',
-  h: '[1px]',
+  borderTopWidth: 'hairline',
+  borderTopStyle: 'solid',
+  borderTopColor: 'border.paper',
   m: '0',
-  bg: 'border.paper',
 });
 
 export const hero = css({

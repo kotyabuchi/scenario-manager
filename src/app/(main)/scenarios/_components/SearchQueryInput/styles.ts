@@ -75,7 +75,7 @@ export const highlightValue = cva({
         textDecorationLine: 'underline',
         textDecorationStyle: 'wavy',
         textDecorationColor: 'text.error',
-        textUnderlineOffset: '[4px]',
+        textUnderlineOffset: 'var(--spacing-1)',
       },
     },
   },
@@ -126,7 +126,7 @@ export const popup = css({
   left: '0',
   mt: '1.5',
   w: 'full',
-  maxW: '[22.5rem]',
+  maxW: '96',
   p: '1.5',
   borderRadius: 'xl',
   bg: 'bg.card',
@@ -137,7 +137,7 @@ export const listHeading = css({
   pt: '1.5',
   pb: '1',
   px: '2.5',
-  fontSize: '[11px]',
+  fontSize: 'labelSmall',
   fontWeight: 'semibold',
   color: 'text.secondary',
   letterSpacing: 'wide',
@@ -165,7 +165,7 @@ export const option = css({
   px: '2.5',
   py: '1',
   borderRadius: 'md',
-  fontSize: '[13px]',
+  fontSize: 'sm',
   color: 'text.body',
   cursor: 'pointer',
   _hover: { bg: 'bg.sunken' },
@@ -183,7 +183,7 @@ export const match = css({
   bg: 'transparent',
   color: 'primary.default',
   textDecoration: 'underline',
-  textUnderlineOffset: '[3px]',
+  textUnderlineOffset: 'var(--spacing-1)',
 });
 
 export const optionDescription = css({
@@ -218,7 +218,7 @@ export const help = css({
   pt: '2',
   pb: '1',
   px: '2.5',
-  fontSize: '[11px]',
+  fontSize: 'labelSmall',
   color: 'text.secondary',
   '& kbd': { ...keycapStyle, px: '1', py: '0.5' },
 });

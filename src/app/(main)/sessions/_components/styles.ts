@@ -46,6 +46,7 @@ export const tabButton = cva({
         bg: 'primary.default',
         color: 'primary.textOnPrimary',
         fontWeight: 'semibold',
+        // biome-ignore lint/plugin: 影を解除する none が Panda の shadows トークンにない
         shadow: '[none]',
         _hover: {
           bg: 'primary.default',
@@ -56,6 +57,7 @@ export const tabButton = cva({
         bg: 'transparent',
         color: 'text.secondary',
         fontWeight: 'normal',
+        // biome-ignore lint/plugin: 影を解除する none が Panda の shadows トークンにない
         shadow: '[none]',
         _hover: {
           bg: 'primary.subtleHover',

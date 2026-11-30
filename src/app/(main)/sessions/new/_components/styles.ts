@@ -79,12 +79,14 @@ export const form_optionDescription = css({
 });
 
 export const form_optionSelect = css({
-  w: '[140px]',
+  w: '35',
 });
 
 export const form_optionDivider = css({
-  h: '[1px]',
-  bg: 'gray.200',
+  borderTopWidth: 'hairline',
+  borderTopStyle: 'solid',
+  borderTopColor: 'gray.200',
+  m: '0',
 });
 
 export const form_miscGrid = css({

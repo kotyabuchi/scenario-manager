@@ -29,7 +29,7 @@ export const resultHeader_sortArea = css({
 });
 
 export const resultHeader_sortLabel = css({
-  fontSize: '[13px]',
+  fontSize: 'sm',
   color: 'gray.500',
   whiteSpace: 'nowrap',
   flexShrink: 0,

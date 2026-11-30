@@ -61,7 +61,7 @@ export const content = cva({
   },
   variants: {
     size: {
-      sm: { maxW: '[420px]' },
+      sm: { maxW: '105' },
       md: { maxW: 'contentWidth.compact' },
       lg: { maxW: 'breakpoint-sm' },
     },
@@ -110,9 +110,9 @@ export const footer = css({
 });
 
 export const divider = css({
-  height: '[1px]',
-  bg: 'border.paper',
-  border: 'none',
+  borderTopWidth: 'hairline',
+  borderTopStyle: 'solid',
+  borderTopColor: 'border.paper',
   m: '0',
 });
 

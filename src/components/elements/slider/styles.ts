@@ -12,7 +12,7 @@ export const slider_root = css({
 });
 
 export const slider_label = css({
-  fontSize: '[13px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
   color: 'gray.700',
 });
@@ -39,7 +39,7 @@ export const slider_valueContainer = css({
 });
 
 export const slider_output = css({
-  fontSize: '[13px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
   color: 'primary.default',
 });

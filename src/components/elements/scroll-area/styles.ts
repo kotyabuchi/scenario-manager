@@ -21,7 +21,7 @@ export const root = css({
 
 export const viewport = css({
   // 外枠の高さの上限まで縮み、超えた分をスクロールさせる
-  flex: '[1 1 auto]',
+  flex: 'auto',
   minHeight: '0',
   // 中の absolute 要素（チェックボックスの隠し input 等）の基準をスクロール要素にし、
   // 外枠を基準にはみ出してページ全体がスクロールするのを防ぐ

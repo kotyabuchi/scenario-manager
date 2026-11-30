@@ -208,7 +208,7 @@ export const calendar_today = css({
 
 // 無効日の日付セル
 export const calendar_disabled = css({
-  opacity: '[0.35]',
+  opacity: 'muted',
   cursor: 'not-allowed',
   pointerEvents: 'none',
 });

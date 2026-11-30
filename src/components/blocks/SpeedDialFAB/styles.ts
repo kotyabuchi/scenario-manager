@@ -167,9 +167,9 @@ export const speedDialFAB_menuIcon = css({
 
 /** Shared: divider style (used by SpeedDialPanel) */
 export const speedDialFAB_divider = css({
-  height: '[1px]',
-  bg: 'border.paper',
-  border: 'none',
+  borderTopWidth: 'hairline',
+  borderTopStyle: 'solid',
+  borderTopColor: 'border.paper',
   mx: '2',
   my: '0.5',
 });

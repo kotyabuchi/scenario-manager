@@ -10,7 +10,7 @@ export const tooltipContent = css({
   px: '2.5',
   borderRadius: 'md',
   fontSize: 'xs',
-  maxWidth: '[200px]',
+  maxWidth: '50',
   // biome-ignore lint/plugin: ツールチップの層を sticky（100）より下に保つ。
   zIndex: '[50]',
 });

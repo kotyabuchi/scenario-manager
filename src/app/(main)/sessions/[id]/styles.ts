@@ -76,6 +76,7 @@ export const phaseOverview_stepConnector = cva({
     width: '[calc(100% - 40px)]',
     h: '0.5',
     bg: 'gray.100',
+    // biome-ignore lint/plugin: 進行ステップの接続線をローカルの重なり順 0 に置くトークンがない
     zIndex: '[0]',
   },
   variants: {
@@ -139,7 +140,7 @@ export const phaseOverview_stepText = css({
   alignItems: 'center',
   gap: '0.5',
   textAlign: 'center',
-  minH: '[34px]',
+  minH: '9',
 });
 
 export const phaseOverview_stepLabel = cva({
@@ -165,7 +166,7 @@ export const phaseOverview_stepLabel = cva({
 });
 
 export const phaseOverview_stepHint = css({
-  fontSize: '[11px]',
+  fontSize: 'labelSmall',
   color: 'primary.default',
   fontWeight: 'medium',
   lineHeight: 'tight',
@@ -199,7 +200,7 @@ export const mainColumn = css({
   minW: '0',
   flexDirection: 'column',
   gap: '6',
-  order: '[1]',
+  order: '1',
   lg: {
     gridColumn: '[span 8]',
   },
@@ -210,7 +211,7 @@ export const sidebarColumn = css({
   minW: '0',
   flexDirection: 'column',
   gap: '6',
-  order: '[2]',
+  order: '2',
   lg: {
     gridColumn: '[span 4]',
   },
@@ -370,8 +371,8 @@ export const info_cardDecor = css({
   position: 'absolute',
   top: '-7',
   right: '-6',
-  w: '[140px]',
-  h: '[140px]',
+  w: '35',
+  h: '35',
   borderRadius: 'full',
   background:
     '[radial-gradient(circle_at_center, rgba(5,149,104,0.1), rgba(5,149,104,0))]',
@@ -413,7 +414,7 @@ export const participants_item = cva({
   variants: {
     muted: {
       true: {
-        opacity: '[0.72]',
+        opacity: 'hover',
       },
     },
   },
@@ -514,7 +515,7 @@ export const participants_csLink = css({
   fontSize: 'xs',
   color: 'primary.default',
   textDecoration: 'none',
-  maxW: '[120px]',
+  maxW: '30',
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
@@ -564,10 +565,10 @@ export const memo_header = css({
 });
 
 export const subtleHr = css({
-  border: 'none',
-  h: '[1px]',
+  borderTopWidth: 'hairline',
+  borderTopStyle: 'solid',
+  borderTopColor: 'gray.100',
   w: 'full',
-  bg: 'gray.100',
   my: '4',
 });
 
@@ -692,7 +693,7 @@ export const basicInfoEdit_scenarioActions = css({
 });
 
 export const basicInfoEdit_narrowNumber = css({
-  maxW: '[120px]',
+  maxW: '30',
 });
 
 // ========================================
@@ -721,7 +722,9 @@ export const timeline_item = css({
   _before: {
     content: '""',
     position: 'absolute',
-    left: '[15px]',
+    // 線（2px）の中心を、円の中心（左から 16px）に合わせる
+    left: '4',
+    transform: 'translateX(-50%)',
     top: '-2',
     bottom: '[calc(50% + 18px)]',
     w: '0.5',
@@ -730,7 +733,8 @@ export const timeline_item = css({
   _after: {
     content: '""',
     position: 'absolute',
-    left: '[15px]',
+    left: '4',
+    transform: 'translateX(-50%)',
     top: '[calc(50% + 18px)]',
     bottom: '-2',
     w: '0.5',
@@ -843,7 +847,7 @@ export const sessionActions_menuContent = css({
   borderColor: 'gray.100',
   boxShadow: 'card.default',
   p: '2',
-  minW: '[180px]',
+  minW: '45',
 });
 
 export const sessionActions_menuItem = cva({
@@ -947,8 +951,8 @@ export const loading_phaseTitleGroup = css({
   flex: '1',
 });
 
-export const loading_phaseLabel = css({ h: '3', w: '[100px]' });
-export const loading_phaseTitle = css({ h: '4', w: '[140px]' });
+export const loading_phaseLabel = css({ h: '3', w: '25' });
+export const loading_phaseTitle = css({ h: '4', w: '35' });
 export const loading_phaseAction = css({
   h: '9',
   w: { base: '24', md: '32' },
@@ -1028,7 +1032,7 @@ export const detailSystem = css({
   mb: '2',
 });
 export const detailTitle = css({
-  fontSize: { base: '[22px]', md: '[26px]' },
+  fontSize: { base: 'xl', md: '2xl' },
   lineHeight: 'normal',
   fontWeight: 'semibold',
   color: 'text.title',

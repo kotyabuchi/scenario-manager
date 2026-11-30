@@ -23,6 +23,7 @@ export const nav = cva({
         minW: '0',
         overflowX: 'auto',
         // スクロールバーは控えめに
+        // biome-ignore lint/plugin: 横スクロールバーを細くする thin が Panda の scrollbarWidth の型にない
         scrollbarWidth: '[thin]',
       },
     },

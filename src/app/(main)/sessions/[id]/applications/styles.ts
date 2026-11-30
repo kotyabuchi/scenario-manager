@@ -60,7 +60,7 @@ export const approval_statsMax = css({
 });
 
 export const approval_progressBar = css({
-  w: '[100px]',
+  w: '25',
 });
 
 // ========================================
@@ -81,7 +81,7 @@ export const filterBar_container = css({
 
 export const filterBar_searchArea = css({
   flex: '1',
-  minW: '[200px]',
+  minW: '50',
 });
 
 export const filterBar_selectArea = css({
@@ -188,7 +188,7 @@ export const card_typeKeeper = css({
 export const card_appliedAt = css({
   fontSize: 'xs',
   color: 'text.secondary',
-  w: '[fit-content]',
+  w: 'fit',
 });
 
 export const card_divider = css({
@@ -296,7 +296,7 @@ export const loading_filterBar = css({
 
 export const loading_pagination = css({
   h: '10',
-  w: '[200px]',
+  w: '50',
   mx: 'auto',
   mt: '8',
 });

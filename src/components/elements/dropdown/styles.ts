@@ -64,7 +64,7 @@ export const dropdownItem = cva({
     px: '3',
     py: '2',
     borderRadius: 'sm',
-    fontSize: '[13px]',
+    fontSize: 'sm',
     textAlign: 'left',
     cursor: 'pointer',
     transitionProperty: 'common',

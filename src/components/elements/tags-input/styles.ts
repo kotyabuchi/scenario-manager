@@ -17,7 +17,7 @@ export const tagsInputLabel = css({
   display: 'flex',
   alignItems: 'center',
   gap: '1',
-  fontSize: '[13px]',
+  fontSize: 'sm',
   fontWeight: 'medium',
   color: 'gray.700',
 });
@@ -86,7 +86,7 @@ export const tagsInputItem = css({
   bg: 'white',
   borderRadius: 'xs',
   boxShadow: 'sm',
-  fontSize: '[13px]',
+  fontSize: 'sm',
   color: 'gray.700',
 });
 
@@ -150,7 +150,7 @@ export const tagsInputSuggestionItem = css({
   bg: 'transparent',
   border: 'none',
   borderRadius: 'sm',
-  fontSize: '[13px]',
+  fontSize: 'sm',
   color: 'gray.700',
   cursor: 'pointer',
   textAlign: 'left',

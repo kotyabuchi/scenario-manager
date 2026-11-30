@@ -34,9 +34,9 @@ export const heroSection = css({
   pb: '12',
   md: {
     px: '20',
-    pt: '[120px]',
+    pt: '30',
     pb: '20',
-    minHeight: '[600px]',
+    minHeight: '150',
   },
 });
 
@@ -70,12 +70,12 @@ export const heroLogoText = css({
   fontWeight: 'bold',
   color: 'primary.default',
   md: {
-    fontSize: '[32px]',
+    fontSize: '3xl',
   },
 });
 
 export const heroCatch = css({
-  fontSize: '[28px]',
+  fontSize: '3xl',
   fontWeight: 'bold',
   color: 'gray.800',
   textAlign: 'center',
@@ -120,7 +120,7 @@ export const featuresTitle = css({
   fontWeight: 'bold',
   color: 'gray.800',
   md: {
-    fontSize: '[32px]',
+    fontSize: '3xl',
   },
 });
 
@@ -132,6 +132,7 @@ export const featuresGrid = css({
   px: '6',
   pb: '2',
   // Hide scrollbar but keep functionality
+  // biome-ignore lint/plugin: 横スクロールバーを隠す none が Panda の scrollbarWidth の型にない
   scrollbarWidth: '[none]',
   '&::-webkit-scrollbar': {
     display: 'none',
@@ -147,7 +148,7 @@ export const featureCard = css({
   padding: '4',
   bg: 'white',
   md: {
-    width: '[280px]',
+    width: '70',
     padding: '6',
   },
 });
@@ -236,7 +237,7 @@ export const howtoSection = css({
   bg: 'gray.50',
   md: {
     gap: '12',
-    px: '[120px]',
+    px: '30',
     py: '20',
   },
 });
@@ -246,7 +247,7 @@ export const howtoTitle = css({
   fontWeight: 'bold',
   color: 'gray.800',
   md: {
-    fontSize: '[32px]',
+    fontSize: '3xl',
   },
 });
 
@@ -268,7 +269,7 @@ export const stepCard = css({
   flexDirection: 'column',
   alignItems: 'center',
   gap: '4',
-  width: '[280px]',
+  width: '70',
 });
 
 export const stepNum = css({
@@ -313,7 +314,7 @@ export const systemsSection = css({
   py: '12',
   md: {
     gap: '8',
-    px: '[120px]',
+    px: '30',
     py: '20',
   },
 });
@@ -323,7 +324,7 @@ export const systemsTitle = css({
   fontWeight: 'bold',
   color: 'gray.800',
   md: {
-    fontSize: '[32px]',
+    fontSize: '3xl',
   },
 });
 
@@ -417,7 +418,7 @@ export const ctaSection = css({
     outlineColor: 'primary.textOnPrimary',
   },
   md: {
-    px: '[120px]',
+    px: '30',
     py: '20',
   },
 });
@@ -427,7 +428,7 @@ export const ctaTitle = css({
   fontWeight: 'bold',
   color: 'white',
   md: {
-    fontSize: '[32px]',
+    fontSize: '3xl',
   },
 });
 
@@ -441,11 +442,11 @@ export const aboutLink = css({
   color: 'primary.textOnPrimary',
   fontSize: 'sm',
   textDecoration: 'underline',
-  textUnderlineOffset: '[3px]',
+  textUnderlineOffset: 'var(--spacing-1)',
   _focusVisible: {
     outlineWidth: 'thin',
     outlineStyle: 'solid',
     outlineColor: 'primary.textOnPrimary',
-    outlineOffset: '[3px]',
+    outlineOffset: '0.5',
   },
 });
