@@ -73,18 +73,6 @@ export const form_optionTitle = css({
   color: 'text.title',
 });
 
-export const form_optionBadge = css({
-  bg: 'green.100',
-  color: 'green.700',
-  fontSize: 'xs',
-  fontWeight: 'medium',
-  px: '3',
-  py: '1',
-  borderRadius: 'full',
-  borderWidth: 'hairline',
-  borderColor: 'green.200',
-});
-
 export const form_optionDescription = css({
   fontSize: 'xs',
   color: 'text.secondary',

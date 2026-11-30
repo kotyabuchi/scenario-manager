@@ -9,7 +9,7 @@ import {
 import { WorkspaceStickyBar } from '../WorkspaceStickyBar';
 import * as styles from './styles';
 
-import { Pill } from '@/components/elements/Pill';
+import { Badge } from '@/components/elements/badge';
 
 import type { ComponentProps } from 'react';
 import type { AvailabilityTimeBlockInput } from '../../interface';
@@ -59,15 +59,7 @@ export const ConfirmWorkspaceStickyBar = ({
                 : ` / 最低 ${formatMinutesLabel(minPlaytimeMinutes)}`}
             </span>
           </div>
-          {progressStatus === 'success' ? (
-            <Pill tone="green" shape="pill" size="xs">
-              {progressLabel}
-            </Pill>
-          ) : (
-            <span className={styles.progressBadge({ status: progressStatus })}>
-              {progressLabel}
-            </span>
-          )}
+          <Badge variant={progressStatus}>{progressLabel}</Badge>
         </div>
       }
     />

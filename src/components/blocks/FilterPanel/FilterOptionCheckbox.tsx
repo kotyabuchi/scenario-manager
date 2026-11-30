@@ -5,6 +5,7 @@ import { Check, Minus } from '@phosphor-icons/react/ssr';
 
 import * as styles from './styles';
 
+import { Badge } from '@/components/elements/badge';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { FilterOptionState } from './interface';
@@ -66,9 +67,14 @@ export const FilterOptionCheckbox = ({
           <span className={underlineLabel}>{name}</span>
         </span>
         {isExcluded ? (
-          <span className={styles.checkboxExclusionBadge} aria-hidden="true">
+          <Badge
+            size="xs"
+            variant="subtle"
+            className={styles.checkboxExclusionBadge}
+            aria-hidden="true"
+          >
             {STATE_LABELS.exclude}
-          </span>
+          </Badge>
         ) : null}
       </button>
       <span id={descriptionId} hidden>

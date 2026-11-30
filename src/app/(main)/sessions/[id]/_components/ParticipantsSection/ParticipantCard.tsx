@@ -4,6 +4,8 @@ import Image from 'next/image';
 import * as styles from '../../styles';
 import { CharacterSheetEdit } from './CharacterSheetEdit';
 
+import { Badge } from '@/components/elements/badge';
+
 import type { ReactNode } from 'react';
 import type { SessionParticipantView } from '../../../interface';
 
@@ -101,21 +103,10 @@ export const ParticipantCard = ({
 }: ParticipantCardProps) => {
   const displayName = participant.user.nickname ?? participant.user.userName;
   const handleName = participant.user.userName;
-  const roleBadgeInfo = (() => {
-    switch (participant.participantType) {
-      case 'KEEPER':
-        return { role: 'KEEPER' as const, label: 'GM' };
-      case 'PLAYER':
-        return { role: 'PLAYER' as const, label: 'PL' };
-      case 'SPECTATOR':
-        return { role: 'SPECTATOR' as const, label: '観' };
-      default:
-        return {
-          role: 'SPECTATOR' as const,
-          label: participant.participantType,
-        };
-    }
-  })();
+  const roleBadgeLabel =
+    { KEEPER: 'GM', PLAYER: 'PL', SPECTATOR: '観' }[
+      participant.participantType
+    ] ?? participant.participantType;
   const roleLabel = getRoleLabel(participant.participantType);
   const isMuted =
     participant.participantType === 'SPECTATOR' &&
@@ -146,14 +137,13 @@ export const ParticipantCard = ({
               </div>
             )}
           </div>
-          <span
-            className={styles.participants_roleBadge({
-              role: roleBadgeInfo.role,
-              overlay: true,
-            })}
+          <Badge
+            size="xs"
+            variant="subtle"
+            className={styles.participants_roleBadge}
           >
-            {roleBadgeInfo.label}
-          </span>
+            {roleBadgeLabel}
+          </Badge>
         </div>
 
         {/* 名前 + 役割ラベル */}

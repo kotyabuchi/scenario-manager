@@ -1,4 +1,6 @@
-import { Pill, type PillSize } from '../Pill';
+import { isNil } from 'ramda';
+
+import { Pill } from '../Pill';
 
 import { deriveTagColors } from '@/lib/tagColor';
 
@@ -10,8 +12,8 @@ export type TagProps = {
    * null / 不正値の場合はグレーにフォールバックする。
    */
   color?: string | null;
-  /** サイズ @default 'sm' */
-  size?: PillSize;
+  /** サイズ @default 'md' */
+  size?: 'xs' | 'sm' | 'md';
   /** 追加クラス名 */
   className?: string;
 };
@@ -29,12 +31,12 @@ export type TagProps = {
  * // 色未設定はグレー
  * <Tag label="未分類" />
  */
-export const Tag = ({ label, color, size = 'sm', className }: TagProps) => {
+export const Tag = ({ label, color, size = 'md', className }: TagProps) => {
   const colors = deriveTagColors(color);
 
-  if (colors === null) {
+  if (isNil(colors)) {
     return (
-      <Pill tone="gray" shape="pill" size={size} className={className}>
+      <Pill tone="gray" shape="rounded" size={size} className={className}>
         {label}
       </Pill>
     );
@@ -48,7 +50,7 @@ export const Tag = ({ label, color, size = 'sm', className }: TagProps) => {
   return (
     <Pill
       tone="custom"
-      shape="pill"
+      shape="rounded"
       size={size}
       style={style}
       className={className}

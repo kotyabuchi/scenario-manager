@@ -260,7 +260,6 @@ export const cardAlt_badge = css({
   top: '2',
   left: '2',
   zIndex: 'raised',
-  borderRadius: 'full',
 });
 
 export const cardAlt_content = css({

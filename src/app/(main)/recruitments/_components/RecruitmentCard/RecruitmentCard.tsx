@@ -74,7 +74,6 @@ export const RecruitmentCard = <T extends string>({
             variant={
               phase === SessionPhases.RECRUITING ? 'recruiting' : 'neutral'
             }
-            showDot={false}
           >
             {phase?.label ?? session.sessionPhase}
           </Badge>

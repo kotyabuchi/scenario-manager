@@ -1,8 +1,10 @@
 import { categoryMarker } from '../../_components/feedbackCategoryStyles';
+import { feedbackStatusBadgeVariant } from '../../_components/feedbackStatusStyles';
 import { VoteButton } from '../../_components/VoteButton';
 import { getCategoryLabel, getStatusLabel } from '../../helpers';
 import * as styles from './styles';
 
+import { Badge } from '@/components/elements/badge';
 import { FeedbackPriorities } from '@/db/enum';
 import { formatCompactDateJst } from '@/lib/formatters';
 
@@ -45,17 +47,17 @@ export const FeedbackDetailHeader = ({
       />
       <div className={styles.detailHeader_copy}>
         <div className={styles.detailHeader_badges}>
-          <span className={styles.detailHeader_status(status)}>
+          <Badge variant={feedbackStatusBadgeVariant[status]}>
             {getStatusLabel(status)}
-          </span>
+          </Badge>
           <span className={styles.detailHeader_category}>
             <span aria-hidden="true" className={categoryMarker({ category })} />
             {getCategoryLabel(category)}
           </span>
           {isModerator && priority ? (
-            <span className={styles.detailHeader_priority}>
+            <Badge variant="error">
               優先度 {FeedbackPriorities[priority].label}
-            </span>
+            </Badge>
           ) : null}
         </div>
         <h1 id={headingId} className={styles.detailHeader_title}>

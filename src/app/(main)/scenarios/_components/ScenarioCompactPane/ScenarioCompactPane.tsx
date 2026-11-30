@@ -24,6 +24,7 @@ import {
   BrowsePanelHeader,
 } from '@/components/blocks/BrowsePanel';
 import { SearchQueryLengthAlert } from '@/components/blocks/SearchQueryLengthAlert';
+import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { Skeleton } from '@/components/elements/skeleton';
 import { underlineLabel } from '@/styles/interaction';
@@ -183,10 +184,10 @@ export const ScenarioCompactPane = ({
               title="シナリオ"
               titleAddon={
                 <>
-                  <span className={styles.countBadge}>
+                  <Badge size="sm" variant="muted">
                     {totalCount}
                     <span className={styles.srOnly}>件</span>
-                  </span>
+                  </Badge>
                   {searchStatus}
                 </>
               }
@@ -202,10 +203,10 @@ export const ScenarioCompactPane = ({
                     <FadersHorizontal size={14} aria-hidden="true" />
                     <span className={underlineLabel}>絞り込み</span>
                     {chips.length > 0 && (
-                      <span className={styles.filterCountBadge}>
+                      <Badge size="sm" variant="muted">
                         {chips.length}
                         <span className={styles.srOnly}>件適用中</span>
-                      </span>
+                      </Badge>
                     )}
                   </Button>
                 </Dialog.Trigger>

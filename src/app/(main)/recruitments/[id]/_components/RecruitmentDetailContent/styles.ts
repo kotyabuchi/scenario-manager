@@ -144,15 +144,6 @@ export const description = cx(
   }),
 );
 
-export const members_count = css({
-  px: '2',
-  py: '0.5',
-  borderRadius: 'lg',
-  bg: 'bg.subtle',
-  color: 'text.secondary',
-  fontSize: 'sm',
-});
-
 export const members_list = css({
   display: 'grid',
   gridTemplateColumns: '[repeat(auto-fit, minmax(min(100%, 12rem), 1fr))]',
@@ -191,16 +182,6 @@ export const members_name = css({
   minW: '0',
   fontWeight: 'semibold',
   overflowWrap: 'anywhere',
-});
-
-export const members_role = css({
-  px: '2',
-  py: '0.5',
-  bg: 'bg.subtle',
-  borderRadius: 'lg',
-  fontSize: 'xs',
-  fontWeight: 'semibold',
-  whiteSpace: 'nowrap',
 });
 
 export const members_emptyAvatar = css({

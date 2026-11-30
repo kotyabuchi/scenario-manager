@@ -1,4 +1,5 @@
 import { X } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
@@ -9,6 +10,8 @@ export type PillTone =
   | 'orange'
   | 'red'
   | 'purple'
+  | 'muted'
+  | 'neutralSubtle'
   /** データ駆動の動的色。`style` で `--pill-bg` / `--pill-text` を注入して使う（Tag が利用） */
   | 'custom';
 export type PillVariant = 'subtle' | 'outline';
@@ -54,7 +57,7 @@ export type PillProps = {
   style?: React.CSSProperties | undefined;
   /** テスト・識別用 */
   'data-testid'?: string | undefined;
-};
+} & Pick<React.AriaAttributes, 'aria-hidden'>;
 
 const removeIconSize = (size: PillSize) =>
   size === 'lg' ? 18 : size === 'md' ? 14 : 12;
@@ -88,9 +91,9 @@ export const Pill = ({
   disabled = false,
   className,
   style,
-  'data-testid': dataTestId,
+  ...attributes
 }: PillProps) => {
-  const interactive = onClick !== undefined || selected !== undefined;
+  const interactive = !isNil(onClick) || !isNil(selected);
   const isCompact = size === '2xs' || size === 'xs';
 
   const resolvedRemoveLabel =
@@ -138,7 +141,7 @@ export const Pill = ({
         onClick={handleClick}
         disabled={disabled}
         aria-pressed={selected}
-        data-testid={dataTestId}
+        {...attributes}
       >
         {content}
       </button>
@@ -146,7 +149,7 @@ export const Pill = ({
   }
 
   return (
-    <span className={classNames} style={style} data-testid={dataTestId}>
+    <span className={classNames} style={style} {...attributes}>
       {content}
     </span>
   );

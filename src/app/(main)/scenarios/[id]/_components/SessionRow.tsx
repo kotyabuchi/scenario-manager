@@ -69,7 +69,7 @@ export const SessionRow = ({ session, isUpcoming }: SessionRowProps) => {
         </span>
         {meta ? <span className={styles.sessionRow_meta}>{meta}</span> : null}
       </span>
-      <Badge variant={phaseBadgeVariant[sessionPhase]} showDot={false}>
+      <Badge variant={phaseBadgeVariant[sessionPhase]}>
         {SessionPhases[sessionPhase].label}
       </Badge>
       <CaretRight aria-hidden="true" className={styles.sessionRow_caret} />

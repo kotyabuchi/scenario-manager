@@ -69,11 +69,9 @@ export const ScenarioCardAlt = ({
 
         {/* 左上バッジ */}
         {badge && (
-          <div className={styles.cardAlt_badge}>
-            <Badge variant={badge.variant} showDot={false}>
-              {badge.label}
-            </Badge>
-          </div>
+          <Badge variant={badge.variant} className={styles.cardAlt_badge}>
+            {badge.label}
+          </Badge>
         )}
 
         {/* お気に入り */}

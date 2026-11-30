@@ -3,9 +3,11 @@ import Link from 'next/link';
 
 import { getCategoryLabel, getStatusLabel } from '../../helpers';
 import { categoryMarker } from '../feedbackCategoryStyles';
+import { feedbackStatusBadgeVariant } from '../feedbackStatusStyles';
 import { VoteButton } from '../VoteButton';
 import * as styles from './styles';
 
+import { Badge } from '@/components/elements/badge';
 import { formatCompactDateJst } from '@/lib/formatters';
 import { underlineLabel } from '@/styles/interaction';
 
@@ -31,9 +33,9 @@ export const FeedbackCard = <T extends string>({
     />
     <div className={styles.card_body}>
       <div className={styles.card_badges}>
-        <span className={styles.card_status(feedback.status)}>
+        <Badge variant={feedbackStatusBadgeVariant[feedback.status]}>
           {getStatusLabel(feedback.status)}
-        </span>
+        </Badge>
         <span className={styles.card_category}>
           <span
             aria-hidden="true"
@@ -42,7 +44,9 @@ export const FeedbackCard = <T extends string>({
           {getCategoryLabel(feedback.category)}
         </span>
         {viewerId === feedback.userId ? (
-          <span className={styles.card_mine}>あなたの投稿</span>
+          <Badge size="xs" variant="subtle">
+            あなたの投稿
+          </Badge>
         ) : null}
       </div>
       <h2 className={styles.card_title}>

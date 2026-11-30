@@ -35,7 +35,7 @@ export const TodoCard = ({ todo }: TodoCardProps) => {
           {isApplication ? '参加申請' : 'スケジュール提出'}
         </span>
         {isApplication ? (
-          <Badge variant="recruiting" showDot={false}>
+          <Badge size="sm" variant="muted">
             {todo.pendingCount}件の申請
           </Badge>
         ) : null}

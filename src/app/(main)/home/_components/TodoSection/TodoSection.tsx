@@ -26,7 +26,9 @@ export const TodoSection = ({ todos }: TodoSectionProps) => {
         titleAddon={
           <>
             {isNil(todos) ? null : (
-              <Badge showDot={false}>{todos.length}件</Badge>
+              <Badge size="sm" variant="muted">
+                {todos.length}件
+              </Badge>
             )}
             <span className={styles.description}>
               返事や提出を待たれている卓

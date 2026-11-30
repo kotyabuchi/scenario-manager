@@ -9,7 +9,6 @@ import * as styles from '../styles';
 import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
 import { Badge, type BadgeVariant } from '@/components/elements/badge';
 import { LinkButton } from '@/components/elements/link-button';
-import { Pill } from '@/components/elements/Pill';
 import { SessionPhases } from '@/db/enum';
 import { formatSessionTime } from '@/lib/sessionSchedule';
 
@@ -43,7 +42,7 @@ export const UpcomingSessions = ({ upcoming }: UpcomingSessionsProps) => {
         titleAddon={
           upcoming &&
           (!upcoming.hasMore || upcoming.totalCount > 0) && (
-            <Badge showDot={false}>
+            <Badge size="sm" variant="muted">
               {upcoming.totalCount}件{upcoming.hasMore ? '以上' : ''}
             </Badge>
           )
@@ -141,7 +140,11 @@ export const UpcomingSessions = ({ upcoming }: UpcomingSessionsProps) => {
                     </Link>
                   </h3>
                   <div className={styles.sessions_meta}>
-                    {role ? <Pill size="xs">{roleLabels[role]}</Pill> : null}
+                    {role ? (
+                      <Badge size="xs" variant="subtle">
+                        {roleLabels[role]}
+                      </Badge>
+                    ) : null}
                     <span className={styles.sessions_time}>
                       <Clock size={15} aria-hidden="true" />
                       {schedule?.endTime
@@ -152,7 +155,6 @@ export const UpcomingSessions = ({ upcoming }: UpcomingSessionsProps) => {
                 </div>
                 <Badge
                   variant={phaseVariants[sessionPhase] ?? 'neutral'}
-                  showDot={false}
                   className={styles.sessions_status}
                 >
                   {SessionPhases[sessionPhase].label}

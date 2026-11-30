@@ -8,6 +8,7 @@ import * as styles from '../styles';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { Avatar } from '@/components/elements/avatar';
+import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { Tooltip } from '@/components/elements/tooltip';
 import { formatRelativeTime } from '@/lib/formatters';
@@ -198,10 +199,12 @@ export const ApplicationCard = ({
           </Button>
         </div>
       ) : currentStatus === 'CONFIRMED' ? (
-        <div className={styles.card_confirmedBadge}>
-          <Check size={16} aria-hidden="true" />
-          承認済み
-        </div>
+        <Badge variant="success" className={styles.card_confirmedBadge}>
+          <span className={styles.card_confirmedLabel}>
+            <Check size={16} aria-hidden="true" />
+            承認済み
+          </span>
+        </Badge>
       ) : null}
 
       {/* エラーメッセージ */}

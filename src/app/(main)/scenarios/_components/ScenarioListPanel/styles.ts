@@ -47,16 +47,6 @@ export const panelBody = css({
   gap: '5',
 });
 
-export const countBadge = css({
-  px: '2',
-  py: '0.5',
-  borderRadius: 'lg',
-  bg: 'bg.muted',
-  fontSize: 'sm',
-  fontWeight: 'semibold',
-  color: 'text.title',
-});
-
 export const srOnly = css({ srOnly: true });
 
 export const sortSelectWrapper = css({

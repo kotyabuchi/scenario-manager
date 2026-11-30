@@ -12,6 +12,10 @@ import { defineTokens } from '@pandacss/dev';
  * - 9以上: ページレベルの余白
  */
 export const spacing = defineTokens.spacing({
+  badge: {
+    count: { value: '0.5625rem' },
+    status: { value: '0.6875rem' },
+  },
   // 基本スケール（4px単位）
   0: { value: '0' },
   0.5: { value: '0.125rem' },

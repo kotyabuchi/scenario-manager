@@ -1,4 +1,4 @@
-import { css, cva } from '@/styled-system/css';
+import { css } from '@/styled-system/css';
 
 export const myCard = css({
   w: 'full',
@@ -57,14 +57,6 @@ export const myCard_meta = css({
   fontSize: 'xs',
   color: 'text.secondary',
 });
-export const myCard_role = css({
-  borderRadius: 'full',
-  bg: 'bg.sunken',
-  color: 'text.secondary',
-  px: '2',
-  py: '0.5',
-  fontSize: 'xs',
-});
 export const myCard_extra = css({
   display: 'inline-flex',
   alignItems: 'center',
@@ -104,22 +96,4 @@ export const myCard_action = css({
   textDecoration: 'underline',
   textUnderlineOffset: '4px',
   ml: 'auto',
-});
-export const myCard_phase = cva({
-  base: {
-    borderRadius: 'full',
-    px: '2',
-    py: '1',
-    fontSize: 'xs',
-    fontWeight: 'medium',
-  },
-  variants: {
-    phase: {
-      RECRUITING: { bg: 'primary.subtle', color: 'primary.text' },
-      PREPARATION: { bg: 'primary.subtleHover', color: 'primary.text' },
-      IN_PROGRESS: { bg: 'info.subtle', color: 'info.text' },
-      COMPLETED: { bg: 'bg.sunken', color: 'text.secondary' },
-      CANCELLED: { bg: 'error.subtle', color: 'error.text' },
-    },
-  },
 });

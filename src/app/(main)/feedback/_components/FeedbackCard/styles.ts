@@ -1,8 +1,4 @@
-import { feedbackStatusTone } from '../feedbackStatusStyles';
-
 import { css, cx } from '@/styled-system/css';
-
-import type { FeedbackWithUser } from '../../interface';
 
 const cardContainer = css({
   position: 'relative',
@@ -41,26 +37,10 @@ export const card_badges = css({
   fontWeight: 'semibold',
 });
 
-const cardStatus = css({
-  px: '2.5',
-  py: '0.5',
-  borderRadius: 'lg',
-});
-
-export const card_status = (status: FeedbackWithUser['status']) =>
-  cx(cardStatus, feedbackStatusTone({ status }));
-
 export const card_category = css({
   display: 'inline-flex',
   alignItems: 'center',
   gap: '1.5',
-});
-
-export const card_mine = css({
-  px: '2',
-  py: '0.5',
-  borderRadius: 'lg',
-  bg: 'bg.subtle',
 });
 
 export const card_title = css({

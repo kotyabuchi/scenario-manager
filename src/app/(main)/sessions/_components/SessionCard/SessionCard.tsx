@@ -11,6 +11,7 @@ import Link from 'next/link';
 import * as styles from './styles';
 
 import { SessionSchedule } from '@/components/blocks/SessionSchedule';
+import { Badge, type BadgeVariant } from '@/components/elements/badge';
 import { SessionPhases } from '@/db/enum';
 import { toSessionSchedule } from '@/lib/sessionSchedule';
 
@@ -25,6 +26,14 @@ type SessionCardProps = {
 };
 
 // --- ヘルパー関数 ---
+
+const phaseBadgeVariant = {
+  RECRUITING: 'recruiting',
+  PREPARATION: 'warning',
+  IN_PROGRESS: 'success',
+  COMPLETED: 'neutral',
+  CANCELLED: 'error',
+} satisfies Record<MySessionWithRole['sessionPhase'], BadgeVariant>;
 
 const getPhaseLabel = (phase: string): string => {
   const phaseObj = Object.values(SessionPhases).find((p) => p.value === phase);
@@ -78,11 +87,15 @@ export const SessionCard = ({
           )}
           <h3 className={styles.myCard_title}>{displayTitle}</h3>
           <div className={styles.myCard_meta}>
-            {session.isHost && <span className={styles.myCard_role}>主催</span>}
+            {session.isHost && (
+              <Badge size="xs" variant="subtle">
+                主催
+              </Badge>
+            )}
             {session.myRole && (
-              <span className={styles.myCard_role}>
+              <Badge size="xs" variant="subtle">
                 {getRoleLabel(session.myRole)}
-              </span>
+              </Badge>
             )}
             <span>参加者 {session.participants.length}人</span>
             {showMeta && session.isReviewed && (
@@ -105,11 +118,9 @@ export const SessionCard = ({
         </div>
         <hr className={styles.myCard_divider} />
         <div className={styles.myCard_footer}>
-          <span
-            className={styles.myCard_phase({ phase: session.sessionPhase })}
-          >
+          <Badge variant={phaseBadgeVariant[session.sessionPhase]}>
             {getPhaseLabel(session.sessionPhase)}
-          </span>
+          </Badge>
           <span className={styles.myCard_action}>
             {actionLabel}
             <CaretRight size={14} aria-hidden="true" />

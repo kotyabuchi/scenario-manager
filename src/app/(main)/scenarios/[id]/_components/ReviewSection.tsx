@@ -11,6 +11,7 @@ import {
 import { ReviewCard } from './ReviewCard';
 import * as styles from './styles';
 
+import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { Select } from '@/components/elements/select';
 import { Switch } from '@/components/elements/switch';
@@ -123,10 +124,10 @@ export const ReviewSection = ({
           <h2 id={headingId} className={styles.reviewSection_title}>
             レビュー
           </h2>
-          <span className={styles.reviewSection_count}>
+          <Badge size="sm" variant="muted">
             {totalCount}
             <span className={styles.srOnly}>件</span>
-          </span>
+          </Badge>
         </div>
         <div className={styles.reviewSection_controls}>
           <div className={styles.reviewSection_sort}>

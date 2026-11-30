@@ -1,6 +1,19 @@
 import { Badge } from './badge';
 
+import { Flex, Stack } from '@/styled-system/jsx';
+
 import type { Meta, StoryObj } from '@storybook/react';
+
+const variants = [
+  'success',
+  'recruiting',
+  'warning',
+  'error',
+  'neutral',
+  'muted',
+  'subtle',
+] as const;
+const sizes = ['xs', 'sm', 'md'] as const;
 
 const meta = {
   title: 'Elements/Badge',
@@ -12,8 +25,9 @@ const meta = {
   argTypes: {
     variant: {
       control: 'select',
-      options: ['success', 'recruiting', 'warning', 'error', 'neutral'],
+      options: [...variants],
     },
+    size: { control: 'inline-radio', options: [...sizes] },
     showDot: {
       control: 'boolean',
     },
@@ -84,31 +98,32 @@ export const Neutral: Story = {
 };
 
 /**
- * ドットなし
+ * ドット付き
  */
-export const WithoutDot: Story = {
+export const WithDot: Story = {
   args: {
     variant: 'success',
     children: 'Active',
-    showDot: false,
+    showDot: true,
   },
 };
 
-/**
- * 全バリアント一覧
- */
-export const AllVariants: Story = {
-  args: {
-    children: 'All Variants',
-  },
+/** 各サイズと全色の組み合わせを確認する。 */
+export const SizesAndVariants: Story = {
+  args: { children: 'ラベル' },
   render: () => (
-    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-      <Badge variant="success">Active</Badge>
-      <Badge variant="recruiting">Recruiting</Badge>
-      <Badge variant="warning">Pending</Badge>
-      <Badge variant="error">Error</Badge>
-      <Badge variant="neutral">Draft</Badge>
-    </div>
+    <Stack gap="2">
+      {sizes.map((size) => (
+        <Flex key={size} gap="2" alignItems="center" flexWrap="wrap">
+          <span>{size}</span>
+          {variants.map((variant) => (
+            <Badge key={variant} size={size} variant={variant}>
+              {variant}
+            </Badge>
+          ))}
+        </Flex>
+      ))}
+    </Stack>
   ),
 };
 
@@ -122,11 +137,11 @@ export const SessionStatuses: Story = {
     children: 'セッション状態',
   },
   render: () => (
-    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+    <Flex gap="2" flexWrap="wrap">
       <Badge variant="recruiting">募集中</Badge>
       <Badge variant="success">参加予定</Badge>
       <Badge variant="warning">締切間近</Badge>
       <Badge variant="neutral">終了済み</Badge>
-    </div>
+    </Flex>
   ),
 };

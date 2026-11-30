@@ -190,14 +190,7 @@ export const checkboxName = cva({
   variants: { isExcluded: { true: { color: 'text.secondary' } } },
 });
 
-export const checkboxExclusionBadge = css({
-  flexShrink: 0,
-  px: '1.5',
-  borderRadius: 'sm',
-  bg: 'neutral.wash',
-  color: 'text.body',
-  fontSize: 'xs',
-});
+export const checkboxExclusionBadge = css({ flexShrink: 0 });
 
 // 「他N件を表示／閉じる」
 const checkboxListMoreButton = css({

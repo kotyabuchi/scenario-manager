@@ -181,20 +181,6 @@ export const radioGroup_description = css({
 });
 
 // 件数の札（一覧の見出しの件数バッジと同じ見た目）
-export const radioGroup_count = css({
-  flexShrink: '0',
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  minW: '7',
-  h: '6',
-  px: '2',
-  borderRadius: 'lg',
-  bg: 'bg.muted',
-  fontSize: 'sm',
-  fontWeight: 'semibold',
-  color: 'text.title',
-  textAlign: 'center',
-});
+export const radioGroup_count = css({ flexShrink: '0' });
 
 export const radioGroup_srOnly = css({ srOnly: true });

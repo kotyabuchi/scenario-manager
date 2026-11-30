@@ -16,7 +16,7 @@ import {
   BrowsePanel,
   BrowsePanelHeader,
 } from '@/components/blocks/BrowsePanel';
-import { Pill } from '@/components/elements/Pill';
+import { Badge } from '@/components/elements/badge';
 import { isSameTimeBlock } from '@/lib/availability/timeBlockUtils';
 
 import type {
@@ -85,9 +85,9 @@ export const ConfirmSidebarContent = ({
                       onClick={() => onClickRecommendation(item)}
                     >
                       <span className={styles.sidebarItemMeta}>
-                        <Pill tone="green" shape="pill" size="2xs">
+                        <Badge size="sm" variant="muted">
                           {formatCoverageLabel(item.coverage)}
-                        </Pill>
+                        </Badge>
                         <span>{formatCandidateSum(item)}</span>
                         <span
                           className={styles.recommendationCheck}

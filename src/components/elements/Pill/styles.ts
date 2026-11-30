@@ -39,6 +39,8 @@ export const pill = cva({
       orange: {},
       red: {},
       purple: {},
+      muted: {},
+      neutralSubtle: {},
       // データ駆動の動的色（CSS変数で注入。Tag コンポーネントが使用）
       custom: {},
     },
@@ -73,6 +75,7 @@ export const pill = cva({
   },
   compoundVariants: [
     {
+      shape: 'pill',
       size: ['2xs', 'xs'],
       css: {
         borderWidth: 'hairline',
@@ -86,6 +89,49 @@ export const pill = cva({
       size: ['2xs', 'xs'],
       interactive: false,
       css: { cursor: 'inherit', userSelect: 'auto' },
+    },
+    {
+      shape: 'rounded',
+      size: 'xs',
+      css: {
+        px: '2',
+        py: '0.5',
+        borderRadius: 'badge.role',
+        fontSize: 'xs',
+        fontWeight: 'semibold',
+      },
+    },
+    {
+      shape: 'rounded',
+      size: 'sm',
+      css: {
+        px: 'badge.count',
+        py: '0.5',
+        borderRadius: 'lg',
+        fontSize: 'sm',
+        fontWeight: 'semibold',
+      },
+    },
+    {
+      shape: 'rounded',
+      size: 'md',
+      css: {
+        px: 'badge.status',
+        py: '1',
+        borderRadius: 'lg-plus',
+        fontSize: 'xs',
+        fontWeight: 'semibold',
+      },
+    },
+    {
+      variant: 'subtle',
+      tone: 'muted',
+      css: { bg: 'bg.muted', color: 'text.title' },
+    },
+    {
+      variant: 'subtle',
+      tone: 'neutralSubtle',
+      css: { bg: 'bg.subtle', color: 'text.body' },
     },
     // subtle × tone（淡色塗り）
     {
@@ -170,6 +216,8 @@ export const pillDot = cva({
       orange: { backgroundColor: 'orange.500' },
       red: { backgroundColor: 'red.500' },
       purple: { backgroundColor: 'purple.500' },
+      muted: { backgroundColor: 'text.title' },
+      neutralSubtle: { backgroundColor: 'text.body' },
       custom: {
         backgroundColor:
           '[var(--pill-dot, var(--pill-text, token(colors.gray.500)))]',

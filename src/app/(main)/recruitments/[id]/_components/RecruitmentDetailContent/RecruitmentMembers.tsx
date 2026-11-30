@@ -2,6 +2,7 @@ import * as styles from './styles';
 
 import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
 import { Avatar } from '@/components/elements/avatar';
+import { Badge } from '@/components/elements/badge';
 import { ParticipantStatuses, ParticipantTypes } from '@/db/enum';
 
 import type { SessionDetailView } from '@/app/(main)/sessions/interface';
@@ -46,11 +47,11 @@ export const RecruitmentMembers = ({
         title={
           <>
             {label}{' '}
-            <span className={styles.members_count}>
+            <Badge size="sm" variant="muted">
               {hasCapacity
                 ? `${occupiedSeatCount} / ${session.maxParticipantCount}人`
                 : `${participants.length}人`}
-            </span>
+            </Badge>
           </>
         }
       />
@@ -69,9 +70,9 @@ export const RecruitmentMembers = ({
                   }
                 />
                 <strong className={styles.members_name}>{name}</strong>
-                <span className={styles.members_role}>
+                <Badge size="xs" variant="subtle">
                   {roleLabels[participantType]}
-                </span>
+                </Badge>
               </li>
             );
           })}

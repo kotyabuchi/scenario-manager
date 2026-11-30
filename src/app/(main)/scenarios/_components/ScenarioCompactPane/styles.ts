@@ -23,28 +23,6 @@ export const backLink = css({
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
-export const countBadge = css({
-  px: '2',
-  py: '0.5',
-  borderRadius: 'lg',
-  bg: 'bg.muted',
-  fontSize: 'xs',
-  fontWeight: 'semibold',
-  color: 'text.title',
-});
-
-export const filterCountBadge = css({
-  minW: '4.5',
-  px: '1.5',
-  py: '0.5',
-  borderRadius: 'lg',
-  bg: 'primary.default',
-  color: 'primary.textOnPrimary',
-  fontSize: 'xs',
-  fontWeight: 'semibold',
-  textAlign: 'center',
-});
-
 export const srOnly = css({ srOnly: true });
 
 // 適用中の条件チップ（モックの .chip）

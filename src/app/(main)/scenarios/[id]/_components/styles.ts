@@ -278,17 +278,6 @@ export const reviewSection_title = css({
   color: 'text.title',
 });
 
-export const reviewSection_count = css({
-  px: '2.5',
-  py: '0.5',
-  borderRadius: 'lg',
-  bg: 'bg.muted',
-  color: 'text.title',
-  fontSize: 'sm',
-  fontWeight: 'semibold',
-  fontVariantNumeric: 'tabular-nums',
-});
-
 export const reviewSection_controls = css({
   display: 'flex',
   flexWrap: 'wrap',
@@ -374,15 +363,6 @@ export const reviewCard_rating = css({
   fontSize: '[calc((token(fontSizes.xs) + token(fontSizes.sm)) / 2)]',
   color: 'text.body',
   fontVariantNumeric: 'tabular-nums',
-});
-
-export const reviewCard_role = css({
-  px: '2.5',
-  py: '1',
-  borderRadius: 'lg',
-  bg: 'bg.sunken',
-  fontSize: 'xs',
-  color: 'text.secondary',
 });
 
 export const reviewCard_actionText = css({

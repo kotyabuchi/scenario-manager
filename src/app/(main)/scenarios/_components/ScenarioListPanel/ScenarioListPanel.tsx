@@ -17,6 +17,7 @@ import {
   BrowsePanelHeader,
 } from '@/components/blocks/BrowsePanel';
 import { SearchQueryLengthAlert } from '@/components/blocks/SearchQueryLengthAlert';
+import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import {
   Select,
@@ -226,9 +227,9 @@ export const ScenarioListPanel = ({
               title="シナリオ"
               titleAddon={
                 <>
-                  <span className={styles.countBadge} aria-hidden="true">
+                  <Badge size="sm" variant="muted" aria-hidden="true">
                     {totalCount}
-                  </span>
+                  </Badge>
                   <span className={styles.srOnly}>
                     検索結果：{totalCount}件
                   </span>

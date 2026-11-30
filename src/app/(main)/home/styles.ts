@@ -359,10 +359,7 @@ export const sessions_time = css({
   '& svg': { flexShrink: '0' },
 });
 
-export const sessions_status = css({
-  justifySelf: 'start',
-  whiteSpace: 'nowrap',
-});
+export const sessions_status = css({ justifySelf: 'start' });
 
 export const activity_content = css({
   display: 'flex',

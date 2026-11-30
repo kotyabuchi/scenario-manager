@@ -400,19 +400,6 @@ export const info_cardInner = css({
 // ========================================
 // 参加者セクション
 // ========================================
-export const participants_count = css({
-  fontSize: 'xs',
-  color: 'text.secondary',
-  fontWeight: 'medium',
-  px: '3',
-  py: '1',
-  borderRadius: 'full',
-  bg: 'gray.50',
-  borderWidth: 'hairline',
-  borderStyle: 'solid',
-  borderColor: 'gray.100',
-});
-
 export const participants_list = css({
   display: 'flex',
   flexDirection: 'column',
@@ -488,48 +475,11 @@ export const participants_roleLabel = css({
   lineHeight: 'tight',
 });
 
-const roleBadgeBase = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  minW: '5',
-  h: '5',
-  px: '1',
-  borderRadius: 'full',
-  fontSize: '[10px]',
-  fontWeight: 'bold',
-  color: 'white',
-  flexShrink: '0',
-  borderWidth: 'thin',
-  borderStyle: 'solid',
-  borderColor: 'bg.card',
-} as const;
-
-export const participants_roleBadge = cva({
-  base: {
-    ...roleBadgeBase,
-  },
-  variants: {
-    role: {
-      KEEPER: {
-        bg: 'badge.keeperBg',
-      },
-      PLAYER: {
-        bg: 'badge.playerBg',
-      },
-      SPECTATOR: {
-        bg: 'badge.spectatorBg',
-      },
-    },
-    overlay: {
-      true: {
-        position: 'absolute',
-        right: '-1',
-        bottom: '-1',
-        zIndex: 'localOverlay',
-      },
-    },
-  },
+export const participants_roleBadge = css({
+  position: 'absolute',
+  right: '-1',
+  bottom: '-1',
+  zIndex: 'localOverlay',
 });
 
 export const participants_characterSheet = css({
@@ -635,19 +585,6 @@ export const participants_csEditError = css({
 // ========================================
 // GMメモ
 // ========================================
-export const memo_badge = css({
-  px: '3',
-  py: '1',
-  fontSize: 'xs',
-  fontWeight: 'medium',
-  bg: 'gray.50',
-  borderRadius: 'full',
-  color: 'text.secondary',
-  borderWidth: 'hairline',
-  borderStyle: 'solid',
-  borderColor: 'gray.100',
-});
-
 export const memo_header = css({
   display: 'flex',
   flexWrap: 'wrap',
@@ -731,19 +668,6 @@ export const basicInfo_description = css({
   lineHeight: 'relaxed',
   whiteSpace: 'pre-wrap',
   wordBreak: 'break-word',
-});
-
-export const basicInfo_beginnerBadge = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '1',
-  px: '2',
-  py: '0.5',
-  fontSize: 'xs',
-  fontWeight: 'medium',
-  color: 'green.700',
-  bg: 'green.50',
-  borderRadius: 'full',
 });
 
 // 基本情報 編集フォーム

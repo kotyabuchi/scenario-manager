@@ -1,5 +1,18 @@
 import { cva } from '@/styled-system/css';
 
+import type { BadgeVariant } from '@/components/elements/badge';
+import type { Enums } from '@/db/types';
+
+export const feedbackStatusBadgeVariant = {
+  NEW: 'neutral',
+  TRIAGED: 'warning',
+  PLANNED: 'neutral',
+  IN_PROGRESS: 'success',
+  DONE: 'success',
+  WONT_FIX: 'error',
+  DUPLICATE: 'neutral',
+} satisfies Record<Enums<'feedback_status'>, BadgeVariant>;
+
 export const feedbackStatusTone = cva({
   variants: {
     status: {

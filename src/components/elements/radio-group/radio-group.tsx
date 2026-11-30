@@ -10,6 +10,7 @@ import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
+import { Badge } from '@/components/elements/badge';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { ComponentProps, ReactNode } from 'react';
@@ -129,9 +130,14 @@ export const RadioGroup = ({
               )}
             </ArkRadioGroup.ItemText>
             {!isNil(item.count) && (
-              <span className={styles.radioGroup_count} aria-hidden="true">
+              <Badge
+                size="sm"
+                variant="muted"
+                className={styles.radioGroup_count}
+                aria-hidden="true"
+              >
                 {item.count.value}
-              </span>
+              </Badge>
             )}
             {!isNil(item.description) && (
               <span

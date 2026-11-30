@@ -4,6 +4,7 @@ import { FadersHorizontal } from '@phosphor-icons/react/ssr';
 
 import * as styles from './styles';
 
+import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { Modal } from '@/components/elements/modal';
 import { underlineLabel } from '@/styles/interaction';
@@ -42,10 +43,10 @@ export const FilterSheet = ({
     >
       <span className={underlineLabel}>絞り込み</span>
       {activeFilterCount > 0 ? (
-        <span className={styles.triggerBadge}>
+        <Badge size="sm" variant="muted">
           {activeFilterCount}
           <span className={styles.srOnly}>件適用中</span>
-        </span>
+        </Badge>
       ) : null}
     </Button>
     <Modal

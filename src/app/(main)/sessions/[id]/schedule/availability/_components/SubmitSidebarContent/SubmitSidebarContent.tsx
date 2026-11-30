@@ -135,7 +135,7 @@ export const SubmitSidebarContent = ({
                     <span id={memberNameId} className={styles.memberName}>
                       {member.userName}
                     </span>
-                    <Badge showDot={false}>
+                    <Badge size="xs" variant="subtle">
                       {member.isHost
                         ? '主催者'
                         : ROLE_LABELS[member.participantType]}

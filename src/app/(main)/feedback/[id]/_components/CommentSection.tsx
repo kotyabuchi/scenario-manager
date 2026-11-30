@@ -9,10 +9,10 @@ import { type CommentFormValues, commentFormSchema } from '../schema';
 import * as styles from './commentStyles';
 
 import { Avatar } from '@/components/elements/avatar';
+import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { Card } from '@/components/elements/card/card';
 import { FieldError } from '@/components/elements/field-error/field-error';
-import { Pill } from '@/components/elements/Pill';
 import { Textarea } from '@/components/elements/textarea';
 import { useAuth } from '@/context';
 import { Roles } from '@/db/enum';
@@ -90,7 +90,9 @@ export const CommentSection = ({
         <h2 id={headingId} className={styles.commentSection_title}>
           コメント
         </h2>
-        <Pill size="xs">{optimisticComments.length}件</Pill>
+        <Badge size="sm" variant="muted">
+          {optimisticComments.length}件
+        </Badge>
       </div>
 
       {sortedComments.length === 0 ? (
@@ -111,9 +113,9 @@ export const CommentSection = ({
                   <div className={styles.commentCard_body}>
                     <div className={styles.commentCard_header}>
                       {comment.isOfficial ? (
-                        <Pill tone="green" size="xs">
+                        <Badge size="xs" variant="subtle">
                           運営チーム
-                        </Pill>
+                        </Badge>
                       ) : (
                         <strong className={styles.commentCard_nickname}>
                           {comment.user.nickname}

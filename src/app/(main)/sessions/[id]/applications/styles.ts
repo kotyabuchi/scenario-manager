@@ -250,18 +250,14 @@ export const card_actionButton = css({
 });
 
 export const card_confirmedBadge = css({
+  w: 'full',
+  justifyContent: 'center',
+});
+
+export const card_confirmedLabel = css({
   display: 'inline-flex',
   alignItems: 'center',
   gap: '1',
-  px: '3',
-  py: '1.5',
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  bg: 'badge.successBg',
-  color: 'badge.successText',
-  borderRadius: 'lg',
-  w: 'full',
-  justifyContent: 'center',
 });
 
 export const card_errorMessage = css({

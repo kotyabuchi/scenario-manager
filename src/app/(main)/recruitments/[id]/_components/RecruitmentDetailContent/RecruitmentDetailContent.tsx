@@ -79,10 +79,7 @@ export const RecruitmentDetailContent = ({
         <div className={styles.intro}>
           <header className={styles.intro_header}>
             <div className={styles.intro_badges}>
-              <Badge
-                variant={isRecruiting ? 'recruiting' : 'neutral'}
-                showDot={false}
-              >
+              <Badge variant={isRecruiting ? 'recruiting' : 'neutral'}>
                 {phase.label}
               </Badge>
               {scenario?.system ? (
@@ -96,11 +93,7 @@ export const RecruitmentDetailContent = ({
                   初心者歓迎
                 </span>
               ) : null}
-              {isPending ? (
-                <Badge variant="neutral" showDot={false}>
-                  申請中
-                </Badge>
-              ) : null}
+              {isPending ? <Badge variant="neutral">申請中</Badge> : null}
             </div>
             <h1 className={styles.intro_title}>{session.sessionName}</h1>
             <div className={styles.intro_metadata}>

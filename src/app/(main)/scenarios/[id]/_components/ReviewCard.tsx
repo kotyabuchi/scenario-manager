@@ -5,6 +5,7 @@ import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
+import { Badge } from '@/components/elements/badge';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { ReviewWithUser } from '../interface';
@@ -67,7 +68,9 @@ export const ReviewCard = ({
           </span>
         ) : null}
         {!isHidden && !isNil(role) ? (
-          <span className={styles.reviewCard_role}>{role}</span>
+          <Badge size="xs" variant="subtle">
+            {role}
+          </Badge>
         ) : null}
         {/* 自分のレビューには操作を出さない（編集の画面はまだ無いため、押しても何も起きないボタンを置かない） */}
         {!isOwner ? (

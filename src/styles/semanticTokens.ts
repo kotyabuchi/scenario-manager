@@ -281,10 +281,6 @@ export const semanticTokens = {
       errorText: { value: '{colors.red.800}' },
       neutralBg: { value: '{colors.gray.100}' },
       neutralText: { value: '{colors.gray.700}' },
-      // ロールバッジ（白テキスト10pxでWCAG 4.5:1を確保するため700番台を使用）
-      keeperBg: { value: '{colors.green.700}' },
-      playerBg: { value: '{colors.blue.700}' },
-      spectatorBg: { value: '{colors.gray.600}' },
     },
 
     // ========================================

@@ -1,11 +1,13 @@
-import { Pill, type PillTone } from '../Pill';
+import { Pill, type PillProps, type PillTone } from '../Pill';
 
 export type BadgeVariant =
   | 'success'
   | 'recruiting'
   | 'warning'
   | 'error'
-  | 'neutral';
+  | 'neutral'
+  | 'muted'
+  | 'subtle';
 
 export type BadgeProps = {
   /**
@@ -15,8 +17,14 @@ export type BadgeProps = {
   variant?: BadgeVariant;
 
   /**
+   * サイズ（xs: 役割、sm: 件数、md: 状態）
+   * @default 'md'
+   */
+  size?: 'xs' | 'sm' | 'md';
+
+  /**
    * ドットを表示するか
-   * @default true
+   * @default false
    */
   showDot?: boolean;
 
@@ -29,7 +37,7 @@ export type BadgeProps = {
    * 追加のクラス名
    */
   className?: string;
-};
+} & Pick<PillProps, 'aria-hidden' | 'data-testid'>;
 
 const toneByVariant: Record<BadgeVariant, PillTone> = {
   success: 'green',
@@ -37,37 +45,42 @@ const toneByVariant: Record<BadgeVariant, PillTone> = {
   warning: 'orange',
   error: 'red',
   neutral: 'gray',
+  muted: 'muted',
+  subtle: 'neutralSubtle',
 };
 
 /**
  * バッジコンポーネント
  *
- * ステータスを視覚的に表示する静的ラベル。共有基盤の {@link Pill} を
- * 「静的・rounded・ドット付き」プリセットで使う薄いラッパー。
+ * 状態・件数・役割を表示する静的なラベル。
  *
  * @example
  * // 成功ステータス
  * <Badge variant="success">Active</Badge>
  *
  * @example
- * // ドットなし
- * <Badge variant="warning" showDot={false}>Pending</Badge>
+ * // ドット付きの状態
+ * <Badge variant="warning" showDot>Pending</Badge>
  */
 export const Badge = ({
   variant = 'neutral',
-  showDot = true,
+  size = 'md',
+  showDot = false,
   children,
   className,
+  'data-testid': dataTestId = 'badge',
+  ...attributes
 }: BadgeProps) => {
   return (
     <Pill
       tone={toneByVariant[variant]}
       variant="subtle"
-      shape="pill"
-      size="sm"
+      shape="rounded"
+      size={size}
       dot={showDot}
       className={className}
-      data-testid="badge"
+      data-testid={dataTestId}
+      {...attributes}
     >
       {children}
     </Pill>

@@ -5,10 +5,21 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { Pill } from './Pill';
 import * as stories from './Pill.stories';
+import { pill } from './styles';
 
 const { Default, Selectable, Removable, Disabled } = composeStories(stories);
 
 describe('Pill', () => {
+  it.each([
+    ['xs', 'badge.role'],
+    ['sm', 'lg'],
+    ['md', 'lg-plus'],
+  ] as const)('roundedのsize=%sに対応する角丸を設定する', (size, borderRadius) => {
+    expect(pill.raw({ shape: 'rounded', size })).toMatchObject({
+      borderRadius,
+    });
+  });
+
   describe('ポリモーフィック描画', () => {
     // PILL-01: selected/onClick が無ければ静的（button ではない）
     it('selected も onClick も無い場合は button にならない', () => {

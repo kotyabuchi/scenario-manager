@@ -11,6 +11,7 @@ import { type SessionMemoValues, sessionMemoSchema } from '../schema';
 import * as styles from '../styles';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
+import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { Textarea } from '@/components/elements/textarea/textarea';
@@ -90,7 +91,9 @@ export const GMNotesSection = ({
           <h2>GMメモ</h2>
         </div>
         <div className={styles.sessionActions_secondaryGroup}>
-          <span className={styles.memo_badge}>GMのみ閲覧可</span>
+          <Badge size="xs" variant="subtle">
+            GMのみ閲覧可
+          </Badge>
           {showEditButton && !isEditing && (
             <Button
               type="button"

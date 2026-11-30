@@ -10,6 +10,7 @@ import { DotsThreeOutline, Wrench, XIcon } from '@phosphor-icons/react/ssr';
 import * as styles from './styles';
 
 import { SessionVisibilitySwitch } from '@/components/blocks/SessionVisibilitySwitch';
+import { Badge } from '@/components/elements/badge';
 import { FormField } from '@/components/elements/form-field';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
 import { Input } from '@/components/elements/input';
@@ -227,7 +228,9 @@ export const OtherSection = () => {
           <div className={styles.form_optionText}>
             <div className={styles.form_optionTitle}>
               <span>初心者歓迎</span>
-              <span className={styles.form_optionBadge}>おすすめ</span>
+              <Badge size="xs" variant="subtle">
+                おすすめ
+              </Badge>
             </div>
             <p className={styles.form_optionDescription}>
               TRPGに不慣れな方の参加も歓迎します

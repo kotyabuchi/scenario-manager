@@ -7,6 +7,7 @@ import { sessionSubpageHref } from '../../../routeState';
 import * as styles from '../../styles';
 import { ParticipantCard } from './ParticipantCard';
 
+import { Badge } from '@/components/elements/badge';
 import { LinkButton } from '@/components/elements/link-button';
 import { SessionPhases } from '@/db/enum';
 
@@ -74,7 +75,9 @@ export const ParticipantsSection = ({
           <h2>参加者</h2>
         </div>
         <div className={styles.sessionActions_secondaryGroup}>
-          <span className={styles.participants_count}>{countLabel}</span>
+          <Badge size="sm" variant="muted">
+            {countLabel}
+          </Badge>
           {userRole === 'manager' &&
             (sessionPhase === SessionPhases.RECRUITING.value ||
               sessionPhase === SessionPhases.PREPARATION.value) && (

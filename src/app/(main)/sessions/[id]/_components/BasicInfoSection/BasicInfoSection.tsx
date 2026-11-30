@@ -17,6 +17,7 @@ import { BasicInfoEditForm } from './BasicInfoEditForm';
 
 import { SessionSchedule } from '@/components/blocks/SessionSchedule';
 import { FOLLOWERS_ONLY_LABEL } from '@/components/blocks/SessionVisibilitySwitch';
+import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { SessionVisibilities } from '@/db/enum';
 import { toSessionSchedule } from '@/lib/sessionSchedule';
@@ -75,7 +76,7 @@ export const BasicInfoSection = ({
         {optimisticInfo.sessionDescription}
       </p>
       {optimisticInfo.isBeginnerFriendly && (
-        <span className={styles.basicInfo_beginnerBadge}>初心者歓迎</span>
+        <Badge variant="success">初心者歓迎</Badge>
       )}
     </>
   );

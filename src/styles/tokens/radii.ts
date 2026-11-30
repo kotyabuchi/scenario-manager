@@ -1,6 +1,9 @@
 import { defineTokens } from '@pandacss/dev';
 
 export const radii = defineTokens.radii({
+  badge: {
+    role: { value: '0.4375rem' },
+  },
   square: { value: '0rem' },
   'lg-plus': { value: '0.625rem' },
   'xl-plus': { value: '0.875rem' },

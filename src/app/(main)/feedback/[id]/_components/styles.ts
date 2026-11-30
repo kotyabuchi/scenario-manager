@@ -1,8 +1,4 @@
-import { feedbackStatusTone } from '../../_components/feedbackStatusStyles';
-
-import { css, cva, cx } from '@/styled-system/css';
-
-import type { FeedbackDetail } from '../../interface';
+import { css, cva } from '@/styled-system/css';
 
 export const detail_intro = css({ display: 'grid', gap: '4', minW: '0' });
 
@@ -47,7 +43,9 @@ export const detailHeader_badges = css({
   gap: '2',
 });
 
-const detailHeader_badge = css({
+export const detailHeader_category = css({
+  bg: 'bg.muted',
+  color: 'text.body',
   display: 'inline-flex',
   alignItems: 'center',
   gap: '1.5',
@@ -57,19 +55,6 @@ const detailHeader_badge = css({
   fontSize: 'xs',
   fontWeight: 'semibold',
 });
-
-export const detailHeader_status = (status: FeedbackDetail['status']) =>
-  cx(detailHeader_badge, feedbackStatusTone({ status }));
-
-export const detailHeader_category = cx(
-  detailHeader_badge,
-  css({ bg: 'bg.muted', color: 'text.body' }),
-);
-
-export const detailHeader_priority = cx(
-  detailHeader_badge,
-  css({ bg: 'badge.errorBg', color: 'badge.errorText' }),
-);
 
 export const detailHeader_title = css({
   color: 'text.title',
