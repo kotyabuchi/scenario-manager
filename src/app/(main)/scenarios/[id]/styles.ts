@@ -70,8 +70,8 @@ export const drawerContent = css({
   maxH: '[85dvh]',
   overflowY: 'auto',
   bg: 'card.bg',
-  borderTopLeftRadius: '3.5',
-  borderTopRightRadius: '3.5',
+  borderTopLeftRadius: 'xl-plus',
+  borderTopRightRadius: 'xl-plus',
   p: '4.5',
   shadow: 'dialog.default',
   _open: {

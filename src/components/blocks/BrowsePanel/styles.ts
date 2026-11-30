@@ -15,7 +15,7 @@ export const surface = cva({
     minHeight: '0',
     bg: 'bg.panel',
     boxShadow: '[inset 0 0 0 1px token(colors.border.panel)]',
-    borderRadius: '7',
+    borderRadius: '3xl-plus',
     overflow: 'hidden',
   },
   variants: {
@@ -189,7 +189,7 @@ export const clearButton = cx(
     minH: '8',
     px: '2',
     py: '1',
-    borderRadius: '2',
+    borderRadius: 'lg',
     fontSize: 'xs',
     color: 'text.secondary',
     cursor: 'pointer',

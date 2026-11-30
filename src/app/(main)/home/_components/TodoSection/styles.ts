@@ -18,7 +18,7 @@ export const card = css({
   gap: '2',
   p: '3',
   bg: 'card.bg',
-  borderRadius: '6',
+  borderRadius: '3xl',
 });
 
 export const card_header = css({

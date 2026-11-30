@@ -13,7 +13,7 @@ const cardContainer = css({
   gap: { base: '3', sm: '4' },
   p: { base: '3', sm: '4' },
   pr: { sm: '5' },
-  borderRadius: '5',
+  borderRadius: '3xl-minus',
   bg: 'card.bg',
   color: 'text.body',
   shadow: 'card.default',
@@ -44,7 +44,7 @@ export const card_badges = css({
 const cardStatus = css({
   px: '2.5',
   py: '0.5',
-  borderRadius: '2',
+  borderRadius: 'lg',
 });
 
 export const card_status = (status: FeedbackWithUser['status']) =>
@@ -59,7 +59,7 @@ export const card_category = css({
 export const card_mine = css({
   px: '2',
   py: '0.5',
-  borderRadius: '2',
+  borderRadius: 'lg',
   bg: 'bg.subtle',
 });
 
@@ -76,7 +76,7 @@ export const card_link = css({
     content: '""',
     position: 'absolute',
     inset: '0',
-    borderRadius: '5',
+    borderRadius: '3xl-minus',
     cursor: 'pointer',
   },
   _focusVisible: {

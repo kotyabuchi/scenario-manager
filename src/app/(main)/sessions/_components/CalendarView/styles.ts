@@ -89,8 +89,8 @@ export const calendarDay = cva({
     textAlign: 'center',
     cursor: 'pointer',
     '&[data-join-next=true]': {
-      borderTopRightRadius: '0',
-      borderBottomRightRadius: '0',
+      borderTopRightRadius: 'square',
+      borderBottomRightRadius: 'square',
       _after: {
         content: '""',
         position: 'absolute',
@@ -102,8 +102,8 @@ export const calendarDay = cva({
       },
     },
     '&[data-join-prev=true]': {
-      borderTopLeftRadius: '0',
-      borderBottomLeftRadius: '0',
+      borderTopLeftRadius: 'square',
+      borderBottomLeftRadius: 'square',
     },
   },
   variants: {

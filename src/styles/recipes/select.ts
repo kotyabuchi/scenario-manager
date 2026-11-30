@@ -129,12 +129,12 @@ export const select = defineSlotRecipe({
       },
       // マルチセレクト: 連続選択グルーピング（角丸除去）
       '[data-multiple] &[data-state=checked]:has(+ [data-state=checked])': {
-        borderBottomLeftRadius: '0',
-        borderBottomRightRadius: '0',
+        borderBottomLeftRadius: 'square',
+        borderBottomRightRadius: 'square',
       },
       '[data-multiple] [data-state=checked] + &[data-state=checked]': {
-        borderTopLeftRadius: '0',
-        borderTopRightRadius: '0',
+        borderTopLeftRadius: 'square',
+        borderTopRightRadius: 'square',
       },
     },
     itemIndicator: {

@@ -350,7 +350,7 @@ export const loading_skeleton = css({
 export const loading_header = css({
   h: '14',
   w: 'full',
-  borderRadius: '0',
+  borderRadius: 'square',
 });
 
 export const loading_subtitle = css({

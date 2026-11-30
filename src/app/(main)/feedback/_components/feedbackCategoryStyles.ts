@@ -4,7 +4,7 @@ export const categoryMarker = cva({
   base: {
     display: 'inline-block',
     flexShrink: '0',
-    borderRadius: '0.5',
+    borderRadius: 'xs',
   },
   variants: {
     category: {

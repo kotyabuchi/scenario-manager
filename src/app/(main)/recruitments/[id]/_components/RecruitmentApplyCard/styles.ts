@@ -6,7 +6,7 @@ export const card = css({
   p: { base: '4', sm: '5.5' },
   borderWidth: 'hairline',
   borderColor: 'border.subtle',
-  borderRadius: '6',
+  borderRadius: '3xl',
   bg: 'card.bg',
   color: 'text.body',
   shadow: 'card.default',
@@ -72,7 +72,7 @@ export const pending_icon = css({
   flexShrink: '0',
   w: '10',
   h: '10',
-  borderRadius: '3.5',
+  borderRadius: 'xl-plus',
   bg: 'info.subtle',
   color: 'info.text',
 });

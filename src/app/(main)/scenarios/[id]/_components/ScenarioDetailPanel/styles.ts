@@ -59,7 +59,7 @@ export const hero_media = css({
   alignItems: 'flex-end',
   height: '[calc(token(sizes.48) + token(spacing.2))]',
   overflow: 'hidden',
-  borderRadius: '6',
+  borderRadius: '3xl',
   // ミニ一覧のサムネと同じ白の縁取り。システム色のフォールバックでも面と見分けられる
   borderWidth: 'thin',
   borderStyle: 'solid',
@@ -84,7 +84,7 @@ export const hero_placeholder = cx(
 
 export const hero_system = css({
   position: 'relative',
-  borderRadius: '2.5',
+  borderRadius: 'lg-plus',
   bg: 'overlay.light',
   color: 'text.body',
   px: '3',
@@ -129,7 +129,7 @@ export const actions_controls = css({
 });
 
 export const actions_button = css({
-  borderRadius: '3.5',
+  borderRadius: 'xl-plus',
   height: '[calc(token(spacing.12) - token(spacing.0.5))]',
   minWidth: '[calc(token(spacing.12) - token(spacing.0.5))]',
 });
@@ -150,7 +150,7 @@ export const stats_card = css({
   px: '4',
   py: '5',
   bg: 'card.bg',
-  borderRadius: '6',
+  borderRadius: '3xl',
 });
 
 export const stats_label = css({
@@ -183,7 +183,7 @@ export const basicInfo_tile = css({
   px: '4.5',
   py: '3.5',
   bg: 'bg.sunken',
-  borderRadius: '4',
+  borderRadius: '2xl',
 });
 
 export const basicInfo_label = css({
@@ -233,7 +233,7 @@ export const nextSession = css({
   borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'border.paper',
-  borderRadius: '[calc(token(radii.6) + token(radii.0.5))]',
+  borderRadius: '[calc(token(radii.3xl) + token(radii.xs))]',
   minW: '0',
 });
 
@@ -309,5 +309,5 @@ export const asideStory_section = css({
   minH: '96',
   p: '4',
   bg: 'card.bg',
-  borderRadius: '6',
+  borderRadius: '3xl',
 });

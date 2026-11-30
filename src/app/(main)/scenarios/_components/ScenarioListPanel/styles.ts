@@ -50,7 +50,7 @@ export const panelBody = css({
 export const countBadge = css({
   px: '2',
   py: '0.5',
-  borderRadius: '2',
+  borderRadius: 'lg',
   bg: 'bg.muted',
   fontSize: 'sm',
   fontWeight: 'semibold',
@@ -76,7 +76,7 @@ const searchHelpTrigger = css({
   alignItems: 'center',
   gap: '1',
   px: '1',
-  borderRadius: '1',
+  borderRadius: 'sm',
   fontSize: 'xs',
   color: 'text.secondary',
   cursor: 'pointer',
@@ -95,7 +95,7 @@ export const searchHelpTriggerLabel = underlineLabel;
 
 const helpCode = {
   px: '1',
-  borderRadius: '1',
+  borderRadius: 'sm',
   bg: 'bg.muted',
   color: 'text.title',
   fontFamily: 'mono',

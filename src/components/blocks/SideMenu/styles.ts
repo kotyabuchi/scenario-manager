@@ -37,8 +37,8 @@ export const panel = css({
   p: '3',
   overflowX: 'hidden',
   overflowY: 'auto',
-  // 内側の項目の角丸（radii.2）に余白を足し、外側と内側の曲線を同心にする
-  borderRadius: '[calc(token(radii.2) + token(spacing.3))]',
+  // 内側の項目の角丸（radii.lg）に余白を足し、外側と内側の曲線を同心にする
+  borderRadius: '[calc(token(radii.lg) + token(spacing.3))]',
   bg: 'sideMenu.bg',
   transitionProperty: '[width, box-shadow]',
   transitionDuration: 'normal',
@@ -70,7 +70,7 @@ export const brand = css({
   width: 'full',
   mb: '3.5',
   overflow: 'hidden',
-  borderRadius: '2',
+  borderRadius: 'lg',
   textDecoration: 'none',
   _focusVisible: {
     outline: 'focusRing',
@@ -85,7 +85,7 @@ export const brandTile = css({
   flexShrink: '0',
   width: '11',
   height: '11',
-  borderRadius: '2',
+  borderRadius: 'lg',
   bg: 'sideMenu.brand',
   color: 'primary.textOnPrimary',
 });
@@ -120,7 +120,7 @@ export const item = cva({
     width: 'full',
     height: '11',
     overflow: 'hidden',
-    borderRadius: '2',
+    borderRadius: 'lg',
     bg: 'transparent',
     border: 'none',
     fontSize: 'sm',

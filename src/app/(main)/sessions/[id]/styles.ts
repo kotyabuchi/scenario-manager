@@ -273,7 +273,7 @@ export const embeddedSection = css({
   '& [data-section-heading]': {
     p: '3',
     bg: 'lightGreen.bg',
-    borderRadius: '0',
+    borderRadius: 'square',
     borderLeftWidth: 'medium',
     borderLeftStyle: 'solid',
     borderLeftColor: 'primary.default',

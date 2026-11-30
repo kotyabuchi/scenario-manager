@@ -12,7 +12,7 @@ export const voteButton = cva({
     borderWidth: 'hairline',
     borderStyle: 'solid',
     borderColor: 'border.paper',
-    borderRadius: '4',
+    borderRadius: '2xl',
     bg: 'bg.sunken',
     color: 'text.title',
     fontSize: 'lg',
@@ -37,7 +37,7 @@ export const voteButton = cva({
       large: {
         w: '20',
         h: '24',
-        borderRadius: '5',
+        borderRadius: '3xl-minus',
         fontSize: 'xl',
       },
     },

@@ -76,7 +76,7 @@ export const urlStep_actions = css({
 // フォームカード（手動登録に統一: maxW 800px, レスポンシブ）
 export const form_card = css({
   bg: 'white',
-  borderRadius: '0',
+  borderRadius: 'square',
   shadow: '[none]',
   w: 'full',
   maxW: 'contentWidth.standard',

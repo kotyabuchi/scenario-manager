@@ -46,7 +46,7 @@ export const section_empty = css({
 export const section_emptyText = css({
   display: 'flex',
   alignItems: 'center',
-  gap: 'xs',
+  gap: '1',
 });
 
 export const relatedList = css({
@@ -67,7 +67,7 @@ export const relatedCard = css({
   borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'border.paper',
-  borderRadius: '5',
+  borderRadius: '3xl-minus',
   minW: '0',
 });
 
@@ -90,7 +90,7 @@ export const sessionRow_date = cva({
     flexShrink: '0',
     w: '14',
     h: '14',
-    borderRadius: '4',
+    borderRadius: '2xl',
     fontSize: 'xs',
     lineHeight: 'tight',
   },
@@ -281,7 +281,7 @@ export const reviewSection_title = css({
 export const reviewSection_count = css({
   px: '2.5',
   py: '0.5',
-  borderRadius: '2',
+  borderRadius: 'lg',
   bg: 'bg.muted',
   color: 'text.title',
   fontSize: 'sm',
@@ -324,7 +324,7 @@ export const reviewCard = css({
   borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'border.paper',
-  borderRadius: '[calc(token(radii.5) + token(radii.0.5))]',
+  borderRadius: '[calc(token(radii.3xl-minus) + token(radii.xs))]',
   minW: '0',
 });
 
@@ -343,7 +343,7 @@ export const reviewCard_avatar = css({
   w: '9',
   h: '9',
   flexShrink: '0',
-  borderRadius: '3',
+  borderRadius: 'xl',
   bg: 'bg.subtle',
   color: 'text.title',
   fontSize: 'sm',
@@ -379,7 +379,7 @@ export const reviewCard_rating = css({
 export const reviewCard_role = css({
   px: '2.5',
   py: '1',
-  borderRadius: '2',
+  borderRadius: 'lg',
   bg: 'bg.sunken',
   fontSize: 'xs',
   color: 'text.secondary',

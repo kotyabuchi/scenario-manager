@@ -36,7 +36,7 @@ export const cardThumbnail = css({
   height: '[153px]',
   bg: 'bg.subtle',
   overflow: 'hidden',
-  borderTopLeftRadius: '0',
+  borderTopLeftRadius: 'square',
   borderTopRightRadius: '[17px]',
   borderBottomLeftRadius: '[17px]',
   borderBottomRightRadius: '[17px]',
@@ -95,7 +95,7 @@ export const cardSystemLabel = css({
   alignItems: 'center',
   // カード面と同色にしてカード角の切り欠きとして見せる（ホバーで面と一緒に白へ）
   bg: 'card.bg',
-  borderBottomRightRadius: '3.5',
+  borderBottomRightRadius: 'xl-plus',
   transitionProperty: '[background-color]',
   transitionDuration: 'fast',
   transitionTimingFunction: 'default',
@@ -148,7 +148,7 @@ export const cardFavoriteButton = css({
   justifyContent: 'center',
   w: '7',
   h: '7',
-  borderRadius: '3.5',
+  borderRadius: 'xl-plus',
   // 画像上のスクリム（生rgba→overlayトークン。値は同値: 0.25 / 0.40）
   bg: 'overlay.25',
   transitionProperty: 'common',

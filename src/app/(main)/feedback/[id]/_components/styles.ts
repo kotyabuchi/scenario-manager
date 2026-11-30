@@ -53,7 +53,7 @@ const detailHeader_badge = css({
   gap: '1.5',
   px: '2.5',
   py: '1',
-  borderRadius: '2.5',
+  borderRadius: 'lg-plus',
   fontSize: 'xs',
   fontWeight: 'semibold',
 });

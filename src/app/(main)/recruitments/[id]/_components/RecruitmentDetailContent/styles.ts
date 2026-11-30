@@ -26,7 +26,7 @@ export const intro_badges = css({
 export const intro_system = css({
   px: '2.5',
   py: '1',
-  borderRadius: '2.5',
+  borderRadius: 'lg-plus',
   bg: 'info.subtle',
   color: 'info.text',
   fontSize: 'xs',
@@ -40,7 +40,7 @@ export const intro_beginner = css({
   gap: '1',
   px: '2.5',
   py: '1',
-  borderRadius: '2.5',
+  borderRadius: 'lg-plus',
   bg: 'bg.success',
   color: 'text.success',
   fontSize: 'xs',
@@ -88,7 +88,7 @@ export const summary = css({
 
 const cardSurface = css({
   bg: 'card.bg',
-  borderRadius: '5',
+  borderRadius: '3xl-minus',
   shadow: 'card.default',
 });
 
@@ -147,7 +147,7 @@ export const description = cx(
 export const members_count = css({
   px: '2',
   py: '0.5',
-  borderRadius: '2',
+  borderRadius: 'lg',
   bg: 'bg.subtle',
   color: 'text.secondary',
   fontSize: 'sm',
@@ -180,7 +180,7 @@ export const members_emptyCard = cx(
   memberRow,
   css({
     ...dashedBorder,
-    borderRadius: '5',
+    borderRadius: '3xl-minus',
     color: 'text.secondary',
     fontSize: 'sm',
   }),
@@ -197,7 +197,7 @@ export const members_role = css({
   px: '2',
   py: '0.5',
   bg: 'bg.subtle',
-  borderRadius: '2',
+  borderRadius: 'lg',
   fontSize: 'xs',
   fontWeight: 'semibold',
   whiteSpace: 'nowrap',

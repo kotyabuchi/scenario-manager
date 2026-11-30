@@ -14,9 +14,13 @@ import { defineTokens } from '@pandacss/dev';
 export const spacing = defineTokens.spacing({
   // 基本スケール（4px単位）
   0: { value: '0' },
+  0.5: { value: '0.125rem' },
   1: { value: '4px' },
+  1.5: { value: '0.375rem' },
   2: { value: '8px' },
+  2.5: { value: '0.625rem' },
   3: { value: '12px' },
+  3.5: { value: '0.875rem' },
   4: { value: '16px' },
   5: { value: '20px' },
   6: { value: '24px' },
@@ -27,11 +31,4 @@ export const spacing = defineTokens.spacing({
   12: { value: '48px' },
   16: { value: '64px' },
   20: { value: '80px' },
-
-  // セマンティックエイリアス（後方互換 + 可読性）
-  xs: { value: '{spacing.1}' }, // 4px
-  sm: { value: '{spacing.2}' }, // 8px
-  md: { value: '{spacing.4}' }, // 16px
-  lg: { value: '{spacing.6}' }, // 24px
-  '2xl': { value: '{spacing.12}' }, // 48px
 });

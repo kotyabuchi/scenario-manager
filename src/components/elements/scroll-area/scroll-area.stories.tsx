@@ -11,7 +11,7 @@ const frame = css({
   maxHeight: '60',
   width: '80',
   bg: 'bg.panel',
-  borderRadius: '4',
+  borderRadius: '2xl',
 });
 
 const content = css({
@@ -23,7 +23,7 @@ const content = css({
 
 const row = css({
   p: '3',
-  borderRadius: '2',
+  borderRadius: 'lg',
   bg: 'bg.card',
   color: 'text.body',
   fontSize: 'sm',

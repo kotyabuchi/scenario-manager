@@ -79,7 +79,7 @@ export const countdownCard = css({
   p: '5',
   bg: 'primary.default',
   color: 'primary.textOnPrimary',
-  borderRadius: '6',
+  borderRadius: '3xl',
   fontSize: 'sm',
 });
 
@@ -264,7 +264,7 @@ export const sessions_card = css({
   columnGap: '3',
   p: '3',
   bg: 'card.bg',
-  borderRadius: '6',
+  borderRadius: '3xl',
   '@container home-main-column (min-width: 960px)': {
     gridTemplateColumns: 'auto minmax(0, 1fr) auto',
     gap: '4',
@@ -279,7 +279,7 @@ export const sessions_dateBox = cva({
     placeItems: 'center',
     w: '16',
     minH: '16',
-    borderRadius: '4',
+    borderRadius: '2xl',
     bg: 'bg.muted',
     color: 'text.body',
     fontSize: 'xs',
@@ -454,7 +454,7 @@ export const emptyState = css({
   flexDirection: 'column',
   alignItems: 'center',
   justifyContent: 'center',
-  py: '2xl',
+  py: '12',
   gap: '4',
   color: 'text.secondary',
 });

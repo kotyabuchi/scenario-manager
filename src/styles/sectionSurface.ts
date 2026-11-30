@@ -10,7 +10,7 @@ export const sectionSurface = css({
   },
   borderStyle: 'solid',
   borderColor: 'lightGreen.border',
-  borderRadius: { base: '0', md: '2xl' },
+  borderRadius: { base: 'square', md: '2xl' },
   shadow: { base: '[none]', md: 'card.default' },
   p: { base: '0', md: '6' },
   pb: { base: '5', md: '6' },
@@ -22,7 +22,7 @@ export const pageSurface = css({
   borderWidth: { base: '[0]', md: 'hairline' },
   borderStyle: 'solid',
   borderColor: 'lightGreen.border',
-  borderRadius: { base: '0', md: '2xl' },
+  borderRadius: { base: 'square', md: '2xl' },
   shadow: { base: '[none]', md: 'card.default' },
   p: { base: '0', md: '4' },
 });

@@ -61,7 +61,7 @@ export const recommendationCheck = css({
   width: '5',
   height: '5',
   border: 'soft',
-  borderRadius: '2',
+  borderRadius: 'lg',
   fontSize: 'sm',
   '&[data-state="selected"], &[data-state="partial"]': {
     color: 'text.title',

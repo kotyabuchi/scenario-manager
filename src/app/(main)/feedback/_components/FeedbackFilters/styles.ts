@@ -59,7 +59,7 @@ const count = css({
   minW: '7',
   px: '2',
   py: '0.5',
-  borderRadius: '2',
+  borderRadius: 'lg',
   fontSize: 'xs',
   fontWeight: 'semibold',
   textAlign: 'center',

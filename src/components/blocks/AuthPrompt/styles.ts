@@ -17,7 +17,7 @@ export const content = css({
   overflowY: 'auto',
   bg: 'dialog.bg',
   borderTopRadius: '2xl',
-  borderBottomRadius: { base: '0', md: '2xl' },
+  borderBottomRadius: { base: 'square', md: '2xl' },
   shadow: 'dialog.default',
   outline: 'none',
   px: '6',

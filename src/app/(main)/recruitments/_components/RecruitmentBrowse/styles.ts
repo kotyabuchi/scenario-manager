@@ -68,7 +68,7 @@ export const browse_chip = css({
   py: '1',
   bg: 'chip.labelBg',
   boxShadow: 'sm',
-  borderRadius: '3',
+  borderRadius: 'xl',
   color: 'chip.labelText',
   fontWeight: 'semibold',
   textAlign: 'start',
@@ -109,7 +109,7 @@ export const browse_empty = cx(
     p: { base: '6', md: '10' },
     bg: 'card.bg',
     boxShadow: 'card.default',
-    borderRadius: '6',
+    borderRadius: '3xl',
   }),
 );
 

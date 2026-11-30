@@ -21,7 +21,7 @@ export const checkboxControl = cva({
   base: {
     width: '5',
     height: '5',
-    borderRadius: '1.5',
+    borderRadius: 'md',
     borderWidth: '[1.5px]',
     borderStyle: 'solid',
     display: 'flex',

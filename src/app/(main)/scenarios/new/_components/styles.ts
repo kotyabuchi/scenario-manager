@@ -9,7 +9,7 @@ import { css } from '@/styled-system/css';
 // フォームカード（maxW: 800px, overflow hidden でフッターの hr がカード端まで伸びる）
 export const form_card = css({
   bg: 'white',
-  borderRadius: '0',
+  borderRadius: 'square',
   shadow: '[none]',
   w: 'full',
   maxW: 'contentWidth.standard',

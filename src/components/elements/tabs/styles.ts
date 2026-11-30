@@ -28,7 +28,7 @@ export const tabsList = cva({
       },
       underline: {
         bg: 'transparent',
-        borderRadius: '0',
+        borderRadius: 'square',
         borderBottomWidth: 'thin',
         borderBottomStyle: 'solid',
         borderBottomColor: '[#E5E7EB]',
@@ -89,7 +89,7 @@ export const tabsTrigger = cva({
         py: '3',
         px: '4',
         height: 'auto',
-        borderRadius: '0',
+        borderRadius: 'square',
         _selected: {
           color: 'primary.500',
           bg: 'transparent',

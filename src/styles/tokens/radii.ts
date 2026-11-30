@@ -1,17 +1,10 @@
 import { defineTokens } from '@pandacss/dev';
 
 export const radii = defineTokens.radii({
-  0: { value: '0rem' },
-  0.5: { value: '0.125rem' },
-  1: { value: '0.25rem' },
-  1.5: { value: '0.375rem' },
-  2: { value: '0.5rem' },
-  2.5: { value: '0.625rem' },
-  3: { value: '0.75rem' },
-  3.5: { value: '0.875rem' },
-  4: { value: '1rem' },
-  4.5: { value: '1.125rem' },
-  5: { value: '1.25rem' },
-  6: { value: '1.5rem' },
-  7: { value: '1.75rem' },
+  square: { value: '0rem' },
+  'lg-plus': { value: '0.625rem' },
+  'xl-plus': { value: '0.875rem' },
+  '2xl-plus': { value: '1.125rem' },
+  '3xl-minus': { value: '1.25rem' },
+  '3xl-plus': { value: '1.75rem' },
 });

@@ -50,11 +50,11 @@ export const highlightKey = cva({
   base: {
     py: '0.5',
     bg: 'primary.subtle',
-    borderLeftRadius: '1',
-    borderRightRadius: '1',
+    borderLeftRadius: 'sm',
+    borderRightRadius: 'sm',
   },
   variants: {
-    hasValue: { true: { borderRightRadius: '0' } },
+    hasValue: { true: { borderRightRadius: 'square' } },
     tone: {
       include: { bg: 'primary.subtle' },
       exclude: { bg: 'neutral.tint' },
@@ -64,7 +64,7 @@ export const highlightKey = cva({
 });
 
 export const highlightValue = cva({
-  base: { py: '0.5', bg: 'bg.success', borderRightRadius: '1' },
+  base: { py: '0.5', bg: 'bg.success', borderRightRadius: 'sm' },
   variants: {
     tone: {
       include: { bg: 'bg.success' },
@@ -83,7 +83,7 @@ export const highlightValue = cva({
 const keycapStyle = {
   px: '1.5',
   py: '0.5',
-  borderRadius: '1.5',
+  borderRadius: 'md',
   fontFamily: 'body',
   fontWeight: 'medium',
   bg: 'bg.muted',
