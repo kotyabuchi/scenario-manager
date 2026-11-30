@@ -22,11 +22,11 @@ test.describe('ホームダッシュボード', () => {
     await expect(homePage.welcomeMessage).toBeVisible();
   });
 
-  test('「参加予定のセッション」セクションが表示される', async () => {
+  test('「予定されているセッション」セクションが表示される', async () => {
     await expect(homePage.upcomingSessionsHeading).toBeVisible();
   });
 
-  test('「新着シナリオ」セクションが表示される', async () => {
+  test('「新着おすすめシナリオ」セクションが表示される', async () => {
     await expect(homePage.newScenariosHeading).toBeVisible();
   });
 
@@ -34,6 +34,36 @@ test.describe('ホームダッシュボード', () => {
     // 「予定されているセッション」の「すべて見る」はセッション一覧への遷移
     const link = homePage.viewAllSessionsLink;
     await expect(link).toHaveAttribute('href', '/sessions');
+  });
+
+  test('「セッションを作成」と「シナリオを探す」の行き先が正しい', async () => {
+    await expect(homePage.createSessionLink).toHaveAttribute(
+      'href',
+      '/sessions/new',
+    );
+    await expect(homePage.findScenariosLink).toHaveAttribute(
+      'href',
+      '/scenarios',
+    );
+  });
+
+  test('「あなたの番」セクションが表示される', async () => {
+    // 件数は E2E ユーザーの卓の状況で変わるので、セクションがあることだけを見る
+    await expect(homePage.todoRegion).toBeVisible();
+  });
+
+  test('アクティビティをタブで絞り込める', async () => {
+    const tabs = homePage.activityRegion.getByRole('tab');
+    await expect(tabs).toHaveCount(3);
+
+    const sessionTab = homePage.activityRegion.getByRole('tab', {
+      name: 'セッション',
+    });
+    await sessionTab.click();
+    await expect(sessionTab).toHaveAttribute('aria-selected', 'true');
+    await expect(
+      homePage.activityRegion.getByRole('tab', { name: 'すべて' }),
+    ).toHaveAttribute('aria-selected', 'false');
   });
 
   test('アクセシビリティ違反がない', async ({ page }) => {

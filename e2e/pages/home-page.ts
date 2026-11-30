@@ -10,6 +10,10 @@ export class HomePage extends BasePage {
   readonly upcomingSessionsHeading: Locator;
   readonly newScenariosHeading: Locator;
   readonly viewAllSessionsLink: Locator;
+  readonly createSessionLink: Locator;
+  readonly findScenariosLink: Locator;
+  readonly todoRegion: Locator;
+  readonly activityRegion: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -25,6 +29,16 @@ export class HomePage extends BasePage {
     this.viewAllSessionsLink = page
       .getByRole('region', { name: '予定されているセッション' })
       .getByRole('link', { name: 'すべて見る' });
+    this.createSessionLink = page
+      .getByRole('region', { name: '予定されているセッション' })
+      .getByRole('link', { name: 'セッションを作成' });
+    this.findScenariosLink = page
+      .getByRole('region', { name: '新着おすすめシナリオ' })
+      .getByRole('link', { name: 'シナリオを探す' });
+    this.todoRegion = page.getByRole('region', { name: 'あなたの番' });
+    this.activityRegion = page.getByRole('region', {
+      name: '最近のアクティビティ',
+    });
   }
 
   async goto() {
