@@ -90,6 +90,34 @@ styles.ts の任意値 `'[...]'` が 922 件、semantic トークンが 252 個�
 - 足したトークンへの置き換えは、見た目が変わらない。
 - コミット（`refactor(styles): 足りないトークンを足し、生の値と生の色を置き換える`）
 
+## Batch 5b: Button のレシピを新デザインに合わせる（見た目が変わる）
+
+Batch 3a で、既存の radii の名前の間に入る値（`lg-plus` 10px・`xl-plus` 14px・`2xl-plus` 18px・`3xl-minus` 20px・`3xl-plus` 28px）が 31 か所に残った。分類すると、11 か所は共通部品（Button・Pill・Modal・Card）の手書きの写しで、そのうちボタンのものは「Button のレシピが新デザインのボタンの作りに合っていないので、画面側で手書きした」ことが原因だった（例: `ScenarioCompactPane` の `ghostButton`、`ScenarioDetailPanel` の `actions_button`）。中間の角丸の寄せ方（Batch 6）より先に、レシピを新デザインに合わせ、手書きのボタンをレシピに戻す。
+
+**新デザイン（画面モック全 10 枚で共通）と今のレシピの差**
+
+| 観点 | モック | 今のレシピ（`src/styles/recipes/button.ts`） |
+|---|---|---|
+| 角丸 | 高さに応じて大きくなる（40px→12px、44〜46px→14px、50px→16px）。アイコンのボタンは 10〜12px | どの大きさでも `lg`（8px） |
+| 高さ | 主ボタン 44・46・50px、補助 38〜46px、アイコン 36〜44px | sm 36 / md 44 / lg 48px |
+| 主ボタン | アクセント色の塗り・白い文字・太字 | solid primary（同じ） |
+| 補助（モックの `.ghost`） | 沈んだ面の色の塗り・線は透明。ホバーで明るい面と線が出る | 相当するものが無い。レシピの `ghost` は塗りなしでホバーは文字の色だけ（名前が同じで見た目が別物） |
+
+**決めること（推奨の案。確認してから着手する）**
+
+| 項目 | 推奨 | 理由 |
+|---|---|---|
+| 大きさと角丸 | 大きさのバリアントごとに角丸を持たせる。sm 40px→12px（`xl`）、md 44px→14px、lg 50px→16px（`2xl`）。14px は `button` の役割の名前で radii に足す（中間の値を名前で残さない） | モックの作り。ベースの `borderRadius: 'lg'` 1つでは表せない |
+| 補助ボタンの名前 | モックの `.ghost` を `variant="subtle"`（`status="secondary"`）の見た目にし、ホバーで線が出るようにする。今の `ghost`（塗りなし）は、文字だけのボタンとして残す | 名前の衝突を解く。`subtle` は「薄く塗る」で意味が合う |
+| 開いている間の見た目 | `subtle` に `_expanded` で primary の線を足す（絞り込みを開くボタンなど） | モックの縮めた一覧の「絞り込み」。開くボタンはほかの画面にもある |
+| アイコンのボタン | `IconButton` の大きさごとの角丸もモックに合わせる（36px→10px は `button` の名前の段に入れるか、`lg` 8px に寄せるかを画面で確かめて決める） | |
+
+**Step**
+- 5b-1: レシピ（`button.ts`）と `IconButton` を直し、Storybook の Button・IconButton の Story で全バリアントを確かめる。
+- 5b-2: 手書きのボタンをレシピに戻す。対象は少なくとも `ScenarioCompactPane` の `ghostButton`（絞り込み・閉じる・リセット）と `applyButton`、`ScenarioDetailPanel` の `actions_button`（上書きを外して `size="lg"`）、`ScenarioListPanel` の `loadMoreButton`、`sessions/new` の `form_scheduleRemoveButton`。素の `<button>` でボタンの見た目を手書きしている箇所は、着手時に洗い出す（一覧の行・カレンダーのマス・メニューなど、ボタンの見た目でないものは対象外）。
+- 5b-3: 角丸が変わる画面（Button を使っている全画面）を Storybook で確かめる。E2E は既定のセレクタ（role と名前）なので影響しない想定だが、全体を1回回す。
+- コミット（`style(ui): Button のレシピを新デザインのボタンに合わせ、手書きのボタンを戻す`）
+
 ## Batch 6: 近い値しか無い任意値を寄せる（見た目が変わる）
 
 - 176 件。13px の文字（→14px）、11px・10px の文字（→`labelSmall`）、spacing の 4.5・5.5（→4・5）、w・h の `280px`・`800px` など、lineHeight。領域別に3つに分ける。
