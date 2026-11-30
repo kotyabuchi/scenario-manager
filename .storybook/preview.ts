@@ -2,12 +2,35 @@ import '../src/app/globals.css';
 
 import { createElement } from 'react';
 import { Noto_Sans_JP } from 'next/font/google';
+import { sb } from 'storybook/test';
 import { MINIMAL_VIEWPORTS } from 'storybook/viewport';
 
 import { AgentationCanvas } from './AgentationCanvas';
 import { StoryQueryProvider } from './components/StoryQueryProvider';
 
 import type { Preview } from '@storybook/react';
+
+// 部品テストでは Storybook のビルド時変換が働かない。
+// import() の評価を避け、各テストの vi.mock に差し替えを任せる。
+if (typeof process === 'undefined' || process.env.VITEST !== 'true') {
+  sb.mock(import('../src/app/(auth)/logout/actions.ts'));
+  sb.mock(import('../src/app/(main)/feedback/actions.ts'));
+  sb.mock(import('../src/app/(main)/profile/actions.ts'));
+  sb.mock(import('../src/app/(main)/scenarios/[id]/actions.ts'));
+  sb.mock(import('../src/app/(main)/scenarios/import/actions.ts'));
+  sb.mock(import('../src/app/(main)/scenarios/new/actions.ts'));
+  sb.mock(import('../src/app/(main)/sessions/[id]/actions.ts'));
+  sb.mock(import('../src/app/(main)/sessions/[id]/applications/actions.ts'));
+  sb.mock(
+    import('../src/app/(main)/sessions/[id]/schedule/availability/actions.ts'),
+  );
+  sb.mock(
+    import('../src/app/(main)/sessions/[id]/schedule/confirm/actions.ts'),
+  );
+  sb.mock(import('../src/app/(main)/sessions/new/actions.ts'));
+  sb.mock(import('../src/components/blocks/FeedbackModal/actions.ts'));
+  sb.mock(import('../src/components/blocks/SignupModal/actions.ts'));
+}
 
 // Storybook は layout.tsx を通らないため、next/font の CSS 変数が注入されない。
 // アプリと同じ設定でフォントを読み込み、変数を全ストーリーに当てる。
