@@ -74,6 +74,20 @@ import { button } from '@/styled-system/recipes'
 <button className={button({ variant: 'primary', size: 'md' })}>
 ```
 
+## 別ファイルの値を `css()`・`cva()` に渡さない（必須）
+
+PandaCSS はコンポーネント側の `css()`・`cva()`・`sva()` をビルド時に静的に読み取って CSS を作る。**別のファイルから import した値（定数・オブジェクト）は追えない**ため、クラス名だけが付いて CSS が生成されない（画面では高さや角丸が効かず、DOM 上はクラスが付いて見えるので気づきにくい）。
+
+| 書き方 | 扱い |
+|---|---|
+| `css()`/`cva()` の中に値を直接書く、同じファイル内の定数を使う | OK |
+| `import { controlSizes } from '@/styles/control'` を `cva({ variants: { size: controlSizes } })` に渡す | **禁止**（CSS が生成されない） |
+| 複数の部品で共有したい大きさ・角丸・状態のスタイル | `src/styles/recipes/` の config recipe（`defineRecipe` / `defineSlotRecipe`）にする。config recipe は設定の読み込み時に評価されるので import した値が使える |
+| 型だけの import（`import type { ControlSize }`） | OK |
+
+- クラス名の文字列だけを確かめるテストでは、この不具合を拾えない。共有のスタイルを足したら、`pnpm exec panda cssgen --outfile <一時ファイル>` の出力に該当クラスの規則があるかを確かめる。
+- 2026-11 に Input・Textarea などが `@/styles/control` の値を `cva()` に渡し、検索欄の高さが 0 になって E2E が落ちた。
+
 ## トークンの活用
 
 - **トークンの確認にはPandaCSS MCPツールを使用する**（ファイル直読みより優先）
