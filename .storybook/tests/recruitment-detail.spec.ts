@@ -188,6 +188,47 @@ for (const width of [320, 390, 820, 1920]) {
   });
 }
 
+for (const width of [390, 1920]) {
+  test(`募集詳細の目次が表示幅に応じたスクロール先で動く ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 520 });
+    await openStory(page, 'pages-recruitments-一覧--detail-open');
+    const detail = page.getByRole('region', { name: 'セッション詳細' });
+    const detailViewport = detail.locator(
+      ':scope > div > [data-can-scroll-down]',
+    );
+    const participants = detail
+      .getByRole('navigation', { name: '目次' })
+      .getByRole('link', { name: '参加者' });
+    await participants.scrollIntoViewIfNeeded();
+    const pageTop = await page.evaluate(() => window.scrollY);
+    const detailTop = await detailViewport.evaluate(
+      (element) => element.scrollTop,
+    );
+    await participants.click();
+
+    if (width === 1920) {
+      const listViewport = page
+        .getByRole('region', { name: 'セッション一覧' })
+        .locator(
+          '[data-browse-panel="compact"] > div > [data-can-scroll-down]',
+        );
+      await expect(listViewport).toHaveCSS('overflow-y', 'auto');
+      await expect
+        .poll(() => detailViewport.evaluate((element) => element.scrollTop))
+        .toBeGreaterThan(detailTop);
+      expect(await page.evaluate(() => window.scrollY)).toBe(pageTop);
+    } else {
+      await expect
+        .poll(() => page.evaluate(() => window.scrollY))
+        .toBeGreaterThan(pageTop);
+      await expect(detailViewport).toHaveJSProperty('scrollTop', 0);
+    }
+    await expect(participants).toHaveAttribute('aria-current', 'location');
+  });
+}
+
 test('ログイン済みの未参加者が申請するとカードが承認待ちに切り替わる', async ({
   page,
 }) => {

@@ -58,8 +58,11 @@ for (const viewport of [
   }) => {
     await page.setViewportSize(viewport);
     await openPageStory(page, 'pages-sessions-一覧--detail-open');
-    const list = page.locator('section[aria-label="セッション一覧"]');
-    const detail = page.locator('section[aria-label="セッション詳細"]');
+    const list = page.getByRole('region', { name: 'セッション一覧' });
+    const detail = page.getByRole('region', { name: 'セッション詳細' });
+    const detailViewport = detail.locator(
+      ':scope > div > [data-can-scroll-down]',
+    );
     await expect(detail).toBeVisible();
     if (viewport.width > 1000) {
       await expect(list).toBeVisible();
@@ -67,17 +70,51 @@ for (const viewport of [
     } else {
       await expect(list).toBeHidden();
     }
-    const before = await page.evaluate(() => scrollY);
-    await detail
+    const timeline = detail
       .getByRole('navigation', { name: '目次' })
-      .getByRole('link', { name: 'タイムライン' })
-      .click();
-    await expect
-      .poll(() => detail.evaluate((element) => element.scrollTop))
-      .toBeGreaterThan(0);
-    expect(await page.evaluate(() => scrollY)).toBe(before);
+      .getByRole('link', { name: 'タイムライン' });
+    await timeline.scrollIntoViewIfNeeded();
+    const pageTop = await page.evaluate(() => window.scrollY);
+    const detailTop = await detailViewport.evaluate(
+      (element) => element.scrollTop,
+    );
+    await timeline.click();
+
+    if (viewport.width > 1000) {
+      await expect
+        .poll(() => detailViewport.evaluate((element) => element.scrollTop))
+        .toBeGreaterThan(detailTop);
+      expect(await page.evaluate(() => window.scrollY)).toBe(pageTop);
+    } else {
+      await expect
+        .poll(() => page.evaluate(() => window.scrollY))
+        .toBeGreaterThan(pageTop);
+      await expect(detailViewport).toHaveJSProperty('scrollTop', 0);
+    }
   });
 }
+
+test('スマホのセッション詳細では参加申請ボタンが下部ナビより上に収まる', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openPageStory(page, 'pages-sessions-詳細--as-guest');
+  const apply = page
+    .getByRole('region', { name: 'セッション詳細' })
+    .getByRole('button', { name: '参加申請', exact: true });
+  const bottomNav = page.getByRole('navigation', {
+    name: 'モバイルナビゲーション',
+  });
+  await expect(apply).toBeInViewport({ ratio: 1 });
+  const [applyBox, navBox] = await Promise.all([
+    apply.boundingBox(),
+    bottomNav.boundingBox(),
+  ]);
+  if (!applyBox || !navBox) {
+    throw new Error('参加申請ボタンまたは下部ナビが表示されていません');
+  }
+  expect(applyBox.y + applyBox.height).toBeLessThanOrEqual(navBox.y);
+});
 
 test('ゲストは実認証を開始せずログイン案内を開ける', async ({ page }) => {
   const authRequests: string[] = [];

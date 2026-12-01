@@ -32,6 +32,9 @@ const countSessionListRequests = (page: Page) => {
 const expectTwoPanes = async ({ listPane, detailPane }: SessionsPage) => {
   await expect(listPane).toBeVisible();
   await expect(detailPane).toBeVisible();
+  await expect(
+    detailPane.locator(':scope > div > [data-can-scroll-down]'),
+  ).toHaveCSS('overflow-y', 'auto');
 
   const listBox = await listPane.boundingBox();
   const detailBox = await detailPane.boundingBox();
@@ -171,6 +174,33 @@ test.describe('セッション一覧と詳細のルーティング', () => {
       }),
     ).toBeVisible();
     expect(getListRequestCount()).toBe(listRequestsBefore);
+  });
+
+  test('詳細から一覧へ戻ると一覧の viewport の位置とカードのフォーカスを復元する', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1360, height: 480 });
+    const { listPane, detailPane } = new SessionsPage(page);
+    const listViewport = listPane.locator(
+      '[data-browse-panel="list"] > div > [data-can-scroll-down]',
+    );
+    const card = listPane.getByRole('link', { name: firstSession.name });
+
+    await page.goto(listUrl);
+    await card.scrollIntoViewIfNeeded();
+    const listTop = await listViewport.evaluate((element) => element.scrollTop);
+    await card.click();
+    await expect(card).toHaveAttribute('aria-current', 'page');
+    await listViewport.evaluate((element, savedTop) => {
+      element.scrollTop = savedTop > 0 ? 0 : element.scrollHeight;
+    }, listTop);
+    await detailPane.getByRole('link', { name: '一覧に戻る' }).click();
+
+    await expect(page).toHaveURL(listUrl);
+    await expect(card).toBeFocused();
+    await expect
+      .poll(() => listViewport.evaluate((element) => element.scrollTop))
+      .toBeCloseTo(listTop, 0);
   });
 
   test('セッション履歴の詳細URLを直接開くと一覧と詳細が表示される', async ({

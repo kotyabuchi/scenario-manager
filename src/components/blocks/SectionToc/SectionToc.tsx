@@ -26,8 +26,6 @@ export type SectionTocProps = {
    * 現在地を外部制御する場合に指定。未指定なら IntersectionObserver で自動追従。
    */
   activeId?: string;
-  /** 既定の詳細 viewport やページスクロールを上書きする場合に指定 */
-  scrollContainerRef?: React.RefObject<HTMLElement | null> | undefined;
 };
 
 /**
@@ -43,7 +41,6 @@ export const SectionToc = ({
   appearance = 'default',
   ariaLabelledBy,
   activeId,
-  scrollContainerRef,
 }: SectionTocProps) => {
   const [autoActive, setAutoActive] = useState<string | undefined>(
     sections[0]?.id,
@@ -51,14 +48,12 @@ export const SectionToc = ({
   const active = activeId ?? autoActive;
   const detailScrollerRef = useTwoPaneDetailScroller();
   const getScrollRoot = useCallback(() => {
-    if (!isNil(scrollContainerRef)) return scrollContainerRef.current;
-
     const viewport = detailScrollerRef?.current;
     if (isNil(viewport)) return null;
 
     const { overflowY } = getComputedStyle(viewport);
     return overflowY === 'auto' || overflowY === 'scroll' ? viewport : null;
-  }, [detailScrollerRef, scrollContainerRef]);
+  }, [detailScrollerRef]);
 
   useEffect(() => {
     // 制御モード / セクションなし / IO 非対応環境では何もしない
@@ -73,9 +68,15 @@ export const SectionToc = ({
 
     let timer: ReturnType<typeof setTimeout> | undefined;
     let observer: IntersectionObserver | null = null;
+    let observedHeight: number | undefined;
     const updateObserver = () => {
       const root = getScrollRoot();
-      if (observer?.root === root) return;
+      const height =
+        root?.clientHeight ?? document.documentElement.clientHeight;
+      if (observer?.root === root && observedHeight === height) return;
+
+      // rootMargin の % は横幅基準なので、表示領域の上側 30% を高さから求める。
+      const bottomMargin = Math.round(height * -0.7);
 
       observer?.disconnect();
       clearTimeout(timer);
@@ -88,42 +89,42 @@ export const SectionToc = ({
             else visible.delete(target);
           }
 
-          // スクロールで通過するだけの区画を飛ばし、停止後に現在地を切り替える。
-          const next = elements.find((element) => visible.has(element))?.id;
+          // 上側の帯に入った区画のうち最後のものを現在地にする。末尾で上端まで届かない
+          // 区画も、帯に入れば前の区画に勝つ。通過するだけの区画は停止後まで切り替えない。
+          const next = elements.findLast((element) => visible.has(element))?.id;
           clearTimeout(timer);
           if (isNil(next)) return;
           timer = setTimeout(() => setAutoActive(next), 140);
         },
-        { root, rootMargin: '0px 0px -70% 0px', threshold: [0, 1] },
+        {
+          root,
+          rootMargin: `0px 0px ${bottomMargin}px 0px`,
+          threshold: [0, 1],
+        },
       );
       observer = nextObserver;
+      observedHeight = height;
       for (const el of elements) nextObserver.observe(el);
     };
 
     updateObserver();
     // コンテナクエリでスクロール領域が変わるため、viewport のサイズ変化を監視する。
-    const viewport = isNil(scrollContainerRef)
-      ? detailScrollerRef?.current
-      : null;
+    const viewport = detailScrollerRef?.current;
     let resizeObserver: ResizeObserver | undefined;
     if (!isNil(viewport) && typeof ResizeObserver !== 'undefined') {
       resizeObserver = new ResizeObserver(updateObserver);
       resizeObserver.observe(viewport);
     }
+    window.addEventListener('resize', updateObserver);
 
     return () => {
+      window.removeEventListener('resize', updateObserver);
       resizeObserver?.disconnect();
       observer?.disconnect();
       observer = null;
       clearTimeout(timer);
     };
-  }, [
-    sections,
-    activeId,
-    getScrollRoot,
-    detailScrollerRef,
-    scrollContainerRef,
-  ]);
+  }, [sections, activeId, getScrollRoot, detailScrollerRef]);
 
   if (sections.length === 0) return null;
 
@@ -140,9 +141,8 @@ export const SectionToc = ({
     }
 
     // 詳細では scrollIntoView と同じようにセクションのスクロール余白を保つ。
-    const marginTop = isNil(scrollContainerRef)
-      ? Number.parseFloat(getComputedStyle(el).scrollMarginTop) || 0
-      : 0;
+    const marginTop =
+      Number.parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
     root.scrollTo({
       top:
         root.scrollTop +

@@ -11,64 +11,46 @@ const openStory = async (page: Page, id: string) => {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
 };
 
-const story = 'pages-sessions-一覧-components-sessionworkspace--detail-open';
+test('PCでは一覧と詳細が独立してスクロールし、詳細の目次が現在地に追従する', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 480 });
+  await openStory(page, 'pages-sessions-一覧--detail-open');
+  const list = page.getByRole('region', { name: 'セッション一覧' });
+  const detail = page.getByRole('region', { name: 'セッション詳細' });
+  const listViewport = list.locator(
+    '[data-browse-panel="list"] > div > [data-can-scroll-down]',
+  );
+  const detailViewport = detail.locator(
+    ':scope > div > [data-can-scroll-down]',
+  );
+  const participants = detail
+    .getByRole('navigation', { name: '目次' })
+    .getByRole('link', { name: '参加者' });
 
-for (const viewport of [
-  { width: 1920, height: 1080 },
-  { width: 390, height: 844 },
-]) {
-  test(`${viewport.width}pxの詳細目次は詳細ペインだけをスクロールする`, async ({
-    page,
-  }) => {
-    await page.setViewportSize(viewport);
-    await openStory(page, story);
-    const list = page.locator('section[aria-label="セッション一覧"]');
-    const detail = page.locator('section[aria-label="セッション詳細"]');
-    await expect(detail).toBeVisible();
-    if (viewport.width > 1000) {
-      await expect(list).toBeVisible();
-      await expect(list.locator('a[aria-current="page"]')).toHaveCount(1);
-      const panes = await Promise.all([
-        list.boundingBox(),
-        detail.boundingBox(),
-      ]);
-      expect(panes[0]).not.toBeNull();
-      expect(panes[1]).not.toBeNull();
-      if (panes[0] && panes[1]) {
-        expect(Math.abs(panes[0].width - panes[1].width)).toBeLessThan(2);
-        expect(panes[0].x + panes[0].width).toBeLessThan(panes[1].x);
-      }
-      const cards = list.getByRole('link');
-      expect(await cards.count()).toBeGreaterThanOrEqual(2);
-      const first = await cards.nth(0).boundingBox();
-      const second = await cards.nth(1).boundingBox();
-      expect(first).not.toBeNull();
-      expect(second).not.toBeNull();
-      if (first && second) {
-        expect(Math.abs(first.y - second.y)).toBeLessThan(2);
-        expect(first.x + first.width).toBeLessThanOrEqual(second.x);
-      }
-    } else {
-      await expect(list).toBeHidden();
-    }
-    const before = await page.evaluate(() => window.scrollY);
-    const listBefore = await list.evaluate((element) => element.scrollTop);
-    await detail
-      .getByRole('navigation', { name: '目次' })
-      .getByRole('link', { name: 'タイムライン' })
-      .click();
-    await expect
-      .poll(() => detail.evaluate((element) => element.scrollTop))
-      .toBeGreaterThan(0);
-    expect(await page.evaluate(() => window.scrollY)).toBe(before);
-    expect(await list.evaluate((element) => element.scrollTop)).toBe(
-      listBefore,
-    );
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
-    ).toBeLessThanOrEqual(viewport.width + 1);
+  await expect(list.locator('a[aria-current="page"]')).toHaveCount(1);
+  await expect(listViewport).toHaveCSS('overflow-y', 'auto');
+  await expect(detailViewport).toHaveCSS('overflow-y', 'auto');
+  await participants.scrollIntoViewIfNeeded();
+  const detailTop = await detailViewport.evaluate(
+    (element) => element.scrollTop,
+  );
+  const pageTop = await page.evaluate(() => window.scrollY);
+  const listTop = await listViewport.evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+    return element.scrollTop;
   });
-}
+  expect(listTop).toBeGreaterThan(0);
+  await expect(detailViewport).toHaveJSProperty('scrollTop', detailTop);
+
+  await participants.click();
+  await expect
+    .poll(() => detailViewport.evaluate((element) => element.scrollTop))
+    .toBeGreaterThan(detailTop);
+  await expect(participants).toHaveAttribute('aria-current', 'location');
+  await expect(listViewport).toHaveJSProperty('scrollTop', listTop);
+  expect(await page.evaluate(() => window.scrollY)).toBe(pageTop);
+});
 
 test('複数日の日付と4種類の時刻を表示する', async ({ page }) => {
   await openStory(page, 'components-blocks-sessionschedule--multiple-dates');

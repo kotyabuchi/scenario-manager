@@ -2,7 +2,6 @@
 
 import { useOptimistic } from 'react';
 
-import { useSessionDetailScrollRef } from '../../_components/SessionBrowseShell/DetailScrollContext';
 import * as styles from '../styles';
 import { BasicInfoSection } from './BasicInfoSection';
 import { GMNotesSection } from './GMNotesSection';
@@ -17,7 +16,6 @@ import { ToolsSection } from './ToolsSection';
 import { SectionToc } from '@/components/blocks/SectionToc';
 import { SessionPhases } from '@/db/enum';
 
-import type { RefObject } from 'react';
 import type { Database } from '@/db/types';
 import type {
   ScenarioSystem,
@@ -38,7 +36,6 @@ type SessionDetailContentProps = {
   hasAvailabilitySubmission?: boolean;
   /** システム一覧（シナリオ検索モーダル用） */
   systems?: ScenarioSystem[];
-  scrollContainerRef?: RefObject<HTMLElement | null>;
 };
 
 export const SessionDetailContent = ({
@@ -49,9 +46,7 @@ export const SessionDetailContent = ({
   participantStatus,
   hasAvailabilitySubmission = false,
   systems = [],
-  scrollContainerRef,
 }: SessionDetailContentProps) => {
-  const detailScrollRef = useSessionDetailScrollRef();
   const [optimisticTitle, setOptimisticTitle] = useOptimistic(
     session.sessionName,
   );
@@ -133,7 +128,6 @@ export const SessionDetailContent = ({
                 sections={sections}
                 orientation="horizontal"
                 appearance="surfaceLinks"
-                scrollContainerRef={scrollContainerRef ?? detailScrollRef}
               />
             </div>
             <BasicInfoSection

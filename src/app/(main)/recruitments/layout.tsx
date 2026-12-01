@@ -1,5 +1,5 @@
-import { SessionBrowseShell } from '../sessions/_components/SessionBrowseShell/SessionBrowseShell';
 import { SessionPagePanel } from '../sessions/_components/SessionPagePanel';
+import { SessionShell } from '../sessions/_components/SessionShell';
 import { getAllSystems, getCurrentUserId } from '../sessions/adapter';
 import { RecruitmentBrowse } from './_components/RecruitmentBrowse';
 import { RECRUITMENT_PAGE_HEADING } from './_components/RecruitmentBrowse/recruitmentPageHeading';
@@ -21,7 +21,7 @@ export default async function RecruitmentsLayout({
   }
 
   return (
-    <SessionBrowseShell
+    <SessionShell
       basePath="/recruitments"
       list={
         systems.success ? (
@@ -34,6 +34,6 @@ export default async function RecruitmentsLayout({
       }
     >
       {children}
-    </SessionBrowseShell>
+    </SessionShell>
   );
 }

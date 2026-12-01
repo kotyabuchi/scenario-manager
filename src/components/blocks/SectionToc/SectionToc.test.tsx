@@ -1,4 +1,4 @@
-import { createRef } from 'react';
+import { useEffect } from 'react';
 import { composeStories } from '@storybook/react';
 import {
   act,
@@ -7,6 +7,7 @@ import {
   renderHook,
   screen,
 } from '@testing-library/react';
+import { isNil } from 'ramda';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useTwoPaneDetailScroller } from '../TwoPaneLayout';
@@ -132,37 +133,21 @@ describe('SectionToc', () => {
     expect(screen.queryByRole('tab')).not.toBeInTheDocument();
   });
 
-  it('明示した ref を詳細の viewport より優先する', () => {
-    const intersections = mockIntersections();
-    const computedStyle = document.createElement('div').style;
-    computedStyle.overflowY = 'auto';
-    vi.spyOn(window, 'getComputedStyle').mockReturnValue(computedStyle);
-    const ref = createRef<HTMLDivElement>();
-    render(
-      <DetailPane>
-        <div ref={ref}>
-          <SectionToc
-            sections={[{ id: 'pane-target', label: '対象' }]}
-            scrollContainerRef={ref}
-          />
-          <section id="pane-target">内容</section>
-        </div>
-      </DetailPane>,
-    );
-    const root = ref.current;
-    if (!(root instanceof HTMLElement)) throw new Error('ペインがありません');
-    root.scrollTo = vi.fn();
-    const viewport = getViewport(root);
-    viewport.scrollTo = vi.fn();
-
-    expect(intersections.mock.lastCall?.[1].root).toBe(root);
-    fireEvent.click(screen.getByRole('link', { name: '対象' }));
-    expect(root.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
-    expect(viewport.scrollTo).not.toHaveBeenCalled();
-  });
-
   it('詳細の viewport と window を切り替え、現在地もスクロール先に追従する', () => {
     vi.useFakeTimers();
+    // 他の要素の大きさを変えないよう、詳細の viewport だけに高さを与える。
+    let viewportHeight = 400;
+    const ViewportHeight = () => {
+      const scroller = useTwoPaneDetailScroller();
+      useEffect(() => {
+        const viewport = scroller?.current;
+        if (isNil(viewport)) throw new Error('詳細の viewport がありません');
+        Object.defineProperty(viewport, 'clientHeight', {
+          get: () => viewportHeight,
+        });
+      }, [scroller]);
+      return null;
+    };
     const intersections = mockIntersections();
     const resizes = vi.fn((_callback: () => void) => ({
       observe: vi.fn(),
@@ -174,6 +159,7 @@ describe('SectionToc', () => {
     vi.spyOn(window, 'getComputedStyle').mockReturnValue(computedStyle);
     render(
       <DetailPane>
+        <ViewportHeight />
         <SectionToc
           sections={[
             { id: 'first', label: '先頭' },
@@ -201,6 +187,9 @@ describe('SectionToc', () => {
     computedStyle.scrollMarginTop = '20px';
 
     expect(intersections.mock.lastCall?.[1].root).toBe(viewport);
+    expect(intersections.mock.lastCall?.[1].rootMargin).toBe(
+      '0px 0px -280px 0px',
+    );
     fireEvent.click(link);
     expect(viewport.scrollTo).toHaveBeenCalledWith({
       top: 20,
@@ -229,6 +218,45 @@ describe('SectionToc', () => {
     computedStyle.overflowY = 'scroll';
     updateObserver();
     expect(intersections.mock.lastCall?.[1].root).toBe(viewport);
+
+    viewportHeight = 500;
+    updateObserver();
+    expect(intersections.mock.lastCall?.[1].root).toBe(viewport);
+    expect(intersections.mock.lastCall?.[1].rootMargin).toBe(
+      '0px 0px -350px 0px',
+    );
+  });
+
+  it('上側の帯に複数の区画が入ったら、後ろの区画を現在地にする', () => {
+    vi.useFakeTimers();
+    const intersections = mockIntersections();
+    render(
+      <>
+        <SectionToc
+          sections={[
+            { id: 'about', label: '概要' },
+            { id: 'members', label: '参加者' },
+          ]}
+        />
+        <section id="about">概要の内容</section>
+        <section id="members">参加者の内容</section>
+      </>,
+    );
+
+    act(() => {
+      intersections.mock.lastCall?.[0]([
+        { target: screen.getByText('概要の内容'), isIntersecting: true },
+        { target: screen.getByText('参加者の内容'), isIntersecting: true },
+      ]);
+      vi.runOnlyPendingTimers();
+    });
+    expect(screen.getByRole('link', { name: '参加者' })).toHaveAttribute(
+      'aria-current',
+      'location',
+    );
+    expect(screen.getByRole('link', { name: '概要' })).not.toHaveAttribute(
+      'aria-current',
+    );
   });
 
   it('ペインの外では window で現在地を監視し、対象へスクロールする', () => {

@@ -10,7 +10,6 @@ import { RecruitmentMembers } from './RecruitmentMembers';
 import { RecruitmentSummary } from './RecruitmentSummary';
 import * as styles from './styles';
 
-import { useSessionDetailScrollRef } from '@/app/(main)/sessions/_components/SessionBrowseShell/DetailScrollContext';
 import { SessionDetailBackLink } from '@/app/(main)/sessions/[id]/_components/SessionDetailBackLink';
 import {
   BrowsePanel,
@@ -53,7 +52,6 @@ export const RecruitmentDetailContent = ({
   onApply,
   onCancel,
 }: RecruitmentDetailContentProps) => {
-  const scrollRef = useSessionDetailScrollRef();
   const isRecruiting = session.sessionPhase === SessionPhases.RECRUITING.value;
   const phase = SessionPhases[session.sessionPhase];
   const { keeper, scenario } = session;
@@ -142,11 +140,7 @@ export const RecruitmentDetailContent = ({
 
         <aside className={styles.aside} aria-label="募集の案内">
           {card}
-          <SectionToc
-            sections={tocSections}
-            scrollContainerRef={scrollRef}
-            appearance="rows"
-          />
+          <SectionToc sections={tocSections} appearance="rows" />
         </aside>
 
         <div className={styles.body} data-browse-panel-detail-body>

@@ -2,8 +2,8 @@ import { isNil } from 'ramda';
 
 import { HistoryTab } from '../_components/HistoryTab';
 import { LoginPrompt } from '../_components/LoginPrompt';
-import { SessionBrowseShell } from '../_components/SessionBrowseShell/SessionBrowseShell';
 import { SessionPagePanel } from '../_components/SessionPagePanel';
+import { SessionShell } from '../_components/SessionShell';
 import { getAllSystems, getCurrentUserId } from '../adapter';
 
 import { getAppLogger } from '@/lib/logger';
@@ -23,7 +23,7 @@ export default async function SessionHistoryLayout({
   }
 
   return (
-    <SessionBrowseShell
+    <SessionShell
       basePath="/sessions/history"
       list={
         isNil(userId) ? (
@@ -43,6 +43,6 @@ export default async function SessionHistoryLayout({
       }
     >
       {children}
-    </SessionBrowseShell>
+    </SessionShell>
   );
 }

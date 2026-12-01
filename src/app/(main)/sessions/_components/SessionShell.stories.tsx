@@ -1,25 +1,24 @@
-import { SessionPagePanel } from '../SessionPagePanel';
-import { SessionBrowseShell } from './SessionBrowseShell';
+import { SessionPagePanel } from './SessionPagePanel';
+import { SessionShell } from './SessionShell';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Pages/Sessions/一覧/Components/SessionBrowseShell',
-  component: SessionBrowseShell,
+  title: 'Pages/Sessions/一覧/Components/SessionShell',
+  component: SessionShell,
   parameters: {
     layout: 'fullscreen',
-    nextjs: { navigation: { pathname: '/recruitments' } },
+    nextjs: { appDirectory: true, navigation: { pathname: '/sessions' } },
   },
   args: {
-    basePath: '/recruitments',
+    basePath: '/sessions',
     list: (
-      <SessionPagePanel title="募集">
+      <SessionPagePanel title="セッション">
         <p>星降る夜の約束</p>
       </SessionPagePanel>
     ),
-    children: null,
   },
-} satisfies Meta<typeof SessionBrowseShell>;
+} satisfies Meta<typeof SessionShell>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -29,7 +28,7 @@ export const DetailOpen: Story = {
   args: { children: <h1>星降る夜の約束</h1> },
   parameters: {
     nextjs: {
-      navigation: { pathname: '/recruitments/01ARZ3NDEKTSV4RRFFQ69G5FAV' },
+      navigation: { pathname: '/sessions/01ARZ3NDEKTSV4RRFFQ69G5FAV' },
     },
   },
   globals: { viewport: { value: 'desktop1920', isRotated: false } },

@@ -1,8 +1,8 @@
 import { isNil } from 'ramda';
 
 import { LoginPrompt } from '../_components/LoginPrompt';
-import { SessionBrowseShell } from '../_components/SessionBrowseShell/SessionBrowseShell';
 import { SessionPagePanel } from '../_components/SessionPagePanel';
+import { SessionShell } from '../_components/SessionShell';
 import { UpcomingTab } from '../_components/UpcomingTab';
 import { getCurrentUserId } from '../adapter';
 
@@ -14,7 +14,7 @@ export default async function SessionsBrowseLayout({
   const userId = await getCurrentUserId();
 
   return (
-    <SessionBrowseShell
+    <SessionShell
       basePath="/sessions"
       list={
         isNil(userId) ? (
@@ -36,6 +36,6 @@ export default async function SessionsBrowseLayout({
       }
     >
       {children}
-    </SessionBrowseShell>
+    </SessionShell>
   );
 }

@@ -1,13 +1,11 @@
 import { isNil } from 'ramda';
 
 import { PageStoryFrame } from '../../../../../.storybook/components/PageStoryFrame';
-import { SessionBrowseShell } from '../_components/SessionBrowseShell/SessionBrowseShell';
+import { SessionShell } from '../_components/SessionShell';
 
 import type { ComponentProps } from 'react';
 
-type SessionBrowseStoryFrameProps = ComponentProps<
-  typeof SessionBrowseShell
-> & {
+type SessionBrowseStoryFrameProps = ComponentProps<typeof SessionShell> & {
   user: Exclude<ComponentProps<typeof PageStoryFrame>['user'], undefined>;
   searchParams?: ComponentProps<typeof PageStoryFrame>['searchParams'];
 };
@@ -24,8 +22,8 @@ export const SessionBrowseStoryFrame = ({
     user={user}
     {...(isNil(searchParams) ? {} : { searchParams })}
   >
-    <SessionBrowseShell basePath={basePath} list={list}>
+    <SessionShell basePath={basePath} list={list}>
       {children}
-    </SessionBrowseShell>
+    </SessionShell>
   </PageStoryFrame>
 );
