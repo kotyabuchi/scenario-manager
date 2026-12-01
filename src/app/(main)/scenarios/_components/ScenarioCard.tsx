@@ -30,6 +30,7 @@ export const ScenarioCard = ({
       className={`group ${styles.scenarioCard}`}
       prefetch={false}
       data-scenario-id={scenario.scenarioId}
+      // biome-ignore lint/plugin: DB 由来のシステム色を CSS 変数で注入する
       style={systemColorStyle(scenario.system.color)}
     >
       {/* サムネイル */}

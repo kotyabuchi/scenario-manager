@@ -375,7 +375,7 @@ export const systemBadge_insane = css({
   borderRadius: 'xl',
   fontSize: 'sm',
   fontWeight: 'medium',
-  bg: '[#F3E8FF]',
+  bg: 'purple.100',
   color: 'purple.600',
 });
 

@@ -49,6 +49,7 @@ export const ScenarioDetailHero = ({
         ) : (
           <div
             className={styles.hero_placeholder}
+            // biome-ignore lint/plugin: DB 由来のシステム色を CSS 変数で注入する
             style={systemColorStyle(system.color)}
           >
             <ImageSquare size={40} aria-hidden />

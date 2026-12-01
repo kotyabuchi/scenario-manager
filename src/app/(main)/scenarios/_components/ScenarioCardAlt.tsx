@@ -58,6 +58,7 @@ export const ScenarioCardAlt = ({
         ) : (
           <div
             className={styles.cardThumbnailPlaceholderWithTint}
+            // biome-ignore lint/plugin: DB 由来のシステム色を CSS 変数で注入する
             style={systemColorStyle(scenario.system.color)}
           >
             <ImageSquare className={styles.cardThumbnailPlaceholderIcon} />

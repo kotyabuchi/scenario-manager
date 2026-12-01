@@ -123,7 +123,7 @@ export const phaseOverview_stepCircle = cva({
         bg: 'primary.50',
         color: 'primary.default',
         borderColor: 'primary.default',
-        boxShadow: '[0_0_0_3px_rgba(34,197,94,0.08)]',
+        boxShadow: 'selectedHalo',
       },
       pending: {
         bg: 'white',
@@ -375,7 +375,7 @@ export const info_cardDecor = css({
   h: '35',
   borderRadius: 'full',
   background:
-    '[radial-gradient(circle_at_center, rgba(5,149,104,0.1), rgba(5,149,104,0))]',
+    '[radial-gradient(circle at center, color-mix(in oklch, token(colors.green.500) 10%, transparent), transparent)]',
   pointerEvents: 'none',
 });
 

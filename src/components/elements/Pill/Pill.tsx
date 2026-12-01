@@ -25,10 +25,11 @@ export type PillProps = {
   /** 追加クラス名 */
   className?: string | undefined;
   /**
-   * インラインスタイル。`tone="custom"` で CSS 変数（`--pill-bg` / `--pill-text`）を
-   * 注入する用途に限定する（データ駆動の動的色のみ）。
+   * `tone="custom"` の背景色・文字色・ドット色を上書きする CSS 変数。
    */
-  style?: React.CSSProperties | undefined;
+  style?:
+    | Partial<Record<'--pill-bg' | '--pill-text' | '--pill-dot', string>>
+    | undefined;
   /** テスト・識別用 */
   'data-testid'?: string | undefined;
 } & Pick<React.AriaAttributes, 'aria-hidden'>;
@@ -52,7 +53,12 @@ export const Pill = ({
   const classNames = `${styles.pill({ tone, size })} ${className ?? ''}`;
 
   return (
-    <span className={classNames} style={style} {...attributes}>
+    <span
+      className={classNames}
+      // biome-ignore lint/plugin: DB 由来のタグ色を CSS 変数で注入する
+      style={style as React.CSSProperties | undefined}
+      {...attributes}
+    >
       {dot && (
         <span data-testid="pill-dot" className={styles.pillDot({ tone })} />
       )}

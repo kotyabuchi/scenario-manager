@@ -308,6 +308,10 @@ export const semanticTokens = {
     xl: {
       value: '0 8px 16px {colors.overlay.15}',
     },
+    selectedHalo: {
+      value:
+        '0 0 0 3px color-mix(in oklch, {colors.green.500} 8%, transparent)',
+    },
 
     // ========================================
     // コンポーネント別シャドウ

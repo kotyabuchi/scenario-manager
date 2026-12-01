@@ -4,6 +4,8 @@ import { Pill } from '../Pill';
 
 import { deriveTagColors } from '@/lib/tagColor';
 
+import type { PillProps } from '../Pill';
+
 export type TagProps = {
   /** タグ名 */
   label: string;
@@ -45,10 +47,16 @@ export const Tag = ({ label, color, size = 'md', className }: TagProps) => {
   const style = {
     '--pill-bg': colors.bg,
     '--pill-text': colors.text,
-  } as React.CSSProperties;
+  } satisfies PillProps['style'];
 
   return (
-    <Pill tone="custom" size={size} style={style} className={className}>
+    <Pill
+      tone="custom"
+      size={size}
+      // biome-ignore lint/plugin: DB 由来のタグ色を CSS 変数で注入する
+      style={style}
+      className={className}
+    >
       {label}
     </Pill>
   );

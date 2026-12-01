@@ -74,7 +74,11 @@ export const DayTimeline = ({ date, members, blocks }: DayTimelineProps) => {
         // biome-ignore lint/a11y/noNoninteractiveTabindex: スクロール可能な領域にキーボードアクセスを提供
         tabIndex={0}
       >
-        <div className={styles.dayTimeline_chart} style={scaleStyle}>
+        <div
+          className={styles.dayTimeline_chart}
+          // biome-ignore lint/plugin: 実行時の目盛り数を CSS 変数で注入する
+          style={scaleStyle}
+        >
           <div aria-hidden="true" className={styles.dayTimeline_row}>
             <span className={styles.dayTimeline_rowLabel} />
             <div className={styles.dayTimeline_ticks}>
@@ -117,6 +121,7 @@ export const DayTimeline = ({ date, members, blocks }: DayTimelineProps) => {
                           role="img"
                           aria-label={label}
                           className={styles.dayTimeline_bar({ tone })}
+                          // biome-ignore lint/plugin: 実行時の位置と幅の割合を CSS 変数で注入する
                           style={position}
                         />
                       );

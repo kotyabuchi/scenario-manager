@@ -1,13 +1,36 @@
 import { defineConfig } from '@pandacss/dev';
+import { preset as pandaPreset } from '@pandacss/preset-panda';
 
 import customPreset from '@/styles/preset';
 import { toneThemes } from '@/styles/tokens/tone';
+
+const { colors, ...pandaTokens } = pandaPreset.theme?.tokens ?? {};
+const definedPandaTokens = Object.fromEntries(
+  Object.entries(pandaTokens).flatMap(([name, value]) =>
+    value === undefined ? [] : [[name, value]],
+  ),
+);
+// CSS のキーワードに対応するトークンは既存のテーマやスタイルで使う。
+const cssColorKeywords = Object.fromEntries(
+  Object.entries(colors ?? {}).filter(
+    ([name]) => name === 'current' || name === 'transparent',
+  ),
+);
 
 export default defineConfig({
   preflight: true,
   strictTokens: true,
   strictPropertyValues: true,
-  presets: ['@pandacss/preset-panda', customPreset],
+  presets: [
+    {
+      ...pandaPreset,
+      theme: {
+        ...pandaPreset.theme,
+        tokens: { ...definedPandaTokens, colors: cssColorKeywords },
+      },
+    },
+    customPreset,
+  ],
   include: ['./src/**/*.{js,jsx,ts,tsx}', './stories/**/*.{js,jsx,ts,tsx}'],
   jsxFramework: 'react', // or 'solid' or 'vue'
   outdir: 'styled-system',

@@ -80,6 +80,7 @@
     "@cloudflare/workers-types": "^4.20260127.0",
     "@opennextjs/cloudflare": "^1.14.9",
     "@pandacss/dev": "1.8.1",
+    "@pandacss/preset-panda": "1.8.1",
     "@playwright/test": "^1.57.0",
     "@storybook/addon-a11y": "10.2.3",
     "@storybook/nextjs-vite": "10.2.3",

@@ -6,7 +6,7 @@ import { css } from '@/styled-system/css';
 export const skeleton_baseAnimated = css({
   bg: 'gray.200',
   backgroundImage:
-    '[linear-gradient(90deg, #E5E7EB 0%, #F3F4F6 50%, #E5E7EB 100%)]',
+    '[linear-gradient(90deg, token(colors.gray.200) 0%, token(colors.gray.100) 50%, token(colors.gray.200) 100%)]',
   backgroundSize: '[200% 100%]',
   animationName: 'shimmer',
   animationDuration: 'loading',
@@ -78,7 +78,7 @@ export const skeleton_cardContainer = css({
   w: '60',
   bg: 'white',
   borderRadius: 'lg',
-  boxShadow: '[0 4px 16px rgba(0, 0, 0, 0.06)]',
+  boxShadow: 'card.default',
   overflow: 'hidden',
 });
 

@@ -56,7 +56,7 @@ export const tagsInputListError = css({
   borderRadius: 'md',
   borderWidth: 'hairline',
   borderStyle: 'solid',
-  borderColor: '[#D54443]',
+  borderColor: 'border.error',
   position: 'relative',
 });
 

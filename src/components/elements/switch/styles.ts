@@ -42,7 +42,7 @@ export const switchThumb = css({
   h: '5',
   borderRadius: 'lg-plus',
   bg: 'white',
-  boxShadow: '[0 1px 2px rgba(0, 0, 0, 0.12)]',
+  boxShadow: 'md',
   transitionProperty: 'common',
   transitionDuration: 'fast',
   _checked: {
