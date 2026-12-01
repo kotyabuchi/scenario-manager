@@ -163,19 +163,29 @@ test.describe('セッション一覧と詳細のルーティング', () => {
     const listViewport = listPane.locator(
       '[data-browse-panel="list"] > div > [data-can-scroll-down]',
     );
-    const card = listPane.getByRole('link', { name: firstSession.name });
+    const card = listPane
+      .getByRole('region', { name: '日程調整・募集中', exact: true })
+      .getByRole('link', { name: firstSession.name });
+    const group = listPane.getByRole('button', { name: /^募集中/ });
+    const groupedListUrl = `${listUrl}&group=recruiting`;
 
     await page.goto(listUrl);
+    await group.click();
+    await expect(page).toHaveURL(groupedListUrl);
     await card.scrollIntoViewIfNeeded();
     const listTop = await listViewport.evaluate((element) => element.scrollTop);
     await card.click();
+    await expect(page).toHaveURL(
+      `/sessions/${firstSession.id}?upcomingSort=created_desc&group=recruiting`,
+    );
     await expect(card).toHaveAttribute('aria-current', 'page');
     await listViewport.evaluate((element, savedTop) => {
       element.scrollTop = savedTop > 0 ? 0 : element.scrollHeight;
     }, listTop);
     await detailPane.getByRole('link', { name: '一覧に戻る' }).click();
 
-    await expect(page).toHaveURL(listUrl);
+    await expect(page).toHaveURL(groupedListUrl);
+    await expect(group).toHaveAttribute('aria-pressed', 'true');
     await expect(card).toBeFocused();
     await expect
       .poll(() => listViewport.evaluate((element) => element.scrollTop))

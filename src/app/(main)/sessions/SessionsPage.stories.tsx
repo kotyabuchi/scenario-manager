@@ -2,18 +2,14 @@ import { pageStoryUser } from '../../../../.storybook/components/PageStoryFrame'
 import { SessionBrowseStoryFrame } from './__mocks__/SessionBrowseStoryFrame';
 import { createMySession } from './__mocks__/sessionMocks';
 import { LoginPrompt } from './_components/LoginPrompt';
-import { SessionPagePanel } from './_components/SessionPagePanel';
-import { UpcomingTab } from './_components/UpcomingTab';
-import {
-  Empty as EmptyContent,
-  Loading as LoadingContent,
-} from './_components/UpcomingTab/UpcomingTab.stories';
+import { SessionsBrowse } from './_components/SessionsBrowse';
 import { SessionDetailContent } from './[id]/_components/SessionDetailContent';
 import { Default as DetailContent } from './[id]/_components/SessionDetailContent.stories';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 const selectedId = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
+const today = '2026-11-01';
 const scheduled = [
   createMySession({
     gameSessionId: selectedId,
@@ -48,13 +44,14 @@ const unscheduled = [
 
 const meta = {
   title: 'Pages/Sessions/一覧',
-  component: UpcomingTab,
+  component: SessionsBrowse,
   parameters: {
     layout: 'fullscreen',
     nextjs: { appDirectory: true, navigation: { pathname: '/sessions' } },
   },
   args: {
     viewerId: pageStoryUser.userId,
+    today,
     fetcher: async (input: Parameters<typeof fetch>[0]) => {
       const { pathname, searchParams } = new URL(
         String(input),
@@ -62,14 +59,29 @@ const meta = {
       );
       if (pathname === '/api/sessions/calendar') {
         return Response.json({
-          sessions: scheduledFirstPage,
-          unscheduledSessions: unscheduled,
+          sessions: scheduled.filter(({ scheduleDate }) =>
+            scheduleDate?.startsWith(
+              `${searchParams.get('year')}-${searchParams.get('month')?.padStart(2, '0')}`,
+            ),
+          ),
+          unscheduledSessions: [],
+        });
+      }
+      if (searchParams.get('mode') === 'next') {
+        return Response.json({
+          gameSessionId: selectedId,
+          sessionName: DetailContent.args.session.sessionName,
+          startsAt: '2026-11-01T20:00:00+09:00',
+          today,
         });
       }
       if (searchParams.get('group') === 'unscheduled') {
         return Response.json({
           sessions: unscheduled,
           totalCount: unscheduled.length,
+          recruitingCount: unscheduled.filter(
+            ({ sessionPhase }) => sessionPhase === 'RECRUITING',
+          ).length,
         });
       }
       const sessions =
@@ -88,18 +100,7 @@ const meta = {
           context.parameters.isGuest === true ? (
             <LoginPrompt message="参加予定を確認するにはログインが必要です" />
           ) : (
-            <SessionPagePanel
-              title="セッション"
-              description="参加・主催しているセッション"
-              createAction={{
-                href: '/sessions/new',
-                label: 'セッションを作成',
-                compactLabel: '新規作成',
-              }}
-              link={{ href: '/sessions/history', label: '過去のセッション' }}
-            >
-              <Story />
-            </SessionPagePanel>
+            <Story />
           )
         }
       >
@@ -117,7 +118,7 @@ const meta = {
     ),
   ],
   globals: { viewport: { value: 'desktop1920', isRotated: false } },
-} satisfies Meta<typeof UpcomingTab>;
+} satisfies Meta<typeof SessionsBrowse>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
@@ -130,8 +131,24 @@ export const DetailOpen: Story = {
     nextjs: { navigation: { pathname: `/sessions/${selectedId}` } },
   },
 };
-export const Empty: Story = EmptyContent;
-export const Loading: Story = LoadingContent;
+export const Empty: Story = {
+  args: {
+    fetcher: async (input) => {
+      const { pathname, searchParams } = new URL(
+        String(input),
+        'http://storybook.local',
+      );
+      if (pathname === '/api/sessions/calendar') {
+        return Response.json({ sessions: [], unscheduledSessions: [] });
+      }
+      if (searchParams.get('mode') === 'next') return Response.json(null);
+      return Response.json({ sessions: [], totalCount: 0, recruitingCount: 0 });
+    },
+  },
+};
+export const Loading: Story = {
+  args: { fetcher: () => new Promise<Response>(() => {}) },
+};
 export const Failed: Story = {
   args: {
     fetcher: async (input) => {

@@ -17,12 +17,21 @@ const shellProps = {
   listLabel: '投稿一覧',
   detailLabel: '投稿詳細',
   list: (
-    <a
-      href={`${DETAIL_PATH}?sort=new`}
-      onClick={(event) => event.preventDefault()}
-    >
-      検索結果
-    </a>
+    <>
+      <a
+        href={`${DETAIL_PATH}?sort=new`}
+        data-list-return-source="featured"
+        onClick={(event) => event.preventDefault()}
+      >
+        注目の投稿
+      </a>
+      <a
+        href={`${DETAIL_PATH}?sort=new`}
+        onClick={(event) => event.preventDefault()}
+      >
+        検索結果
+      </a>
+    </>
   ),
   listReturnPosition: {
     isDetailHref: (pathname) => pathname === DETAIL_PATH,
@@ -76,7 +85,10 @@ describe('TwoPaneShell', () => {
     expect(viewport?.parentElement).toHaveClass(styles.detailScrollArea);
   });
 
-  it('詳細への遷移で一覧を保持し、戻ったらスクロール位置とフォーカスを復元する', () => {
+  it.each([
+    '検索結果',
+    '注目の投稿',
+  ])('詳細から一覧に戻ると %s にフォーカスを戻す', (name) => {
     vi.useFakeTimers({
       toFake: ['requestAnimationFrame', 'cancelAnimationFrame'],
     });
@@ -85,7 +97,7 @@ describe('TwoPaneShell', () => {
       { wrapper: Provider },
     );
     const listPane = screen.getByRole('region', { name: '投稿一覧' });
-    const listLink = screen.getByRole('link', { name: '検索結果' });
+    const listLink = screen.getByRole('link', { name });
     listPane.scrollTop = 120;
     fireEvent.click(listLink);
 

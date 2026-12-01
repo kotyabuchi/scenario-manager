@@ -1,6 +1,7 @@
 'use client';
 
 import { FadersHorizontal } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
@@ -13,7 +14,7 @@ import type { ReactNode } from 'react';
 
 type FilterSheetProps = {
   activeFilterCount: number;
-  totalCount: number;
+  totalCount: number | undefined;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   footerAction?: ReactNode;
@@ -63,7 +64,7 @@ export const FilterSheet = ({
             size="sm"
             onClick={() => onOpenChange(false)}
           >
-            {totalCount}件を表示
+            {isNil(totalCount) ? '一覧に戻る' : `${totalCount}件を表示`}
           </Button>
         </>
       }

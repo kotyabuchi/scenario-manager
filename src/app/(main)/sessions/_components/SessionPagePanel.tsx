@@ -1,8 +1,7 @@
 'use client';
 
 import { useId } from 'react';
-import { ArrowRight, Plus } from '@phosphor-icons/react/ssr';
-import Link from 'next/link';
+import { Plus } from '@phosphor-icons/react/ssr';
 
 import * as styles from './SessionPagePanel/styles';
 
@@ -22,14 +21,12 @@ export const SessionPagePanel = ({
   description,
   headingAction,
   createAction,
-  link,
   children,
 }: PropsWithChildren<{
   title: string;
   description?: string;
   headingAction?: ReactNode;
   createAction?: { href: Route; label: string; compactLabel: string };
-  link?: { href: Route; label: string };
 }>) => {
   const titleId = useId();
   const { isDetailOpen } = useTwoPaneState();
@@ -62,17 +59,7 @@ export const SessionPagePanel = ({
             ) : null
           }
         />
-        <div className={styles.page_results}>
-          {link ? (
-            <div className={styles.page_history}>
-              <Link href={link.href} className={styles.page_historyLink}>
-                {link.label}
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            </div>
-          ) : null}
-          {children}
-        </div>
+        <div className={styles.page_results}>{children}</div>
       </div>
     </BrowsePanel>
   );

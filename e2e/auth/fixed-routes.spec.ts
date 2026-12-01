@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import { ImportPage } from '../pages/import-page';
 import { ScenariosPage } from '../pages/scenarios-page';
+import { SessionsPage } from '../pages/sessions-page';
 
 test.describe('シナリオの固定ルート', () => {
   test('シナリオ一覧の登録ダイアログから手動入力ページを開ける', async ({
@@ -70,11 +71,9 @@ test.describe('セッションの固定ルート', () => {
   });
 
   test('セッション一覧から過去のセッションを開ける', async ({ page }) => {
-    await page.goto('/sessions');
-    await page
-      .getByRole('link', { name: '過去のセッション', exact: true })
-      .filter({ visible: true })
-      .click();
+    const sessions = new SessionsPage(page);
+    await sessions.gotoPersonal('upcoming');
+    await (await sessions.showHistoryLink()).click();
 
     await expect(page).toHaveURL(/\/sessions\/history$/);
     await expect(

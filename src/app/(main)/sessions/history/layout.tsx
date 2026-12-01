@@ -6,6 +6,7 @@ import { SessionPagePanel } from '../_components/SessionPagePanel';
 import { SessionShell } from '../_components/SessionShell';
 import { getAllSystems, getCurrentUserId } from '../adapter';
 
+import { LinkButton } from '@/components/elements/link-button';
 import { getAppLogger } from '@/lib/logger';
 
 import type { PropsWithChildren } from 'react';
@@ -31,7 +32,11 @@ export default async function SessionHistoryLayout({
         ) : (
           <SessionPagePanel
             title="セッション履歴"
-            link={{ href: '/sessions', label: 'セッション一覧に戻る' }}
+            headingAction={
+              <LinkButton href="/sessions" variant="ghost" size="sm">
+                セッション一覧に戻る
+              </LinkButton>
+            }
           >
             {systems.success ? (
               <HistoryTab viewerId={userId} systems={systems.data} />

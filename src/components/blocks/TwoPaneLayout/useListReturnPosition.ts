@@ -10,6 +10,8 @@ import type { MouseEvent, RefObject } from 'react';
 type ListReturnPosition = {
   listUrl: string;
   targetPath: string;
+  /** 同じ詳細を開くリンクが一覧に複数あるときに識別する。 */
+  targetSource?: string | undefined;
   scrollTop: number;
 };
 
@@ -102,7 +104,8 @@ export const useListReturnPosition = ({
       ).find(
         (link) =>
           link.origin === window.location.origin &&
-          link.pathname === position.targetPath,
+          link.pathname === position.targetPath &&
+          link.dataset.listReturnSource === position.targetSource,
       );
       // 追加取得されたカードが再描画されるまで待つ。
       if (isNil(target) && performance.now() - startedAt < WAIT_FOR_LINK_MS) {
@@ -154,6 +157,7 @@ export const useListReturnPosition = ({
         store.set(listReturnPositionAtom, {
           ...position,
           targetPath: link.pathname,
+          targetSource: link.dataset.listReturnSource,
         });
       }
       return;
@@ -170,9 +174,11 @@ export const useListReturnPosition = ({
       return;
     }
     const scroller = getScroller();
+    const targetSource = link.dataset.listReturnSource;
     store.set(listReturnPositionAtom, {
       listUrl: listUrlKey(current),
       targetPath: link.pathname,
+      ...(targetSource ? { targetSource } : {}),
       scrollTop:
         scroller instanceof HTMLElement ? scroller.scrollTop : scroller.scrollY,
     });

@@ -83,6 +83,16 @@ export class SessionsPage extends BasePage {
     await this.navigate(view === 'history' ? '/sessions/history' : '/sessions');
   }
 
+  /** 狭い画面ではシートを開いて履歴リンクを表示する。 */
+  async showHistoryLink() {
+    const link = this.page
+      .getByRole('link', { name: '過去のセッション', exact: true })
+      .filter({ visible: true });
+    await link.or(this.filterButton).first().waitFor({ state: 'visible' });
+    if (await this.filterButton.isVisible()) await this.filterButton.click();
+    return link;
+  }
+
   /** 常設パネルかシートでキーワードを確定する */
   async search(keyword: string) {
     await this.filters.or(this.filterButton).waitFor({ state: 'visible' });

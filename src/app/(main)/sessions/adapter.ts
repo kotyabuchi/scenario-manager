@@ -1,6 +1,10 @@
 import { isNil } from 'ramda';
 
-import { getCalendarBlockDays, getCalendarRange } from './calendarRange';
+import {
+  getCalendarBlockDays,
+  getCalendarRange,
+  isCalendarMonthInRange,
+} from './calendarRange';
 import { countConfirmedParticipants } from './participantCount';
 import { PUBLIC_SEARCH_PHASES } from './publicSearchPhases';
 import { getSessionCardActionLabel } from './sessionCardAction';
@@ -39,6 +43,7 @@ import type {
   SearchResult,
   StatusFilterValue,
   UpcomingSession,
+  UpcomingSessionPage,
   UpcomingSortOption,
 } from './interface';
 
@@ -467,23 +472,42 @@ const getScopedSessionPage = async (
     }
     return query.order('game_session_id', { ascending: true });
   };
-  type Rows = QueryData<ReturnType<typeof makeQuery>>;
-  const rows: Rows = [];
-  let totalCount = 0;
-  const needed = offset + limit;
-  for (const ids of chunkIds(sessionIds)) {
-    let countQuery = supabase
+  const makeCountQuery = (ids: string[]) => {
+    const query = supabase
       .from('game_sessions')
       .select('game_session_id', { count: 'exact', head: true })
       .in('game_session_id', ids)
       .in('session_phase', targetPhases);
-    if (group === 'scheduled')
-      countQuery = countQuery.not('schedule_date', 'is', null);
-    if (group === 'unscheduled')
-      countQuery = countQuery.is('schedule_date', null);
-    const { count, error: countError } = await countQuery;
+    if (group === 'scheduled') return query.not('schedule_date', 'is', null);
+    if (group === 'unscheduled') return query.is('schedule_date', null);
+    return query;
+  };
+
+  type Rows = QueryData<ReturnType<typeof makeQuery>>;
+  const rows: Rows = [];
+  const includeRecruitingCount = group === 'unscheduled';
+  let totalCount = 0;
+  let recruitingCount = 0;
+  const needed = offset + limit;
+  for (const ids of chunkIds(sessionIds)) {
+    const countQuery = makeCountQuery(ids);
+    // 日程未確定は募集中とそれ以外の件数をページとは独立して数える。
+    const [other, recruiting] = await Promise.all([
+      includeRecruitingCount
+        ? countQuery.neq('session_phase', SessionPhases.RECRUITING.value)
+        : countQuery,
+      includeRecruitingCount
+        ? makeCountQuery(ids).eq(
+            'session_phase',
+            SessionPhases.RECRUITING.value,
+          )
+        : null,
+    ]);
+    const countError = other.error ?? recruiting?.error;
     if (countError) return err(new Error(countError.message));
-    totalCount += count ?? 0;
+    const recruitingInChunk = recruiting?.count ?? 0;
+    recruitingCount += recruitingInChunk;
+    totalCount += (other.count ?? 0) + recruitingInChunk;
     for (let start = 0; start < needed; start += SCOPE_PAGE_SIZE) {
       const end = Math.min(start + SCOPE_PAGE_SIZE, needed) - 1;
       const { data, error } = await makeQuery(ids).range(start, end);
@@ -520,7 +544,11 @@ const getScopedSessionPage = async (
         participants.map(camelCaseKeys),
       ),
     }));
-  return ok({ sessions, totalCount });
+  return ok({
+    sessions,
+    totalCount,
+    ...(includeRecruitingCount ? { recruitingCount } : {}),
+  });
 };
 
 export const getUpcomingSessions = async (
@@ -529,7 +557,7 @@ export const getUpcomingSessions = async (
   limit = 20,
   offset = 0,
   group: 'scheduled' | 'unscheduled' | 'all' = 'all',
-): Promise<Result<SearchResult<UpcomingSession>>> => {
+): Promise<Result<UpcomingSessionPage>> => {
   try {
     const supabase = await createDbClient();
 
@@ -539,7 +567,12 @@ export const getUpcomingSessions = async (
     const sessionIds = [
       ...new Set([...hostIds, ...userSessions.map((s) => s.session_id)]),
     ];
-    if (sessionIds.length === 0) return ok({ sessions: [], totalCount: 0 });
+    if (sessionIds.length === 0)
+      return ok({
+        sessions: [],
+        totalCount: 0,
+        ...(group === 'unscheduled' ? { recruitingCount: 0 } : {}),
+      });
     const membershipBySession = new Map(
       userSessions.map((participant) => [participant.session_id, participant]),
     );
@@ -555,7 +588,7 @@ export const getUpcomingSessions = async (
       offset,
     );
     if (!pageResult.success) return pageResult;
-    const { sessions: pageSessions, totalCount } = pageResult.data;
+    const { sessions: pageSessions, ...counts } = pageResult.data;
     const pageIds = pageSessions.map((session) => session.gameSessionId);
     const [blocksResult, actionData] = await Promise.all([
       getScheduleBlocks(supabase, pageIds),
@@ -591,7 +624,7 @@ export const getUpcomingSessions = async (
       };
     });
 
-    return ok({ sessions, totalCount });
+    return ok({ sessions, ...counts });
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }
@@ -763,14 +796,7 @@ export const getCalendarSessions = async (
   month: number,
 ): Promise<Result<CalendarData>> => {
   try {
-    if (
-      !Number.isInteger(year) ||
-      year < 1900 ||
-      year > 2100 ||
-      !Number.isInteger(month) ||
-      month < 1 ||
-      month > 12
-    ) {
+    if (!isCalendarMonthInRange(year, month)) {
       return err(new Error('表示月が不正です'));
     }
     const supabase = await createDbClient();

@@ -11,6 +11,8 @@ import { SessionPagePanel } from '../_components/SessionPagePanel';
 import { SessionDetailContent } from '../[id]/_components/SessionDetailContent';
 import { Completed as DetailContent } from '../[id]/_components/SessionDetailContent.stories';
 
+import { LinkButton } from '@/components/elements/link-button';
+
 import type { Meta, StoryObj } from '@storybook/react';
 
 const selectedId = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
@@ -37,7 +39,11 @@ const meta = {
           ) : (
             <SessionPagePanel
               title="セッション履歴"
-              link={{ href: '/sessions', label: 'セッション一覧に戻る' }}
+              headingAction={
+                <LinkButton href="/sessions" variant="ghost" size="sm">
+                  セッション一覧に戻る
+                </LinkButton>
+              }
             >
               <Story />
             </SessionPagePanel>

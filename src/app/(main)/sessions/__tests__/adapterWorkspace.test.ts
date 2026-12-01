@@ -402,6 +402,7 @@ describe('セッション一覧の取得契約', () => {
     });
     expect(unscheduled.success && unscheduled.data).toMatchObject({
       totalCount: 2,
+      recruitingCount: 2,
       sessions: [
         {
           gameSessionId: 'c',
@@ -467,7 +468,8 @@ describe('セッション一覧の取得契約', () => {
       const created = [1, 100, 200].includes(index)
         ? '2027-01-01'
         : '2026-01-01';
-      return session(id, 'RECRUITING', date, true, created);
+      const phase = index === 101 ? 'PREPARATION' : 'RECRUITING';
+      return session(id, phase, date, true, created);
     });
     // 主催と参加の重複はチャンクを増やさない。
     data.session_participants = [participant('s100')];
@@ -498,6 +500,7 @@ describe('セッション一覧の取得契約', () => {
     });
     expect(undated.success && undated.data).toMatchObject({
       totalCount: 3,
+      recruitingCount: 2,
       sessions: [{ gameSessionId: 's101' }, { gameSessionId: 's202' }],
     });
     expect(created.success && created.data).toMatchObject({
@@ -510,6 +513,16 @@ describe('セッション一覧の取得契約', () => {
         call.selection.includes('participants:session_participants'),
     );
     expect(pageCalls).toHaveLength(9);
+    const undatedCounts = calls.filter(
+      (call) =>
+        call.table === 'game_sessions' &&
+        call.selection === 'game_session_id' &&
+        call.filters.some(
+          ([op, column]) => op === 'is' && column === 'schedule_date',
+        ),
+    );
+    expect(undatedCounts).toHaveLength(6);
+    expect(undatedCounts.every((call) => call.range === undefined)).toBe(true);
     expect(
       pageCalls.every((call) => call.range?.[0] === 0 && call.range?.[1] === 2),
     ).toBe(true);

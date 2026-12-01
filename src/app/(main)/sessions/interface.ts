@@ -189,6 +189,11 @@ type SearchResult<T> = {
   totalCount: number;
 };
 
+/** 日程未確定のページでは、同じ範囲に含まれる募集中の総数も返す。 */
+type UpcomingSessionPage = SearchResult<UpcomingSession> & {
+  recruitingCount?: number;
+};
+
 // 公開卓検索結果
 type PublicSearchResult = SearchResult<PublicSession>;
 
@@ -224,6 +229,7 @@ export type {
   MySessionWithRole,
   NextUpcomingSession,
   UpcomingSession,
+  UpcomingSessionPage,
   PublicSession,
   TabType,
   ViewType,

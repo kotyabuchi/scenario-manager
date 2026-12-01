@@ -21,6 +21,8 @@ type MiniCalendarProps = {
   onNextMonth?: (() => void) | undefined;
   /** 日付リンクの行き先を返す。省略すると日付のみ表示する */
   getDateHref?: (date: string) => LinkProps<string>['href'];
+  /** 日付リンクから遷移するときに呼ぶ */
+  onDateNavigate?: (() => void) | undefined;
 };
 
 const DAY_LABELS = ['月', '火', '水', '木', '金', '土', '日'];
@@ -35,6 +37,7 @@ export const MiniCalendar = ({
   onPreviousMonth,
   onNextMonth,
   getDateHref,
+  onDateNavigate,
 }: MiniCalendarProps) => {
   const monthHeadingId = useId();
 
@@ -147,6 +150,9 @@ export const MiniCalendar = ({
                         <Link
                           href={href}
                           prefetch={false}
+                          {...(onDateNavigate
+                            ? { onNavigate: onDateNavigate }
+                            : {})}
                           className={styles.calendar_dayLink}
                         >
                           {cellContent}

@@ -72,6 +72,12 @@ export const upcomingSearchParamsParsers = {
   view: parseAsStringLiteral(['list', 'calendar'] as const).withDefault('list'),
   month: parseAsString,
   day: parseAsString,
+  group: parseAsStringLiteral([
+    'all',
+    'scheduled',
+    'adjusting',
+    'recruiting',
+  ] as const).withDefault('all'),
 };
 
 export const serializeUpcomingSearchParams = createSerializer(

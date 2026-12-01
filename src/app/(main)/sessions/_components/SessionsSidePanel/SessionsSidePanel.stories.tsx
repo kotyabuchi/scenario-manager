@@ -1,0 +1,74 @@
+import { fn } from '@storybook/test';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+
+import { SessionsSidePanel } from './SessionsSidePanel';
+import * as styles from './styles';
+
+import type { Meta, StoryObj } from '@storybook/react';
+
+const meta = {
+  title: 'Pages/Sessions/一覧/Components/SessionsSidePanel',
+  component: SessionsSidePanel,
+  parameters: { layout: 'padded' },
+  decorators: [
+    (Story) => (
+      <NuqsTestingAdapter hasMemory>
+        <div className={styles.storyFrame}>
+          <Story />
+        </div>
+      </NuqsTestingAdapter>
+    ),
+  ],
+  args: {
+    counts: { all: 6, scheduled: 3, adjusting: 2, recruiting: 1 },
+    nextSession: {
+      gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+      sessionName: '星降る夜の約束',
+      startsAt: '2026-11-08T20:00:00+09:00',
+      today: '2026-11-01',
+    },
+    month: '2026-11',
+    today: '2026-11-01',
+    markedDates: ['2026-11-08', '2026-11-21'],
+    onPreviousMonth: fn(),
+    onNextMonth: fn(),
+  },
+} satisfies Meta<typeof SessionsSidePanel>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};
+
+export const Empty: Story = {
+  args: {
+    counts: { all: 0, scheduled: 0, adjusting: 0, recruiting: 0 },
+    nextSession: null,
+    markedDates: [],
+  },
+};
+
+export const Loading: Story = {
+  args: {
+    counts: {
+      all: undefined,
+      scheduled: undefined,
+      adjusting: undefined,
+      recruiting: undefined,
+    },
+    nextSession: undefined,
+    markedDates: [],
+  },
+};
+
+export const Failed: Story = {
+  args: {
+    ...Loading.args,
+    isNextSessionError: true,
+    isCalendarError: true,
+  },
+};
+
+export const Sheet: Story = {
+  args: { variant: 'sheet' },
+};

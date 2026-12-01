@@ -9,23 +9,6 @@ export const page_createLabel = css({
 export const page_compactLabel = css({
   display: { base: 'inline', md: 'none' },
 });
-export const page_history = css({
-  display: 'flex',
-  justifyContent: 'flex-end',
-  mb: '4',
-});
-export const page_historyLink = css({
-  display: 'inline-flex',
-  gap: '2',
-  alignItems: 'center',
-  minH: '9',
-  fontSize: 'sm',
-  color: 'primary.text',
-  textDecoration: 'underline',
-  textUnderlineOffset: '4px',
-  _hover: { color: 'primary.hover' },
-  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
-});
 export const page_content = css({
   display: 'flex',
   flexDirection: 'column',

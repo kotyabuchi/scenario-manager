@@ -37,7 +37,7 @@ describe('一覧のURL', () => {
   it.each([
     [
       '/sessions',
-      'upcomingSort=date_desc&view=calendar&month=2026-11&day=2026-11-28',
+      'upcomingSort=date_desc&view=calendar&month=2026-11&day=2026-11-28&group=adjusting',
     ],
     [
       '/recruitments',
@@ -78,7 +78,7 @@ describe('一覧のURL', () => {
 
 describe('操作サブページの復帰先', () => {
   it.each([
-    ['/sessions', 'upcomingSort=date_desc&view=calendar'],
+    ['/sessions', 'upcomingSort=date_desc&view=calendar&group=recruiting'],
     ['/recruitments', 'q=A%26B&publicSort=date_asc'],
     ['/sessions/history', 'roles=player&historySort=date_asc'],
   ])('%s の詳細と元一覧の条件を維持する', (path, query) => {

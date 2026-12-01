@@ -18,7 +18,7 @@ import type {
   RoleFilterValue,
   SearchResult,
   StatusFilterValue,
-  UpcomingSession,
+  UpcomingSessionPage,
   UpcomingSortOption,
 } from './interface';
 import type { PublicSearchPhase } from './publicSearchPhases';
@@ -140,7 +140,7 @@ const fetchSessionData = async <T>(
 };
 
 const sessionListQueryOptions = <
-  T,
+  TPage extends SearchResult<unknown>,
   TKey extends readonly [string, string, string | null, ...unknown[]],
 >(
   queryKey: TKey,
@@ -150,7 +150,7 @@ const sessionListQueryOptions = <
   infiniteQueryOptions({
     queryKey,
     queryFn: ({ pageParam, signal }) =>
-      fetchSessionData<SearchResult<T>>(buildUrl(pageParam), signal, fetcher),
+      fetchSessionData<TPage>(buildUrl(pageParam), signal, fetcher),
     initialPageParam: 0,
     getNextPageParam: (lastPage, pages, lastOffset) => {
       const loadedCount = pages.reduce(
@@ -173,7 +173,7 @@ export const upcomingListQueryOptions = (
   fetcher: typeof fetch = fetch,
 ) => {
   const queryKey = sessionListKeys.upcoming(viewerId, sort, group);
-  return sessionListQueryOptions<UpcomingSession, typeof queryKey>(
+  return sessionListQueryOptions<UpcomingSessionPage, typeof queryKey>(
     queryKey,
     (offset) => buildUpcomingListUrl(sort, group, offset),
     fetcher,
@@ -187,7 +187,7 @@ export const publicListQueryOptions = (
   fetcher: typeof fetch = fetch,
 ) => {
   const queryKey = sessionListKeys.public(viewerId, query);
-  return sessionListQueryOptions<PublicSession, typeof queryKey>(
+  return sessionListQueryOptions<SearchResult<PublicSession>, typeof queryKey>(
     queryKey,
     (offset) => buildPublicListUrl(query, offset),
     fetcher,
@@ -201,11 +201,10 @@ export const historyListQueryOptions = (
   fetcher: typeof fetch = fetch,
 ) => {
   const queryKey = sessionListKeys.history(viewerId, query);
-  return sessionListQueryOptions<MySessionWithRole, typeof queryKey>(
-    queryKey,
-    (offset) => buildHistoryListUrl(query, offset),
-    fetcher,
-  );
+  return sessionListQueryOptions<
+    SearchResult<MySessionWithRole>,
+    typeof queryKey
+  >(queryKey, (offset) => buildHistoryListUrl(query, offset), fetcher);
 };
 
 /** 閲覧者の今日以降の最初の確定日程を取得する。 */

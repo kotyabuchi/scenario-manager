@@ -18,9 +18,7 @@ const meta = {
 } satisfies Meta<typeof SessionPagePanel>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const Default: Story = {
-  args: { link: { href: '/sessions/history', label: '過去のセッション' } },
-};
+export const Default: Story = {};
 export const Recruitment: Story = {
   args: { title: '募集', children: <p>募集中のセッション</p> },
 };
