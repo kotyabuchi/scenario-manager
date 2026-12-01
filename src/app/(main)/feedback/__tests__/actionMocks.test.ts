@@ -1,6 +1,6 @@
+import { MOCK_ACTION_DELAY_MS } from '@storybook-mocks/actionDelay';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { MOCK_ACTION_DELAY_MS } from '../../../../../.storybook/mocks/actionDelay';
 import { logout } from '../../../(auth)/logout/__mocks__/actions';
 import { toggleVoteAction } from '../__mocks__/actions';
 

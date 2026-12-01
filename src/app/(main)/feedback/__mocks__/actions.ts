@@ -1,7 +1,6 @@
+import { waitForMockAction } from '@storybook-mocks/actionDelay';
 import { fn } from 'storybook/test';
 import { ulid } from 'ulid';
-
-import { waitForMockAction } from '../../../../../.storybook/mocks/actionDelay';
 
 import { ok } from '@/types/result';
 

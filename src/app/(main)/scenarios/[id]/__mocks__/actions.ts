@@ -1,6 +1,5 @@
+import { waitForMockAction } from '@storybook-mocks/actionDelay';
 import { fn } from 'storybook/test';
-
-import { waitForMockAction } from '../../../../../../.storybook/mocks/actionDelay';
 
 import type * as Actions from '../actions';
 
