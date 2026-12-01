@@ -96,7 +96,7 @@ PandaCSS はコンポーネント側の `css()`・`cva()`・`sva()` をビルド
 
 ### 任意値 `'[...]'`（Biome で検出する）
 
-`panda.config.ts` の `strictTokens` は有効だが、`'[...]'` はその逃げ道として型を通る。そのため Biome のプラグイン（`biome-plugins/*.grit`、`biome.json` の overrides）で検出する。今は移行中のため warn で、移行が終わったら error にする（`docs/plans/panda-token-cleanup.md`）。lefthook はステージしたファイルだけを見るので、**触ったファイルの警告は、そのコミットで直す**。
+`panda.config.ts` の `strictTokens` は有効だが、`'[...]'` はその逃げ道として型を通る。そのため Biome のプラグイン（`biome-plugins/*.grit`、`biome.json` の overrides）で検出する。どれも error で、`pnpm check` と lefthook（ステージしたファイル）のコミットで止まる（移行の経緯は `docs/plans/panda-token-cleanup.md`）。
 
 | 書き方 | 扱い |
 |---|---|
