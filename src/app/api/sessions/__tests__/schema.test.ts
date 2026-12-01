@@ -18,6 +18,13 @@ describe('upcomingQuerySchema', () => {
   });
 
   it.each([
+    'adjusting',
+    'recruiting',
+  ])('一覧グループ %s を受け付ける', (group) => {
+    expect(upcomingQuerySchema.parse({ group }).group).toBe(group);
+  });
+
+  it.each([
     { mode: 'unknown' },
     { sort: 'unknown' },
     { group: 'unknown' },

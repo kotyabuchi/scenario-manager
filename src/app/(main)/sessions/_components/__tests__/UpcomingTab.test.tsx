@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createMySession } from '../../__mocks__/sessionMocks';
 import { buildUpcomingListUrl } from '../../listQueries';
@@ -21,6 +22,7 @@ const scheduledSession = createMySession({
 const unscheduledSession = createMySession({
   gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAW',
   sessionName: '日程調整中の卓',
+  sessionPhase: 'PREPARATION',
 });
 
 const fetchUpcoming: typeof fetch = async (input) => {
@@ -32,8 +34,16 @@ const fetchUpcoming: typeof fetch = async (input) => {
   return Response.json({ sessions: [session], totalCount: 1 });
 };
 
+beforeEach(() => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    vi.fn(() => ({ observe: vi.fn(), disconnect: vi.fn() })),
+  );
+});
+
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
 });
 
 describe('UpcomingTab', () => {
@@ -91,6 +101,85 @@ describe('UpcomingTab', () => {
     expect(await screen.findByText(scheduledEmpty)).toBeVisible();
     expect(await screen.findByText(unscheduledEmpty)).toBeVisible();
     expect(screen.queryByText('読み込み中')).not.toBeInTheDocument();
+  });
+
+  it('件数を表示し、見出しのボタンをキー操作で開閉できる', async () => {
+    render(<UpcomingTab viewerId="viewer" fetcher={fetchUpcoming} />, {
+      wrapper: createQueryTestWrapper({ queryClient: createTestQueryClient() }),
+    });
+    const user = userEvent.setup();
+    const region = screen.getByRole('region', { name: '参加予定' });
+    const button = within(region).getByRole('button', { name: '参加予定' });
+    const card = await within(region).findByRole('link', {
+      name: scheduledSession.sessionName,
+    });
+    expect(button).toHaveAccessibleDescription('1件');
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    const content = document.getElementById(
+      button.getAttribute('aria-controls') ?? '',
+    );
+    expect(content).toContainElement(card);
+
+    button.focus();
+    await user.keyboard('{Enter}');
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(card).not.toBeVisible();
+    await user.keyboard(' ');
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(card).toBeVisible();
+  });
+
+  it.each([
+    { group: 'scheduled', title: '参加予定', hiddenTitle: '日程調整・募集中' },
+    { group: 'adjusting', title: '日程調整・募集中', hiddenTitle: '参加予定' },
+    { group: 'recruiting', title: '日程調整・募集中', hiddenTitle: '参加予定' },
+  ] as const)('URL の $group を取得に渡し、同じ条件の次ページを表示する', async ({
+    group,
+    title,
+    hiddenTitle,
+  }) => {
+    const user = userEvent.setup();
+    const firstPage = createMySession({ sessionName: '最初の卓' });
+    const nextPage = createMySession({
+      gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAX',
+      sessionName: '次の卓',
+    });
+    const fetcher = vi.fn<typeof fetch>(async (input) => {
+      const { searchParams } = new URL(String(input), 'http://test.local');
+      return Response.json({
+        sessions: [searchParams.get('offset') === '0' ? firstPage : nextPage],
+        totalCount: 2,
+      });
+    });
+
+    render(<UpcomingTab viewerId="viewer" fetcher={fetcher} />, {
+      wrapper: createQueryTestWrapper({
+        queryClient: createTestQueryClient(),
+        searchParams: `?group=${group}`,
+      }),
+    });
+
+    const region = screen.getByRole('region', { name: title });
+    expect(screen.queryByRole('region', { name: hiddenTitle })).toBeNull();
+    expect(
+      await within(region).findByRole('link', { name: firstPage.sessionName }),
+    ).toBeVisible();
+    expect(
+      within(region).getByRole('button', { name: title }),
+    ).toHaveAccessibleDescription('2件');
+    await user.click(
+      within(region).getByRole('button', { name: 'もっと見る' }),
+    );
+    expect(
+      await within(region).findByRole('link', { name: nextPage.sessionName }),
+    ).toBeVisible();
+    expect(
+      within(region).queryByRole('button', { name: 'もっと見る' }),
+    ).toBeNull();
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+      buildUpcomingListUrl('date_asc', group, 0),
+      buildUpcomingListUrl('date_asc', group, 20),
+    ]);
   });
 
   it('詳細ルートで一覧が非表示の間は取得せず、表示されると取得する', async () => {

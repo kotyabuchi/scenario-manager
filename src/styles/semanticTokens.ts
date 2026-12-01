@@ -293,6 +293,7 @@ export const semanticTokens = {
   borders: {
     focusRing: { value: '{borderWidths.thin} solid {colors.accent.500}' },
     soft: { value: '{borderWidths.hairline} solid {colors.gray.100}' },
+    pending: { value: '{borderWidths.hairline} dashed {colors.gray.200}' },
   },
 
   shadows: {

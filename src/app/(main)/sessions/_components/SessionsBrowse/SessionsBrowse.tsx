@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 
-import { SessionPagePanel } from '../SessionPagePanel';
 import { SessionsSidePanel } from '../SessionsSidePanel';
 import { UpcomingTab } from '../UpcomingTab';
 import * as styles from './styles';
@@ -23,12 +22,12 @@ export const SessionsBrowse = ({
   today,
   fetcher,
 }: SessionsBrowseProps) => {
-  const { isDetailOpen, isWide } = useTwoPaneState();
+  const { isDetailOpen, isListVisible, isWide } = useTwoPaneState();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const sidePanel = useSessionsSidePanel(
+  const { group, ...sidePanel } = useSessionsSidePanel(
     viewerId,
     today,
-    !isDetailOpen,
+    { showSidebar: !isDetailOpen, isListVisible },
     fetcher,
   );
   const canUseSheet = !isDetailOpen && isWide !== true;
@@ -41,20 +40,18 @@ export const SessionsBrowse = ({
           <SessionsSidePanel {...sidePanel} />
         </div>
       ) : null}
-      <SessionPagePanel
-        title="セッション"
-        description="参加・主催しているセッション"
-        createAction={{
-          href: '/sessions/new',
-          label: 'セッションを作成',
-          compactLabel: '新規作成',
-        }}
-        headingAction={
+      <UpcomingTab
+        viewerId={viewerId}
+        today={sidePanel.today}
+        nextSession={sidePanel.nextSession}
+        totalCount={sidePanel.counts[group]}
+        {...(fetcher ? { fetcher } : {})}
+        filterAction={
           canUseSheet ? (
             <div className={styles.browse_narrowOnly}>
               <FilterSheet
-                activeFilterCount={0}
-                totalCount={sidePanel.counts.all}
+                activeFilterCount={group === 'all' ? 0 : 1}
+                totalCount={sidePanel.counts[group]}
                 open={isSheetOpen}
                 onOpenChange={setIsSheetOpen}
               >
@@ -67,9 +64,7 @@ export const SessionsBrowse = ({
             </div>
           ) : null
         }
-      >
-        <UpcomingTab viewerId={viewerId} {...(fetcher ? { fetcher } : {})} />
-      </SessionPagePanel>
+      />
     </div>
   );
 };

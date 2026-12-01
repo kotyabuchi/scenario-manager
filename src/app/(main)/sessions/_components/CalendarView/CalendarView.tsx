@@ -21,6 +21,7 @@ import * as styles from './styles';
 
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
+import { getTokyoDate } from '@/lib/sessionSchedule';
 
 import type { Route } from 'next';
 import type { CalendarSession } from '../../interface';
@@ -34,6 +35,7 @@ type CalendarViewProps = {
   remote?: boolean;
   fetcher?: typeof fetch;
   viewerId?: string | null;
+  today?: string;
 };
 
 const getDaysInMonth = (year: number, month: number): number => {
@@ -48,35 +50,14 @@ const formatDate = (year: number, month: number, day: number): string => {
   return `${year}-${m}-${d}`;
 };
 
-const isSameDay = (date1: Date, date2: Date): boolean => {
-  return (
-    date1.getFullYear() === date2.getFullYear() &&
-    date1.getMonth() === date2.getMonth() &&
-    date1.getDate() === date2.getDate()
-  );
-};
-
 export const CalendarView = ({
   sessions,
   remote = false,
   fetcher = fetch,
   viewerId = null,
+  today = getTokyoDate(),
 }: CalendarViewProps) => {
   const { isListVisible } = useTwoPaneState();
-  const todayParts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Tokyo',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date());
-  const parts = Object.fromEntries(
-    todayParts.map((part) => [part.type, part.value]),
-  );
-  const today = new Date(
-    Number(parts.year),
-    Number(parts.month) - 1,
-    Number(parts.day),
-  );
   const [calendarQuery, setCalendarQuery] = useQueryStates(
     upcomingSearchParamsParsers,
     { history: 'replace', scroll: false, shallow: true },
@@ -86,8 +67,9 @@ export const CalendarView = ({
     serializeUpcomingSearchParams(calendarQuery),
   );
   const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(calendarQuery.month ?? '');
-  const currentYear = match ? Number(match[1]) : today.getFullYear();
-  const currentMonth = match ? Number(match[2]) - 1 : today.getMonth();
+  const currentYear = match ? Number(match[1]) : Number(today.slice(0, 4));
+  const currentMonth =
+    (match ? Number(match[2]) : Number(today.slice(5, 7))) - 1;
   const selectedDate = calendarQuery.day;
   const setSelectedDate = (day: string | null) => {
     void setCalendarQuery({ day });
@@ -147,12 +129,12 @@ export const CalendarView = ({
 
     // 当月の日付
     for (let day = 1; day <= daysInMonth; day++) {
-      const date = new Date(currentYear, currentMonth, day);
+      const dateKey = formatDate(currentYear, currentMonth, day);
       days.push({
         day,
         isCurrentMonth: true,
-        isToday: isSameDay(date, today),
-        dateKey: formatDate(currentYear, currentMonth, day),
+        isToday: dateKey === today,
+        dateKey,
       });
     }
 

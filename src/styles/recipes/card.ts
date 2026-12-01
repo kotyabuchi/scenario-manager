@@ -14,20 +14,21 @@ export const card = defineRecipe({
     display: 'flex',
     flexDirection: 'column',
     bg: 'bg.card',
+    // パネルの地との明度差で面が分かるので、線は見せない。
+    // 幅は残し、選択中に線の色だけを付けても大きさが変わらないようにする
     borderWidth: 'hairline',
     borderStyle: 'solid',
-    borderColor: 'border.paper',
+    borderColor: 'transparent',
     boxShadow: 'none',
   },
   variants: {
     interactive: {
       true: {
         cursor: 'pointer',
-        transitionProperty: 'background-color, border-color',
+        transitionProperty: 'background-color',
         transitionDuration: 'fast',
         _hover: {
           bg: 'bg.cardHover',
-          borderColor: 'border.paperStrong',
         },
         _currentPage: {
           ...currentPageColors,

@@ -46,6 +46,7 @@ import type {
   UpcomingSessionPage,
   UpcomingSortOption,
 } from './interface';
+import type { UpcomingListGroup } from './upcomingGroups';
 
 /**
  * 現在のユーザーIDを取得
@@ -437,11 +438,18 @@ const getScopedSessionPage = async (
   sessionIds: string[],
   targetPhases: Database['public']['Enums']['session_phase'][],
   sort: UpcomingSortOption | HistorySortOption,
-  group: 'scheduled' | 'unscheduled' | 'all',
+  group: UpcomingListGroup,
   history: boolean,
   limit: number,
   offset: number,
 ) => {
+  const isUnscheduledGroup = group !== 'scheduled' && group !== 'all';
+  const scopedPhases = targetPhases.filter((phase) => {
+    if (group === 'adjusting') return phase !== SessionPhases.RECRUITING.value;
+    if (group === 'recruiting') return phase === SessionPhases.RECRUITING.value;
+    return true;
+  });
+
   const makeQuery = (ids: string[]) => {
     let query = supabase
       .from('game_sessions')
@@ -452,9 +460,9 @@ const getScopedSessionPage = async (
       participants:session_participants(participant_status, participant_type)
     `)
       .in('game_session_id', ids)
-      .in('session_phase', targetPhases);
+      .in('session_phase', scopedPhases);
     if (group === 'scheduled') query = query.not('schedule_date', 'is', null);
-    if (group === 'unscheduled') query = query.is('schedule_date', null);
+    if (isUnscheduledGroup) query = query.is('schedule_date', null);
     if (history) {
       const ascending = sort === 'date_asc';
       query = query
@@ -462,7 +470,7 @@ const getScopedSessionPage = async (
         .order('created_at', { ascending });
     } else if (sort === 'created_desc') {
       query = query.order('created_at', { ascending: false });
-    } else if (group === 'unscheduled') {
+    } else if (isUnscheduledGroup) {
       query = query.order('created_at', { ascending: true });
     } else {
       query = query.order('schedule_date', {
@@ -477,9 +485,9 @@ const getScopedSessionPage = async (
       .from('game_sessions')
       .select('game_session_id', { count: 'exact', head: true })
       .in('game_session_id', ids)
-      .in('session_phase', targetPhases);
+      .in('session_phase', scopedPhases);
     if (group === 'scheduled') return query.not('schedule_date', 'is', null);
-    if (group === 'unscheduled') return query.is('schedule_date', null);
+    if (isUnscheduledGroup) return query.is('schedule_date', null);
     return query;
   };
 
@@ -518,7 +526,7 @@ const getScopedSessionPage = async (
   }
   const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   rows.sort((a, b) => {
-    if (history || (sort === 'date_asc' && group !== 'unscheduled')) {
+    if (history || (sort === 'date_asc' && !isUnscheduledGroup)) {
       if (a.schedule_date === null && b.schedule_date !== null) return 1;
       if (a.schedule_date !== null && b.schedule_date === null) return -1;
       if (a.schedule_date !== null && b.schedule_date !== null) {
@@ -526,7 +534,7 @@ const getScopedSessionPage = async (
         if (compared) return sort === 'date_desc' ? -compared : compared;
       }
     }
-    if (history || sort === 'created_desc' || group === 'unscheduled') {
+    if (history || sort === 'created_desc' || isUnscheduledGroup) {
       const compared = compareText(a.created_at, b.created_at);
       if (compared)
         return sort === 'created_desc' || sort === 'date_desc'
@@ -556,7 +564,7 @@ export const getUpcomingSessions = async (
   sort: UpcomingSortOption = 'date_asc',
   limit = 20,
   offset = 0,
-  group: 'scheduled' | 'unscheduled' | 'all' = 'all',
+  group: UpcomingListGroup = 'all',
 ): Promise<Result<UpcomingSessionPage>> => {
   try {
     const supabase = await createDbClient();

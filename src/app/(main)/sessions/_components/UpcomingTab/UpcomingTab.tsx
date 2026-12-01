@@ -1,230 +1,149 @@
 'use client';
 
-import { useMemo } from 'react';
 import { Calendar, ListBullets } from '@phosphor-icons/react/ssr';
-import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { useQueryStates } from 'nuqs';
 import { isNil } from 'ramda';
 
-import { upcomingListQueryOptions } from '../../listQueries';
 import { toListQuery } from '../../routeState';
 import {
   serializeUpcomingSearchParams,
   upcomingSearchParamsParsers,
 } from '../../searchParams';
 import { CalendarView } from '../CalendarView';
-import { EmptyState } from '../EmptyState';
-import { SessionList } from '../SessionList';
-import { SessionLoadMore } from '../SessionLoadMore/SessionLoadMore';
+import { SessionPagePanel } from '../SessionPagePanel';
 import * as styles from './styles';
+import { UpcomingSessionGroup } from './UpcomingSessionGroup';
 
-import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
+import { Badge } from '@/components/elements/badge';
 import { Select } from '@/components/elements/select/select';
 import { ToggleGroup } from '@/components/elements/toggle-group/toggle-group';
 
-import type { Route } from 'next';
-import type { SelectValueChangeDetails } from '@/components/elements/select/select';
+import type { ReactNode } from 'react';
 import type { ToggleItem } from '@/components/elements/toggle-group/toggle-group';
-import type { MySessionWithRole, UpcomingSortOption } from '../../interface';
+import type { NextUpcomingSession } from '../../interface';
 
 type UpcomingTabProps = {
   viewerId?: string | null;
   fetcher?: typeof fetch;
+  today?: string;
+  nextSession?: NextUpcomingSession | null | undefined;
+  /** 見出しの横に出す、選んでいるグループの件数（読み込み中は出さない） */
+  totalCount?: number | undefined;
+  /** 狭い画面で左の列の代わりに出す「絞り込み」 */
+  filterAction?: ReactNode;
 };
 
 const viewToggleItems: ToggleItem[] = [
-  { value: 'list', item: <ListBullets size={18} />, label: 'リスト表示' },
-  { value: 'calendar', item: <Calendar size={18} />, label: 'カレンダー表示' },
+  {
+    value: 'list',
+    item: <ListBullets size={18} aria-hidden />,
+    label: 'リスト表示',
+  },
+  {
+    value: 'calendar',
+    item: <Calendar size={18} aria-hidden />,
+    label: 'カレンダー表示',
+  },
 ];
 
-export const UpcomingTab = ({ viewerId, fetcher }: UpcomingTabProps) => {
-  const { isListVisible } = useTwoPaneState();
-  const queryClient = useQueryClient();
+export const UpcomingTab = ({
+  viewerId = null,
+  fetcher,
+  today,
+  nextSession,
+  totalCount,
+  filterAction,
+}: UpcomingTabProps) => {
   const [queryParams, setQueryParams] = useQueryStates(
     upcomingSearchParamsParsers,
     { history: 'push', scroll: false, shallow: true },
   );
-  const scheduled = useInfiniteQuery({
-    ...upcomingListQueryOptions(
-      viewerId ?? null,
-      queryParams.upcomingSort,
-      'scheduled',
-      fetcher,
-    ),
-    enabled: isListVisible,
-  });
-  const unscheduled = useInfiniteQuery({
-    ...upcomingListQueryOptions(
-      viewerId ?? null,
-      queryParams.upcomingSort,
-      'unscheduled',
-      fetcher,
-    ),
-    enabled: isListVisible,
-  });
-  const scheduledSessions = useMemo(
-    () => scheduled.data?.pages.flatMap((page) => page.sessions) ?? [],
-    [scheduled.data],
-  );
-  const unscheduledSessions = useMemo(
-    () => unscheduled.data?.pages.flatMap((page) => page.sessions) ?? [],
-    [unscheduled.data],
-  );
-  const handleSortChange = (upcomingSort: UpcomingSortOption) => {
-    for (const group of ['scheduled', 'unscheduled'] as const) {
-      void queryClient.prefetchInfiniteQuery(
-        upcomingListQueryOptions(
-          viewerId ?? null,
-          upcomingSort,
-          group,
-          fetcher,
-        ),
-      );
-    }
-    void setQueryParams({ upcomingSort });
-  };
+  const { group, upcomingSort, view } = queryParams;
+  const showScheduled = group === 'all' || group === 'scheduled';
+  const unscheduledGroup = group === 'all' ? 'unscheduled' : group;
   const listQuery = toListQuery(
     '/sessions',
     serializeUpcomingSearchParams(queryParams),
   );
-  const getHref = (session: MySessionWithRole) =>
-    `/sessions/${session.gameSessionId}${listQuery}` as Route;
-
   return (
-    <div className={styles.contentArea_upcoming}>
-      <div className={styles.resultHeader}>
-        <ToggleGroup
-          value={queryParams.view}
-          onValueChange={(details) => {
-            const view = details.value;
-            if (view === 'list' || view === 'calendar')
-              void setQueryParams({ view });
-          }}
-          items={viewToggleItems}
-        />
-        <div className={styles.resultHeader_sortArea}>
-          <span className={styles.resultHeader_sortLabel}>
-            各グループ内の並び替え
-          </span>
-          <Select
-            items={[
-              { value: 'date_asc', label: '開催日順' },
-              { value: 'created_desc', label: '登録日順' },
-            ]}
-            value={[queryParams.upcomingSort]}
-            onValueChange={(
-              details: SelectValueChangeDetails<{
-                label: string;
-                value: string;
-              }>,
-            ) => {
-              const value = details.value[0];
-              if (value === 'date_asc' || value === 'created_desc')
-                handleSortChange(value);
-            }}
-            variant="minimal"
-            aria-label="各グループ内の並び替え"
-          />
-        </div>
-      </div>
-      {queryParams.view === 'calendar' ? (
-        <CalendarView
-          sessions={[]}
-          remote
-          viewerId={viewerId ?? null}
-          {...(isNil(fetcher) ? {} : { fetcher })}
-        />
-      ) : (
-        <section
-          className={styles.sessionSection}
-          aria-labelledby="scheduled-title"
-        >
-          <header className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle} id="scheduled-title">
-              参加予定
-            </h2>
-            <span className={styles.sectionNote}>
-              {queryParams.upcomingSort === 'created_desc'
-                ? '登録日順'
-                : '開催日順'}
-            </span>
-          </header>
-          {scheduled.isError && !scheduled.isFetching && (
-            <div role="alert">
-              一覧を取得できませんでした。もう一度お試しください。
-              <button
-                type="button"
-                onClick={() => void scheduled.refetch({ cancelRefetch: false })}
-              >
-                再試行
-              </button>
-            </div>
-          )}
-          {(scheduled.isFetching || (scheduled.isPending && isListVisible)) && (
-            <output>読み込み中</output>
-          )}
-          {!isNil(scheduled.data) &&
-          !scheduled.isFetching &&
-          !scheduled.isError &&
-          scheduledSessions.length === 0 ? (
-            <EmptyState type="upcoming" />
-          ) : (
-            <SessionList sessions={scheduledSessions} getHref={getHref} />
-          )}
-          {scheduled.hasNextPage && (
-            <SessionLoadMore
-              onClick={() =>
-                void scheduled.fetchNextPage({ cancelRefetch: false })
-              }
-              disabled={scheduled.isFetching}
-              isLoading={scheduled.isFetchingNextPage}
+    <SessionPagePanel
+      title="セッション"
+      headingAction={
+        isNil(totalCount) ? null : (
+          <>
+            <Badge size="sm" variant="muted" aria-hidden="true">
+              {totalCount}
+            </Badge>
+            <span className={styles.srOnly}>{totalCount}件</span>
+          </>
+        )
+      }
+      actions={
+        // シナリオ一覧と同じく、並び替えを見出しの右に置く。「絞り込み」と表示形式は下の段（styles 参照）
+        <>
+          <div className={styles.sortSelectWrapper}>
+            <Select
+              items={[
+                { value: 'date_asc', label: '開催日順' },
+                { value: 'created_desc', label: '登録日順' },
+              ]}
+              value={[upcomingSort]}
+              onValueChange={({ value: [sort] }) => {
+                if (sort === 'date_asc' || sort === 'created_desc')
+                  void setQueryParams({ upcomingSort: sort });
+              }}
+              variant="minimal"
+              aria-label="各グループ内の並び替え"
             />
-          )}
-        </section>
-      )}
-      <section
-        className={styles.sessionSection}
-        aria-labelledby="unscheduled-title"
-      >
-        <header className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle} id="unscheduled-title">
-            日程調整・募集中
-          </h2>
-          <span className={styles.sectionNote}>日程未定の卓</span>
-        </header>
-        {unscheduled.isError && !unscheduled.isFetching && (
-          <div role="alert">
-            一覧を取得できませんでした。もう一度お試しください。
-            <button
-              type="button"
-              onClick={() => void unscheduled.refetch({ cancelRefetch: false })}
-            >
-              再試行
-            </button>
           </div>
-        )}
-        {(unscheduled.isFetching ||
-          (unscheduled.isPending && isListVisible)) && (
-          <output>読み込み中</output>
-        )}
-        {!isNil(unscheduled.data) &&
-        !unscheduled.isFetching &&
-        !unscheduled.isError &&
-        unscheduledSessions.length === 0 ? (
-          <p>日程未定のセッションはありません</p>
-        ) : (
-          <SessionList sessions={unscheduledSessions} getHref={getHref} />
-        )}
-        {unscheduled.hasNextPage && (
-          <SessionLoadMore
-            onClick={() =>
-              void unscheduled.fetchNextPage({ cancelRefetch: false })
-            }
-            disabled={unscheduled.isFetching}
-            isLoading={unscheduled.isFetchingNextPage}
+          <div className={styles.headerSubRow}>
+            {filterAction}
+            <div className={styles.viewToggle}>
+              <ToggleGroup
+                aria-label="セッションの表示形式"
+                value={view}
+                onValueChange={({ value }) => {
+                  if (value === 'list' || value === 'calendar')
+                    void setQueryParams({ view: value });
+                }}
+                items={viewToggleItems}
+              />
+            </div>
+          </div>
+        </>
+      }
+    >
+      <div className={styles.contentArea_upcoming}>
+        {view === 'calendar' ? (
+          <CalendarView
+            sessions={[]}
+            remote={showScheduled}
+            viewerId={viewerId}
+            {...(today ? { today } : {})}
+            {...(fetcher ? { fetcher } : {})}
+          />
+        ) : showScheduled ? (
+          <UpcomingSessionGroup
+            group="scheduled"
+            viewerId={viewerId}
+            sort={upcomingSort}
+            fetcher={fetcher}
+            listQuery={listQuery}
+            nextSession={nextSession}
+          />
+        ) : null}
+        {unscheduledGroup === 'scheduled' ? null : (
+          <UpcomingSessionGroup
+            key={unscheduledGroup}
+            group={unscheduledGroup}
+            viewerId={viewerId}
+            sort={upcomingSort}
+            fetcher={fetcher}
+            listQuery={listQuery}
+            nextSession={nextSession}
           />
         )}
-      </section>
-    </div>
+      </div>
+    </SessionPagePanel>
   );
 };

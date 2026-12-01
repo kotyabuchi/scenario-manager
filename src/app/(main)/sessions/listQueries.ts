@@ -22,8 +22,8 @@ import type {
   UpcomingSortOption,
 } from './interface';
 import type { PublicSearchPhase } from './publicSearchPhases';
+import type { UpcomingListGroup } from './upcomingGroups';
 
-type UpcomingGroup = 'scheduled' | 'unscheduled';
 type PublicListParams = {
   systems: string[];
   phases: PublicSearchPhase[];
@@ -43,7 +43,7 @@ export const sessionListKeys = {
   upcoming: (
     viewerId: string | null,
     sort: UpcomingSortOption,
-    group: UpcomingGroup,
+    group: UpcomingListGroup,
   ) => [...sessionLists, 'upcoming', viewerId, sort, group] as const,
   public: (viewerId: string | null, query: string) =>
     [...sessionLists, 'public', viewerId, query] as const,
@@ -94,7 +94,7 @@ const buildPaginatedUrl = (path: string, query: string, offset: number) => {
 /** 参加予定 API の URL を組み立てる。 */
 export const buildUpcomingListUrl = (
   sort: UpcomingSortOption,
-  group: UpcomingGroup,
+  group: UpcomingListGroup,
   offset: number,
 ) =>
   buildPaginatedUrl(
@@ -169,15 +169,23 @@ const sessionListQueryOptions = <
 export const upcomingListQueryOptions = (
   viewerId: string | null,
   sort: UpcomingSortOption,
-  group: UpcomingGroup,
+  group: UpcomingListGroup,
   fetcher: typeof fetch = fetch,
 ) => {
   const queryKey = sessionListKeys.upcoming(viewerId, sort, group);
-  return sessionListQueryOptions<UpcomingSessionPage, typeof queryKey>(
+  const options = sessionListQueryOptions<UpcomingSessionPage, typeof queryKey>(
     queryKey,
     (offset) => buildUpcomingListUrl(sort, group, offset),
     fetcher,
   );
+
+  return {
+    ...options,
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[4] === group
+        ? keepPreviousViewerData(previous, previousQuery, viewerId)
+        : undefined,
+  } satisfies typeof options;
 };
 
 /** 募集の検索を先行取得と一覧表示で共有する。 */

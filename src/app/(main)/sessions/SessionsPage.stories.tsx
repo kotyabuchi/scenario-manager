@@ -1,6 +1,6 @@
 import { pageStoryUser } from '../../../../.storybook/components/PageStoryFrame';
 import { SessionBrowseStoryFrame } from './__mocks__/SessionBrowseStoryFrame';
-import { createMySession } from './__mocks__/sessionMocks';
+import { createUpcomingSession } from './__mocks__/sessionMocks';
 import { LoginPrompt } from './_components/LoginPrompt';
 import { SessionsBrowse } from './_components/SessionsBrowse';
 import { SessionDetailContent } from './[id]/_components/SessionDetailContent';
@@ -11,34 +11,53 @@ import type { Meta, StoryObj } from '@storybook/react';
 const selectedId = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
 const today = '2026-11-01';
 const scheduled = [
-  createMySession({
+  createUpcomingSession({
     gameSessionId: selectedId,
     sessionName: DetailContent.args.session.sessionName,
     scheduleDate: '2026-11-01T20:00:00',
+    schedulePhase: 'CONFIRMED',
+    scheduleTimeBlocks: [
+      {
+        startAt: '2026-11-01T20:00:00+09:00',
+        endAt: '2026-11-01T23:00:00+09:00',
+      },
+    ],
+    isHost: true,
+    confirmedCount: 3,
+    maxParticipantCount: 4,
+    sessionPhase: 'PREPARATION',
   }),
-  createMySession({
+  createUpcomingSession({
     gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAW',
     sessionName: '星降る夜の約束',
     scheduleDate: '2026-11-03T21:00:00',
+    schedulePhase: 'CONFIRMED',
     sessionPhase: 'PREPARATION',
   }),
-  createMySession({
+  createUpcomingSession({
     gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAX',
     sessionName: '霧の港町',
     scheduleDate: '2026-11-08T13:00:00',
+    schedulePhase: 'CONFIRMED',
+    sessionPhase: 'PREPARATION',
   }),
 ];
 const scheduledFirstPage = scheduled.slice(0, 2);
 const unscheduled = [
-  createMySession({
+  createUpcomingSession({
     gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAY',
     sessionName: '忘れられた図書館',
+    isHost: true,
+    pendingApplicationCount: 2,
+    actionLabel: '申請を確認',
   }),
-  createMySession({
+  createUpcomingSession({
     gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAZ',
     sessionName: '雨音のアトリエ',
     myRole: 'PLAYER',
     sessionPhase: 'PREPARATION',
+    hasAvailabilitySubmission: false,
+    actionLabel: 'スケジュールを提出',
   }),
 ];
 
@@ -75,7 +94,16 @@ const meta = {
           today,
         });
       }
-      if (searchParams.get('group') === 'unscheduled') {
+      const group = searchParams.get('group');
+      if (group === 'adjusting' || group === 'recruiting') {
+        const sessions = unscheduled.filter(
+          (session) =>
+            (session.sessionPhase === 'RECRUITING') ===
+            (group === 'recruiting'),
+        );
+        return Response.json({ sessions, totalCount: sessions.length });
+      }
+      if (group === 'unscheduled') {
         return Response.json({
           sessions: unscheduled,
           totalCount: unscheduled.length,

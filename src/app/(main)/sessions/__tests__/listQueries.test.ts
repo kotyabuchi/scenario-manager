@@ -54,9 +54,13 @@ describe('sessionListKeys', () => {
 });
 
 describe('一覧 API の URL', () => {
-  it('参加予定のグループと並び順にページ指定を付ける', () => {
-    expect(buildUpcomingListUrl('created_desc', 'unscheduled', 20)).toBe(
-      '/api/sessions/upcoming?sort=created_desc&group=unscheduled&limit=20&offset=20',
+  it.each([
+    'unscheduled',
+    'adjusting',
+    'recruiting',
+  ] as const)('参加予定のグループ %s と並び順にページ指定を付ける', (group) => {
+    expect(buildUpcomingListUrl('created_desc', group, 20)).toBe(
+      `/api/sessions/upcoming?sort=created_desc&group=${group}&limit=20&offset=20`,
     );
   });
 

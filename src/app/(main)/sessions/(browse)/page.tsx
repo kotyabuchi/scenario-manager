@@ -8,6 +8,7 @@ import { resolveLegacySessionUrl } from '../routeState';
 import { searchParamsCache } from '../searchParams';
 
 import type { SearchParams } from 'nuqs/server';
+import type { UpcomingListGroup } from '../upcomingGroups';
 
 export const metadata = { title: 'セッション' };
 
@@ -29,9 +30,11 @@ export default async function SessionsPage({
   const userId = await getCurrentUserId();
   if (isNil(userId)) return null;
 
-  const { upcomingSort } = await searchParamsCache.parse(raw);
-  for (const group of ['scheduled', 'unscheduled'] as const) {
-    preload(buildUpcomingListUrl(upcomingSort, group, 0), {
+  const { upcomingSort, group } = await searchParamsCache.parse(raw);
+  const groups: UpcomingListGroup[] = ['scheduled', 'unscheduled'];
+  if (group === 'adjusting' || group === 'recruiting') groups.push(group);
+  for (const listGroup of groups) {
+    preload(buildUpcomingListUrl(upcomingSort, listGroup, 0), {
       as: 'fetch',
       crossOrigin: 'anonymous',
     });

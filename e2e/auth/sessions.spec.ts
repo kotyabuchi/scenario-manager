@@ -17,9 +17,20 @@ test.describe('セッション認証済み機能', () => {
   test('個人セッション一覧に参加予定と日程調整が表示される', async ({
     page,
   }) => {
-    await expect(page.getByRole('heading', { name: '参加予定' })).toBeVisible();
+    const scheduled = page.getByRole('region', {
+      name: '参加予定',
+      exact: true,
+    });
     await expect(
-      page.getByRole('heading', { name: '日程調整・募集中' }),
+      scheduled.getByRole('heading', { name: '参加予定', level: 2 }),
+    ).toBeVisible();
+    await expect(
+      scheduled.getByRole('button', { name: '参加予定', exact: true }),
+    ).toHaveAttribute('aria-expanded', 'true');
+    await expect(
+      page
+        .getByRole('region', { name: '日程調整・募集中', exact: true })
+        .getByRole('heading', { name: '日程調整・募集中', level: 2 }),
     ).toBeVisible();
   });
 

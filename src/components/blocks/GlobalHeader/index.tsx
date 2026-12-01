@@ -11,6 +11,7 @@ import { ScenarioRegisterDialog } from '@/components/blocks/ScenarioRegisterDial
 import { ToneToggle } from '@/components/blocks/ToneToggle';
 import { Avatar } from '@/components/elements/avatar';
 import { Button } from '@/components/elements/button/button';
+import { LinkButton } from '@/components/elements/link-button';
 import { useAuth } from '@/context';
 import { useDiscordAuth } from '@/hooks/useDiscordAuth';
 
@@ -60,6 +61,8 @@ export const GlobalHeader = () => {
     pathname.startsWith('/scenarios') &&
     pathname !== '/scenarios/new' &&
     pathname !== '/scenarios/import';
+  const showSessionCreateButton =
+    pathname.startsWith('/sessions') && pathname !== '/sessions/new';
 
   const handleClickLogin = () => {
     login();
@@ -117,6 +120,15 @@ export const GlobalHeader = () => {
                   シナリオを登録
                 </Button>
               </ScenarioRegisterDialog>
+            )}
+            {showSessionCreateButton && (
+              <LinkButton
+                href="/sessions/new"
+                className={styles.registerButton}
+              >
+                <Plus aria-hidden />
+                セッションを作成
+              </LinkButton>
             )}
             <button
               type="button"

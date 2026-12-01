@@ -221,17 +221,26 @@ for (const viewport of [
       level: 1,
       exact: true,
     });
-    expect(
-      await title.evaluate((element) =>
-        Number.parseFloat(getComputedStyle(element).fontSize),
-      ),
-    ).toBeGreaterThanOrEqual(24);
-    const create = page.getByRole('link', {
-      name: 'セッションを作成',
-      exact: true,
-    });
-    await expect(create).toBeVisible();
-    await expect(create).toHaveAttribute('href', '/sessions/new');
+    await expect(title).toHaveCSS('font-size', '16px');
+    await expect(title).toHaveCSS('font-weight', '600');
+    const header = page.locator('header').filter({ has: title });
+    await expect(
+      header.getByRole('combobox', { name: '各グループ内の並び替え' }),
+    ).toBeVisible();
+    await expect(
+      header.getByRole('radio', { name: 'カレンダー表示' }),
+    ).toBeVisible();
+    // 作成の入口は一覧の見出しではなくアプリのヘッダーに置く（スマホは右下のメニュー）
+    await expect(
+      header.getByRole('link', { name: 'セッションを作成', exact: true }),
+    ).toHaveCount(0);
+    if (viewport.width > 1000) {
+      const create = page
+        .getByRole('link', { name: 'セッションを作成', exact: true })
+        .filter({ visible: true });
+      await expect(create).toHaveCount(1);
+      await expect(create).toHaveAttribute('href', '/sessions/new');
+    }
     const scheduled = page.locator(
       'section[aria-labelledby="scheduled-title"]',
     );
@@ -246,7 +255,7 @@ for (const viewport of [
       expect(surface.radius).toBeGreaterThanOrEqual(12);
       expect(surface.shadow).not.toBe('none');
     }
-    const cards = scheduled.getByRole('link');
+    const cards = scheduled.getByRole('article');
     await expect(cards).toHaveCount(2);
     const first = await cards.nth(0).boundingBox();
     const second = await cards.nth(1).boundingBox();
@@ -258,6 +267,19 @@ for (const viewport of [
       expect(Math.abs(first.x - second.x)).toBeLessThan(2);
       expect(second.y).toBeGreaterThan(first.y);
     }
+    const nextCard = cards.filter({ hasText: '直近' });
+    await expect(nextCard).toHaveCount(1);
+    const action = nextCard.getByText('詳細を見る', { exact: true });
+    await action.scrollIntoViewIfNeeded();
+    expect(
+      await action.evaluate((element) => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        const hit = document.elementFromPoint(x + width / 2, y + height / 2);
+        return (
+          hit?.closest('a') === element.closest('article')?.querySelector('a')
+        );
+      }),
+    ).toBe(true);
     const more = scheduled.getByRole('button', {
       name: 'もっと見る',
       exact: true,
@@ -274,9 +296,41 @@ for (const viewport of [
     });
     await more.click();
     await expect(cards).toHaveCount(3);
-    await expect(unscheduled.getByRole('link')).toHaveCount(2);
+    await expect(unscheduled.getByRole('article')).toHaveCount(2);
     await expect(
       scheduled.getByRole('button', { name: 'もっと見る', exact: true }),
     ).toHaveCount(0);
   });
 }
+
+test('セッション一覧の絞り込みと展開は左列の件数と一致する', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await openPageStory(page, 'pages-sessions-一覧--default');
+  const filters = page.getByRole('region', { name: '表示の切り替え' });
+  const groups = filters.getByRole('radiogroup', { name: '表示の切り替え' });
+  await groups.getByText('日程調整', { exact: true }).click();
+  await expect(
+    groups.getByRole('radio', { name: /^日程調整\s*1件$/ }),
+  ).toBeChecked();
+  await expect(page.getByRole('region', { name: '参加予定' })).toHaveCount(0);
+  const region = page.getByRole('region', {
+    name: '日程調整・募集中',
+    exact: true,
+  });
+  const toggle = region.getByRole('button', { name: '日程調整・募集中' });
+  await expect(toggle).toHaveAccessibleDescription('1件');
+  const card = region.getByRole('link', {
+    name: '雨音のアトリエ',
+    exact: true,
+  });
+  await expect(card).toBeVisible();
+  await expect(region.getByRole('link')).toHaveCount(1);
+  await toggle.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(card).toBeHidden();
+  await toggle.press('Space');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(card).toBeVisible();
+});

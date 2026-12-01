@@ -457,6 +457,27 @@ describe('セッション一覧の取得契約', () => {
     ]);
   });
 
+  it.each([
+    ['adjusting', 'adjusting-later'],
+    ['recruiting', 'recruiting-later'],
+  ] as const)('%s は日程未定とフェーズで絞り込んでから件数と後ページを返す', async (group, expectedId) => {
+    data.game_sessions = [
+      session('adjusting-first', 'PREPARATION', null, true, '2026-11-01'),
+      session('recruiting-first', 'RECRUITING', null, true, '2026-11-02'),
+      session('recruiting-later', 'RECRUITING', null, true, '2026-11-03'),
+      session('adjusting-later', 'IN_PROGRESS', null, true, '2026-11-04'),
+      session('scheduled-recruiting', 'RECRUITING', '2026-12-01', true),
+      session('scheduled-adjusting', 'PREPARATION', '2026-12-02', true),
+    ];
+
+    const result = await getUpcomingSessions('viewer', 'date_asc', 1, 1, group);
+
+    expect(result.success && result.data).toMatchObject({
+      totalCount: 2,
+      sessions: [{ gameSessionId: expectedId }],
+    });
+  });
+
   it('100件を超える主催IDを分割しても、チャンクを跨ぐ同値の後ページと件数を保つ', async () => {
     data.game_sessions = Array.from({ length: 205 }, (_, index) => {
       const id = `s${String(index).padStart(3, '0')}`;

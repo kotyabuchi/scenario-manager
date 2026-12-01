@@ -81,6 +81,7 @@ test.describe('セッション一覧と詳細のルーティング', () => {
     const sessions = new SessionsPage(page);
     const card = sessions.listPane.getByRole('link', {
       name: firstSession.name,
+      exact: true,
     });
     const listHeading = sessions.listPane.getByRole('heading', {
       level: 2,
@@ -119,9 +120,11 @@ test.describe('セッション一覧と詳細のルーティング', () => {
     const getListRequestCount = countSessionListRequests(page);
     const firstCard = sessions.listPane.getByRole('link', {
       name: firstSession.name,
+      exact: true,
     });
     const secondCard = sessions.listPane.getByRole('link', {
       name: secondSession.name,
+      exact: true,
     });
 
     await page.goto(listUrl);
@@ -165,12 +168,13 @@ test.describe('セッション一覧と詳細のルーティング', () => {
     );
     const card = listPane
       .getByRole('region', { name: '日程調整・募集中', exact: true })
-      .getByRole('link', { name: firstSession.name });
-    const group = listPane.getByRole('button', { name: /^募集中/ });
+      .getByRole('link', { name: firstSession.name, exact: true });
+    const groups = listPane.getByRole('radiogroup', { name: '表示の切り替え' });
+    const group = groups.getByRole('radio', { name: /^募集中/ });
     const groupedListUrl = `${listUrl}&group=recruiting`;
 
     await page.goto(listUrl);
-    await group.click();
+    await groups.getByText('募集中', { exact: true }).click();
     await expect(page).toHaveURL(groupedListUrl);
     await card.scrollIntoViewIfNeeded();
     const listTop = await listViewport.evaluate((element) => element.scrollTop);
@@ -185,7 +189,7 @@ test.describe('セッション一覧と詳細のルーティング', () => {
     await detailPane.getByRole('link', { name: '一覧に戻る' }).click();
 
     await expect(page).toHaveURL(groupedListUrl);
-    await expect(group).toHaveAttribute('aria-pressed', 'true');
+    await expect(group).toBeChecked();
     await expect(card).toBeFocused();
     await expect
       .poll(() => listViewport.evaluate((element) => element.scrollTop))

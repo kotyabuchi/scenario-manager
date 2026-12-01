@@ -65,13 +65,13 @@ describe('Card', () => {
     expect(handleClick).toHaveBeenCalledTimes(1);
   });
 
-  it('枠線付きの面を使い、ホバーでは面と枠線の色だけを変える', () => {
+  it('線を見せない面を使い、ホバーでは面の色だけを変える', () => {
     expect(card).toMatchObject({
       base: {
         bg: 'bg.card',
         borderWidth: 'hairline',
         borderStyle: 'solid',
-        borderColor: 'border.paper',
+        borderColor: 'transparent',
         boxShadow: 'none',
       },
       variants: {
@@ -85,7 +85,7 @@ describe('Card', () => {
         },
         interactive: {
           true: {
-            transitionProperty: 'background-color, border-color',
+            transitionProperty: 'background-color',
             transitionDuration: 'fast',
           },
         },
@@ -94,7 +94,6 @@ describe('Card', () => {
 
     expect(card).toHaveProperty('variants.interactive.true._hover', {
       bg: 'bg.cardHover',
-      borderColor: 'border.paperStrong',
     });
   });
 

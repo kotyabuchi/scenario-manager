@@ -76,14 +76,14 @@ export const viewport = cva({
   variants: {
     layout: {
       // 左右は外枠 3px、スクロールバーの空き 16px、内側 5px で 24px。
-      // 上下は外枠 12px、内側 16px で 28px。
-      filter: { px: panelInset, py: '4' },
+      // 上下は外枠 12px、内側 12px で 24px。
+      filter: { px: panelInset, py: '3' },
       list: {
         px: '6',
         py: '7',
         // 面を外したスマホでは、左右の余白はページの外枠に任せる
         mdDown: { px: '0', py: '0' },
-        [desktopList]: { px: panelInset, py: '4' },
+        [desktopList]: { px: panelInset, py: '3' },
       },
       compact: { px: 'var(--sizes-scrollbar-thumb-inset)', pb: '3' },
     },

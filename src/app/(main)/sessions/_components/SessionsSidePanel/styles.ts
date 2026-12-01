@@ -1,5 +1,4 @@
 import { css, cx } from '@/styled-system/css';
-import { hatchSelected } from '@/styles/interaction';
 
 export const stack = css({
   display: 'flex',
@@ -13,13 +12,7 @@ export const section = css({
   gap: '3',
 });
 
-export const groups = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '1',
-  listStyle: 'none',
-});
-
+// 履歴への行リンク。シナリオの絞り込みの行（RadioGroup の list）と高さ・角丸を揃える
 const row = css({
   display: 'flex',
   alignItems: 'center',
@@ -35,29 +28,6 @@ const row = css({
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
-export const groupButton = cx(
-  'group',
-  row,
-  css({
-    justifyContent: 'space-between',
-    w: 'full',
-    cursor: 'pointer',
-    '&[aria-pressed="true"]': {
-      bg: 'bg.card',
-      color: 'text.title',
-      fontWeight: 'semibold',
-    },
-  }),
-);
-
-export const selectedGroupButton = cx(groupButton, hatchSelected);
-
-export const count = css({
-  fontSize: 'xs',
-  color: 'text.secondary',
-  fontVariantNumeric: 'tabular-nums',
-});
-
 export const historyLink = cx(
   'group',
   row,
@@ -69,40 +39,54 @@ export const historyLink = cx(
 
 export const historyArrow = css({ marginInlineStart: 'auto' });
 
+// モックどおり、見出しも面の中に置く
 export const countdownCard = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '1',
+  gap: '2',
+  p: '5',
+});
+
+export const countdownTitle = css({
+  fontSize: 'xs',
+  fontWeight: 'semibold',
+  color: 'text.secondary',
 });
 
 export const countdown = css({
+  display: 'flex',
+  alignItems: 'baseline',
+  gap: '1.5',
+  color: 'text.body',
   fontSize: 'sm',
-  color: 'primary.text',
 });
 
 export const days = css({
-  fontSize: '3xl',
-  fontWeight: 'bold',
+  color: 'text.title',
+  fontSize: '4xl',
+  fontWeight: 'semibold',
+  letterSpacing: 'tight',
+  lineHeight: 'none',
   fontVariantNumeric: 'tabular-nums',
 });
 
 export const date = css({
-  color: 'text.secondary',
+  color: 'text.body',
   fontSize: 'sm',
 });
 
-export const sessionLink = css({
-  alignSelf: 'flex-start',
-  borderRadius: 'md',
-  color: 'text.title',
-  fontSize: 'sm',
-  fontWeight: 'semibold',
-  overflowWrap: 'anywhere',
-  textDecoration: 'underline',
-  textUnderlineOffset: 'var(--spacing-1)',
-  _hover: { color: 'primary.text' },
-  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
-});
+export const sessionLink = cx(
+  'group',
+  css({
+    alignSelf: 'flex-start',
+    borderRadius: 'md',
+    color: 'text.title',
+    fontSize: 'sm',
+    fontWeight: 'semibold',
+    overflowWrap: 'anywhere',
+    _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+  }),
+);
 
 export const notice = css({
   color: 'text.secondary',

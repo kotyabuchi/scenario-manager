@@ -27,16 +27,18 @@ describe('SessionsSidePanel', () => {
       </NuqsTestingAdapter>,
     );
 
-    const all = screen.getByRole('button', { name: /すべて/ });
-    const scheduled = screen.getByRole('button', { name: /参加予定/ });
-    const adjusting = screen.getByRole('button', { name: /日程調整/ });
-    const recruiting = screen.getByRole('button', { name: /募集中/ });
-
-    expect(all).toHaveTextContent('6');
-    expect(scheduled).toHaveTextContent('3');
-    expect(adjusting).toHaveTextContent('2');
-    expect(recruiting).toHaveTextContent('1');
-    expect(adjusting).toHaveAttribute('aria-pressed', 'true');
+    const groups = screen.getByRole('radiogroup', { name: '表示の切り替え' });
+    const all = within(groups).getByRole('radio', { name: /^すべて\s*6件$/ });
+    expect(
+      within(groups).getByRole('radio', { name: /^参加予定\s*3件$/ }),
+    ).toBeInTheDocument();
+    const adjusting = within(groups).getByRole('radio', {
+      name: /^日程調整\s*2件$/,
+    });
+    const recruiting = within(groups).getByRole('radio', {
+      name: /^募集中\s*1件$/,
+    });
+    expect(adjusting).toBeChecked();
 
     await user.click(recruiting);
     await waitFor(() => {
@@ -44,8 +46,8 @@ describe('SessionsSidePanel', () => {
         'recruiting',
       );
     });
-    expect(recruiting).toHaveAttribute('aria-pressed', 'true');
-    expect(adjusting).toHaveAttribute('aria-pressed', 'false');
+    expect(recruiting).toBeChecked();
+    expect(adjusting).not.toBeChecked();
 
     await user.click(all);
     await waitFor(() => {
@@ -53,7 +55,7 @@ describe('SessionsSidePanel', () => {
         false,
       );
     });
-    expect(all).toHaveAttribute('aria-pressed', 'true');
+    expect(all).toBeChecked();
   });
 
   it('サーバーの今日から次の開催までの日数を出し、卓名から詳細へ移れる', () => {
@@ -72,7 +74,7 @@ describe('SessionsSidePanel', () => {
       </NuqsTestingAdapter>,
     );
 
-    expect(container).toHaveTextContent(/あと\s*7\s*日/);
+    expect(container).toHaveTextContent(/次の開催まで\s*7\s*日/);
     expect(container).toHaveTextContent(/11月8日（日）.*01:30/);
     const nextLink = screen.getByRole('link', { name: '夜明けの調査' });
     const url = new URL(nextLink.getAttribute('href') ?? '', location.origin);
@@ -93,10 +95,7 @@ describe('SessionsSidePanel', () => {
     expect(
       screen.getByText('予定されているセッションはありません'),
     ).toBeVisible();
-    expect(screen.getByRole('button', { name: /すべて/ })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    expect(screen.getByRole('radio', { name: /^すべて/ })).toBeChecked();
   });
 
   it('開催日と月送りを表示し、日付から一覧のカレンダー表示へ移れる', async () => {
@@ -104,7 +103,7 @@ describe('SessionsSidePanel', () => {
     const onPreviousMonth = vi.fn();
     const onNextMonth = vi.fn();
     render(
-      <NuqsTestingAdapter hasMemory searchParams="?group=scheduled">
+      <NuqsTestingAdapter hasMemory searchParams="?group=adjusting">
         <SessionsSidePanel
           {...panelProps}
           onPreviousMonth={onPreviousMonth}

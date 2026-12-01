@@ -18,6 +18,7 @@ import {
 } from '@/components/blocks/BrowsePanel';
 import { MiniCalendar } from '@/components/blocks/MiniCalendar';
 import { Card } from '@/components/elements/card/card';
+import { RadioGroup } from '@/components/elements/radio-group';
 import {
   formatSessionDateLong,
   toSessionSchedule,
@@ -64,6 +65,7 @@ export const SessionsSidePanel = ({
   isCalendarError = false,
 }: SessionsSidePanelProps) => {
   const titleId = useId();
+  const nextTitleId = useId();
   const [query, setQuery] = useQueryStates(upcomingSearchParamsParsers, {
     history: 'push',
     scroll: false,
@@ -78,33 +80,23 @@ export const SessionsSidePanel = ({
     <div className={styles.stack}>
       <div className={styles.section}>
         <BrowsePanelHeader id={titleId} title="表示の切り替え" />
-        <ul className={styles.groups}>
-          {GROUPS.map(({ value, label }) => {
+        <RadioGroup
+          variant="list"
+          orientation="vertical"
+          aria-label="表示の切り替え"
+          name="session-group"
+          items={GROUPS.map(({ value, label }) => {
             const count = counts[value];
-            const isSelected = query.group === value;
-            return (
-              <li key={value}>
-                <button
-                  type="button"
-                  className={
-                    isSelected ? styles.selectedGroupButton : styles.groupButton
-                  }
-                  aria-pressed={isSelected}
-                  onClick={() => void setQuery({ group: value })}
-                >
-                  <span className={underlineLabel}>{label}</span>
-                  {isNil(count) ? (
-                    <span className={styles.count} aria-hidden="true">
-                      —
-                    </span>
-                  ) : (
-                    <span className={styles.count}>{count}件</span>
-                  )}
-                </button>
-              </li>
-            );
+            return isNil(count)
+              ? { value, label }
+              : { value, label, count: { value: count, unit: '件' } };
           })}
-        </ul>
+          value={query.group}
+          onValueChange={({ value }) => {
+            const next = GROUPS.find((group) => group.value === value);
+            if (next) void setQuery({ group: next.value });
+          }}
+        />
       </div>
 
       <Link
@@ -121,18 +113,19 @@ export const SessionsSidePanel = ({
         />
       </Link>
 
-      <section className={styles.section}>
-        <BrowsePanelHeader title="次の開催まで" />
-        <Card padding="sm" className={styles.countdownCard}>
+      <Card asChild padding="none" className={styles.countdownCard}>
+        <section aria-labelledby={nextTitleId}>
+          <h3 id={nextTitleId} className={styles.countdownTitle}>
+            次の開催まで
+          </h3>
           {!isNil(nextSession) && !isNil(schedule) ? (
             <>
               <p className={styles.countdown}>
-                あと{' '}
                 <strong className={styles.days}>
                   {(Date.parse(schedule.date) - Date.parse(nextSession.today)) /
                     MILLISECONDS_PER_DAY}
                 </strong>
-                日
+                <span>日</span>
               </p>
               <time dateTime={nextSession.startsAt} className={styles.date}>
                 {formatSessionDateLong(schedule.date)}
@@ -149,7 +142,9 @@ export const SessionsSidePanel = ({
                 }
                 {...navigate}
               >
-                {nextSession.sessionName}
+                <span className={underlineLabel}>
+                  {nextSession.sessionName}
+                </span>
               </Link>
             </>
           ) : isNextSessionError ? (
@@ -163,8 +158,8 @@ export const SessionsSidePanel = ({
               予定されているセッションはありません
             </p>
           )}
-        </Card>
-      </section>
+        </section>
+      </Card>
 
       <div className={styles.section}>
         <MiniCalendar
@@ -179,6 +174,10 @@ export const SessionsSidePanel = ({
             search: serializeUpcomingSearchParams({
               ...query,
               view: 'calendar',
+              group:
+                query.group === 'adjusting' || query.group === 'recruiting'
+                  ? 'scheduled'
+                  : query.group,
               month: day.slice(0, 7),
               day,
             }),

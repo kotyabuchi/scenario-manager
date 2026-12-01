@@ -28,11 +28,42 @@ describe('SessionList', () => {
       />,
     );
 
-    const link = screen.getByRole('link', { name: /過去のセッション/ });
+    const link = screen.getByRole('link', { name: '過去のセッション' });
     expect(link).toHaveAttribute('aria-current', 'page');
     expect(link).toHaveAttribute(
       'href',
       `/sessions/history/${gameSessionId}?roles=PLAYER`,
+    );
+  });
+
+  it('サーバーが選んだIDのカードにだけ次の開催を示す', () => {
+    const next = createMySession({
+      gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+      sessionName: '次の卓',
+      scheduleDate: '2026-12-01',
+      schedulePhase: 'CONFIRMED',
+    });
+    render(
+      <SessionList
+        sessions={[
+          createMySession({
+            scheduleDate: '2026-12-02',
+            schedulePhase: 'CONFIRMED',
+          }),
+          next,
+        ]}
+        nextSession={{
+          gameSessionId: next.gameSessionId,
+          sessionName: next.sessionName,
+          startsAt: '2026-12-01',
+          today: '2026-12-01',
+        }}
+      />,
+    );
+
+    expect(screen.getAllByRole('article')).toHaveLength(2);
+    expect(screen.getByText('次の開催').closest('article')).toHaveTextContent(
+      next.sessionName,
     );
   });
 });

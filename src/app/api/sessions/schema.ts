@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { UPCOMING_LIST_GROUPS } from '@/app/(main)/sessions/upcomingGroups';
+
 const list = (value: string) => value.split(',').filter(Boolean);
 const page = {
   limit: z.coerce.number().int().min(1).max(100).default(20),
@@ -9,7 +11,7 @@ export const upcomingQuerySchema = z.object({
   ...page,
   mode: z.enum(['list', 'next']).default('list'),
   sort: z.enum(['date_asc', 'created_desc']).default('date_asc'),
-  group: z.enum(['all', 'scheduled', 'unscheduled']).default('all'),
+  group: z.enum(UPCOMING_LIST_GROUPS).default('all'),
 });
 export const historyQuerySchema = z.object({
   ...page,

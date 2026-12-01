@@ -53,12 +53,23 @@ test.describe('シナリオの固定ルート', () => {
 });
 
 test.describe('セッションの固定ルート', () => {
-  test('セッション一覧から作成フォームを開ける', async ({ page }) => {
+  test('セッション一覧から作成フォームを開ける', async ({ page, isMobile }) => {
     await page.goto('/sessions');
-    await page
-      .getByRole('link', { name: 'セッションを作成', exact: true })
-      .filter({ visible: true })
-      .click();
+    if (isMobile) {
+      // スマホは一覧やヘッダーに作成ボタンを置かず、右下のメニューから開く
+      await page
+        .getByRole('button', { name: 'メニューを開く' })
+        .filter({ visible: true })
+        .first()
+        .click();
+      await page.getByRole('button', { name: 'セッション募集' }).click();
+    } else {
+      // タブレット・PC はアプリのヘッダーに作成ボタンを置く
+      await page
+        .getByRole('link', { name: 'セッションを作成', exact: true })
+        .filter({ visible: true })
+        .click();
+    }
 
     await expect(page).toHaveURL(/\/sessions\/new$/);
     await expect(

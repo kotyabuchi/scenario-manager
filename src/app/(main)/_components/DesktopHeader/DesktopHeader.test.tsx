@@ -77,6 +77,22 @@ describe('DesktopHeader', () => {
     ).toBeVisible();
   });
 
+  it.each([
+    ['/sessions', true, 1],
+    ['/sessions/new', true, 0],
+    ['/scenarios', true, 0],
+    ['/sessions', false, 0],
+  ])('%s（ログイン %s）では作成リンクを %i 個出す', (pathname, isLoggedIn, count) => {
+    mockPathname.mockReturnValue(pathname);
+    mockUseAuth.mockReturnValue(isLoggedIn ? loggedInAuth : loggedOutAuth);
+    render(<DesktopHeader onLogout={vi.fn()} />);
+    const links = screen.queryAllByRole('link', { name: 'セッションを作成' });
+    expect(links).toHaveLength(count);
+    for (const link of links) {
+      expect(link).toHaveAttribute('href', '/sessions/new');
+    }
+  });
+
   describe('未ログイン時', () => {
     it('ログインボタンを出し、押すとログインを始める', async () => {
       const user = userEvent.setup();

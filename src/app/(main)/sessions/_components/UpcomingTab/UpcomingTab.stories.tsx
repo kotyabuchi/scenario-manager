@@ -1,13 +1,13 @@
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 
-import { createMySession } from '../../__mocks__/sessionMocks';
+import { createUpcomingSession } from '../../__mocks__/sessionMocks';
 import { UpcomingTab } from './UpcomingTab';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 const scheduled = [
-  createMySession({ scheduleDate: '2026-11-01T20:00:00' }),
-  createMySession({
+  createUpcomingSession({ scheduleDate: '2026-11-01T20:00:00' }),
+  createUpcomingSession({
     gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAW',
     sessionName: '星降る夜の約束',
     scheduleDate: '2026-11-03T21:00:00',
@@ -34,7 +34,7 @@ const meta = {
       if (pathname === '/api/sessions/calendar') {
         return Response.json({ sessions: scheduled, unscheduledSessions: [] });
       }
-      if (searchParams.get('group') === 'unscheduled') {
+      if (searchParams.get('group') !== 'scheduled') {
         return Response.json(empty);
       }
       const index = searchParams.get('offset') === '0' ? 0 : 1;

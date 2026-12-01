@@ -14,7 +14,7 @@ import type { InfiniteData } from '@tanstack/react-query';
 import type { CalendarData, UpcomingSessionPage } from '../../interface';
 
 const selectCounts = ({ pages }: InfiniteData<UpcomingSessionPage>) => {
-  const [page] = pages;
+  const page = pages.at(-1);
   return page
     ? { totalCount: page.totalCount, recruitingCount: page.recruitingCount }
     : undefined;
@@ -32,7 +32,10 @@ const selectMarkedDates = (data: CalendarData) => [
 export const useSessionsSidePanel = (
   viewerId: string,
   serverToday: string,
-  enabled: boolean,
+  {
+    showSidebar,
+    isListVisible,
+  }: { showSidebar: boolean; isListVisible: boolean },
   fetcher?: typeof fetch,
 ) => {
   const [params, setParams] = useQueryStates(upcomingSearchParamsParsers, {
@@ -47,7 +50,7 @@ export const useSessionsSidePanel = (
       'scheduled',
       fetcher,
     ),
-    enabled,
+    enabled: showSidebar,
     select: selectCounts,
   });
   const { data: unscheduled } = useInfiniteQuery({
@@ -57,12 +60,26 @@ export const useSessionsSidePanel = (
       'unscheduled',
       fetcher,
     ),
-    enabled,
+    enabled: showSidebar,
+    select: selectCounts,
+  });
+  const filteredGroup =
+    params.group === 'adjusting' || params.group === 'recruiting'
+      ? params.group
+      : null;
+  const { data: filtered } = useInfiniteQuery({
+    ...upcomingListQueryOptions(
+      viewerId,
+      params.upcomingSort,
+      filteredGroup ?? 'unscheduled',
+      fetcher,
+    ),
+    enabled: showSidebar && !isNil(filteredGroup),
     select: selectCounts,
   });
   const next = useQuery({
     ...nextUpcomingSessionQueryOptions(viewerId, fetcher),
-    enabled,
+    enabled: showSidebar || isListVisible,
   });
   const today = next.data?.today ?? serverToday;
   const month = isNil(parseCalendarMonth(params.month))
@@ -72,7 +89,7 @@ export const useSessionsSidePanel = (
   const monthNumber = Number(month.slice(5, 7));
   const calendar = useQuery({
     ...calendarQueryOptions(viewerId, year, monthNumber, fetcher),
-    enabled,
+    enabled: showSidebar,
     select: selectMarkedDates,
   });
 
@@ -80,19 +97,29 @@ export const useSessionsSidePanel = (
     const target = new Date(Date.UTC(year, monthNumber - 1 + delta, 1));
     void setParams({ month: target.toISOString().slice(0, 7), day: null });
   };
-  const recruiting = unscheduled?.recruitingCount;
+  const unfilteredRecruiting = unscheduled?.recruitingCount;
+  const unfilteredAdjusting =
+    !isNil(unscheduled) && !isNil(unfilteredRecruiting)
+      ? unscheduled.totalCount - unfilteredRecruiting
+      : undefined;
+  const adjusting =
+    filteredGroup === 'adjusting'
+      ? (filtered?.totalCount ?? unfilteredAdjusting)
+      : unfilteredAdjusting;
+  const recruiting =
+    filteredGroup === 'recruiting'
+      ? (filtered?.totalCount ?? unfilteredRecruiting)
+      : unfilteredRecruiting;
 
   return {
+    group: params.group,
     counts: {
       all:
-        scheduled && unscheduled
+        !isNil(scheduled) && !isNil(unscheduled)
           ? scheduled.totalCount + unscheduled.totalCount
           : undefined,
       scheduled: scheduled?.totalCount,
-      adjusting:
-        !isNil(unscheduled) && !isNil(recruiting)
-          ? unscheduled.totalCount - recruiting
-          : undefined,
+      adjusting,
       recruiting,
     },
     nextSession: next.data,

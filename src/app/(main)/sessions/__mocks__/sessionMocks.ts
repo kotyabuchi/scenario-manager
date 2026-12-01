@@ -3,6 +3,7 @@ import type {
   ParticipantWithUser,
   PublicSession,
   ScenarioSystem,
+  UpcomingSession,
   User,
 } from '../interface';
 
@@ -104,10 +105,21 @@ const createMySession = (
   ...overrides,
 });
 
+const createUpcomingSession = (
+  overrides?: Partial<UpcomingSession>,
+): UpcomingSession => ({
+  ...createMySession(),
+  pendingApplicationCount: 0,
+  hasAvailabilitySubmission: true,
+  actionLabel: '詳細を見る',
+  ...overrides,
+});
+
 export {
   createUser,
   createPublicSession,
   createMySession,
+  createUpcomingSession,
   createScenarioSystem,
   createParticipant,
 };

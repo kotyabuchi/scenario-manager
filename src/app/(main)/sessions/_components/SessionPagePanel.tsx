@@ -20,12 +20,14 @@ export const SessionPagePanel = ({
   title,
   description,
   headingAction,
+  actions,
   createAction,
   children,
 }: PropsWithChildren<{
   title: string;
   description?: string;
   headingAction?: ReactNode;
+  actions?: ReactNode;
   createAction?: { href: Route; label: string; compactLabel: string };
 }>) => {
   const titleId = useId();
@@ -42,20 +44,25 @@ export const SessionPagePanel = ({
           titleAddon={headingAction}
           {...(description ? { description } : {})}
           actions={
-            createAction ? (
-              <LinkButton
-                href={createAction.href}
-                className={styles.page_create}
-                aria-label={createAction.label}
-              >
-                <Plus size={18} aria-hidden="true" />
-                <span className={styles.page_createLabel}>
-                  {createAction.label}
-                </span>
-                <span className={styles.page_compactLabel}>
-                  {createAction.compactLabel}
-                </span>
-              </LinkButton>
+            actions || createAction ? (
+              <>
+                {actions}
+                {createAction ? (
+                  <LinkButton
+                    href={createAction.href}
+                    className={styles.page_create}
+                    aria-label={createAction.label}
+                  >
+                    <Plus size={18} aria-hidden="true" />
+                    <span className={styles.page_createLabel}>
+                      {createAction.label}
+                    </span>
+                    <span className={styles.page_compactLabel}>
+                      {createAction.compactLabel}
+                    </span>
+                  </LinkButton>
+                ) : null}
+              </>
             ) : null
           }
         />

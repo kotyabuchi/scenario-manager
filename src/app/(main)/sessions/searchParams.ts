@@ -9,6 +9,7 @@ import {
 } from 'nuqs/server';
 
 import { PUBLIC_SEARCH_PHASES } from './publicSearchPhases';
+import { UPCOMING_GROUPS } from './upcomingGroups';
 
 import type {
   HistorySortOption,
@@ -72,12 +73,7 @@ export const upcomingSearchParamsParsers = {
   view: parseAsStringLiteral(['list', 'calendar'] as const).withDefault('list'),
   month: parseAsString,
   day: parseAsString,
-  group: parseAsStringLiteral([
-    'all',
-    'scheduled',
-    'adjusting',
-    'recruiting',
-  ] as const).withDefault('all'),
+  group: parseAsStringLiteral(UPCOMING_GROUPS).withDefault('all'),
 };
 
 export const serializeUpcomingSearchParams = createSerializer(

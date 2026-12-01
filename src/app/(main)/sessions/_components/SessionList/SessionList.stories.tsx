@@ -1,4 +1,4 @@
-import { createMySession } from '../../__mocks__/sessionMocks';
+import { createUpcomingSession } from '../../__mocks__/sessionMocks';
 import { SessionList } from './SessionList';
 
 import type { Meta, StoryObj } from '@storybook/react';
@@ -15,15 +15,19 @@ type Story = StoryObj<typeof meta>;
 export const MySessions: Story = {
   args: {
     sessions: [
-      createMySession({
+      createUpcomingSession({
         myRole: 'KEEPER',
-        sessionPhase: 'RECRUITING',
+        actionLabel: '申請を確認',
+        isHost: true,
+        pendingApplicationCount: 2,
       }),
-      createMySession({
+      createUpcomingSession({
         gameSessionId: '01HSESSION0000000000000002',
         sessionName: '星辰の間',
         myRole: 'PLAYER',
         sessionPhase: 'PREPARATION',
+        actionLabel: 'スケジュールを提出',
+        hasAvailabilitySubmission: false,
       }),
     ],
   },
