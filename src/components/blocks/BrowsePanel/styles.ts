@@ -7,6 +7,15 @@ const desktopList = '@container (min-width: 1072px)';
 // 画像の sizes に使う定数は、下記のコンテナクエリと同じ 920px にそろえる。
 export const DETAIL_PANEL_MIN_WIDTH = '920px';
 
+// スマホでページ全体を占める面（一覧・詳細）は、地・線・角丸を外して余白を重ねない。
+// 同じファイル内の定数なので PandaCSS の静的抽出で追える。
+const phoneFlatSurface = {
+  bg: 'transparent',
+  // biome-ignore lint/plugin: 影を解除する none が Panda の shadows トークンにない
+  boxShadow: '[none]',
+  borderRadius: 'square',
+} as const;
+
 export const surface = cva({
   base: {
     display: 'flex',
@@ -24,6 +33,8 @@ export const surface = cva({
       filter: {},
       list: {
         '--scroll-area-overflow-y': 'visible',
+        // スマホではページ全体が一覧なので、面で囲まずページの地に直接並べる
+        mdDown: phoneFlatSurface,
         [desktopList]: {
           '--scroll-area-overflow-y': 'auto',
           maxHeight: 'desktopContentHeight',
@@ -39,6 +50,7 @@ export const surface = cva({
         containerType: 'inline-size',
         containerName: 'browse-panel-detail',
         overflow: 'clip',
+        mdDown: phoneFlatSurface,
       },
     },
   },
@@ -69,6 +81,8 @@ export const viewport = cva({
       list: {
         px: '6',
         py: '7',
+        // 面を外したスマホでは、左右の余白はページの外枠に任せる
+        mdDown: { px: '0', py: '0' },
         [desktopList]: { px: panelInset, py: '4' },
       },
       compact: { px: 'var(--sizes-scrollbar-thumb-inset)', pb: '3' },
@@ -80,6 +94,7 @@ export const fixedHeader = css({ px: '5.5', pt: '4.5', pb: '3.5' });
 
 const detailPadding = css({
   p: '4',
+  mdDown: { px: '0', py: '0' },
   '@container browse-panel-detail (min-width: 920px)': { p: '10' },
 });
 
