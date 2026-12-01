@@ -669,8 +669,8 @@ describe('セッション一覧の取得契約', () => {
     );
     expect(overlap?.filters).toEqual(
       expect.arrayContaining([
-        ['lt', 'start_at', '2026-12-12T15:00:00.000Z'],
-        ['gt', 'end_at', '2026-10-31T15:00:00.000Z'],
+        ['lt', 'start_at', '2026-12-06T15:00:00.000Z'],
+        ['gt', 'end_at', '2026-10-25T15:00:00.000Z'],
       ]),
     );
   });

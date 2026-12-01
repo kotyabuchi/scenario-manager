@@ -7,6 +7,7 @@ const page = {
 };
 export const upcomingQuerySchema = z.object({
   ...page,
+  mode: z.enum(['list', 'next']).default('list'),
   sort: z.enum(['date_asc', 'created_desc']).default('date_asc'),
   group: z.enum(['all', 'scheduled', 'unscheduled']).default('all'),
 });

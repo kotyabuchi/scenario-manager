@@ -1,11 +1,14 @@
 import { NextResponse } from 'next/server';
+import { isNil } from 'ramda';
 
 import { upcomingQuerySchema } from '../schema';
 
 import {
   getCurrentUserId,
+  getNextUpcomingSession,
   getUpcomingSessions,
 } from '@/app/(main)/sessions/adapter';
+import { getTokyoDate } from '@/lib/sessionSchedule';
 
 import type { NextRequest } from 'next/server';
 
@@ -19,10 +22,13 @@ export async function GET(request: NextRequest) {
       { status: 400 },
     );
   const userId = await getCurrentUserId();
-  if (!userId)
+  if (isNil(userId))
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  const { sort, limit, offset, group } = parsed.data;
-  const result = await getUpcomingSessions(userId, sort, limit, offset, group);
+  const { mode, sort, limit, offset, group } = parsed.data;
+  const result =
+    mode === 'next'
+      ? await getNextUpcomingSession(userId, getTokyoDate())
+      : await getUpcomingSessions(userId, sort, limit, offset, group);
   if (!result.success)
     return NextResponse.json({ error: result.error.message }, { status: 500 });
   return NextResponse.json(result.data, {

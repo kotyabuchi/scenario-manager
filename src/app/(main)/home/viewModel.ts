@@ -6,10 +6,10 @@ import {
   getSessionDatesForRange,
   getUpcomingSessions,
 } from './adapter';
-import { getHomeCalendarRange, getHomeDate } from './date';
+import { getHomeCalendarRange } from './date';
 
 import { getAppLogger } from '@/lib/logger';
-import { formatSessionDateLong } from '@/lib/sessionSchedule';
+import { formatSessionDateLong, getTokyoDate } from '@/lib/sessionSchedule';
 import { createClient } from '@/lib/supabase/server';
 
 import type { UpcomingSession } from './interface';
@@ -49,7 +49,7 @@ export const getHomeViewModel = async () => {
   if (!dbUser.success) return { kind: 'unavailable' } as const;
 
   const { userId, nickname } = dbUser.data;
-  const today = getHomeDate();
+  const today = getTokyoDate();
   const { startDate, endDateExclusive } = getHomeCalendarRange(today);
   const [todos, upcoming, scenarios, activity, calendar] = await Promise.all([
     getHomeTodos(userId),

@@ -8,9 +8,9 @@ import {
   getSessionDatesForRange,
   getUpcomingSessions,
 } from '../adapter';
-import { getUpcomingSessionSchedule } from '../date';
 import { getHomeViewModel, getNextSessionView } from '../viewModel';
 
+import { getUpcomingSessionSchedule } from '@/lib/sessionSchedule';
 import { err, ok } from '@/types/result';
 
 const { getUser, logError } = vi.hoisted(() => ({

@@ -12,6 +12,7 @@ import type {
   CalendarData,
   HistorySortOption,
   MySessionWithRole,
+  NextUpcomingSession,
   PublicSession,
   PublicSortOption,
   RoleFilterValue,
@@ -37,6 +38,8 @@ const sessionLists = ['sessions'] as const;
 /** 閲覧者と確定条件で一覧キャッシュを識別する。 */
 export const sessionListKeys = {
   all: sessionLists,
+  nextUpcoming: (viewerId: string | null) =>
+    [...sessionLists, 'nextUpcoming', viewerId] as const,
   upcoming: (
     viewerId: string | null,
     sort: UpcomingSortOption,
@@ -204,6 +207,22 @@ export const historyListQueryOptions = (
     fetcher,
   );
 };
+
+/** 閲覧者の今日以降の最初の確定日程を取得する。 */
+export const nextUpcomingSessionQueryOptions = (
+  viewerId: string | null,
+  fetcher: typeof fetch = fetch,
+) =>
+  queryOptions({
+    queryKey: sessionListKeys.nextUpcoming(viewerId),
+    enabled: !isNil(viewerId),
+    queryFn: ({ signal }) =>
+      fetchSessionData<NextUpcomingSession | null>(
+        '/api/sessions/upcoming?mode=next',
+        signal,
+        fetcher,
+      ),
+  });
 
 /** 閲覧者と月に対応するカレンダーを取得する。 */
 export const calendarQueryOptions = (

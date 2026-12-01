@@ -135,64 +135,6 @@ export const sidebarHeading = css({
   color: 'text.title',
 });
 
-export const calendar_header = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '1',
-  '& > h2': { flex: '1' },
-});
-
-export const calendar_table = css({
-  width: 'full',
-  tableLayout: 'fixed',
-  textAlign: 'center',
-});
-
-export const calendar_weekday = css({
-  pb: '1',
-  fontSize: 'xs',
-  fontWeight: 'medium',
-  color: 'text.secondary',
-});
-
-export const calendar_day = cva({
-  base: {
-    position: 'relative',
-    display: 'grid',
-    placeItems: 'center',
-    h: '9',
-    fontSize: 'sm',
-    lineHeight: 'none',
-    fontVariantNumeric: 'tabular-nums',
-    color: 'text.body',
-  },
-  variants: {
-    isOutside: {
-      true: { color: 'text.placeholder' },
-    },
-    hasSession: {
-      true: { fontWeight: 'semibold' },
-    },
-    isToday: {
-      true: {
-        backgroundColor: 'primary.default',
-        borderRadius: 'md',
-        color: 'text.white',
-        fontWeight: 'bold',
-      },
-    },
-  },
-});
-
-export const calendar_sessionDot = css({
-  position: 'absolute',
-  bottom: '1',
-  boxSize: '1',
-  borderRadius: 'full',
-  bg: 'primary.default',
-  '[aria-current="date"] &': { bg: 'primary.textOnPrimary' },
-});
-
 export const notice_content = css({
   display: 'flex',
   flexDirection: 'column',

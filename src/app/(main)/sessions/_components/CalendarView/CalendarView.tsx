@@ -6,6 +6,11 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useQueryStates } from 'nuqs';
 
+import {
+  CALENDAR_CELL_COUNT,
+  DAYS_PER_WEEK,
+  getCalendarLeadingDays,
+} from '../../calendarRange';
 import { calendarQueryOptions } from '../../listQueries';
 import { toListQuery } from '../../routeState';
 import {
@@ -35,9 +40,7 @@ const getDaysInMonth = (year: number, month: number): number => {
   return new Date(year, month + 1, 0).getDate();
 };
 
-const getFirstDayOfMonth = (year: number, month: number): number => {
-  return new Date(year, month, 1).getDay();
-};
+const WEEKDAYS = ['月', '火', '水', '木', '金', '土', '日'];
 
 const formatDate = (year: number, month: number, day: number): string => {
   const m = String(month + 1).padStart(2, '0');
@@ -120,7 +123,7 @@ export const CalendarView = ({
   // カレンダーの日付を生成
   const calendarDays = useMemo(() => {
     const daysInMonth = getDaysInMonth(currentYear, currentMonth);
-    const firstDay = getFirstDayOfMonth(currentYear, currentMonth);
+    const leadingDays = getCalendarLeadingDays(currentYear, currentMonth + 1);
     const days: {
       day: number;
       isCurrentMonth: boolean;
@@ -132,7 +135,7 @@ export const CalendarView = ({
     const prevMonth = currentMonth === 0 ? 11 : currentMonth - 1;
     const prevYear = currentMonth === 0 ? currentYear - 1 : currentYear;
     const daysInPrevMonth = getDaysInMonth(prevYear, prevMonth);
-    for (let i = firstDay - 1; i >= 0; i--) {
+    for (let i = leadingDays - 1; i >= 0; i--) {
       const day = daysInPrevMonth - i;
       days.push({
         day,
@@ -157,7 +160,7 @@ export const CalendarView = ({
     const nextMonth = currentMonth === 11 ? 0 : currentMonth + 1;
     const nextYear = currentMonth === 11 ? currentYear + 1 : currentYear;
     let nextDay = 1;
-    while (days.length < 42) {
+    while (days.length < CALENDAR_CELL_COUNT) {
       days.push({
         day: nextDay,
         isCurrentMonth: false,
@@ -178,10 +181,10 @@ export const CalendarView = ({
   const handlePrevMonth = () => changeMonth(-1);
   const handleNextMonth = () => changeMonth(1);
 
-  const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
   const calendarWeeks = Array.from(
-    { length: calendarDays.length / 7 },
-    (_, week) => calendarDays.slice(week * 7, week * 7 + 7),
+    { length: calendarDays.length / DAYS_PER_WEEK },
+    (_, week) =>
+      calendarDays.slice(week * DAYS_PER_WEEK, (week + 1) * DAYS_PER_WEEK),
   );
 
   // 選択された日付のセッション
@@ -236,7 +239,7 @@ export const CalendarView = ({
 
         <div className={styles.calendarGrid}>
           <div className={styles.calendarWeekHeader}>
-            {weekdays.map((day) => (
+            {WEEKDAYS.map((day) => (
               <div key={day} className={styles.calendarWeekDay}>
                 {day}
               </div>
@@ -266,7 +269,7 @@ export const CalendarView = ({
                     }
                     data-join-next={
                       !dayInfo.isCurrentMonth &&
-                      dayIndex < 6 &&
+                      dayIndex < DAYS_PER_WEEK - 1 &&
                       !week[dayIndex + 1]?.isCurrentMonth
                     }
                     onClick={() =>

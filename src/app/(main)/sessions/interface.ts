@@ -19,6 +19,16 @@ type SessionParticipant = SessionParticipantRow;
 type User = UserRow;
 type SessionLink = SessionLinkRow;
 
+type NextUpcomingSession = Pick<
+  GameSession,
+  'gameSessionId' | 'sessionName'
+> & {
+  /** JST の ISO 日時。開催時刻が無い場合は YYYY-MM-DD。 */
+  startsAt: string;
+  /** リクエスト時点の日本時間の日付（YYYY-MM-DD）。 */
+  today: string;
+};
+
 // 参加者（ユーザー情報付き）
 type ParticipantWithUser = SessionParticipant & {
   user: User;
@@ -212,6 +222,7 @@ export type {
   SessionDetailView,
   SessionParticipantView,
   MySessionWithRole,
+  NextUpcomingSession,
   UpcomingSession,
   PublicSession,
   TabType,

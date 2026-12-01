@@ -8,22 +8,29 @@ import { getSessionCardActionLabel } from './sessionCardAction';
 import {
   ParticipantStatuses,
   ParticipantTypes,
+  SchedulePhases,
   SessionPhases,
 } from '@/db/enum';
 import { resolveCurrentAppUserIdByAuthUid } from '@/db/helpers';
 import { getSessionActionData } from '@/lib/getSessionActionData';
-import { toSessionSchedule } from '@/lib/sessionSchedule';
+import {
+  compareSessionSchedules,
+  getUpcomingSessionSchedule,
+  toSessionSchedule,
+} from '@/lib/sessionSchedule';
 import { createClient, createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
 
 import type { QueryData } from '@supabase/supabase-js';
 import type { Database } from '@/db/types';
+import type { SessionScheduleRow } from '@/lib/sessionSchedule';
 import type {
   CalendarData,
   GameScheduleTimeBlock,
   HistorySortOption,
   MySessionWithRole,
+  NextUpcomingSession,
   PublicSearchParams,
   PublicSession,
   PublicSortOption,
@@ -331,11 +338,92 @@ const getScheduleBlocks = async (
 
 const QUERY_ID_CHUNK = 100;
 
+const upcomingSessionPhases = [
+  SessionPhases.RECRUITING.value,
+  SessionPhases.PREPARATION.value,
+  SessionPhases.IN_PROGRESS.value,
+];
+
 const chunkIds = (ids: string[]) => {
   const chunks: string[][] = [];
   for (let i = 0; i < ids.length; i += QUERY_ID_CHUNK)
     chunks.push(ids.slice(i, i + QUERY_ID_CHUNK));
   return chunks;
+};
+
+/** 主催または参加確定済みのセッションから、JST の今日以降の最初の確定日程を取得する。 */
+export const getNextUpcomingSession = async (
+  userId: string,
+  today: string,
+): Promise<Result<NextUpcomingSession | null>> => {
+  try {
+    const supabase = await createDbClient();
+    const scope = await getSessionScope(supabase, userId);
+    if (!scope.success) return scope;
+    const { participants, hostIds } = scope.data;
+    const confirmedIds = participants
+      .filter(
+        (p) => p.participant_status === ParticipantStatuses.CONFIRMED.value,
+      )
+      .map((p) => p.session_id);
+    const sessionIds = [...new Set([...hostIds, ...confirmedIds])];
+    let next: {
+      gameSessionId: string;
+      sessionName: string;
+      schedule: SessionScheduleRow;
+    } | null = null;
+
+    for (const ids of chunkIds(sessionIds)) {
+      const { data, error } = await supabase
+        .from('game_sessions')
+        .select('game_session_id, session_name, schedule_date, scheduled_at')
+        .in('game_session_id', ids)
+        .in('session_phase', upcomingSessionPhases)
+        .eq('schedule_phase', SchedulePhases.CONFIRMED.value);
+      if (!isNil(error)) return err(new Error(error.message));
+      if (isNil(data)) continue;
+      const blocks = await getScheduleBlocks(
+        supabase,
+        data.map((session) => session.game_session_id),
+      );
+      if (!blocks.success) return blocks;
+
+      for (const row of data) {
+        const schedule = getUpcomingSessionSchedule(
+          row.schedule_date,
+          row.scheduled_at,
+          blocks.data.get(row.game_session_id) ?? [],
+          today,
+        );
+        if (isNil(schedule)) continue;
+        if (!isNil(next)) {
+          const order = compareSessionSchedules(schedule, next.schedule);
+          if (
+            order > 0 ||
+            (order === 0 && row.game_session_id >= next.gameSessionId)
+          )
+            continue;
+        }
+        next = {
+          gameSessionId: row.game_session_id,
+          sessionName: row.session_name,
+          schedule,
+        };
+      }
+    }
+
+    if (isNil(next)) return ok(null);
+    const { gameSessionId, sessionName, schedule } = next;
+    const { date, startTime } = schedule;
+    return ok({
+      gameSessionId,
+      sessionName,
+      startsAt: isNil(startTime) ? date : `${date}T${startTime}:00+09:00`,
+      today,
+    });
+  } catch (e) {
+    return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
 };
 
 /** ID分割ごとにDBで安定順に取得し、ページ境界前に全体順へマージする。 */
@@ -445,12 +533,6 @@ export const getUpcomingSessions = async (
   try {
     const supabase = await createDbClient();
 
-    const targetPhases = [
-      SessionPhases.RECRUITING.value,
-      SessionPhases.PREPARATION.value,
-      SessionPhases.IN_PROGRESS.value,
-    ];
-
     const scope = await getSessionScope(supabase, userId);
     if (!scope.success) return scope;
     const { participants: userSessions, hostIds } = scope.data;
@@ -465,7 +547,7 @@ export const getUpcomingSessions = async (
     const pageResult = await getScopedSessionPage(
       supabase,
       sessionIds,
-      targetPhases,
+      upcomingSessionPhases,
       sort,
       group,
       false,
@@ -737,11 +819,6 @@ export const getCalendarSessions = async (
     if (candidateIds.size === 0)
       return ok({ sessions: [], unscheduledSessions: [] });
 
-    const targetPhases = [
-      SessionPhases.RECRUITING.value,
-      SessionPhases.PREPARATION.value,
-      SessionPhases.IN_PROGRESS.value,
-    ];
     const rows = [];
     const candidates = [...candidateIds];
     for (const chunk of chunkIds(candidates)) {
@@ -752,7 +829,7 @@ export const getCalendarSessions = async (
             'game_session_id, session_name, session_phase, schedule_date, scenario:scenarios(name)',
           )
           .in('game_session_id', chunk)
-          .in('session_phase', targetPhases)
+          .in('session_phase', upcomingSessionPhases)
           .order('game_session_id', { ascending: true })
           .range(offset, offset + SCOPE_PAGE_SIZE - 1);
         if (error) return err(new Error(error.message));

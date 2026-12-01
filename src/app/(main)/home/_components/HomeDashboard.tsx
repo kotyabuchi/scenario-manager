@@ -1,7 +1,7 @@
 import { ActivityTimeline } from './ActivityTimeline';
 import { HeroSection } from './HeroSection';
+import { HomeCalendar } from './HomeCalendar';
 import { HomePanels } from './HomePanels';
-import { MiniCalendar } from './MiniCalendar';
 import { NewScenarios } from './NewScenarios';
 import { SystemNotice } from './SystemNotice';
 import { TodoSection } from './TodoSection';
@@ -29,7 +29,12 @@ export const HomeDashboard = ({
           todayLabel={todayLabel}
           nextSession={nextSession}
         />
-        <MiniCalendar today={today} sessionDates={calendarDates} />
+        <HomeCalendar
+          today={today}
+          markedDates={
+            calendarDates?.map(({ scheduleDate }) => scheduleDate) ?? null
+          }
+        />
         <SystemNotice />
       </>
     }

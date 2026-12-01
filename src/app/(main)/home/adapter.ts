@@ -1,20 +1,19 @@
 import { cache } from 'react';
 
 import {
-  compareSessionSchedules,
-  getHomeDate,
-  getUpcomingSessionSchedule,
-  withUtcOffsetFallback,
-} from './date';
-
-import {
   ParticipantStatuses,
   ParticipantTypes,
   SchedulePhases,
   SessionPhases,
 } from '@/db/enum';
 import { getSessionActionData } from '@/lib/getSessionActionData';
-import { toSessionSchedule } from '@/lib/sessionSchedule';
+import {
+  compareSessionSchedules,
+  getTokyoDate,
+  getUpcomingSessionSchedule,
+  toSessionSchedule,
+  withUtcOffsetFallback,
+} from '@/lib/sessionSchedule';
 import { createDbClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
 
@@ -65,7 +64,7 @@ const UPCOMING_SESSION_FETCH_LIMIT = 200;
 /** 表示に使うJSTの日程と開始時刻で並べた先頭4件と、取得範囲内の総数を返す。 */
 export const getUpcomingSessions = async (
   userId: string,
-  today = getHomeDate(),
+  today = getTokyoDate(),
 ): Promise<Result<UpcomingSessionsData>> => {
   try {
     const supabase = await createDbClient();

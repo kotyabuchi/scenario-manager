@@ -36,6 +36,38 @@ afterEach(() => {
   cleanup();
 });
 describe('月表示の取得', () => {
+  it('月曜始まりの曜日見出しと日付を表示する', () => {
+    render(<CalendarView sessions={[]} />, {
+      wrapper: createQueryTestWrapper({
+        queryClient: createTestQueryClient(),
+        searchParams: '?month=2026-11',
+      }),
+    });
+
+    const weekdays = screen.getAllByText(/^[月火水木金土日]$/);
+    expect(weekdays.map((weekday) => weekday.textContent)).toEqual([
+      '月',
+      '火',
+      '水',
+      '木',
+      '金',
+      '土',
+      '日',
+    ]);
+
+    const days = screen.getAllByRole('button', { name: /^\d+$/ });
+    expect(days).toHaveLength(42);
+    expect(days.slice(0, 7).map((day) => day.textContent)).toEqual([
+      '26',
+      '27',
+      '28',
+      '29',
+      '30',
+      '31',
+      '1',
+    ]);
+  });
+
   it('詳細ルートで一覧が非表示の間は取得せず、一覧が見えると月の予定を取得する', async () => {
     const fetcher = vi
       .fn<typeof fetch>()

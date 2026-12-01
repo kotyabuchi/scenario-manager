@@ -10,6 +10,7 @@ import {
   buildUpcomingListUrl,
   calendarQueryOptions,
   historyListQueryOptions,
+  nextUpcomingSessionQueryOptions,
   publicListQueryOptions,
   sessionListKeys,
   upcomingListQueryOptions,
@@ -22,6 +23,11 @@ import type { PublicSearchResult } from '../interface';
 describe('sessionListKeys', () => {
   it('一覧種別ごとに閲覧者と取得条件をキーに含める', () => {
     expect(sessionListKeys.all).toEqual(['sessions']);
+    expect(sessionListKeys.nextUpcoming('viewer')).toEqual([
+      ...sessionListKeys.all,
+      'nextUpcoming',
+      'viewer',
+    ]);
     expect(sessionListKeys.upcoming('viewer', 'date_asc', 'scheduled')).toEqual(
       ['sessions', 'upcoming', 'viewer', 'date_asc', 'scheduled'],
     );
@@ -119,6 +125,26 @@ describe('一覧 API の URL', () => {
 });
 
 describe('一覧のクエリ設定', () => {
+  it('直近1件を指定した閲覧者のキーで取得し、一覧の無効化対象に含める', async () => {
+    const queryClient = createTestQueryClient();
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockImplementation(async () => Response.json(null));
+    const options = nextUpcomingSessionQueryOptions('viewer', fetcher);
+
+    expect(options.queryKey).toEqual(sessionListKeys.nextUpcoming('viewer'));
+    expect(await queryClient.fetchQuery(options)).toBeNull();
+    expect(fetcher).toHaveBeenCalledExactlyOnceWith(
+      '/api/sessions/upcoming?mode=next',
+      { signal: expect.any(AbortSignal), cache: 'no-store' },
+    );
+    await queryClient.invalidateQueries({ queryKey: sessionListKeys.all });
+    expect(queryClient.getQueryState(options.queryKey)?.isInvalidated).toBe(
+      true,
+    );
+    expect(nextUpcomingSessionQueryOptions(null).enabled).toBe(false);
+  });
+
   it('すべての一覧で対応する閲覧者と条件のキーを使う', () => {
     expect(
       upcomingListQueryOptions('viewer', 'date_asc', 'scheduled').queryKey,

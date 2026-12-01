@@ -2,11 +2,11 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
-import { MiniCalendar } from './MiniCalendar';
+import { HomeCalendar } from './HomeCalendar';
 
-describe('MiniCalendar', () => {
+describe('HomeCalendar', () => {
   it('読み込み失敗時は予定のない暦と区別して再試行を案内する', () => {
-    render(<MiniCalendar today="2027-01-31" sessionDates={null} />);
+    render(<HomeCalendar today="2027-01-31" markedDates={null} />);
     const calendar = within(
       screen.getByRole('region', { name: 'セッションカレンダー' }),
     );
@@ -19,7 +19,7 @@ describe('MiniCalendar', () => {
 
   it('年境界をまたいでも前月と翌月で月送りを止め、フォーカスを保持する', async () => {
     const user = userEvent.setup();
-    render(<MiniCalendar today="2027-01-31" sessionDates={[]} />);
+    render(<HomeCalendar today="2027-01-31" markedDates={[]} />);
     const previous = screen.getByRole('button', { name: '前の月' });
     const next = screen.getByRole('button', { name: '次の月' });
     expect(screen.getByRole('table', { name: '2027年1月' })).toBeVisible();
@@ -46,22 +46,6 @@ describe('MiniCalendar', () => {
     expect(screen.getByRole('table', { name: '2027年2月' })).toBeVisible();
     await user.click(previous);
     expect(screen.getByRole('table', { name: '2027年1月' })).toBeVisible();
-  });
-
-  it('セッションのあるセルは読み上げ用テキストで日程を伝える', () => {
-    render(
-      <MiniCalendar
-        today="2027-01-31"
-        sessionDates={[
-          {
-            scheduleDate: '2027-01-15',
-            sessionId: 'session',
-            sessionName: '定例卓',
-          },
-        ]}
-      />,
-    );
-    const day = screen.getByRole('cell', { name: /1月15日 セッションあり/ });
-    expect(day).not.toHaveAttribute('title');
+    expect(screen.queryByRole('link')).toBeNull();
   });
 });

@@ -4,8 +4,8 @@ import type { GameScheduleTimeBlockRow } from '@/db/helpers';
 import type { Database } from '@/db/types';
 
 type Block = GameScheduleTimeBlockRow;
-type SummaryDate =
-  Database['public']['Tables']['game_sessions']['Row']['schedule_date'];
+type GameSession = Database['public']['Tables']['game_sessions']['Row'];
+type SummaryDate = GameSession['schedule_date'];
 
 type SessionScheduleRow = {
   date: string;
@@ -23,6 +23,19 @@ const jstFormatter = new Intl.DateTimeFormat('en-CA', {
   minute: '2-digit',
   hourCycle: 'h23',
 });
+
+const getTokyoDateTime = (instant: Date) => {
+  const parts = Object.fromEntries(
+    jstFormatter.formatToParts(instant).map(({ type, value }) => [type, value]),
+  );
+  return {
+    date: `${parts.year}-${parts.month}-${parts.day}`,
+    time: `${parts.hour}:${parts.minute}`,
+  };
+};
+
+/** 日本時間の日付を YYYY-MM-DD で返す。 */
+export const getTokyoDate = (now = new Date()) => getTokyoDateTime(now).date;
 
 const parseDate = (date: string): Date | null => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
@@ -57,15 +70,7 @@ const parseInstant = (value: string): { date: string; time: string } | null => {
   if (!match || !parseWallClock(match[1] ?? '')) return null;
   const instant = new Date(value);
   if (Number.isNaN(instant.getTime())) return null;
-  const parts = Object.fromEntries(
-    jstFormatter
-      .formatToParts(instant)
-      .map(({ type, value: part }) => [type, part]),
-  );
-  return {
-    date: `${parts.year}-${parts.month}-${parts.day}`,
-    time: `${parts.hour}:${parts.minute}`,
-  };
+  return getTokyoDateTime(instant);
 };
 
 /** RLSで読める確定ブロックを優先し、読めない場合は既存summaryを使う。 */
@@ -102,6 +107,44 @@ export const toSessionSchedule = (
         },
       ]
     : [];
+};
+
+/** タイムゾーンなしで保存された旧タイムスタンプは UTC として扱う。 */
+export const withUtcOffsetFallback = (timestamp: string) =>
+  /(?:Z|[+-]\d{2}:?\d{2})$/i.test(timestamp) ? timestamp : `${timestamp}Z`;
+
+/** 同じJST日付では開始時刻順に並べ、時刻未定を最後に置く。 */
+export const compareSessionSchedules = (
+  left: SessionScheduleRow,
+  right: SessionScheduleRow,
+) => {
+  const byDate = left.date.localeCompare(right.date);
+  if (byDate || left.startTime === right.startTime) return byDate;
+  if (isNil(left.startTime)) return 1;
+  if (isNil(right.startTime)) return -1;
+  return left.startTime.localeCompare(right.startTime);
+};
+
+/** JSTの今日以降で最初の確定日程を選び、確定枠のない旧データは日程の要約から補う。 */
+export const getUpcomingSessionSchedule = (
+  scheduleDate: SummaryDate,
+  scheduledAt: GameSession['scheduled_at'],
+  blocks: Pick<Block, 'startAt' | 'endAt'>[],
+  today: string,
+) => {
+  if (blocks.length > 0) {
+    return (
+      toSessionSchedule(blocks, null)
+        .filter(({ date }) => date >= today)
+        .sort(compareSessionSchedules)[0] ?? null
+    );
+  }
+  const [schedule] = toSessionSchedule([], scheduleDate);
+  if (isNil(schedule) || schedule.date < today) return null;
+  if (!isNil(schedule.startTime) || isNil(scheduledAt)) return schedule;
+
+  const [candidate] = toSessionSchedule([], withUtcOffsetFallback(scheduledAt));
+  return candidate?.date === schedule.date ? candidate : schedule;
 };
 
 const weekdays = ['日', '月', '火', '水', '木', '金', '土'];

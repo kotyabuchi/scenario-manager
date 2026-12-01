@@ -1,27 +1,27 @@
-import { userEvent, within } from '@storybook/test';
+import { fn } from '@storybook/test';
 
-import { mockCalendarDates, mockHomeDate } from './_mocks';
 import { MiniCalendar } from './MiniCalendar';
+import * as styles from './styles';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
-import { css } from '@/styled-system/css';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Pages/Home/ホーム/Components/MiniCalendar',
+  title: 'Components/MiniCalendar',
   component: MiniCalendar,
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
   },
   args: {
-    today: mockHomeDate,
-    sessionDates: mockCalendarDates,
+    month: '2026-03',
+    today: '2026-03-15',
+    markedDates: ['2026-03-05', '2026-03-15', '2026-03-22'],
   },
   decorators: [
     (Story) => (
-      <div className={css({ maxW: 'sidePanelWidth', mx: 'auto' })}>
+      <div className={styles.storyFrame}>
         <BrowsePanel layout="filter">
           <Story />
         </BrowsePanel>
@@ -34,32 +34,42 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** 開催日程のあるカレンダー */
-export const Default: Story = {};
+export const Default: Story = {
+  args: {
+    onPreviousMonth: fn(),
+    onNextMonth: fn(),
+  },
+};
 
 export const PreviousMonth: Story = {
   name: '取得範囲の最初の月',
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: '前の月' }));
+  args: {
+    month: '2026-02',
+    onNextMonth: fn(),
   },
 };
 
 export const NextMonth: Story = {
   name: '取得範囲の最後の月',
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: '次の月' }));
+  args: {
+    month: '2026-04',
+    onPreviousMonth: fn(),
   },
-};
-
-export const LoadError: Story = {
-  name: '読み込み失敗',
-  args: { sessionDates: null },
 };
 
 /** 開催日程のないカレンダー */
 export const Empty: Story = {
   args: {
-    sessionDates: [],
+    markedDates: [],
+  },
+};
+
+export const DateLinks: Story = {
+  name: '日付リンクあり',
+  args: {
+    getDateHref: (date) => ({
+      pathname: '/sessions',
+      query: { view: 'calendar', day: date },
+    }),
   },
 };

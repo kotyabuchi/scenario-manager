@@ -1,3 +1,5 @@
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+
 import { createMySession } from '../../__mocks__/sessionMocks';
 import { CalendarView } from './CalendarView';
 
@@ -7,6 +9,13 @@ const meta = {
   title: 'Pages/Sessions/一覧/Components/CalendarView',
   component: CalendarView,
   tags: ['autodocs'],
+  decorators: [
+    (Story) => (
+      <NuqsTestingAdapter hasMemory searchParams="?month=2026-03">
+        <Story />
+      </NuqsTestingAdapter>
+    ),
+  ],
 } satisfies Meta<typeof CalendarView>;
 
 export default meta;
