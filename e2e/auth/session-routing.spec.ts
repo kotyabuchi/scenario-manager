@@ -6,19 +6,6 @@ import { SessionsPage } from '../pages/sessions-page';
 
 import type { Page } from '@playwright/test';
 
-const observeDetailSlide = () => {
-  document.addEventListener('animationstart', (event) => {
-    const pane = event.target;
-    if (
-      pane instanceof HTMLElement &&
-      pane.matches('section[aria-label="セッション詳細"]') &&
-      event.animationName === 'slideInFromRight'
-    ) {
-      pane.dataset.slideStarted = 'true';
-    }
-  });
-};
-
 const countSessionListRequests = (page: Page) => {
   let count = 0;
   page.on('request', (request) => {
@@ -88,7 +75,7 @@ test.describe('セッション一覧と詳細のルーティング', () => {
     );
   });
 
-  test('一覧から開くと詳細がスライドし、リロード後も2ペインを表示する', async ({
+  test('一覧から開くと2ペインで詳細を表示し、リロード後も保つ', async ({
     page,
   }) => {
     const sessions = new SessionsPage(page);
@@ -106,7 +93,6 @@ test.describe('セッション一覧と詳細のルーティング', () => {
       exact: true,
     });
 
-    await page.addInitScript(observeDetailSlide);
     await page.goto(listUrl);
     await card.click();
     await expect(page).toHaveURL(
@@ -116,10 +102,7 @@ test.describe('セッション一覧と詳細のルーティング', () => {
     await expect(card).toHaveAttribute('aria-current', 'page');
     await expect(listHeading).toBeVisible();
     await expect(detailHeading).toBeVisible();
-    await expect(sessions.detailPane).toHaveAttribute(
-      'data-slide-started',
-      'true',
-    );
+    await expect(sessions.detailPane).toHaveCSS('animation-name', 'none');
 
     await page.reload();
     await expectTwoPanes(sessions);
@@ -127,10 +110,6 @@ test.describe('セッション一覧と詳細のルーティング', () => {
     await expect(listHeading).toBeVisible();
     await expect(detailHeading).toBeVisible();
     await expect(sessions.detailPane).toHaveCSS('animation-name', 'none');
-    await expect(sessions.detailPane).not.toHaveAttribute(
-      'data-slide-started',
-      'true',
-    );
   });
 
   test('左の一覧から別の詳細へ移っても一覧取得APIを呼び直さない', async ({
@@ -209,7 +188,6 @@ test.describe('セッション一覧と詳細のルーティング', () => {
     const sessions = new SessionsPage(page);
     const detailUrl = `/sessions/history/${firstSession.id}`;
 
-    await page.addInitScript(observeDetailSlide);
     await page.goto(detailUrl);
     await expect(page).toHaveURL(detailUrl);
     await expectTwoPanes(sessions);
@@ -228,10 +206,6 @@ test.describe('セッション一覧と詳細のルーティング', () => {
       }),
     ).toBeVisible();
     await expect(sessions.detailPane).toHaveCSS('animation-name', 'none');
-    await expect(sessions.detailPane).not.toHaveAttribute(
-      'data-slide-started',
-      'true',
-    );
   });
 
   test('主催者が募集の詳細URLを直接開くとセッション詳細に移る', async ({

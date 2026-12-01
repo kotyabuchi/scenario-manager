@@ -18,21 +18,19 @@ export const useTwoPaneDetailScroller = () =>
 
 type TwoPaneDetailPaneProps = PropsWithChildren<{ label: string }>;
 
-/** 詳細を共通のスクロール領域に載せ、画面内の遷移でスライドインする。 */
+/** 詳細を共通のスクロール領域に載せる。 */
 export const TwoPaneDetailPane = ({
   label,
   children,
 }: TwoPaneDetailPaneProps) => {
-  const { isDetailOpen, openedInApp } = useTwoPaneState();
+  const { isDetailOpen } = useTwoPaneState();
   const viewportRef = useRef<HTMLDivElement>(null);
 
   return (
     <section
       aria-label={label}
       hidden={!isDetailOpen}
-      className={`${styles.detailPane} ${isDetailOpen ? styles.detailPaneVisible : ''} ${
-        isDetailOpen && openedInApp ? styles.detailPaneSlideIn : ''
-      }`}
+      className={`${styles.detailPane} ${isDetailOpen ? styles.detailPaneVisible : ''}`}
     >
       <ScrollArea
         className={styles.detailScrollArea}

@@ -5,19 +5,6 @@ import { ScenariosPage } from '../pages/scenarios-page';
 
 import type { Page } from '@playwright/test';
 
-const observeDetailSlide = () => {
-  document.addEventListener('animationstart', (event) => {
-    const pane = event.target;
-    if (
-      pane instanceof HTMLElement &&
-      pane.matches('section[aria-label="シナリオ詳細"]') &&
-      event.animationName === 'slideInFromRight'
-    ) {
-      pane.dataset.slideStarted = 'true';
-    }
-  });
-};
-
 const countScenarioSearchRequests = (page: Page) => {
   let count = 0;
   page.on('request', (request) => {
@@ -93,22 +80,16 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
     await page.setViewportSize({ width: 1360, height: 900 });
     const list = new ScenariosPage(page);
     const detail = new ScenarioDetailPage(page);
-    await page.addInitScript(observeDetailSlide);
     await list.goto();
     await list.clickScenarioCard();
 
     await expect(list.listPane).toBeVisible();
     await expect(detail.pane).toBeVisible();
-    await expect(detail.pane).toHaveAttribute('data-slide-started', 'true');
     await expect(detail.title).toBeFocused();
     await expect(detail.toc).toHaveCount(0);
     await expect(detail.tocTrigger).toBeVisible();
-    await expect(detail.pane).toHaveCSS('animation-name', 'slideInFromRight');
-    await expect(detail.pane).toHaveCSS('animation-duration', '0.5s');
-    await expect(detail.pane).toHaveCSS(
-      'animation-timing-function',
-      'cubic-bezier(0.645, 0.045, 0.355, 1)',
-    );
+    // 左は縮めた一覧に切り替わるので、詳細は横から入れずにその場に出す
+    await expect(detail.pane).toHaveCSS('animation-name', 'none');
 
     const listBox = await list.listPane.boundingBox();
     const detailBox = await detail.pane.boundingBox();
@@ -164,19 +145,6 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
     await expect(detail.pane).not.toBeVisible();
   });
 
-  // OS の低モーション設定でもアニメーションは止めない（グローバル方針）
-  test('動きを抑える設定でも詳細ペインをスライドさせる', async ({ page }) => {
-    await page.setViewportSize({ width: 1360, height: 900 });
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    const list = new ScenariosPage(page);
-    const detail = new ScenarioDetailPage(page);
-    await list.goto();
-    await list.clickScenarioCard();
-
-    await expect(detail.pane).toBeVisible();
-    await expect(detail.pane).not.toHaveCSS('animation-name', 'none');
-  });
-
   test('狭い画面では詳細を単独表示し、戻ると一覧を表示する', async ({
     page,
   }) => {
@@ -219,7 +187,6 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
 
     await expect(list.listPane).toBeVisible();
     await expect(detail.pane).toBeVisible();
-    // CSS の幅を使い、スライド中の座標変換による誤差を境界幅の計算に入れない。
     const leftWidth = await list.listPane.evaluate((pane) =>
       Number.parseFloat(getComputedStyle(pane).width),
     );
@@ -239,7 +206,7 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
     await sideMenu.getByRole('link', { name: 'ホーム' }).hover();
     await expect.poll(async () => (await panel.boundingBox())?.width).toBe(240);
     expect((await sideMenu.boundingBox())?.width).toBe(68);
-    // スライド中の座標を幅に換算するときのサブピクセル誤差を許容する。
+    // 座標を幅に換算するときのサブピクセル誤差を許容する。
     expect((await list.listPane.boundingBox())?.width).toBeCloseTo(leftWidth);
     expect((await detail.pane.boundingBox())?.width).toBeCloseTo(rightWidth);
     await page.mouse.move(1300, 450);
@@ -277,14 +244,13 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
     await expect.poll(async () => (await panel.boundingBox())?.width).toBe(240);
   });
 
-  test('広い画面の直URLとリロードではスライドやフォーカス移動なしで2ペインを表示する', async ({
+  test('広い画面の直URLとリロードではフォーカス移動なしで2ペインを表示する', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1360, height: 900 });
     const list = new ScenariosPage(page);
     const detail = new ScenarioDetailPage(page);
     const selectedRow = list.listPane.locator('a[aria-current="page"]');
-    await page.addInitScript(observeDetailSlide);
     await list.goto();
     const href = await list.scenarioCards.first().getAttribute('href');
     expect(href).toMatch(/^\/scenarios\/01[A-Za-z0-9]{24}/);
@@ -295,8 +261,6 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
     await expect(selectedRow).toHaveCount(1);
     await expect(selectedRow).toBeVisible();
     await expect(detail.tocTrigger).toBeVisible();
-    await expect(detail.pane).toHaveCSS('animation-name', 'none');
-    await expect(detail.pane).not.toHaveAttribute('data-slide-started', 'true');
     await expect(detail.title).toBeVisible();
     await expect(detail.title).not.toBeFocused();
 
@@ -306,8 +270,6 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
     await expect(selectedRow).toHaveCount(1);
     await expect(selectedRow).toBeVisible();
     await expect(detail.tocTrigger).toBeVisible();
-    await expect(detail.pane).toHaveCSS('animation-name', 'none');
-    await expect(detail.pane).not.toHaveAttribute('data-slide-started', 'true');
     await expect(detail.title).toBeVisible();
     await expect(detail.title).not.toBeFocused();
   });

@@ -8,8 +8,6 @@ export const shell = css({
   flexDirection: 'column',
   minWidth: '0',
   bg: 'bg.page',
-  // 詳細のスライドインで横にはみ出した分を切り取る
-  overflowX: 'clip',
 });
 
 export const grid = css({
@@ -60,13 +58,6 @@ export const detailPaneHidden = css({
 
 export const detailPaneVisible = css({
   display: 'block',
-});
-
-export const detailPaneSlideIn = css({
-  '@container two-pane-shell (min-width: 1072px)': {
-    animation:
-      '[slideInFromRight var(--durations-slowest) var(--easings-ease-in-out-cubic) both]',
-  },
 });
 
 // 詳細のスクロール領域。2ペインのときだけペイン内でスクロールし、

@@ -60,7 +60,7 @@ describe('TwoPaneShell', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('詳細を直接開くと共通の ScrollArea を表示し、スライドしない', () => {
+  it('詳細を直接開くと共通の ScrollArea を表示する', () => {
     navigation.pathname = DETAIL_PATH;
     render(
       <TwoPaneShell {...shellProps} isDetailRoute>
@@ -69,8 +69,6 @@ describe('TwoPaneShell', () => {
       { wrapper: Provider },
     );
 
-    const detailPane = screen.getByRole('region', { name: '投稿詳細' });
-    expect(detailPane).not.toHaveClass(styles.detailPaneSlideIn);
     const viewport = screen
       .getByRole('heading', { name: '投稿のタイトル' })
       .closest('[data-can-scroll-down]');
@@ -102,9 +100,7 @@ describe('TwoPaneShell', () => {
     expect(screen.getByRole('region', { name: '投稿一覧' })).toBe(listPane);
     expect(listPane).toHaveClass(styles.listPaneWithDetail);
     expect(listPane.parentElement).toHaveAttribute('data-pane-open', 'true');
-    expect(screen.getByRole('region', { name: '投稿詳細' })).toHaveClass(
-      styles.detailPaneSlideIn,
-    );
+    expect(screen.getByRole('region', { name: '投稿詳細' })).toBeVisible();
 
     listPane.scrollTop = 0;
     navigation.pathname = LIST_PATH;
