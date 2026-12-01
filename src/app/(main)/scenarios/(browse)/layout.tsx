@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 
-import { ScenarioBrowseShell } from '../_components/ScenarioBrowseShell';
 import { ScenarioCardSkeletonGrid } from '../_components/ScenarioCardSkeleton';
+import { ScenarioShell } from '../_components/ScenarioShell';
 import { ScenariosContent } from '../_components/ScenariosContent';
 import * as styles from '../_components/styles';
 import { getAllSystems, getAllTags } from '../adapter';
@@ -24,7 +24,7 @@ export default async function ScenarioBrowseLayout({
   }
 
   return (
-    <ScenarioBrowseShell
+    <ScenarioShell
       list={
         <div className={styles.pageContainer}>
           {systems.success && tags.success ? (
@@ -42,6 +42,6 @@ export default async function ScenarioBrowseLayout({
       }
     >
       {children}
-    </ScenarioBrowseShell>
+    </ScenarioShell>
   );
 }

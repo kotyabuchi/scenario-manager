@@ -1,12 +1,82 @@
 import { createRef } from 'react';
 import { composeStories } from '@storybook/react';
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+} from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { useTwoPaneDetailScroller } from '../TwoPaneLayout';
+import { TwoPaneDetailPane } from '../TwoPaneLayout/TwoPaneDetailPane';
+import { TwoPaneStateContext } from '../TwoPaneLayout/TwoPaneStateContext';
 import { SectionToc } from './SectionToc';
 import * as stories from './SectionToc.stories';
 
+import type { ReactNode } from 'react';
+
 const { Controlled } = composeStories(stories);
+const originalResizeObserver = globalThis.ResizeObserver;
+
+const DetailPane = ({ children }: { children: ReactNode }) => (
+  <TwoPaneStateContext
+    value={{ isDetailOpen: true, isListVisible: true, openedInApp: false }}
+  >
+    <TwoPaneDetailPane label="詳細">{children}</TwoPaneDetailPane>
+  </TwoPaneStateContext>
+);
+
+const mockIntersections = () => {
+  const observer = vi.fn(
+    (
+      _callback: (
+        entries: Pick<IntersectionObserverEntry, 'target' | 'isIntersecting'>[],
+      ) => void,
+      { root }: IntersectionObserverInit,
+    ) => ({ root, observe: vi.fn(), disconnect: vi.fn() }),
+  );
+  vi.stubGlobal('IntersectionObserver', observer);
+  return observer;
+};
+
+const getViewport = (element: HTMLElement) => {
+  const viewport = element.closest('[data-can-scroll-down]');
+  if (!(viewport instanceof HTMLElement)) {
+    throw new Error('詳細の viewport がありません');
+  }
+  return viewport;
+};
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  globalThis.ResizeObserver = originalResizeObserver;
+  vi.useRealTimers();
+});
+
+describe('useTwoPaneDetailScroller', () => {
+  it('詳細を包む ScrollArea の viewport を参照できる', () => {
+    const { result } = renderHook(useTwoPaneDetailScroller, {
+      wrapper: ({ children }) => (
+        <DetailPane>
+          {children}
+          <p>詳細の内容</p>
+        </DetailPane>
+      ),
+    });
+
+    expect(result.current?.current).toBe(
+      getViewport(screen.getByText('詳細の内容')),
+    );
+  });
+
+  it('詳細ペインの外では null を返す', () => {
+    const { result } = renderHook(useTwoPaneDetailScroller);
+    expect(result.current).toBeNull();
+  });
+});
 
 describe('SectionToc', () => {
   it('nav(目次) とリンクが描画される', () => {
@@ -62,23 +132,122 @@ describe('SectionToc', () => {
     expect(screen.queryByRole('tab')).not.toBeInTheDocument();
   });
 
-  it('指定したペインだけをスクロールする', () => {
+  it('明示した ref を詳細の viewport より優先する', () => {
+    const intersections = mockIntersections();
+    const computedStyle = document.createElement('div').style;
+    computedStyle.overflowY = 'auto';
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue(computedStyle);
     const ref = createRef<HTMLDivElement>();
-    const { container } = render(
-      <div ref={ref}>
-        <SectionToc
-          sections={[{ id: 'pane-target', label: '対象' }]}
-          scrollContainerRef={ref}
-        />
-        <section id="pane-target">内容</section>
-      </div>,
+    render(
+      <DetailPane>
+        <div ref={ref}>
+          <SectionToc
+            sections={[{ id: 'pane-target', label: '対象' }]}
+            scrollContainerRef={ref}
+          />
+          <section id="pane-target">内容</section>
+        </div>
+      </DetailPane>,
     );
-    const root = container.firstElementChild;
+    const root = ref.current;
     if (!(root instanceof HTMLElement)) throw new Error('ペインがありません');
-    const scrollTo = vi.fn();
-    root.scrollTo = scrollTo;
+    root.scrollTo = vi.fn();
+    const viewport = getViewport(root);
+    viewport.scrollTo = vi.fn();
+
+    expect(intersections.mock.lastCall?.[1].root).toBe(root);
     fireEvent.click(screen.getByRole('link', { name: '対象' }));
-    expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }));
+    expect(root.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+    expect(viewport.scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('詳細の viewport と window を切り替え、現在地もスクロール先に追従する', () => {
+    vi.useFakeTimers();
+    const intersections = mockIntersections();
+    const resizes = vi.fn((_callback: () => void) => ({
+      observe: vi.fn(),
+      disconnect: vi.fn(),
+    }));
+    vi.stubGlobal('ResizeObserver', resizes);
+    const computedStyle = document.createElement('div').style;
+    computedStyle.overflowY = 'auto';
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue(computedStyle);
+    render(
+      <DetailPane>
+        <SectionToc
+          sections={[
+            { id: 'first', label: '先頭' },
+            { id: 'second', label: '次の区画' },
+          ]}
+        />
+        <section id="first">先頭の内容</section>
+        <section id="second">次の区画の内容</section>
+      </DetailPane>,
+    );
+    const target = screen.getByText('次の区画の内容');
+    const link = screen.getByRole('link', { name: '次の区画' });
+    const viewport = getViewport(target);
+    const tocObserverIndex = resizes.mock.results.findIndex(
+      ({ type, value }) =>
+        type === 'return' && value.observe.mock.calls.length === 1,
+    );
+    const updateObserver = resizes.mock.calls[tocObserverIndex]?.[0];
+    if (typeof updateObserver !== 'function') {
+      throw new Error('目次の ResizeObserver がありません');
+    }
+    viewport.scrollTo = vi.fn();
+    target.scrollIntoView = vi.fn();
+    viewport.scrollTop = 40;
+    computedStyle.scrollMarginTop = '20px';
+
+    expect(intersections.mock.lastCall?.[1].root).toBe(viewport);
+    fireEvent.click(link);
+    expect(viewport.scrollTo).toHaveBeenCalledWith({
+      top: 20,
+      behavior: 'smooth',
+    });
+    act(() => {
+      intersections.mock.lastCall?.[0]([{ target, isIntersecting: true }]);
+      vi.runOnlyPendingTimers();
+    });
+    expect(link).toHaveAttribute('aria-current', 'location');
+
+    computedStyle.overflowY = 'visible';
+    fireEvent.click(link);
+    expect(target.scrollIntoView).toHaveBeenCalledWith({
+      behavior: 'smooth',
+      block: 'start',
+    });
+    expect(viewport.scrollTo).toHaveBeenCalledTimes(1);
+    updateObserver();
+    const initialObserver = intersections.mock.results[0];
+    expect(
+      initialObserver?.type === 'return' && initialObserver.value.disconnect,
+    ).toHaveBeenCalledOnce();
+    expect(intersections.mock.lastCall?.[1].root).toBeNull();
+
+    computedStyle.overflowY = 'scroll';
+    updateObserver();
+    expect(intersections.mock.lastCall?.[1].root).toBe(viewport);
+  });
+
+  it('ペインの外では window で現在地を監視し、対象へスクロールする', () => {
+    const intersections = mockIntersections();
+    render(
+      <>
+        <SectionToc sections={[{ id: 'target', label: '対象' }]} />
+        <section id="target">内容</section>
+      </>,
+    );
+    const target = screen.getByText('内容');
+    target.scrollIntoView = vi.fn();
+
+    expect(intersections.mock.lastCall?.[1].root).toBeNull();
+    fireEvent.click(screen.getByRole('link', { name: '対象' }));
+    expect(target.scrollIntoView).toHaveBeenCalledWith({
+      behavior: 'smooth',
+      block: 'start',
+    });
   });
 
   it('セクションが空なら何も描画しない', () => {

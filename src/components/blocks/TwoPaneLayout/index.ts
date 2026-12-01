@@ -1,4 +1,5 @@
 export * as twoPaneStyles from './styles';
+export { useTwoPaneDetailScroller } from './TwoPaneDetailPane';
 export { TwoPaneShell } from './TwoPaneShell';
 export {
   TwoPaneStateContext,

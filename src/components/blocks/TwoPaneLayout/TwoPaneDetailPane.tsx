@@ -1,9 +1,20 @@
+'use client';
+
+import { createContext, useContext, useRef } from 'react';
+
 import * as styles from './styles';
 import { useTwoPaneState } from './TwoPaneStateContext';
 
 import { ScrollArea } from '@/components/elements/scroll-area';
 
-import type { PropsWithChildren } from 'react';
+import type { PropsWithChildren, RefObject } from 'react';
+
+const TwoPaneDetailScrollerContext =
+  createContext<RefObject<HTMLDivElement | null> | null>(null);
+
+/** 詳細の viewport を参照する。ペインの外では null を返す。 */
+export const useTwoPaneDetailScroller = () =>
+  useContext(TwoPaneDetailScrollerContext);
 
 type TwoPaneDetailPaneProps = PropsWithChildren<{ label: string }>;
 
@@ -13,6 +24,7 @@ export const TwoPaneDetailPane = ({
   children,
 }: TwoPaneDetailPaneProps) => {
   const { isDetailOpen, openedInApp } = useTwoPaneState();
+  const viewportRef = useRef<HTMLDivElement>(null);
 
   return (
     <section
@@ -25,8 +37,11 @@ export const TwoPaneDetailPane = ({
       <ScrollArea
         className={styles.detailScrollArea}
         viewportClassName={styles.detailScrollViewport}
+        viewportRef={viewportRef}
       >
-        {children}
+        <TwoPaneDetailScrollerContext value={viewportRef}>
+          {children}
+        </TwoPaneDetailScrollerContext>
       </ScrollArea>
     </section>
   );

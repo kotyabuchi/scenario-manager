@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
+import { useTwoPaneDetailScroller } from '@/components/blocks/TwoPaneLayout';
 import { underlineLabel } from '@/styles/interaction';
 
 export type TocSection = {
@@ -25,6 +26,7 @@ export type SectionTocProps = {
    * 現在地を外部制御する場合に指定。未指定なら IntersectionObserver で自動追従。
    */
   activeId?: string;
+  /** 既定の詳細 viewport やページスクロールを上書きする場合に指定 */
   scrollContainerRef?: React.RefObject<HTMLElement | null> | undefined;
 };
 
@@ -47,73 +49,108 @@ export const SectionToc = ({
     sections[0]?.id,
   );
   const active = activeId ?? autoActive;
+  const detailScrollerRef = useTwoPaneDetailScroller();
+  const getScrollRoot = useCallback(() => {
+    if (!isNil(scrollContainerRef)) return scrollContainerRef.current;
+
+    const viewport = detailScrollerRef?.current;
+    if (isNil(viewport)) return null;
+
+    const { overflowY } = getComputedStyle(viewport);
+    return overflowY === 'auto' || overflowY === 'scroll' ? viewport : null;
+  }, [detailScrollerRef, scrollContainerRef]);
 
   useEffect(() => {
     // 制御モード / セクションなし / IO 非対応環境では何もしない
-    if (activeId !== undefined) return;
+    if (!isNil(activeId)) return;
     if (sections.length === 0) return;
     if (typeof IntersectionObserver === 'undefined') return;
 
     const elements = sections
       .map((s) => document.getElementById(s.id))
-      .filter((el): el is HTMLElement => el !== null);
+      .filter((el): el is HTMLElement => !isNil(el));
     if (elements.length === 0) return;
 
-    // スクロールで通過するだけの中間セクションを拾わないよう、確定を debounce する。
-    // これで色・太さ・下線が「止まった時の最終セクション」だけにまとめて切り替わる。
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const visible = new Set<Element>();
-    const root = scrollContainerRef?.current ?? null;
+    let observer: IntersectionObserver | null = null;
+    const updateObserver = () => {
+      const root = getScrollRoot();
+      if (observer?.root === root) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const { isIntersecting, target } of entries) {
-          if (isIntersecting) visible.add(target);
-          else visible.delete(target);
-        }
-
-        // 通知には交差状態が変わった区画だけが含まれる。
-        const next = elements.find((element) => visible.has(element))?.id;
-        clearTimeout(timer);
-        if (!next) return;
-        timer = setTimeout(() => setAutoActive(next), 140);
-      },
-      // 下側を大きく除外して「上端付近のセクション」を選ぶ（上下のパーセントは root の高さ基準なので、
-      // スクロール領域の大きさが変わっても追従する）
-      {
-        root,
-        rootMargin: '0px 0px -70% 0px',
-        threshold: [0, 1],
-      },
-    );
-
-    for (const el of elements) observer.observe(el);
-    return () => {
+      observer?.disconnect();
       clearTimeout(timer);
-      observer.disconnect();
+      const visible = new Set<Element>();
+      const nextObserver = new IntersectionObserver(
+        (entries) => {
+          if (observer !== nextObserver) return;
+          for (const { isIntersecting, target } of entries) {
+            if (isIntersecting) visible.add(target);
+            else visible.delete(target);
+          }
+
+          // スクロールで通過するだけの区画を飛ばし、停止後に現在地を切り替える。
+          const next = elements.find((element) => visible.has(element))?.id;
+          clearTimeout(timer);
+          if (isNil(next)) return;
+          timer = setTimeout(() => setAutoActive(next), 140);
+        },
+        { root, rootMargin: '0px 0px -70% 0px', threshold: [0, 1] },
+      );
+      observer = nextObserver;
+      for (const el of elements) nextObserver.observe(el);
     };
-  }, [sections, activeId, scrollContainerRef]);
+
+    updateObserver();
+    // コンテナクエリでスクロール領域が変わるため、viewport のサイズ変化を監視する。
+    const viewport = isNil(scrollContainerRef)
+      ? detailScrollerRef?.current
+      : null;
+    let resizeObserver: ResizeObserver | undefined;
+    if (!isNil(viewport) && typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(updateObserver);
+      resizeObserver.observe(viewport);
+    }
+
+    return () => {
+      resizeObserver?.disconnect();
+      observer?.disconnect();
+      observer = null;
+      clearTimeout(timer);
+    };
+  }, [
+    sections,
+    activeId,
+    getScrollRoot,
+    detailScrollerRef,
+    scrollContainerRef,
+  ]);
 
   if (sections.length === 0) return null;
 
   const handleClick = (e: React.MouseEvent, id: string) => {
     const el = document.getElementById(id);
-    if (el) {
-      e.preventDefault();
-      const behavior = 'smooth';
-      const root = scrollContainerRef?.current;
-      if (root) {
-        root.scrollTo({
-          top:
-            root.scrollTop +
-            el.getBoundingClientRect().top -
-            root.getBoundingClientRect().top,
-          behavior,
-        });
-      } else {
-        el.scrollIntoView({ behavior, block: 'start' });
-      }
+    if (isNil(el)) return;
+
+    e.preventDefault();
+    const behavior = 'smooth';
+    const root = getScrollRoot();
+    if (isNil(root)) {
+      el.scrollIntoView({ behavior, block: 'start' });
+      return;
     }
+
+    // 詳細では scrollIntoView と同じようにセクションのスクロール余白を保つ。
+    const marginTop = isNil(scrollContainerRef)
+      ? Number.parseFloat(getComputedStyle(el).scrollMarginTop) || 0
+      : 0;
+    root.scrollTo({
+      top:
+        root.scrollTop +
+        el.getBoundingClientRect().top -
+        root.getBoundingClientRect().top -
+        marginTop,
+      behavior,
+    });
   };
 
   return (

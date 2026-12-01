@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useMemo } from 'react';
 import {
   keepPreviousData,
   useInfiniteQuery,
@@ -8,7 +8,6 @@ import {
 } from '@tanstack/react-query';
 import { usePathname } from 'next/navigation';
 import { useQueryState } from 'nuqs';
-import { isNil } from 'ramda';
 
 import { scenarioListQueryOptions } from '../listQuery';
 import { SCENARIO_DETAIL_PATH, SCENARIO_LIST_PATH } from '../routePaths';
@@ -24,10 +23,7 @@ import {
   useFilterDraft,
   useFilterState,
 } from '@/components/blocks/FilterPanel';
-import {
-  useListReturnPosition,
-  useTwoPaneState,
-} from '@/components/blocks/TwoPaneLayout';
+import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { useAuth } from '@/context';
 import { isSearchQueryTooLong } from '@/lib/searchQueryLength';
 
@@ -46,8 +42,6 @@ export const ScenariosContent = ({ systems, tags }: ScenariosContentProps) => {
   const queryClient = useQueryClient();
   const { isDetailOpen, isListVisible } = useTwoPaneState();
   const selectedScenarioId = SCENARIO_DETAIL_PATH.exec(pathname)?.[1];
-  const listRef = useRef<HTMLDivElement>(null);
-  const listScrollRef = useRef<HTMLDivElement>(null);
   const [sort, setSort] = useQueryState('sort', {
     ...searchParamsParsers.sort,
     shallow: true,
@@ -176,45 +170,28 @@ export const ScenariosContent = ({ systems, tags }: ScenariosContentProps) => {
     ...committed,
     sort,
   });
-  const handleListClick = useListReturnPosition({
-    listRef,
-    isListRoute: pathname === SCENARIO_LIST_PATH,
-    isDetailHref: (path) => SCENARIO_DETAIL_PATH.test(path),
-    getScroller: () => {
-      const viewport = listScrollRef.current;
-      if (!isNil(viewport) && getComputedStyle(viewport).overflowY === 'auto') {
-        return viewport;
-      }
-      return window;
-    },
-    getListUrl: () => listHref,
-  });
-
   return (
-    <div ref={listRef} tabIndex={-1} onClickCapture={handleListClick}>
-      <ScenarioListPanel
-        systems={systemItems}
-        tags={tagItems}
-        draftState={draftState}
-        filterState={filterState}
-        scenarios={scenarios}
-        totalCount={latestPage?.totalCount ?? 0}
-        categoryCounts={latestPage?.categoryCounts}
-        sort={sort}
-        onSortChange={handleSortChange}
-        isLoading={isPending}
-        isFetching={isFetching}
-        isShowingPreviousData={isPlaceholderData}
-        hasMore={hasNextPage && !isPlaceholderData && !isError}
-        isLoadingMore={isFetchingNextPage}
-        onLoadMore={loadNextPage}
-        {...(isError ? { onRetry: retry } : {})}
-        onResetFilters={() => draftState.commitWith(DEFAULT_FILTER)}
-        listHref={listHref}
-        variant={isDetailOpen ? 'compact' : 'grid'}
-        {...(selectedScenarioId ? { selectedScenarioId } : {})}
-        listScrollRef={listScrollRef}
-      />
-    </div>
+    <ScenarioListPanel
+      systems={systemItems}
+      tags={tagItems}
+      draftState={draftState}
+      filterState={filterState}
+      scenarios={scenarios}
+      totalCount={latestPage?.totalCount ?? 0}
+      categoryCounts={latestPage?.categoryCounts}
+      sort={sort}
+      onSortChange={handleSortChange}
+      isLoading={isPending}
+      isFetching={isFetching}
+      isShowingPreviousData={isPlaceholderData}
+      hasMore={hasNextPage && !isPlaceholderData && !isError}
+      isLoadingMore={isFetchingNextPage}
+      onLoadMore={loadNextPage}
+      {...(isError ? { onRetry: retry } : {})}
+      onResetFilters={() => draftState.commitWith(DEFAULT_FILTER)}
+      listHref={listHref}
+      variant={isDetailOpen ? 'compact' : 'grid'}
+      {...(selectedScenarioId ? { selectedScenarioId } : {})}
+    />
   );
 };

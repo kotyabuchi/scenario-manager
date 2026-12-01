@@ -25,7 +25,6 @@ import {
   type SelectValueChangeDetails,
 } from '@/components/elements/select/select';
 
-import type { Ref } from 'react';
 import type {
   FilterStateBase,
   SystemItem,
@@ -76,8 +75,6 @@ export type ScenarioListPanelProps = {
   variant?: 'grid' | 'compact';
   /** compact 時: 詳細を開いているシナリオ */
   selectedScenarioId?: string;
-  /** grid 時: カード一覧のスクロール要素。詳細を閉じた後のスクロール位置の復元に使う */
-  listScrollRef?: Ref<HTMLDivElement>;
 };
 
 /**
@@ -111,7 +108,6 @@ export const ScenarioListPanel = ({
   listHref,
   variant = 'grid',
   selectedScenarioId,
-  listScrollRef,
 }: ScenarioListPanelProps) => {
   const openAuthPrompt = useAuthPrompt();
   const titleId = useId();
@@ -211,11 +207,7 @@ export const ScenarioListPanel = ({
           <ScenarioFilters {...filterProps} />
         </div>
 
-        <BrowsePanel
-          layout="list"
-          aria-labelledby={titleId}
-          {...(listScrollRef ? { viewportRef: listScrollRef } : {})}
-        >
+        <BrowsePanel layout="list" aria-labelledby={titleId}>
           <div
             className={styles.panelBody}
             aria-busy={isFetching && !isShowingPreviousData}

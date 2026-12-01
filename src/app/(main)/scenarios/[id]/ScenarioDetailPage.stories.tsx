@@ -1,5 +1,4 @@
 import { PageStoryFrame } from '../../../../../.storybook/components/PageStoryFrame';
-import { ScenarioBrowseShell } from '../_components/ScenarioBrowseShell';
 import { ScenarioListPanel } from '../_components/ScenarioListPanel';
 import {
   scenarios,
@@ -7,6 +6,7 @@ import {
   tags,
 } from '../_components/ScenarioListPanel/fixtures';
 import { useScenarioListFixture } from '../_components/ScenarioListPanel/useScenarioListFixture';
+import { ScenarioShell } from '../_components/ScenarioShell';
 import {
   detailStoryArgs,
   detailStoryVariants,
@@ -23,7 +23,7 @@ const ScenarioDetailPagePreview = (
   const listProps = useScenarioListFixture(items);
 
   return (
-    <ScenarioBrowseShell
+    <ScenarioShell
       list={
         <ScenarioListPanel
           {...listProps}
@@ -35,7 +35,7 @@ const ScenarioDetailPagePreview = (
       }
     >
       <ScenarioDetailPanelPreview {...args} />
-    </ScenarioBrowseShell>
+    </ScenarioShell>
   );
 };
 

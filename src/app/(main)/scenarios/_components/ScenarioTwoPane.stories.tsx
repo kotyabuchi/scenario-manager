@@ -3,10 +3,10 @@ import {
   detailStoryArgs,
   ScenarioDetailPanelPreview,
 } from '../[id]/_components/ScenarioDetailPanel/ScenarioDetailPanelPreview';
-import { ScenarioBrowseShell } from './ScenarioBrowseShell';
 import { ScenarioListPanel } from './ScenarioListPanel';
 import { scenarios, systems, tags } from './ScenarioListPanel/fixtures';
 import { useScenarioListFixture } from './ScenarioListPanel/useScenarioListFixture';
+import { ScenarioShell } from './ScenarioShell';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -17,7 +17,7 @@ const TwoPane = () => {
   const listProps = useScenarioListFixture(items);
 
   return (
-    <ScenarioBrowseShell
+    <ScenarioShell
       list={
         <ScenarioListPanel
           {...listProps}
@@ -29,7 +29,7 @@ const TwoPane = () => {
       }
     >
       <ScenarioDetailPanelPreview {...detailStoryArgs} />
-    </ScenarioBrowseShell>
+    </ScenarioShell>
   );
 };
 
