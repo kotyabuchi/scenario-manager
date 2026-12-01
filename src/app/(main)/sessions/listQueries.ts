@@ -17,6 +17,7 @@ import type {
   RoleFilterValue,
   SearchResult,
   StatusFilterValue,
+  UpcomingSession,
   UpcomingSortOption,
 } from './interface';
 import type { PublicSearchPhase } from './publicSearchPhases';
@@ -169,7 +170,7 @@ export const upcomingListQueryOptions = (
   fetcher: typeof fetch = fetch,
 ) => {
   const queryKey = sessionListKeys.upcoming(viewerId, sort, group);
-  return sessionListQueryOptions<MySessionWithRole, typeof queryKey>(
+  return sessionListQueryOptions<UpcomingSession, typeof queryKey>(
     queryKey,
     (offset) => buildUpcomingListUrl(sort, group, offset),
     fetcher,

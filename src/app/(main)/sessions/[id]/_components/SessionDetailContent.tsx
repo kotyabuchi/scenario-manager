@@ -2,6 +2,7 @@
 
 import { useOptimistic } from 'react';
 
+import { countConfirmedParticipants } from '../../participantCount';
 import * as styles from '../styles';
 import { BasicInfoSection } from './BasicInfoSection';
 import { GMNotesSection } from './GMNotesSection';
@@ -63,11 +64,7 @@ export const SessionDetailContent = ({
       : []),
     { id: `${prefix}-timeline`, label: 'タイムライン' },
   ];
-  const confirmedCount = session.participants.filter(
-    (participant) =>
-      participant.participantStatus === 'CONFIRMED' &&
-      participant.participantType !== 'SPECTATOR',
-  ).length;
+  const confirmedCount = countConfirmedParticipants(session.participants);
   const remainingSeatCount =
     session.maxParticipantCount > 0
       ? Math.max(0, session.maxParticipantCount - confirmedCount)

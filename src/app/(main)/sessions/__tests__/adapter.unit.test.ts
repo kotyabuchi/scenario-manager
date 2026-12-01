@@ -24,10 +24,12 @@ class Query {
   page: [number, number] | null = null;
   head = false;
   ids: string[] | null = null;
+  selection = '';
   constructor(table: string) {
     this.table = table;
   }
-  select(_columns: string, options?: { head?: boolean }) {
+  select(columns: string, options?: { head?: boolean }) {
+    this.selection = columns;
     this.head = options?.head ?? false;
     return this;
   }
@@ -58,6 +60,9 @@ class Query {
   }
   range(start: number, end: number) {
     this.page = [start, end];
+    return this;
+  }
+  limit() {
     return this;
   }
   // biome-ignore lint/suspicious/noThenProperty: SupabaseクエリのPromiseLikeを再現するため
@@ -93,6 +98,12 @@ class Query {
       rows = rows.filter((row) => row.schedule_date !== null);
     if (this.group === 'unscheduled')
       rows = rows.filter((row) => row.schedule_date === null);
+    if (
+      this.selection.includes('pending_applications:') ||
+      this.selection.includes('submission:')
+    ) {
+      rows = [];
+    }
     const count = rows.length;
     if (this.page) rows = rows.slice(this.page[0], this.page[1] + 1);
     return Promise.resolve({

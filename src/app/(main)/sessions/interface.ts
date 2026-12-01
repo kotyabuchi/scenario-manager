@@ -85,29 +85,36 @@ type SessionParticipantView = Pick<
   user: Pick<User, 'userId' | 'userName' | 'nickname' | 'image'>;
 };
 
-type SessionWithRelations = Pick<
+// 自分のセッション（役割付き）
+type MySessionWithRole = Pick<
   GameSession,
   | 'gameSessionId'
   | 'sessionName'
   | 'sessionPhase'
+  | 'schedulePhase'
   | 'scheduleDate'
   | 'scenarioId'
   | 'createdAt'
+  | 'maxParticipantCount'
 > & {
   scenario:
-    | (Pick<Scenario, 'name'> & { system: Pick<ScenarioSystem, 'name'> | null })
+    | (Pick<Scenario, 'name' | 'minPlaytime' | 'maxPlaytime'> & {
+        system: Pick<ScenarioSystem, 'name'> | null;
+      })
     | null;
   scheduleTimeBlocks: Pick<GameScheduleTimeBlock, 'startAt' | 'endAt'>[];
-  participants: Pick<SessionParticipant, 'sessionId'>[];
-};
-
-// 自分のセッション（役割付き）
-type MySessionWithRole = SessionWithRelations & {
-  myRole: 'KEEPER' | 'PLAYER' | 'SPECTATOR' | null;
-  isHost?: boolean;
-  myParticipantStatus?: string | null;
+  confirmedCount: number;
+  myRole: SessionParticipant['participantType'] | null;
+  isHost: boolean;
+  myParticipantStatus: SessionParticipant['participantStatus'] | null;
   isReviewed?: boolean;
   hasVideo?: boolean;
+};
+
+type UpcomingSession = MySessionWithRole & {
+  pendingApplicationCount: number;
+  hasAvailabilitySubmission: boolean;
+  actionLabel: '詳細を見る' | '申請を確認' | 'スケジュールを提出' | '承認待ち';
 };
 
 // 公開セッション（ネタバレ保護）
@@ -204,8 +211,8 @@ export type {
   SessionDetail,
   SessionDetailView,
   SessionParticipantView,
-  SessionWithRelations,
   MySessionWithRole,
+  UpcomingSession,
   PublicSession,
   TabType,
   ViewType,

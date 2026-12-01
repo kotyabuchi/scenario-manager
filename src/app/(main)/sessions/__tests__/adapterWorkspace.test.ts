@@ -78,6 +78,9 @@ class Query {
     this.call.range = [start, end];
     return this;
   }
+  limit(value: number, options: { referencedTable: string }) {
+    return this.filter('limit', options.referencedTable, value);
+  }
   // biome-ignore lint/suspicious/noThenProperty: Supabase の await 可能なクエリを模擬する
   then(
     resolve: (result: {
@@ -94,6 +97,18 @@ class Query {
           error: { message: 'query failed' },
         }),
       );
+    const matchingChildren = (row: Row, column: string, value: unknown) =>
+      (
+        data[
+          column === 'submission.user_id'
+            ? 'session_availability_time_blocks'
+            : 'session_participants'
+        ] ?? []
+      ).filter(
+        (child) =>
+          child.session_id === row.game_session_id &&
+          child[column.split('.')[1] ?? ''] === value,
+      );
     let rows = (data[this.call.table] ?? []).filter((row) =>
       this.call.filters.every(([op, column, value]) => {
         const current = row[column];
@@ -105,6 +120,9 @@ class Query {
               (value.includes('keeper_id.eq.viewer') &&
                 row.keeper_id === 'viewer'))
           );
+        if (op === 'limit') return true;
+        if (op === 'eq' && column.includes('.'))
+          return matchingChildren(row, column, value).length > 0;
         if (op === 'eq' || op === 'is') return current === value;
         if (op === 'neq' || op === 'not') return current !== value;
         if (op === 'in') return Array.isArray(value) && value.includes(current);
@@ -143,6 +161,16 @@ class Query {
           ),
         ),
       );
+      if (selected.includes('pending_applications:')) {
+        rows = rows.map((row) => ({
+          ...row,
+          pending_applications: matchingChildren(
+            row,
+            'pending_applications.participant_status',
+            'PENDING',
+          ),
+        }));
+      }
     }
     return Promise.resolve(
       resolve({ data: this.head ? null : rows, count, error: null }),
@@ -165,11 +193,16 @@ const session = (
   created_by_id: host ? 'viewer' : 'other',
   keeper_id: 'other',
   scenario_id: 'scenario',
-  scenario: { name: 'Scenario', system: { name: 'System' } },
+  scenario: {
+    name: 'Scenario',
+    system: { name: 'System' },
+    min_playtime: 120,
+    max_playtime: 180,
+  },
   participants: [],
   max_participant_count: 4,
   remaining_seat_count: 2,
-  schedule_phase: null,
+  schedule_phase: 'ADJUSTING',
   gm_memo: 'private',
 });
 const participant = (id: string, role = 'PLAYER', status = 'CONFIRMED') => ({
@@ -198,6 +231,142 @@ describe('セッション一覧の取得契約', () => {
       data: { sessions: [], totalCount: 0 },
     });
     expect(calls).toEqual([]);
+  });
+
+  it('カードの人数と所要時間を変換し、行動の材料を表示ページだけ一括取得する', async () => {
+    const hosted = {
+      ...session('hosted', 'RECRUITING', '2026-11-02', true),
+      participants: [
+        participant('hosted', 'KEEPER'),
+        participant('hosted', 'PLAYER'),
+        participant('hosted', 'SPECTATOR'),
+        participant('hosted', 'PLAYER', 'PENDING'),
+        participant('hosted', 'PLAYER', 'WITHDRAWN'),
+      ],
+    };
+    data.game_sessions = [
+      session('earlier', 'PREPARATION', '2026-11-01', true),
+      hosted,
+      {
+        ...session('joined', 'PREPARATION', '2026-11-03'),
+        schedule_phase: 'CONFIRMED',
+      },
+      session('pending', 'RECRUITING', '2026-11-04'),
+    ];
+    data.session_participants = [
+      participant('joined'),
+      participant('pending', 'PLAYER', 'PENDING'),
+      { ...participant('earlier', 'PLAYER', 'PENDING'), user_id: 'applicant' },
+      { ...participant('hosted', 'PLAYER', 'PENDING'), user_id: 'applicant' },
+      {
+        ...participant('hosted', 'SPECTATOR', 'PENDING'),
+        user_id: 'applicant-2',
+      },
+      { ...participant('joined', 'PLAYER', 'PENDING'), user_id: 'applicant' },
+    ];
+    data.session_availability_time_blocks = [
+      { session_id: 'hosted', user_id: 'someone-else' },
+      { session_id: 'joined', user_id: 'viewer' },
+      { session_id: 'joined', user_id: 'viewer' },
+    ];
+
+    const result = await getUpcomingSessions('viewer', 'date_asc', 3, 1);
+
+    expect(result.success && result.data).toMatchObject({
+      totalCount: 4,
+      sessions: [
+        {
+          gameSessionId: 'hosted',
+          confirmedCount: 2,
+          maxParticipantCount: 4,
+          scenario: { minPlaytime: 120, maxPlaytime: 180 },
+          pendingApplicationCount: 2,
+          hasAvailabilitySubmission: false,
+          actionLabel: '申請を確認',
+        },
+        {
+          gameSessionId: 'joined',
+          pendingApplicationCount: 0,
+          hasAvailabilitySubmission: true,
+          actionLabel: '詳細を見る',
+        },
+        {
+          gameSessionId: 'pending',
+          myParticipantStatus: 'PENDING',
+          pendingApplicationCount: 0,
+          hasAvailabilitySubmission: false,
+          actionLabel: '承認待ち',
+        },
+      ],
+    });
+    const listQuery = calls.find((call) =>
+      call.selection.includes('participants:session_participants'),
+    );
+    expect(listQuery?.selection).toContain('max_participant_count');
+    expect(listQuery?.selection).toContain('min_playtime, max_playtime');
+    expect(listQuery?.selection).toContain(
+      'participant_status, participant_type',
+    );
+    const actionQueries = calls.filter((call) =>
+      /pending_applications:|submission:/.test(call.selection),
+    );
+    expect(actionQueries).toHaveLength(2);
+    for (const query of actionQueries) {
+      expect(query.filters).toContainEqual([
+        'in',
+        'game_session_id',
+        ['hosted', 'joined', 'pending'],
+      ]);
+    }
+
+    calls.length = 0;
+    expect(await getUpcomingSessions('viewer', 'date_asc', 3, 4)).toEqual({
+      success: true,
+      data: { sessions: [], totalCount: 4 },
+    });
+    expect(
+      calls.some((call) =>
+        /pending_applications:|submission:/.test(call.selection),
+      ),
+    ).toBe(false);
+  });
+
+  it('履歴にも確定人数・上限0・未設定の所要時間が載る', async () => {
+    data.game_sessions = [
+      {
+        ...session('history', 'COMPLETED', null, true),
+        max_participant_count: 0,
+        scenario: {
+          name: 'Scenario',
+          system: null,
+          min_playtime: null,
+          max_playtime: null,
+        },
+        participants: [
+          participant('history'),
+          participant('history', 'SPECTATOR'),
+          participant('history', 'PLAYER', 'WITHDRAWN'),
+        ],
+      },
+    ];
+
+    const result = await getHistorySessions('viewer');
+
+    expect(result.success && result.data).toMatchObject({
+      totalCount: 1,
+      sessions: [
+        {
+          confirmedCount: 1,
+          maxParticipantCount: 0,
+          scenario: { minPlaytime: null, maxPlaytime: null },
+        },
+      ],
+    });
+    expect(
+      calls.some((call) =>
+        /pending_applications:|submission:/.test(call.selection),
+      ),
+    ).toBe(false);
   });
 
   it('主催と非辞退参加の和集合を重複なく返し、日程別の件数とページ境界を保つ', async () => {
@@ -245,7 +414,7 @@ describe('セッション一覧の取得契約', () => {
     const lists = calls.filter(
       (call) =>
         call.table === 'game_sessions' &&
-        call.selection.includes('session_name'),
+        call.selection.includes('participants:session_participants'),
     );
     expect(lists.map((call) => [call.orders, call.range])).toEqual([
       [
@@ -278,7 +447,7 @@ describe('セッション一覧の取得契約', () => {
         .filter(
           (call) =>
             call.table === 'game_sessions' &&
-            call.selection.includes('session_name'),
+            call.selection.includes('participants:session_participants'),
         )
         .at(-1)?.orders,
     ).toEqual([
@@ -338,7 +507,7 @@ describe('セッション一覧の取得契約', () => {
     const pageCalls = calls.filter(
       (call) =>
         call.table === 'game_sessions' &&
-        call.selection.includes('session_name'),
+        call.selection.includes('participants:session_participants'),
     );
     expect(pageCalls).toHaveLength(9);
     expect(

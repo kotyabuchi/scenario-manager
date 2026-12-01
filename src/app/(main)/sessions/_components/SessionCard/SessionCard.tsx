@@ -99,7 +99,7 @@ export const SessionCard = ({
                   {getRoleLabel(session.myRole)}
                 </Badge>
               )}
-              <span>参加者 {session.participants.length}人</span>
+              <span>参加者 {session.confirmedCount}人</span>
               {showMeta && session.isReviewed && (
                 <span className={styles.myCard_extra}>
                   <Check size={12} aria-hidden="true" />

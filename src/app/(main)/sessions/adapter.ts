@@ -1,7 +1,9 @@
 import { isNil } from 'ramda';
 
 import { getCalendarBlockDays, getCalendarRange } from './calendarRange';
+import { countConfirmedParticipants } from './participantCount';
 import { PUBLIC_SEARCH_PHASES } from './publicSearchPhases';
+import { getSessionCardActionLabel } from './sessionCardAction';
 
 import {
   ParticipantStatuses,
@@ -9,6 +11,7 @@ import {
   SessionPhases,
 } from '@/db/enum';
 import { resolveCurrentAppUserIdByAuthUid } from '@/db/helpers';
+import { getSessionActionData } from '@/lib/getSessionActionData';
 import { toSessionSchedule } from '@/lib/sessionSchedule';
 import { createClient, createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
@@ -28,6 +31,7 @@ import type {
   ScenarioSystem,
   SearchResult,
   StatusFilterValue,
+  UpcomingSession,
   UpcomingSortOption,
 } from './interface';
 
@@ -349,9 +353,10 @@ const getScopedSessionPage = async (
     let query = supabase
       .from('game_sessions')
       .select(`
-      game_session_id, session_name, session_phase, schedule_date, scenario_id, created_at,
-      scenario:scenarios(name, system:scenario_systems(name)),
-      participants:session_participants(session_id)
+      game_session_id, session_name, session_phase, schedule_phase, schedule_date, scenario_id,
+      created_at, max_participant_count,
+      scenario:scenarios(name, min_playtime, max_playtime, system:scenario_systems(name)),
+      participants:session_participants(participant_status, participant_type)
     `)
       .in('game_session_id', ids)
       .in('session_phase', targetPhases);
@@ -418,7 +423,16 @@ const getScopedSessionPage = async (
     }
     return compareText(a.game_session_id, b.game_session_id);
   });
-  return ok({ rows: rows.slice(offset, offset + limit), totalCount });
+  const sessions = rows
+    .slice(offset, offset + limit)
+    .map(({ scenario, participants, ...session }) => ({
+      ...camelCaseKeys(session),
+      scenario: isNil(scenario) ? null : camelCaseKeys(scenario),
+      confirmedCount: countConfirmedParticipants(
+        participants.map(camelCaseKeys),
+      ),
+    }));
+  return ok({ sessions, totalCount });
 };
 
 export const getUpcomingSessions = async (
@@ -427,7 +441,7 @@ export const getUpcomingSessions = async (
   limit = 20,
   offset = 0,
   group: 'scheduled' | 'unscheduled' | 'all' = 'all',
-): Promise<Result<SearchResult<MySessionWithRole>>> => {
+): Promise<Result<SearchResult<UpcomingSession>>> => {
   try {
     const supabase = await createDbClient();
 
@@ -444,8 +458,8 @@ export const getUpcomingSessions = async (
       ...new Set([...hostIds, ...userSessions.map((s) => s.session_id)]),
     ];
     if (sessionIds.length === 0) return ok({ sessions: [], totalCount: 0 });
-    const roleMap = new Map(
-      userSessions.map((s) => [s.session_id, s.participant_type]),
+    const membershipBySession = new Map(
+      userSessions.map((participant) => [participant.session_id, participant]),
     );
 
     const pageResult = await getScopedSessionPage(
@@ -459,26 +473,40 @@ export const getUpcomingSessions = async (
       offset,
     );
     if (!pageResult.success) return pageResult;
-    const { rows: result, totalCount } = pageResult.data;
-
-    const blocksResult = await getScheduleBlocks(
-      supabase,
-      (result ?? []).map((session) => session.game_session_id),
-    );
+    const { sessions: pageSessions, totalCount } = pageResult.data;
+    const pageIds = pageSessions.map((session) => session.gameSessionId);
+    const [blocksResult, actionData] = await Promise.all([
+      getScheduleBlocks(supabase, pageIds),
+      getSessionActionData(supabase, userId, {
+        kind: 'page',
+        sessionIds: pageIds,
+      }),
+    ]);
     if (!blocksResult.success) return blocksResult;
-    const sessions: MySessionWithRole[] = (result ?? []).map((session) => {
-      const s = camelCaseKeys(session as Record<string, unknown>);
+    if (!actionData.success) return actionData;
+    const { pendingApplications, submittedSessionIds } = actionData.data;
+    const pendingCountBySession = new Map(
+      pendingApplications.map(({ gameSessionId, pendingCount }) => [
+        gameSessionId,
+        pendingCount,
+      ]),
+    );
+    const sessions = pageSessions.map((session): UpcomingSession => {
+      const { gameSessionId } = session;
+      const membership = membershipBySession.get(gameSessionId);
+      const card = {
+        ...session,
+        scheduleTimeBlocks: blocksResult.data.get(gameSessionId) ?? [],
+        myRole: membership?.participant_type ?? null,
+        isHost: hostIds.has(gameSessionId),
+        myParticipantStatus: membership?.participant_status ?? null,
+        pendingApplicationCount: pendingCountBySession.get(gameSessionId) ?? 0,
+        hasAvailabilitySubmission: submittedSessionIds.has(gameSessionId),
+      };
       return {
-        ...s,
-        scheduleTimeBlocks:
-          blocksResult.data.get(session.game_session_id) ?? [],
-        myRole: roleMap.get(session.game_session_id) ?? null,
-        isHost: hostIds.has(session.game_session_id),
-        myParticipantStatus:
-          userSessions.find(
-            (participant) => participant.session_id === session.game_session_id,
-          )?.participant_status ?? null,
-      } as MySessionWithRole;
+        ...card,
+        actionLabel: getSessionCardActionLabel(card),
+      };
     });
 
     return ok({ sessions, totalCount });
@@ -537,8 +565,8 @@ export const getHistorySessions = async (
       ]),
     ];
     if (sessionIds.length === 0) return ok({ sessions: [], totalCount: 0 });
-    const roleMap = new Map(
-      userSessions.map((s) => [s.session_id, s.participant_type]),
+    const membershipBySession = new Map(
+      userSessions.map((participant) => [participant.session_id, participant]),
     );
 
     // システムIDフィルタの候補は応答上限を超えてページングする。
@@ -588,12 +616,12 @@ export const getHistorySessions = async (
       offset,
     );
     if (!pageResult.success) return pageResult;
-    const { rows: result, totalCount } = pageResult.data;
+    const { sessions: pageSessions, totalCount } = pageResult.data;
 
     // レビュー済み・動画あり情報を追加
-    const gameSessionIds = (result ?? []).map((s) => s.game_session_id);
-    const scenarioIds = (result ?? [])
-      .map((s) => s.scenario_id)
+    const gameSessionIds = pageSessions.map((s) => s.gameSessionId);
+    const scenarioIds = pageSessions
+      .map((s) => s.scenarioId)
       .filter((id): id is string => !isNil(id));
 
     // レビュー情報を一括取得
@@ -622,28 +650,20 @@ export const getHistorySessions = async (
       (videoData ?? []).map((v) => v.session_id),
     );
 
-    const blocksResult = await getScheduleBlocks(
-      supabase,
-      (result ?? []).map((session) => session.game_session_id),
-    );
+    const blocksResult = await getScheduleBlocks(supabase, gameSessionIds);
     if (!blocksResult.success) return blocksResult;
-    const sessions: MySessionWithRole[] = (result ?? []).map((session) => {
-      const s = camelCaseKeys(session as Record<string, unknown>);
+    const sessions = pageSessions.map((session): MySessionWithRole => {
+      const { gameSessionId, scenarioId } = session;
+      const membership = membershipBySession.get(gameSessionId);
       return {
-        ...s,
-        scheduleTimeBlocks:
-          blocksResult.data.get(session.game_session_id) ?? [],
-        myRole: roleMap.get(session.game_session_id) ?? null,
-        isHost: hostIds.has(session.game_session_id),
-        myParticipantStatus:
-          userSessions.find(
-            (participant) => participant.session_id === session.game_session_id,
-          )?.participant_status ?? null,
-        isReviewed: session.scenario_id
-          ? reviewedScenarioIds.has(session.scenario_id)
-          : false,
-        hasVideo: sessionsWithVideo.has(session.game_session_id),
-      } as MySessionWithRole;
+        ...session,
+        scheduleTimeBlocks: blocksResult.data.get(gameSessionId) ?? [],
+        myRole: membership?.participant_type ?? null,
+        isHost: hostIds.has(gameSessionId),
+        myParticipantStatus: membership?.participant_status ?? null,
+        isReviewed: !isNil(scenarioId) && reviewedScenarioIds.has(scenarioId),
+        hasVideo: sessionsWithVideo.has(gameSessionId),
+      };
     });
 
     return ok({ sessions, totalCount });
