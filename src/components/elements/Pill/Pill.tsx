@@ -62,9 +62,7 @@ export const Pill = ({
       {dot && (
         <span data-testid="pill-dot" className={styles.pillDot({ tone })} />
       )}
-      <span className={size === 'xs' ? undefined : styles.pillLabel}>
-        {children}
-      </span>
+      <span>{children}</span>
     </span>
   );
 };

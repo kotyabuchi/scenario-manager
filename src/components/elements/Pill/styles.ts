@@ -1,6 +1,9 @@
-import { css, cva } from '@/styled-system/css';
+import { cva } from '@/styled-system/css';
 
-/** Badge と Tag の角丸ラベル。 */
+/**
+ * Badge と Tag の角丸ラベル。
+ * 上下の余白はモックの値（通常の行の高さが前提）なので、ラベルの文字は刈り込まない。
+ */
 export const pill = cva({
   base: {
     display: 'inline-flex',
@@ -91,12 +94,4 @@ export const pillDot = cva({
   defaultVariants: {
     tone: 'gray',
   },
-});
-
-/**
- * ラベルのスタイル
- * ハーフレディングを刈り取り、ドットと光学的に上下中央を揃える
- */
-export const pillLabel = css({
-  textTrim: true,
 });
