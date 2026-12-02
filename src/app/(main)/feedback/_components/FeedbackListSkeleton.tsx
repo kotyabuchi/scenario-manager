@@ -3,6 +3,8 @@ import { FeedbackCardSkeleton } from './FeedbackCard/FeedbackCardSkeleton';
 import { FeedbackCompactRowSkeleton } from './FeedbackCompactList/FeedbackCompactRowSkeleton';
 import { rows } from './FeedbackCompactList/styles';
 
+import { SkeletonStatus } from '@/components/elements/skeleton';
+
 const CARD_COUNT = 4;
 const ROW_COUNT = 6;
 
@@ -11,10 +13,9 @@ export const FeedbackListSkeleton = ({
 }: {
   compact?: boolean;
 }) => (
-  // biome-ignore lint/a11y/useSemanticElements: カード・行の並びを含む読み込み状態を伝える
-  <div role="status" aria-busy="true" aria-label="フィードバックを読み込み中">
+  <SkeletonStatus label="フィードバックを読み込み中">
     {compact ? (
-      <ul className={rows} aria-hidden="true">
+      <ul className={rows}>
         {Array.from({ length: ROW_COUNT }, (_, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: 固定件数のプレースホルダー
           <FeedbackCompactRowSkeleton key={index} />
@@ -28,5 +29,5 @@ export const FeedbackListSkeleton = ({
         ))}
       </div>
     )}
-  </div>
+  </SkeletonStatus>
 );

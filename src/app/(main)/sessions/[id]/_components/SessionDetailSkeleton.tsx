@@ -3,7 +3,7 @@ import { SessionDetailFrame } from './SessionDetailFrame';
 import * as linkStyles from './ToolsSection/styles';
 
 import { surfaceItem, surfaceNav } from '@/components/blocks/SectionToc/styles';
-import { Skeleton } from '@/components/elements/skeleton';
+import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
 
 const phaseSteps = [
   { id: 'recruiting', width: 36 },
@@ -104,10 +104,8 @@ const sections = [
 
 /** セッション詳細の導入、進行、目次と各区画の読み込み表示。 */
 export const SessionDetailSkeleton = () => (
-  // biome-ignore lint/a11y/useSemanticElements: 詳細の面全体の読み込み状態を伝える
-  <div role="status" aria-busy="true" aria-label="セッション詳細を読み込み中">
+  <SkeletonStatus label="セッション詳細を読み込み中">
     <SessionDetailFrame
-      aria-hidden="true"
       backBar={
         <div className={styles.detailBar}>
           <Skeleton width={88} height={14} withA11y={false} />
@@ -184,5 +182,5 @@ export const SessionDetailSkeleton = () => (
         </div>
       ))}
     </SessionDetailFrame>
-  </div>
+  </SkeletonStatus>
 );

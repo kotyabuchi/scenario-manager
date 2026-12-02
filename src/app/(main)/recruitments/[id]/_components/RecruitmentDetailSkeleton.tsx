@@ -7,7 +7,7 @@ import { heading, headingRow } from '@/components/blocks/BrowsePanel/styles';
 import * as tocStyles from '@/components/blocks/SectionToc/styles';
 import { Card } from '@/components/elements/card/card';
 import * as radioStyles from '@/components/elements/radio-group/styles';
-import { Skeleton } from '@/components/elements/skeleton';
+import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
 
 const summaryItems = [
   { key: 'date', hasHint: true },
@@ -18,12 +18,10 @@ const summaryItems = [
 
 /** 募集詳細の読み込み中に本文と申請欄の位置を保つ。 */
 export const RecruitmentDetailSkeleton = () => (
-  // biome-ignore lint/a11y/useSemanticElements: 詳細全体の読み込み状態を伝える。
-  <div role="status" aria-busy="true" aria-label="募集の詳細を読み込み中">
+  <SkeletonStatus label="募集の詳細を読み込み中">
     <BrowsePanel
       layout="detail"
       detailLayout="withIntro"
-      aria-hidden="true"
       fixedHeader={
         <div className={styles.intro_back}>
           <div className={sessionStyles.detailBar}>
@@ -211,5 +209,5 @@ export const RecruitmentDetailSkeleton = () => (
         </div>
       </article>
     </BrowsePanel>
-  </div>
+  </SkeletonStatus>
 );

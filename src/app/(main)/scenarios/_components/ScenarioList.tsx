@@ -5,7 +5,7 @@ import {
 } from '@phosphor-icons/react/ssr';
 
 import { ScenarioCard } from './ScenarioCard';
-import { ScenarioCardSkeletonGrid } from './ScenarioCardSkeleton';
+import { ScenarioCardSkeletonGrid } from './ScenarioCardSkeletonGrid';
 import * as styles from './styles';
 
 import { ScenarioRegisterDialog } from '@/components/blocks/ScenarioRegisterDialog';

@@ -19,7 +19,7 @@ import {
 import { MiniCalendar } from '@/components/blocks/MiniCalendar';
 import { Card } from '@/components/elements/card/card';
 import { RadioGroup } from '@/components/elements/radio-group';
-import { Skeleton } from '@/components/elements/skeleton';
+import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
 import {
   formatSessionDateLong,
   toSessionSchedule,
@@ -153,11 +153,9 @@ export const SessionsSidePanel = ({
               次の開催日程を取得できませんでした
             </output>
           ) : nextSession === undefined ? (
-            // biome-ignore lint/a11y/useSemanticElements: 複数の形をまとめて読み込み状態を伝える
-            <div
+            <SkeletonStatus
+              label="次の開催日程を読み込み中"
               className={styles.countdownSkeleton}
-              role="status"
-              aria-label="次の開催日程を読み込み中"
             >
               <Skeleton
                 variant="rectangle"
@@ -167,7 +165,7 @@ export const SessionsSidePanel = ({
               />
               <Skeleton width="70%" height={16} withA11y={false} />
               <Skeleton width="86%" height={16} withA11y={false} />
-            </div>
+            </SkeletonStatus>
           ) : (
             <p className={styles.notice}>
               予定されているセッションはありません

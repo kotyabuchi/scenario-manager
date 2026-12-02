@@ -19,9 +19,6 @@ export const HomePanels = ({
 }: HomePanelsProps) => (
   <div className={styles.pageContainer}>
     <h1 className={styles.srOnly}>ホーム</h1>
-    {loading ? (
-      <output className={styles.srOnly}>ホームを読み込んでいます</output>
-    ) : null}
     <div className={styles.pageGrid}>
       <BrowsePanel
         layout="filter"

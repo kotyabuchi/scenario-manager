@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 
-import { ScenarioCardSkeletonGrid } from '../_components/ScenarioCardSkeleton';
+import { ScenarioCardSkeletonGrid } from '../_components/ScenarioCardSkeletonGrid';
 import { ScenarioShell } from '../_components/ScenarioShell';
 import { ScenariosContent } from '../_components/ScenariosContent';
 import * as styles from '../_components/styles';

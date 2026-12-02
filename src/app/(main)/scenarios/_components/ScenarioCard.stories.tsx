@@ -1,4 +1,5 @@
 import { ScenarioCard } from './ScenarioCard';
+import { ScenarioCardSkeleton } from './ScenarioCardSkeleton';
 
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ScenarioWithRelations } from '../interface';
@@ -54,6 +55,11 @@ type Story = StoryObj<typeof meta>;
  */
 export const Default: Story = {
   args: { scenario: baseScenario },
+};
+
+export const Loading: Story = {
+  args: { scenario: baseScenario },
+  render: () => <ScenarioCardSkeleton />,
 };
 
 /**

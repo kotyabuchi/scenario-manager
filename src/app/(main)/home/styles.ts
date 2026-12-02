@@ -1,4 +1,4 @@
-import { css, cva } from '@/styled-system/css';
+import { css, cva, cx } from '@/styled-system/css';
 
 export const srOnly = css({ srOnly: true });
 
@@ -171,12 +171,6 @@ export const statusDescription = css({
   lineHeight: 'relaxed',
 });
 
-export const loadingSection = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '3',
-});
-
 export const mainSection = css({
   display: 'flex',
   flexDirection: 'column',
@@ -324,6 +318,20 @@ export const activity_details = css({
   gap: '1',
   minW: '0',
 });
+
+export const activitySkeleton_details = cx(
+  activity_details,
+  css({ flex: '1' }),
+);
+
+export const activitySkeleton_icon = css({ flexShrink: '0' });
+
+export const activitySkeleton_filters = css({
+  display: 'flex',
+  gap: '1',
+});
+
+export const calendarSkeleton_weekday = css({ mx: 'auto' });
 
 const activityIconCircle = {
   display: 'grid',

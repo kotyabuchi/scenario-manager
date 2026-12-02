@@ -58,6 +58,8 @@ test.describe('フィードバック詳細', () => {
   });
 
   test('アクセシビリティ違反がない', async ({ page }) => {
+    // 読み込み中のスケルトンではなく、表示し終えた詳細を検査する
+    await expect(detailPage.heading).toBeVisible();
     const results = await new AxeBuilder({ page })
       .include('header')
       .include('main')

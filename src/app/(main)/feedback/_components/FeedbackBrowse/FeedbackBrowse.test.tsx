@@ -67,7 +67,7 @@ describe('FeedbackBrowse', () => {
     const loading = screen.getByRole('status', {
       name: 'フィードバックを読み込み中',
     });
-    expect(loading).toHaveAttribute('aria-busy', 'true');
+    expect(loading).not.toHaveAttribute('aria-busy');
     const cards = within(loading).getAllByRole('article', { hidden: true });
     expect(cards).toHaveLength(4);
     for (const card of cards) {

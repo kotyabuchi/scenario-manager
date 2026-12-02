@@ -6,7 +6,7 @@ import * as styles from './styles';
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 import * as tocStyles from '@/components/blocks/SectionToc/styles';
 import { Card } from '@/components/elements/card/card';
-import { Skeleton } from '@/components/elements/skeleton';
+import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
 
 const STAT_KEYS = ['players', 'duration', 'rating', 'played'];
 const INFO_KEYS = ['system', 'handout', 'distribution', 'author', 'registered'];
@@ -20,9 +20,8 @@ const ACTION_WIDTHS = {
 
 /** シナリオ詳細の画像、操作、本文と目次の位置を読み込み中も確保する。 */
 export const ScenarioDetailSkeleton = () => (
-  // biome-ignore lint/a11y/useSemanticElements: 目次と本文を含む詳細ペイン全体の読み込み状態を伝える
-  <div role="status" aria-label="シナリオの詳細を読み込み中" aria-busy="true">
-    <BrowsePanel layout="detail" detailLayout="withToc" aria-hidden="true">
+  <SkeletonStatus label="シナリオの詳細を読み込み中">
+    <BrowsePanel layout="detail" detailLayout="withToc">
       <div className={mobileToc} data-browse-panel-detail-toc>
         <Skeleton
           variant="rectangle"
@@ -206,5 +205,5 @@ export const ScenarioDetailSkeleton = () => (
         </Card>
       </div>
     </BrowsePanel>
-  </div>
+  </SkeletonStatus>
 );

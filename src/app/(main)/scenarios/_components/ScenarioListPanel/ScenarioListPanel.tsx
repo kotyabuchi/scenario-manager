@@ -210,7 +210,7 @@ export const ScenarioListPanel = ({
         <BrowsePanel layout="list" aria-labelledby={titleId}>
           <div
             className={styles.panelBody}
-            aria-busy={isFetching && !isShowingPreviousData}
+            aria-busy={isFetching && !isLoading && !isShowingPreviousData}
           >
             <BrowsePanelHeader
               id={titleId}

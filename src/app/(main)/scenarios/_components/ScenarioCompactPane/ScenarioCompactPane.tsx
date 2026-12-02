@@ -26,7 +26,7 @@ import {
 import { SearchQueryLengthAlert } from '@/components/blocks/SearchQueryLengthAlert';
 import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
-import { Skeleton } from '@/components/elements/skeleton';
+import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { Route } from 'next';
@@ -171,7 +171,7 @@ export const ScenarioCompactPane = ({
     >
       <BrowsePanel
         layout="compact"
-        aria-busy={isFetching && !searchStatus}
+        aria-busy={isFetching && !isLoading && !searchStatus}
         fixedHeader={
           <div className={styles.head}>
             <Link href={listHref as Route} className={styles.backLinkClassName}>
@@ -270,11 +270,10 @@ export const ScenarioCompactPane = ({
         }
       >
         {isLoading ? (
-          // biome-ignore lint/a11y/useSemanticElements: ローディング表示は role="status" の div で通知する
-          <div role="status" aria-busy="true" aria-label="検索中">
+          <SkeletonStatus label="検索中">
             {Array.from({ length: SKELETON_ROW_COUNT }).map((_, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: 固定数のスケルトンのためインデックスキーで十分
-              <div key={i} className={styles.skeletonRow} aria-hidden="true">
+              <div key={i} className={styles.skeletonRow}>
                 <Skeleton
                   variant="rectangle"
                   width={48}
@@ -284,7 +283,7 @@ export const ScenarioCompactPane = ({
                 <Skeleton width="60%" height={16} withA11y={false} />
               </div>
             ))}
-          </div>
+          </SkeletonStatus>
         ) : scenarios.length === 0 && !errorNotice ? (
           <div className={styles.empty}>
             <span>条件に一致するシナリオが見つかりませんでした</span>

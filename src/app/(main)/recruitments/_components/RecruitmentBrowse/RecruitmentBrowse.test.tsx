@@ -127,7 +127,7 @@ describe('募集一覧', { timeout: 15_000 }, () => {
     const emptyMessage = '条件に合う募集はありません';
     const loading = screen.getByRole('status', { name: '募集を読み込み中' });
     expect(loading).toBeVisible();
-    expect(loading).toHaveAttribute('aria-busy', 'true');
+    expect(loading).not.toHaveAttribute('aria-busy');
     const cards = within(loading).getAllByRole('article', { hidden: true });
     expect(cards).toHaveLength(4);
     for (const card of cards) {

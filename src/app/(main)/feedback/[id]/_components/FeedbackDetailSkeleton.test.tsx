@@ -13,8 +13,7 @@ describe('FeedbackDetailSkeleton', () => {
       name: 'フィードバックの詳細を読み込み中',
     });
     expect(screen.getAllByRole('status', { hidden: true })).toEqual([status]);
-    expect(status).toHaveAttribute('aria-busy', 'true');
-    expect(status.firstElementChild).toHaveAttribute('aria-hidden', 'true');
+    expect(status).not.toHaveAttribute('aria-busy');
     expect(
       within(status).getByRole('article', { hidden: true }),
     ).toBeInTheDocument();

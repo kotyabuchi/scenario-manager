@@ -12,8 +12,7 @@ describe('SessionDetailSkeleton', () => {
     const status = screen.getByRole('status', {
       name: 'セッション詳細を読み込み中',
     });
-    expect(status).toHaveAttribute('aria-busy', 'true');
-    expect(status.firstElementChild).toHaveAttribute('aria-hidden', 'true');
+    expect(status).not.toHaveAttribute('aria-busy');
     expect(screen.getAllByRole('status', { hidden: true })).toEqual([status]);
     expect(
       within(status).getByRole('article', { hidden: true }),

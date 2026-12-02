@@ -1,5 +1,7 @@
 import { css } from '@/styled-system/css';
 
+export const loadingCalendarNext = css({ justifySelf: 'end' });
+
 export const sectionStack = css({
   display: 'grid',
   gap: '4',

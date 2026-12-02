@@ -13,8 +13,7 @@ describe('RecruitmentDetailSkeleton', () => {
     });
 
     expect(screen.getAllByRole('status', { hidden: true })).toEqual([status]);
-    expect(status).toHaveAttribute('aria-busy', 'true');
-    expect(status.firstElementChild).toHaveAttribute('aria-hidden', 'true');
+    expect(status).not.toHaveAttribute('aria-busy');
     expect(within(status).queryByRole('article')).not.toBeInTheDocument();
     expect(
       within(status).getByRole('article', { hidden: true }),

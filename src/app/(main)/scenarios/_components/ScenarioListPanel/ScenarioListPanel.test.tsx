@@ -109,10 +109,8 @@ describe('ScenarioListPanel', () => {
 
   it('検索中は空結果を表示せず、読込状態を通知する', () => {
     setup({ scenarios: [], totalCount: 0, isLoading: true });
-    expect(screen.getByRole('status', { name: '検索中' })).toHaveAttribute(
-      'aria-busy',
-      'true',
-    );
+    const status = screen.getByRole('status', { name: '検索中' });
+    expect(status.closest('[aria-busy="true"]')).toBeNull();
     expect(
       screen.queryByText('条件に一致するシナリオが見つかりませんでした'),
     ).not.toBeInTheDocument();

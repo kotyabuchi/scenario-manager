@@ -1,5 +1,7 @@
 import { css } from '@/styled-system/css';
 
+export const skeletonCenteredLine = css({ mx: 'auto', maxW: 'full' });
+
 export const pageContainer = css({
   bg: { base: 'bg.card', md: 'bg.page' },
   minH: 'screen',

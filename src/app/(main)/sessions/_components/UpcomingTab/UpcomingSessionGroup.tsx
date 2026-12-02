@@ -95,7 +95,9 @@ export const UpcomingSessionGroup = ({
         id={contentId}
         className={styles.sectionContent}
         hidden={!isExpanded}
-        aria-busy={query.isFetching && !query.isFetchingNextPage}
+        aria-busy={
+          query.isFetching && !query.isPending && !query.isFetchingNextPage
+        }
       >
         {query.isError && !query.isFetching ? (
           <div role="alert" className={styles.sectionNotice}>

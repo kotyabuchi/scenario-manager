@@ -14,7 +14,7 @@ describe('SessionListSkeleton', () => {
     expect(screen.getAllByRole('status')).toHaveLength(1);
     expect(
       screen.getByRole('status', { name: '参加予定を読み込み中' }),
-    ).toHaveAttribute('aria-busy', 'true');
+    ).not.toHaveAttribute('aria-busy');
     expect(screen.getAllByRole('article', { hidden: true })).toHaveLength(4);
     unmount();
   });

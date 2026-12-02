@@ -165,7 +165,7 @@ export const HistoryTab = ({ systems, viewerId, fetcher }: HistoryTabProps) => {
 
       <div
         className={styles.contentArea_history}
-        aria-busy={isFetching && !isFetchingNextPage}
+        aria-busy={isFetching && !isPending && !isFetchingNextPage}
       >
         <div className={styles.resultHeader}>
           <span className={styles.resultHeader_count}>

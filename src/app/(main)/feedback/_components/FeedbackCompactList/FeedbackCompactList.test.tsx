@@ -38,7 +38,7 @@ describe('FeedbackCompactList', () => {
     const loading = within(
       screen.getByRole('navigation', { name: 'フィードバック' }),
     ).getByRole('status', { name: 'フィードバックを読み込み中' });
-    expect(loading).toHaveAttribute('aria-busy', 'true');
+    expect(loading).not.toHaveAttribute('aria-busy');
     const rows = within(loading).getAllByRole('listitem', { hidden: true });
     expect(rows).toHaveLength(6);
     for (const row of rows) {

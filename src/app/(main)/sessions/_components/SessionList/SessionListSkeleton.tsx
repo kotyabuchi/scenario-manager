@@ -1,6 +1,8 @@
 import { SessionCardSkeleton } from '../SessionCard';
 import * as styles from './styles';
 
+import { SkeletonStatus } from '@/components/elements/skeleton';
+
 const DEFAULT_CARD_COUNT = 4;
 
 type SessionListSkeletonProps = {
@@ -13,18 +15,12 @@ export const SessionListSkeleton = ({
   label,
   count = DEFAULT_CARD_COUNT,
 }: SessionListSkeletonProps) => (
-  // biome-ignore lint/a11y/useSemanticElements: 一覧のグリッドを含む読み込み状態を伝える
-  <div
-    className={styles.list_container}
-    role="status"
-    aria-busy="true"
-    aria-label={label}
-  >
+  <SkeletonStatus label={label} className={styles.list_container}>
     <div className={styles.list_grid}>
       {Array.from({ length: count }, (_, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: 識別子を持たない固定件数のプレースホルダー
         <SessionCardSkeleton key={index} />
       ))}
     </div>
-  </div>
+  </SkeletonStatus>
 );

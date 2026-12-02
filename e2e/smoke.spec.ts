@@ -64,7 +64,11 @@ test.describe('アクセシビリティ', () => {
     const scenariosPage = new ScenariosPage(page);
     await scenariosPage.goto();
     await scenariosPage.clickScenarioCard(0);
-    await page.waitForLoadState('domcontentloaded');
+    await page.waitForURL(/\/scenarios\/01[A-Za-z0-9]{24}/);
+    // 読み込み中のスケルトンではなく、表示し終えた詳細を検査する
+    await expect(page.getByRole('status', { name: /読み込み中/ })).toHaveCount(
+      0,
+    );
     const results = await a11yScope(page).analyze();
     expect(results.violations).toEqual([]);
   });

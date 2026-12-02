@@ -1,9 +1,4 @@
-import {
-  Skeleton,
-  SkeletonAvatar,
-  SkeletonCard,
-  SkeletonText,
-} from './skeleton';
+import { Skeleton, SkeletonAvatar, SkeletonCard, SkeletonText } from './';
 
 import type { Meta, StoryObj } from '@storybook/react';
 

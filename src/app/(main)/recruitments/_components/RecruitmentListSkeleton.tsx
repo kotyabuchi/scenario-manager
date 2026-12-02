@@ -7,7 +7,7 @@ import { RecruitmentCardSkeleton } from './RecruitmentCard';
 import { RecruitmentCompactRowSkeleton } from './RecruitmentCompactList/RecruitmentCompactRowSkeleton';
 import { compactList_rows } from './RecruitmentCompactList/styles';
 
-import { Skeleton } from '@/components/elements/skeleton';
+import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
 
 const CARD_COUNT = 4;
 const ROW_COUNT = 6;
@@ -17,15 +17,12 @@ export const RecruitmentListSkeleton = ({
 }: {
   compact?: boolean;
 }) => (
-  // biome-ignore lint/a11y/useSemanticElements: カード・行の並びを含む読み込み状態を伝える
-  <div
+  <SkeletonStatus
+    label="募集を読み込み中"
     className={compact ? undefined : browse_results}
-    role="status"
-    aria-busy="true"
-    aria-label="募集を読み込み中"
   >
     {compact ? (
-      <ul className={compactList_rows} aria-hidden="true">
+      <ul className={compactList_rows}>
         {Array.from({ length: ROW_COUNT }, (_, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: 固定件数のプレースホルダー
           <RecruitmentCompactRowSkeleton key={index} />
@@ -33,7 +30,7 @@ export const RecruitmentListSkeleton = ({
       </ul>
     ) : (
       <>
-        <div className={browse_resultHeader} aria-hidden="true">
+        <div className={browse_resultHeader}>
           <Skeleton width={40} height={20} withA11y={false} />
           <Skeleton
             variant="rectangle"
@@ -50,5 +47,5 @@ export const RecruitmentListSkeleton = ({
         </div>
       </>
     )}
-  </div>
+  </SkeletonStatus>
 );

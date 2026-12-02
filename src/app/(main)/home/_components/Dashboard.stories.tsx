@@ -116,3 +116,9 @@ export const Loading: Story = {
   name: '読み込み中',
   render: () => <HomeLoading />,
 };
+
+export const LoadingMobile: Story = {
+  ...Loading,
+  name: '読み込み中（スマホ）',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};

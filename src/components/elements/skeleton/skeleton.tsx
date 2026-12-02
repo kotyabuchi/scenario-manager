@@ -1,5 +1,4 @@
-'use client';
-
+import { SkeletonStatus } from './SkeletonStatus';
 import * as styles from './styles';
 
 export type SkeletonProps = {
@@ -88,14 +87,6 @@ export const Skeleton = ({
   const formatSize = (value: string | number | undefined) =>
     typeof value === 'number' ? `${value}px` : value;
 
-  const a11yProps = withA11y
-    ? {
-        role: 'status' as const,
-        'aria-busy': true as const,
-        'aria-label': '読み込み中',
-      }
-    : {};
-
   // 複数行テキストの場合
   if (variant === 'text' && lines > 1) {
     const getLineStyle = (index: number) => {
@@ -108,9 +99,8 @@ export const Skeleton = ({
       return styles.skeleton_lineNormalStyle;
     };
 
-    return (
+    const shape = (
       <div
-        {...a11yProps}
         className={`${styles.skeleton_linesContainer} ${className ?? ''}`}
         // biome-ignore lint/plugin: 最終行の 60% 幅の基準となる親幅は、追加クラスの幅より width を優先する。
         style={{ width: formatSize(width) }}
@@ -124,12 +114,16 @@ export const Skeleton = ({
         ))}
       </div>
     );
+    return withA11y ? (
+      <SkeletonStatus label="読み込み中">{shape}</SkeletonStatus>
+    ) : (
+      shape
+    );
   }
 
   // 単一要素
-  return (
+  const shape = (
     <div
-      {...a11yProps}
       className={`${baseStyle} ${getVariantStyle()} ${className ?? ''}`}
       // biome-ignore lint/plugin: 円や矩形の寸法は props で決まり、追加のクラスに幅や高さがあってもこちらを優先する。
       style={{
@@ -140,56 +134,9 @@ export const Skeleton = ({
       }}
     />
   );
+  return withA11y ? (
+    <SkeletonStatus label="読み込み中">{shape}</SkeletonStatus>
+  ) : (
+    shape
+  );
 };
-
-/**
- * テキストスケルトンプリセット
- */
-export const SkeletonText = ({ lines = 3 }: { lines?: number }) => (
-  <Skeleton variant="text" lines={lines} width={200} />
-);
-
-/**
- * アバタースケルトンプリセット
- */
-export const SkeletonAvatar = () => (
-  // biome-ignore lint/a11y/useSemanticElements: divにrole="status"はローディング表示に適切
-  <div
-    role="status"
-    aria-busy="true"
-    aria-label="読み込み中"
-    className={styles.skeleton_avatarContainer}
-  >
-    <Skeleton variant="circle" width={48} height={48} withA11y={false} />
-    <div className={styles.skeleton_avatarTextContainer}>
-      <Skeleton width={120} height={14} withA11y={false} />
-      <Skeleton width={80} height={12} withA11y={false} />
-    </div>
-  </div>
-);
-
-/**
- * カードスケルトンプリセット
- */
-export const SkeletonCard = () => (
-  // biome-ignore lint/a11y/useSemanticElements: divにrole="status"はローディング表示に適切
-  <div
-    role="status"
-    aria-busy="true"
-    aria-label="読み込み中"
-    className={styles.skeleton_cardContainer}
-  >
-    <Skeleton variant="rectangle" width="100%" height={120} withA11y={false} />
-    <div className={styles.skeleton_cardContent}>
-      <Skeleton width={160} height={18} withA11y={false} />
-      <div className={styles.skeleton_cardMeta}>
-        <Skeleton width={60} height={14} withA11y={false} />
-        <Skeleton width={60} height={14} withA11y={false} />
-      </div>
-      <div className={styles.skeleton_cardTags}>
-        <Skeleton width={48} height={20} withA11y={false} />
-        <Skeleton width={48} height={20} withA11y={false} />
-      </div>
-    </div>
-  </div>
-);

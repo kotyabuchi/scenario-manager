@@ -1,5 +1,7 @@
 import { css } from '@/styled-system/css';
 
+export const skeletonStatus_label = css({ srOnly: true });
+
 /**
  * Skeletonのベーススタイル（アニメーションあり）
  */

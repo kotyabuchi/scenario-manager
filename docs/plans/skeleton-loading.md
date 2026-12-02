@@ -94,6 +94,10 @@
 
 ## Batch 4: ホーム・作成系・その他
 
+### Step 4-0. 読み上げの修正
+- Batch 1〜3 のスケルトンは、`role="status"` に `aria-busy="true"` を付け、中身をすべて `aria-hidden` にしていた。この作りでは、支援技術が読み上げを保留し、読み上げる文も無いため「読み込み中」が伝わらない。
+- 共通部品 `SkeletonStatus` を作り、`role="status"`・`aria-label`・画面には見えない文で伝え、`aria-busy` は付けない。すべてのスケルトンの入れ物と、共通の `Skeleton` の `withA11y` をこの形にそろえる。
+
 ### Step 4-1. ホーム
 - `home/loading.tsx` に、やること（TodoSection）のカードを足す。
 - 活動履歴を、時系列の行の形にする。

@@ -5,17 +5,12 @@ import * as styles from './styles';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 import { Card } from '@/components/elements/card/card';
-import { Skeleton } from '@/components/elements/skeleton';
+import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
 
 /** フィードバックの投稿、コメント、対応状況の位置を読み込み中も保つ。 */
 export const FeedbackDetailSkeleton = () => (
-  // biome-ignore lint/a11y/useSemanticElements: 詳細全体の読み込み状態を伝える
-  <div
-    role="status"
-    aria-label="フィードバックの詳細を読み込み中"
-    aria-busy="true"
-  >
-    <BrowsePanel layout="detail" detailLayout="withIntro" aria-hidden="true">
+  <SkeletonStatus label="フィードバックの詳細を読み込み中">
+    <BrowsePanel layout="detail" detailLayout="withIntro">
       <article>
         <div className={styles.detail_intro}>
           <div className={styles.detail_back}>
@@ -145,5 +140,5 @@ export const FeedbackDetailSkeleton = () => (
         </div>
       </article>
     </BrowsePanel>
-  </div>
+  </SkeletonStatus>
 );

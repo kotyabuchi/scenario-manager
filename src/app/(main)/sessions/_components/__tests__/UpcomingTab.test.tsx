@@ -98,14 +98,16 @@ describe('UpcomingTab', () => {
     const unscheduled = screen.getByRole('region', {
       name: '日程調整・募集中',
     });
-    expect(
-      within(scheduled).getByRole('status', { name: '参加予定を読み込み中' }),
-    ).toBeVisible();
-    expect(
-      within(unscheduled).getByRole('status', {
-        name: '日程調整・募集中を読み込み中',
-      }),
-    ).toBeVisible();
+    const scheduledStatus = within(scheduled).getByRole('status', {
+      name: '参加予定を読み込み中',
+    });
+    const unscheduledStatus = within(unscheduled).getByRole('status', {
+      name: '日程調整・募集中を読み込み中',
+    });
+    expect(scheduledStatus).toBeVisible();
+    expect(unscheduledStatus).toBeVisible();
+    expect(scheduledStatus.closest('[aria-busy="true"]')).toBeNull();
+    expect(unscheduledStatus.closest('[aria-busy="true"]')).toBeNull();
     expect(screen.queryByText(scheduledEmpty)).not.toBeInTheDocument();
     expect(screen.queryByText(unscheduledEmpty)).not.toBeInTheDocument();
 

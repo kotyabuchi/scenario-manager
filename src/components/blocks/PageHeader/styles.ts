@@ -64,3 +64,5 @@ export const header_description = css({
   fontSize: 'sm',
   color: 'text.secondary',
 });
+
+export const skeletonLine = css({ minW: '0', maxW: 'full' });

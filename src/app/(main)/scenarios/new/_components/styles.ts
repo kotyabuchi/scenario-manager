@@ -1,4 +1,4 @@
-import { css } from '@/styled-system/css';
+import { css, cx } from '@/styled-system/css';
 
 /**
  * シナリオ登録フォーム スタイル
@@ -155,6 +155,8 @@ export const form_chips = css({
   flexWrap: 'wrap',
   gap: '2',
 });
+
+export const skeleton_radioOptions = cx(form_radioRow, form_chips);
 
 // インポート誘導バナー
 export const form_importBanner = css({
