@@ -1,23 +1,35 @@
 'use client';
 
-import { useOptimistic } from 'react';
+import { useId, useOptimistic, useRef } from 'react';
+import Link from 'next/link';
 import { isNil } from 'ramda';
 
 import { countConfirmedParticipants } from '../../participantCount';
+import {
+  getSessionCardPhaseLabel,
+  phaseBadgeVariant,
+} from '../../sessionCardLabels';
 import * as styles from '../styles';
 import { BasicInfoSection } from './BasicInfoSection';
 import { GMNotesSection } from './GMNotesSection';
 import { ParticipantsSection } from './ParticipantsSection';
 import { SessionActions } from './SessionActions';
+import { SessionCountdownCard } from './SessionCountdownCard';
 import { SessionDetailBackLink } from './SessionDetailBackLink';
 import { SessionDetailFrame } from './SessionDetailFrame';
 import { SessionPhaseStepper } from './SessionPhaseStepper';
+import { SessionStats } from './SessionStats';
 import { getAvailableSessionActions } from './sessionActionsModel';
 import { TimelineSection } from './TimelineSection';
 import { ToolsSection } from './ToolsSection';
 
+import { BrowsePanelToc } from '@/components/blocks/BrowsePanel/BrowsePanelToc';
 import { SectionToc } from '@/components/blocks/SectionToc';
-import { SessionPhases } from '@/db/enum';
+import { Badge } from '@/components/elements/badge';
+import {
+  compareSessionSchedules,
+  toSessionSchedule,
+} from '@/lib/sessionSchedule';
 
 import type { Database } from '@/db/types';
 import type {
@@ -32,6 +44,8 @@ type SessionDetailContentProps = {
   timeline: TimelineEvent[];
   userRole: UserRole;
   currentUserId: string | null;
+  /** サーバーが決めた日本時間の今日（YYYY-MM-DD）。 */
+  today: string;
   /** 現在のユーザーの参加ステータス */
   participantStatus?:
     | Database['public']['Enums']['participant_status']
@@ -46,6 +60,7 @@ export const SessionDetailContent = ({
   timeline,
   userRole,
   currentUserId,
+  today,
   participantStatus,
   hasAvailabilitySubmission = false,
   systems = [],
@@ -53,6 +68,9 @@ export const SessionDetailContent = ({
   const [optimisticTitle, setOptimisticTitle] = useOptimistic(
     session.sessionName,
   );
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const tocTitleId = useId();
+  const isManager = userRole === 'manager';
   const prefix = `session-${session.gameSessionId}`;
   const sections = [
     { id: `${prefix}-basic`, label: '基本情報' },
@@ -61,20 +79,21 @@ export const SessionDetailContent = ({
       : []),
     { id: `${prefix}-participants`, label: '参加者' },
     { id: `${prefix}-tools`, label: '会場・ツール' },
-    ...(userRole === 'manager'
-      ? [{ id: `${prefix}-memo`, label: 'GMメモ' }]
-      : []),
+    ...(isManager ? [{ id: `${prefix}-memo`, label: 'GMメモ' }] : []),
     { id: `${prefix}-timeline`, label: 'タイムライン' },
   ];
   const confirmedCount = countConfirmedParticipants(session.participants);
+  const schedules = toSessionSchedule(
+    session.scheduleTimeBlocks,
+    session.scheduleDate,
+  ).sort(compareSessionSchedules);
+  const schedule =
+    schedules.find(({ date }) => date >= today) ?? schedules[0] ?? null;
   const remainingSeatCount =
     session.maxParticipantCount > 0
       ? Math.max(0, session.maxParticipantCount - confirmedCount)
       : null;
-  const phaseLabel =
-    Object.values(SessionPhases).find(
-      (phase) => phase.value === session.sessionPhase,
-    )?.label ?? session.sessionPhase;
+  const phaseLabel = getSessionCardPhaseLabel(session.sessionPhase);
   const actionProps = {
     session,
     userRole,
@@ -83,7 +102,7 @@ export const SessionDetailContent = ({
     hasAvailabilitySubmission,
   };
   const showFooter =
-    userRole !== 'manager' &&
+    !isManager &&
     getAvailableSessionActions(
       session.sessionPhase,
       session.schedulePhase,
@@ -95,6 +114,28 @@ export const SessionDetailContent = ({
   return (
     <SessionDetailFrame
       backBar={<SessionDetailBackLink hideInTwoPane={!isNil(currentUserId)} />}
+      mobileToc={<BrowsePanelToc sections={sections} titleRef={titleRef} />}
+      aside={
+        <>
+          <div>
+            <h2 id={tocTitleId} className={styles.detailTocTitle}>
+              目次
+            </h2>
+            <SectionToc
+              sections={sections}
+              appearance="rows"
+              ariaLabelledBy={tocTitleId}
+            />
+          </div>
+          <SessionCountdownCard
+            session={session}
+            schedule={schedule}
+            today={today}
+            confirmedCount={confirmedCount}
+            userRole={userRole}
+          />
+        </>
+      }
       footer={
         showFooter && (
           <footer className={styles.detailFooter}>
@@ -124,49 +165,64 @@ export const SessionDetailContent = ({
         {session.scenario?.system && (
           <p className={styles.detailSystem}>{session.scenario.system.name}</p>
         )}
-        <h1 className={styles.detailTitle}>{optimisticTitle}</h1>
+        <h1 ref={titleRef} tabIndex={-1} className={styles.detailTitle}>
+          {optimisticTitle}
+        </h1>
         <div className={styles.detailChips}>
-          <span className={styles.detailPhase}>{phaseLabel}</span>
+          <Badge
+            className={styles.detailChip}
+            variant={phaseBadgeVariant[session.sessionPhase]}
+          >
+            {phaseLabel}
+          </Badge>
           {session.isBeginnerFriendly && (
-            <span className={styles.detailChip}>初心者歓迎</span>
+            <Badge className={styles.detailChip}>初心者歓迎</Badge>
+          )}
+          {isManager && (
+            <Badge className={styles.detailChip}>あなたが主催</Badge>
           )}
         </div>
+        {session.scenario ? (
+          <p className={styles.detailScenario}>
+            {'シナリオ: '}
+            <Link
+              href={`/scenarios/${session.scenario.scenarioId}`}
+              className={styles.detailScenarioLink}
+            >
+              {session.scenario.name}
+            </Link>
+          </p>
+        ) : null}
       </header>
-      {userRole !== 'guest' && (
+      {isManager ? (
         <SessionPhaseStepper
           phase={session.sessionPhase}
-          actions={
-            userRole === 'manager' ? (
-              <SessionActions {...actionProps} />
-            ) : undefined
-          }
+          actions={<SessionActions {...actionProps} />}
         />
-      )}
-      <div className={styles.detailToc}>
-        <SectionToc
-          sections={sections}
-          orientation="horizontal"
-          appearance="surfaceLinks"
-        />
-      </div>
+      ) : null}
+      <SessionStats
+        session={session}
+        schedule={schedule}
+        schedules={schedules}
+        confirmedCount={confirmedCount}
+      />
       <BasicInfoSection
         session={session}
-        showEditButton={userRole === 'manager'}
+        showEditButton={isManager}
         systems={systems}
-        embedded
         sectionPrefix={prefix}
         onOptimisticNameChange={setOptimisticTitle}
       />
+      <hr className={styles.subtleHr} />
       <div id={`${prefix}-participants`}>
         <ParticipantsSection
           participants={session.participants}
           userRole={userRole}
           currentUserId={currentUserId}
-          maxPlayer={session.maxParticipantCount ?? null}
+          maxPlayer={session.maxParticipantCount}
           creatorUserId={session.creator.userId}
           sessionId={session.gameSessionId}
           sessionPhase={session.sessionPhase}
-          embedded
         />
       </div>
       <div id={`${prefix}-tools`}>
@@ -174,21 +230,20 @@ export const SessionDetailContent = ({
           links={session.links}
           userRole={userRole}
           sessionId={session.gameSessionId}
-          embedded
         />
       </div>
-      {userRole === 'manager' && (
+      {isManager && (
         <div id={`${prefix}-memo`}>
           <GMNotesSection
             memo={session.sessionMemo ?? null}
             sessionId={session.gameSessionId}
             showEditButton
-            embedded
           />
         </div>
       )}
+      <hr className={styles.subtleHr} />
       <div id={`${prefix}-timeline`}>
-        <TimelineSection events={timeline} embedded />
+        <TimelineSection events={timeline} />
       </div>
     </SessionDetailFrame>
   );

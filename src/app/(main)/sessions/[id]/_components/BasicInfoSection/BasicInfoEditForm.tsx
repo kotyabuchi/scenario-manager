@@ -122,7 +122,7 @@ export const BasicInfoEditForm = ({
       {/* シナリオ変更 */}
       {canEditScenario && (
         <div className={styles.basicInfoEdit_scenarioField}>
-          <p className={styles.info_scenarioLabel}>シナリオ</p>
+          <p className={styles.basicInfoEdit_scenarioLabel}>シナリオ</p>
           <div className={styles.basicInfoEdit_scenarioValue}>
             <p className={styles.info_valueText}>{displayScenarioName}</p>
             <div className={styles.basicInfoEdit_scenarioActions}>

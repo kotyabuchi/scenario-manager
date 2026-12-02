@@ -61,7 +61,7 @@ export type ParticipationRequestValues = z.infer<
 export const cancelSessionSchema = z.object({
   reason: z
     .string()
-    .max(500, 'キャンセル理由は500文字以内で入力してください')
+    .max(500, '取り消し理由は500文字以内で入力してください')
     .optional(),
 });
 

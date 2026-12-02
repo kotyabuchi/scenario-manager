@@ -197,13 +197,13 @@ describe('Session Detail Adapter', () => {
         if (createdEvent) {
           expect(createdEvent).toHaveProperty('date');
           expect(createdEvent).toHaveProperty('description');
-          expect(createdEvent.description).toBe('セッション作成');
+          expect(createdEvent.description).toBe('セッションを作成');
         }
       }
     });
 
-    // T-ST-002: タイムラインが日時順でソートされている
-    it('タイムラインが日時順でソートされている', async () => {
+    // T-ST-002: タイムラインが新しい順でソートされている
+    it('タイムラインが新しい順でソートされている', async () => {
       const detailResult = await getSessionDetail(sessionId);
 
       expect(detailResult.success).toBe(true);
@@ -214,7 +214,7 @@ describe('Session Detail Adapter', () => {
             const prev = timeline[i - 1];
             const curr = timeline[i];
             if (prev && curr) {
-              expect(new Date(prev.date).getTime()).toBeLessThanOrEqual(
+              expect(new Date(prev.date).getTime()).toBeGreaterThanOrEqual(
                 new Date(curr.date).getTime(),
               );
             }

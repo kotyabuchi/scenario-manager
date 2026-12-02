@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -18,9 +18,46 @@ describe('基本情報の公開範囲', () => {
     vi.mocked(updateBasicInfoAction).mockReset();
   });
 
-  it('フォロワー限定公開のセッションだけ公開範囲を表示する', () => {
+  it('基本情報の見出しに続けて、6項目の名前と値を対応させて表示する', () => {
+    render(<BasicInfoSection session={mockSession} />);
+    const section = within(screen.getByRole('region', { name: '基本情報' }));
+    expect(
+      section.getByRole('heading', { name: '基本情報', level: 2 }),
+    ).toBeInTheDocument();
+    const terms = section.getAllByRole('term');
+    const definitions = section.getAllByRole('definition');
+    expect(
+      terms.map((term, index) => [
+        term.textContent,
+        definitions[index]?.textContent,
+      ]),
+    ).toEqual([
+      ['シナリオ', '深淵の呼び声'],
+      ['システム', 'クトゥルフ神話TRPG'],
+      ['最大人数', '5人（PL）'],
+      ['公開範囲', '公開'],
+      ['GM', 'GM太郎'],
+      ['作成日', '2026年2月1日'],
+    ]);
+    expect(
+      terms.every(
+        (term, index) => term.nextElementSibling === definitions[index],
+      ),
+    ).toBe(true);
+  });
+
+  it('参加上限が0なら制限なしと表示する', () => {
+    render(
+      <BasicInfoSection session={{ ...mockSession, maxParticipantCount: 0 }} />,
+    );
+    expect(
+      screen.getByText('最大人数', { selector: 'dt' }).nextElementSibling,
+    ).toHaveTextContent('制限なし');
+  });
+
+  it('公開とフォロワー限定公開をそれぞれ表示する', () => {
     const { rerender } = render(<BasicInfoSection session={mockSession} />);
-    expect(screen.queryByText('フォロワー限定公開')).not.toBeInTheDocument();
+    expect(screen.getByText('公開', { selector: 'dd' })).toBeVisible();
 
     rerender(
       <BasicInfoSection

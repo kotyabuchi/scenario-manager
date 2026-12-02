@@ -7,6 +7,16 @@ import { err, ok } from '@/types/result';
 
 import type { SessionDetail, SessionDetailView, UserRole } from '../interface';
 
+// 申請中・却下などの未確定の参加者は、主催者と本人にだけ渡す。
+const canViewParticipant = (
+  participant: SessionDetail['participants'][number],
+  userRole: UserRole,
+  currentUserId: string | null,
+) =>
+  userRole === 'manager' ||
+  participant.participantStatus === ParticipantStatuses.CONFIRMED.value ||
+  participant.userId === currentUserId;
+
 /** 閲覧者が利用する列だけをクライアント境界に渡す。 */
 export const toSessionDetailView = (
   session: SessionDetail,
@@ -42,13 +52,9 @@ export const toSessionDetailView = (
     startAt,
     endAt,
   })),
-  // 申請中・却下などの未確定の参加者は、主催者と本人にだけ渡す（誰でも開ける募集詳細に名前を出さない）
   participants: session.participants
-    .filter(
-      (participant) =>
-        userRole === 'manager' ||
-        participant.participantStatus === ParticipantStatuses.CONFIRMED.value ||
-        participant.userId === currentUserId,
+    .filter((participant) =>
+      canViewParticipant(participant, userRole, currentUserId),
     )
     .map((participant) => ({
       userId: participant.userId,
@@ -113,7 +119,12 @@ export const loadSessionDetailView = async (id: string) => {
   if (!availability.success) return err(availability.error);
   return ok({
     session: toSessionDetailView(session, userRole, currentUserId),
-    timeline: buildSessionTimeline(session),
+    timeline: buildSessionTimeline({
+      ...session,
+      participants: session.participants.filter((participant) =>
+        canViewParticipant(participant, userRole, currentUserId),
+      ),
+    }),
     systems: systems.data,
     currentUserId,
     userRole,

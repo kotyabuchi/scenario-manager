@@ -1,12 +1,24 @@
 import { createParticipant, createUser } from '../../../__mocks__/sessionMocks';
 import { ParticipantsSection } from './ParticipantsSection';
 
+import { BrowsePanel } from '@/components/blocks/BrowsePanel';
+
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
   title: 'Pages/Sessions/詳細/Components/ParticipantsSection',
   component: ParticipantsSection,
   tags: ['autodocs'],
+  decorators: [
+    (Story) => (
+      <BrowsePanel layout="detail">
+        <Story />
+      </BrowsePanel>
+    ),
+  ],
+  parameters: {
+    nextjs: { appDirectory: true, navigation: { pathname: '/sessions/story' } },
+  },
 } satisfies Meta<typeof ParticipantsSection>;
 
 export default meta;
@@ -44,7 +56,7 @@ const mockParticipants = [
 ];
 
 /**
- * managerロール、参加者3人（KEEPER + 2 PLAYER）
+ * managerロール、確定したキーパー・プレイヤーと空き枠
  */
 export const Default: Story = {
   args: {
@@ -52,7 +64,7 @@ export const Default: Story = {
     userRole: 'manager',
     currentUserId: '01HKEEPER00000000000000001',
     maxPlayer: 4,
-    creatorUserId: '01HCREATOR0000000000000001',
+    creatorUserId: '01HKEEPER00000000000000001',
     sessionId: '01HSESSION0000000000000001',
     sessionPhase: 'RECRUITING',
   },
@@ -67,7 +79,7 @@ export const AsParticipant: Story = {
     userRole: 'participant',
     currentUserId: '01HPLAYER000000000000000001',
     maxPlayer: 4,
-    creatorUserId: '01HCREATOR0000000000000001',
+    creatorUserId: '01HKEEPER00000000000000001',
     sessionId: '01HSESSION0000000000000001',
     sessionPhase: 'RECRUITING',
   },
@@ -81,11 +93,13 @@ export const Empty: Story = {
     participants: [],
     userRole: 'manager',
     currentUserId: '01HKEEPER00000000000000001',
-    maxPlayer: 4,
-    creatorUserId: '01HCREATOR0000000000000001',
+    maxPlayer: 0,
+    creatorUserId: '01HKEEPER00000000000000001',
     sessionId: '01HSESSION0000000000000001',
     sessionPhase: 'RECRUITING',
   },
 };
 
-export const Embedded: Story = { args: { ...Default.args, embedded: true } };
+export const Guest: Story = {
+  args: { ...Default.args, userRole: 'guest', currentUserId: null },
+};

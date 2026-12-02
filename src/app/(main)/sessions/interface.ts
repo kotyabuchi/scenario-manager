@@ -34,7 +34,7 @@ type ParticipantWithUser = SessionParticipant & {
   user: User;
 };
 
-// タイムラインイベント
+// タイムラインイベント。date は出来事が発生した日時。
 type TimelineEvent = {
   type: 'created' | 'applied' | 'approved' | 'date_confirmed' | 'completed';
   date: string;

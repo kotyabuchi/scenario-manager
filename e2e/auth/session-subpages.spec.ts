@@ -50,7 +50,10 @@ test('主催者が募集詳細のURLを直接開くとセッション詳細に�
   await expect(detailPane.getByRole('heading', { level: 1 })).toContainText(
     'subpages',
   );
-  await expect(detailToc).toBeVisible();
+  // 詳細の面が狭いときは、右の列の目次の代わりに目次ボタンを出す
+  await expect(
+    detailPane.getByRole('button', { name: '目次', exact: true }).or(detailToc),
+  ).toBeVisible();
   await expect(
     page.getByRole('link', { name: '一覧に戻る', exact: true }),
   ).toHaveAttribute('href', '/sessions');
@@ -103,7 +106,16 @@ test('個人一覧から申請管理を経由して検索条件とカードの�
   await expect(card).toBeVisible();
   await card.click();
   await expect(page).toHaveURL(new RegExp(`/sessions/${sessionId}\\?`));
-  await expect(page.getByRole('navigation', { name: '目次' })).toBeVisible();
+  const tocButton = page.getByRole('button', { name: '目次', exact: true });
+  const tocNavigation = page.getByRole('navigation', { name: '目次' });
+  await expect(tocButton.or(tocNavigation)).toBeVisible();
+  if (await tocButton.isVisible()) {
+    await tocButton.click();
+    const toc = page.getByRole('dialog', { name: '目次' });
+    await expect(toc.getByRole('link', { name: '基本情報' })).toBeVisible();
+    await toc.getByRole('button', { name: '目次を閉じる' }).click();
+    await expect(toc).toBeHidden();
+  }
   await page.getByRole('link', { name: '申請管理' }).click();
   await expect(page).toHaveURL(
     new RegExp(`/sessions/${sessionId}/applications\\?`),

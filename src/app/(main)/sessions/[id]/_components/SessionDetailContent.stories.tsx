@@ -12,6 +12,7 @@ import { SessionDetailContent } from './SessionDetailContent';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 
 import type { Meta, StoryObj } from '@storybook/react';
+import type { TimelineEvent } from '../../interface';
 
 // --- Meta ---
 
@@ -41,12 +42,22 @@ type Story = StoryObj<typeof meta>;
 
 // --- Stories ---
 
+const storySession = {
+  ...mockSession,
+  creator: mockSession.keeper ?? mockSession.creator,
+  participants: mockSession.participants.map((participant) => ({
+    ...participant,
+    participantStatus: 'CONFIRMED' as const,
+  })),
+};
+
 /**
- * 基本的な表示。managerロールで参加者3人、タイムライン3件。
+ * 主催者向けの基本表示。
  */
 export const Default: Story = {
   args: {
-    session: mockSession,
+    today: '2026-03-17',
+    session: storySession,
     timeline: mockTimeline,
     userRole: 'manager',
     currentUserId: '01HKEEPER00000000000000001',
@@ -58,9 +69,21 @@ export const Default: Story = {
  */
 export const AsParticipant: Story = {
   args: {
-    session: mockSession,
+    today: '2026-03-17',
+    session: {
+      ...storySession,
+      participants: storySession.participants.map((participant) => ({
+        ...participant,
+        hasCharacterSheet: Boolean(participant.characterSheetUrl),
+        characterSheetUrl:
+          participant.userId === '01HPLAYER000000000000000001'
+            ? participant.characterSheetUrl
+            : null,
+      })),
+    },
     timeline: mockTimeline,
     userRole: 'participant',
+    participantStatus: 'CONFIRMED',
     currentUserId: '01HPLAYER000000000000000001',
   },
 };
@@ -70,7 +93,15 @@ export const AsParticipant: Story = {
  */
 export const AsGuest: Story = {
   args: {
-    session: mockSession,
+    today: '2026-03-17',
+    session: {
+      ...storySession,
+      participants: storySession.participants.map((participant) => ({
+        ...participant,
+        hasCharacterSheet: Boolean(participant.characterSheetUrl),
+        characterSheetUrl: null,
+      })),
+    },
     timeline: mockTimeline,
     userRole: 'guest',
     currentUserId: null,
@@ -82,6 +113,7 @@ export const AsGuest: Story = {
  */
 export const Empty: Story = {
   args: {
+    today: '2026-03-17',
     session: emptySession,
     timeline: [],
     userRole: 'manager',
@@ -89,13 +121,29 @@ export const Empty: Story = {
   },
 };
 
-/**
- * 準備中フェーズ。日程確定済み。
- */
+const confirmedEvent = (date: string, description: string): TimelineEvent => ({
+  type: 'date_confirmed',
+  date,
+  description,
+});
+
+/** 準備中フェーズ。日程確定済み。 */
 export const Preparation: Story = {
   args: {
-    session: preparationSession,
-    timeline: mockTimeline,
+    today: '2026-12-02',
+    session: {
+      ...preparationSession,
+      creator: storySession.creator,
+      participants: storySession.participants,
+      scheduleDate: '2026-12-06T11:00:00Z',
+      scheduleTimeBlocks: [
+        { startAt: '2026-12-06T11:00:00Z', endAt: '2026-12-06T15:00:00Z' },
+      ],
+    },
+    timeline: [
+      confirmedEvent('2026-11-20T10:00:00Z', '日程を12月6日（日）20:00に確定'),
+      ...mockTimeline,
+    ],
     userRole: 'manager',
     currentUserId: '01HKEEPER00000000000000001',
   },
@@ -104,15 +152,21 @@ export const Preparation: Story = {
 /** 複数日に分かれる確定日程をページ全体で確認する。 */
 export const MultipleDates: Story = {
   args: {
+    today: '2026-11-09',
     session: {
-      ...mockSession,
+      ...preparationSession,
+      creator: storySession.creator,
+      participants: storySession.participants,
       scheduleDate: '2026-11-08T11:00:00Z',
       scheduleTimeBlocks: [
         { startAt: '2026-11-08T11:00:00Z', endAt: '2026-11-08T14:00:00Z' },
         { startAt: '2026-11-10T11:00:00Z', endAt: '2026-11-10T14:00:00Z' },
       ],
     },
-    timeline: mockTimeline,
+    timeline: [
+      confirmedEvent('2026-11-02T10:00:00Z', '日程を11月8日（日）20:00に確定'),
+      ...mockTimeline,
+    ],
     userRole: 'manager',
     currentUserId: '01HKEEPER00000000000000001',
   },
@@ -123,8 +177,16 @@ export const MultipleDates: Story = {
  */
 export const InProgress: Story = {
   args: {
-    session: inProgressSession,
-    timeline: mockTimeline,
+    today: '2026-03-17',
+    session: {
+      ...inProgressSession,
+      creator: storySession.creator,
+      participants: storySession.participants,
+    },
+    timeline: [
+      confirmedEvent('2026-03-10T10:00:00Z', '日程を3月20日（金）23:00に確定'),
+      ...mockTimeline,
+    ],
     userRole: 'manager',
     currentUserId: '01HKEEPER00000000000000001',
   },
@@ -135,8 +197,21 @@ export const InProgress: Story = {
  */
 export const Completed: Story = {
   args: {
-    session: completedSession,
-    timeline: mockTimeline,
+    today: '2026-03-17',
+    session: {
+      ...completedSession,
+      creator: storySession.creator,
+      participants: storySession.participants,
+    },
+    timeline: [
+      {
+        type: 'completed',
+        date: '2026-03-20T18:00:00Z',
+        description: 'セッションを完了',
+      },
+      confirmedEvent('2026-03-10T10:00:00Z', '日程を3月20日（金）23:00に確定'),
+      ...mockTimeline,
+    ],
     userRole: 'manager',
     currentUserId: '01HKEEPER00000000000000001',
   },
@@ -147,7 +222,12 @@ export const Completed: Story = {
  */
 export const Cancelled: Story = {
   args: {
-    session: cancelledSession,
+    today: '2026-03-17',
+    session: {
+      ...cancelledSession,
+      creator: storySession.creator,
+      participants: storySession.participants,
+    },
     timeline: mockTimeline,
     userRole: 'manager',
     currentUserId: '01HKEEPER00000000000000001',

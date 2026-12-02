@@ -70,15 +70,22 @@ for (const viewport of [
     } else {
       await expect(list).toBeHidden();
     }
-    const timeline = detail
-      .getByRole('navigation', { name: '目次' })
-      .getByRole('link', { name: 'タイムライン' });
-    await timeline.scrollIntoViewIfNeeded();
+    const tocButton = detail.getByRole('button', { name: '目次', exact: true });
+    const tocNavigation = detail.getByRole('navigation', { name: '目次' });
+    await expect(tocButton.or(tocNavigation)).toBeVisible();
+    const useDrawer = await tocButton.isVisible();
+    if (useDrawer) await tocButton.click();
+    const toc = useDrawer
+      ? page.getByRole('dialog', { name: '目次' })
+      : tocNavigation;
+    const timeline = toc.getByRole('link', { name: 'タイムライン' });
+    await expect(timeline).toBeVisible();
     const pageTop = await page.evaluate(() => window.scrollY);
     const detailTop = await detailViewport.evaluate(
       (element) => element.scrollTop,
     );
     await timeline.click();
+    if (useDrawer) await expect(toc).toBeHidden();
 
     if (viewport.width > 1000) {
       await expect

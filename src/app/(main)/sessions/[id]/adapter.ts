@@ -3,6 +3,12 @@ import { ulid } from 'ulid';
 
 import { SchedulePhases, SessionPhases } from '@/db/enum';
 import { getAppLogger } from '@/lib/logger';
+import {
+  compareSessionSchedules,
+  formatSessionDateLong,
+  toSessionSchedule,
+  withUtcOffsetFallback,
+} from '@/lib/sessionSchedule';
 import { createDbClient } from '@/lib/supabase/server';
 import {
   camelCaseKeys,
@@ -170,7 +176,7 @@ export const buildSessionTimeline = (
   events.push({
     type: 'created',
     date: session.createdAt,
-    description: 'セッション作成',
+    description: 'セッションを作成',
   });
 
   // 参加申請・承認イベント
@@ -180,12 +186,14 @@ export const buildSessionTimeline = (
       userName: participant.user.userName,
     };
 
+    const name = participant.user.nickname ?? actor.userName;
+
     if (!isNil(participant.appliedAt)) {
       events.push({
         type: 'applied',
         date: participant.appliedAt,
         actor,
-        description: `${actor.userName}が参加申請`,
+        description: `${name}さんが参加を申請`,
       });
     }
 
@@ -194,7 +202,7 @@ export const buildSessionTimeline = (
         type: 'approved',
         date: participant.approvedAt,
         actor,
-        description: `${actor.userName}の参加が承認`,
+        description: `${name}さんの参加を承認`,
       });
     }
   }
@@ -202,13 +210,25 @@ export const buildSessionTimeline = (
   // 日程確定イベント
   if (
     session.schedulePhase === SchedulePhases.CONFIRMED.value &&
-    !isNil(session.scheduleDate)
+    !isNil(session.scheduleConfirmedAt)
   ) {
-    events.push({
-      type: 'date_confirmed',
-      date: session.scheduleDate,
-      description: '日程確定',
-    });
+    // RPC が保存する開催日時の要約はタイムゾーンなしの UTC。
+    const summary = isNil(session.scheduleDate)
+      ? null
+      : withUtcOffsetFallback(session.scheduleDate);
+    const [schedule] = toSessionSchedule(
+      session.scheduleTimeBlocks,
+      summary,
+    ).sort(compareSessionSchedules);
+    if (schedule) {
+      const dateLabel = formatSessionDateLong(schedule.date);
+      const timeLabel = schedule.startTime?.replace(/^0/, '') ?? '';
+      events.push({
+        type: 'date_confirmed',
+        date: session.scheduleConfirmedAt,
+        description: `日程を${dateLabel}${timeLabel}に確定`,
+      });
+    }
   }
 
   // セッション完了イベント
@@ -219,16 +239,20 @@ export const buildSessionTimeline = (
     events.push({
       type: 'completed',
       date: session.completedAt,
-      description: 'セッション完了',
+      description: 'セッションを完了',
     });
   }
 
-  // 日時順でソート
-  events.sort(
-    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
-  );
+  // タイムゾーンのない既存の日時も UTC として扱う。
+  return events
+    .map((event) => ({ ...event, date: withUtcOffsetFallback(event.date) }))
+    .sort((a, b) => {
+      const byDate = Date.parse(b.date) - Date.parse(a.date);
+      if (byDate !== 0) return byDate;
 
-  return events;
+      // 作成時の自動承認は同時刻に記録されるため、作成を最後に表示する。
+      return Number(a.type === 'created') - Number(b.type === 'created');
+    });
 };
 
 /**

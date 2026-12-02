@@ -137,3 +137,24 @@ export const FromHistory: Story = {
   },
 };
 export const Cancelled: Story = CancelledContent;
+
+export const MobileParticipant: Story = {
+  ...AsParticipant,
+  globals: Mobile.globals,
+};
+export const MobileGuest: Story = { ...AsGuest, globals: Mobile.globals };
+export const MobileEmpty: Story = { ...Empty, globals: Mobile.globals };
+export const MobilePreparation: Story = {
+  ...Preparation,
+  globals: Mobile.globals,
+};
+export const MobileMultipleDates: Story = {
+  ...MultipleDates,
+  globals: Mobile.globals,
+};
+export const MobileInProgress: Story = {
+  ...InProgress,
+  globals: Mobile.globals,
+};
+export const MobileCompleted: Story = { ...Completed, globals: Mobile.globals };
+export const MobileCancelled: Story = { ...Cancelled, globals: Mobile.globals };

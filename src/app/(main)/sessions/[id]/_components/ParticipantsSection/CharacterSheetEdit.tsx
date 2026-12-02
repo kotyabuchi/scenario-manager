@@ -3,7 +3,7 @@
 import { useOptimistic, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CheckCircle, Clock, PencilSimple, X } from '@phosphor-icons/react/ssr';
+import { PencilSimple, X } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import { updateCharacterSheetAction } from '../../actions';
@@ -15,19 +15,18 @@ import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
 import { Input } from '@/components/elements/input/input';
+import { ParticipantTypes } from '@/db/enum';
 
 type CharacterSheetEditProps = {
   sessionId: string;
   characterSheetUrl: string | null;
   participantType: string;
-  isSessionCreator: boolean;
 };
 
 export const CharacterSheetEdit = ({
   sessionId,
   characterSheetUrl,
   participantType,
-  isSessionCreator,
 }: CharacterSheetEditProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -117,90 +116,51 @@ export const CharacterSheetEdit = ({
     );
   }
 
-  // 通常モード
-  const labels: React.ReactNode[] = [];
+  const isPlayer = participantType === ParticipantTypes.PLAYER.value;
+  const hasUrl = !isNil(optimisticUrl);
 
-  if (isSessionCreator) {
-    labels.push(
-      <span key="creator" className={styles.participants_statusText}>
-        主催者
-      </span>,
-    );
-  }
-
-  if (!isNil(optimisticUrl)) {
-    labels.push(
-      <span
-        key="cs-submitted"
-        className={`${styles.participants_characterSheet} ${styles.participants_csSubmitted}`}
-      >
-        <CheckCircle size={14} weight="fill" />
-        CS提出済
-      </span>,
-    );
-    labels.push(
-      <a
-        key="cs-link"
-        href={optimisticUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={styles.participants_csLink}
-      >
-        {optimisticUrl}
-      </a>,
-    );
-    labels.push(
-      <IconButton
-        key="cs-edit"
-        type="button"
-        variant="ghost"
-        status="secondary"
-        size="xs"
-        aria-label="キャラクターシートURLを編集"
-        onClick={() => setIsEditing(true)}
-      >
-        <PencilSimple size={14} />
-      </IconButton>,
-    );
-  } else if (participantType === 'PLAYER') {
-    labels.push(
-      <span
-        key="cs-missing"
-        className={`${styles.participants_characterSheet} ${styles.participants_csNone}`}
-      >
-        <Clock weight="fill" size={14} />
-        CS未提出
-      </span>,
-    );
-    labels.push(
-      <Button
-        key="cs-register"
-        type="button"
-        size="xs"
-        variant="subtle"
-        status="secondary"
-        onClick={() => setIsEditing(true)}
-      >
-        登録
-      </Button>,
-    );
-  } else {
-    // SPECTATOR with no URL
-    labels.push(
-      <Button
-        key="cs-register"
-        type="button"
-        size="xs"
-        variant="subtle"
-        status="secondary"
-        onClick={() => setIsEditing(true)}
-      >
-        登録
-      </Button>,
-    );
-  }
-
-  return <div className={styles.participants_csEditWrap}>{labels}</div>;
+  return (
+    <div className={styles.participants_csEditWrap}>
+      {isPlayer && hasUrl ? (
+        <a
+          href={optimisticUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.participants_csLink}
+        >
+          キャラシあり
+        </a>
+      ) : (
+        <span
+          className={styles.participants_sheetStatus({ missing: isPlayer })}
+        >
+          {isPlayer ? 'キャラシ未提出' : '—'}
+        </span>
+      )}
+      {hasUrl ? (
+        <IconButton
+          type="button"
+          variant="ghost"
+          status="secondary"
+          size="xs"
+          aria-label="キャラクターシートURLを編集"
+          onClick={() => setIsEditing(true)}
+        >
+          <PencilSimple size={14} />
+        </IconButton>
+      ) : (
+        <Button
+          type="button"
+          size="xs"
+          variant="subtle"
+          status="secondary"
+          onClick={() => setIsEditing(true)}
+        >
+          登録
+        </Button>
+      )}
+    </div>
+  );
 };
 
 export type { CharacterSheetEditProps };

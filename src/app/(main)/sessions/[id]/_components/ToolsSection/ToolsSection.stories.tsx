@@ -14,11 +14,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Empty: Story = {};
-export const Embedded: Story = { args: { embedded: true } };
-export const Guest: Story = { args: { userRole: 'guest', embedded: true } };
+export const Guest: Story = { args: { userRole: 'guest' } };
 export const LongLink: Story = {
   args: {
-    embedded: true,
     links: [
       {
         linkId: '01HLINK000000000000000001',

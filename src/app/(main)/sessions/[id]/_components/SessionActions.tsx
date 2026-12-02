@@ -34,6 +34,7 @@ import { LinkButton } from '@/components/elements/link-button';
 import { Menu } from '@/components/elements/menu/menu';
 import { ParticipantStatuses, SchedulePhases } from '@/db/enum';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+import { underlineLabel } from '@/styles/interaction';
 
 import type { Route } from 'next';
 import type { SessionDetailView, UserRole } from '../../interface';
@@ -120,17 +121,7 @@ export const SessionActions = ({
 
   if (actions.length === 0 && openDialog === null) return null;
 
-  const actionGroups =
-    placement === 'footer'
-      ? {
-          phaseActions: actions.filter(
-            (action) => action.placement === 'primary',
-          ),
-          menuActions: actions.filter(
-            (action) => action.placement !== 'primary',
-          ),
-        }
-      : getSessionActionGroups(actions);
+  const actionGroups = getSessionActionGroups(actions);
 
   const handleActionSelect = (action: SessionActionDescriptor) => {
     if (action.type === 'link' && action.href) {
@@ -176,14 +167,28 @@ export const SessionActions = ({
   };
 
   const renderActionButton = (action: SessionActionDescriptor) => {
+    const isPhasePlacement = placement === 'phase';
+    const size = isPhasePlacement ? 'md' : 'sm';
+    const variant = isPhasePlacement
+      ? 'subtle'
+      : action.variant === 'primary'
+        ? 'solid'
+        : 'outline';
+    const status = isPhasePlacement ? 'secondary' : action.variant;
+    const label = isPhasePlacement ? (
+      <span className={underlineLabel}>{action.label}</span>
+    ) : (
+      action.label
+    );
     if (action.type === 'link' && action.href) {
       return (
         <LinkButton
           key={action.id}
           href={resolveActionHref(action.href)}
-          size="sm"
-          variant={action.variant === 'primary' ? 'solid' : 'outline'}
-          status={action.variant}
+          size={size}
+          variant={variant}
+          status={status}
+          className={isPhasePlacement ? styles.phaseAction : undefined}
           aria-disabled={isPhaseUpdatePending || undefined}
           tabIndex={isPhaseUpdatePending ? -1 : undefined}
           onClick={
@@ -198,7 +203,7 @@ export const SessionActions = ({
           }
         >
           {renderActionIcon(action)}
-          {action.label}
+          {label}
         </LinkButton>
       );
     }
@@ -209,16 +214,17 @@ export const SessionActions = ({
       <Button
         key={action.id}
         type="button"
-        size="sm"
-        variant={action.variant === 'primary' ? 'solid' : 'outline'}
-        status={action.variant}
+        size={size}
+        variant={variant}
+        status={status}
+        className={isPhasePlacement ? styles.phaseAction : undefined}
         prefix={renderActionIcon(action)}
         onClick={() => handleActionSelect(action)}
         loading={isPhaseAction && isPhaseUpdatePending}
         disabled={!isPhaseAction && isPhaseUpdatePending}
         {...(isPhaseAction ? { loadingText: '更新中...' } : {})}
       >
-        {action.label}
+        {label}
       </Button>
     );
   };
@@ -227,7 +233,7 @@ export const SessionActions = ({
     if (actionGroups.menuActions.length === 0) return null;
 
     return (
-      <div className={styles.sessionActions_menuWrap}>
+      <div className={styles.sessionActions_menuWrap({ placement })}>
         <Menu.Root
           positioning={{ placement: 'bottom-end' }}
           size="sm"

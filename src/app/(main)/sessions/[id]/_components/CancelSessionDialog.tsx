@@ -61,7 +61,9 @@ export const CancelSessionDialog = ({
 
       if (result.success) markSessionListsDirty();
       if (!result.success) {
-        setServerError(result.error?.message ?? 'キャンセルに失敗しました');
+        setServerError(
+          result.error?.message ?? 'セッションの取り消しに失敗しました',
+        );
       } else {
         reset();
         onOpenChange({ open: false });
@@ -72,18 +74,18 @@ export const CancelSessionDialog = ({
   const footer = (
     <>
       <ModalDismissButton onClick={handleClose} disabled={isPending}>
-        継続する
+        セッションを続ける
       </ModalDismissButton>
       <Button
         type="submit"
         status="danger"
         disabled={isPending}
         loading={isPending}
-        loadingText="キャンセル中..."
+        loadingText="取り消し中..."
         form="cancel-session-form"
       >
         <LockSimple size={16} weight="fill" />
-        セッションをキャンセルする
+        セッションを取り消す
       </Button>
     </>
   );
@@ -95,7 +97,7 @@ export const CancelSessionDialog = ({
         if (!details.open) handleClose();
       }}
       onExitComplete={handleExitComplete}
-      title="セッションをキャンセル"
+      title="セッションを取り消す"
       footer={footer}
       mobileSheet
     >
@@ -121,7 +123,7 @@ export const CancelSessionDialog = ({
               この操作は取り消せません。
             </p>
             <p className={styles.dialog_infoBox_description}>
-              セッションをキャンセルすると、参加予定のプレイヤー全員に通知が送信されます。また、このセッションのスケジュールは削除されます。
+              セッションは開催中止となり、状態が「キャンセル」に変わります。入力した理由はセッションに記録されます。
             </p>
           </div>
         </div>
@@ -133,16 +135,16 @@ export const CancelSessionDialog = ({
           </div>
         )}
 
-        {/* キャンセル理由 */}
+        {/* 取り消し理由 */}
         <div className={styles.dialog_field}>
           <label htmlFor="cancel-reason" className={styles.dialog_label}>
-            キャンセル理由
+            取り消し理由
             <span className={styles.optionalBadge}>（任意）</span>
           </label>
           <Textarea
             id="cancel-reason"
             {...register('reason')}
-            placeholder="急用が入ってしまったため、やむを得ずキャンセルいたします..."
+            placeholder="急用のため開催を取り消します"
             rows={4}
           />
           <FieldError error={errors.reason} />

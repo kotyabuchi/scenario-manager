@@ -25,13 +25,14 @@ test('PCでは一覧と詳細が独立してスクロールし、詳細の目次
     ':scope > div > [data-can-scroll-down]',
   );
   const participants = detail
+    .locator('[data-browse-panel-detail-aside]')
     .getByRole('navigation', { name: '目次' })
     .getByRole('link', { name: '参加者' });
 
   await expect(list.locator('a[aria-current="page"]')).toHaveCount(1);
   await expect(listViewport).toHaveCSS('overflow-y', 'auto');
   await expect(detailViewport).toHaveCSS('overflow-y', 'auto');
-  await participants.scrollIntoViewIfNeeded();
+  await expect(participants).toBeInViewport();
   const detailTop = await detailViewport.evaluate(
     (element) => element.scrollTop,
   );
@@ -48,6 +49,13 @@ test('PCでは一覧と詳細が独立してスクロールし、詳細の目次
     .poll(() => detailViewport.evaluate((element) => element.scrollTop))
     .toBeGreaterThan(detailTop);
   await expect(participants).toHaveAttribute('aria-current', 'location');
+  const participantList = detail
+    .getByRole('region', { name: '参加者', exact: true })
+    .getByRole('list');
+  await expect(participantList).toHaveCSS(
+    'grid-template-columns',
+    /^\d+(?:\.\d+)?px \d+(?:\.\d+)?px$/,
+  );
   await expect(listViewport).toHaveJSProperty('scrollTop', listTop);
   expect(await page.evaluate(() => window.scrollY)).toBe(pageTop);
 });

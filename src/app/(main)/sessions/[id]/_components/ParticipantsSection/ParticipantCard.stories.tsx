@@ -1,8 +1,9 @@
 import { ParticipantCard } from './ParticipantCard';
 
+import { BrowsePanel } from '@/components/blocks/BrowsePanel';
+
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ParticipantWithUser } from '../../../interface';
-import type { ParticipantCardProps } from './ParticipantCard';
 
 const baseParticipant: ParticipantWithUser = {
   sessionId: '01HSESSION0000000000000001',
@@ -59,17 +60,9 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div
-        style={{
-          maxWidth: 560,
-          padding: 16,
-          background: '#fff',
-          border: '1px solid #eceff3',
-          borderRadius: 16,
-        }}
-      >
+      <BrowsePanel layout="detail">
         <Story />
-      </div>
+      </BrowsePanel>
     ),
   ],
   args: {
@@ -117,7 +110,7 @@ export const KeeperNotCreator: Story = {
 };
 
 export const CreatorAsPlayerWithSubmittedCS: Story = {
-  name: '主催者（PL）+ CS提出済',
+  name: '主催者（PL）+ キャラシあり',
   args: {
     isSessionCreator: true,
     participant: createParticipant({
@@ -134,8 +127,9 @@ export const CreatorAsPlayerWithSubmittedCS: Story = {
 };
 
 export const CreatorAsPlayerWithoutCS: Story = {
-  name: '主催者（PL）+ 未提出',
+  name: '主催者（PL）・キャラシ未提出',
   args: {
+    isManager: true,
     isSessionCreator: true,
     participant: createParticipant({
       participantType: 'PLAYER',
@@ -151,7 +145,7 @@ export const CreatorAsPlayerWithoutCS: Story = {
 };
 
 export const PlayerSubmittedCS: Story = {
-  name: 'PL（CS提出済）',
+  name: 'PL（キャラシあり）',
   args: {
     participant: createParticipant({
       participantType: 'PLAYER',
@@ -167,8 +161,9 @@ export const PlayerSubmittedCS: Story = {
 };
 
 export const PlayerMissingCS: Story = {
-  name: 'PL（未提出）',
+  name: 'PL（キャラシ未提出）',
   args: {
+    isManager: true,
     participant: createParticipant({
       participantType: 'PLAYER',
       characterSheetUrl: null,
@@ -183,7 +178,7 @@ export const PlayerMissingCS: Story = {
 };
 
 export const Spectator: Story = {
-  name: '観戦者（ステータスなし）',
+  name: '観戦者',
   args: {
     participant: createParticipant({
       participantType: 'SPECTATOR',
@@ -196,6 +191,16 @@ export const Spectator: Story = {
       },
     }),
   },
+};
+
+export const AsOtherParticipant: Story = {
+  name: '他の参加者から見たキャラシなし',
+  args: { ...PlayerMissingCS.args, isManager: false },
+};
+
+export const AsPlayer: Story = {
+  name: '本人のキャラシ登録',
+  args: { ...PlayerMissingCS.args, isManager: false, isCurrentUser: true },
 };
 
 export const StatusMatrix: Story = {
@@ -211,20 +216,28 @@ export const StatusMatrix: Story = {
         args: KeeperNotCreator.args,
       },
       {
-        label: '主催者（PL）+ CS提出済',
+        label: '主催者（PL）+ キャラシあり',
         args: CreatorAsPlayerWithSubmittedCS.args,
       },
       {
-        label: '主催者（PL）+ 未提出',
+        label: '主催者（PL）・キャラシ未提出',
         args: CreatorAsPlayerWithoutCS.args,
       },
       {
-        label: 'PL（CS提出済）',
+        label: 'PL（キャラシあり）',
         args: PlayerSubmittedCS.args,
       },
       {
-        label: 'PL（未提出）',
+        label: 'PL（キャラシ未提出）',
         args: PlayerMissingCS.args,
+      },
+      {
+        label: '他の参加者から見たキャラシなし',
+        args: AsOtherParticipant.args,
+      },
+      {
+        label: '本人のキャラシ登録',
+        args: AsPlayer.args,
       },
       {
         label: '観戦者',
@@ -233,23 +246,14 @@ export const StatusMatrix: Story = {
     ];
 
     return (
-      <div style={{ display: 'grid', gap: 12 }}>
+      <>
         {cases.map((item) => (
           <div key={item.label}>
-            <p
-              style={{
-                margin: '0 0 6px',
-                fontSize: 12,
-                color: '#6b7280',
-                fontWeight: 600,
-              }}
-            >
-              {item.label}
-            </p>
-            <ParticipantCard {...(item.args as ParticipantCardProps)} />
+            <p>{item.label}</p>
+            <ParticipantCard {...meta.args} {...item.args} />
           </div>
         ))}
-      </div>
+      </>
     );
   },
 };

@@ -44,7 +44,3 @@ export const WithEditButton: Story = {
     showEditButton: true,
   },
 };
-
-export const Embedded: Story = {
-  args: { ...WithEditButton.args, embedded: true },
-};

@@ -1,491 +1,271 @@
 import { css, cva, cx } from '@/styled-system/css';
-import { sectionSurface } from '@/styles/sectionSurface';
 
-// ========================================
-// ページレイアウト
-// ========================================
-export const pageContainer = css({
-  display: 'flex',
-  flexDirection: 'column',
-  minH: 'screen',
-  bg: { base: 'bg.card', md: 'bg.page' },
+export const visuallyHidden = css({ srOnly: true });
+
+export const phaseOverview = css({
+  bg: 'bg.card',
+  borderRadius: '3xl-plus',
+  px: { base: '4', md: '6' },
+  py: '5',
 });
 
-export const phaseOverview = cx(
-  sectionSurface,
-  css({
-    mb: '6',
-  }),
-);
-
-export const phaseOverview_header = css({
-  position: 'relative',
+export const phaseOverview_row = css({
   display: 'flex',
-  alignItems: 'flex-start',
-  justifyContent: 'space-between',
-  gap: '3',
-  pr: '12',
-  mb: '4',
   flexWrap: 'wrap',
-});
-
-export const phaseOverview_label = css({
-  fontSize: 'xs',
-  color: 'text.secondary',
-  fontWeight: 'medium',
-  mb: '1',
-});
-
-export const phaseOverview_title = css({
-  fontSize: 'sm',
-  fontWeight: 'semibold',
-  color: 'text.body',
-});
-
-export const phaseOverview_trackWrap = css({
-  pb: '1',
+  alignItems: 'center',
+  gap: '3.5',
 });
 
 export const phaseOverview_track = css({
   display: 'grid',
-  gridTemplateColumns: '[repeat(4,minmax(0,1fr))]',
+  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+  gap: '2',
+  flexGrow: '1',
+  flexBasis: '96',
   minW: '0',
-  gap: '0',
+  '@container browse-panel-detail (min-width: 560px)': {
+    display: 'flex',
+  },
 });
 
-export const phaseOverview_trackItem = css({
-  position: 'relative',
-  display: 'flex',
-  justifyContent: 'center',
-  minW: '0',
-});
-
-export const phaseOverview_stepConnector = cva({
+export const phaseOverview_trackItem = cva({
   base: {
-    position: 'absolute',
-    top: '5',
-    left: '[calc(50% + 20px)]',
-    width: '[calc(100% - 40px)]',
-    h: '0.5',
-    bg: 'gray.100',
-    // biome-ignore lint/plugin: 進行ステップの接続線をローカルの重なり順 0 に置くトークンがない
-    zIndex: '[0]',
+    flex: '1',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '2',
+    minW: '0',
+    '&:not(:last-child)::after': {
+      content: '""',
+      flex: '1',
+      h: '0.5',
+      bg: 'bg.track',
+      display: 'none',
+      '@container browse-panel-detail (min-width: 560px)': {
+        display: 'block',
+      },
+    },
   },
   variants: {
     done: {
-      true: {
-        bg: 'primary.200',
-      },
+      true: { '&:not(:last-child)::after': { bg: 'primary.default' } },
     },
   },
 });
 
-export const phaseOverview_stepBlock = css({
-  position: 'relative',
-  zIndex: 'raised',
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  gap: '2',
-  minW: '0',
-  px: '1',
-});
-
-export const phaseOverview_stepCircle = cva({
+export const phaseOverview_marker = cva({
   base: {
-    w: '10',
-    h: '10',
-    borderRadius: 'full',
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 'hairline',
-    borderStyle: 'solid',
-    transitionProperty: 'common',
-    transitionDuration: 'fast',
+    display: 'grid',
+    placeItems: 'center',
+    flexShrink: '0',
+    w: '9',
+    h: '9',
+    borderRadius: 'xl',
+    fontSize: 'sm',
+    fontWeight: 'semibold',
   },
   variants: {
     state: {
-      done: {
-        bg: 'primary.default',
-        color: 'white',
-        borderColor: 'primary.default',
-      },
-      current: {
-        bg: 'primary.50',
-        color: 'primary.default',
-        borderColor: 'primary.default',
-        boxShadow: 'selectedHalo',
-      },
+      done: { bg: 'primary.default', color: 'primary.textOnPrimary' },
+      current: { bg: 'primary.default', color: 'primary.textOnPrimary' },
       pending: {
-        bg: 'white',
-        color: 'gray.400',
-        borderColor: 'gray.200',
+        bg: 'bg.card',
+        color: 'text.secondary',
+        borderWidth: 'soft',
+        borderStyle: 'solid',
+        borderColor: 'border.subtle',
       },
     },
   },
 });
 
-export const phaseOverview_stepText = css({
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  gap: '0.5',
-  textAlign: 'center',
-  minH: '9',
-});
-
-export const phaseOverview_stepLabel = cva({
-  base: {
-    fontSize: 'xs',
-    color: 'text.secondary',
-    fontWeight: 'medium',
-    lineHeight: 'tight',
-    whiteSpace: 'nowrap',
-  },
-  variants: {
-    state: {
-      done: {
-        color: 'text.body',
-      },
-      current: {
-        color: 'primary.default',
-        fontWeight: 'semibold',
-      },
-      pending: {},
-    },
-  },
-});
-
-export const phaseOverview_stepHint = css({
-  fontSize: 'labelSmall',
-  color: 'primary.default',
-  fontWeight: 'medium',
+export const phaseOverview_stepLabel = css({
+  fontSize: 'sm',
+  color: 'text.secondary',
   lineHeight: 'tight',
+  '[aria-current="step"] > &': {
+    color: 'text.title',
+    fontWeight: 'bold',
+  },
+  '[data-completed] > &': { color: 'text.body' },
 });
 
 export const phaseOverview_cancelNote = css({
   mt: '3',
   fontSize: 'xs',
-  color: 'red.700',
-  bg: 'red.50',
-  borderWidth: 'hairline',
-  borderStyle: 'solid',
-  borderColor: 'red.100',
+  color: 'error.textDark',
+  bg: 'error.subtle',
   borderRadius: 'md',
   px: '3',
   py: '2',
 });
 
 // ========================================
-// カード共通
+// セクション共通
 // ========================================
-export const card = cx(
-  sectionSurface,
-  css({
-    position: 'relative',
-    overflow: 'hidden',
-  }),
-);
-
-export const embeddedSection = css({
-  py: '5',
+export const detailSection = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '3',
   minW: '0',
-  '& [data-section-heading]': {
-    p: '3',
-    bg: 'lightGreen.bg',
-    borderRadius: 'square',
-    borderLeftWidth: 'medium',
-    borderLeftStyle: 'solid',
-    borderLeftColor: 'primary.default',
-    mb: '4',
-  },
-  '& [data-section-heading] h2': {
-    fontSize: { base: 'md', md: 'lg' },
-    fontWeight: 'semibold',
-    whiteSpace: 'normal',
-    overflowWrap: 'anywhere',
-  },
-  '& [data-section-heading] > div:first-child > svg': { display: 'none' },
 });
 
-export const detailFrame = css({
-  bg: 'bg.card',
-  shadow: 'card.default',
-  borderWidth: 'hairline',
-  borderStyle: 'solid',
-  borderColor: 'lightGreen.border',
-  borderRadius: '2xl',
-  minW: '0',
-  position: 'relative',
-});
-
-export const detailToc = css({ mb: '1', minW: '0' });
-
-export const info_sectionLabel = css({
-  fontSize: 'xs',
-  fontWeight: 'medium',
-  color: 'text.secondary',
-  mb: '1',
-});
-
-export const cardHeader = css({
+export const sectionHeadingRow = css({
   display: 'flex',
   flexWrap: 'wrap',
   alignItems: 'center',
-  justifyContent: 'space-between',
-  mb: '4',
-  gap: '3',
-});
-
-export const cardTitle = css({
-  display: 'flex',
-  alignItems: 'center',
   gap: '2',
-  fontSize: 'lg',
-  fontWeight: 'bold',
+});
+
+export const sectionTitle = css({
+  fontSize: 'xl',
+  fontWeight: 'semibold',
   color: 'text.title',
-  minW: '0',
 });
 
-export const info_scenarioLabel = css({
-  fontSize: 'sm',
-  color: 'text.secondary',
-  mb: '1',
-  fontWeight: 'medium',
-  letterSpacing: 'wide',
-  textTransform: 'uppercase',
-});
+export const sectionAction = cx(
+  'group',
+  css({
+    ml: 'auto',
+    h: '9',
+    borderRadius: 'xl',
+  }),
+);
 
-export const info_scenarioName = css({
-  fontSize: { base: 'lg', md: 'xl' },
-  fontWeight: 'bold',
-  color: 'primary.default',
-  textDecoration: 'none',
-  textUnderlineOffset: '3px',
-  _hover: {
-    textDecoration: 'underline',
-  },
-  _focusVisible: {
-    outline: 'focusRing',
-    outlineOffset: '0.5',
-  },
+export const phaseAction = cx('group');
+
+export const subtleHr = css({
+  borderTopWidth: 'hairline',
+  borderTopStyle: 'solid',
+  borderTopColor: 'border.subtle',
+  w: 'full',
 });
 
 export const info_details = css({
   display: 'grid',
-  gridTemplateColumns: '[repeat(2, minmax(0, 1fr))]',
-  gap: { base: '4', md: '5' },
-  mt: '0',
+  gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 220px), 1fr))',
+  gap: '2.5',
 });
 
 export const info_detailItem = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '1.5',
+  gap: '1',
   minW: '0',
+  bg: 'bg.sunken',
+  borderRadius: '2xl',
+  px: '4.5',
+  py: '3.5',
 });
 
 export const info_detailLabel = css({
   color: 'text.secondary',
-  fontSize: 'sm',
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '1',
-  fontWeight: 'medium',
-  lineHeight: 'tight',
-});
-
-export const info_gm = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: { base: '2', md: '3' },
-  minW: '0',
-  mt: '0',
-  '& > div:last-child': { minW: '0', overflowWrap: 'anywhere' },
-});
-
-export const info_gmName = css({
-  fontSize: 'sm',
-  fontWeight: 'bold',
-  color: 'text.title',
-});
-
-export const info_gmSubtext = css({
   fontSize: 'xs',
-  color: 'text.secondary',
 });
 
 export const info_valueText = css({
-  fontSize: 'sm',
+  fontSize: 'md',
   color: 'text.body',
   fontWeight: 'medium',
-  lineHeight: 'relaxed',
+  overflowWrap: 'anywhere',
 });
 
-export const sectionHeaderIconPrimary = css({
-  color: 'primary.default',
-});
-
-export const info_cardDecor = css({
-  position: 'absolute',
-  top: '-7',
-  right: '-6',
-  w: '35',
-  h: '35',
-  borderRadius: 'full',
-  background:
-    '[radial-gradient(circle at center, color-mix(in oklch, token(colors.green.500) 10%, transparent), transparent)]',
-  pointerEvents: 'none',
-});
-
-export const info_cardInner = css({
-  position: 'relative',
-  zIndex: 'raised',
-});
-
-// ========================================
-// 参加者セクション
-// ========================================
 export const participants_list = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '2',
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  '@container browse-panel-detail (min-width: 620px)': {
+    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+  },
+  gap: '2.5',
 });
 
 export const participants_item = cva({
   base: {
     display: 'flex',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: '3',
-    p: '3',
-    borderRadius: 'lg',
-    borderWidth: 'hairline',
-    borderStyle: 'solid',
-    borderColor: 'transparent',
-    transitionProperty: 'common',
-    transitionDuration: 'fast',
-    _hover: {
-      bg: 'bg.input',
-      borderColor: 'gray.100',
-    },
+    gap: '3.5',
+    py: '3.5',
+    px: '4',
+    borderRadius: '3xl-minus',
+    minH: '18',
   },
   variants: {
-    muted: {
+    vacant: {
       true: {
-        opacity: 'hover',
+        borderWidth: 'soft',
+        borderStyle: 'dashed',
+        borderColor: 'border.subtle',
+        color: 'text.secondary',
+        fontSize: 'sm',
       },
+      false: { bg: 'bg.card' },
     },
   },
+  defaultVariants: { vacant: false },
 });
 
 export const participants_left = css({
   display: 'flex',
   alignItems: 'center',
-  gap: '3',
+  gap: '3.5',
+  flex: '1',
   minW: '0',
 });
 
-export const participants_avatarWrap = css({
-  position: 'relative',
-  flexShrink: '0',
+export const participants_vacantIcon = css({
+  display: 'grid',
+  placeItems: 'center',
+  w: '11',
+  h: '11',
+  borderRadius: 'xl-plus',
+  bg: 'bg.sunken',
 });
 
 export const participants_name = css({
-  fontSize: 'sm',
-  fontWeight: 'bold',
+  fontSize: 'md',
+  fontWeight: 'semibold',
   color: 'text.title',
-  lineHeight: 'tight',
+  overflowWrap: 'anywhere',
 });
 
 export const participants_roleLabel = css({
   fontSize: 'xs',
   color: 'text.secondary',
-  lineHeight: 'tight',
 });
 
-export const participants_roleBadge = css({
-  position: 'absolute',
-  right: '-1',
-  bottom: '-1',
-  zIndex: 'localOverlay',
-});
-
-export const participants_characterSheet = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '1',
-  px: '3',
-  py: '1',
-  fontSize: 'xs',
-  fontWeight: 'medium',
-  borderRadius: 'full',
-  borderWidth: 'hairline',
-  borderStyle: 'solid',
-});
-
-export const participants_csSubmitted = css({
-  bg: 'primary.subtle',
-  color: 'text.success',
-  borderColor: 'green.200',
-  whiteSpace: 'nowrap',
-});
-
-export const participants_csNone = css({
-  bg: 'error.subtle',
-  color: 'error.textDark',
-  borderColor: 'red.200',
-});
-
-export const participants_statusText = css({
-  fontSize: 'xs',
-  color: 'text.secondary',
-  fontStyle: 'normal',
-});
-
-export const participants_statusGroup = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'flex-end',
-  gap: '2',
-  flexWrap: 'wrap',
-});
-
-export const participants_empty = css({
-  py: '6',
-  textAlign: 'center',
-  fontSize: 'sm',
-  color: 'text.secondary',
-  bg: 'bg.input',
+export const participants_count = css({
   borderRadius: 'lg',
-  borderWidth: 'hairline',
-  borderStyle: 'dashed',
-  borderColor: 'gray.100',
+  bg: 'bg.sunken',
+  color: 'text.body',
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+  px: '2.5',
+  py: '1',
 });
 
-// キャラクターシート編集
+export const participants_sheetStatus = cva({
+  base: { fontSize: 'sm', color: 'text.secondary' },
+  variants: {
+    missing: { true: { color: 'error.textDark' } },
+  },
+});
+
 export const participants_csEditWrap = css({
   display: 'flex',
+  flexWrap: 'wrap',
   alignItems: 'center',
-  gap: '2',
+  justifyContent: 'flex-end',
+  gap: '1',
+  ml: 'auto',
+  minW: '0',
 });
 
 export const participants_csLink = css({
-  fontSize: 'xs',
-  color: 'primary.default',
-  textDecoration: 'none',
-  maxW: '30',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-  _hover: {
-    textDecoration: 'underline',
-  },
-  _focusVisible: {
-    outline: 'focusRing',
-    outlineOffset: '0.5',
-  },
+  fontSize: 'sm',
+  color: 'text.body',
+  _hover: { textDecoration: 'underline' },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
 export const participants_csEditForm = css({
@@ -515,21 +295,13 @@ export const participants_csEditError = css({
 // ========================================
 // GMメモ
 // ========================================
-export const memo_header = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: '3',
-  mb: '3',
-});
-
-export const subtleHr = css({
-  borderTopWidth: 'hairline',
-  borderTopStyle: 'solid',
-  borderTopColor: 'gray.100',
-  w: 'full',
-  my: '4',
+export const memo_badge = css({
+  borderRadius: 'lg',
+  px: 'badge.count',
+  py: '1',
+  bg: 'bg.sunken',
+  color: 'text.secondary',
+  fontSize: 'xs',
 });
 
 export const memo_content = css({
@@ -537,24 +309,16 @@ export const memo_content = css({
   color: 'text.body',
   lineHeight: 'relaxed',
   whiteSpace: 'pre-wrap',
-  bg: 'gray.50',
-  borderRadius: 'lg',
-  p: '4',
-  borderWidth: 'hairline',
-  borderStyle: 'solid',
-  borderColor: 'gray.100',
+  overflowWrap: 'anywhere',
+  bg: 'bg.card',
+  borderRadius: '3xl',
+  px: '5.5',
+  py: '4.5',
 });
 
-export const memo_empty = css({
+export const emptyText = css({
   fontSize: 'sm',
   color: 'text.secondary',
-  fontStyle: 'italic',
-  bg: 'gray.50',
-  borderRadius: 'lg',
-  p: '4',
-  borderWidth: 'hairline',
-  borderStyle: 'dashed',
-  borderColor: 'gray.100',
 });
 
 // GMメモ編集
@@ -593,11 +357,11 @@ export const memo_editActions = css({
 
 // 基本情報 表示追加
 export const basicInfo_description = css({
-  fontSize: 'sm',
+  fontSize: 'md',
   color: 'text.body',
-  lineHeight: 'relaxed',
+  lineHeight: 'loose',
   whiteSpace: 'pre-wrap',
-  wordBreak: 'break-word',
+  overflowWrap: 'anywhere',
 });
 
 // 基本情報 編集フォーム
@@ -632,6 +396,14 @@ export const basicInfoEdit_switchRow = css({
     flexDirection: 'row-reverse',
     justifyContent: 'space-between',
   },
+});
+
+export const basicInfoEdit_scenarioLabel = css({
+  fontSize: 'sm',
+  color: 'text.secondary',
+  mb: '1',
+  fontWeight: 'medium',
+  letterSpacing: 'wide',
 });
 
 export const basicInfoEdit_scenarioField = css({
@@ -671,132 +443,50 @@ export const tools_list = css({
 export const timeline_list = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '4',
 });
 
 export const timeline_item = css({
+  display: 'grid',
+  gridTemplateColumns: '12px minmax(0, 1fr)',
+  gap: '4',
+  '&:first-child > :first-child::before': { bg: 'primary.default' },
+  '&:last-child > :first-child::after': { display: 'none' },
+  '&:last-child > :last-child': { pb: '0' },
+});
+
+export const timeline_marker = css({
   display: 'flex',
+  flexDirection: 'column',
   alignItems: 'center',
-  gap: '3',
-  position: 'relative',
+  pt: '1.5',
   _before: {
     content: '""',
-    position: 'absolute',
-    // 線（2px）の中心を、円の中心（左から 16px）に合わせる
-    left: '4',
-    transform: 'translateX(-50%)',
-    top: '-2',
-    bottom: '[calc(50% + 18px)]',
-    w: '0.5',
-    bg: 'gray.100',
+    w: '2.5',
+    h: '2.5',
+    borderRadius: 'full',
+    bg: 'border.subtle',
   },
   _after: {
     content: '""',
-    position: 'absolute',
-    left: '4',
-    transform: 'translateX(-50%)',
-    top: '[calc(50% + 18px)]',
-    bottom: '-2',
+    flex: '1',
     w: '0.5',
-    bg: 'gray.100',
+    bg: 'border.subtle',
   },
-  _first: {
-    _before: { display: 'none' },
-  },
-  _last: {
-    _after: { display: 'none' },
-  },
-});
-
-const timeline_iconBase = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  w: '8',
-  h: '8',
-  borderRadius: 'full',
-  flexShrink: '0',
-  position: 'relative',
-  zIndex: 'raised',
-} as const;
-
-export const timeline_iconGreen = css({
-  ...timeline_iconBase,
-  bg: 'primary.100',
-  color: 'primary.600',
-});
-
-export const timeline_iconBlue = css({
-  ...timeline_iconBase,
-  bg: 'blue.100',
-  color: 'blue.600',
-});
-
-export const timeline_iconDefault = css({
-  ...timeline_iconBase,
-  bg: 'gray.100',
-  color: 'text.secondary',
 });
 
 export const timeline_content = css({
-  flex: '1',
-  minW: '0',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '0',
-  borderLeft: 'none',
+  pb: '4.5',
 });
 
 export const timeline_date = css({
   fontSize: 'xs',
   color: 'text.secondary',
-  mb: '0',
-  fontWeight: 'medium',
 });
 
 export const timeline_description = css({
   fontSize: 'sm',
+  fontWeight: 'medium',
   color: 'text.body',
-  lineHeight: 'relaxed',
-});
-
-export const timeline_empty = css({
-  py: '4',
-  textAlign: 'center',
-  fontSize: 'sm',
-  color: 'text.secondary',
-});
-
-// ========================================
-// コンポーネント固有スタイル
-// ========================================
-
-// ParticipantCard: 名前行
-export const participants_nameRow = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '1.5',
-});
-
-// ParticipantCard: 「あなた」ラベル
-export const participants_currentUserLabel = css({
-  ml: '1',
-  fontSize: 'xs',
-  color: 'primary.default',
-  fontWeight: 'normal',
-});
-
-// ToolsSection: リンクなし空状態
-export const tools_empty = css({
-  fontSize: 'sm',
-  color: 'text.secondary',
-  textAlign: 'center',
-  py: '4',
-  bg: 'gray.50',
-  borderRadius: 'lg',
-  borderWidth: 'hairline',
-  borderStyle: 'dashed',
-  borderColor: 'gray.100',
 });
 
 export const sessionActions_menuContent = css({
@@ -861,10 +551,17 @@ export const sessionActions_inline = css({
   minW: '0',
 });
 
-export const sessionActions_menuWrap = css({
-  position: 'absolute',
-  top: '0',
-  right: '0',
+export const sessionActions_menuWrap = cva({
+  variants: {
+    placement: {
+      phase: {},
+      footer: {
+        position: 'absolute',
+        top: '0',
+        right: '0',
+      },
+    },
+  },
 });
 
 export const sessionActions_menuTrigger = css({
@@ -873,21 +570,6 @@ export const sessionActions_menuTrigger = css({
   },
 });
 
-export const sessionActions_secondaryGroup = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'flex-end',
-  gap: '2',
-  flexWrap: 'wrap',
-  ml: 'auto',
-});
-
-export const detailContent = css({
-  maxW: 'contentWidth.wide',
-  w: 'full',
-  mx: 'auto',
-  minW: '0',
-});
 export const detailBar = cva({
   base: {
     display: 'flex',
@@ -920,45 +602,69 @@ export const detailBackLink = css({
   _hover: { color: 'primary.text', textDecoration: 'underline' },
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
-export const detailBody = css({ p: { base: '4', md: '6' }, minW: '0' });
-export const detailIntro = css({ mb: '6' });
-export const detailSystem = css({
+export const detailArticle = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8',
+  minW: '0',
+  '& > [id]': { scrollMarginTop: '20' },
+});
+
+export const detailAside = css({
+  position: 'sticky',
+  top: '8',
+  alignSelf: 'start',
+  flexDirection: 'column',
+  gap: '5',
+  minW: '0',
+});
+
+export const detailTocTitle = css({
+  mb: '2.5',
+  px: '3.5',
   fontSize: 'sm',
-  fontWeight: 'medium',
-  color: 'primary.text',
-  mb: '2',
-});
-export const detailTitle = css({
-  fontSize: { base: 'xl', md: '2xl' },
-  lineHeight: 'normal',
   fontWeight: 'semibold',
-  color: 'text.title',
-  overflowWrap: 'anywhere',
-  mb: '3',
-});
-export const detailChips = css({ display: 'flex', flexWrap: 'wrap', gap: '2' });
-export const detailChip = css({
-  px: '2.5',
-  py: '1',
-  borderRadius: 'full',
-  fontSize: 'xs',
-  bg: 'bg.sunken',
   color: 'text.secondary',
 });
-export const detailPhase = css({
-  px: '2.5',
-  py: '1',
-  borderRadius: 'full',
-  fontSize: 'xs',
-  bg: 'primary.subtle',
-  color: 'primary.text',
-});
-export const info_scheduleBlock = css({
-  mb: '6',
+
+export const detailIntro = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '2',
+});
+export const detailSystem = css({
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+  color: 'text.secondary',
+});
+export const detailTitle = css({
+  fontSize: '3xl',
+  lineHeight: 'tight',
+  fontWeight: 'bold',
+  letterSpacing: 'slightlyTight',
+  color: 'text.title',
+  overflowWrap: 'anywhere',
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+});
+export const detailChips = css({ display: 'flex', flexWrap: 'wrap', gap: '2' });
+export const detailChip = css({
+  borderRadius: 'lg-plus',
+  px: '3',
+  py: '1',
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+});
+
+export const detailScenario = css({
+  fontSize: 'sm',
+  color: 'text.secondary',
+  overflowWrap: 'anywhere',
+});
+export const detailScenarioLink = css({
   color: 'text.body',
+  fontWeight: 'semibold',
+  _hover: { textDecoration: 'underline' },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 export const detailFooter = css({
   pr: { base: '4', md: '20' },

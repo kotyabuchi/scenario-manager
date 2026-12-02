@@ -11,6 +11,7 @@ const session = {
   sessionPhase: 'RECRUITING',
   schedulePhase: 'ADJUSTING',
   scheduleDate: null,
+  scheduleConfirmedAt: null,
   sessionDescription: '',
   isBeginnerFriendly: false,
   visibility: 'FOLLOWERS_ONLY',

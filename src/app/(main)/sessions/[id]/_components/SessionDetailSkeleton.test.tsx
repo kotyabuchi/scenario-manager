@@ -18,6 +18,9 @@ describe('SessionDetailSkeleton', () => {
       within(status).getByRole('article', { hidden: true }),
     ).toBeInTheDocument();
     expect(within(status).queryByRole('article')).not.toBeInTheDocument();
+    expect(
+      status.querySelector('[data-browse-panel-detail-aside]'),
+    ).toBeInTheDocument();
 
     unmount();
   });

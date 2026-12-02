@@ -12,11 +12,12 @@ import {
   getSessionCardPhaseLabel,
   getSessionCardRoles,
   getSessionCardTitle,
+  phaseBadgeVariant,
 } from '../../sessionCardLabels';
 import * as styles from './styles';
 
 import { SessionSchedule } from '@/components/blocks/SessionSchedule';
-import { Badge, type BadgeVariant } from '@/components/elements/badge';
+import { Badge } from '@/components/elements/badge';
 import { Card } from '@/components/elements/card/card';
 import { formatPlaytime } from '@/lib/formatters';
 import {
@@ -40,14 +41,6 @@ type SessionCardProps = {
   isSelected?: boolean;
   nextStartsAt?: NextUpcomingSession['startsAt'] | undefined;
 };
-
-const phaseBadgeVariant = {
-  RECRUITING: 'recruiting',
-  PREPARATION: 'warning',
-  IN_PROGRESS: 'success',
-  COMPLETED: 'neutral',
-  CANCELLED: 'error',
-} satisfies Record<MySessionWithRole['sessionPhase'], BadgeVariant>;
 
 const weekdayFormatter = new Intl.DateTimeFormat('ja-JP', {
   timeZone: 'UTC',

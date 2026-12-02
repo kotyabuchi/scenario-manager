@@ -68,7 +68,9 @@ export const LinkItem = ({
   isPending,
 }: LinkItemProps) => {
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
-  const displayLabel = link.label ?? getLinkTypeLabel(link.linkType);
+  const typeLabel = getLinkTypeLabel(link.linkType);
+  const displayLabel = link.label ?? typeLabel;
+  const host = URL.canParse(link.url) ? new URL(link.url).hostname : null;
 
   /** 削除確認をキャンセル */
   const handleCancelDelete = () => {
@@ -115,8 +117,8 @@ export const LinkItem = ({
 
   return (
     <div className={styles.linkItem}>
-      {/* アイコン */}
       <div
+        aria-hidden="true"
         className={styles.linkItem_icon({
           linkType: getLinkTypeVariant(link.linkType),
         })}
@@ -124,18 +126,20 @@ export const LinkItem = ({
         {getLinkTypeIcon(link.linkType)}
       </div>
 
-      {/* コンテンツ */}
       <div className={styles.linkItem_content}>
-        <span className={styles.linkItem_label}>{displayLabel}</span>
         <a
           href={link.url}
           target="_blank"
           rel="noopener noreferrer"
-          className={styles.linkItem_url}
+          className={styles.linkItem_label}
         >
-          {link.url}
-          <ArrowSquareOut size={12} />
+          {displayLabel}
         </a>
+        <p className={styles.linkItem_meta}>
+          {typeLabel}
+          {host && ' ・ '}
+          {host}
+        </p>
       </div>
 
       {/* マネージャーのみ: 編集・削除ボタン */}
@@ -165,6 +169,11 @@ export const LinkItem = ({
           </IconButton>
         </div>
       )}
+      <ArrowSquareOut
+        size={18}
+        className={styles.linkItem_external}
+        aria-hidden="true"
+      />
     </div>
   );
 };

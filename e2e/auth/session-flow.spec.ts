@@ -90,27 +90,43 @@ test.describe('セッションフロー', () => {
         page.getByRole('menuitem', { name: 'スケジュールを提出' }),
       ).toBeVisible();
       await expect(
-        page.getByRole('menuitem', { name: 'キャンセル' }),
+        page.getByRole('menuitem', {
+          name: 'セッションを取り消す',
+          exact: true,
+        }),
       ).toBeVisible();
     });
 
     test('基本情報セクションが表示される', async ({ page }) => {
+      const detailPage = new SessionDetailPage(page);
+      await expect(
+        detailPage.basicInfoSection.getByText('公開範囲', { exact: true }),
+      ).toBeVisible();
       await expect(page.getByText('E2Eテスト用のセッション')).toBeVisible();
     });
 
     test('参加者セクションが表示される', async ({ page }) => {
       // 作成者が参加者として表示される
       const detailPage = new SessionDetailPage(page);
-      await expect(detailPage.participantsSection).toBeVisible();
+      await expect(
+        detailPage.participantsSection.getByText('キーパー ・ 主催'),
+      ).toBeVisible();
     });
 
     test('GMメモセクションが表示される', async ({ page }) => {
       const detailPage = new SessionDetailPage(page);
-      await expect(detailPage.gmNotesSection).toBeVisible();
+      await expect(
+        detailPage.gmNotesSection.getByText('主催者だけに表示'),
+      ).toBeVisible();
     });
 
     test('タイムラインにセッション作成イベントがある', async ({ page }) => {
-      await expect(page.getByText('セッション作成')).toBeVisible();
+      const detailPage = new SessionDetailPage(page);
+      await expect(
+        detailPage.timelineSection.getByText('セッションを作成', {
+          exact: true,
+        }),
+      ).toBeVisible();
     });
   });
 
@@ -152,10 +168,9 @@ test.describe('セッションフロー', () => {
       await detailPage.clickCancelSessionButton();
       await expect(detailPage.cancelSessionDialog).toBeVisible();
 
-      // ダイアログ内のキャンセルボタンで閉じる
+      // セッションを継続する操作でダイアログを閉じる
       await detailPage.cancelSessionDialog
-        .getByRole('button', { name: 'キャンセル' })
-        .first()
+        .getByRole('button', { name: 'セッションを続ける', exact: true })
         .click();
       await expect(detailPage.cancelSessionDialog).not.toBeVisible();
     });

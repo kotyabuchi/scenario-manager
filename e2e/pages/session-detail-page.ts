@@ -23,7 +23,7 @@ export class SessionDetailPage extends BasePage {
   // GMメモセクション
   readonly gmNotesSection: Locator;
 
-  // サイドバー
+  // 会場・ツールとタイムライン
   readonly toolsSection: Locator;
   readonly timelineSection: Locator;
 
@@ -53,26 +53,29 @@ export class SessionDetailPage extends BasePage {
     );
 
     // セクション
-    this.basicInfoSection = page
-      .getByRole('heading', { name: '基本情報' })
-      .locator('xpath=ancestor::section[1]');
-    this.participantsSection = page
-      .getByRole('heading', { name: '参加者' })
-      .locator('xpath=ancestor::section[1]');
-    this.gmNotesSection = page
-      .getByRole('heading', { name: 'GMメモ' })
-      .locator('xpath=ancestor::section[1]');
-    this.toolsSection = page
-      .getByRole('heading', { name: '会場・ツール' })
-      .locator('xpath=ancestor::section[1]');
-    this.timelineSection = page
-      .getByRole('heading', { name: 'タイムライン' })
-      .locator('xpath=ancestor::section[1]');
+    this.basicInfoSection = page.getByRole('region', {
+      name: '基本情報',
+      exact: true,
+    });
+    this.participantsSection = page.getByRole('region', {
+      name: '参加者',
+      exact: true,
+    });
+    this.gmNotesSection = page.getByRole('region', {
+      name: 'GMメモ',
+      exact: true,
+    });
+    this.toolsSection = page.getByRole('region', {
+      name: '会場・ツール',
+      exact: true,
+    });
+    this.timelineSection = page.getByRole('region', {
+      name: 'タイムライン',
+      exact: true,
+    });
 
     // フェーズ
-    this.phaseSection = page.locator(
-      'section[aria-label="セッション進行フェーズ"]',
-    );
+    this.phaseSection = page.getByRole('region', { name: '進行状況' });
 
     // メニュー
     this.moreActionsButton = page.getByRole('button', {
@@ -81,7 +84,10 @@ export class SessionDetailPage extends BasePage {
 
     // ダイアログ
     this.participationDialog = page.getByRole('dialog', { name: /参加申請/ });
-    this.cancelSessionDialog = page.getByRole('dialog', { name: /キャンセル/ });
+    this.cancelSessionDialog = page.getByRole('dialog', {
+      name: 'セッションを取り消す',
+      exact: true,
+    });
     this.completeSessionDialog = page.getByRole('dialog', { name: /完了/ });
     this.withdrawDialog = page.getByRole('dialog', { name: /辞退/ });
   }
@@ -99,7 +105,9 @@ export class SessionDetailPage extends BasePage {
   /** キャンセルボタンをクリック */
   async clickCancelSessionButton() {
     await this.clickMoreActionsMenu();
-    await this.page.getByRole('menuitem', { name: 'キャンセル' }).click();
+    await this.page
+      .getByRole('menuitem', { name: 'セッションを取り消す', exact: true })
+      .click();
   }
 
   /** 完了ボタンをクリック */

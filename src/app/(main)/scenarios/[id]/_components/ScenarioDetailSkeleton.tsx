@@ -1,9 +1,9 @@
 import { SCENARIO_DETAIL_SECTION_IDS } from '../sections';
-import { mobileToc } from '../styles';
 import * as panelStyles from './ScenarioDetailPanel/styles';
 import * as styles from './styles';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
+import { mobileToc } from '@/components/blocks/BrowsePanel/tocStyles';
 import * as tocStyles from '@/components/blocks/SectionToc/styles';
 import { Card } from '@/components/elements/card/card';
 import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';

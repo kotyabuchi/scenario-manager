@@ -117,21 +117,27 @@ const MOCK_SESSION_CREATED_AT = '2026-02-01T10:00:00Z';
 
 const mockTimeline: TimelineEvent[] = [
   {
-    type: 'created',
-    date: MOCK_SESSION_CREATED_AT,
-    description: 'セッション作成',
-  },
-  {
-    type: 'applied',
-    date: '2026-02-02T12:00:00Z',
-    actor: { userId: '01HPLAYER000000000000000001', userName: 'プレイヤーA' },
-    description: 'プレイヤーAが参加申請',
+    type: 'approved',
+    date: '2026-02-04T09:00:00Z',
+    actor: { userId: '01HPLAYER000000000000000002', userName: 'プレイヤーB' },
+    description: 'プレイヤーBさんの参加を承認',
   },
   {
     type: 'applied',
     date: '2026-02-03T09:00:00Z',
     actor: { userId: '01HPLAYER000000000000000002', userName: 'プレイヤーB' },
-    description: 'プレイヤーBが参加申請',
+    description: 'プレイヤーBさんが参加を申請',
+  },
+  {
+    type: 'applied',
+    date: '2026-02-02T12:00:00Z',
+    actor: { userId: '01HPLAYER000000000000000001', userName: 'プレイヤーA' },
+    description: 'プレイヤーAさんが参加を申請',
+  },
+  {
+    type: 'created',
+    date: MOCK_SESSION_CREATED_AT,
+    description: 'セッションを作成',
   },
 ];
 
@@ -189,20 +195,23 @@ const mockSession: SessionDetail = {
     },
   } as SessionDetail['scenario'],
   scheduleDate: null,
+  scheduleConfirmedAt: null,
   schedulePhase: 'ADJUSTING',
   scheduleTimeBlocks: [],
   participants: mockParticipants,
   links: mockLinks,
   keeper: mockKeeper,
   creator: mockCreator,
-} as SessionDetail;
+};
 
 const emptySession: SessionDetail = {
   ...mockSession,
   sessionMemo: null,
   participants: [],
+  maxParticipantCount: 0,
+  sessionDescription: '',
   links: [],
-} as SessionDetail;
+};
 
 // --- フェーズ別バリアント ---
 
@@ -211,7 +220,8 @@ export const preparationSession: SessionDetail = {
   sessionPhase: 'PREPARATION',
   scheduleDate: '2026-03-20T14:00:00Z',
   schedulePhase: 'CONFIRMED',
-} as SessionDetail;
+  scheduleConfirmedAt: '2026-03-10T10:00:00Z',
+};
 
 export const inProgressSession: SessionDetail = {
   ...mockSession,
@@ -219,7 +229,8 @@ export const inProgressSession: SessionDetail = {
   scheduledAt: '2026-03-20T14:00:00Z',
   scheduleDate: '2026-03-20T14:00:00Z',
   schedulePhase: 'CONFIRMED',
-} as SessionDetail;
+  scheduleConfirmedAt: '2026-03-10T10:00:00Z',
+};
 
 export const completedSession: SessionDetail = {
   ...mockSession,
@@ -229,13 +240,14 @@ export const completedSession: SessionDetail = {
   scheduledAt: '2026-03-20T14:00:00Z',
   scheduleDate: '2026-03-20T14:00:00Z',
   schedulePhase: 'CONFIRMED',
-} as SessionDetail;
+  scheduleConfirmedAt: '2026-03-10T10:00:00Z',
+};
 
 export const cancelledSession: SessionDetail = {
   ...mockSession,
   sessionPhase: 'CANCELLED',
   cancelReason: '参加者の都合がつかなくなったため中止',
-} as SessionDetail;
+};
 
 export {
   mockKeeper,

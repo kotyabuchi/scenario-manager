@@ -287,6 +287,7 @@ export type Database = {
           remaining_seat_count: number;
           scenario_id: string | null;
           schedule_date: string | null;
+          schedule_confirmed_at: string | null;
           schedule_phase: Database['public']['Enums']['schedule_phase'];
           scheduled_at: string | null;
           session_description: string;
@@ -311,6 +312,7 @@ export type Database = {
           remaining_seat_count?: number;
           scenario_id?: string | null;
           schedule_date?: string | null;
+          schedule_confirmed_at?: string | null;
           schedule_phase?: Database['public']['Enums']['schedule_phase'];
           scheduled_at?: string | null;
           session_description?: string;
@@ -335,6 +337,7 @@ export type Database = {
           remaining_seat_count?: number;
           scenario_id?: string | null;
           schedule_date?: string | null;
+          schedule_confirmed_at?: string | null;
           schedule_phase?: Database['public']['Enums']['schedule_phase'];
           scheduled_at?: string | null;
           session_description?: string;

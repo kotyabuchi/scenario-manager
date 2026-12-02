@@ -268,7 +268,7 @@ describe('cancelSessionSchema', () => {
     expect(result.success).toBe(false);
     if (!result.success) {
       expect(result.error.issues[0]?.message).toBe(
-        'キャンセル理由は500文字以内で入力してください',
+        '取り消し理由は500文字以内で入力してください',
       );
     }
   });

@@ -183,6 +183,15 @@ describe('sessionActionsModel', () => {
           'session-1',
         ),
       );
+      const confirmed = getSessionActionGroups(
+        getAvailableSessionActions(
+          SessionPhases.PREPARATION.value,
+          SchedulePhases.CONFIRMED.value,
+          'manager',
+          undefined,
+          'session-1',
+        ),
+      );
       const inProgress = getSessionActionGroups(
         getAvailableSessionActions(
           SessionPhases.IN_PROGRESS.value,
@@ -195,6 +204,12 @@ describe('sessionActionsModel', () => {
 
       expect(preparation.phaseActions.map((action) => action.id)).toEqual([
         'schedule-summary',
+      ]);
+      expect(confirmed.phaseActions).toEqual([
+        expect.objectContaining({ label: '確定日程を編集' }),
+      ]);
+      expect(confirmed.menuActions).toEqual([
+        expect.objectContaining({ label: 'セッションを取り消す' }),
       ]);
       expect(inProgress.phaseActions.map((action) => action.id)).toEqual([
         'complete',

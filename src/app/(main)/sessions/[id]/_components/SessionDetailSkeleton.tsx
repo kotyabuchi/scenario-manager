@@ -1,8 +1,13 @@
+import { Fragment } from 'react';
+
 import * as styles from '../styles';
+import * as countdownStyles from './SessionCountdownCard/styles';
 import { SessionDetailFrame } from './SessionDetailFrame';
+import * as statsStyles from './SessionStats/styles';
 import * as linkStyles from './ToolsSection/styles';
 
-import { surfaceItem, surfaceNav } from '@/components/blocks/SectionToc/styles';
+import { mobileToc } from '@/components/blocks/BrowsePanel/tocStyles';
+import * as tocStyles from '@/components/blocks/SectionToc/styles';
 import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
 
 const phaseSteps = [
@@ -18,20 +23,14 @@ const sections = [
     headingWidth: 72,
     tocWidth: 48,
     content: (
-      <>
-        <div className={styles.info_scheduleBlock}>
-          <Skeleton width={76} height={18} withA11y={false} />
-          <Skeleton width="68%" height={28} withA11y={false} />
-        </div>
-        <div className={styles.info_details}>
-          {[54, 64, 48, 80].map((width) => (
-            <div key={width} className={styles.info_detailItem}>
-              <Skeleton width={width} height={16} withA11y={false} />
-              <Skeleton width="70%" height={20} withA11y={false} />
-            </div>
-          ))}
-        </div>
-      </>
+      <div className={styles.info_details}>
+        {[54, 64, 48, 80, 40, 60].map((width) => (
+          <div key={width} className={styles.info_detailItem}>
+            <Skeleton width={width} height={16} withA11y={false} />
+            <Skeleton width="70%" height={20} withA11y={false} />
+          </div>
+        ))}
+      </div>
     ),
   },
   {
@@ -51,8 +50,8 @@ const sections = [
             <div className={styles.participants_left}>
               <Skeleton
                 variant="rectangle"
-                width={40}
-                height={40}
+                width={44}
+                height={44}
                 withA11y={false}
               />
               <Skeleton width={width} height={18} withA11y={false} />
@@ -68,7 +67,7 @@ const sections = [
     tocWidth: 72,
     content: (
       <div className={linkStyles.linkItem}>
-        <Skeleton variant="rectangle" width={40} height={40} withA11y={false} />
+        <Skeleton variant="rectangle" width={44} height={44} withA11y={false} />
         <div className={linkStyles.linkItem_content}>
           <Skeleton width={100} height={18} withA11y={false} />
           <Skeleton width="55%" height={14} withA11y={false} />
@@ -80,7 +79,11 @@ const sections = [
     id: 'memo',
     headingWidth: 72,
     tocWidth: 48,
-    content: <Skeleton lines={2} withA11y={false} />,
+    content: (
+      <div className={styles.memo_content}>
+        <Skeleton lines={2} withA11y={false} />
+      </div>
+    ),
   },
   {
     id: 'timeline',
@@ -90,10 +93,10 @@ const sections = [
       <ol className={styles.timeline_list}>
         {['52%', '44%'].map((width) => (
           <li key={width} className={styles.timeline_item}>
-            <Skeleton variant="circle" width={32} withA11y={false} />
+            <span className={styles.timeline_marker} />
             <div className={styles.timeline_content}>
-              <Skeleton width={80} height={16} withA11y={false} />
               <Skeleton width={width} height={20} withA11y={false} />
+              <Skeleton width={64} height={16} withA11y={false} />
             </div>
           </li>
         ))}
@@ -107,79 +110,98 @@ export const SessionDetailSkeleton = () => (
   <SkeletonStatus label="セッション詳細を読み込み中">
     <SessionDetailFrame
       backBar={
-        <div className={styles.detailBar()}>
+        <div className={styles.detailBar({ narrowOnly: true })}>
           <Skeleton width={88} height={14} withA11y={false} />
           <div className={styles.detailBackLink}>
             <Skeleton width={96} height={14} withA11y={false} />
           </div>
         </div>
       }
+      mobileToc={
+        <div className={mobileToc} data-browse-panel-detail-toc>
+          <Skeleton width={68} height={32} withA11y={false} />
+        </div>
+      }
+      aside={
+        <>
+          <div>
+            <div className={styles.detailTocTitle}>
+              <Skeleton width={32} height={18} withA11y={false} />
+            </div>
+            <div className={tocStyles.nav()}>
+              {sections.map(({ id, tocWidth }) => (
+                <div className={tocStyles.rowItem} key={id}>
+                  <Skeleton width={tocWidth} height={14} withA11y={false} />
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className={countdownStyles.card}>
+            <Skeleton width={64} height={24} withA11y={false} />
+            <Skeleton width={84} height={36} withA11y={false} />
+            <Skeleton width="76%" height={20} withA11y={false} />
+            <Skeleton width="full" height={16} withA11y={false} />
+          </div>
+        </>
+      }
     >
       <header className={styles.detailIntro}>
         <div className={styles.detailSystem}>
-          <Skeleton width={112} height={21} withA11y={false} />
+          <Skeleton width={112} height={20} withA11y={false} />
         </div>
         <div className={styles.detailTitle}>
-          <Skeleton width="72%" height={32} withA11y={false} />
+          <Skeleton width="72%" height={40} withA11y={false} />
         </div>
         <div className={styles.detailChips}>
-          <Skeleton variant="circle" width={64} height={26} withA11y={false} />
-          <Skeleton variant="circle" width={84} height={26} withA11y={false} />
+          <Skeleton variant="circle" width={64} height={24} withA11y={false} />
+          <Skeleton variant="circle" width={84} height={24} withA11y={false} />
+          <Skeleton variant="circle" width={96} height={24} withA11y={false} />
+        </div>
+        <div className={styles.detailScenario}>
+          <Skeleton width={148} height={18} withA11y={false} />
         </div>
       </header>
 
       <div className={styles.phaseOverview}>
-        <div className={styles.phaseOverview_header}>
-          <div>
-            <div className={styles.phaseOverview_label}>
-              <Skeleton width={84} height={18} withA11y={false} />
-            </div>
-            <Skeleton width={112} height={21} withA11y={false} />
-          </div>
-          <div className={styles.sessionActions_inline}>
-            <Skeleton width={108} height={36} withA11y={false} />
-            <div className={styles.sessionActions_menuWrap}>
-              <Skeleton width={36} height={36} withA11y={false} />
-            </div>
-          </div>
-        </div>
-        <div className={styles.phaseOverview_trackWrap}>
+        <div className={styles.phaseOverview_row}>
           <ol className={styles.phaseOverview_track}>
-            {phaseSteps.map(({ id, width }, index) => (
-              <li key={id} className={styles.phaseOverview_trackItem}>
-                {index < phaseSteps.length - 1 ? (
-                  <div className={styles.phaseOverview_stepConnector()} />
-                ) : null}
-                <div className={styles.phaseOverview_stepBlock}>
-                  <Skeleton variant="circle" width={40} withA11y={false} />
-                  <div className={styles.phaseOverview_stepText}>
-                    <Skeleton width={width} height={14} withA11y={false} />
-                  </div>
-                </div>
+            {phaseSteps.map(({ id, width }) => (
+              <li key={id} className={styles.phaseOverview_trackItem()}>
+                <span
+                  className={styles.phaseOverview_marker({ state: 'pending' })}
+                >
+                  <Skeleton width={36} height={36} withA11y={false} />
+                </span>
+                <Skeleton width={width} height={14} withA11y={false} />
               </li>
             ))}
           </ol>
+          <div className={styles.sessionActions_inline}>
+            <Skeleton width={108} height={44} withA11y={false} />
+            <Skeleton width={32} height={32} withA11y={false} />
+          </div>
         </div>
       </div>
 
-      <div className={styles.detailToc}>
-        <div className={surfaceNav}>
-          {sections.map(({ id, tocWidth }) => (
-            <div key={id} className={surfaceItem()}>
-              <Skeleton width={tocWidth} height={12} withA11y={false} />
-            </div>
-          ))}
-        </div>
+      <div className={statsStyles.stats}>
+        {[42, 36, 48, 60].map((width) => (
+          <div key={width} className={statsStyles.tile}>
+            <Skeleton width={width} height={16} withA11y={false} />
+            <Skeleton width="72%" height={20} withA11y={false} />
+          </div>
+        ))}
       </div>
 
       {sections.map(({ id, headingWidth, content }) => (
-        <div key={id} className={styles.embeddedSection}>
-          <div className={styles.cardHeader} data-section-heading>
+        <Fragment key={id}>
+          {(id === 'participants' || id === 'timeline') && (
+            <hr className={styles.subtleHr} />
+          )}
+          <div className={styles.detailSection}>
             <Skeleton width={headingWidth} height={24} withA11y={false} />
+            {content}
           </div>
-
-          {content}
-        </div>
+        </Fragment>
       ))}
     </SessionDetailFrame>
   </SkeletonStatus>

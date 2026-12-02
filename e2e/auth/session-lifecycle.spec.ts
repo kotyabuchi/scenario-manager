@@ -57,7 +57,9 @@ test.describe('セッションライフサイクル', () => {
     });
 
     test('フェーズステッパーに「募集中」が表示される', async () => {
-      await expect(sessionDetailPage.phaseSection).toContainText('募集中');
+      await expect(
+        sessionDetailPage.phaseSection.locator('[aria-current="step"]'),
+      ).toHaveText('1募集中');
     });
 
     test('「募集を締める」ボタンが表示される', async ({ page }) => {
@@ -75,10 +77,15 @@ test.describe('セッションライフサイクル', () => {
       await page.keyboard.press('Escape');
     });
 
-    test('「キャンセル」がメニュー内に表示される', async ({ page }) => {
+    test('「セッションを取り消す」がメニュー内に表示される', async ({
+      page,
+    }) => {
       await sessionDetailPage.clickMoreActionsMenu();
       await expect(
-        page.getByRole('menuitem', { name: 'キャンセル' }),
+        page.getByRole('menuitem', {
+          name: 'セッションを取り消す',
+          exact: true,
+        }),
       ).toBeVisible();
     });
   });
@@ -107,7 +114,9 @@ test.describe('セッションライフサイクル', () => {
         page.getByText('募集を締めました。準備フェーズに移行しました'),
       ).toBeVisible();
       // フェーズが更新されたことを確認
-      await expect(sessionDetailPage.phaseSection).toContainText('準備中');
+      await expect(
+        sessionDetailPage.phaseSection.locator('[aria-current="step"]'),
+      ).toHaveText('2準備中');
     });
   });
 
@@ -164,15 +173,20 @@ test.describe('セッションライフサイクル', () => {
 
       // メニューを開いてキャンセルをクリック
       await sessionDetailPage.clickMoreActionsMenu();
-      await page.getByRole('menuitem', { name: 'キャンセル' }).click();
+      await page
+        .getByRole('menuitem', { name: 'セッションを取り消す', exact: true })
+        .click();
 
       // キャンセルダイアログの操作
-      const dialog = page.getByRole('dialog', { name: /キャンセル/ });
+      const dialog = page.getByRole('dialog', {
+        name: 'セッションを取り消す',
+        exact: true,
+      });
       await expect(dialog).toBeVisible();
       // 確認テキスト入力は廃止済み（理由は任意）。そのままキャンセル実行する
       // モバイルではナビバーがダイアログボタンと重なる場合があるため dispatchEvent を使用
       await dialog
-        .getByRole('button', { name: 'キャンセルする' })
+        .getByRole('button', { name: 'セッションを取り消す', exact: true })
         .dispatchEvent('click');
 
       // フェーズが「キャンセル」に変更されることを検証

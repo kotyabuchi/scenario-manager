@@ -112,6 +112,7 @@ const mockSession: SessionDetail = {
     },
   } as SessionDetail['scenario'],
   scheduleDate: null,
+  scheduleConfirmedAt: null,
   schedulePhase: 'ADJUSTING',
   scheduleTimeBlocks: [],
   participants: mockParticipants,
@@ -189,5 +190,3 @@ export const WithoutScenario: Story = {
     systems: mockSystems,
   },
 };
-
-export const Embedded: Story = { args: { ...Default.args, embedded: true } };

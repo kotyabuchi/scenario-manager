@@ -6,7 +6,6 @@ import { isNil } from 'ramda';
 import { getDistributionSource } from '../../distribution';
 import { SCENARIO_DETAIL_SECTION_IDS } from '../../sections';
 import { ReviewSection } from '../ReviewSection';
-import { ScenarioDetailToc } from '../ScenarioDetailToc';
 import { SessionSection } from '../SessionSection';
 import { VideoSection } from '../VideoSection';
 import { ScenarioBasicInfo } from './ScenarioBasicInfo';
@@ -17,6 +16,7 @@ import { ScenarioStats } from './ScenarioStats';
 import * as styles from './styles';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
+import { BrowsePanelToc } from '@/components/blocks/BrowsePanel/BrowsePanelToc';
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { Tag } from '@/components/elements/Tag';
 
@@ -79,7 +79,7 @@ export const ScenarioDetailPanel = ({
 
   return (
     <BrowsePanel layout="detail" detailLayout="withToc">
-      <ScenarioDetailToc sections={sections} titleRef={titleRef} />
+      <BrowsePanelToc sections={sections} titleRef={titleRef} />
 
       <article className={styles.article}>
         <ScenarioDetailHero

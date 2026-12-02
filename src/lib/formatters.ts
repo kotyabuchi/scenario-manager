@@ -108,6 +108,10 @@ const jstMonthDayFormatter = new Intl.DateTimeFormat('ja-JP', {
   timeZone: 'Asia/Tokyo',
 });
 
+/** ISO 日時を日本標準時の月日表示に整形する。 */
+export const formatMonthDayJst = (isoDateString: string): string =>
+  jstMonthDayFormatter.format(new Date(isoDateString));
+
 /** 日本標準時の当年だけ年を省略して表示する。 */
 export const formatCompactDateJst = (isoDateString: string): string => {
   const date = new Date(isoDateString);

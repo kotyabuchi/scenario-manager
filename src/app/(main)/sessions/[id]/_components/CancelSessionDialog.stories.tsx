@@ -21,7 +21,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * デフォルト表示。対象セッションと注意文、キャンセル理由（任意）フォーム。
+ * デフォルト表示。対象セッションと注意文、取り消し理由（任意）フォーム。
  */
 export const Default: Story = {
   args: {

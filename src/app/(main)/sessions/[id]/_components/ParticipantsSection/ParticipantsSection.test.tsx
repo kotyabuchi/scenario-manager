@@ -1,17 +1,133 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { createParticipant, createUser } from '../../../__mocks__/sessionMocks';
 import { ParticipantsSection } from './ParticipantsSection';
 
 import { SessionPhases } from '@/db/enum';
 
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
+  useRouter: () => ({ refresh: vi.fn() }),
   usePathname: () => '/sessions/session-1',
   useSearchParams: () => new URLSearchParams(),
 }));
 
+const participants = [
+  createParticipant({
+    userId: 'gm',
+    participantType: 'KEEPER',
+    participantStatus: 'CONFIRMED',
+    user: createUser({ userId: 'gm', userName: 'GM' }),
+  }),
+  createParticipant({
+    userId: 'player',
+    participantType: 'PLAYER',
+    participantStatus: 'CONFIRMED',
+    user: createUser({
+      userId: 'player',
+      userName: '未提出のPL',
+      nickname: '未提出のPL',
+    }),
+  }),
+  createParticipant({
+    userId: 'spectator',
+    participantType: 'SPECTATOR',
+    participantStatus: 'CONFIRMED',
+    user: createUser({ userId: 'spectator', userName: '観戦者A' }),
+  }),
+  createParticipant({
+    userId: 'pending',
+    participantType: 'PLAYER',
+    participantStatus: 'PENDING',
+    user: createUser({ userId: 'pending', userName: '申請者' }),
+  }),
+];
+
 describe('ParticipantsSection', () => {
+  it.each([
+    ['manager', 'gm', 'キャラシ未提出'],
+    ['participant', 'player', 'キャラシ未提出'],
+    ['participant', 'spectator', 'キャラシなし'],
+    ['guest', null, 'キャラシなし'],
+  ] as const)('%s（%s）に見える参加者とキャラシ状態を表示する', (userRole, currentUserId, sheetStatus) => {
+    render(
+      <ParticipantsSection
+        participants={participants}
+        userRole={userRole}
+        currentUserId={currentUserId}
+        maxPlayer={4}
+        creatorUserId="gm"
+        sessionId="session-1"
+        sessionPhase={SessionPhases.RECRUITING.value}
+      />,
+    );
+
+    const section = within(screen.getByRole('region', { name: '参加者' }));
+    expect(
+      section.getByRole('heading', { level: 2, name: '参加者' }),
+    ).toBeVisible();
+    expect(section.getByText('2 / 4人')).toBeVisible();
+    const list = section.getByRole('list');
+    expect(list.tagName).toBe('UL');
+    const [keeper, player, spectator, vacancy] =
+      within(list).getAllByRole('listitem');
+    expect(keeper).toHaveTextContent('キーパー ・ 主催');
+    expect(keeper).toHaveTextContent('—');
+    expect(player).toHaveTextContent(sheetStatus);
+    expect(spectator).toHaveTextContent('—');
+    expect(vacancy).toHaveTextContent('空き 2人');
+    expect(section.queryByText('申請者')).not.toBeInTheDocument();
+  });
+
+  it('上限なしで、URLを閲覧できる主催者にキャラシのリンクを表示する', () => {
+    const url = 'https://example.com/sheet';
+    render(
+      <ParticipantsSection
+        participants={participants.map((participant) =>
+          participant.userId === 'player'
+            ? { ...participant, characterSheetUrl: url }
+            : participant,
+        )}
+        userRole="manager"
+        currentUserId="gm"
+        maxPlayer={0}
+        creatorUserId="gm"
+        sessionId="session-1"
+        sessionPhase={SessionPhases.RECRUITING.value}
+      />,
+    );
+
+    expect(screen.getByText('2人')).toBeVisible();
+    expect(screen.queryByText(/空き/)).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'キャラシあり' })).toHaveAttribute(
+      'href',
+      url,
+    );
+  });
+  it('ゲストはキャラシの提出有無を確認できる', () => {
+    render(
+      <ParticipantsSection
+        participants={participants.map((participant) =>
+          participant.userId === 'player'
+            ? { ...participant, hasCharacterSheet: true }
+            : participant,
+        )}
+        userRole="guest"
+        currentUserId={null}
+        maxPlayer={4}
+        creatorUserId="gm"
+        sessionId="session-1"
+        sessionPhase={SessionPhases.RECRUITING.value}
+      />,
+    );
+
+    expect(screen.getByText('キャラシあり', { exact: true })).toBeVisible();
+    expect(
+      screen.queryByRole('link', { name: 'キャラシあり' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('manager かつ RECRUITING のとき申請管理ボタンを表示する', () => {
     render(
       <ParticipantsSection

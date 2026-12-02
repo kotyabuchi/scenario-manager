@@ -5,7 +5,7 @@ import { Dialog } from '@ark-ui/react/dialog';
 import { Portal } from '@ark-ui/react/portal';
 import { ListBullets } from '@phosphor-icons/react/ssr';
 
-import * as styles from '../styles';
+import * as styles from './tocStyles';
 
 import { SectionToc, type TocSection } from '@/components/blocks/SectionToc';
 import { Button } from '@/components/elements/button/button';
@@ -13,16 +13,13 @@ import { ModalCloseButton } from '@/components/elements/modal';
 
 import type { RefObject } from 'react';
 
-type ScenarioDetailTocProps = {
+type BrowsePanelTocProps = {
   sections: TocSection[];
   titleRef: RefObject<HTMLHeadingElement | null>;
 };
 
 /** 詳細パネルが狭いときに、下から開く目次を表示する。 */
-export const ScenarioDetailToc = ({
-  sections,
-  titleRef,
-}: ScenarioDetailTocProps) => {
+export const BrowsePanelToc = ({ sections, titleRef }: BrowsePanelTocProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const tocRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -30,7 +27,7 @@ export const ScenarioDetailToc = ({
 
   useEffect(() => {
     const toc = tocRef.current;
-    if (!isOpen || !toc) return;
+    if (!isOpen || !toc || typeof ResizeObserver === 'undefined') return;
 
     // 右列に切り替わった後は、ポータル側のダイアログも閉じる。
     const observer = new ResizeObserver(() => {
@@ -63,7 +60,7 @@ export const ScenarioDetailToc = ({
             variant="outline"
             status="secondary"
           >
-            <ListBullets size={16} />
+            <ListBullets size={16} aria-hidden="true" />
             目次
           </Button>
         </Dialog.Trigger>

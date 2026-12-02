@@ -1,6 +1,6 @@
 'use client';
 
-import { useOptimistic, useState, useTransition } from 'react';
+import { useId, useOptimistic, useState, useTransition } from 'react';
 import { Plus } from '@phosphor-icons/react/ssr';
 
 import { deleteLinkAction, upsertLinkAction } from '../../actions';
@@ -10,6 +10,7 @@ import { LinkItem } from './LinkItem';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { Button } from '@/components/elements/button/button';
+import { underlineLabel } from '@/styles/interaction';
 
 import type { SessionLink, UserRole } from '../../../interface';
 import type { SessionLinkValues } from '../../schema';
@@ -18,7 +19,6 @@ type ToolsSectionProps = {
   links: SessionLink[];
   userRole: UserRole;
   sessionId: string;
-  embedded?: boolean;
 };
 
 type OptimisticAction =
@@ -47,8 +47,8 @@ export const ToolsSection = ({
   links,
   userRole,
   sessionId,
-  embedded = false,
 }: ToolsSectionProps) => {
+  const titleId = useId();
   const isManager = userRole === 'manager';
   const [isPending, startTransition] = useTransition();
   const [optimisticLinks, dispatchOptimistic] = useOptimistic(
@@ -136,38 +136,30 @@ export const ToolsSection = ({
   };
 
   return (
-    <section
-      className={embedded ? pageStyles.embeddedSection : pageStyles.card}
-    >
-      {/* ヘッダー */}
-      <div
-        className={pageStyles.cardHeader}
-        data-section-heading={embedded || undefined}
-      >
-        <div className={pageStyles.cardTitle}>
-          <h2>会場・ツール</h2>
-        </div>
+    <section className={pageStyles.detailSection} aria-labelledby={titleId}>
+      <div className={pageStyles.sectionHeadingRow}>
+        <h2 id={titleId} className={pageStyles.sectionTitle}>
+          会場・ツール
+        </h2>
         {isManager && (
           <Button
             type="button"
-            size="sm"
-            variant="outline"
+            size="xs"
+            variant="subtle"
             status="secondary"
+            className={pageStyles.sectionAction}
             onClick={handleOpenAdd}
             disabled={isPending}
-            prefix={<Plus size={16} />}
-            aria-label="リンクを追加"
+            prefix={<Plus size={16} aria-hidden="true" />}
           >
-            追加
+            <span className={underlineLabel}>リンクを追加</span>
           </Button>
         )}
       </div>
 
       <div className={pageStyles.tools_list}>
         {optimisticLinks.length === 0 ? (
-          <p className={pageStyles.tools_empty}>
-            リンクはまだ追加されていません
-          </p>
+          <p className={pageStyles.emptyText}>リンクはまだ追加されていません</p>
         ) : (
           optimisticLinks.map((link) => (
             <LinkItem

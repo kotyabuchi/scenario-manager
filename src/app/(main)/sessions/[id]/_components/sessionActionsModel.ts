@@ -119,7 +119,7 @@ const getManagerActions = (
     id: 'cancel-session',
     placement: 'menu',
     type: 'button',
-    label: 'キャンセル',
+    label: 'セッションを取り消す',
     icon: 'prohibit',
     variant: 'danger',
     dialog: 'cancelSession',
@@ -247,14 +247,9 @@ const getAvailableSessionActions = (
 const getSessionActionGroups = (
   actions: SessionActionDescriptor[],
 ): SessionActionGroups => {
-  const phaseActionIds = new Set([
-    'close-recruiting',
-    'schedule-summary',
-    'complete',
-  ]);
   return {
-    phaseActions: actions.filter((action) => phaseActionIds.has(action.id)),
-    menuActions: actions.filter((action) => !phaseActionIds.has(action.id)),
+    phaseActions: actions.filter((action) => action.placement === 'primary'),
+    menuActions: actions.filter((action) => action.placement !== 'primary'),
   };
 };
 
