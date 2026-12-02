@@ -26,6 +26,16 @@ export const Upcoming: Story = {
   ),
 };
 
+export const DetailOpen: Story = {
+  ...Upcoming,
+  parameters: {
+    nextjs: {
+      appDirectory: true,
+      navigation: { pathname: '/sessions/01ARZ3NDEKTSV4RRFFQ69G5FAV' },
+    },
+  },
+};
+
 export const History: Story = {
   args: { variant: 'history' },
   parameters: {

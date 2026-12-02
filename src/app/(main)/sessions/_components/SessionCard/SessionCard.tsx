@@ -8,12 +8,16 @@ import {
 import Link from 'next/link';
 import { isNil } from 'ramda';
 
+import {
+  getSessionCardPhaseLabel,
+  getSessionCardRoles,
+  getSessionCardTitle,
+} from '../../sessionCardLabels';
 import * as styles from './styles';
 
 import { SessionSchedule } from '@/components/blocks/SessionSchedule';
 import { Badge, type BadgeVariant } from '@/components/elements/badge';
 import { Card } from '@/components/elements/card/card';
-import { SessionPhases } from '@/db/enum';
 import { formatPlaytime } from '@/lib/formatters';
 import {
   formatSessionDateLong,
@@ -45,12 +49,6 @@ const phaseBadgeVariant = {
   CANCELLED: 'error',
 } satisfies Record<MySessionWithRole['sessionPhase'], BadgeVariant>;
 
-const roleLabels = {
-  KEEPER: 'GM',
-  PLAYER: 'PL',
-  SPECTATOR: '観戦',
-} satisfies Record<NonNullable<MySessionWithRole['myRole']>, string>;
-
 const weekdayFormatter = new Intl.DateTimeFormat('ja-JP', {
   timeZone: 'UTC',
   weekday: 'short',
@@ -65,10 +63,8 @@ export const SessionCard = ({
   nextStartsAt,
 }: SessionCardProps) => {
   const systemName = session.scenario?.system?.name;
-  const displayTitle = session.sessionName || session.scenario?.name || '';
-  const phase = Object.values(SessionPhases).find(
-    ({ value }) => value === session.sessionPhase,
-  );
+  const displayTitle = getSessionCardTitle(session);
+  const roles = getSessionCardRoles(session);
   const schedule = toSessionSchedule(
     session.scheduleTimeBlocks,
     session.scheduleDate,
@@ -154,16 +150,11 @@ export const SessionCard = ({
               </Link>
             </h3>
             <div className={styles.card_meta}>
-              {session.isHost ? (
-                <Badge size="xs" variant="subtle">
-                  主催
+              {roles.map((role) => (
+                <Badge key={role} size="xs" variant="subtle">
+                  {role}
                 </Badge>
-              ) : null}
-              {isNil(session.myRole) ? null : (
-                <Badge size="xs" variant="subtle">
-                  {roleLabels[session.myRole]}
-                </Badge>
-              )}
+              ))}
               <span className={styles.card_metaItem}>
                 <Users size={15} aria-hidden="true" />
                 <span>
@@ -202,7 +193,7 @@ export const SessionCard = ({
           </div>
           <div className={styles.card_aside}>
             <Badge variant={phaseBadgeVariant[session.sessionPhase]}>
-              {phase?.label ?? session.sessionPhase}
+              {getSessionCardPhaseLabel(session.sessionPhase)}
             </Badge>
             {actionLabel ? (
               <span className={styles.card_action}>

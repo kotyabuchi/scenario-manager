@@ -166,6 +166,9 @@ test.describe('セッション一覧と詳細のルーティング', () => {
     const listViewport = listPane.locator(
       '[data-browse-panel="list"] > div > [data-can-scroll-down]',
     );
+    const compactViewport = listPane.locator(
+      '[data-browse-panel="compact"] > div > [data-can-scroll-down]',
+    );
     const card = listPane
       .getByRole('region', { name: '日程調整・募集中', exact: true })
       .getByRole('link', { name: firstSession.name, exact: true });
@@ -183,10 +186,18 @@ test.describe('セッション一覧と詳細のルーティング', () => {
       `/sessions/${firstSession.id}?upcomingSort=created_desc&group=recruiting`,
     );
     await expect(card).toHaveAttribute('aria-current', 'page');
-    await listViewport.evaluate((element, savedTop) => {
+    await compactViewport.evaluate((element, savedTop) => {
       element.scrollTop = savedTop > 0 ? 0 : element.scrollHeight;
     }, listTop);
-    await detailPane.getByRole('link', { name: '一覧に戻る' }).click();
+    const backLink = listPane.getByRole('link', {
+      name: '一覧に戻る',
+      exact: true,
+    });
+    await expect(
+      detailPane.getByRole('link', { name: '一覧に戻る', exact: true }),
+    ).toHaveCount(0);
+    await expect(backLink).toHaveAttribute('href', groupedListUrl);
+    await backLink.click();
 
     await expect(page).toHaveURL(groupedListUrl);
     await expect(group).toBeChecked();

@@ -9,6 +9,7 @@ import {
   serializeUpcomingSearchParams,
   upcomingSearchParamsParsers,
 } from '../../searchParams';
+import { getUpcomingGroupVisibility } from '../../upcomingGroups';
 import { CalendarView } from '../CalendarView';
 import { SessionPagePanel } from '../SessionPagePanel';
 import * as styles from './styles';
@@ -59,8 +60,7 @@ export const UpcomingTab = ({
     { history: 'push', scroll: false, shallow: true },
   );
   const { group, upcomingSort, view } = queryParams;
-  const showScheduled = group === 'all' || group === 'scheduled';
-  const unscheduledGroup = group === 'all' ? 'unscheduled' : group;
+  const { showScheduled, unscheduledGroup } = getUpcomingGroupVisibility(group);
   const listQuery = toListQuery(
     '/sessions',
     serializeUpcomingSearchParams(queryParams),
@@ -132,7 +132,7 @@ export const UpcomingTab = ({
             nextSession={nextSession}
           />
         ) : null}
-        {unscheduledGroup === 'scheduled' ? null : (
+        {isNil(unscheduledGroup) ? null : (
           <UpcomingSessionGroup
             key={unscheduledGroup}
             group={unscheduledGroup}

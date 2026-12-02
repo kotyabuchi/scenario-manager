@@ -24,7 +24,7 @@ export const RecruitmentDetailSkeleton = () => (
       detailLayout="withIntro"
       fixedHeader={
         <div className={styles.intro_back}>
-          <div className={sessionStyles.detailBar}>
+          <div className={sessionStyles.detailBar()}>
             <Skeleton width={56} height={20} withA11y={false} />
             <div className={sessionStyles.detailBackLink}>
               <Skeleton width={100} height={20} withA11y={false} />

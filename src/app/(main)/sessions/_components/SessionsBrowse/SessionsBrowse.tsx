@@ -1,7 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import { usePathname } from 'next/navigation';
 
+import { SessionCompactList } from '../SessionCompactList';
 import { SessionsSidePanel } from '../SessionsSidePanel';
 import { UpcomingTab } from '../UpcomingTab';
 import * as styles from './styles';
@@ -23,19 +25,30 @@ export const SessionsBrowse = ({
   fetcher,
 }: SessionsBrowseProps) => {
   const { isDetailOpen, isListVisible, isWide } = useTwoPaneState();
+  const pathname = usePathname();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const { group, ...sidePanel } = useSessionsSidePanel(
     viewerId,
     today,
-    { showSidebar: !isDetailOpen, isListVisible },
+    !isDetailOpen,
     fetcher,
   );
   const canUseSheet = !isDetailOpen && isWide !== true;
   if (!canUseSheet && isSheetOpen) setIsSheetOpen(false);
 
+  if (isDetailOpen) {
+    return isListVisible ? (
+      <SessionCompactList
+        viewerId={viewerId}
+        selectedSessionId={pathname?.split('/')[2]}
+        fetcher={fetcher}
+      />
+    ) : null;
+  }
+
   return (
-    <div className={isDetailOpen ? undefined : styles.browse_layout}>
-      {!isDetailOpen && isWide !== false ? (
+    <div className={styles.browse_layout}>
+      {isWide !== false ? (
         <div className={styles.browse_sideColumn}>
           <SessionsSidePanel {...sidePanel} />
         </div>

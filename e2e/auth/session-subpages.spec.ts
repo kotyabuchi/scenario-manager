@@ -52,7 +52,7 @@ test('主催者が募集詳細のURLを直接開くとセッション詳細に�
   );
   await expect(detailToc).toBeVisible();
   await expect(
-    detailPane.getByRole('link', { name: '一覧に戻る', exact: true }),
+    page.getByRole('link', { name: '一覧に戻る', exact: true }),
   ).toHaveAttribute('href', '/sessions');
 });
 

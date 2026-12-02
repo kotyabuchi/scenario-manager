@@ -1,3 +1,4 @@
+import { expect, within } from '@storybook/test';
 import { isNil } from 'ramda';
 
 import { pageStoryUser } from '../../../../../.storybook/components/PageStoryFrame';
@@ -6,7 +7,7 @@ import { HistoryTab } from '../_components/HistoryTab';
 import historyMeta from '../_components/HistoryTab/HistoryTab.stories';
 import { LoginPrompt } from '../_components/LoginPrompt';
 import { SessionPagePanel } from '../_components/SessionPagePanel';
-import { UpcomingTab } from '../_components/UpcomingTab';
+import { SessionsBrowse } from '../_components/SessionsBrowse';
 import sessionsMeta from '../SessionsPage.stories';
 import { SessionDetailContent } from './_components/SessionDetailContent';
 import {
@@ -66,16 +67,12 @@ const meta = {
                     : '参加予定を確認するにはログインが必要です'
                 }
               />
-            ) : (
-              <SessionPagePanel
-                title={fromHistory ? 'セッション履歴' : 'セッション'}
-              >
-                {fromHistory ? (
-                  <HistoryTab {...historyMeta.args} viewerId={userId} />
-                ) : (
-                  <UpcomingTab {...sessionsMeta.args} viewerId={userId} />
-                )}
+            ) : fromHistory ? (
+              <SessionPagePanel title="セッション履歴">
+                <HistoryTab {...historyMeta.args} viewerId={userId} />
               </SessionPagePanel>
+            ) : (
+              <SessionsBrowse {...sessionsMeta.args} viewerId={userId} />
             )
           }
         >
@@ -88,12 +85,38 @@ const meta = {
 } satisfies Meta<typeof SessionDetailContent>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const Default: Story = {};
-export const Mobile: Story = {
+export const Default = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const pane = canvas.queryByRole('region', { name: 'セッション一覧' });
+    if (isNil(pane)) {
+      const detail = canvas.getByRole('region', { name: 'セッション詳細' });
+      await expect(
+        within(detail).getByRole('link', { name: '一覧に戻る' }),
+      ).toBeVisible();
+      return;
+    }
+    const compactList = await within(pane).findByRole('navigation', {
+      name: 'セッション',
+    });
+    const selected = await within(compactList).findByRole('link', {
+      name: DefaultContent.args.session.sessionName,
+    });
+    await expect(selected).toHaveAttribute('aria-current', 'page');
+    await expect(
+      canvas.getAllByRole('link', { name: '一覧に戻る' }),
+    ).toHaveLength(1);
+  },
+} satisfies Story;
+export const Mobile = {
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
-};
+  play: Default.play,
+} satisfies Story;
 export const Loading: Story = { render: () => <SessionDetailSkeleton /> };
-export const MobileLoading: Story = { ...Mobile, ...Loading };
+export const MobileLoading: Story = {
+  ...Loading,
+  globals: Mobile.globals,
+};
 export const AsParticipant: Story = ParticipantContent;
 export const AsGuest: Story = GuestContent;
 export const Empty: Story = EmptyContent;

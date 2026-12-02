@@ -888,18 +888,27 @@ export const detailContent = css({
   mx: 'auto',
   minW: '0',
 });
-export const detailBar = css({
-  display: 'flex',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-  gap: '3',
-  px: { base: '4', md: '6' },
-  py: '3',
-  fontSize: 'sm',
-  color: 'text.secondary',
-  borderBottomWidth: 'hairline',
-  borderBottomStyle: 'solid',
-  borderColor: 'lightGreen.border',
+export const detailBar = cva({
+  base: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: '3',
+    px: { base: '4', md: '6' },
+    py: '3',
+    fontSize: 'sm',
+    color: 'text.secondary',
+    borderBottomWidth: 'hairline',
+    borderBottomStyle: 'solid',
+    borderColor: 'lightGreen.border',
+  },
+  variants: {
+    narrowOnly: {
+      true: {
+        '@container two-pane-shell (min-width: 1072px)': { display: 'none' },
+      },
+    },
+  },
 });
 export const detailBackLink = css({
   display: 'inline-flex',

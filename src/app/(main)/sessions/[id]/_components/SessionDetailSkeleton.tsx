@@ -107,7 +107,7 @@ export const SessionDetailSkeleton = () => (
   <SkeletonStatus label="セッション詳細を読み込み中">
     <SessionDetailFrame
       backBar={
-        <div className={styles.detailBar}>
+        <div className={styles.detailBar()}>
           <Skeleton width={88} height={14} withA11y={false} />
           <div className={styles.detailBackLink}>
             <Skeleton width={96} height={14} withA11y={false} />

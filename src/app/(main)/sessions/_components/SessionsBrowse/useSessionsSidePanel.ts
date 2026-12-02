@@ -32,10 +32,7 @@ const selectMarkedDates = (data: CalendarData) => [
 export const useSessionsSidePanel = (
   viewerId: string,
   serverToday: string,
-  {
-    showSidebar,
-    isListVisible,
-  }: { showSidebar: boolean; isListVisible: boolean },
+  showSidebar: boolean,
   fetcher?: typeof fetch,
 ) => {
   const [params, setParams] = useQueryStates(upcomingSearchParamsParsers, {
@@ -79,7 +76,7 @@ export const useSessionsSidePanel = (
   });
   const next = useQuery({
     ...nextUpcomingSessionQueryOptions(viewerId, fetcher),
-    enabled: showSidebar || isListVisible,
+    enabled: showSidebar,
   });
   const today = next.data?.today ?? serverToday;
   const month = isNil(parseCalendarMonth(params.month))

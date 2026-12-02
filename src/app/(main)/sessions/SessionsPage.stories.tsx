@@ -156,6 +156,29 @@ export const Mobile: Story = {
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };
 export const DetailOpen: Story = {
+  args: {
+    fetcher: async (input) => {
+      const { searchParams } = new URL(String(input), 'http://storybook.local');
+      if (searchParams.get('group') !== 'scheduled') {
+        return meta.args.fetcher(input);
+      }
+
+      // 高さの低いビューポートでも、縮めた一覧をスクロールできる件数を用意する。
+      const sessions = [
+        ...scheduled,
+        ...Array.from({ length: 8 }, (_, index) =>
+          createUpcomingSession({
+            gameSessionId: `01ARZ3NDEKTSV4RRFFQ69G5F${index.toString().padStart(3, '0')}`,
+            sessionName: `港の定期セッション 第${index + 1}回`,
+            sessionPhase: 'PREPARATION',
+            scheduleDate: '2026-11-12T20:00:00',
+            schedulePhase: 'CONFIRMED',
+          }),
+        ),
+      ];
+      return Response.json({ sessions, totalCount: sessions.length });
+    },
+  },
   parameters: {
     showDetail: true,
     nextjs: { navigation: { pathname: `/sessions/${selectedId}` } },

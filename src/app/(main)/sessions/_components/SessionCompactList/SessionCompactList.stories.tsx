@@ -1,0 +1,91 @@
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+
+import { createUpcomingSession } from '../../__mocks__/sessionMocks';
+import { SessionCompactList } from './SessionCompactList';
+import * as styles from './styles';
+
+import type { Meta, StoryObj } from '@storybook/react';
+
+const selected = createUpcomingSession({
+  sessionName: '星降る夜の約束',
+  scheduleDate: '2026-11-08T13:00:00',
+  schedulePhase: 'CONFIRMED',
+  sessionPhase: 'PREPARATION',
+  myRole: 'PLAYER',
+});
+const pending = createUpcomingSession({
+  gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAW',
+  sessionName: '雨音のアトリエ',
+  sessionPhase: 'PREPARATION',
+  myRole: 'PLAYER',
+  hasAvailabilitySubmission: false,
+  actionLabel: 'スケジュールを提出',
+});
+
+const meta = {
+  title: 'Pages/Sessions/詳細/Components/SessionCompactList',
+  component: SessionCompactList,
+  args: {
+    viewerId: 'compact-list-story',
+    selectedSessionId: selected.gameSessionId,
+    fetcher: async (input) => {
+      const { searchParams } = new URL(String(input), 'http://storybook.local');
+      const session =
+        searchParams.get('group') === 'scheduled' ? selected : pending;
+      return Response.json({ sessions: [session], totalCount: 1 });
+    },
+  },
+  decorators: [
+    (Story, { parameters }) => (
+      <NuqsTestingAdapter searchParams={parameters.listQuery ?? ''}>
+        <div className={styles.compactList_preview}>
+          <Story />
+        </div>
+      </NuqsTestingAdapter>
+    ),
+  ],
+} satisfies Meta<typeof SessionCompactList>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};
+export const Loading: Story = {
+  args: {
+    viewerId: 'compact-list-loading',
+    fetcher: () => new Promise<Response>(() => {}),
+  },
+};
+export const Empty: Story = {
+  args: {
+    viewerId: 'compact-list-empty',
+    fetcher: async () => Response.json({ sessions: [], totalCount: 0 }),
+  },
+};
+export const LoadFailed: Story = {
+  args: {
+    viewerId: 'compact-list-error',
+    fetcher: async () => new Response(null, { status: 500 }),
+  },
+};
+export const UnscheduledOnly: Story = {
+  parameters: { listQuery: '?group=adjusting&view=calendar' },
+  args: { selectedSessionId: pending.gameSessionId },
+};
+export const LongTitle: Story = {
+  parameters: { listQuery: '?group=scheduled' },
+  args: {
+    viewerId: 'compact-list-long-title',
+    fetcher: async () =>
+      Response.json({
+        sessions: [
+          {
+            ...selected,
+            sessionName:
+              '閉ざされた海辺の街から見えた星と長い夜をめぐる小さな約束の物語',
+          },
+        ],
+        totalCount: 1,
+      }),
+  },
+};

@@ -1,12 +1,19 @@
 'use client';
 
+import { useId } from 'react';
+
 import * as filterStyles from './FilterPanel/styles';
+import { SessionCompactRowsSkeleton } from './SessionCompactList';
+import * as compactStyles from './SessionCompactList/styles';
 import { SessionListSkeleton } from './SessionList';
 import { SessionPagePanel } from './SessionPagePanel';
 import * as browseStyles from './SessionsBrowse/styles';
 import * as sideStyles from './SessionsSidePanel/styles';
 
-import { BrowsePanel } from '@/components/blocks/BrowsePanel';
+import {
+  BrowsePanel,
+  BrowsePanelHeader,
+} from '@/components/blocks/BrowsePanel';
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { LinkButton } from '@/components/elements/link-button';
 import { Skeleton } from '@/components/elements/skeleton';
@@ -17,6 +24,7 @@ export const SessionBrowseSkeleton = ({
 }: {
   variant: 'upcoming' | 'history';
 }) => {
+  const titleId = useId();
   const { isDetailOpen, isListVisible, isWide } = useTwoPaneState();
 
   if (!isListVisible) return null;
@@ -40,9 +48,36 @@ export const SessionBrowseSkeleton = ({
     );
   }
 
+  if (isDetailOpen) {
+    return (
+      <BrowsePanel
+        as="nav"
+        layout="compact"
+        aria-labelledby={titleId}
+        fixedHeader={
+          <div className={compactStyles.compactList_header}>
+            <div
+              className={compactStyles.compactList_backLink}
+              aria-hidden="true"
+            >
+              <Skeleton width={84} height={16} withA11y={false} />
+            </div>
+            <BrowsePanelHeader
+              id={titleId}
+              title="セッション"
+              layout="compact"
+            />
+          </div>
+        }
+      >
+        <SessionCompactRowsSkeleton />
+      </BrowsePanel>
+    );
+  }
+
   return (
-    <div className={isDetailOpen ? undefined : browseStyles.browse_layout}>
-      {!isDetailOpen && isWide !== false ? (
+    <div className={browseStyles.browse_layout}>
+      {isWide !== false ? (
         <div
           className={browseStyles.browse_sideColumn}
           aria-hidden="true"

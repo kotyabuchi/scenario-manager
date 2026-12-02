@@ -8,14 +8,24 @@ import { isNil } from 'ramda';
 import { buildSessionListHref, getSessionListPath } from '../../routeState';
 import * as styles from '../styles';
 
-export const SessionDetailBackLink = () => {
+type SessionDetailBackLinkProps = {
+  hideInTwoPane?: boolean;
+};
+
+export const SessionDetailBackLink = ({
+  hideInTwoPane = false,
+}: SessionDetailBackLinkProps) => {
   const pathname = usePathname();
   const search = useSearchParams();
   const listPath = getSessionListPath(pathname);
   if (isNil(listPath)) return null;
 
   return (
-    <header className={styles.detailBar}>
+    <header
+      className={styles.detailBar({
+        narrowOnly: hideInTwoPane && listPath === '/sessions',
+      })}
+    >
       <span>
         {listPath === '/recruitments' ? '募集詳細' : 'セッション詳細'}
       </span>

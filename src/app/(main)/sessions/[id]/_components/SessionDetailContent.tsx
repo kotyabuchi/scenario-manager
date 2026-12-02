@@ -1,6 +1,7 @@
 'use client';
 
 import { useOptimistic } from 'react';
+import { isNil } from 'ramda';
 
 import { countConfirmedParticipants } from '../../participantCount';
 import * as styles from '../styles';
@@ -93,7 +94,7 @@ export const SessionDetailContent = ({
     ).length > 0;
   return (
     <SessionDetailFrame
-      backBar={<SessionDetailBackLink />}
+      backBar={<SessionDetailBackLink hideInTwoPane={!isNil(currentUserId)} />}
       footer={
         showFooter && (
           <footer className={styles.detailFooter}>

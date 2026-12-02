@@ -19,7 +19,7 @@ test('PCでは一覧と詳細が独立してスクロールし、詳細の目次
   const list = page.getByRole('region', { name: 'セッション一覧' });
   const detail = page.getByRole('region', { name: 'セッション詳細' });
   const listViewport = list.locator(
-    '[data-browse-panel="list"] > div > [data-can-scroll-down]',
+    '[data-browse-panel="compact"] > div > [data-can-scroll-down]',
   );
   const detailViewport = detail.locator(
     ':scope > div > [data-can-scroll-down]',

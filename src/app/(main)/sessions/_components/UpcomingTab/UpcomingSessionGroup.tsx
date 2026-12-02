@@ -6,6 +6,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { isNil } from 'ramda';
 
 import { upcomingListQueryOptions } from '../../listQueries';
+import { getUpcomingSectionTitle } from '../../upcomingGroups';
 import { EmptyState } from '../EmptyState';
 import { SessionList, SessionListSkeleton } from '../SessionList';
 import { SessionLoadMore } from '../SessionLoadMore/SessionLoadMore';
@@ -59,7 +60,7 @@ export const UpcomingSessionGroup = ({
   const sessions = query.data?.pages.flatMap((page) => page.sessions) ?? [];
   const totalCount = query.data?.pages.at(-1)?.totalCount;
   const isScheduled = group === 'scheduled';
-  const title = isScheduled ? '参加予定' : '日程調整・募集中';
+  const title = getUpcomingSectionTitle(group);
   const titleId = isScheduled ? 'scheduled-title' : 'unscheduled-title';
 
   return (
