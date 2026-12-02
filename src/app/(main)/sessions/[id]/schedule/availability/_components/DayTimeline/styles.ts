@@ -1,7 +1,41 @@
 import { css, cva } from '@/styled-system/css';
 
-export const dayTimeline_scroll = css({
+// 名前の列と帯の列で、目盛りの行と各行の高さをそろえる
+const tickRowHeight = { h: '5' } as const;
+const laneHeight = { h: '7' } as const;
+
+export const srOnly = css({ srOnly: true });
+
+export const dayTimeline_frame = css({
+  display: 'grid',
+  gridTemplateColumns: '[7rem minmax(0, 1fr)]',
   mt: '3',
+});
+
+export const dayTimeline_names = css({
+  display: 'grid',
+  alignContent: 'start',
+  gap: '1',
+  pr: '2',
+});
+
+export const dayTimeline_tickSpacer = css(tickRowHeight);
+
+export const dayTimeline_name = css({
+  ...laneHeight,
+  display: 'flex',
+  alignItems: 'center',
+  gap: '1.5',
+  minW: '0',
+  color: 'text.body',
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+});
+
+// 長い名前は1行に収めて省略する（全文は title と帯の読み上げで伝える）
+export const dayTimeline_nameText = css({ truncate: true, minW: '0' });
+
+export const dayTimeline_scroll = css({
   minW: '0',
   overflowX: 'auto',
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
@@ -10,7 +44,7 @@ export const dayTimeline_scroll = css({
 export const dayTimeline_chart = css({
   display: 'grid',
   gap: '1',
-  minW: '[calc(7rem + 2.75rem * var(--day-timeline-tick-count))]',
+  minW: '[calc(2.75rem * var(--day-timeline-tick-count))]',
 });
 
 export const dayTimeline_lanes = css({
@@ -18,33 +52,16 @@ export const dayTimeline_lanes = css({
   gap: '1',
 });
 
-export const dayTimeline_row = css({
-  display: 'grid',
-  gridTemplateColumns: '[7rem minmax(0, 1fr)]',
-  alignItems: 'center',
-});
-
-export const dayTimeline_rowLabel = css({
-  position: 'sticky',
-  left: '0',
-  zIndex: 'raised',
-  alignSelf: 'stretch',
+export const dayTimeline_lane = css({
+  ...laneHeight,
   display: 'flex',
-  flexWrap: 'wrap',
   alignItems: 'center',
-  columnGap: '1.5',
-  pr: '2',
-  py: '1',
-  bg: 'bg.card',
-  color: 'text.body',
-  fontSize: 'sm',
-  fontWeight: 'semibold',
-  overflowWrap: 'anywhere',
 });
 
 export const dayTimeline_ticks = css({
+  ...tickRowHeight,
   display: 'flex',
-  alignItems: 'baseline',
+  alignItems: 'center',
   color: 'text.secondary',
   fontSize: 'xs',
   fontVariantNumeric: 'tabular-nums',
@@ -56,6 +73,7 @@ export const dayTimeline_tick = css({
 });
 
 export const dayTimeline_track = css({
+  flex: '1',
   position: 'relative',
   display: 'flex',
   alignItems: 'center',

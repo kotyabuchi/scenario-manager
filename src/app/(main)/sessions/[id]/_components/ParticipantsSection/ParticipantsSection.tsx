@@ -1,14 +1,15 @@
 'use client';
 
 import { useId } from 'react';
-import { UserPlus, Users } from '@phosphor-icons/react/ssr';
+import { Users } from '@phosphor-icons/react/ssr';
 import { usePathname, useSearchParams } from 'next/navigation';
 
 import { countConfirmedParticipants } from '../../../participantCount';
 import { sessionSubpageHref } from '../../../routeState';
 import * as styles from '../../styles';
-import { ParticipantCard } from './ParticipantCard';
+import { SessionParticipantCard } from './SessionParticipantCard';
 
+import { ParticipantCard } from '@/components/blocks/ParticipantCard';
 import { LinkButton } from '@/components/elements/link-button';
 import { ParticipantStatuses, SessionPhases } from '@/db/enum';
 import { underlineLabel } from '@/styles/interaction';
@@ -44,7 +45,10 @@ export const ParticipantsSection = ({
     maxPlayer > 0
       ? `${confirmedCount} / ${maxPlayer}人`
       : `${confirmedCount}人`;
-  const vacantCount = Math.max(0, maxPlayer - confirmedCount);
+  const vacantSeats = Array.from(
+    { length: Math.max(0, maxPlayer - confirmedCount) },
+    (_, index) => `vacant-${confirmedCount + index + 1}`,
+  );
   const sortedParticipants = participants
     .filter(
       ({ participantStatus }) =>
@@ -85,30 +89,21 @@ export const ParticipantsSection = ({
           )}
       </div>
 
-      {sortedParticipants.length > 0 || vacantCount > 0 ? (
+      {sortedParticipants.length > 0 || vacantSeats.length > 0 ? (
         <ul className={styles.participants_list}>
           {sortedParticipants.map((participant) => (
-            <li key={participant.userId}>
-              <ParticipantCard
-                sessionId={sessionId}
-                participant={participant}
-                isCurrentUser={participant.userId === currentUserId}
-                isSessionCreator={participant.userId === creatorUserId}
-                isManager={isManager}
-              />
-            </li>
+            <SessionParticipantCard
+              key={participant.userId}
+              sessionId={sessionId}
+              participant={participant}
+              isCurrentUser={participant.userId === currentUserId}
+              isSessionCreator={participant.userId === creatorUserId}
+              isManager={isManager}
+            />
           ))}
-          {vacantCount > 0 && (
-            <li className={styles.participants_item({ vacant: true })}>
-              <span
-                className={styles.participants_vacantIcon}
-                aria-hidden="true"
-              >
-                <UserPlus size={20} />
-              </span>
-              空き {vacantCount}人
-            </li>
-          )}
+          {vacantSeats.map((seat) => (
+            <ParticipantCard key={seat} variant="vacant" />
+          ))}
         </ul>
       ) : (
         <p className={styles.emptyText}>まだ参加者はいません</p>

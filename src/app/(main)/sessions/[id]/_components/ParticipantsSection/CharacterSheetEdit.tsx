@@ -134,7 +134,7 @@ export const CharacterSheetEdit = ({
         <span
           className={styles.participants_sheetStatus({ missing: isPlayer })}
         >
-          {isPlayer ? 'キャラシ未提出' : '—'}
+          {isPlayer ? 'キャラシ未提出' : 'キャラシ不要'}
         </span>
       )}
       {hasUrl ? (

@@ -1,32 +1,6 @@
-import { css, cx } from '@/styled-system/css';
+import { css } from '@/styled-system/css';
 
-export const compactList_header = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '2',
-});
-
-export const compactList_backLink = cx(
-  'group',
-  css({
-    alignSelf: 'flex-start',
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '2',
-    py: '2',
-    borderRadius: 'md',
-    color: 'text.body',
-    fontSize: 'xs',
-    _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
-  }),
-);
-
-export const compactList_summary = css({
-  color: 'text.secondary',
-  fontSize: 'xs',
-  overflowWrap: 'anywhere',
-  lineClamp: 3,
-});
+export const srOnly = css({ srOnly: true });
 
 export const compactList_rows = css({
   display: 'flex',
@@ -43,37 +17,4 @@ export const compactList_notice = css({
   p: '3',
   fontSize: 'sm',
   color: 'text.secondary',
-});
-
-export const compactRow_link = css({
-  display: 'flex',
-  alignItems: 'flex-start',
-  gap: '3',
-  p: '3',
-  borderRadius: '2xl-plus',
-  color: 'text.body',
-  transitionProperty: '[background-color]',
-  transitionDuration: 'fast',
-  _hover: { bg: 'bg.hover' },
-  _currentPage: { bg: 'bg.card' },
-  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
-});
-
-export const compactRow_content = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '0.5',
-  minW: '0',
-  fontSize: 'xs',
-  overflowWrap: 'anywhere',
-});
-
-export const compactRow_system = css({ color: 'text.secondary' });
-
-export const compactRow_title = css({
-  color: 'text.title',
-  fontSize: 'sm',
-  fontWeight: 'semibold',
-  lineHeight: 'snug',
-  '[aria-current="page"] &': { fontWeight: 'bold' },
 });

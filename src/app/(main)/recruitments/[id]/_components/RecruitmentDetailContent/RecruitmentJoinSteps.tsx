@@ -47,15 +47,16 @@ export const RecruitmentJoinSteps = ({
             className={styles.steps_card}
           >
             <li aria-current={index === current ? 'step' : undefined}>
-              <span
-                className={styles.steps_number({ reached: index <= current })}
-              >
-                {index < current ? '済' : index + 1}
-              </span>
-              <div className={styles.steps_copy}>
+              <div className={styles.steps_header}>
+                <span
+                  aria-hidden={index < current ? undefined : true}
+                  className={styles.steps_number({ reached: index <= current })}
+                >
+                  {index < current ? '済' : index + 1}
+                </span>
                 <strong>{title}</strong>
-                <p>{description}</p>
               </div>
+              <p className={styles.steps_copy}>{description}</p>
             </li>
           </Card>
         ))}

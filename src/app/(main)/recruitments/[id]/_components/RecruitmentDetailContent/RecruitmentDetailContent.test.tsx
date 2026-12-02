@@ -2,6 +2,7 @@ import { composeStories } from '@storybook/react';
 import { fn } from '@storybook/test';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { isNil } from 'ramda';
 import { describe, expect, it, vi } from 'vitest';
 
 import { recruitmentDetailPath } from '../../../__mocks__/RecruitmentsStoryFrame';
@@ -18,6 +19,13 @@ vi.mock('next/navigation', async (importOriginal) => ({
 }));
 
 const { Default, Full, Guest, Pending, Unscheduled } = composeStories(stories);
+
+/** 参加までの流れの index 番目の段階を返す。無ければテストを失敗させる。 */
+const getStep = (steps: HTMLElement[], index: number) => {
+  const step = steps[index];
+  if (isNil(step)) throw new Error(`${index + 1}番目の段階がありません`);
+  return step;
+};
 
 describe('募集詳細の本文', () => {
   it('募集の先頭と開催日・空き・プレイ時間・ツールを表示する', () => {
@@ -69,6 +77,9 @@ describe('募集詳細の本文', () => {
     render(<Default />);
 
     const description = screen.getByRole('region', { name: '募集文' });
+    expect(
+      within(description).getByRole('heading', { level: 2, name: '募集文' }),
+    ).toBeInTheDocument();
     expect(description).toHaveTextContent(
       'クトゥルフ神話TRPGのオンラインセッションです。初心者歓迎！',
     );
@@ -86,6 +97,29 @@ describe('募集詳細の本文', () => {
     expect(steps[0]).toHaveAttribute('aria-current', 'step');
     expect(steps[1]).not.toHaveAttribute('aria-current');
     expect(steps[2]).not.toHaveAttribute('aria-current');
+    const expectedSteps = [
+      [
+        '参加を申請',
+        '参加タイプを選び、必要に応じてGMにメッセージを送ります。',
+      ],
+      [
+        'GMが承認',
+        '承認されると、このセッションが『セッション』の参加予定に入ります。',
+      ],
+      [
+        'セッションの準備',
+        'キャラクターシートの提出や当日の案内はセッション詳細で確認できます。',
+      ],
+    ] as const;
+    for (const [index, [title, description]] of expectedSteps.entries()) {
+      const step = within(getStep(steps, index));
+      expect(step.getByText(title, { exact: true })).toBeVisible();
+      expect(step.getByText(description, { exact: true })).toBeVisible();
+      expect(step.getByText(String(index + 1))).toHaveAttribute(
+        'aria-hidden',
+        'true',
+      );
+    }
 
     const aside = screen.getByRole('complementary', { name: '募集の案内' });
     expect(
@@ -114,6 +148,10 @@ describe('募集詳細の本文', () => {
     const flow = screen.getByRole('region', { name: '参加までの流れ' });
     const steps = within(flow).getAllByRole('listitem');
     expect(steps[0]).toHaveTextContent('済');
+    // 「済」は番号と違い、段階の状態を伝えるので読み上げる
+    expect(within(getStep(steps, 0)).getByText('済')).not.toHaveAttribute(
+      'aria-hidden',
+    );
     expect(steps[0]).not.toHaveAttribute('aria-current');
     expect(steps[1]).toHaveAttribute('aria-current', 'step');
     expect(steps[1]).toHaveTextContent(

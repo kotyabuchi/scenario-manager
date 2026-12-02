@@ -10,8 +10,10 @@ export const sidebarItemButton = cva({
     width: 'full',
     textAlign: 'left',
     borderRadius: 'lg',
+    // 選んだ候補だけ線の色を付ける。幅はどの状態にも持たせ、選んでも大きさを変えない
     borderWidth: 'hairline',
     borderStyle: 'solid',
+    borderColor: 'transparent',
     p: '3',
     display: 'grid',
     gap: '1',
@@ -26,10 +28,8 @@ export const sidebarItemButton = cva({
     state: {
       default: {
         bg: 'bg.cardHover',
-        border: 'soft',
         _hover: {
           bg: 'bg.sunken',
-          borderColor: 'border.subtle',
         },
       },
       selected: {

@@ -1,4 +1,4 @@
-import { ParticipantCard } from './ParticipantCard';
+import { SessionParticipantCard } from './SessionParticipantCard';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 
@@ -53,7 +53,7 @@ const createParticipant = (
 
 const meta = {
   title: 'Pages/Sessions/詳細/Components/ParticipantCard',
-  component: ParticipantCard,
+  component: SessionParticipantCard,
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
@@ -65,13 +65,18 @@ const meta = {
       </BrowsePanel>
     ),
   ],
+  render: (args) => (
+    <ul>
+      <SessionParticipantCard {...args} />
+    </ul>
+  ),
   args: {
     sessionId: '01HSESSION0000000000000001',
     isCurrentUser: false,
     isSessionCreator: false,
     participant: baseParticipant,
   },
-} satisfies Meta<typeof ParticipantCard>;
+} satisfies Meta<typeof SessionParticipantCard>;
 
 export default meta;
 
@@ -250,7 +255,9 @@ export const StatusMatrix: Story = {
         {cases.map((item) => (
           <div key={item.label}>
             <p>{item.label}</p>
-            <ParticipantCard {...meta.args} {...item.args} />
+            <ul>
+              <SessionParticipantCard {...meta.args} {...item.args} />
+            </ul>
           </div>
         ))}
       </>

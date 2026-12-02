@@ -1,6 +1,14 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  assert,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
 import { SubmitAvailabilityWorkspace } from './SubmitAvailabilityWorkspace';
 
@@ -40,7 +48,10 @@ const makeMember = (
 });
 
 const me = makeMember(myId, '自分の名前');
-const host = makeMember('keeper', '佐藤', 'KEEPER');
+const host = {
+  ...makeMember('keeper', '佐藤', 'KEEPER'),
+  image: '/storybook/avatar-haruka.jpg',
+};
 const player = makeMember('player-next-day', '鈴木');
 const spectator = makeMember('spectator', '山本', 'SPECTATOR');
 const unsubmitted = makeMember('player-unsubmitted', '田中', 'PLAYER', false);
@@ -211,7 +222,7 @@ describe('SubmitAvailabilityWorkspace', () => {
     );
   });
 
-  it('他の参加者の主催と参加種別を個別に表示する', () => {
+  it('他の参加者カードに主催・参加種別・画像または頭文字・提出状態を表示する', () => {
     render(
       <SubmitAvailabilityWorkspace
         workspaceData={workspaceData}
@@ -220,10 +231,21 @@ describe('SubmitAvailabilityWorkspace', () => {
     );
 
     const sidebar = getSidebar();
-    expect(sidebar.getByText('主催', { exact: true })).toBeVisible();
-    expect(sidebar.getByText('GM', { exact: true })).toBeVisible();
+    const hostCard = sidebar.getByText('佐藤', { exact: true }).closest('li');
+    assert(hostCard);
+    const hostItem = within(hostCard);
+    expect(hostItem.getByText('主催', { exact: true })).toBeVisible();
+    expect(hostItem.getByText('GM', { exact: true })).toBeVisible();
+    expect(
+      hostItem.getByTestId('avatar').querySelector('img'),
+    ).toBeInTheDocument();
     expect(sidebar.getByText('観戦', { exact: true })).toBeVisible();
     expect(sidebar.getAllByText('PL', { exact: true })).toHaveLength(2);
+    const playerCard = sidebar.getByText('田中', { exact: true }).closest('li');
+    assert(playerCard);
+    const playerItem = within(playerCard);
+    expect(playerItem.getByTestId('avatar-fallback')).toHaveTextContent('田');
+    expect(playerItem.getByText('まだ提出していません')).toBeVisible();
   });
 
   it('開始と終了をそれぞれ30分前後に動かし、日付をまたげる', async () => {

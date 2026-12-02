@@ -269,7 +269,7 @@ export const reviewSection_list = css({
 export const reviewCard = css({
   gap: '2.5',
   py: '5',
-  px: '[calc(token(spacing.5) + token(sizes.0.5))]',
+  px: '5.5',
   minW: '0',
 });
 

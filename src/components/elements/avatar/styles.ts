@@ -28,6 +28,11 @@ export const avatar = cva({
         height: '9',
         fontSize: 'sm',
       },
+      'md-plus': {
+        width: '10',
+        height: '10',
+        fontSize: 'md',
+      },
       lg: {
         width: '11',
         height: '11',
@@ -48,6 +53,7 @@ export const avatar = cva({
     { size: 'xs', shape: 'square', css: { borderRadius: 'lg' } },
     { size: 'sm', shape: 'square', css: { borderRadius: 'lg-plus' } },
     { size: 'md', shape: 'square', css: { borderRadius: 'xl' } },
+    { size: 'md-plus', shape: 'square', css: { borderRadius: 'xl' } },
     { size: 'lg', shape: 'square', css: { borderRadius: 'xl-plus' } },
     { size: 'xl', shape: 'square', css: { borderRadius: '3xl-minus' } },
   ],
@@ -67,8 +73,12 @@ export const avatarFallback = cva({
     justifyContent: 'center',
     width: 'full',
     height: 'full',
-    bg: 'primary.subtle',
-    color: 'icon.primary',
+  },
+  variants: {
+    tone: {
+      primary: { bg: 'primary.subtle', color: 'icon.primary' },
+      neutral: { bg: 'bg.muted', color: 'text.secondary' },
+    },
   },
 });
 
@@ -101,4 +111,5 @@ export const avatarImage = cva({
   },
 });
 
-export type AvatarVariants = RecipeVariantProps<typeof avatar>;
+export type AvatarVariants = RecipeVariantProps<typeof avatar> &
+  RecipeVariantProps<typeof avatarFallback>;

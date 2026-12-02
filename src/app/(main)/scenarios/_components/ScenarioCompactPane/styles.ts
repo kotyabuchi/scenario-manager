@@ -1,26 +1,10 @@
 import { css, cva, cx } from '@/styled-system/css';
-import { underlineLabel } from '@/styles/interaction';
 import { systemTint } from '@/styles/systemColor';
 
 export const head = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '3.5',
-});
-
-export const backLink = css({
-  alignSelf: 'flex-start',
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '2',
-  px: '1.5',
-  py: '2',
-  borderRadius: 'md',
-  fontSize: 'xs',
-  color: 'text.body',
-  textDecoration: 'none',
-  _hover: { color: 'text.title' },
-  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+  gap: '4',
 });
 
 export const srOnly = css({ srOnly: true });
@@ -74,41 +58,6 @@ export const rowList = css({
 });
 
 // シナリオ行（モックの .row）
-export const row = cva({
-  base: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '2.5',
-    p: '2',
-    // 絞り込みの分類の行（RadioGroup の list）と同じ角丸
-    borderRadius: 'xl-plus',
-    borderWidth: 'hairline',
-    borderStyle: 'solid',
-    textDecoration: 'none',
-    transitionProperty: '[background-color, border-color]',
-    transitionDuration: 'fast',
-    transitionTimingFunction: 'default',
-    _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
-  },
-  variants: {
-    // 選択中は絞り込みの分類（RadioGroup の list）と同じく、カードの面だけで示す（境界線・斜線なし）
-    selected: {
-      true: {
-        bg: 'bg.card',
-        borderColor: 'transparent',
-        color: 'text.title',
-      },
-      false: {
-        bg: 'transparent',
-        borderColor: 'transparent',
-        color: 'text.body',
-        _hover: { bg: 'bg.hover' },
-      },
-    },
-  },
-  defaultVariants: { selected: false },
-});
-
 // 淡いシステム色の地はパネルの地と見分けにくいので、白の縁取りで領域を示す
 export const rowThumb = css({
   position: 'relative',
@@ -127,41 +76,6 @@ export const rowThumbWithTint = cx(rowThumb, systemTint);
 
 export const rowThumbImage = css({
   objectFit: 'cover',
-});
-
-export const rowText = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '1',
-  minWidth: '0',
-});
-
-export const rowTitle = cva({
-  base: {
-    fontSize: 'sm',
-    lineHeight: 'snug',
-    lineClamp: 2,
-  },
-  variants: {
-    selected: {
-      true: { fontWeight: 'bold' },
-      false: { fontWeight: 'medium' },
-    },
-  },
-  defaultVariants: { selected: false },
-});
-
-export const rowSub = css({
-  fontSize: 'xs',
-  color: 'text.secondary',
-  truncate: true,
-});
-
-export const skeletonRow = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2.5',
-  p: '2',
 });
 
 export const empty = css({
@@ -247,14 +161,3 @@ export const dialogFooter = css({
   borderTopStyle: 'solid',
   borderTopColor: 'border.paper',
 });
-
-// ===== クラス合成（親 group のホバーでラベル下線を出すため group を付ける） =====
-
-export const backLinkClassName = cx('group', backLink);
-
-export const rowClassName = (selected: boolean) =>
-  cx('group', row({ selected }));
-
-// 選択中のタイトルは下線を出さない
-export const rowTitleClassName = (selected: boolean) =>
-  cx(rowTitle({ selected }), !selected && underlineLabel);

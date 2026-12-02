@@ -77,4 +77,31 @@ describe('BrowsePanelHeader', () => {
     await user.click(screen.getByRole('button', { name: '条件をクリア' }));
     expect(handleClear).toHaveBeenCalledOnce();
   });
+
+  it('縮めた一覧は戻るリンク、見出しと件数、絞り込み、条件の順で表示する', () => {
+    const { container } = render(
+      <BrowsePanelHeader
+        layout="compact"
+        title="募集"
+        backLink={<a href="/recruitments">一覧に戻る</a>}
+        titleAddon={<span>4件</span>}
+        actions={<button type="button">絞り込み</button>}
+        summary="募集中 / 開催日順"
+      />,
+    );
+
+    expect(screen.getByRole('link', { name: '一覧に戻る' })).toHaveAttribute(
+      'href',
+      '/recruitments',
+    );
+    expect(
+      screen.getByRole('heading', { level: 2, name: '募集' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: '絞り込み' }),
+    ).toBeInTheDocument();
+    expect(container).toHaveTextContent(
+      '一覧に戻る募集4件絞り込み募集中 / 開催日順',
+    );
+  });
 });

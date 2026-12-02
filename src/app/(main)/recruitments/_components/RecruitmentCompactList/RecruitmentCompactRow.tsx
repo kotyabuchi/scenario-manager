@@ -4,8 +4,11 @@ import {
   formatSeatLabel,
   getRecruitmentDate,
 } from '../RecruitmentCard/recruitmentCardLabels';
-import * as styles from './styles';
 
+import {
+  BrowseCompactRowContent,
+  browseCompactRow,
+} from '@/components/blocks/BrowsePanel';
 import { DateBlock } from '@/components/elements/DateBlock';
 
 import type { Route } from 'next';
@@ -37,16 +40,16 @@ export const RecruitmentCompactRow = ({
       href={`/recruitments/${session.gameSessionId}${listQuery}` as Route}
       prefetch={false}
       aria-current={isSelected ? 'page' : undefined}
-      className={styles.compactRow_link}
+      className={browseCompactRow}
     >
-      <DateBlock date={date} size="small" isHighlighted={isSelected} />
-      <span className={styles.compactRow_content}>
-        <span className={styles.compactRow_system}>{session.systemName}</span>
-        <span className={styles.compactRow_title}>
-          {session.sessionName || session.scenarioName}
-        </span>
-        <span>{seats.status}</span>
-      </span>
+      <BrowseCompactRowContent
+        leading={
+          <DateBlock date={date} size="small" isHighlighted={isSelected} />
+        }
+        eyebrow={session.systemName}
+        title={session.sessionName || session.scenarioName}
+        summary={seats.status}
+      />
     </Link>
   );
 };

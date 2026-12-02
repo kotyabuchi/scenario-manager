@@ -25,7 +25,10 @@ for (const width of [320, 390, 600, 1280]) {
       page,
       'pages-scenarios-詳細-components-scenariodetailpanel--default',
     );
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const heading = page.getByRole('heading', { level: 1 });
+    await expect(heading).toBeVisible();
+    await expect(heading).toHaveCSS('font-size', '32px');
+    await expect(heading).toHaveCSS('font-weight', '700');
     const article = page.getByRole('article');
     const favorite = article.getByRole('button', {
       name: 'お気に入り',

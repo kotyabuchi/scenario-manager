@@ -76,6 +76,7 @@ export type RecommendationParticipant = {
 
 type ScheduleMember = RecommendationParticipant &
   Pick<UserRow, 'userName'> & {
+    image?: UserRow['image'];
     isCurrentUser: boolean;
     hasSubmitted: boolean;
     isRequired: boolean;

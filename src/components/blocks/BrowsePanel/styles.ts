@@ -67,7 +67,7 @@ export const scrollArea = cva({
     layout: {
       filter: { px: scrollbarInset, py: '3' },
       list: { [desktopList]: { px: scrollbarInset, py: '3' } },
-      compact: { px: scrollbarInset, pb: '3' },
+      compact: { px: '0.5', pb: '3' },
     },
   },
 });
@@ -85,12 +85,15 @@ export const viewport = cva({
         mdDown: { px: '0', py: '0' },
         [desktopList]: { px: panelInset, py: '3' },
       },
-      compact: { px: 'var(--sizes-scrollbar-thumb-inset)', pb: '3' },
+      compact: { px: '0.5', pb: '3' },
     },
   },
 });
 
-export const fixedHeader = css({ px: '5.5', pt: '4.5', pb: '3.5' });
+export const fixedHeader = cva({
+  base: { px: '5.5', pt: '4.5', pb: '3.5' },
+  variants: { layout: { compact: { px: '5', pt: '6', pb: '4' } } },
+});
 
 const detailPadding = css({
   p: '4',
@@ -158,11 +161,18 @@ export const headingRow = cva({
       filter: {},
       // 背の高い並び替えや作成ボタンがあっても、見出しの上端を面から 28px にそろえる。
       list: { alignItems: 'start' },
-      compact: { gap: '2', flexWrap: 'nowrap' },
+      // 列が狭いときは見出しを折らず、「絞り込み」を次の行に回す
+      compact: { gap: '2' },
       detail: {},
     },
   },
 });
+
+const detailSectionTypography = {
+  color: 'text.title',
+  fontSize: 'xl',
+  fontWeight: 'semibold',
+} as const;
 
 export const heading = cva({
   base: {
@@ -175,18 +185,116 @@ export const heading = cva({
   variants: {
     layout: {
       filter: {},
-      list: {},
-      compact: { letterSpacing: 'slightlyTight' },
+      list: { fontSize: '2xl-plus', letterSpacing: 'slightlyTight' },
+      compact: {
+        fontSize: '2xl',
+        letterSpacing: 'slightlyTight',
+        whiteSpace: 'nowrap',
+      },
       detail: {
         display: 'flex',
         alignItems: 'center',
         flexWrap: 'wrap',
         gap: '2.5',
-        fontSize: 'lg',
+        ...detailSectionTypography,
       },
     },
   },
 });
+
+export const browseDetailTitle = css({
+  color: 'text.title',
+  fontSize: '3xl-plus',
+  fontWeight: 'bold',
+  lineHeight: 'tight',
+  letterSpacing: 'slightlyTight',
+  overflowWrap: 'anywhere',
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+});
+
+export const browseDetailSectionTitle = css(detailSectionTypography);
+
+export const compactHeader = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4',
+});
+
+export const browseCompactBackLink = cx(
+  'group',
+  css({
+    alignSelf: 'flex-start',
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '2',
+    p: '1.5',
+    borderRadius: 'md',
+    color: 'text.body',
+    fontSize: 'sm',
+    textDecoration: 'none',
+    _hover: { color: 'text.title' },
+    _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+  }),
+);
+
+export const compactHeading = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '2.5',
+  minW: '0',
+});
+
+export const compactSummary = css({
+  color: 'text.secondary',
+  fontSize: 'xs',
+  overflowWrap: 'anywhere',
+});
+
+export const compactSummaryText = css({ lineClamp: 3 });
+
+export const browseCompactRow = css({
+  display: 'flex',
+  alignItems: 'start',
+  minW: '0',
+  gap: '3',
+  p: '3',
+  borderRadius: '2xl-plus',
+  color: 'text.body',
+  transitionProperty: 'background',
+  transitionDuration: 'fast',
+  _hover: { bg: 'bg.hover' },
+  _currentPage: { bg: 'bg.card' },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+});
+
+export const compactRow_leading = css({ flexShrink: '0', display: 'flex' });
+
+export const compactRow_text = css({
+  display: 'flex',
+  flexDirection: 'column',
+  flex: '1',
+  minW: '0',
+  gap: '1',
+  overflowWrap: 'anywhere',
+});
+
+export const compactRow_eyebrow = css({
+  fontSize: 'xs',
+  color: 'text.secondary',
+});
+
+export const compactRow_title = css({
+  color: 'text.title',
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+  lineHeight: 'snug',
+  lineClamp: 2,
+  'a:not([aria-current="page"]):is(:hover, :focus-visible) &': {
+    textDecoration: 'underline',
+  },
+});
+
+export const compactRow_summary = css({ fontSize: 'xs', color: 'text.body' });
 
 export const actionSpacer = css({ flexGrow: '1' });
 

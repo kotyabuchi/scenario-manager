@@ -78,7 +78,7 @@ describe('ScenarioCompactPane', () => {
     );
   });
 
-  it('検索条件付きの一覧へ戻るリンクと件数を表示する', () => {
+  it('検索条件付きの一覧へのリンクと見出し、件数、絞り込みを表示する', () => {
     setup();
     expect(screen.getByRole('link', { name: '一覧に戻る' })).toHaveAttribute(
       'href',
@@ -86,14 +86,18 @@ describe('ScenarioCompactPane', () => {
     );
     expect(screen.getByRole('heading', { name: 'シナリオ' })).toBeVisible();
     expect(screen.getByText('12')).toBeVisible();
+    expect(screen.getByRole('button', { name: '絞り込み' })).toBeVisible();
   });
 
-  it('詳細を開いている行だけを aria-current にし、行リンクは検索条件を引き継ぐ', () => {
+  it('システム・名前・補足の3段を表示し、選択状態と検索条件を行リンクに反映する', () => {
     setup('', 'scenario-twilight');
     const selected = screen.getByRole('link', {
       name: /黄昏の街で、きみに問う/,
     });
     expect(selected).toHaveAttribute('aria-current', 'page');
+    expect(selected).toHaveTextContent(
+      'クトゥルフ神話TRPG黄昏の街で、きみに問う2〜3人 ・ 1〜2時間',
+    );
     const other = screen.getByRole('link', { name: /海辺のあいまいな約束/ });
     expect(other).not.toHaveAttribute('aria-current');
     expect(other).toHaveAttribute(
@@ -201,11 +205,17 @@ describe('ScenarioCompactPane', () => {
     );
   });
 
-  it('条件がなければチップの一覧を出さない', () => {
+  it('条件の指定がないときは要約を表示し、チップを出さない', () => {
     setup();
+    expect(screen.getByText('条件なし')).toBeVisible();
     expect(
       screen.queryByRole('list', { name: '適用中の条件' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('フリーワードだけ指定したときは確定した検索語を要約する', () => {
+    setup('?q=深海');
+    expect(screen.getByText('検索語「深海」')).toBeVisible();
   });
 
   it('絞り込みボタンでパネルを開き、Escape で閉じてボタンへフォーカスを戻す', async () => {

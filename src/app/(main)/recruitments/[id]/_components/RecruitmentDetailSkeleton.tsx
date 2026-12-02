@@ -4,6 +4,11 @@ import * as styles from './RecruitmentDetailContent/styles';
 import * as sessionStyles from '@/app/(main)/sessions/[id]/styles';
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 import { heading, headingRow } from '@/components/blocks/BrowsePanel/styles';
+import {
+  participantCard,
+  participantCard_copy,
+  participantCard_header,
+} from '@/components/blocks/ParticipantCard/styles';
 import * as tocStyles from '@/components/blocks/SectionToc/styles';
 import { Card } from '@/components/elements/card/card';
 import * as radioStyles from '@/components/elements/radio-group/styles';
@@ -139,9 +144,6 @@ export const RecruitmentDetailSkeleton = () => (
 
         <div className={styles.body} data-browse-panel-detail-body>
           <section className={styles.section}>
-            <div className={headingRow({ layout: 'detail' })}>
-              <Skeleton width={76} height={27} withA11y={false} />
-            </div>
             <Card radius="md" padding="none" className={styles.description}>
               <Skeleton variant="text" lines={4} withA11y={false} />
             </Card>
@@ -158,28 +160,28 @@ export const RecruitmentDetailSkeleton = () => (
             </div>
             <div className={styles.members_list}>
               {[1, 2].map((member) => (
-                <Card
+                <div
                   key={member}
-                  radius="md"
-                  padding="md"
-                  className={styles.members_card}
+                  className={participantCard({ variant: 'member' })}
                 >
-                  <Skeleton
-                    variant="rectangle"
-                    width={40}
-                    height={40}
-                    withA11y={false}
-                  />
-                  <div className={styles.members_name}>
-                    <Skeleton width="74%" height={18} withA11y={false} />
+                  <div className={participantCard_header()}>
+                    <Skeleton
+                      variant="circle"
+                      width={40}
+                      height={40}
+                      withA11y={false}
+                    />
+                    <div className={participantCard_copy}>
+                      <Skeleton width="74%" height={18} withA11y={false} />
+                    </div>
+                    <Skeleton
+                      variant="circle"
+                      width={28}
+                      height={18}
+                      withA11y={false}
+                    />
                   </div>
-                  <Skeleton
-                    variant="circle"
-                    width={28}
-                    height={18}
-                    withA11y={false}
-                  />
-                </Card>
+                </div>
               ))}
             </div>
           </section>
@@ -195,13 +197,16 @@ export const RecruitmentDetailSkeleton = () => (
                   padding="md"
                   className={styles.steps_card}
                 >
-                  <div className={styles.skeleton_stepMarker}>
-                    <Skeleton variant="circle" width={28} withA11y={false} />
+                  <div className={styles.steps_header}>
+                    <Skeleton
+                      variant="circle"
+                      width={28}
+                      className={styles.skeleton_stepMarker}
+                      withA11y={false}
+                    />
+                    <Skeleton width="68%" height={18} withA11y={false} />
                   </div>
-                  <div className={styles.skeleton_stepCopy}>
-                    <Skeleton width="82%" height={18} withA11y={false} />
-                    <Skeleton variant="text" lines={2} withA11y={false} />
-                  </div>
+                  <Skeleton variant="text" lines={2} withA11y={false} />
                 </Card>
               ))}
             </div>

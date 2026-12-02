@@ -6,6 +6,10 @@ import { isNil } from 'ramda';
 import { buildScenarioDetailHref } from '../../routePaths';
 import * as styles from './styles';
 
+import {
+  BrowseCompactRowContent,
+  browseCompactRow,
+} from '@/components/blocks/BrowsePanel';
 import { formatPlayerCount, formatPlaytime } from '@/lib/formatters';
 import { systemColorStyle } from '@/lib/systemColor';
 
@@ -27,8 +31,7 @@ export const ScenarioListRow = forwardRef<
   HTMLAnchorElement,
   ScenarioListRowProps
 >(({ scenario, isSelected, listHref }, ref) => {
-  const sub = [
-    scenario.system.name,
+  const summary = [
     formatPlayerCount(scenario.minPlayer, scenario.maxPlayer),
     formatPlaytime(scenario.minPlaytime, scenario.maxPlaytime),
   ]
@@ -42,30 +45,31 @@ export const ScenarioListRow = forwardRef<
       prefetch={false}
       data-scenario-id={scenario.scenarioId}
       {...(isSelected ? { 'aria-current': 'page' as const } : {})}
-      className={styles.rowClassName(isSelected)}
+      className={browseCompactRow}
     >
-      <span
-        className={styles.rowThumbWithTint}
-        // biome-ignore lint/plugin: DB 由来のシステム色を CSS 変数で注入する
-        style={systemColorStyle(scenario.system.color)}
-        aria-hidden="true"
-      >
-        {!isNil(scenario.scenarioImageUrl) && (
-          <Image
-            src={scenario.scenarioImageUrl}
-            alt=""
-            fill
-            sizes="48px"
-            className={styles.rowThumbImage}
-          />
-        )}
-      </span>
-      <span className={styles.rowText}>
-        <span className={styles.rowTitleClassName(isSelected)}>
-          {scenario.name}
-        </span>
-        <span className={styles.rowSub}>{sub}</span>
-      </span>
+      <BrowseCompactRowContent
+        leading={
+          <span
+            className={styles.rowThumbWithTint}
+            // biome-ignore lint/plugin: DB 由来のシステム色を CSS 変数で注入する
+            style={systemColorStyle(scenario.system.color)}
+            aria-hidden="true"
+          >
+            {!isNil(scenario.scenarioImageUrl) && (
+              <Image
+                src={scenario.scenarioImageUrl}
+                alt=""
+                fill
+                sizes="40px"
+                className={styles.rowThumbImage}
+              />
+            )}
+          </span>
+        }
+        eyebrow={scenario.system.name}
+        title={scenario.name}
+        summary={summary}
+      />
     </Link>
   );
 });

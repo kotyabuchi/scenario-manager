@@ -1,9 +1,10 @@
 import { defineRecipe } from '@pandacss/dev';
 
-const currentPageColors = {
+const currentPageSurface = {
   bg: 'primary.subtleHover',
-  borderColor: 'border.focus',
+  boxShadow: 'inset 0 0 0 {borderWidths.hairline} {colors.border.focus}',
 };
+const currentPage = { ...currentPageSurface, _hover: currentPageSurface };
 
 /**
  * カードレシピ - 画面設計準拠
@@ -14,11 +15,6 @@ export const card = defineRecipe({
     display: 'flex',
     flexDirection: 'column',
     bg: 'bg.card',
-    // パネルの地との明度差で面が分かるので、線は見せない。
-    // 幅は残し、選択中に線の色だけを付けても大きさが変わらないようにする
-    borderWidth: 'hairline',
-    borderStyle: 'solid',
-    borderColor: 'transparent',
     boxShadow: 'none',
   },
   variants: {
@@ -30,10 +26,8 @@ export const card = defineRecipe({
         _hover: {
           bg: 'bg.cardHover',
         },
-        _currentPage: {
-          ...currentPageColors,
-          _hover: currentPageColors,
-        },
+        _currentPage: currentPage,
+        '&:has(a[aria-current="page"])': currentPage,
         _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
       },
     },

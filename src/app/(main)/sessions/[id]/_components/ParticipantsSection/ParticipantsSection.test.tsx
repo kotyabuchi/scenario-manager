@@ -1,7 +1,9 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { assert, describe, expect, it, vi } from 'vitest';
 
 import { createParticipant, createUser } from '../../../__mocks__/sessionMocks';
+import { participants_sheetStatus } from '../../styles';
 import { ParticipantsSection } from './ParticipantsSection';
 
 import { SessionPhases } from '@/db/enum';
@@ -70,7 +72,7 @@ describe('ParticipantsSection', () => {
     expect(section.getByText('2 / 4人')).toBeVisible();
     const list = section.getByRole('list');
     expect(list.tagName).toBe('UL');
-    const [keeper, player, spectator, vacancy] =
+    const [keeper, player, spectator, ...vacancies] =
       within(list).getAllByRole('listitem');
     assert(keeper && player && spectator);
     expect(within(keeper).getByText('主催', { exact: true })).toBeVisible();
@@ -81,11 +83,43 @@ describe('ParticipantsSection', () => {
         .getAllByTestId('badge')
         .map((badge) => badge.textContent),
     ).toEqual(['主催', 'GM']);
-    expect(keeper).toHaveTextContent('—');
-    expect(player).toHaveTextContent(sheetStatus);
-    expect(spectator).toHaveTextContent('—');
-    expect(vacancy).toHaveTextContent('空き 2人');
+    expect(keeper).toHaveTextContent('キャラシ不要');
+    expect(within(player).getByText(sheetStatus)).toHaveClass(
+      participants_sheetStatus({ missing: sheetStatus === 'キャラシ未提出' }),
+    );
+    expect(
+      within(player).queryByRole('button', { name: '登録' }) !== null,
+    ).toBe(currentUserId === 'player');
+    expect(spectator).toHaveTextContent('キャラシ不要');
+    expect(vacancies).toHaveLength(2);
+    for (const vacancy of vacancies) {
+      expect(vacancy).toHaveTextContent(/^空き席$/);
+    }
     expect(section.queryByText('申請者')).not.toBeInTheDocument();
+  });
+
+  it('本人はカードの補足からキャラシを編集し、キャンセルできる', async () => {
+    const user = userEvent.setup();
+    render(
+      <ParticipantsSection
+        participants={participants}
+        userRole="participant"
+        currentUserId="player"
+        maxPlayer={4}
+        creatorUserId="gm"
+        sessionId="session-1"
+        sessionPhase={SessionPhases.RECRUITING.value}
+      />,
+    );
+
+    const playerCard = screen.getByText('未提出のPL').closest('li');
+    assert(playerCard);
+    const card = within(playerCard);
+    await user.click(card.getByRole('button', { name: '登録' }));
+    expect(card.getByPlaceholderText('https://...')).toBeVisible();
+    await user.click(card.getByRole('button', { name: 'キャンセル' }));
+    expect(card.getByText('キャラシ未提出')).toBeVisible();
+    expect(card.queryByPlaceholderText('https://...')).not.toBeInTheDocument();
   });
 
   it('上限なしで、URLを閲覧できる主催者にキャラシのリンクを表示する', () => {

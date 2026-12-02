@@ -10,8 +10,7 @@ import {
   BrowsePanel,
   BrowsePanelHeader,
 } from '@/components/blocks/BrowsePanel';
-import { ParticipantRoleBadge } from '@/components/blocks/ParticipantRoleBadge';
-import { Avatar } from '@/components/elements/avatar';
+import { ParticipantCard } from '@/components/blocks/ParticipantCard';
 import { Chip } from '@/components/elements/Chip';
 import { sortTimeBlocksByStart } from '@/lib/availability/timeBlockUtils';
 
@@ -111,30 +110,26 @@ export const SubmitSidebarContent = ({
         ) : null}
         {others.length > 0 ? (
           <ul className={styles.memberList}>
-            {others.map((member, index) => {
+            {others.map((member) => {
               const blocks = blocksByUser.get(member.userId) ?? [];
               const memberNameId = `${sidebarId}-${member.userId}`;
               return (
-                <li key={member.userId} className={styles.member}>
-                  {index > 0 ? <hr className={styles.divider} /> : null}
-                  <div className={styles.memberHeader}>
-                    <Avatar
-                      size="md"
-                      shape="square"
-                      initial={Array.from(member.userName)[0] ?? ''}
-                    />
-                    <span id={memberNameId} className={styles.memberName}>
-                      {member.userName}
-                    </span>
-                    <span className={styles.memberRoles}>
-                      {member.isHost ? (
-                        <ParticipantRoleBadge participant="host" />
-                      ) : null}
-                      <ParticipantRoleBadge
-                        participant={member.participantType}
-                      />
-                    </span>
-                  </div>
+                <ParticipantCard
+                  key={member.userId}
+                  variant="schedule"
+                  name={member.userName}
+                  nameId={memberNameId}
+                  image={member.image ?? null}
+                  participantType={member.participantType}
+                  isHost={member.isHost}
+                  detail={
+                    blocks.length > 0
+                      ? undefined
+                      : member.hasSubmitted
+                        ? 'この日は参加できる時間がありません'
+                        : 'まだ提出していません'
+                  }
+                >
                   {blocks.length > 0 ? (
                     <fieldset
                       className={styles.chips}
@@ -154,14 +149,8 @@ export const SubmitSidebarContent = ({
                         );
                       })}
                     </fieldset>
-                  ) : (
-                    <p className={styles.message}>
-                      {member.hasSubmitted
-                        ? 'この日は参加できる時間がありません'
-                        : 'まだ提出していません'}
-                    </p>
-                  )}
-                </li>
+                  ) : null}
+                </ParticipantCard>
               );
             })}
           </ul>

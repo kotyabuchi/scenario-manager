@@ -94,6 +94,7 @@ describe('Avatar', () => {
       ['xs', '6', 'labelSmall'],
       ['sm', '7', 'xs'],
       ['md', '9', 'sm'],
+      ['md-plus', '10', 'md'],
       ['lg', '11', 'md'],
       ['xl', '16', '2xl'],
     ] as const)('size="%s" の寸法と文字サイズを定義する', (size, dimension, fontSize) => {
@@ -191,6 +192,7 @@ describe('Avatar', () => {
       ['xs', 'lg'],
       ['sm', 'lg-plus'],
       ['md', 'xl'],
+      ['md-plus', 'xl'],
       ['lg', 'xl-plus'],
       ['xl', '3xl-minus'],
     ] as const)('size="%s" の角丸の四角を定義する', (size, borderRadius) => {

@@ -5,13 +5,13 @@ import { useId } from 'react';
 import { SessionPagePanel } from '../../sessions/_components/SessionPagePanel';
 import { RECRUITMENT_PAGE_HEADING } from './RecruitmentBrowse/recruitmentPageHeading';
 import * as browseStyles from './RecruitmentBrowse/styles';
-import * as compactStyles from './RecruitmentCompactList/styles';
 import * as filterStyles from './RecruitmentFilters/styles';
 import { RecruitmentListSkeleton } from './RecruitmentListSkeleton';
 
 import {
   BrowsePanel,
   BrowsePanelHeader,
+  browseCompactBackLink,
 } from '@/components/blocks/BrowsePanel';
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { Skeleton } from '@/components/elements/skeleton';
@@ -29,32 +29,32 @@ export const RecruitmentBrowseSkeleton = () => {
         layout="compact"
         aria-labelledby={titleId}
         fixedHeader={
-          <div className={compactStyles.compactList_header}>
-            <div
-              className={compactStyles.compactList_backLink}
-              aria-hidden="true"
-            >
-              <Skeleton width={84} height={16} withA11y={false} />
-            </div>
-            <BrowsePanelHeader
-              id={titleId}
-              title={RECRUITMENT_PAGE_HEADING.title}
-              layout="compact"
-              actions={
-                <div aria-hidden="true">
-                  <Skeleton
-                    variant="rectangle"
-                    width={114}
-                    height={40}
-                    withA11y={false}
-                  />
-                </div>
-              }
-            />
-            <div aria-hidden="true">
-              <Skeleton width="72%" height={16} withA11y={false} />
-            </div>
-          </div>
+          <BrowsePanelHeader
+            id={titleId}
+            title={RECRUITMENT_PAGE_HEADING.title}
+            layout="compact"
+            backLink={
+              <div className={browseCompactBackLink} aria-hidden="true">
+                <Skeleton width={84} height={18} withA11y={false} />
+              </div>
+            }
+            titleAddon={<Skeleton width={26} height={23} withA11y={false} />}
+            actions={
+              <div aria-hidden="true">
+                <Skeleton
+                  variant="rectangle"
+                  width={114}
+                  height={40}
+                  withA11y={false}
+                />
+              </div>
+            }
+            summary={
+              <div aria-hidden="true">
+                <Skeleton width="72%" height={16} withA11y={false} />
+              </div>
+            }
+          />
         }
       >
         <RecruitmentListSkeleton compact />

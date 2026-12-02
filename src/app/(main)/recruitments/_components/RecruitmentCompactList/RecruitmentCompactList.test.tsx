@@ -71,11 +71,14 @@ describe('RecruitmentCompactList', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('募集の見出しでナビゲーションをラベル付けし、適用中の条件を要約する', () => {
+  it('ナビゲーションに戻るリンク、見出しと総件数、絞り込み、条件の要約を表示する', () => {
     render(<RecruitmentCompactList {...defaultProps} />);
 
     const nav = within(screen.getByRole('navigation', { name: '募集' }));
+    expect(nav.getByRole('link', { name: '一覧に戻る' })).toBeVisible();
     expect(nav.getByRole('heading', { level: 2, name: '募集' })).toBeVisible();
+    expect(nav.getByText('2')).toBeVisible();
+    expect(nav.getByRole('button', { name: /^絞り込み/ })).toBeVisible();
     expect(
       nav.getByText('募集中・準備中 / 12月1日から / 開催日順'),
     ).toBeVisible();
@@ -97,6 +100,9 @@ describe('RecruitmentCompactList', () => {
     expect(activeLink).toHaveAccessibleName(/12月13日（日）/);
     expect(within(activeLink).getByText(selected.systemName)).toBeVisible();
     expect(within(activeLink).getByText('残り2席')).toBeVisible();
+    expect(activeLink).toHaveTextContent(
+      `${selected.systemName}月蝕の灯台守 新規PL募集残り2席`,
+    );
     const otherLink = screen.getByRole('link', { name: /最終列車の乗客名簿/ });
     expect(otherLink).not.toHaveAttribute('aria-current');
   });

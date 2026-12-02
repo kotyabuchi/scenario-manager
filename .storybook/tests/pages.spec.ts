@@ -13,13 +13,23 @@ for (const viewport of [
   { width: 1920, height: 1080 },
   { width: 390, height: 844 },
 ]) {
-  for (const [id, heading] of [
-    ['pages-sessions-一覧--default', 'セッション'],
-    ['pages-sessions-履歴--default', 'セッション履歴'],
-    ['pages-recruitments-一覧--default', '募集'],
-    ['pages-sessions-詳細--default', '深淵の呼び声 - 第1回セッション'],
-    ['pages-recruitments-詳細--default', '深淵の呼び声 - 第1回セッション'],
-  ]) {
+  for (const [id, heading, fontSize, fontWeight] of [
+    ['pages-sessions-一覧--default', 'セッション', '26px', '600'],
+    ['pages-sessions-履歴--default', 'セッション履歴', null, null],
+    ['pages-recruitments-一覧--default', '募集', '26px', '600'],
+    [
+      'pages-sessions-詳細--default',
+      '深淵の呼び声 - 第1回セッション',
+      '32px',
+      '700',
+    ],
+    [
+      'pages-recruitments-詳細--default',
+      '深淵の呼び声 - 第1回セッション',
+      '32px',
+      '700',
+    ],
+  ] as const) {
     test(`${id} ${viewport.width}pxでアプリの枠を含めて表示できる`, async ({
       page,
     }) => {
@@ -29,10 +39,17 @@ for (const viewport of [
         if (/\/auth\/v1|\/rest\/v1/.test(request.url()))
           dataRequests.push(request.url());
       });
-      await openPageStory(page, id ?? '');
-      await expect(
-        page.getByRole('heading', { name: heading, level: 1, exact: true }),
-      ).toBeVisible();
+      await openPageStory(page, id);
+      const title = page.getByRole('heading', {
+        name: heading,
+        level: 1,
+        exact: true,
+      });
+      await expect(title).toBeVisible();
+      if (fontSize && fontWeight) {
+        await expect(title).toHaveCSS('font-size', fontSize);
+        await expect(title).toHaveCSS('font-weight', fontWeight);
+      }
       const sideMenu = page.getByRole('complementary', {
         name: 'メインナビゲーション',
       });
@@ -234,6 +251,12 @@ test('フィードバックのゲストStoryは共有ナビも未ログインに
 }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await openPageStory(page, 'pages-feedback-詳細--as-guest');
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toHaveCSS('font-size', '32px');
+  await expect(title).toHaveCSS('font-weight', '700');
+  const comments = page.getByRole('heading', { level: 2, name: 'コメント' });
+  await expect(comments).toHaveCSS('font-size', '20px');
+  await expect(comments).toHaveCSS('font-weight', '600');
   const menu = page.getByRole('complementary', {
     name: 'メインナビゲーション',
   });
@@ -253,6 +276,12 @@ test('フィードバック全画面Storyは実際の検索・カテゴリ・新
       apiRequests.push(request.url());
   });
   await openPageStory(page, 'pages-feedback-一覧--default');
+  const title = page.getByRole('heading', {
+    level: 1,
+    name: 'みんなのフィードバック',
+  });
+  await expect(title).toHaveCSS('font-size', '26px');
+  await expect(title).toHaveCSS('font-weight', '600');
   const search = page.getByRole('searchbox', { name: 'フィードバックを検索' });
   const results = page.getByRole('region', {
     name: 'みんなのフィードバック',
@@ -285,8 +314,6 @@ for (const viewport of [
       level: 1,
       exact: true,
     });
-    await expect(title).toHaveCSS('font-size', '16px');
-    await expect(title).toHaveCSS('font-weight', '600');
     const header = page.locator('header').filter({ has: title });
     await expect(
       header.getByRole('combobox', { name: '各グループ内の並び替え' }),

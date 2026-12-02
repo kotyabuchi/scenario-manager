@@ -29,7 +29,15 @@ test('PCでは一覧と詳細が独立してスクロールし、詳細の目次
     .getByRole('navigation', { name: '目次' })
     .getByRole('link', { name: '参加者' });
 
-  await expect(list.locator('a[aria-current="page"]')).toHaveCount(1);
+  const compact = list.getByRole('navigation', { name: 'セッション' });
+  await expect(compact.getByRole('link', { name: '一覧に戻る' })).toBeVisible();
+  await expect(compact.getByRole('button', { name: '絞り込み' })).toBeVisible();
+  await expect(compact.getByText('すべて', { exact: true })).toBeVisible();
+  const currentRow = list.locator('a[aria-current="page"]');
+  await expect(currentRow).toHaveCount(1);
+  await expect(currentRow).toHaveAccessibleDescription(
+    /クトゥルフ神話TRPG.*20:00〜 ・ 主催 ・ GM/,
+  );
   await expect(listViewport).toHaveCSS('overflow-y', 'auto');
   await expect(detailViewport).toHaveCSS('overflow-y', 'auto');
   await expect(participants).toBeInViewport();
@@ -56,6 +64,10 @@ test('PCでは一覧と詳細が独立してスクロールし、詳細の目次
     'grid-template-columns',
     /^\d+(?:\.\d+)?px \d+(?:\.\d+)?px$/,
   );
+  const avatar = participantList.getByTestId('avatar').first();
+  await expect(avatar).toHaveCSS('width', '40px');
+  await expect(avatar).toHaveCSS('height', '40px');
+  await expect(avatar).toHaveAttribute('data-shape', 'circle');
   await expect(listViewport).toHaveJSProperty('scrollTop', listTop);
   expect(await page.evaluate(() => window.scrollY)).toBe(pageTop);
 });

@@ -193,6 +193,10 @@ test.describe('セッション一覧と詳細のルーティング', () => {
       name: '一覧に戻る',
       exact: true,
     });
+    const compact = listPane.getByRole('navigation', { name: 'セッション' });
+    await expect(
+      compact.getByRole('combobox', { name: '表示の切り替え' }),
+    ).toHaveText(/募集中/);
     await expect(
       detailPane.getByRole('link', { name: '一覧に戻る', exact: true }),
     ).toHaveCount(0);

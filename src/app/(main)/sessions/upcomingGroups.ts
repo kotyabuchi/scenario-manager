@@ -5,6 +5,13 @@ export const UPCOMING_GROUPS = [
   'recruiting',
 ] as const;
 
+export const UPCOMING_GROUP_LABELS = {
+  all: 'すべて',
+  scheduled: '参加予定',
+  adjusting: '日程調整',
+  recruiting: '募集中',
+} as const satisfies Record<(typeof UPCOMING_GROUPS)[number], string>;
+
 export const UPCOMING_LIST_GROUPS = [
   ...UPCOMING_GROUPS,
   'unscheduled',
@@ -24,6 +31,7 @@ export const getUpcomingGroupVisibility = (
 
 export const getUpcomingSectionTitle = (
   group: Exclude<UpcomingListGroup, 'all'>,
-) => (group === 'scheduled' ? '参加予定' : '日程調整・募集中');
+) =>
+  group === 'scheduled' ? UPCOMING_GROUP_LABELS.scheduled : '日程調整・募集中';
 
 export type { UpcomingListGroup };

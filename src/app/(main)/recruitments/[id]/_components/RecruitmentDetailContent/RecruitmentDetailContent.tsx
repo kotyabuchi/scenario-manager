@@ -13,7 +13,7 @@ import * as styles from './styles';
 import { SessionDetailBackLink } from '@/app/(main)/sessions/[id]/_components/SessionDetailBackLink';
 import {
   BrowsePanel,
-  BrowsePanelHeader,
+  browseDetailTitle,
 } from '@/components/blocks/BrowsePanel';
 import { ParticipantRoleBadge } from '@/components/blocks/ParticipantRoleBadge';
 import { SectionToc } from '@/components/blocks/SectionToc';
@@ -92,7 +92,7 @@ export const RecruitmentDetailContent = ({
               ) : null}
               {isPending ? <Badge variant="neutral">申請中</Badge> : null}
             </div>
-            <h1 className={styles.intro_title}>{session.sessionName}</h1>
+            <h1 className={browseDetailTitle}>{session.sessionName}</h1>
             <div className={styles.intro_metadata}>
               {keeper && keeperName ? (
                 <Link
@@ -148,11 +148,9 @@ export const RecruitmentDetailContent = ({
             aria-labelledby={`${about.id}-title`}
             className={styles.section}
           >
-            <BrowsePanelHeader
-              id={`${about.id}-title`}
-              layout="detail"
-              title={about.label}
-            />
+            <h2 id={`${about.id}-title`} className={styles.srOnly}>
+              {about.label}
+            </h2>
             <Card
               asChild
               radius="md"

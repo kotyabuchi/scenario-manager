@@ -17,6 +17,7 @@ const members: ScheduleMember[] = [
   {
     userId: 'host',
     userName: '佐藤',
+    image: '/storybook/avatar-haruka.jpg',
     participantType: 'KEEPER',
     isHost: true,
     isCurrentUser: false,

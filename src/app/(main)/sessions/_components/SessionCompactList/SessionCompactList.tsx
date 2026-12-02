@@ -13,15 +13,21 @@ import {
   serializeUpcomingSearchParams,
   upcomingSearchParamsParsers,
 } from '../../searchParams';
-import { getUpcomingGroupVisibility } from '../../upcomingGroups';
+import {
+  getUpcomingGroupVisibility,
+  UPCOMING_GROUP_LABELS,
+  UPCOMING_GROUPS,
+} from '../../upcomingGroups';
 import { SessionCompactGroup } from './SessionCompactGroup';
 import * as styles from './styles';
 
 import {
   BrowsePanel,
   BrowsePanelHeader,
+  browseCompactBackLink,
 } from '@/components/blocks/BrowsePanel';
 import { Badge } from '@/components/elements/badge';
+import { Select } from '@/components/elements/select/select';
 import { underlineLabel } from '@/styles/interaction';
 
 type SessionCompactListProps = {
@@ -37,7 +43,11 @@ export const SessionCompactList = ({
   fetcher,
 }: SessionCompactListProps) => {
   const titleId = useId();
-  const [params] = useQueryStates(upcomingSearchParamsParsers);
+  const [params, setParams] = useQueryStates(upcomingSearchParamsParsers, {
+    history: 'push',
+    scroll: false,
+    shallow: true,
+  });
   const { group, upcomingSort } = params;
   const { showScheduled, unscheduledGroup } = getUpcomingGroupVisibility(group);
   const listQuery = toListQuery(
@@ -75,30 +85,46 @@ export const SessionCompactList = ({
       layout="compact"
       aria-labelledby={titleId}
       fixedHeader={
-        <div className={styles.compactList_header}>
-          <Link
-            href={buildSessionListHref('/sessions', listQuery)}
-            className={styles.compactList_backLink}
-          >
-            <ArrowLeft size={16} aria-hidden="true" />
-            <span className={underlineLabel}>一覧に戻る</span>
-          </Link>
-          <BrowsePanelHeader
-            id={titleId}
-            title="セッション"
-            layout="compact"
-            titleAddon={
-              isNil(totalCount) ? null : (
-                <>
-                  <Badge size="sm" variant="muted" aria-hidden="true">
-                    {totalCount}
-                  </Badge>
-                  <span className={styles.srOnly}>{totalCount}件</span>
-                </>
-              )
-            }
-          />
-        </div>
+        <BrowsePanelHeader
+          id={titleId}
+          title="セッション"
+          layout="compact"
+          backLink={
+            <Link
+              href={buildSessionListHref('/sessions', listQuery)}
+              className={browseCompactBackLink}
+            >
+              <ArrowLeft size={18} aria-hidden="true" />
+              <span className={underlineLabel}>一覧に戻る</span>
+            </Link>
+          }
+          titleAddon={
+            isNil(totalCount) ? null : (
+              <>
+                <Badge size="sm" variant="muted" aria-hidden="true">
+                  {totalCount}
+                </Badge>
+                <span className={styles.srOnly}>{totalCount}件</span>
+              </>
+            )
+          }
+          actions={
+            // 選ぶものが少ないので、シートを開かずにその場で切り替える
+            <Select
+              items={UPCOMING_GROUPS.map((value) => ({
+                value,
+                label: UPCOMING_GROUP_LABELS[value],
+              }))}
+              value={[group]}
+              onValueChange={({ value: [next] }) => {
+                const option = UPCOMING_GROUPS.find((item) => item === next);
+                if (!isNil(option)) void setParams({ group: option });
+              }}
+              variant="minimal"
+              aria-label="表示の切り替え"
+            />
+          }
+        />
       }
     >
       <div className={styles.compactList_groups}>

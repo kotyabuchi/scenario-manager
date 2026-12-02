@@ -13,11 +13,15 @@ const meta = {
   argTypes: {
     size: {
       control: 'select',
-      options: ['xs', 'sm', 'md', 'lg', 'xl'],
+      options: ['xs', 'sm', 'md', 'md-plus', 'lg', 'xl'],
     },
     shape: {
       control: 'select',
       options: ['circle', 'square'],
+    },
+    tone: {
+      control: 'select',
+      options: ['primary', 'neutral'],
     },
   },
 } satisfies Meta<typeof Avatar>;

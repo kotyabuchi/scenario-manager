@@ -1,4 +1,5 @@
-import { css, cva } from '@/styled-system/css';
+import { browseDetailSectionTitle } from '@/components/blocks/BrowsePanel';
+import { css, cva, cx } from '@/styled-system/css';
 
 export const detail_intro = css({ display: 'grid', gap: '4', minW: '0' });
 
@@ -56,14 +57,6 @@ export const detailHeader_category = css({
   fontWeight: 'semibold',
 });
 
-export const detailHeader_title = css({
-  color: 'text.title',
-  fontSize: { base: '2xl', md: '3xl' },
-  fontWeight: 'bold',
-  lineHeight: 'snug',
-  overflowWrap: 'anywhere',
-});
-
 export const detailHeader_metadata = css({
   display: 'flex',
   alignItems: 'baseline',
@@ -85,14 +78,15 @@ export const mergedFeedbacks = css({
   overflowWrap: 'anywhere',
 });
 
-export const mergedFeedbacks_heading = css({
-  display: 'flex',
-  alignItems: 'center',
-  flexWrap: 'wrap',
-  gap: '2',
-  fontWeight: 'semibold',
-  color: 'text.title',
-});
+export const mergedFeedbacks_heading = cx(
+  browseDetailSectionTitle,
+  css({
+    display: 'flex',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: '2',
+  }),
+);
 
 export const mergedFeedbacks_list = css({
   display: 'grid',

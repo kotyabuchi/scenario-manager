@@ -39,12 +39,9 @@ const item = cva({
     fontSize: 'xs',
     color: 'text.body',
     whiteSpace: 'nowrap',
-    borderWidth: 'hairline',
-    borderStyle: 'solid',
-    borderColor: 'transparent',
     borderRadius: 'lg-plus',
     bg: 'transparent',
-    transitionProperty: '[background-color, border-color]',
+    transitionProperty: '[background-color]',
     transitionDuration: 'fast',
     transitionTimingFunction: 'default',
     // ホバー: 背景だけを変える（要素は動かさない）。ラベルの下線は underlineLabel 側
@@ -58,14 +55,21 @@ const item = cva({
   },
   variants: {
     orientation: {
-      vertical: { display: 'block', px: '3', py: '2' },
-      horizontal: { px: '2.5', py: '2', flexShrink: '0' },
+      vertical: {
+        display: 'block',
+        px: '3',
+        py: '2',
+      },
+      horizontal: {
+        px: '2.5',
+        py: '2',
+        flexShrink: '0',
+      },
     },
     active: {
-      // 選択中: 明るい面＋境界線（斜線は hatchSelected をコンポーネント側で重ねる）
+      // 選択中は明るい面と斜線で現在地を示す。
       true: {
         bg: 'bg.card',
-        borderColor: 'border.paper',
         color: 'text.title',
         fontWeight: 'semibold',
         _hover: { bg: 'bg.card' },

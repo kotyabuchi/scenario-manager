@@ -12,11 +12,6 @@ export const card_container = cx(
     pe: '5',
     color: 'text.body',
     _focusVisibleWithin: { outline: 'focusRing', outlineOffset: '0.5' },
-    '&:has(a[aria-current="page"])': {
-      bg: 'primary.subtleHover',
-      borderColor: 'border.focus',
-      _hover: { bg: 'primary.subtleHover', borderColor: 'border.focus' },
-    },
   }),
 );
 

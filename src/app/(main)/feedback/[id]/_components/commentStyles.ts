@@ -12,12 +12,6 @@ export const commentSection_header = css({
   gap: '2',
 });
 
-export const commentSection_title = css({
-  fontSize: 'md',
-  fontWeight: 'semibold',
-  color: 'text.title',
-});
-
 export const commentSection_help = css({
   fontSize: 'xs',
   color: 'text.secondary',

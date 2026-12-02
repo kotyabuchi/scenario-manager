@@ -6,8 +6,11 @@ import {
   getSessionCardRoles,
   getSessionCardTitle,
 } from '../../sessionCardLabels';
-import * as styles from './styles';
 
+import {
+  BrowseCompactRowContent,
+  browseCompactRow,
+} from '@/components/blocks/BrowsePanel';
 import { getParticipantRoleLabel } from '@/components/blocks/ParticipantRoleBadge/labels';
 import { DateBlock } from '@/components/elements/DateBlock';
 import { SessionPhases } from '@/db/enum';
@@ -38,6 +41,7 @@ export const SessionCompactRow = ({
   ref,
 }: SessionCompactRowProps) => {
   const titleId = useId();
+  const systemId = useId();
   const dateId = useId();
   const detailsId = useId();
   const [schedule] = toSessionSchedule(
@@ -51,7 +55,9 @@ export const SessionCompactRow = ({
       ? `${schedule.startTime}〜`
       : '';
   const roles = getSessionCardRoles(session);
+  const systemName = session.scenario?.system?.name || 'システム未設定';
   const hasDetails = Boolean(status) || roles.length > 0;
+  const descriptionIds = `${systemId} ${dateId}`;
 
   return (
     <Link
@@ -59,32 +65,37 @@ export const SessionCompactRow = ({
       href={`/sessions/${session.gameSessionId}${listQuery}` as Route}
       prefetch={false}
       aria-labelledby={titleId}
-      aria-describedby={hasDetails ? `${dateId} ${detailsId}` : dateId}
+      aria-describedby={
+        hasDetails ? `${descriptionIds} ${detailsId}` : descriptionIds
+      }
       aria-current={isSelected ? 'page' : undefined}
-      className={styles.compactRow_link}
+      className={browseCompactRow}
     >
-      <DateBlock
-        id={dateId}
-        date={schedule?.date}
-        size="small"
-        isHighlighted={isSelected}
+      <BrowseCompactRowContent
+        leading={
+          <DateBlock
+            id={dateId}
+            date={schedule?.date}
+            size="small"
+            isHighlighted={isSelected}
+          />
+        }
+        eyebrow={<span id={systemId}>{systemName}</span>}
+        title={<span id={titleId}>{getSessionCardTitle(session)}</span>}
+        summary={
+          hasDetails ? (
+            <span id={detailsId}>
+              {status}
+              {roles.map((role, index) => (
+                <Fragment key={role}>
+                  {status || index > 0 ? ' ・ ' : null}
+                  <span>{getParticipantRoleLabel(role)}</span>
+                </Fragment>
+              ))}
+            </span>
+          ) : null
+        }
       />
-      <span className={styles.compactRow_content}>
-        <span id={titleId} className={styles.compactRow_title}>
-          {getSessionCardTitle(session)}
-        </span>
-        {hasDetails ? (
-          <span id={detailsId} className={styles.compactRow_details}>
-            {status}
-            {roles.map((role, index) => (
-              <Fragment key={role}>
-                {status || index > 0 ? ' ・ ' : null}
-                <span>{getParticipantRoleLabel(role)}</span>
-              </Fragment>
-            ))}
-          </span>
-        ) : null}
-      </span>
     </Link>
   );
 };

@@ -1,4 +1,6 @@
-import { css, cva, cx } from '@/styled-system/css';
+import { css, cva } from '@/styled-system/css';
+
+export const srOnly = css({ srOnly: true });
 
 export const article = css({ color: 'text.body' });
 
@@ -126,7 +128,10 @@ export const section = css({
 
 export const description = css({
   display: 'block',
-  p: { base: '4', sm: '5' },
+  p: {
+    base: '4',
+    sm: '5',
+  },
   lineHeight: 'relaxed',
   overflowWrap: 'anywhere',
   whiteSpace: 'pre-wrap',
@@ -134,54 +139,12 @@ export const description = css({
 
 export const members_list = css({
   display: 'grid',
-  gridTemplateColumns: '[repeat(auto-fit, minmax(min(100%, 12rem), 1fr))]',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  '@container browse-panel-detail (min-width: 620px)': {
+    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+  },
   gap: '3',
   listStyleType: 'disc',
-});
-
-const dashedBorder = {
-  borderWidth: 'hairline',
-  borderStyle: 'dashed',
-  borderColor: 'border.subtle',
-} as const;
-
-export const members_card = css({
-  display: 'flex',
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: '3',
-  minW: '0',
-});
-
-export const members_roles = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: '1',
-});
-
-export const members_emptyCard = cx(
-  members_card,
-  css({
-    ...dashedBorder,
-    p: '4',
-    borderRadius: '3xl-minus',
-    color: 'text.secondary',
-    fontSize: 'sm',
-  }),
-);
-
-export const members_name = css({
-  flex: '1',
-  minW: '0',
-  fontWeight: 'semibold',
-  overflowWrap: 'anywhere',
-});
-
-export const members_emptyAvatar = css({
-  ...dashedBorder,
-  flexShrink: '0',
-  boxSize: '10',
-  borderRadius: 'full',
 });
 
 export const steps_list = css({
@@ -191,7 +154,17 @@ export const steps_list = css({
   listStyleType: 'decimal',
 });
 
-export const steps_card = css({ flexDirection: 'row', gap: '2.5' });
+export const steps_card = css({ gap: '2' });
+
+export const steps_header = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '2.5',
+  color: 'text.title',
+  fontSize: 'sm',
+  lineHeight: 'relaxed',
+  '& > strong': { fontWeight: 'semibold' },
+});
 
 export const steps_number = cva({
   base: {
@@ -213,14 +186,9 @@ export const steps_number = cva({
 });
 
 export const steps_copy = css({
-  display: 'grid',
-  alignContent: 'start',
-  gap: '1',
   color: 'text.secondary',
   fontSize: 'sm',
   lineHeight: 'relaxed',
-  '& > strong': { color: 'text.title', fontWeight: 'semibold' },
 });
 
 export const skeleton_stepMarker = css({ flexShrink: '0' });
-export const skeleton_stepCopy = cx(steps_copy, css({ flex: '1', minW: '0' }));

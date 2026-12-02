@@ -101,7 +101,11 @@ const mockScheduleQueries = (includeUnsubmitted = true) => {
     game_schedule_time_blocks: [],
     users: [
       { user_id: 'host', user_name: '主催者' },
-      { user_id: 'player', user_name: 'プレイヤー' },
+      {
+        user_id: 'player',
+        user_name: 'プレイヤー',
+        image: '/storybook/avatar-haruka.jpg',
+      },
       { user_id: 'spectator', user_name: '観戦者' },
       { user_id: 'unsubmitted', user_name: '未提出者' },
       { user_id: 'pending', user_name: '申請中' },
@@ -144,8 +148,17 @@ describe('スケジュールの提出画面のデータ取得', () => {
             isCurrentUser: true,
             hasSubmitted: true,
           },
-          { userId: 'player', hasSubmitted: true },
-          { userId: 'spectator', hasSubmitted: true, isRequired: false },
+          {
+            userId: 'player',
+            hasSubmitted: true,
+            image: '/storybook/avatar-haruka.jpg',
+          },
+          {
+            userId: 'spectator',
+            hasSubmitted: true,
+            isRequired: false,
+            image: null,
+          },
           {
             userId: 'unsubmitted',
             userName: '未提出者',

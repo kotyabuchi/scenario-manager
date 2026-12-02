@@ -33,6 +33,8 @@ const mockParticipants = [
     user: createUser({
       userId: '01HKEEPER00000000000000001',
       userName: 'GM太郎',
+      nickname: 'GM太郎',
+      image: '/storybook/avatar-haruka.jpg',
     }),
   }),
   createParticipant({
@@ -42,6 +44,7 @@ const mockParticipants = [
     user: createUser({
       userId: '01HPLAYER000000000000000001',
       userName: 'プレイヤーA',
+      nickname: 'プレイヤーA',
     }),
   }),
   createParticipant({
@@ -51,6 +54,7 @@ const mockParticipants = [
     user: createUser({
       userId: '01HPLAYER000000000000000002',
       userName: 'プレイヤーB',
+      nickname: 'プレイヤーB',
     }),
   }),
 ];

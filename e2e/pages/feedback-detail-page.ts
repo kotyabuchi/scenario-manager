@@ -20,7 +20,7 @@ export class FeedbackDetailPage extends BasePage {
       exact: true,
     });
     this.backLink = page
-      .getByRole('link', { name: '一覧へ', exact: true })
+      .getByRole('link', { name: '一覧に戻る', exact: true })
       .filter({ visible: true });
     this.heading = detail.getByRole('heading', { level: 1 });
     this.voteButton = detail.getByRole('button', {

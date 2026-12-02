@@ -4,13 +4,13 @@ import { useId } from 'react';
 
 import { FEEDBACK_PAGE_HEADING } from './FeedbackBrowse/feedbackPageHeading';
 import * as browseStyles from './FeedbackBrowse/styles';
-import * as compactStyles from './FeedbackCompactList/styles';
 import * as filterStyles from './FeedbackFilters/styles';
 import { FeedbackListSkeleton } from './FeedbackListSkeleton';
 
 import {
   BrowsePanel,
   BrowsePanelHeader,
+  browseCompactBackLink,
 } from '@/components/blocks/BrowsePanel';
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { Skeleton } from '@/components/elements/skeleton';
@@ -28,21 +28,32 @@ export const FeedbackBrowseSkeleton = () => {
         layout="compact"
         aria-labelledby={titleId}
         fixedHeader={
-          <div className={compactStyles.header}>
-            <BrowsePanelHeader
-              id={titleId}
-              title="フィードバック"
-              layout="compact"
-              actions={
-                <div className={compactStyles.backLink} aria-hidden="true">
-                  <Skeleton width={56} height={16} withA11y={false} />
-                </div>
-              }
-            />
-            <div aria-hidden="true">
-              <Skeleton width="72%" height={16} withA11y={false} />
-            </div>
-          </div>
+          <BrowsePanelHeader
+            id={titleId}
+            title="フィードバック"
+            layout="compact"
+            backLink={
+              <div className={browseCompactBackLink} aria-hidden="true">
+                <Skeleton width={84} height={18} withA11y={false} />
+              </div>
+            }
+            titleAddon={<Skeleton width={26} height={23} withA11y={false} />}
+            actions={
+              <div aria-hidden="true">
+                <Skeleton
+                  variant="rectangle"
+                  width={114}
+                  height={40}
+                  withA11y={false}
+                />
+              </div>
+            }
+            summary={
+              <div aria-hidden="true">
+                <Skeleton width="72%" height={16} withA11y={false} />
+              </div>
+            }
+          />
         }
       >
         <FeedbackListSkeleton compact />

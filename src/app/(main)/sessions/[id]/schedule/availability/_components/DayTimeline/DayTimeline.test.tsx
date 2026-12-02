@@ -73,7 +73,10 @@ describe('DayTimeline', () => {
   it('観戦者の行名と帯の読み上げで観戦の表記を揃える', () => {
     render(<WithSpectator />);
 
-    expect(screen.getByText('鈴木')).toHaveTextContent('鈴木 観戦');
+    // 行名は名前の文字と観戦のチップを並べた要素
+    expect(screen.getByText('鈴木').parentElement).toHaveTextContent(
+      '鈴木 観戦',
+    );
     expect(
       screen.getByRole('img', { name: '鈴木 観戦 18:00から20:00' }),
     ).toBeInTheDocument();

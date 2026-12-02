@@ -108,9 +108,13 @@ test.describe('セッションフロー', () => {
     test('参加者セクションが表示される', async ({ page }) => {
       // 作成者が参加者として表示される
       const detailPage = new SessionDetailPage(page);
-      const roles = detailPage.participantsSection.getByTestId('badge');
+      const hostCard = detailPage.participantsSection
+        .getByRole('listitem')
+        .filter({ has: page.getByText('主催', { exact: true }) });
+      const roles = hostCard.getByTestId('badge');
       await expect(roles.filter({ hasText: /^主催$/ })).toBeVisible();
       await expect(roles.filter({ hasText: /^GM$/ })).toBeVisible();
+      await expect(hostCard.getByTestId('avatar')).toHaveCSS('width', '40px');
     });
 
     test('GMメモセクションが表示される', async ({ page }) => {

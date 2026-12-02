@@ -78,6 +78,7 @@ for (const { width, height, opensSheet } of [
     await openStory(page, 'pages-recruitments-一覧--default');
     const cards = page.getByRole('article');
     await expect(cards).toHaveCount(4);
+    await expect(cards.first()).toHaveCSS('border-width', '0px');
     const detailLink = page.getByRole('link', {
       name: '星降る夜の約束',
       exact: true,
@@ -130,11 +131,18 @@ for (const { width, height, opensSheet } of [
       exact: true,
     });
     const toc = aside.getByRole('navigation', { name: '目次', exact: true });
-    const about = page.getByRole('heading', {
+    const about = page.getByRole('region', {
+      name: '募集文',
+      exact: true,
+    });
+    const aboutHeading = about.getByRole('heading', {
       name: '募集文',
       level: 2,
       exact: true,
     });
+    await expect(aboutHeading).toHaveCSS('position', 'absolute');
+    await expect(aboutHeading).toHaveCSS('width', '1px');
+    await expect(about.getByRole('paragraph')).toHaveCSS('border-width', '0px');
     const apply = aside.getByRole('button', {
       name: 'プレイヤーとして申請する',
       exact: true,
@@ -164,6 +172,39 @@ for (const { width, height, opensSheet } of [
     await expect(
       page.getByRole('heading', { name: 'GMメモ', exact: true }),
     ).toHaveCount(0);
+  });
+
+  test(`番号とステップ名の下に説明を表示する ${viewport.width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await openStory(page, 'pages-recruitments-詳細--default');
+    const steps = page
+      .getByRole('region', { name: '参加までの流れ' })
+      .getByRole('listitem');
+    await expect(steps).toHaveCount(3);
+
+    for (const [index, title] of [
+      '参加を申請',
+      'GMが承認',
+      'セッションの準備',
+    ].entries()) {
+      const step = steps.nth(index);
+      const [numberBox, titleBox, descriptionBox] = await Promise.all([
+        step.getByText(String(index + 1), { exact: true }).boundingBox(),
+        step.getByText(title, { exact: true }).boundingBox(),
+        step.getByRole('paragraph').boundingBox(),
+      ]);
+      if (!numberBox || !titleBox || !descriptionBox)
+        throw new Error('ステップが表示されていません');
+      expect(titleBox.x).toBeGreaterThanOrEqual(numberBox.x + numberBox.width);
+      expect(titleBox.y).toBeLessThan(numberBox.y + numberBox.height);
+      expect(titleBox.y + titleBox.height).toBeGreaterThan(numberBox.y);
+      expect(descriptionBox.x).toBe(numberBox.x);
+      expect(descriptionBox.y).toBeGreaterThanOrEqual(
+        Math.max(numberBox.y + numberBox.height, titleBox.y + titleBox.height),
+      );
+    }
   });
 }
 
@@ -228,6 +269,15 @@ for (const width of [390, 1920]) {
       await expect(detailViewport).toHaveJSProperty('scrollTop', 0);
     }
     await expect(participants).toHaveAttribute('aria-current', 'location');
+
+    const about = detail.getByRole('region', { name: '募集文', exact: true });
+    const aboutLink = detail
+      .getByRole('navigation', { name: '目次' })
+      .getByRole('link', { name: '募集文', exact: true });
+    await expect(aboutLink).toHaveAttribute('href', '#recruitment-about');
+    await aboutLink.click();
+    await expect(about).toBeInViewport();
+    await expect(aboutLink).toHaveAttribute('aria-current', 'location');
   });
 }
 

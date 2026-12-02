@@ -3,7 +3,10 @@ import { css } from '@/styled-system/css';
 export const card = css({
   display: 'grid',
   gap: '4',
-  p: { base: '4', sm: '5.5' },
+  p: {
+    base: '4',
+    sm: '5.5',
+  },
   color: 'text.body',
 });
 

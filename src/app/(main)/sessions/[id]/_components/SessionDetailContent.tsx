@@ -19,6 +19,7 @@ import { SessionStats } from './SessionStats';
 import { TimelineSection } from './TimelineSection';
 import { ToolsSection } from './ToolsSection';
 
+import { browseDetailTitle } from '@/components/blocks/BrowsePanel';
 import { BrowsePanelToc } from '@/components/blocks/BrowsePanel/BrowsePanelToc';
 import { SectionToc } from '@/components/blocks/SectionToc';
 import { SessionPhaseBadge } from '@/components/blocks/SessionPhaseBadge';
@@ -129,7 +130,7 @@ export const SessionDetailContent = ({
                 {session.scenario.system.name}
               </p>
             )}
-            <h1 ref={titleRef} tabIndex={-1} className={styles.detailTitle}>
+            <h1 ref={titleRef} tabIndex={-1} className={browseDetailTitle}>
               {optimisticTitle}
             </h1>
             <div className={styles.detailChips}>

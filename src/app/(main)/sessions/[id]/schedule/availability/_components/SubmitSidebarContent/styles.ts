@@ -7,39 +7,8 @@ export const sidebar = css({
 
 export const memberList = css({
   display: 'grid',
-  gap: '4',
-});
-
-export const member = css({
-  display: 'grid',
-  gap: '2',
-});
-
-export const divider = css({
-  borderColor: 'border.subtle',
-  mb: '2',
-});
-
-export const memberHeader = css({
-  display: 'flex',
-  alignItems: 'center',
   gap: '2.5',
-});
-
-export const memberName = css({
-  flex: '1',
-  minW: '0',
-  overflowWrap: 'anywhere',
-  fontSize: 'sm',
-  fontWeight: 'semibold',
-  color: 'text.title',
-});
-
-export const memberRoles = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  justifyContent: 'end',
-  gap: '1',
+  listStyleType: 'disc',
 });
 
 export const chips = css({

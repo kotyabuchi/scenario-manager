@@ -20,8 +20,11 @@ import { ScenarioListRow } from './ScenarioListRow';
 import * as styles from './styles';
 
 import {
+  BrowseCompactRowContent,
   BrowsePanel,
   BrowsePanelHeader,
+  browseCompactBackLink,
+  browseCompactRow,
 } from '@/components/blocks/BrowsePanel';
 import { SearchQueryLengthAlert } from '@/components/blocks/SearchQueryLengthAlert';
 import { Badge } from '@/components/elements/badge';
@@ -110,6 +113,8 @@ export const ScenarioCompactPane = ({
 
   const chips = getActiveFilterChips(draftState.committed, systems, tags);
   const chipKeys = chips.map((chip) => chip.key).join('|');
+  const keyword = draftState.committed.q.trim();
+  const keywordSummary = keyword ? `検索語「${keyword}」` : '条件なし';
   const queryLengthAlert = (
     <SearchQueryLengthAlert failureId={draftState.queryLengthErrorId} />
   );
@@ -174,14 +179,18 @@ export const ScenarioCompactPane = ({
         aria-busy={isFetching && !isLoading && !searchStatus}
         fixedHeader={
           <div className={styles.head}>
-            <Link href={listHref as Route} className={styles.backLinkClassName}>
-              <ArrowLeft size={16} aria-hidden="true" />
-              <span className={underlineLabel}>一覧に戻る</span>
-            </Link>
-
             <BrowsePanelHeader
               layout="compact"
               title="シナリオ"
+              backLink={
+                <Link
+                  href={listHref as Route}
+                  className={browseCompactBackLink}
+                >
+                  <ArrowLeft size={18} aria-hidden="true" />
+                  <span className={underlineLabel}>一覧に戻る</span>
+                </Link>
+              }
               titleAddon={
                 <>
                   <Badge size="sm" variant="muted">
@@ -211,37 +220,40 @@ export const ScenarioCompactPane = ({
                   </Button>
                 </Dialog.Trigger>
               }
+              summary={
+                chips.length > 0 ? (
+                  <ul className={styles.chipList} aria-label="適用中の条件">
+                    {chips.map((chip, index) => (
+                      <li key={chip.key}>
+                        <button
+                          ref={(node) => {
+                            if (!node) return;
+                            chipButtonRefs.current.set(chip.key, node);
+                            return () => {
+                              chipButtonRefs.current.delete(chip.key);
+                            };
+                          }}
+                          type="button"
+                          className={styles.chip({
+                            isExcluded: chip.isExcluded ?? false,
+                          })}
+                          aria-label={`条件「${chip.label}」を外す`}
+                          onClick={() => handleRemoveChip(index)}
+                        >
+                          {chip.isExcluded ? (
+                            <Minus size={12} weight="bold" aria-hidden="true" />
+                          ) : null}
+                          {chip.label}
+                          <X size={12} aria-hidden="true" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  keywordSummary
+                )
+              }
             />
-
-            {chips.length > 0 && (
-              <ul className={styles.chipList} aria-label="適用中の条件">
-                {chips.map((chip, index) => (
-                  <li key={chip.key}>
-                    <button
-                      ref={(node) => {
-                        if (!node) return;
-                        chipButtonRefs.current.set(chip.key, node);
-                        return () => {
-                          chipButtonRefs.current.delete(chip.key);
-                        };
-                      }}
-                      type="button"
-                      className={styles.chip({
-                        isExcluded: chip.isExcluded ?? false,
-                      })}
-                      aria-label={`条件「${chip.label}」を外す`}
-                      onClick={() => handleRemoveChip(index)}
-                    >
-                      {chip.isExcluded ? (
-                        <Minus size={12} weight="bold" aria-hidden="true" />
-                      ) : null}
-                      {chip.label}
-                      <X size={12} aria-hidden="true" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
 
             <ScenarioKeywordSearch
               systems={systems}
@@ -273,14 +285,20 @@ export const ScenarioCompactPane = ({
           <SkeletonStatus label="検索中">
             {Array.from({ length: SKELETON_ROW_COUNT }).map((_, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: 固定数のスケルトンのためインデックスキーで十分
-              <div key={i} className={styles.skeletonRow}>
-                <Skeleton
-                  variant="rectangle"
-                  width={48}
-                  height={48}
-                  withA11y={false}
+              <div key={i} className={browseCompactRow}>
+                <BrowseCompactRowContent
+                  leading={
+                    <Skeleton
+                      variant="rectangle"
+                      width={40}
+                      height={40}
+                      withA11y={false}
+                    />
+                  }
+                  eyebrow={<Skeleton width={68} height={12} withA11y={false} />}
+                  title={<Skeleton width="72%" height={18} withA11y={false} />}
+                  summary={<Skeleton width={84} height={14} withA11y={false} />}
                 />
-                <Skeleton width="60%" height={16} withA11y={false} />
               </div>
             ))}
           </SkeletonStatus>

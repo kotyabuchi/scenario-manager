@@ -28,7 +28,7 @@ test.describe('フィードバック詳細', () => {
     detailPage = new FeedbackDetailPage(page);
   });
 
-  test('「一覧へ」リンクが1件表示される', async () => {
+  test('「一覧に戻る」リンクが1件表示される', async () => {
     await expect(detailPage.backLink).toHaveCount(1);
     await expect(detailPage.backLink).toBeVisible();
   });
@@ -51,7 +51,7 @@ test.describe('フィードバック詳細', () => {
     await expect(detailPage.commentInput).toBeVisible();
   });
 
-  test('「一覧へ」リンクで一覧に戻れる', async ({ page }) => {
+  test('「一覧に戻る」リンクで一覧に戻れる', async ({ page }) => {
     await detailPage.backLink.click();
     await page.waitForLoadState('domcontentloaded');
     await expect(page).toHaveURL(/\/feedback$/);

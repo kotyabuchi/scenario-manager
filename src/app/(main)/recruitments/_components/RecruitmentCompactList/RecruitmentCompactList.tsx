@@ -17,7 +17,9 @@ import * as styles from './styles';
 import {
   BrowsePanel,
   BrowsePanelHeader,
+  browseCompactBackLink,
 } from '@/components/blocks/BrowsePanel';
+import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { underlineLabel } from '@/styles/interaction';
 
@@ -80,18 +82,26 @@ export const RecruitmentCompactList = ({
       layout="compact"
       aria-labelledby={titleId}
       fixedHeader={
-        <div className={styles.compactList_header}>
-          <Link
-            href={buildSessionListHref('/recruitments', listQuery)}
-            className={styles.compactList_backLink}
-          >
-            <ArrowLeft size={16} aria-hidden="true" />
-            <span className={underlineLabel}>一覧に戻る</span>
-          </Link>
+        <>
           <BrowsePanelHeader
             id={titleId}
             title="募集"
             layout="compact"
+            backLink={
+              <Link
+                href={buildSessionListHref('/recruitments', listQuery)}
+                className={browseCompactBackLink}
+              >
+                <ArrowLeft size={18} aria-hidden="true" />
+                <span className={underlineLabel}>一覧に戻る</span>
+              </Link>
+            }
+            titleAddon={
+              <Badge size="sm" variant="muted">
+                {totalCount}
+                <span className={styles.srOnly}>件</span>
+              </Badge>
+            }
             actions={
               <RecruitmentFilterSheet
                 {...filters}
@@ -102,12 +112,10 @@ export const RecruitmentCompactList = ({
                 queryLengthAlert={isSheetOpen ? queryLengthAlert : null}
               />
             }
+            summary={formatFilterSummary(values, systems, publicSort)}
           />
-          <p className={styles.compactList_summary}>
-            {formatFilterSummary(values, systems, publicSort)}
-          </p>
           {isSheetOpen ? null : queryLengthAlert}
-        </div>
+        </>
       }
     >
       {isInitialLoading ? (

@@ -147,7 +147,7 @@ export const getAvailabilityWorkspaceData = async (
     ];
     const { data: users, error: usersError } = await supabase
       .from('users')
-      .select('user_id, user_name')
+      .select('user_id, user_name, image')
       .in('user_id', userIds);
 
     if (usersError) {
@@ -156,6 +156,9 @@ export const getAvailabilityWorkspaceData = async (
     }
 
     const timeBlocks = allTimeBlocks ?? [];
+    const userImages = new Map(
+      (users ?? []).map((user) => [user.user_id, user.image]),
+    );
     const members = buildScheduleMembers({
       participants: confirmedParticipants,
       hostUserId: session.created_by_id,
@@ -164,7 +167,10 @@ export const getAvailabilityWorkspaceData = async (
       ),
       submittedUserIds: new Set(timeBlocks.map(({ user_id }) => user_id)),
       currentUserId,
-    });
+    }).map((member) => ({
+      ...member,
+      image: userImages.get(member.userId) ?? null,
+    }));
     const membersById = new Map(
       members.map((member) => [member.userId, member]),
     );

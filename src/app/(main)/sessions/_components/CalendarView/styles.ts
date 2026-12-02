@@ -1,8 +1,8 @@
 import { css, cva, cx } from '@/styled-system/css';
-import { sectionSurface } from '@/styles/sectionSurface';
+import { panelSectionSurface } from '@/styles/sectionSurface';
 
 export const calendarContainer = cx(
-  sectionSurface,
+  panelSectionSurface,
   css({
     overflow: 'hidden',
   }),

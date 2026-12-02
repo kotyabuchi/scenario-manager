@@ -1,5 +1,12 @@
 import '@testing-library/jest-dom/vitest';
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -16,6 +23,8 @@ import {
   createTestQueryClient,
 } from '@/__tests__/helpers/queryClient';
 import { TwoPaneStateContext } from '@/components/blocks/TwoPaneLayout';
+
+import type { UrlUpdateEvent } from 'nuqs/adapters/testing';
 
 const { usePathname } = vi.hoisted(() => ({ usePathname: vi.fn() }));
 vi.mock('next/navigation', async (importOriginal) => ({
@@ -48,6 +57,7 @@ const adjusting = createUpcomingSession({
 const pending = createUpcomingSession({
   gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAY',
   sessionName: '参加を申請した卓',
+  scenario: null,
   actionLabel: '承認待ち',
   myParticipantStatus: 'PENDING',
   myRole: 'PLAYER',
@@ -81,7 +91,7 @@ afterEach(() => {
 });
 
 describe('SessionCompactList', () => {
-  it('グループ・件数・選択中の行・日程と役割を表示する', async () => {
+  it('一覧に戻るリンク・区分名・件数・表示の切り替えと選択中の行を表示する', async () => {
     render(
       <SessionCompactList
         viewerId={viewerId}
@@ -99,6 +109,12 @@ describe('SessionCompactList', () => {
     expect(
       within(nav).getByRole('heading', { level: 2, name: 'セッション' }),
     ).toBeVisible();
+    expect(
+      within(nav).getByRole('link', { name: '一覧に戻る' }),
+    ).toHaveAttribute('href', '/sessions');
+    expect(
+      within(nav).getByRole('combobox', { name: '表示の切り替え' }),
+    ).toHaveTextContent('すべて');
     const scheduledRegion = within(nav).getByRole('region', {
       name: '参加予定',
     });
@@ -116,23 +132,31 @@ describe('SessionCompactList', () => {
     });
 
     expect(selected).toHaveAttribute('aria-current', 'page');
-    expect(selected).toHaveAccessibleDescription('11月8日（日） 13:00〜 ・ PL');
+    expect(selected).toHaveAccessibleDescription(
+      'クトゥルフ神話TRPG 11月8日（日） 13:00〜 ・ PL',
+    );
+    expect(selected).toHaveTextContent(
+      /クトゥルフ神話TRPG.*開催日が決まった卓.*13:00〜 ・ PL/,
+    );
     expect(within(selected).getByText('11月').closest('time')).toHaveAttribute(
       'datetime',
       '2026-11-08',
     );
     expect(within(selected).getByText('日')).toBeVisible();
     expect(await within(nav).findByText('4件')).toBeInTheDocument();
-    for (const [session, description] of [
-      [recruiting, '募集中 ・ 主催 ・ GM'],
-      [adjusting, 'スケジュール未提出 ・ PL'],
-      [pending, '申請中 ・ PL'],
+    for (const [session, system, description] of [
+      [recruiting, 'クトゥルフ神話TRPG', '募集中 ・ 主催 ・ GM'],
+      [adjusting, 'クトゥルフ神話TRPG', 'スケジュール未提出 ・ PL'],
+      [pending, 'システム未設定', '申請中 ・ PL'],
     ] as const) {
       const row = within(unscheduledRegion).getByRole('link', {
         name: session.sessionName,
       });
       expect(row).not.toHaveAttribute('aria-current');
-      expect(row).toHaveAccessibleDescription(`日程未定 ${description}`);
+      expect(row).toHaveAccessibleDescription(
+        `${system} 日程未定 ${description}`,
+      );
+      expect(within(row).getByText(system)).toBeVisible();
       if (session === recruiting) {
         expect(within(row).getByText('主催', { exact: true })).toBeVisible();
         expect(within(row).getByText('GM', { exact: true })).toBeVisible();
@@ -142,6 +166,54 @@ describe('SessionCompactList', () => {
         'true',
       );
     }
+  });
+
+  it('詳細の表示の切り替えでグループだけを変更し、件数と一覧へのリンクに反映する', async () => {
+    const user = userEvent.setup();
+    const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
+    render(
+      <SessionCompactList
+        viewerId={viewerId}
+        selectedSessionId={scheduled.gameSessionId}
+        fetcher={fetchUpcoming}
+      />,
+      {
+        wrapper: createQueryTestWrapper({
+          queryClient: createTestQueryClient(),
+          searchParams: '?upcomingSort=created_desc&group=scheduled',
+          onUrlUpdate,
+        }),
+      },
+    );
+
+    const groupSelect = screen.getByRole('combobox', {
+      name: '表示の切り替え',
+    });
+    expect(groupSelect).toHaveTextContent('参加予定');
+    await user.click(groupSelect);
+    await user.click(await screen.findByRole('option', { name: '募集中' }));
+
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledOnce());
+    const searchParams = onUrlUpdate.mock.lastCall?.[0].searchParams;
+    expect(searchParams?.get('group')).toBe('recruiting');
+    expect(searchParams?.get('upcomingSort')).toBe('created_desc');
+    const nav = await screen.findByRole('navigation', { name: 'セッション' });
+    expect(
+      within(nav).getByRole('link', { name: '一覧に戻る' }),
+    ).toHaveAttribute(
+      'href',
+      '/sessions?upcomingSort=created_desc&group=recruiting',
+    );
+    expect(
+      within(nav).getByRole('combobox', { name: '表示の切り替え' }),
+    ).toHaveTextContent('募集中');
+    expect(within(nav).getByText('2件')).toBeInTheDocument();
+    expect(
+      within(nav).getByRole('link', { name: recruiting.sessionName }),
+    ).toBeVisible();
+    expect(
+      within(nav).queryByRole('link', { name: scheduled.sessionName }),
+    ).not.toBeInTheDocument();
   });
 
   it('最初の取得時は読み込み状態を名前付きで通知する', () => {

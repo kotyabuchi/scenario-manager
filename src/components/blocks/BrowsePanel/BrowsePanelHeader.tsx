@@ -12,6 +12,8 @@ type BrowsePanelHeaderProps = {
   titleAddon?: ReactNode;
   actions?: ReactNode;
   description?: string;
+  backLink?: ReactNode;
+  summary?: ReactNode;
 };
 
 /** パネルの見出しと、件数・操作・説明を表示する。 */
@@ -25,6 +27,8 @@ export const BrowsePanelHeader = ({
   titleAddon,
   actions,
   description,
+  backLink,
+  summary,
 }: BrowsePanelHeaderProps) => {
   const rowClassName = styles.headingRow({ layout });
   const heading = (
@@ -40,6 +44,27 @@ export const BrowsePanelHeader = ({
       {titleAddon}
     </>
   );
+
+  if (layout === 'compact') {
+    return (
+      <header className={styles.compactHeader}>
+        {backLink}
+        <div className={rowClassName}>
+          <div className={styles.compactHeading}>{heading}</div>
+          {actions}
+        </div>
+        {summary ? (
+          <div className={styles.compactSummary}>
+            {typeof summary === 'string' ? (
+              <p className={styles.compactSummaryText}>{summary}</p>
+            ) : (
+              summary
+            )}
+          </div>
+        ) : null}
+      </header>
+    );
+  }
 
   return (
     <header className={rowClassName}>

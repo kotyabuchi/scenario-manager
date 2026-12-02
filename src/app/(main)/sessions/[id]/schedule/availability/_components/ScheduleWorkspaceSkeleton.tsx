@@ -149,22 +149,28 @@ export const ScheduleWorkspaceSkeleton = ({
     <BrowsePanel>
       <div className={sectionStack}>
         <Skeleton width={192} height={20} withA11y={false} />
-        <div className={dayTimelineStyles.dayTimeline_lanes}>
-          {ROWS.map((row) => (
-            <div key={row} className={dayTimelineStyles.dayTimeline_row}>
-              <div className={dayTimelineStyles.dayTimeline_rowLabel}>
+        <div className={dayTimelineStyles.dayTimeline_frame}>
+          <div className={dayTimelineStyles.dayTimeline_names}>
+            {ROWS.map((row) => (
+              <div key={row} className={dayTimelineStyles.dayTimeline_name}>
                 <Skeleton width={72} withA11y={false} />
               </div>
-              <div className={dayTimelineStyles.dayTimeline_track}>
-                <Skeleton
-                  variant="rectangle"
-                  width="55%"
-                  height={24}
-                  withA11y={false}
-                />
+            ))}
+          </div>
+          <div className={dayTimelineStyles.dayTimeline_lanes}>
+            {ROWS.map((row) => (
+              <div key={row} className={dayTimelineStyles.dayTimeline_lane}>
+                <div className={dayTimelineStyles.dayTimeline_track}>
+                  <Skeleton
+                    variant="rectangle"
+                    width="55%"
+                    height={24}
+                    withA11y={false}
+                  />
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </BrowsePanel>

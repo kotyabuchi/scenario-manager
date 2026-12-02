@@ -4,7 +4,6 @@ import { useId } from 'react';
 
 import * as filterStyles from './FilterPanel/styles';
 import { SessionCompactRowsSkeleton } from './SessionCompactList';
-import * as compactStyles from './SessionCompactList/styles';
 import { SessionListSkeleton } from './SessionList';
 import { SessionPagePanel } from './SessionPagePanel';
 import * as browseStyles from './SessionsBrowse/styles';
@@ -13,6 +12,7 @@ import * as sideStyles from './SessionsSidePanel/styles';
 import {
   BrowsePanel,
   BrowsePanelHeader,
+  browseCompactBackLink,
 } from '@/components/blocks/BrowsePanel';
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { LinkButton } from '@/components/elements/link-button';
@@ -55,19 +55,27 @@ export const SessionBrowseSkeleton = ({
         layout="compact"
         aria-labelledby={titleId}
         fixedHeader={
-          <div className={compactStyles.compactList_header}>
-            <div
-              className={compactStyles.compactList_backLink}
-              aria-hidden="true"
-            >
-              <Skeleton width={84} height={16} withA11y={false} />
-            </div>
-            <BrowsePanelHeader
-              id={titleId}
-              title="セッション"
-              layout="compact"
-            />
-          </div>
+          <BrowsePanelHeader
+            id={titleId}
+            title="セッション"
+            layout="compact"
+            backLink={
+              <div className={browseCompactBackLink} aria-hidden="true">
+                <Skeleton width={108} height={21} withA11y={false} />
+              </div>
+            }
+            actions={
+              <div aria-hidden="true">
+                <Skeleton
+                  variant="rectangle"
+                  width={92}
+                  height={40}
+                  withA11y={false}
+                />
+              </div>
+            }
+            summary={<Skeleton width={60} height={12} withA11y={false} />}
+          />
         }
       >
         <SessionCompactRowsSkeleton />

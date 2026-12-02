@@ -8,6 +8,7 @@ const imageSizeMap = {
   xs: 24,
   sm: 28,
   md: 36,
+  'md-plus': 40,
   lg: 44,
   xl: 64,
 } as const;
@@ -62,6 +63,7 @@ export const Avatar = ({
   alt,
   size = 'md',
   shape = 'circle',
+  tone = 'primary',
   initial,
   fallback,
   className,
@@ -89,7 +91,10 @@ export const Avatar = ({
           height={imageSize}
         />
       ) : (
-        <span data-testid="avatar-fallback" className={styles.avatarFallback()}>
+        <span
+          data-testid="avatar-fallback"
+          className={styles.avatarFallback({ tone })}
+        >
           {!isNil(initial) && initial !== '' ? (
             <span className={styles.avatarInitial} aria-hidden="true">
               {initial}

@@ -1,15 +1,24 @@
 import { fn } from 'storybook/test';
 
+import { BrowseCompactRowContent } from './BrowseCompactRowContent';
 import { BrowseFilterClearButton } from './BrowseFilterClearButton';
 import { BrowsePanel } from './BrowsePanel';
 import { BrowsePanelHeader } from './BrowsePanelHeader';
+import {
+  browseCompactBackLink,
+  browseCompactRow,
+  browseDetailTitle,
+} from './styles';
 
+import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
+import { DateBlock } from '@/components/elements/DateBlock';
 import { css } from '@/styled-system/css';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 const stack = css({ display: 'grid', gap: '5' });
+const compactRows = css({ display: 'grid', gap: '1', listStyle: 'none' });
 const panelWidth = css({ maxW: 'sidePanelWidth' });
 const listContainer = css({ containerType: 'inline-size' });
 const detailHeader = css({
@@ -20,7 +29,7 @@ const detailHeader = css({
 });
 const sessions = Array.from(
   { length: 32 },
-  (_, index) => 'セッション募集 ' + (index + 1),
+  (_, index) => `セッション募集 ${index + 1}`,
 );
 
 const meta = {
@@ -111,13 +120,39 @@ export const CompactList: Story = {
         id="browse-panel-compact"
         title="募集"
         layout="compact"
-        titleAddon={<span>{sessions.length}件</span>}
+        backLink={
+          <a className={browseCompactBackLink} href="#browse-panel-list">
+            一覧に戻る
+          </a>
+        }
+        titleAddon={<Badge variant="muted">{sessions.length}件</Badge>}
+        actions={<Button variant="ghost">絞り込み</Button>}
+        summary="募集中 / 開催日順"
       />
     ),
     children: (
-      <ul className={stack}>
-        {sessions.map((title) => (
-          <li key={title}>{title}</li>
+      <ul className={compactRows}>
+        {sessions.map((title, index) => (
+          <li key={title}>
+            <a
+              className={browseCompactRow}
+              href="#browse-panel-detail"
+              aria-current={index === 0 ? 'page' : undefined}
+            >
+              <BrowseCompactRowContent
+                leading={
+                  <DateBlock
+                    date="2026-12-06"
+                    size="small"
+                    isHighlighted={index === 0}
+                  />
+                }
+                eyebrow="クトゥルフ神話TRPG"
+                title={title}
+                summary="残り2席"
+              />
+            </a>
+          </li>
         ))}
       </ul>
     ),
@@ -132,6 +167,7 @@ export const Detail: Story = {
     fixedHeader: <div className={detailHeader}>募集詳細</div>,
     children: (
       <div className={stack}>
+        <h1 className={browseDetailTitle}>森の古城を探索する</h1>
         <BrowsePanelHeader
           id="browse-panel-detail"
           layout="detail"

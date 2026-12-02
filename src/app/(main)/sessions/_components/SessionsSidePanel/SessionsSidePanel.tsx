@@ -10,6 +10,7 @@ import {
   serializeUpcomingSearchParams,
   upcomingSearchParamsParsers,
 } from '../../searchParams';
+import { SessionGroupFilter } from './SessionGroupFilter';
 import * as styles from './styles';
 
 import {
@@ -18,7 +19,6 @@ import {
 } from '@/components/blocks/BrowsePanel';
 import { MiniCalendar } from '@/components/blocks/MiniCalendar';
 import { Card } from '@/components/elements/card/card';
-import { RadioGroup } from '@/components/elements/radio-group';
 import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
 import {
   formatSessionDateLong,
@@ -27,18 +27,12 @@ import {
 import { underlineLabel } from '@/styles/interaction';
 
 import type { NextUpcomingSession } from '../../interface';
-
-const GROUPS = [
-  { value: 'all', label: 'すべて' },
-  { value: 'scheduled', label: '参加予定' },
-  { value: 'adjusting', label: '日程調整' },
-  { value: 'recruiting', label: '募集中' },
-] as const;
+import type { SessionGroupFilterProps } from './SessionGroupFilter';
 
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
 type SessionsSidePanelProps = {
-  counts: Record<(typeof GROUPS)[number]['value'], number | undefined>;
+  counts: NonNullable<SessionGroupFilterProps['counts']>;
   nextSession: NextUpcomingSession | null | undefined;
   isNextSessionError?: boolean;
   month: string;
@@ -67,11 +61,7 @@ export const SessionsSidePanel = ({
 }: SessionsSidePanelProps) => {
   const titleId = useId();
   const nextTitleId = useId();
-  const [query, setQuery] = useQueryStates(upcomingSearchParamsParsers, {
-    history: 'push',
-    scroll: false,
-    shallow: true,
-  });
+  const [query] = useQueryStates(upcomingSearchParamsParsers);
   const schedule = isNil(nextSession)
     ? undefined
     : toSessionSchedule([], nextSession.startsAt)[0];
@@ -81,23 +71,7 @@ export const SessionsSidePanel = ({
     <div className={styles.stack}>
       <div className={styles.section}>
         <BrowsePanelHeader id={titleId} title="表示の切り替え" />
-        <RadioGroup
-          variant="list"
-          orientation="vertical"
-          aria-label="表示の切り替え"
-          name="session-group"
-          items={GROUPS.map(({ value, label }) => {
-            const count = counts[value];
-            return isNil(count)
-              ? { value, label }
-              : { value, label, count: { value: count, unit: '件' } };
-          })}
-          value={query.group}
-          onValueChange={({ value }) => {
-            const next = GROUPS.find((group) => group.value === value);
-            if (next) void setQuery({ group: next.value });
-          }}
-        />
+        <SessionGroupFilter counts={counts} />
       </div>
 
       <Link

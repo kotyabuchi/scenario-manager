@@ -177,62 +177,7 @@ export const participants_list = css({
     gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
   },
   gap: '2.5',
-});
-
-export const participants_item = cva({
-  base: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: '3.5',
-    py: '3.5',
-    px: '4',
-    borderRadius: '3xl-minus',
-    minH: '18',
-  },
-  variants: {
-    vacant: {
-      true: {
-        borderWidth: 'soft',
-        borderStyle: 'dashed',
-        borderColor: 'border.subtle',
-        color: 'text.secondary',
-        fontSize: 'sm',
-      },
-      false: { bg: 'bg.card' },
-    },
-  },
-  defaultVariants: { vacant: false },
-});
-
-export const participants_left = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '3.5',
-  flex: '1',
-  minW: '0',
-});
-
-export const participants_vacantIcon = css({
-  display: 'grid',
-  placeItems: 'center',
-  w: '11',
-  h: '11',
-  borderRadius: 'xl-plus',
-  bg: 'bg.sunken',
-});
-
-export const participants_name = css({
-  fontSize: 'md',
-  fontWeight: 'semibold',
-  color: 'text.title',
-  overflowWrap: 'anywhere',
-});
-
-export const participants_roles = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: '1',
+  listStyleType: 'disc',
 });
 
 export const participants_count = css({
@@ -246,7 +191,7 @@ export const participants_count = css({
 });
 
 export const participants_sheetStatus = cva({
-  base: { fontSize: 'sm', color: 'text.secondary' },
+  base: { color: 'text.secondary' },
   variants: {
     missing: { true: { color: 'error.textDark' } },
   },
@@ -256,14 +201,11 @@ export const participants_csEditWrap = css({
   display: 'flex',
   flexWrap: 'wrap',
   alignItems: 'center',
-  justifyContent: 'flex-end',
   gap: '1',
-  ml: 'auto',
   minW: '0',
 });
 
 export const participants_csLink = css({
-  fontSize: 'sm',
   color: 'text.body',
   _hover: { textDecoration: 'underline' },
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
@@ -283,9 +225,9 @@ export const participants_csEditInputRow = css({
 
 export const participants_csEditActions = css({
   display: 'flex',
+  flexWrap: 'wrap',
   alignItems: 'center',
   gap: '2',
-  justifyContent: 'flex-end',
 });
 
 export const participants_csEditError = css({
@@ -662,15 +604,6 @@ export const detailSystem = css({
   fontSize: 'sm',
   fontWeight: 'semibold',
   color: 'text.secondary',
-});
-export const detailTitle = css({
-  fontSize: '3xl',
-  lineHeight: 'tight',
-  fontWeight: 'bold',
-  letterSpacing: 'slightlyTight',
-  color: 'text.title',
-  overflowWrap: 'anywhere',
-  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 export const detailChips = css({ display: 'flex', flexWrap: 'wrap', gap: '2' });
 export const detailChip = css({

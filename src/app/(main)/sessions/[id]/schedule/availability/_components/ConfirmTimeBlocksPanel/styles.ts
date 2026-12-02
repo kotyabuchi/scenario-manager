@@ -7,6 +7,5 @@ export const timeBlockListItem = css({
   alignItems: 'center',
   p: '3',
   borderRadius: 'lg',
-  border: 'soft',
   bg: 'bg.cardHover',
 });

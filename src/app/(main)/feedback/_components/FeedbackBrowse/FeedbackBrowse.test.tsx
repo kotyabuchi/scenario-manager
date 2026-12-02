@@ -210,7 +210,7 @@ describe('FeedbackBrowse', () => {
       nav.getByRole('link', { name: exampleFeedback.title }),
     ).toHaveAttribute('aria-current', 'page');
     expect(nav.getByText('機能要望 / 未完了 / 投票数順')).toBeVisible();
-    expect(nav.getByRole('link', { name: '一覧へ' })).toHaveAttribute(
+    expect(nav.getByRole('link', { name: '一覧に戻る' })).toHaveAttribute(
       'href',
       '/feedback?category=FEATURE',
     );

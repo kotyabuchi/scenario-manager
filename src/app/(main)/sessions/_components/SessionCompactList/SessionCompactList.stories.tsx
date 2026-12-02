@@ -21,6 +21,12 @@ const pending = createUpcomingSession({
   hasAvailabilitySubmission: false,
   actionLabel: 'スケジュールを提出',
 });
+const recruiting = createUpcomingSession({
+  gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAX',
+  sessionName: '忘れられた図書館',
+  isHost: true,
+  isOrganizer: true,
+});
 
 const meta = {
   title: 'Pages/Sessions/詳細/Components/SessionCompactList',
@@ -30,14 +36,22 @@ const meta = {
     selectedSessionId: selected.gameSessionId,
     fetcher: async (input) => {
       const { searchParams } = new URL(String(input), 'http://storybook.local');
-      const session =
-        searchParams.get('group') === 'scheduled' ? selected : pending;
-      return Response.json({ sessions: [session], totalCount: 1 });
+      const group = searchParams.get('group');
+      const sessionsByGroup = {
+        scheduled: [selected],
+        unscheduled: [pending, recruiting],
+        adjusting: [pending],
+        recruiting: [recruiting],
+      };
+      const sessions =
+        Object.entries(sessionsByGroup).find(([key]) => key === group)?.[1] ??
+        [];
+      return Response.json({ sessions, totalCount: sessions.length });
     },
   },
   decorators: [
     (Story, { parameters }) => (
-      <NuqsTestingAdapter searchParams={parameters.listQuery ?? ''}>
+      <NuqsTestingAdapter hasMemory searchParams={parameters.listQuery ?? ''}>
         <div className={styles.compactList_preview}>
           <Story />
         </div>

@@ -65,13 +65,10 @@ describe('Card', () => {
     expect(handleClick).toHaveBeenCalledTimes(1);
   });
 
-  it('線を見せない面を使い、ホバーでは面の色だけを変える', () => {
+  it('通常時は枠を持たず、ホバーでは面の色だけを変える', () => {
     expect(card).toMatchObject({
       base: {
         bg: 'bg.card',
-        borderWidth: 'hairline',
-        borderStyle: 'solid',
-        borderColor: 'transparent',
         boxShadow: 'none',
       },
       variants: {
@@ -92,20 +89,31 @@ describe('Card', () => {
       },
     });
 
+    expect(card.base).not.toHaveProperty('border');
+    expect(card.base).not.toHaveProperty('borderWidth');
+    expect(card.base).not.toHaveProperty('borderStyle');
+    expect(card.base).not.toHaveProperty('borderColor');
     expect(card).toHaveProperty('variants.interactive.true._hover', {
       bg: 'bg.cardHover',
     });
   });
 
-  it('選択中はホバーしても背景色と枠線色を維持する', () => {
-    const selectedColors = {
+  it('選択中は寸法を変えず、ホバーしても背景色と内側の線を維持する', () => {
+    const selectedSurface = {
       bg: 'primary.subtleHover',
-      borderColor: 'border.focus',
+      boxShadow: 'inset 0 0 0 {borderWidths.hairline} {colors.border.focus}',
     };
 
-    expect(card).toHaveProperty('variants.interactive.true._currentPage', {
-      ...selectedColors,
-      _hover: selectedColors,
+    const currentPage = { ...selectedSurface, _hover: selectedSurface };
+    expect(card).toMatchObject({
+      variants: {
+        interactive: {
+          true: {
+            _currentPage: currentPage,
+            '&:has(a[aria-current="page"])': currentPage,
+          },
+        },
+      },
     });
   });
 });

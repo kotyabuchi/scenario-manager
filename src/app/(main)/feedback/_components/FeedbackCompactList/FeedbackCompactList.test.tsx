@@ -21,7 +21,12 @@ const props = {
   feedbacks: [exampleFeedback, other],
   selectedFeedbackId: exampleFeedback.feedbackId,
   listQuery: '',
-  filters: { ...DEFAULT_FEEDBACK_FILTERS, sort: 'votes' },
+  filters: {
+    values: { ...DEFAULT_FEEDBACK_FILTERS, sort: 'votes' },
+    onChange: vi.fn(),
+    onClear: vi.fn(),
+  },
+  totalCount: 7,
 } satisfies ComponentProps<typeof FeedbackCompactList>;
 
 describe('FeedbackCompactList', () => {
@@ -60,7 +65,7 @@ describe('FeedbackCompactList', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('投稿の票数と種類・状態を表示し、表示中の投稿のタイトルを現在位置にする', () => {
+  it('票数と種類・タイトル・状態の3段を表示し、開いている行を現在位置にする', () => {
     render(<FeedbackCompactList {...props} />);
 
     const nav = within(
@@ -76,19 +81,55 @@ describe('FeedbackCompactList', () => {
       `/feedback/${exampleFeedback.feedbackId}`,
     );
     expect(otherLink).toHaveAttribute('href', `/feedback/${other.feedbackId}`);
-    expect(nav.getByText('42')).toBeVisible();
-    expect(nav.getByText('機能要望・対応予定')).toBeVisible();
-    expect(nav.getByText('画面・操作性・新規')).toBeVisible();
+    expect(within(activeLink).getByText('42')).toBeVisible();
+    expect(activeLink).toHaveTextContent(
+      `機能要望${exampleFeedback.title}対応予定`,
+    );
+    expect(otherLink).toHaveTextContent(`画面・操作性${other.title}新規`);
+    expect(activeLink).toHaveAccessibleDescription(
+      '機能要望 対応予定 投票 42票',
+    );
   });
 
-  it('既定の条件を要約し、一覧のリンクを表示する', () => {
+  it('見出しと総件数、絞り込み、既定の条件要約、一覧へのリンクを表示する', () => {
     render(<FeedbackCompactList {...props} />);
 
-    expect(screen.getByText('すべて / 未完了 / 投票数順')).toBeVisible();
-    expect(screen.getByRole('link', { name: '一覧へ' })).toHaveAttribute(
+    const nav = within(
+      screen.getByRole('navigation', { name: 'フィードバック' }),
+    );
+    expect(
+      nav.getByRole('heading', { level: 2, name: 'フィードバック' }),
+    ).toBeVisible();
+    const totalCount = nav.getByText('7', { selector: 'header *' });
+    expect(totalCount).toBeVisible();
+    expect(totalCount).toHaveTextContent(/^7件$/);
+    expect(nav.getByRole('button', { name: '絞り込み' })).toBeVisible();
+    expect(nav.getByText('すべて / 未完了 / 投票数順')).toBeVisible();
+    expect(nav.getByRole('link', { name: '一覧に戻る' })).toHaveAttribute(
       'href',
       '/feedback',
     );
+  });
+
+  it('絞り込みシートで一覧と同じ条件を変更できる', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <FeedbackCompactList
+        {...props}
+        filters={{ ...props.filters, onChange }}
+      />,
+    );
+
+    const trigger = screen.getByRole('button', { name: '絞り込み' });
+    await user.click(trigger);
+    const dialog = within(
+      await screen.findByRole('dialog', { name: '絞り込み' }),
+    );
+    await user.click(dialog.getByRole('switch', { name: '自分の投稿だけ' }));
+    expect(onChange).toHaveBeenCalledWith({ mine: true });
+    await user.click(dialog.getByRole('button', { name: '7件を表示' }));
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('適用中の条件を要約し、一覧と詳細のリンクに検索条件を引き継ぐ', () => {
@@ -98,11 +139,14 @@ describe('FeedbackCompactList', () => {
       <FeedbackCompactList
         {...props}
         filters={{
-          category: 'FEATURE',
-          statuses: ['NEW', 'DONE'],
-          q: 'tags',
-          mine: true,
-          sort: 'newest',
+          ...props.filters,
+          values: {
+            category: 'FEATURE',
+            statuses: ['NEW', 'DONE'],
+            q: 'tags',
+            mine: true,
+            sort: 'newest',
+          },
         }}
         listQuery={listQuery}
       />,
@@ -113,7 +157,7 @@ describe('FeedbackCompactList', () => {
         '機能要望 / 新規・完了 / tags / 自分の投稿だけ / 新着順',
       ),
     ).toBeVisible();
-    expect(screen.getByRole('link', { name: '一覧へ' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: '一覧に戻る' })).toHaveAttribute(
       'href',
       `/feedback${listQuery}`,
     );
@@ -128,7 +172,11 @@ describe('FeedbackCompactList', () => {
       <FeedbackCompactList
         {...props}
         feedbacks={[]}
-        filters={{ ...props.filters, statuses: [] }}
+        filters={{
+          ...props.filters,
+          values: { ...props.filters.values, statuses: [] },
+        }}
+        totalCount={0}
       />,
     );
 

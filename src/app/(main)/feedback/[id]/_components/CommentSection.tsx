@@ -8,6 +8,7 @@ import { createCommentAction } from '../../actions';
 import { type CommentFormValues, commentFormSchema } from '../schema';
 import * as styles from './commentStyles';
 
+import { browseDetailSectionTitle } from '@/components/blocks/BrowsePanel';
 import { Avatar } from '@/components/elements/avatar';
 import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
@@ -87,7 +88,7 @@ export const CommentSection = ({
   return (
     <section className={styles.commentSection} aria-labelledby={headingId}>
       <div className={styles.commentSection_header}>
-        <h2 id={headingId} className={styles.commentSection_title}>
+        <h2 id={headingId} className={browseDetailSectionTitle}>
           コメント
         </h2>
         <Badge size="sm" variant="muted">

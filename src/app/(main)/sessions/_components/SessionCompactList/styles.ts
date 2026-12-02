@@ -1,27 +1,6 @@
-import { css, cx } from '@/styled-system/css';
+import { css } from '@/styled-system/css';
 
 export const compactList_preview = css({ w: 'sidePanelWidth', maxW: 'full' });
-
-export const compactList_header = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '2',
-});
-
-export const compactList_backLink = cx(
-  'group',
-  css({
-    alignSelf: 'flex-start',
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '2',
-    py: '2',
-    borderRadius: 'md',
-    color: 'text.body',
-    fontSize: 'xs',
-    _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
-  }),
-);
 
 export const srOnly = css({ srOnly: true });
 
@@ -38,7 +17,6 @@ export const compactGroup_section = css({
 });
 
 export const compactGroup_heading = css({
-  px: '3',
   fontSize: 'xs',
   fontWeight: 'semibold',
   color: 'text.secondary',
@@ -59,40 +37,4 @@ export const compactList_notice = css({
   p: '3',
   fontSize: 'sm',
   color: 'text.secondary',
-});
-
-export const compactRow_link = css({
-  display: 'flex',
-  alignItems: 'center',
-  minW: '0',
-  gap: '3',
-  p: '2',
-  borderRadius: '2xl-plus',
-  color: 'text.body',
-  transitionProperty: 'background',
-  transitionDuration: 'fast',
-  _hover: { bg: 'bg.hover' },
-  _currentPage: { bg: 'bg.card' },
-  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
-});
-
-export const compactRow_content = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '0.5',
-  minW: '0',
-});
-
-export const compactRow_title = css({
-  truncate: true,
-  color: 'text.title',
-  fontSize: 'sm',
-  lineHeight: 'snug',
-  '[aria-current="page"] &': { fontWeight: 'bold' },
-});
-
-export const compactRow_details = css({
-  truncate: true,
-  color: 'text.secondary',
-  fontSize: 'xs',
 });

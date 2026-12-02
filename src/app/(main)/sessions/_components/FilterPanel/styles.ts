@@ -1,8 +1,8 @@
 import { css, cx } from '@/styled-system/css';
-import { sectionSurface } from '@/styles/sectionSurface';
+import { panelSectionSurface } from '@/styles/sectionSurface';
 
 export const filterPanel = cx(
-  sectionSurface,
+  panelSectionSurface,
   css({
     display: 'flex',
     flexDirection: 'column',

@@ -35,7 +35,15 @@ export const BrowsePanel = ({
     data-browse-panel={layout}
   >
     {fixedHeader ? (
-      <div className={layout === 'detail' ? undefined : styles.fixedHeader}>
+      <div
+        className={
+          layout === 'detail'
+            ? undefined
+            : styles.fixedHeader({
+                layout: layout === 'compact' ? 'compact' : undefined,
+              })
+        }
+      >
         {fixedHeader}
       </div>
     ) : null}

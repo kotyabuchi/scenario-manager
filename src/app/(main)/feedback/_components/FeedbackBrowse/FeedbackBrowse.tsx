@@ -116,6 +116,14 @@ export const FeedbackBrowse = ({
     void (isFetchNextPageError
       ? fetchNextPage({ cancelRefetch: false })
       : refetch({ cancelRefetch: false }));
+  const filters = {
+    counts,
+    values: params,
+    onChange: setParams,
+    onClear: () => void setParams(DEFAULT_FEEDBACK_FILTERS),
+  };
+  const lastPage = data?.pages.at(-1);
+  const totalCount = lastPage?.totalCount;
 
   if (isDetailOpen) {
     const selectedFeedbackId = pathname?.split('/')[2];
@@ -124,7 +132,8 @@ export const FeedbackBrowse = ({
         feedbacks={feedbacks}
         {...(selectedFeedbackId ? { selectedFeedbackId } : {})}
         listQuery={listQuery}
-        filters={params}
+        filters={filters}
+        totalCount={totalCount}
         isLoading={isLoading}
         isInitialLoading={isInitialLoading}
         isLoadingMore={isFetchingNextPage}
@@ -135,14 +144,6 @@ export const FeedbackBrowse = ({
   }
 
   const activeFilterCount = getActiveFeedbackFilterCount(params);
-  const filters = {
-    counts,
-    values: params,
-    onChange: setParams,
-    onClear: () => void setParams(DEFAULT_FEEDBACK_FILTERS),
-  };
-  const lastPage = data?.pages.at(-1);
-  const totalCount = lastPage?.totalCount;
   const isSettled = !isLoading && !isError;
   const hasNoPosts = counts?.total === 0;
 

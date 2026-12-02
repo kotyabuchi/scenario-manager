@@ -102,15 +102,6 @@ export const hero_heading = css({
   gap: '2',
 });
 
-export const hero_title = css({
-  fontSize: '3xl',
-  lineHeight: 'tight',
-  fontWeight: 'bold',
-  color: 'text.title',
-  overflowWrap: 'anywhere',
-  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
-});
-
 export const hero_meta = css({
   color: 'text.secondary',
   fontSize: 'sm',
@@ -218,7 +209,7 @@ export const aside_tocTitle = css({
 
 export const nextSession = css({
   gap: '2.5',
-  p: '[calc(token(spacing.5) + token(sizes.0.5))]',
+  p: '5.5',
   minW: '0',
 });
 

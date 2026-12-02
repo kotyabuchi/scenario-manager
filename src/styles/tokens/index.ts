@@ -5,6 +5,7 @@ import { borderWidths } from './borderWidths';
 import { colors } from './colors';
 import { durations } from './durations';
 import { easings } from './easing';
+import { fontSizes } from './fontSizes';
 import { fonts } from './fonts';
 import { letterSpacings } from './letterSpacings';
 import { radii } from './radii';
@@ -19,6 +20,7 @@ export const tokens = defineTokens({
   durations,
   easings,
   fonts,
+  fontSizes,
   letterSpacings,
   radii,
   sizes,

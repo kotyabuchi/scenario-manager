@@ -1,3 +1,5 @@
+import { fn } from 'storybook/test';
+
 import { exampleFeedback } from '../../__mocks__/feedbackMocks';
 import { DEFAULT_FEEDBACK_FILTERS } from '../../searchParams';
 import { FeedbackCompactList } from './FeedbackCompactList';
@@ -21,7 +23,12 @@ const meta = {
     ],
     selectedFeedbackId: exampleFeedback.feedbackId,
     listQuery: '',
-    filters: { ...DEFAULT_FEEDBACK_FILTERS, sort: 'votes' },
+    filters: {
+      values: { ...DEFAULT_FEEDBACK_FILTERS, sort: 'votes' },
+      onChange: fn(),
+      onClear: fn(),
+    },
+    totalCount: 2,
   },
 } satisfies Meta<typeof FeedbackCompactList>;
 
@@ -29,8 +36,16 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { name: '選択中の投稿あり' };
-export const Empty: Story = { name: '空', args: { feedbacks: [] } };
+export const Empty: Story = {
+  name: '空',
+  args: { feedbacks: [], totalCount: 0 },
+};
 export const Loading: Story = {
   name: '読み込み中',
-  args: { feedbacks: [], isLoading: true, isInitialLoading: true },
+  args: {
+    feedbacks: [],
+    isLoading: true,
+    isInitialLoading: true,
+    totalCount: undefined,
+  },
 };

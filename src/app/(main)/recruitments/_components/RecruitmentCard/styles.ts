@@ -7,7 +7,10 @@ const cardContainer = css({
   gridTemplateColumns: 'auto minmax(0, 1fr)',
   alignItems: 'start',
   gap: { base: '3', sm: '4' },
-  p: { base: '3', sm: '3.5' },
+  p: {
+    base: '3',
+    sm: '3.5',
+  },
   pr: { sm: '5' },
   color: 'text.body',
   _focusVisibleWithin: { outline: 'focusRing', outlineOffset: '0.5' },

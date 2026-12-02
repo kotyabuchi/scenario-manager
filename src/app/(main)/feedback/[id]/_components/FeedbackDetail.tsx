@@ -68,7 +68,7 @@ export const FeedbackDetail = ({
             <Button variant="ghost" status="secondary" size="sm" asChild>
               <Link href={listHref} scroll={false}>
                 <ArrowLeft size={16} aria-hidden="true" />
-                一覧へ
+                一覧に戻る
               </Link>
             </Button>
           </div>

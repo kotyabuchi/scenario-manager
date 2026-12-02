@@ -4,6 +4,7 @@ import { VoteButton } from '../../_components/VoteButton';
 import { getCategoryLabel, getStatusLabel } from '../../helpers';
 import * as styles from './styles';
 
+import { browseDetailTitle } from '@/components/blocks/BrowsePanel';
 import { Badge } from '@/components/elements/badge';
 import { FeedbackPriorities } from '@/db/enum';
 import { formatCompactDateJst } from '@/lib/formatters';
@@ -60,7 +61,7 @@ export const FeedbackDetailHeader = ({
             </Badge>
           ) : null}
         </div>
-        <h1 id={headingId} className={styles.detailHeader_title}>
+        <h1 id={headingId} className={browseDetailTitle}>
           {title}
         </h1>
         <div className={styles.detailHeader_metadata}>

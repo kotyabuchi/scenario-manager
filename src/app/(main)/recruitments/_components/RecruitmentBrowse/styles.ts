@@ -105,7 +105,12 @@ export const browse_notice = css({
 
 export const browse_empty = cx(
   browse_notice,
-  css({ p: { base: '6', md: '10' } }),
+  css({
+    p: {
+      base: '6',
+      md: '10',
+    },
+  }),
 );
 
 export const browse_emptyTitle = css({

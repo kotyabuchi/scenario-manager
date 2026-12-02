@@ -6,7 +6,12 @@ import { SessionDetailFrame } from './SessionDetailFrame';
 import * as statsStyles from './SessionStats/styles';
 import * as linkStyles from './ToolsSection/styles';
 
+import { browseDetailTitle } from '@/components/blocks/BrowsePanel';
 import { mobileToc } from '@/components/blocks/BrowsePanel/tocStyles';
+import {
+  participantCard,
+  participantCard_header,
+} from '@/components/blocks/ParticipantCard/styles';
 import * as tocStyles from '@/components/blocks/SectionToc/styles';
 import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
 
@@ -46,12 +51,12 @@ const sections = [
     content: (
       <ul className={styles.participants_list}>
         {[92, 76].map((width) => (
-          <li key={width} className={styles.participants_item()}>
-            <div className={styles.participants_left}>
+          <li key={width} className={participantCard({ variant: 'member' })}>
+            <div className={participantCard_header()}>
               <Skeleton
-                variant="rectangle"
-                width={44}
-                height={44}
+                variant="circle"
+                width={40}
+                height={40}
                 withA11y={false}
               />
               <Skeleton width={width} height={18} withA11y={false} />
@@ -150,7 +155,7 @@ export const SessionDetailSkeleton = () => (
             <div className={styles.detailSystem}>
               <Skeleton width={112} height={20} withA11y={false} />
             </div>
-            <div className={styles.detailTitle}>
+            <div className={browseDetailTitle}>
               <Skeleton width="72%" height={40} withA11y={false} />
             </div>
             <div className={styles.detailChips}>
