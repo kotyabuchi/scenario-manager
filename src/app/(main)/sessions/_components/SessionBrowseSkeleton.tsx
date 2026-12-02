@@ -1,0 +1,68 @@
+'use client';
+
+import * as filterStyles from './FilterPanel/styles';
+import { SessionListSkeleton } from './SessionList';
+import { SessionPagePanel } from './SessionPagePanel';
+import * as browseStyles from './SessionsBrowse/styles';
+import * as sideStyles from './SessionsSidePanel/styles';
+
+import { BrowsePanel } from '@/components/blocks/BrowsePanel';
+import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
+import { LinkButton } from '@/components/elements/link-button';
+import { Skeleton } from '@/components/elements/skeleton';
+
+/** 一覧スロットのサーバーデータを待つ間も、各画面の面と列を確保する。 */
+export const SessionBrowseSkeleton = ({
+  variant,
+}: {
+  variant: 'upcoming' | 'history';
+}) => {
+  const { isDetailOpen, isListVisible, isWide } = useTwoPaneState();
+
+  if (!isListVisible) return null;
+
+  if (variant === 'history') {
+    return (
+      <SessionPagePanel
+        title="セッション履歴"
+        headingAction={
+          // 本物の見出しと同じ並びにして、読み込み後に見出しの行が動かないようにする
+          <LinkButton href="/sessions" variant="ghost" size="sm">
+            セッション一覧に戻る
+          </LinkButton>
+        }
+      >
+        <div className={filterStyles.filterPanel} aria-hidden="true">
+          <Skeleton variant="rectangle" height={60} withA11y={false} />
+        </div>
+        <SessionListSkeleton label="履歴を読み込み中" />
+      </SessionPagePanel>
+    );
+  }
+
+  return (
+    <div className={isDetailOpen ? undefined : browseStyles.browse_layout}>
+      {!isDetailOpen && isWide !== false ? (
+        <div
+          className={browseStyles.browse_sideColumn}
+          aria-hidden="true"
+          inert
+        >
+          <BrowsePanel layout="filter">
+            <div className={sideStyles.stack}>
+              <div className={sideStyles.section}>
+                <Skeleton width="64%" height={20} withA11y={false} />
+                <Skeleton variant="rectangle" height={176} withA11y={false} />
+              </div>
+              <Skeleton variant="rectangle" height={112} withA11y={false} />
+              <Skeleton variant="rectangle" height={180} withA11y={false} />
+            </div>
+          </BrowsePanel>
+        </div>
+      ) : null}
+      <SessionPagePanel title="セッション">
+        <SessionListSkeleton label="セッションを読み込み中" />
+      </SessionPagePanel>
+    </div>
+  );
+};

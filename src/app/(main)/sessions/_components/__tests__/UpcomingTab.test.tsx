@@ -1,11 +1,21 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createMySession } from '../../__mocks__/sessionMocks';
-import { buildUpcomingListUrl } from '../../listQueries';
+import {
+  buildUpcomingListUrl,
+  upcomingListQueryOptions,
+} from '../../listQueries';
 import { UpcomingTab } from '../UpcomingTab/UpcomingTab';
 
 import {
@@ -88,19 +98,69 @@ describe('UpcomingTab', () => {
     const unscheduled = screen.getByRole('region', {
       name: '日程調整・募集中',
     });
-    expect(within(scheduled).getByRole('status')).toHaveTextContent(
-      '読み込み中',
-    );
-    expect(within(unscheduled).getByRole('status')).toHaveTextContent(
-      '読み込み中',
-    );
+    expect(
+      within(scheduled).getByRole('status', { name: '参加予定を読み込み中' }),
+    ).toBeVisible();
+    expect(
+      within(unscheduled).getByRole('status', {
+        name: '日程調整・募集中を読み込み中',
+      }),
+    ).toBeVisible();
     expect(screen.queryByText(scheduledEmpty)).not.toBeInTheDocument();
     expect(screen.queryByText(unscheduledEmpty)).not.toBeInTheDocument();
 
     await act(async () => request.resolve());
     expect(await screen.findByText(scheduledEmpty)).toBeVisible();
     expect(await screen.findByText(unscheduledEmpty)).toBeVisible();
-    expect(screen.queryByText('読み込み中')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('status', { name: /読み込み中/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('再取得中は既存のカードを表示したまま一覧に読み込み状態を付ける', async () => {
+    const queryClient = createTestQueryClient();
+    const request = Promise.withResolvers<Response>();
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockImplementationOnce(fetchUpcoming)
+      .mockImplementationOnce(() => request.promise);
+
+    render(<UpcomingTab viewerId="viewer" fetcher={fetcher} />, {
+      wrapper: createQueryTestWrapper({
+        queryClient,
+        searchParams: '?group=scheduled',
+      }),
+    });
+
+    const region = screen.getByRole('region', { name: '参加予定' });
+    const toggle = within(region).getByRole('button', { name: '参加予定' });
+    const card = await within(region).findByRole('link', {
+      name: scheduledSession.sessionName,
+    });
+    const content = document.getElementById(
+      toggle.getAttribute('aria-controls') ?? '',
+    );
+    const { queryKey } = upcomingListQueryOptions(
+      'viewer',
+      'date_asc',
+      'scheduled',
+    );
+    act(() => {
+      void queryClient.invalidateQueries({ queryKey });
+    });
+
+    await waitFor(() => expect(content).toHaveAttribute('aria-busy', 'true'));
+    expect(card).toBeVisible();
+    expect(
+      within(region).queryByRole('status', { name: '参加予定を読み込み中' }),
+    ).not.toBeInTheDocument();
+
+    const response = await fetchUpcoming(
+      buildUpcomingListUrl('date_asc', 'scheduled', 0),
+    );
+    await act(async () => request.resolve(response));
+    await waitFor(() => expect(content).toHaveAttribute('aria-busy', 'false'));
+    expect(card).toBeVisible();
   });
 
   it('件数を表示し、見出しのボタンをキー操作で開閉できる', async () => {

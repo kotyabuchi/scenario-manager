@@ -176,8 +176,11 @@ export const CalendarView = ({
 
   return (
     <div>
-      <div className={styles.calendarContainer}>
-        {remote && isFetching && <output>カレンダーを読み込み中</output>}
+      <section
+        className={styles.calendarContainer}
+        aria-label="カレンダー"
+        aria-busy={remote && isFetching ? true : undefined}
+      >
         {remote && isError && !isFetching && (
           <p role="alert">
             カレンダーを取得できませんでした。
@@ -335,7 +338,7 @@ export const CalendarView = ({
             </div>
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 };

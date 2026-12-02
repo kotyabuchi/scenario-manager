@@ -138,7 +138,7 @@ test.describe('セッション一覧と詳細のルーティング', () => {
       }),
     ).toBeVisible();
     await expect(
-      sessions.listPane.getByText('読み込み中', { exact: true }),
+      sessions.listPane.getByRole('status', { name: /読み込み中/ }),
     ).toHaveCount(0);
     const listRequestsBefore = getListRequestCount();
     expect(listRequestsBefore).toBeGreaterThan(0);

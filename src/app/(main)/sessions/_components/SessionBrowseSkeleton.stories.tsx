@@ -1,0 +1,43 @@
+import { SessionBrowseSkeleton } from './SessionBrowseSkeleton';
+import { SessionShell } from './SessionShell';
+
+import type { Meta, StoryObj } from '@storybook/react';
+
+const meta = {
+  title: 'Pages/Sessions/一覧/Components/SessionBrowseSkeleton',
+  component: SessionBrowseSkeleton,
+  parameters: { layout: 'fullscreen' },
+  globals: { viewport: { value: 'desktop1920', isRotated: false } },
+} satisfies Meta<typeof SessionBrowseSkeleton>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Upcoming: Story = {
+  args: { variant: 'upcoming' },
+  parameters: {
+    nextjs: { appDirectory: true, navigation: { pathname: '/sessions' } },
+  },
+  render: (args) => (
+    <SessionShell
+      basePath="/sessions"
+      list={<SessionBrowseSkeleton {...args} />}
+    />
+  ),
+};
+
+export const History: Story = {
+  args: { variant: 'history' },
+  parameters: {
+    nextjs: {
+      appDirectory: true,
+      navigation: { pathname: '/sessions/history' },
+    },
+  },
+  render: (args) => (
+    <SessionShell
+      basePath="/sessions/history"
+      list={<SessionBrowseSkeleton {...args} />}
+    />
+  ),
+};

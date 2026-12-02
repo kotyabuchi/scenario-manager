@@ -88,6 +88,12 @@ export const sessionLink = cx(
   }),
 );
 
+export const countdownSkeleton = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2',
+});
+
 export const notice = css({
   color: 'text.secondary',
   fontSize: 'sm',

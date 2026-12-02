@@ -145,8 +145,8 @@ test('カレンダー切り替えもStoryのモックで完結する', async ({ 
   await page.getByRole('radio', { name: 'カレンダー表示' }).click();
   await expect(page.getByRole('button', { name: '次月' })).toBeVisible();
   await expect(
-    page.getByText('カレンダーを読み込み中', { exact: true }),
-  ).toBeHidden();
+    page.getByRole('region', { name: 'カレンダー', exact: true }),
+  ).not.toHaveAttribute('aria-busy');
   await expect(page.getByText('カレンダーを取得できませんでした')).toHaveCount(
     0,
   );

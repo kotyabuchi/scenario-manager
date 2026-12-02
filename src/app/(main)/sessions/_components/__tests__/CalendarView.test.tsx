@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import '@testing-library/jest-dom/vitest';
 import {
   act,
   cleanup,
@@ -132,13 +133,17 @@ describe('月表示の取得', () => {
       },
     );
     expect(await screen.findByText('旧予定')).toBeTruthy();
+    const calendar = screen.getByRole('region', { name: 'カレンダー' });
+    expect(calendar).not.toHaveAttribute('aria-busy');
     fireEvent.click(screen.getByRole('button', { name: '次月' }));
     await waitFor(() => expect(screen.queryByText('旧予定')).toBeNull());
     await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+    expect(calendar).toHaveAttribute('aria-busy', 'true');
     month.reject(new Error('offline'));
     expect(await screen.findByRole('alert')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '再試行' }));
     expect(await screen.findByText('再取得')).toBeTruthy();
+    expect(calendar).not.toHaveAttribute('aria-busy');
     view.rerender(
       <CalendarView sessions={[]} remote viewerId="two" fetcher={fetcher} />,
     );

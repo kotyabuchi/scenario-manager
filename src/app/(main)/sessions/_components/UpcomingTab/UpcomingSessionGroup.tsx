@@ -7,7 +7,7 @@ import { isNil } from 'ramda';
 
 import { upcomingListQueryOptions } from '../../listQueries';
 import { EmptyState } from '../EmptyState';
-import { SessionList } from '../SessionList';
+import { SessionList, SessionListSkeleton } from '../SessionList';
 import { SessionLoadMore } from '../SessionLoadMore/SessionLoadMore';
 import * as styles from './styles';
 
@@ -59,6 +59,7 @@ export const UpcomingSessionGroup = ({
   const sessions = query.data?.pages.flatMap((page) => page.sessions) ?? [];
   const totalCount = query.data?.pages.at(-1)?.totalCount;
   const isScheduled = group === 'scheduled';
+  const title = isScheduled ? '参加予定' : '日程調整・募集中';
   const titleId = isScheduled ? 'scheduled-title' : 'unscheduled-title';
 
   return (
@@ -73,9 +74,7 @@ export const UpcomingSessionGroup = ({
           onClick={() => setIsExpanded((expanded) => !expanded)}
         >
           <CaretDown className={styles.sectionCaret} size={20} aria-hidden />
-          <span className={underlineLabel}>
-            {isScheduled ? '参加予定' : '日程調整・募集中'}
-          </span>
+          <span className={underlineLabel}>{title}</span>
           {/* 件数と補足は見た目だけ。件数は下の説明文で読み上げる */}
           {isNil(totalCount) ? null : (
             <Badge size="sm" variant="muted" aria-hidden="true">
@@ -96,6 +95,7 @@ export const UpcomingSessionGroup = ({
         id={contentId}
         className={styles.sectionContent}
         hidden={!isExpanded}
+        aria-busy={query.isFetching && !query.isFetchingNextPage}
       >
         {query.isError && !query.isFetching ? (
           <div role="alert" className={styles.sectionNotice}>
@@ -111,15 +111,12 @@ export const UpcomingSessionGroup = ({
             </Button>
           </div>
         ) : null}
-        {/* もっと見るの読み込みはボタン側で示すので、最初の読み込みと再取得だけ出す */}
-        {(query.isFetching && !query.isFetchingNextPage) ||
-        (query.isPending && isListVisible) ? (
-          <output className={styles.sectionNotice}>読み込み中</output>
-        ) : null}
-        {!isNil(query.data) &&
-        !query.isFetching &&
-        !query.isError &&
-        sessions.length === 0 ? (
+        {query.isPending && isListVisible ? (
+          <SessionListSkeleton label={`${title}を読み込み中`} />
+        ) : !isNil(query.data) &&
+          !query.isFetching &&
+          !query.isError &&
+          sessions.length === 0 ? (
           isScheduled ? (
             <EmptyState type="upcoming" />
           ) : (

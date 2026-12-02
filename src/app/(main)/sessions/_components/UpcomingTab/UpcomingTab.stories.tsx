@@ -1,3 +1,4 @@
+import { expect, within } from '@storybook/test';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 
 import { createUpcomingSession } from '../../__mocks__/sessionMocks';
@@ -53,6 +54,15 @@ export const Empty: Story = {
 };
 export const Loading: Story = {
   args: { fetcher: () => new Promise<Response>(() => {}) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole('status', { name: '参加予定を読み込み中' }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole('status', { name: '日程調整・募集中を読み込み中' }),
+    ).toBeVisible();
+  },
 };
 export const Failed: Story = {
   args: { fetcher: async () => new Response(null, { status: 500 }) },

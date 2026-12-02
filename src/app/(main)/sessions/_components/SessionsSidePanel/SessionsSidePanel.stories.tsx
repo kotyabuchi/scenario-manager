@@ -1,4 +1,4 @@
-import { fn } from '@storybook/test';
+import { expect, fn, within } from '@storybook/test';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 
 import { SessionsSidePanel } from './SessionsSidePanel';
@@ -58,6 +58,15 @@ export const Loading: Story = {
     },
     nextSession: undefined,
     markedDates: [],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole('heading', { name: '次の開催まで' }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole('status', { name: '次の開催日程を読み込み中' }),
+    ).toBeVisible();
   },
 };
 

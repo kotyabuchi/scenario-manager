@@ -65,14 +65,18 @@ describe('HistoryTab', { timeout: 15_000 }, () => {
     });
 
     const emptyMessage = '参加履歴はまだありません';
-    expect(screen.getByRole('status')).toHaveTextContent('読み込み中');
+    expect(
+      screen.getByRole('status', { name: '履歴を読み込み中' }),
+    ).toBeVisible();
     expect(screen.queryByText(emptyMessage)).not.toBeInTheDocument();
 
     await act(async () =>
       request.resolve(Response.json({ sessions: [], totalCount: 0 })),
     );
     expect(await screen.findByText(emptyMessage)).toBeVisible();
-    expect(screen.queryByText('読み込み中')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('status', { name: '履歴を読み込み中' }),
+    ).not.toBeInTheDocument();
   });
 
   it('詳細ルートで一覧が非表示の間は取得せず、表示されると取得する', async () => {

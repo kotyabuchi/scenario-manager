@@ -1,3 +1,5 @@
+import { expect, within } from '@storybook/test';
+
 import { pageStoryUser } from '../../../../.storybook/components/PageStoryFrame';
 import { SessionBrowseStoryFrame } from './__mocks__/SessionBrowseStoryFrame';
 import { createUpcomingSession } from './__mocks__/sessionMocks';
@@ -176,6 +178,12 @@ export const Empty: Story = {
 };
 export const Loading: Story = {
   args: { fetcher: () => new Promise<Response>(() => {}) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole('status', { name: '参加予定を読み込み中' }),
+    ).toBeVisible();
+  },
 };
 export const Failed: Story = {
   args: {

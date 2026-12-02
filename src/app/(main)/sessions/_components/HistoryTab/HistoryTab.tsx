@@ -13,7 +13,7 @@ import { toListQuery } from '../../routeState';
 import { historySearchParamsParsers } from '../../searchParams';
 import { EmptyState } from '../EmptyState';
 import { FilterPanel } from '../FilterPanel';
-import { SessionList } from '../SessionList';
+import { SessionList, SessionListSkeleton } from '../SessionList';
 import { SessionLoadMore } from '../SessionLoadMore/SessionLoadMore';
 import * as styles from './styles';
 
@@ -163,7 +163,10 @@ export const HistoryTab = ({ systems, viewerId, fetcher }: HistoryTabProps) => {
         onFilterChange={handleFilterChange}
       />
 
-      <div className={styles.contentArea_history}>
+      <div
+        className={styles.contentArea_history}
+        aria-busy={isFetching && !isFetchingNextPage}
+      >
         <div className={styles.resultHeader}>
           <span className={styles.resultHeader_count}>
             参加履歴: {totalCount}件
@@ -199,10 +202,9 @@ export const HistoryTab = ({ systems, viewerId, fetcher }: HistoryTabProps) => {
             </button>
           </div>
         )}
-        {(isFetching || (isPending && isListVisible)) && (
-          <output>読み込み中</output>
-        )}
-        {!isNil(data) && !isFetching && !isError && sessions.length === 0 ? (
+        {isPending && isListVisible ? (
+          <SessionListSkeleton label="履歴を読み込み中" />
+        ) : !isNil(data) && !isFetching && !isError && sessions.length === 0 ? (
           <EmptyState type="history" />
         ) : (
           <>

@@ -51,6 +51,7 @@ export const card_date = cva({
   },
   variants: {
     state: {
+      skeleton: { overflow: 'hidden' },
       confirmed: { bg: 'bg.subtle' },
       next: { bg: 'primary.default', color: 'primary.textOnPrimary' },
       pending: {
