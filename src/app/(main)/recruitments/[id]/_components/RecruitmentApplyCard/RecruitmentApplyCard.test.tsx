@@ -76,20 +76,20 @@ describe('募集詳細の参加申請カード', () => {
 
     const spectator = within(group).getByRole('radio', { name: '観戦者' });
     expect(spectator).toHaveAccessibleDescription(
-      '席は使わず、見学として参加します',
+      '席は使わず、観戦者として参加します',
     );
     await user.click(spectator);
 
     const message = screen.getByRole('textbox', { name: /GMへのメッセージ/ });
     expect(message).toHaveAttribute('maxlength', '200');
-    await user.type(message, '見学を希望します');
+    await user.type(message, '観戦を希望します');
     await user.click(
       screen.getByRole('button', { name: '観戦者として申請する' }),
     );
 
     expect(props.onApply).toHaveBeenCalledExactlyOnceWith({
       participantType: 'SPECTATOR',
-      applicationMessage: '見学を希望します',
+      applicationMessage: '観戦を希望します',
     });
   });
 

@@ -14,6 +14,8 @@ export const mockTodos: HomeTodo[] = [
     gameSessionId: 'todo-applications',
     sessionName: '夜明けのない図書館 タイマン',
     pendingCount: 2,
+    isHost: true,
+    isKeeper: true,
   },
   {
     kind: 'availability',
@@ -33,6 +35,7 @@ export const mockUpcomingSessions: UpcomingSession[] = [
     sessionName: '深淵の迷宮 初心者歓迎卓',
     sessionPhase: 'RECRUITING',
     systemName: 'クトゥルフ神話TRPG',
+    isHost: false,
     role: 'PLAYER',
     schedule: {
       date: '2026-03-15',
@@ -46,6 +49,7 @@ export const mockUpcomingSessions: UpcomingSession[] = [
     sessionName: '星降る夜の物語',
     sessionPhase: 'PREPARATION',
     systemName: 'エモクロアTRPG',
+    isHost: true,
     role: 'KEEPER',
     schedule: {
       date: '2026-03-22',
@@ -59,6 +63,7 @@ export const mockUpcomingSessions: UpcomingSession[] = [
     sessionName: '黒き森の秘密',
     sessionPhase: 'IN_PROGRESS',
     systemName: 'クトゥルフ神話TRPG',
+    isHost: false,
     role: 'SPECTATOR',
     schedule: {
       date: '2026-03-29',
@@ -72,6 +77,7 @@ export const mockUpcomingSessions: UpcomingSession[] = [
     sessionName: '雪月花殺人事件',
     sessionPhase: 'PREPARATION',
     systemName: 'マーダーミステリー',
+    isHost: false,
     role: 'PLAYER',
     schedule: {
       date: '2026-03-30',

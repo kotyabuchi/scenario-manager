@@ -42,13 +42,6 @@ export const dayTimeline_rowLabel = css({
   overflowWrap: 'anywhere',
 });
 
-export const dayTimeline_role = css({
-  color: 'text.secondary',
-  fontSize: 'xs',
-  fontWeight: 'medium',
-  whiteSpace: 'nowrap',
-});
-
 export const dayTimeline_ticks = css({
   display: 'flex',
   alignItems: 'baseline',

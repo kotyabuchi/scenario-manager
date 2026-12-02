@@ -15,11 +15,13 @@ import {
   BrowsePanel,
   BrowsePanelHeader,
 } from '@/components/blocks/BrowsePanel';
+import { ParticipantRoleBadge } from '@/components/blocks/ParticipantRoleBadge';
 import { SectionToc } from '@/components/blocks/SectionToc';
+import { SessionPhaseBadge } from '@/components/blocks/SessionPhaseBadge';
 import { Avatar } from '@/components/elements/avatar';
 import { Badge } from '@/components/elements/badge';
 import { Card } from '@/components/elements/card/card';
-import { SessionPhases } from '@/db/enum';
+import { ParticipantTypes } from '@/db/enum';
 
 import type { SessionDetailView } from '@/app/(main)/sessions/interface';
 import type { RecruitmentApplyCardProps } from '../RecruitmentApplyCard';
@@ -52,8 +54,6 @@ export const RecruitmentDetailContent = ({
   onApply,
   onCancel,
 }: RecruitmentDetailContentProps) => {
-  const isRecruiting = session.sessionPhase === SessionPhases.RECRUITING.value;
-  const phase = SessionPhases[session.sessionPhase];
   const { keeper, scenario } = session;
   const keeperUser = session.participants.find(
     ({ userId }) => userId === keeper?.userId,
@@ -78,9 +78,7 @@ export const RecruitmentDetailContent = ({
         <div className={styles.intro}>
           <header className={styles.intro_header}>
             <div className={styles.intro_badges}>
-              <Badge variant={isRecruiting ? 'recruiting' : 'neutral'}>
-                {phase.label}
-              </Badge>
+              <SessionPhaseBadge phase={session.sessionPhase} />
               {scenario?.system ? (
                 <span className={styles.intro_system}>
                   {scenario.system.name}
@@ -107,12 +105,13 @@ export const RecruitmentDetailContent = ({
                     {...(keeperImage ? { src: keeperImage } : {})}
                     initial={Array.from(keeperName)[0] ?? ''}
                   />
-                  <span>
-                    GM <strong>{keeperName}</strong>
-                  </span>
+                  <ParticipantRoleBadge
+                    participant={ParticipantTypes.KEEPER.value}
+                  />
+                  <strong>{keeperName}</strong>
                 </Link>
               ) : (
-                <span>GM 未定</span>
+                <span>{ParticipantTypes.KEEPER.shortLabel} 未定</span>
               )}
               {scenario ? (
                 <Link

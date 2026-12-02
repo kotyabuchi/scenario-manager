@@ -43,13 +43,17 @@ describe('UpcomingSessions', () => {
     expect(
       cards[0]?.getByText('日', { selector: 'time > span' }),
     ).toBeVisible();
+    expect(
+      cards[0]?.getByText('3月15日（日）').closest('time'),
+    ).toHaveAttribute('datetime', '2026-03-15');
     expect(cards[0]?.getByText('13:00〜18:00')).toBeVisible();
-    expect(cards[0]?.getByText('プレイヤー')).toBeVisible();
+    expect(cards[0]?.getByText('PL', { exact: true })).toBeVisible();
     expect(cards[0]?.getByText('募集中')).toBeVisible();
-    expect(cards[1]?.getByText('主催・GM')).toBeVisible();
+    expect(cards[1]?.getByText('主催', { exact: true })).toBeVisible();
+    expect(cards[1]?.getByText('GM', { exact: true })).toBeVisible();
     expect(cards[1]?.getByText('準備中')).toBeVisible();
     expect(cards[1]?.getByText('20:00〜3/23(月) 00:30')).toBeVisible();
-    expect(cards[2]?.getByText('見学')).toBeVisible();
+    expect(cards[2]?.getByText('観戦', { exact: true })).toBeVisible();
     expect(cards[2]?.getByText('20:00')).toBeVisible();
     expect(cards[2]?.getByText('進行中')).toBeVisible();
     expect(cards[3]?.getByText('未定')).toBeVisible();

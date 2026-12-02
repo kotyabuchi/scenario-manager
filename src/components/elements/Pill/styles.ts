@@ -22,10 +22,11 @@ export const pill = cva({
   variants: {
     tone: {
       gray: { bg: 'gray.100', color: 'gray.700' },
-      green: { bg: 'primary.100', color: 'primary.800' },
-      pink: { bg: 'pink.100', color: 'pink.700' },
+      green: { bg: 'primary.subtle', color: 'text.success' },
+      pink: { bg: 'invitation.subtle', color: 'invitation.text' },
       orange: { bg: 'orange.100', color: 'orange.800' },
-      red: { bg: 'red.100', color: 'red.800' },
+      red: { bg: 'error.subtle', color: 'error.textDark' },
+      blue: { bg: 'info.subtle', color: 'info.text' },
       purple: { bg: 'purple.100', color: 'purple.800' },
       muted: { bg: 'bg.muted', color: 'text.title' },
       neutralSubtle: { bg: 'bg.subtle', color: 'text.body' },
@@ -82,6 +83,7 @@ export const pillDot = cva({
       pink: { backgroundColor: 'pink.500' },
       orange: { backgroundColor: 'orange.500' },
       red: { backgroundColor: 'red.500' },
+      blue: { backgroundColor: 'info.default' },
       purple: { backgroundColor: 'purple.500' },
       muted: { backgroundColor: 'text.title' },
       neutralSubtle: { backgroundColor: 'text.body' },

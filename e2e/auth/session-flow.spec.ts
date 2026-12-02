@@ -108,9 +108,9 @@ test.describe('セッションフロー', () => {
     test('参加者セクションが表示される', async ({ page }) => {
       // 作成者が参加者として表示される
       const detailPage = new SessionDetailPage(page);
-      await expect(
-        detailPage.participantsSection.getByText('キーパー ・ 主催'),
-      ).toBeVisible();
+      const roles = detailPage.participantsSection.getByTestId('badge');
+      await expect(roles.filter({ hasText: /^主催$/ })).toBeVisible();
+      await expect(roles.filter({ hasText: /^GM$/ })).toBeVisible();
     });
 
     test('GMメモセクションが表示される', async ({ page }) => {

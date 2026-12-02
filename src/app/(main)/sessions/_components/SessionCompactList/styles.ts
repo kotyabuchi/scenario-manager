@@ -1,4 +1,4 @@
-import { css, cva, cx } from '@/styled-system/css';
+import { css, cx } from '@/styled-system/css';
 
 export const compactList_preview = css({ w: 'sidePanelWidth', maxW: 'full' });
 
@@ -74,38 +74,6 @@ export const compactRow_link = css({
   _hover: { bg: 'bg.hover' },
   _currentPage: { bg: 'bg.card' },
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
-});
-
-export const compactRow_date = cva({
-  base: {
-    display: 'flex',
-    flexShrink: 0,
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    w: '11',
-    h: '11',
-    borderRadius: 'xl',
-    fontSize: '2xs',
-    lineHeight: 'tight',
-  },
-  variants: {
-    state: {
-      confirmed: { bg: 'bg.subtle' },
-      selected: { bg: 'primary.default', color: 'primary.textOnPrimary' },
-      pending: {
-        border: 'pending',
-        color: 'text.secondary',
-        fontWeight: 'semibold',
-      },
-    },
-  },
-});
-
-export const compactRow_day = css({
-  fontSize: 'md',
-  fontWeight: 'semibold',
-  fontVariantNumeric: 'tabular-nums',
 });
 
 export const compactRow_content = css({

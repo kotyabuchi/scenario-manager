@@ -15,42 +15,6 @@ const cardContainer = css({
 
 export const card_container = cx('group', cardContainer);
 
-const cardDate = css({
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: '0.5',
-  w: { base: '14', sm: '18' },
-  h: '20',
-  borderRadius: '2xl-plus',
-  bg: 'bg.subtle',
-  fontSize: 'sm',
-  lineHeight: 'tight',
-});
-
-const cardDatePending = css({
-  bg: 'transparent',
-  borderWidth: 'hairline',
-  borderStyle: 'dashed',
-  borderColor: 'border.subtle',
-  color: 'text.secondary',
-});
-
-export const card_date = (isPending: boolean) =>
-  cx(cardDate, isPending && cardDatePending);
-
-export const card_dateAccessible = css({ srOnly: true });
-
-export const card_dateCaption = css({ fontSize: 'labelSmall' });
-
-export const card_dateDay = css({
-  fontSize: '2xl',
-  fontWeight: 'semibold',
-  lineHeight: 'none',
-  fontVariantNumeric: 'tabular-nums',
-});
-
 export const card_body = css({
   display: 'flex',
   flexDirection: 'column',

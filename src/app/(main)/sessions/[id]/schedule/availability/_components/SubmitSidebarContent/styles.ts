@@ -35,6 +35,13 @@ export const memberName = css({
   color: 'text.title',
 });
 
+export const memberRoles = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  justifyContent: 'end',
+  gap: '1',
+});
+
 export const chips = css({
   border: 'none',
   m: '0',

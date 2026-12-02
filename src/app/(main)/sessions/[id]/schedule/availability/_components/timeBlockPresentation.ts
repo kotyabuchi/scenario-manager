@@ -2,6 +2,7 @@ import { format } from 'date-fns';
 import { ja } from 'date-fns/locale';
 import { isNil } from 'ramda';
 
+import { ParticipantTypes } from '@/db/enum';
 import { calcTotalTimeBlockMinutes } from '@/lib/availability/timeBlockUtils';
 
 import type {
@@ -26,7 +27,7 @@ export const formatMinutesLabel = (minutes: number): string => {
   return `${rest}分`;
 };
 
-/** おすすめ候補に参加できる人数を、必須参加者と見学者に分けて表示する。 */
+/** おすすめ候補に参加できる人数を、必須参加者と観戦者に分けて表示する。 */
 export const formatCoverageLabel = ({
   coveredRequiredUsers,
   totalRequiredUsers,
@@ -35,7 +36,7 @@ export const formatCoverageLabel = ({
 }: CoverageSummary): string => {
   const requiredLabel = `必須参加者 ${coveredRequiredUsers}/${totalRequiredUsers}`;
   return totalSpectators > 0
-    ? `${requiredLabel}・見学 ${coveredSpectators}/${totalSpectators}`
+    ? `${requiredLabel}・${ParticipantTypes.SPECTATOR.shortLabel} ${coveredSpectators}/${totalSpectators}`
     : requiredLabel;
 };
 
@@ -78,8 +79,8 @@ export const formatTimeBlockDateTimeRange = (
 
   const dateLabel = format(start, 'M/d (E)', { locale: ja });
   const timeLabel = sameDay
-    ? `${format(start, 'HH:mm')} - ${format(end, 'HH:mm')}`
-    : `${format(start, 'HH:mm')} - ${format(end, 'M/d (E) HH:mm', { locale: ja })}`;
+    ? `${format(start, 'HH:mm')}〜${format(end, 'HH:mm')}`
+    : `${format(start, 'HH:mm')}〜${format(end, 'M/d (E) HH:mm', { locale: ja })}`;
   const primary = `${dateLabel} ${timeLabel}`;
 
   const secondary = sameDay

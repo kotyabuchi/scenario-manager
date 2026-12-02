@@ -31,7 +31,7 @@ describe('スケジュールの提出状況の整形', () => {
     );
   });
 
-  it('見学者1人が未提出なら名前を表示する', () => {
+  it('観戦者1人が未提出なら名前を表示する', () => {
     const members = makeMembers(['host', 'player-a', 'player-b']);
 
     expect(formatScheduleSubmissionSummary(members)).toBe(

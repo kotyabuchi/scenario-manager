@@ -22,6 +22,8 @@ describe('TodoSection', () => {
 
     const application = within(applicationCard);
     expect(application.getByText('参加申請')).toBeInTheDocument();
+    expect(application.getByText('主催', { exact: true })).toBeVisible();
+    expect(application.getByText('GM', { exact: true })).toBeVisible();
     expect(application.getByText('2件の申請')).toBeInTheDocument();
     expect(
       application.getByText('承認を待っている参加申請があります。'),

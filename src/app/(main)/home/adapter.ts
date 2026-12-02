@@ -123,8 +123,9 @@ export const getUpcomingSessions = async (
           sessionName: session.session_name,
           sessionPhase: session.session_phase,
           systemName: session.scenario?.system?.name ?? null,
+          isHost: session.created_by_id === userId,
           role:
-            session.created_by_id === userId || session.keeper_id === userId
+            session.keeper_id === userId
               ? ParticipantTypes.KEEPER.value
               : (roles.get(session.game_session_id) ?? null),
           schedule,

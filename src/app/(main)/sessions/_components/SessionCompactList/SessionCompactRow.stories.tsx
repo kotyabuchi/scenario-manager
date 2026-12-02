@@ -24,6 +24,6 @@ export const Default: Story = {};
 export const Selected: Story = { args: { isSelected: true } };
 export const Pending: Story = {
   args: {
-    session: createUpcomingSession({ isHost: true }),
+    session: createUpcomingSession({ isHost: true, isOrganizer: true }),
   },
 };

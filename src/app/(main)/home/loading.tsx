@@ -8,6 +8,7 @@ import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 import * as panelStyles from '@/components/blocks/BrowsePanel/styles';
 import * as calendarStyles from '@/components/blocks/MiniCalendar/styles';
 import { Card } from '@/components/elements/card/card';
+import { DateBlock } from '@/components/elements/DateBlock';
 import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
 
 const todoCards = [1, 2];
@@ -157,9 +158,10 @@ export default function HomeLoading() {
                     className={styles.sessions_card}
                   >
                     <li>
-                      <div className={styles.sessions_dateBox()}>
-                        <Skeleton width="50%" height={36} withA11y={false} />
-                      </div>
+                      <DateBlock
+                        isLoading
+                        className={styles.sessions_datePlacement}
+                      />
                       <div className={styles.sessions_details}>
                         <Skeleton width="45%" height={12} withA11y={false} />
                         <Skeleton width="90%" withA11y={false} />

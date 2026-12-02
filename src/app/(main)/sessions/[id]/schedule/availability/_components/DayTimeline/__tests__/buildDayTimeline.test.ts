@@ -57,7 +57,7 @@ describe('buildDayTimeline', () => {
     expect(timeline.commonBars).toEqual([]);
   });
 
-  it('見学者の時間帯も含め、両端を2時間単位で広げる', () => {
+  it('観戦者の時間帯も含め、両端を2時間単位で広げる', () => {
     const timeline = buildDayTimeline({
       date,
       members: [host, spectator],
@@ -93,7 +93,7 @@ describe('buildDayTimeline', () => {
     ]);
   });
 
-  it('見学者を除く必須参加者の共通部分を出し、行は参加者の順序を保つ', () => {
+  it('観戦者を除く必須参加者の共通部分を出し、行は参加者の順序を保つ', () => {
     const timeline = buildDayTimeline({
       date,
       members: [player, spectator, host],
@@ -118,7 +118,7 @@ describe('buildDayTimeline', () => {
       'あおい 20:30から翌1:00',
     ]);
     expect(timeline.lanes[1]?.bars[0]?.label).toBe(
-      'ひかり 見学 16:00から18:00',
+      'ひかり 観戦 16:00から18:00',
     );
     expect(timeline.lanes[2]?.bars[0]?.label).toBe('みどり 19:00から23:00');
     expect(timeline.lanes[2]?.bars[0]?.left).toBeCloseTo(50);
@@ -183,7 +183,7 @@ describe('buildDayTimeline', () => {
     expect(timeline.lanes[1]?.bars).toEqual([]);
   });
 
-  it('必須参加者がいなければ見学者の行だけに帯を出す', () => {
+  it('必須参加者がいなければ観戦者の行だけに帯を出す', () => {
     const timeline = buildDayTimeline({
       date,
       members: [spectator],
@@ -192,7 +192,7 @@ describe('buildDayTimeline', () => {
 
     expect(timeline.commonBars).toEqual([]);
     expect(timeline.lanes[0]?.bars[0]?.label).toBe(
-      'ひかり 見学 19:00から翌2:00',
+      'ひかり 観戦 19:00から翌2:00',
     );
   });
 });

@@ -2,13 +2,15 @@ import { Clock, Heart } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 import { isNil } from 'ramda';
 
-import { formatDateBlock, formatSeatLabel } from './recruitmentCardLabels';
+import { formatSeatLabel, getRecruitmentDate } from './recruitmentCardLabels';
 import * as styles from './styles';
 
+import { ParticipantRoleBadge } from '@/components/blocks/ParticipantRoleBadge';
+import { SessionPhaseBadge } from '@/components/blocks/SessionPhaseBadge';
 import { Avatar } from '@/components/elements/avatar';
-import { Badge } from '@/components/elements/badge';
 import { Card } from '@/components/elements/card/card';
-import { SessionPhases } from '@/db/enum';
+import { DateBlock } from '@/components/elements/DateBlock';
+import { ParticipantTypes } from '@/db/enum';
 import { formatPlaytime } from '@/lib/formatters';
 
 import type { Route } from 'next';
@@ -24,7 +26,7 @@ export const RecruitmentCard = <T extends string>({
   session,
   href,
 }: RecruitmentCardProps<T>) => {
-  const date = formatDateBlock(
+  const date = getRecruitmentDate(
     session.scheduleTimeBlocks,
     session.scheduleDate,
   );
@@ -33,35 +35,12 @@ export const RecruitmentCard = <T extends string>({
       ? null
       : formatPlaytime(session.minPlaytime, session.maxPlaytime);
   const seats = formatSeatLabel(session.remainingSeatCount, session.maxPlayer);
-  const phase = Object.values(SessionPhases).find(
-    ({ value }) => value === session.sessionPhase,
-  );
   const keeperName = session.keeperName?.trim();
 
   return (
     <Card asChild interactive overflow="visible" padding="none">
       <article className={styles.card_container}>
-        {isNil(date) ? (
-          <div className={styles.card_date(true)}>
-            <strong>未定</strong>
-            <span className={styles.card_dateCaption}>日程調整</span>
-          </div>
-        ) : (
-          <time dateTime={date.dateTime} className={styles.card_date(false)}>
-            <span className={styles.card_dateAccessible}>
-              {`${date.month}${date.day}日（${date.weekday}）`}
-            </span>
-            <span className={styles.card_dateCaption} aria-hidden="true">
-              {date.month}
-            </span>
-            <strong className={styles.card_dateDay} aria-hidden="true">
-              {date.day}
-            </strong>
-            <span className={styles.card_dateCaption} aria-hidden="true">
-              {date.weekday}
-            </span>
-          </time>
-        )}
+        <DateBlock date={date} />
         <div className={styles.card_body}>
           <div className={styles.card_badges}>
             <span className={styles.card_system}>{session.systemName}</span>
@@ -71,14 +50,10 @@ export const RecruitmentCard = <T extends string>({
                 初心者歓迎
               </span>
             ) : null}
-            <Badge
+            <SessionPhaseBadge
               className={styles.card_phase}
-              variant={
-                phase === SessionPhases.RECRUITING ? 'recruiting' : 'neutral'
-              }
-            >
-              {phase?.label ?? session.sessionPhase}
-            </Badge>
+              phase={session.sessionPhase}
+            />
           </div>
           <h2 className={styles.card_title}>
             <Link<T> href={href} prefetch={false} className={styles.card_link}>
@@ -98,10 +73,13 @@ export const RecruitmentCard = <T extends string>({
                   shape="square"
                   initial={Array.from(keeperName)[0] ?? ''}
                 />
-                <span>GM {keeperName}</span>
+                <ParticipantRoleBadge
+                  participant={ParticipantTypes.KEEPER.value}
+                />
+                <span>{keeperName}</span>
               </div>
             ) : (
-              <span>GM 未定</span>
+              <span>{ParticipantTypes.KEEPER.shortLabel} 未定</span>
             )}
             {duration ? (
               <span className={styles.card_duration}>

@@ -138,16 +138,16 @@ describe('日程の確定の作業面', () => {
     ).toBeDisabled();
   });
 
-  it('候補を元の順序で表示し、必須参加者・見学者と理由を読める', () => {
+  it('候補を元の順序で表示し、必須参加者・観戦者と理由を読める', () => {
     render(<ScheduleConfirmContent {...meta.args} />);
 
     const candidates = getRecommendations();
     const buttons = candidates.getAllByRole('button');
     expect(buttons).toHaveLength(3);
     const [first, second, combo] = buttons;
-    expect(first).toHaveTextContent('必須参加者 2/2・見学 1/1');
+    expect(first).toHaveTextContent('必須参加者 2/2・観戦 1/1');
     expect(first).toHaveTextContent('全ユーザー参加可・共通3時間');
-    expect(second).toHaveTextContent('必須参加者 2/2・見学 0/1');
+    expect(second).toHaveTextContent('必須参加者 2/2・観戦 0/1');
     expect(combo).toHaveTextContent('2件セット / 合計 7時間');
     expect(candidates.getAllByRole('heading')).toHaveLength(1);
   });
@@ -157,7 +157,7 @@ describe('日程の確定の作業面', () => {
     render(<ScheduleConfirmContent {...meta.args} />);
 
     const candidates = getRecommendations();
-    const first = candidates.getByRole('button', { name: /見学 1\/1/ });
+    const first = candidates.getByRole('button', { name: /観戦 1\/1/ });
     const combo = candidates.getByRole('button', { name: /2件セット/ });
     expect(first).toHaveAttribute('aria-pressed', 'false');
     expect(combo).toHaveAttribute('aria-pressed', 'false');
@@ -190,7 +190,7 @@ describe('日程の確定の作業面', () => {
 
     const candidates = getRecommendations();
     expect(
-      candidates.getByRole('button', { name: /見学 1\/1/ }),
+      candidates.getByRole('button', { name: /観戦 1\/1/ }),
     ).toHaveAttribute('aria-pressed', 'true');
     expect(
       candidates.getByRole('button', { name: /2件セット/ }),
@@ -322,7 +322,7 @@ describe('日程の確定の作業面', () => {
     expect(getSelectedSchedule().getAllByRole('listitem')).toHaveLength(1);
   });
 
-  it('見学者を含む対象者の提出状況を見出しに表示する', () => {
+  it('観戦者を含む対象者の提出状況を見出しに表示する', () => {
     render(<ScheduleConfirmContent {...meta.args} {...NotSubmitted.args} />);
 
     expect(

@@ -60,7 +60,7 @@ describe('pickNextSession', () => {
         [
           createSession('募集', 'RECRUITING', '2026-12-09', '10:00'),
           createSession('過去', 'IN_PROGRESS', '2026-12-07', '11:30'),
-          createSession('終了', 'COMPLETED', '2026-12-07', '12:00'),
+          createSession('完了', 'COMPLETED', '2026-12-07', '12:00'),
           createSession('中止', 'CANCELLED', '2026-12-07', '12:00'),
           createSession('未定', 'RECRUITING'),
           next,
@@ -84,7 +84,7 @@ describe('pickNextSession', () => {
         [
           createSession('未定', 'PREPARATION'),
           createSession('過去', 'IN_PROGRESS', '2026-12-06'),
-          createSession('終了', 'COMPLETED', '2026-12-08'),
+          createSession('完了', 'COMPLETED', '2026-12-08'),
           createSession('中止', 'CANCELLED', '2026-12-08'),
         ],
         now,
@@ -104,7 +104,7 @@ describe('sortRelatedSessions', () => {
     const later = createSession('今後・後日', 'IN_PROGRESS', '2026-12-08');
     const unscheduled = createSession('日程未定', 'PREPARATION');
     const completed = createSession(
-      '未来の日付で終了',
+      '未来の日付で完了',
       'COMPLETED',
       '2026-12-09',
     );
@@ -115,7 +115,7 @@ describe('sortRelatedSessions', () => {
       '11:59',
     );
     const older = createSession('過去・前日', 'RECRUITING', '2026-12-06');
-    const completedWithoutDate = createSession('日程未定で終了', 'COMPLETED');
+    const completedWithoutDate = createSession('日程未定で完了', 'COMPLETED');
     const cancelled = createSession('中止', 'CANCELLED', '2026-12-07', '12:00');
     const sessions = Object.freeze([
       older,

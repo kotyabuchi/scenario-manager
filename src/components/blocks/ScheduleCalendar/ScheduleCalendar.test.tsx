@@ -25,7 +25,7 @@ describe('スケジュールカレンダー', () => {
         days={{
           '2026-12-06': {
             level: 0,
-            lines: ['19:00–21:00', '22:00–23:30'],
+            lines: ['19:00〜21:00', '22:00〜23:30'],
             caption: '他2人が参加可能',
             label: '自分のスケジュール2件、他2人が参加可能',
           },
@@ -44,8 +44,8 @@ describe('スケジュールカレンダー', () => {
     expect(screen.getByRole('gridcell', { selected: true })).toContainElement(
       selected,
     );
-    expect(within(selected).getByText('19:00–21:00')).toBeVisible();
-    expect(within(selected).getByText('22:00–23:30')).toBeVisible();
+    expect(within(selected).getByText('19:00〜21:00')).toBeVisible();
+    expect(within(selected).getByText('22:00〜23:30')).toBeVisible();
     expect(within(selected).getByText('他2人が参加可能')).toBeVisible();
     expect(
       screen.getByRole('button', {

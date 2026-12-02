@@ -4,9 +4,11 @@ import Link from 'next/link';
 
 import * as styles from './styles';
 
+import { ParticipantRoleBadge } from '@/components/blocks/ParticipantRoleBadge';
 import { Badge } from '@/components/elements/badge';
 import { Card } from '@/components/elements/card/card';
 import { LinkButton } from '@/components/elements/link-button';
+import { ParticipantTypes } from '@/db/enum';
 
 import type { HomeTodo } from '../../interface';
 
@@ -36,6 +38,12 @@ export const TodoCard = ({ todo }: TodoCardProps) => {
           <span className={styles.card_kind}>
             {isApplication ? '参加申請' : 'スケジュール提出'}
           </span>
+          {isApplication && todo.isHost ? (
+            <ParticipantRoleBadge participant="host" />
+          ) : null}
+          {isApplication && todo.isKeeper ? (
+            <ParticipantRoleBadge participant={ParticipantTypes.KEEPER.value} />
+          ) : null}
           {isApplication ? (
             <Badge size="sm" variant="muted">
               {todo.pendingCount}件の申請

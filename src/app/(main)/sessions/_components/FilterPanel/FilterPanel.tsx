@@ -3,6 +3,7 @@
 import * as styles from './styles';
 
 import { Select } from '@/components/elements/select/select';
+import { ParticipantTypes, SessionPhases } from '@/db/enum';
 
 import type { SelectValueChangeDetails } from '@/components/elements/select/select';
 import type {
@@ -24,14 +25,14 @@ type FilterPanelProps = {
 };
 
 const roleItems = [
-  { value: 'keeper', label: 'GM' },
-  { value: 'player', label: 'PL' },
-  { value: 'spectator', label: '観戦' },
+  { value: 'keeper', label: ParticipantTypes.KEEPER.shortLabel },
+  { value: 'player', label: ParticipantTypes.PLAYER.shortLabel },
+  { value: 'spectator', label: ParticipantTypes.SPECTATOR.shortLabel },
 ];
 
 const statusItems = [
-  { value: 'completed', label: '完了' },
-  { value: 'cancelled', label: 'キャンセル' },
+  { value: 'completed', label: SessionPhases.COMPLETED.label },
+  { value: 'cancelled', label: SessionPhases.CANCELLED.label },
 ];
 
 export const FilterPanel = ({

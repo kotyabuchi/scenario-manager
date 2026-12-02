@@ -35,7 +35,7 @@ export const SessionPhases = {
   },
   CANCELLED: {
     value: 'CANCELLED',
-    label: 'キャンセル',
+    label: '中止',
   },
 } as const;
 
@@ -69,14 +69,17 @@ export const ParticipantTypes = {
   KEEPER: {
     value: 'KEEPER',
     label: 'キーパー',
+    shortLabel: 'GM',
   },
   PLAYER: {
     value: 'PLAYER',
     label: 'プレイヤー',
+    shortLabel: 'PL',
   },
   SPECTATOR: {
     value: 'SPECTATOR',
     label: '観戦者',
+    shortLabel: '観戦',
   },
 } as const;
 

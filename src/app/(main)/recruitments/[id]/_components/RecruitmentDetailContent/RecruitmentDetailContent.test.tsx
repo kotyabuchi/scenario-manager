@@ -35,7 +35,7 @@ describe('募集詳細の本文', () => {
     ).toBeVisible();
     expect(screen.getByText('クトゥルフ神話TRPG')).toBeVisible();
     expect(screen.getByText('初心者歓迎')).toBeVisible();
-    expect(screen.getByRole('link', { name: 'GM GM太郎' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /GM.*GM太郎/ })).toHaveAttribute(
       'href',
       '/users/01HKEEPER00000000000000001',
     );

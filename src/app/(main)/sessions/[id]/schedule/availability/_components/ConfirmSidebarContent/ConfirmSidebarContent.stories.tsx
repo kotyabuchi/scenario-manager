@@ -57,8 +57,8 @@ const recommendationGroups: RecommendationGroup[] = [
   },
   {
     group: 'required_users_only',
-    title: '見学者を除けば参加できる候補',
-    note: 'ここから下は見学者が参加できない候補です',
+    title: '観戦者を除けば参加できる候補',
+    note: 'ここから下は観戦者が参加できない候補です',
     items: [
       {
         recommendationId: 'rec-2',
@@ -78,7 +78,7 @@ const recommendationGroups: RecommendationGroup[] = [
           coveredRequiredUsers: 3,
           coveredSpectators: 0,
         },
-        reasonLabels: ['見学者を除けば全員参加可', '共通 4時間'],
+        reasonLabels: ['観戦者を除けば全員参加可', '共通 4時間'],
         rankingScore: {
           priorityBucket: 1,
           durationMinutes: 240,

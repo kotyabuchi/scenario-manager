@@ -3,6 +3,7 @@ import { Pill, type PillProps, type PillTone } from '../Pill';
 export type BadgeVariant =
   | 'success'
   | 'recruiting'
+  | 'info'
   | 'warning'
   | 'error'
   | 'neutral'
@@ -36,12 +37,13 @@ export type BadgeProps = {
   /**
    * 追加のクラス名
    */
-  className?: string;
+  className?: string | undefined;
 } & Pick<PillProps, 'aria-hidden' | 'data-testid'>;
 
 const toneByVariant: Record<BadgeVariant, PillTone> = {
   success: 'green',
   recruiting: 'pink',
+  info: 'blue',
   warning: 'orange',
   error: 'red',
   neutral: 'gray',

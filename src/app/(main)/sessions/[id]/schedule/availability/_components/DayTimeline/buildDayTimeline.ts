@@ -1,6 +1,8 @@
 import { differenceInCalendarDays, isSameDay } from 'date-fns';
 import { isNil } from 'ramda';
 
+import { ParticipantTypes } from '@/db/enum';
+
 import type { AvailabilityTimeBlockRow, ScheduleMember } from '../../interface';
 
 type BuildDayTimelineInput = {
@@ -133,13 +135,11 @@ export const buildDayTimeline = ({
       toBar(range, commonLaneName),
     ),
     lanes: memberRanges.map(({ member, ranges }) => {
-      const roleLabel = member.isRequired ? undefined : '見学';
-      const name = roleLabel
-        ? `${member.userName} ${roleLabel}`
-        : member.userName;
+      const name = member.isRequired
+        ? member.userName
+        : `${member.userName} ${ParticipantTypes.SPECTATOR.shortLabel}`;
       return {
         member,
-        roleLabel,
         bars: ranges.map((range) => toBar(range, name)),
       };
     }),

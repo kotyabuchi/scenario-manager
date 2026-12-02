@@ -4,11 +4,6 @@ import { toSessionSchedule } from '@/lib/sessionSchedule';
 
 import type { PublicSession } from '../../../sessions/interface';
 
-const weekdayFormatter = new Intl.DateTimeFormat('ja-JP', {
-  timeZone: 'UTC',
-  weekday: 'short',
-});
-
 /** 空き状況と、空席がある場合に添える定員を返す。 */
 export const formatSeatLabel = (
   remainingSeatCount: PublicSession['remainingSeatCount'],
@@ -24,7 +19,7 @@ export const formatSeatLabel = (
 };
 
 /** 最初の確定ブロックを優先し、カードに表示する開催日を日本時間で返す。 */
-export const formatDateBlock = (
+export const getRecruitmentDate = (
   scheduleTimeBlocks: PublicSession['scheduleTimeBlocks'],
   scheduleDate: PublicSession['scheduleDate'],
 ) => {
@@ -32,13 +27,5 @@ export const formatDateBlock = (
     scheduleTimeBlocks?.slice(0, 1) ?? [],
     scheduleDate,
   );
-  if (isNil(schedule)) return null;
-
-  const date = new Date(`${schedule.date}T00:00:00Z`);
-  return {
-    dateTime: schedule.date,
-    month: `${date.getUTCMonth() + 1}月`,
-    day: String(date.getUTCDate()),
-    weekday: weekdayFormatter.format(date),
-  };
+  return schedule?.date ?? null;
 };

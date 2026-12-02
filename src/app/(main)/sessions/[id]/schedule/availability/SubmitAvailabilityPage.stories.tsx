@@ -92,7 +92,7 @@ const buildWorkspaceData = (
         submittedAt,
         'spectator',
       ),
-      userName: '見学 鈴木',
+      userName: '観戦 鈴木',
       participantType: 'SPECTATOR',
       isHost: false,
     },

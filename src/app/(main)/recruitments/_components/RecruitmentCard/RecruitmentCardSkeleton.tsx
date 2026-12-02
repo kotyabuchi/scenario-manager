@@ -1,16 +1,13 @@
 import * as styles from './styles';
 
 import { Card } from '@/components/elements/card/card';
+import { DateBlock } from '@/components/elements/DateBlock';
 import { Skeleton } from '@/components/elements/skeleton';
 
 export const RecruitmentCardSkeleton = () => (
   <Card asChild overflow="visible" padding="none">
     <article className={styles.card_container} aria-hidden="true">
-      <div className={styles.card_date(false)}>
-        <Skeleton width={24} height={12} withA11y={false} />
-        <Skeleton width={28} height={24} withA11y={false} />
-        <Skeleton width={12} height={12} withA11y={false} />
-      </div>
+      <DateBlock isLoading />
       <div className={styles.card_body}>
         <div className={styles.card_badges}>
           <Skeleton variant="circle" width={84} height={22} withA11y={false} />

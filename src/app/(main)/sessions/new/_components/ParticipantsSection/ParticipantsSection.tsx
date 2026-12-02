@@ -7,6 +7,7 @@ import { MemberListItem, type ParticipantType } from './MemberListItem';
 import { MemberSearchInput } from './MemberSearchInput';
 
 import { Select, type SelectItem } from '@/components/elements/select';
+import { ParticipantTypes } from '@/db/enum';
 
 import type { UserSummary } from '../../actions';
 import type { SessionFormInput } from '../../schema';
@@ -21,7 +22,10 @@ type ParticipantsSectionProps = {
 const creatorRoleItems: SelectItem[] = [
   { label: 'GM / KP', value: 'KEEPER' },
   { label: 'メンバー', value: 'PLAYER' },
-  { label: '見学', value: 'SPECTATOR' },
+  {
+    label: ParticipantTypes.SPECTATOR.shortLabel,
+    value: ParticipantTypes.SPECTATOR.value,
+  },
 ];
 
 export const ParticipantsSection = ({

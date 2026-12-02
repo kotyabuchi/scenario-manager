@@ -19,6 +19,7 @@ export const MySessions: Story = {
         myRole: 'KEEPER',
         actionLabel: '申請を確認',
         isHost: true,
+        isOrganizer: true,
         pendingApplicationCount: 2,
       }),
       createUpcomingSession({

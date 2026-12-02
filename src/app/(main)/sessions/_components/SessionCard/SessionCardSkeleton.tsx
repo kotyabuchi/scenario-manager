@@ -1,6 +1,7 @@
 import * as styles from './styles';
 
 import { Card } from '@/components/elements/card/card';
+import { DateBlock } from '@/components/elements/DateBlock';
 import { Skeleton } from '@/components/elements/skeleton';
 
 /** セッションカードの形を保つ、初回読み込み用のプレースホルダー。 */
@@ -8,9 +9,7 @@ export const SessionCardSkeleton = () => (
   <Card asChild overflow="visible" padding="none">
     <article className={styles.card_container} aria-hidden="true">
       <div className={styles.card_layout}>
-        <div className={styles.card_date({ state: 'skeleton' })}>
-          <Skeleton variant="rectangle" height={72} withA11y={false} />
-        </div>
+        <DateBlock isLoading className={styles.card_datePlacement} />
         <div className={styles.card_body}>
           <Skeleton width="46%" height={13} withA11y={false} />
           <Skeleton width="82%" height={18} withA11y={false} />

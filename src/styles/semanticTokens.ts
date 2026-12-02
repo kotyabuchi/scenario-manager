@@ -141,6 +141,12 @@ export const semanticTokens = {
       text: { value: '{colors.info.800}' },
     },
 
+    // 募集など、参加や対応を歓迎している状態
+    invitation: {
+      subtle: { value: '{colors.pink.100}' },
+      text: { value: '{colors.pink.700}' },
+    },
+
     // ========================================
     // パープル（ツールのバッジなど）
     // ========================================

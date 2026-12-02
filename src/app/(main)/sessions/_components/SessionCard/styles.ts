@@ -1,4 +1,4 @@
-import { css, cva, cx } from '@/styled-system/css';
+import { css, cx } from '@/styled-system/css';
 
 export const card_container = cx(
   'group',
@@ -35,47 +35,7 @@ export const card_layout = css({
   },
 });
 
-export const card_date = cva({
-  base: {
-    gridArea: 'date',
-    alignSelf: 'center',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    w: '18',
-    h: '18',
-    borderRadius: '2xl-plus',
-    fontSize: 'labelSmall',
-    lineHeight: 'tight',
-  },
-  variants: {
-    state: {
-      skeleton: { overflow: 'hidden' },
-      confirmed: { bg: 'bg.subtle' },
-      next: { bg: 'primary.default', color: 'primary.textOnPrimary' },
-      pending: {
-        border: 'pending',
-        color: 'text.secondary',
-        fontSize: 'sm',
-        fontWeight: 'semibold',
-      },
-    },
-  },
-});
-
-export const card_dateParts = css({
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  gap: '0.5',
-});
-
-export const card_dateDay = css({
-  fontSize: '2xl',
-  fontWeight: 'semibold',
-  fontVariantNumeric: 'tabular-nums',
-});
+export const card_datePlacement = css({ gridArea: 'date' });
 
 export const card_screenReaderOnly = css({ srOnly: true });
 

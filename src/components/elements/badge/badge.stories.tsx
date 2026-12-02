@@ -130,7 +130,7 @@ export const SizesAndVariants: Story = {
 /**
  * セッション状態の実用例
  *
- * 募集中=recruiting / 参加予定=success / 締切間近=warning / 終了済み=neutral
+ * 募集中=recruiting / 参加予定=success / 締切間近=warning / 完了=success
  */
 export const SessionStatuses: Story = {
   args: {
@@ -141,7 +141,7 @@ export const SessionStatuses: Story = {
       <Badge variant="recruiting">募集中</Badge>
       <Badge variant="success">参加予定</Badge>
       <Badge variant="warning">締切間近</Badge>
-      <Badge variant="neutral">終了済み</Badge>
+      <Badge variant="success">完了</Badge>
     </Flex>
   ),
 };

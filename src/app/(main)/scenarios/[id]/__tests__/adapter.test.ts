@@ -374,7 +374,7 @@ describe('Scenario Detail Adapter', () => {
       expect(result).toEqual({ success: true, data: [] });
     });
 
-    it('募集中と終了済みのセッションを取得し、CANCELLEDを含まない', async () => {
+    it('募集中と完了したセッションを取得し、CANCELLEDを含まない', async () => {
       const sessions = await fetchSessions(mainUserId);
       const sessionIds = sessions.map((session) => session.gameSessionId);
 

@@ -2,17 +2,24 @@ import type { GameSessionRow, SessionParticipantRow } from '@/db/helpers';
 import type { SessionScheduleRow } from '@/lib/sessionSchedule';
 import type { ScenarioCardData } from '../scenarios/interface';
 
-export type UpcomingSessionRole = SessionParticipantRow['participantType'];
-
 export type HomeTodo = Pick<GameSessionRow, 'gameSessionId' | 'sessionName'> &
-  ({ kind: 'application'; pendingCount: number } | { kind: 'availability' });
+  (
+    | {
+        kind: 'application';
+        pendingCount: number;
+        isHost: boolean;
+        isKeeper: boolean;
+      }
+    | { kind: 'availability' }
+  );
 
 export type UpcomingSession = Pick<
   GameSessionRow,
   'gameSessionId' | 'sessionName' | 'sessionPhase'
 > & {
   systemName: string | null;
-  role: UpcomingSessionRole | null;
+  isHost: boolean;
+  role: SessionParticipantRow['participantType'] | null;
   schedule: SessionScheduleRow | null;
 };
 

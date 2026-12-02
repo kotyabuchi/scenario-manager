@@ -11,16 +11,18 @@ type ParticipantTypeOption = {
 const PARTICIPANT_TYPE_OPTIONS: readonly ParticipantTypeOption[] = [
   {
     value: ParticipantTypes.KEEPER.value,
-    label: 'GM',
+    label: ParticipantTypes.KEEPER.shortLabel,
     description: 'このセッションの GM を担当します',
   },
   {
-    ...ParticipantTypes.PLAYER,
+    value: ParticipantTypes.PLAYER.value,
+    label: ParticipantTypes.PLAYER.label,
     description: 'キャラクターを操作して参加します',
   },
   {
-    ...ParticipantTypes.SPECTATOR,
-    description: '席は使わず、見学として参加します',
+    value: ParticipantTypes.SPECTATOR.value,
+    label: ParticipantTypes.SPECTATOR.label,
+    description: '席は使わず、観戦者として参加します',
   },
 ];
 

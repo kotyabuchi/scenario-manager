@@ -9,6 +9,7 @@ import {
   BrowsePanel,
   BrowsePanelHeader,
 } from '@/components/blocks/BrowsePanel';
+import { ParticipantRoleBadge } from '@/components/blocks/ParticipantRoleBadge';
 
 import type { CSSProperties } from 'react';
 import type { BuildDayTimelineInput } from './buildDayTimeline';
@@ -40,17 +41,15 @@ export const DayTimeline = ({ date, members, blocks }: DayTimelineProps) => {
     {
       id: 'common',
       name: commonLaneName,
-      roleLabel: undefined,
       tone: 'common' as const,
       bars: commonBars,
       emptyMessage: hasRequiredMembers
         ? '全員がそろう時間はありません'
         : '必須参加者がいません',
     },
-    ...lanes.map(({ member, roleLabel, bars }) => ({
+    ...lanes.map(({ member, bars }) => ({
       id: member.userId,
       name: member.userName,
-      roleLabel,
       tone: member.isRequired ? ('required' as const) : ('spectator' as const),
       bars,
       emptyMessage: member.hasSubmitted
@@ -90,16 +89,14 @@ export const DayTimeline = ({ date, members, blocks }: DayTimelineProps) => {
             </div>
           </div>
           <ul className={styles.dayTimeline_lanes}>
-            {rows.map(({ id, name, roleLabel, tone, bars, emptyMessage }) => (
+            {rows.map(({ id, name, tone, bars, emptyMessage }) => (
               <li key={id} className={styles.dayTimeline_row}>
                 <span className={styles.dayTimeline_rowLabel}>
                   {name}
-                  {roleLabel ? (
+                  {tone === 'spectator' ? (
                     <>
                       {' '}
-                      <span className={styles.dayTimeline_role}>
-                        {roleLabel}
-                      </span>
+                      <ParticipantRoleBadge participant="SPECTATOR" />
                     </>
                   ) : null}
                 </span>

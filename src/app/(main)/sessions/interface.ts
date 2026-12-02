@@ -116,6 +116,7 @@ type MySessionWithRole = Pick<
   confirmedCount: number;
   myRole: SessionParticipant['participantType'] | null;
   isHost: boolean;
+  isOrganizer: boolean;
   myParticipantStatus: SessionParticipant['participantStatus'] | null;
   isReviewed?: boolean;
   hasVideo?: boolean;

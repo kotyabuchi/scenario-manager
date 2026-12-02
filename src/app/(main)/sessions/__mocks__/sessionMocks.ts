@@ -101,6 +101,7 @@ const createMySession = (
   confirmedCount: 1,
   myRole: 'KEEPER',
   isHost: false,
+  isOrganizer: false,
   myParticipantStatus: 'CONFIRMED',
   ...overrides,
 });

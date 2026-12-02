@@ -1,4 +1,4 @@
-import { css, cva } from '@/styled-system/css';
+import { css } from '@/styled-system/css';
 
 // 関連セッション・プレイ動画
 export const section = css({
@@ -68,32 +68,6 @@ export const relatedCard = css({
 export const sessionRow = css({
   color: 'text.title',
   textDecoration: 'none',
-});
-
-export const sessionRow_date = cva({
-  base: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: '0',
-    w: '14',
-    h: '14',
-    borderRadius: '2xl',
-    fontSize: 'xs',
-    lineHeight: 'tight',
-  },
-  variants: {
-    isUpcoming: {
-      true: { bg: 'primary.default', color: 'primary.textOnPrimary' },
-      false: { bg: 'bg.muted', color: 'text.body' },
-    },
-  },
-});
-
-export const sessionRow_day = css({
-  fontSize: 'xl',
-  fontWeight: 'semibold',
 });
 
 export const sessionRow_info = css({

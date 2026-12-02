@@ -91,7 +91,7 @@ export const WithoutRequiredMembers: Story = {
 };
 
 export const WithSpectator: Story = {
-  name: '見学者がいる日',
+  name: '観戦者がいる日',
   args: {
     members: [keeper, player, spectator],
     blocks: [...overlappingBlocks, block(spectator, '18:00', '20:00')],

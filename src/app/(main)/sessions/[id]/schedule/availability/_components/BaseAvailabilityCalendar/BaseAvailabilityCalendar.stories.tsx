@@ -15,8 +15,8 @@ const meta = {
     days: {
       '2026-12-12': {
         level: 0,
-        lines: ['10:00–13:00'],
-        label: 'あなたのスケジュール1件 10:00–13:00',
+        lines: ['10:00〜13:00'],
+        label: 'あなたのスケジュール1件 10:00〜13:00',
       },
     },
     legendItems: Object.values(calendarLegendItems.submit),

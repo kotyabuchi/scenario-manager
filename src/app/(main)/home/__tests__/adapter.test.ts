@@ -42,7 +42,7 @@ describe('getHomeTodos', () => {
 
   const session = (id: string) => ({ game_session_id: id, session_name: id });
 
-  it('終了・中止した卓を除外し、調整中の卓だけをスケジュール提出の対象にする', async () => {
+  it('完了・中止した卓を除外し、調整中の卓だけをスケジュール提出の対象にする', async () => {
     // いずれも主催かつ確定参加で、参加申請が1件あり、本人は未提出。
     const sessions = [
       { id: 'active', phase: 'PREPARATION', schedule: 'ADJUSTING' },
@@ -141,6 +141,8 @@ describe('getHomeTodos', () => {
           {
             game_session_id: id,
             session_name: id,
+            created_by_id: createdBy,
+            keeper_id: keeper,
             pending_applications: applications,
           },
         ];
@@ -156,12 +158,16 @@ describe('getHomeTodos', () => {
           gameSessionId: 'created',
           sessionName: 'created',
           pendingCount: 2,
+          isHost: true,
+          isKeeper: false,
         },
         {
           kind: 'application',
           gameSessionId: 'kept',
           sessionName: 'kept',
           pendingCount: 1,
+          isHost: false,
+          isKeeper: true,
         },
       ],
     });
@@ -263,7 +269,7 @@ const sessionRow = (id: string) => ({
 });
 
 describe('getUpcomingSessions', () => {
-  it('辞退を除いた参加セッションと主催セッションを取得し、主催の役割を優先する', async () => {
+  it('辞退を除いた参加セッションと主催セッションを取得し、主催とGMを区別する', async () => {
     const memberships = [
       { session_id: 'player', participant_type: 'PLAYER', status: 'CONFIRMED' },
       { session_id: 'guest', participant_type: 'SPECTATOR', status: 'PENDING' },
@@ -327,10 +333,10 @@ describe('getUpcomingSessions', () => {
       data: {
         totalCount: 4,
         sessions: [
-          { gameSessionId: 'host', role: 'KEEPER' },
-          { gameSessionId: 'keeper', role: 'KEEPER' },
-          { gameSessionId: 'player', role: 'PLAYER' },
-          { gameSessionId: 'guest', role: 'SPECTATOR' },
+          { gameSessionId: 'host', isHost: true, role: null },
+          { gameSessionId: 'keeper', isHost: false, role: 'KEEPER' },
+          { gameSessionId: 'player', isHost: false, role: 'PLAYER' },
+          { gameSessionId: 'guest', isHost: false, role: 'SPECTATOR' },
         ],
       },
     });
@@ -394,7 +400,8 @@ describe('getUpcomingSessions', () => {
           {
             gameSessionId: 'midnight',
             systemName: 'エモクロアTRPG',
-            role: 'KEEPER',
+            isHost: true,
+            role: null,
             schedule: {
               date: '2026-11-30',
               startTime: '00:30',

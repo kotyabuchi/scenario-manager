@@ -229,9 +229,10 @@ export const participants_name = css({
   overflowWrap: 'anywhere',
 });
 
-export const participants_roleLabel = css({
-  fontSize: 'xs',
-  color: 'text.secondary',
+export const participants_roles = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: '1',
 });
 
 export const participants_count = css({

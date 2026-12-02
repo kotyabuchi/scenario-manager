@@ -5,10 +5,6 @@ import Link from 'next/link';
 import { isNil } from 'ramda';
 
 import { countConfirmedParticipants } from '../../participantCount';
-import {
-  getSessionCardPhaseLabel,
-  phaseBadgeVariant,
-} from '../../sessionCardLabels';
 import * as styles from '../styles';
 import { BasicInfoSection } from './BasicInfoSection';
 import { GMNotesSection } from './GMNotesSection';
@@ -25,6 +21,7 @@ import { ToolsSection } from './ToolsSection';
 
 import { BrowsePanelToc } from '@/components/blocks/BrowsePanel/BrowsePanelToc';
 import { SectionToc } from '@/components/blocks/SectionToc';
+import { SessionPhaseBadge } from '@/components/blocks/SessionPhaseBadge';
 import { Badge } from '@/components/elements/badge';
 import {
   compareSessionSchedules,
@@ -89,7 +86,6 @@ export const SessionDetailContent = ({
   ).sort(compareSessionSchedules);
   const schedule =
     schedules.find(({ date }) => date >= today) ?? schedules[0] ?? null;
-  const phaseLabel = getSessionCardPhaseLabel(session.sessionPhase);
   const actionProps = {
     session,
     userRole,
@@ -137,12 +133,7 @@ export const SessionDetailContent = ({
               {optimisticTitle}
             </h1>
             <div className={styles.detailChips}>
-              <Badge
-                className={styles.detailChip}
-                variant={phaseBadgeVariant[session.sessionPhase]}
-              >
-                {phaseLabel}
-              </Badge>
+              <SessionPhaseBadge phase={session.sessionPhase} />
               {session.isBeginnerFriendly && (
                 <Badge className={styles.detailChip}>初心者歓迎</Badge>
               )}

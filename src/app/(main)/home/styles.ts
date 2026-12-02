@@ -1,4 +1,4 @@
-import { css, cva, cx } from '@/styled-system/css';
+import { css, cx } from '@/styled-system/css';
 
 export const srOnly = css({ srOnly: true });
 
@@ -204,43 +204,13 @@ export const sessions_card = css({
   },
 });
 
-export const sessions_dateBox = cva({
-  base: {
-    gridRow: 'span 2',
-    alignSelf: 'start',
-    display: 'grid',
-    placeItems: 'center',
-    w: '16',
-    minH: '16',
-    borderRadius: '2xl',
-    bg: 'bg.muted',
-    color: 'text.body',
-    fontSize: 'xs',
-    lineHeight: 'tight',
-    '@container home-main-column (min-width: 960px)': {
-      gridRow: 'auto',
-      alignSelf: 'center',
-    },
+export const sessions_datePlacement = css({
+  gridRow: 'span 2',
+  alignSelf: 'start',
+  '@container home-main-column (min-width: 960px)': {
+    gridRow: 'auto',
+    alignSelf: 'center',
   },
-  variants: {
-    highlighted: {
-      true: {
-        bg: 'primary.default',
-        color: 'primary.textOnPrimary',
-      },
-    },
-  },
-});
-
-export const sessions_date = css({
-  display: 'grid',
-  justifyItems: 'center',
-});
-
-export const sessions_day = css({
-  fontSize: '2xl',
-  fontWeight: 'semibold',
-  fontVariantNumeric: 'tabular-nums',
 });
 
 export const sessions_details = css({

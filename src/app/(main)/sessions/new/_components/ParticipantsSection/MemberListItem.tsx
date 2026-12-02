@@ -10,6 +10,7 @@ import {
   RadioGroup,
   type RadioGroupItem,
 } from '@/components/elements/radio-group';
+import { ParticipantTypes } from '@/db/enum';
 
 import type { Database } from '@/db/types';
 import type { UserSummary } from '../../actions';
@@ -17,10 +18,10 @@ import type { UserSummary } from '../../actions';
 type ParticipantType = Database['public']['Enums']['participant_type'];
 
 const roleItems: RadioGroupItem[] = [
-  { label: 'PL', value: 'PLAYER' },
-  { label: '見学', value: 'SPECTATOR' },
-  { label: 'GM/KP', value: 'KEEPER' },
-];
+  ParticipantTypes.PLAYER,
+  ParticipantTypes.SPECTATOR,
+  ParticipantTypes.KEEPER,
+].map(({ value, shortLabel }) => ({ label: shortLabel, value }));
 
 type MemberListItemProps = {
   /** ユーザー情報 */

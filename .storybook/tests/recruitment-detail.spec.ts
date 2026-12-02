@@ -83,7 +83,8 @@ for (const { width, height, opensSheet } of [
       exact: true,
     });
     const card = cards.filter({ has: detailLink });
-    await expect(card).toContainText('GM GM太郎');
+    await expect(card.getByText('GM', { exact: true })).toBeVisible();
+    await expect(card.getByText('GM太郎', { exact: true })).toBeVisible();
     await expect(card).toContainText('3〜4時間');
     await expect(card).toContainText('残り1席');
     await expect(detailLink).toHaveAttribute('href', /^\/recruitments\//);
@@ -102,11 +103,12 @@ for (const { width, height, opensSheet } of [
   }) => {
     await page.setViewportSize(viewport);
     await openStory(page, 'pages-recruitments-詳細--multiple-dates');
-    const times = page.getByText('20:00〜23:00', { exact: true });
+    const detail = page.getByRole('article');
+    const times = detail.getByText('20:00〜23:00', { exact: true });
     await expect(times).toHaveCount(2);
     for (const [index, date] of ['11月8日（日）', '11月10日（火）'].entries()) {
       const [dateBox, timeBox] = await Promise.all([
-        page.getByText(date, { exact: true }).boundingBox(),
+        detail.getByText(date, { exact: true }).boundingBox(),
         times.nth(index).boundingBox(),
       ]);
       if (!dateBox || !timeBox) throw new Error('日程が表示されていません');

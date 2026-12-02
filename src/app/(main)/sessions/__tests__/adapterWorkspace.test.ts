@@ -409,6 +409,7 @@ describe('セッション一覧の取得契約', () => {
           myRole: null,
           myParticipantStatus: null,
           isHost: true,
+          isOrganizer: true,
         },
       ],
     });
@@ -454,6 +455,22 @@ describe('セッション一覧の取得契約', () => {
     ).toEqual([
       ['created_at', false],
       ['game_session_id', true],
+    ]);
+
+    const keeperOnly = await getUpcomingSessions(
+      'viewer',
+      'created_desc',
+      1,
+      1,
+      'unscheduled',
+    );
+    expect(keeperOnly.success && keeperOnly.data.sessions).toMatchObject([
+      {
+        gameSessionId: 'd',
+        myRole: 'KEEPER',
+        isHost: true,
+        isOrganizer: false,
+      },
     ]);
   });
 

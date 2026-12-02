@@ -25,7 +25,7 @@ describe('スケジュールの対象者', () => {
     ]);
   });
 
-  it('参加済みの主催者の役割を保ち、主催者、GM、PL、見学の順に名前で並べる', () => {
+  it('参加済みの主催者の役割を保ち、主催者、GM、PL、観戦の順に名前で並べる', () => {
     const members = buildScheduleMembers({
       participants: [
         { user_id: 'player-b', participant_type: 'PLAYER' },

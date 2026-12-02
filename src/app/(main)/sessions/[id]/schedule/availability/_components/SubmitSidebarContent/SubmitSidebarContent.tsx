@@ -10,8 +10,8 @@ import {
   BrowsePanel,
   BrowsePanelHeader,
 } from '@/components/blocks/BrowsePanel';
+import { ParticipantRoleBadge } from '@/components/blocks/ParticipantRoleBadge';
 import { Avatar } from '@/components/elements/avatar';
-import { Badge } from '@/components/elements/badge/badge';
 import { Chip } from '@/components/elements/Chip';
 import { sortTimeBlocksByStart } from '@/lib/availability/timeBlockUtils';
 
@@ -32,12 +32,6 @@ type SubmitSidebarContentProps = {
   ) => { ok: true } | { ok: false; message: string };
 };
 
-const ROLE_LABELS = {
-  KEEPER: 'GM/KP',
-  PLAYER: 'PL',
-  SPECTATOR: '見学',
-} satisfies Record<ScheduleMember['participantType'], string>;
-
 const formatTimeChipLabel = ({
   startAt,
   endAt,
@@ -52,7 +46,7 @@ const formatTimeChipLabel = ({
       : dayDifference === 1
         ? `翌${endTime}`
         : endTime;
-  return `${format(start, 'HH:mm')}–${endLabel}`;
+  return `${format(start, 'HH:mm')}〜${endLabel}`;
 };
 
 const timeBlockKey = ({ startAt, endAt }: AvailabilityTimeBlockInput) =>
@@ -132,11 +126,14 @@ export const SubmitSidebarContent = ({
                     <span id={memberNameId} className={styles.memberName}>
                       {member.userName}
                     </span>
-                    <Badge size="xs" variant="subtle">
-                      {member.isHost
-                        ? '主催者'
-                        : ROLE_LABELS[member.participantType]}
-                    </Badge>
+                    <span className={styles.memberRoles}>
+                      {member.isHost ? (
+                        <ParticipantRoleBadge participant="host" />
+                      ) : null}
+                      <ParticipantRoleBadge
+                        participant={member.participantType}
+                      />
+                    </span>
                   </div>
                   {blocks.length > 0 ? (
                     <fieldset

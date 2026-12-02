@@ -153,6 +153,12 @@ export const members_card = css({
   minW: '0',
 });
 
+export const members_roles = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: '1',
+});
+
 export const members_emptyCard = cx(
   members_card,
   css({

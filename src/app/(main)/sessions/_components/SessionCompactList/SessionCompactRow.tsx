@@ -1,14 +1,16 @@
-import { useId } from 'react';
+import { Fragment, useId } from 'react';
 import Link from 'next/link';
 import { isNil } from 'ramda';
 
 import {
-  getSessionCardPhaseLabel,
   getSessionCardRoles,
   getSessionCardTitle,
 } from '../../sessionCardLabels';
 import * as styles from './styles';
 
+import { getParticipantRoleLabel } from '@/components/blocks/ParticipantRoleBadge/labels';
+import { DateBlock } from '@/components/elements/DateBlock';
+import { SessionPhases } from '@/db/enum';
 import { toSessionSchedule } from '@/lib/sessionSchedule';
 
 import type { Route } from 'next';
@@ -36,20 +38,20 @@ export const SessionCompactRow = ({
   ref,
 }: SessionCompactRowProps) => {
   const titleId = useId();
+  const dateId = useId();
   const detailsId = useId();
   const [schedule] = toSessionSchedule(
     session.scheduleTimeBlocks,
     session.scheduleDate,
   );
-  const date = isNil(schedule) ? null : new Date(`${schedule.date}T00:00:00Z`);
   const status = isNil(schedule)
     ? (compactActionLabels[session.actionLabel] ??
-      getSessionCardPhaseLabel(session.sessionPhase))
+      SessionPhases[session.sessionPhase].label)
     : schedule.startTime
       ? `${schedule.startTime}〜`
       : '';
-  const roles = getSessionCardRoles(session).join('・');
-  const details = [status, roles].filter(Boolean).join(' ・ ');
+  const roles = getSessionCardRoles(session);
+  const hasDetails = Boolean(status) || roles.length > 0;
 
   return (
     <Link
@@ -57,36 +59,29 @@ export const SessionCompactRow = ({
       href={`/sessions/${session.gameSessionId}${listQuery}` as Route}
       prefetch={false}
       aria-labelledby={titleId}
-      aria-describedby={details ? detailsId : undefined}
+      aria-describedby={hasDetails ? `${dateId} ${detailsId}` : dateId}
       aria-current={isSelected ? 'page' : undefined}
       className={styles.compactRow_link}
     >
-      {isNil(date) || isNil(schedule) ? (
-        <span
-          aria-hidden="true"
-          className={styles.compactRow_date({ state: 'pending' })}
-        >
-          未定
-        </span>
-      ) : (
-        <time
-          aria-hidden="true"
-          dateTime={schedule.date}
-          className={styles.compactRow_date({
-            state: isSelected ? 'selected' : 'confirmed',
-          })}
-        >
-          <strong className={styles.compactRow_day}>{date.getUTCDate()}</strong>
-          <span>{date.getUTCMonth() + 1}月</span>
-        </time>
-      )}
+      <DateBlock
+        id={dateId}
+        date={schedule?.date}
+        size="small"
+        isHighlighted={isSelected}
+      />
       <span className={styles.compactRow_content}>
         <span id={titleId} className={styles.compactRow_title}>
           {getSessionCardTitle(session)}
         </span>
-        {details ? (
+        {hasDetails ? (
           <span id={detailsId} className={styles.compactRow_details}>
-            {details}
+            {status}
+            {roles.map((role, index) => (
+              <Fragment key={role}>
+                {status || index > 0 ? ' ・ ' : null}
+                <span>{getParticipantRoleLabel(role)}</span>
+              </Fragment>
+            ))}
           </span>
         ) : null}
       </span>

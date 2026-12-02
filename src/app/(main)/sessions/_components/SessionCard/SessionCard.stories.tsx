@@ -19,6 +19,7 @@ const confirmedSession = createUpcomingSession({
   confirmedCount: 3,
   maxParticipantCount: 4,
   isHost: true,
+  isOrganizer: true,
 });
 
 const meta = {
@@ -52,6 +53,7 @@ export const PendingApplications: Story = {
   args: {
     session: createUpcomingSession({
       isHost: true,
+      isOrganizer: true,
       pendingApplicationCount: 2,
       actionLabel: '申請を確認',
     }),

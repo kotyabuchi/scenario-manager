@@ -1,18 +1,13 @@
 import * as styles from './styles';
 
 import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
+import { ParticipantRoleBadge } from '@/components/blocks/ParticipantRoleBadge';
 import { Avatar } from '@/components/elements/avatar';
 import { Badge } from '@/components/elements/badge';
 import { Card } from '@/components/elements/card/card';
 import { ParticipantStatuses, ParticipantTypes } from '@/db/enum';
 
 import type { SessionDetailView } from '@/app/(main)/sessions/interface';
-
-const roleLabels = {
-  KEEPER: 'GM',
-  PLAYER: 'PL',
-  SPECTATOR: ParticipantTypes.SPECTATOR.label,
-} as const;
 
 type RecruitmentMembersProps = {
   id: string;
@@ -80,9 +75,12 @@ export const RecruitmentMembers = ({
                     initial={Array.from(name)[0] ?? ''}
                   />
                   <strong className={styles.members_name}>{name}</strong>
-                  <Badge size="xs" variant="subtle">
-                    {roleLabels[participantType]}
-                  </Badge>
+                  <span className={styles.members_roles}>
+                    {userId === session.creator.userId && (
+                      <ParticipantRoleBadge participant="host" />
+                    )}
+                    <ParticipantRoleBadge participant={participantType} />
+                  </span>
                 </li>
               </Card>
             );

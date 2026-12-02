@@ -93,6 +93,8 @@ describe('RecruitmentCompactList', () => {
     expect(
       within(activeLink).getByText('12月').closest('time'),
     ).toHaveAttribute('datetime', '2026-12-13');
+    expect(within(activeLink).getByText('日')).toBeVisible();
+    expect(activeLink).toHaveAccessibleName(/12月13日（日）/);
     expect(within(activeLink).getByText(selected.systemName)).toBeVisible();
     expect(within(activeLink).getByText('残り2席')).toBeVisible();
     const otherLink = screen.getByRole('link', { name: /最終列車の乗客名簿/ });

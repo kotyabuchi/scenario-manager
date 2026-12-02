@@ -48,10 +48,10 @@ describe('buildSubmitCalendarDays', () => {
     expect(days).toEqual({
       '2026-12-09': {
         level: 0,
-        lines: ['12:00–15:00', '21:00–翌1:00'],
+        lines: ['12:00〜15:00', '21:00〜翌1:00'],
         caption: '他2人が参加可能',
         label:
-          'あなたのスケジュール2件 12:00–15:00、21:00–翌1:00 他2人が参加可能',
+          'あなたのスケジュール2件 12:00〜15:00、21:00〜翌1:00 他2人が参加可能',
       },
     });
   });
@@ -84,8 +84,8 @@ describe('buildSubmitCalendarDays', () => {
   it('自分の時間帯だけの日は他の人の人数を表示も読み上げもしない', () => {
     expect(buildSubmitCalendarDays([timeBlock(9)], [])['2026-12-09']).toEqual({
       level: 0,
-      lines: ['19:00–22:00'],
-      label: 'あなたのスケジュール1件 19:00–22:00',
+      lines: ['19:00〜22:00'],
+      label: 'あなたのスケジュール1件 19:00〜22:00',
     });
     expect(buildSubmitCalendarDays([], [])).toEqual({});
   });
@@ -137,8 +137,8 @@ describe('buildConfirmCalendarDays', () => {
     expect(days['2026-12-08']).toEqual({
       level: 3,
       caption: '4/4',
-      lines: ['20:00–22:00'],
-      label: '全員 必須参加者4/4人が参加可能 選択中の日程 20:00–22:00',
+      lines: ['20:00〜22:00'],
+      label: '全員 必須参加者4/4人が参加可能 選択中の日程 20:00〜22:00',
     });
     expect(days['2026-12-09']).toMatchObject({
       level: 2,
@@ -152,7 +152,7 @@ describe('buildConfirmCalendarDays', () => {
     });
     expect(days['2026-12-11']).toMatchObject({
       level: 0,
-      lines: ['20:00–22:00'],
+      lines: ['20:00〜22:00'],
     });
   });
 
@@ -184,8 +184,8 @@ describe('buildConfirmCalendarDays', () => {
 
     expect(days['2026-12-09']).toEqual({
       level: 0,
-      lines: ['19:00–22:00'],
-      label: '必須参加者0人中、参加可能な人は0人 選択中の日程 19:00–22:00',
+      lines: ['19:00〜22:00'],
+      label: '必須参加者0人中、参加可能な人は0人 選択中の日程 19:00〜22:00',
     });
   });
 });

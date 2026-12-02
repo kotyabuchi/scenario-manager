@@ -96,10 +96,11 @@ describe('SessionDetailContent', () => {
     expect(rows.at(-1)).toHaveTextContent('セッションを作成');
   });
 
-  it('主催者の見出しに役割チップとシナリオのリンクを表示する', () => {
+  it('主催者の見出しに「あなたが主催」とシナリオのリンクを表示する', () => {
     render(
       <SessionDetailContent
         {...props}
+        session={{ ...completedSession, keeper: completedSession.creator }}
         userRole="manager"
         currentUserId={completedSession.creator.userId}
       />,
@@ -111,7 +112,7 @@ describe('SessionDetailContent', () => {
       throw new Error('見出し部またはシナリオがありません');
     }
 
-    expect(within(header).getByText('あなたが主催')).toBeInTheDocument();
+    expect(within(header).getByText('あなたが主催')).toBeVisible();
     expect(within(header).getByText('初心者歓迎')).toBeInTheDocument();
     expect(
       within(header).getByRole('link', {
@@ -132,7 +133,9 @@ describe('SessionDetailContent', () => {
   ] as const)('%sには主催者チップと進行を表示しない', (userRole) => {
     render(<SessionDetailContent {...props} userRole={userRole} />);
 
-    expect(screen.queryByText('あなたが主催')).not.toBeInTheDocument();
+    const header = screen.getByRole('heading', { level: 1 }).closest('header');
+    if (!header) throw new Error('見出し部がありません');
+    expect(within(header).queryByText('主催', { exact: true })).toBeNull();
     expect(
       screen.queryByRole('region', { name: '進行状況' }),
     ).not.toBeInTheDocument();

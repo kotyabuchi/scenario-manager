@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 
 import { createParticipant, createUser } from '../../../__mocks__/sessionMocks';
 import { ParticipantsSection } from './ParticipantsSection';
@@ -72,7 +72,15 @@ describe('ParticipantsSection', () => {
     expect(list.tagName).toBe('UL');
     const [keeper, player, spectator, vacancy] =
       within(list).getAllByRole('listitem');
-    expect(keeper).toHaveTextContent('キーパー ・ 主催');
+    assert(keeper && player && spectator);
+    expect(within(keeper).getByText('主催', { exact: true })).toBeVisible();
+    expect(within(player).getByText('PL', { exact: true })).toBeVisible();
+    expect(within(spectator).getByText('観戦', { exact: true })).toBeVisible();
+    expect(
+      within(keeper)
+        .getAllByTestId('badge')
+        .map((badge) => badge.textContent),
+    ).toEqual(['主催', 'GM']);
     expect(keeper).toHaveTextContent('—');
     expect(player).toHaveTextContent(sheetStatus);
     expect(spectator).toHaveTextContent('—');

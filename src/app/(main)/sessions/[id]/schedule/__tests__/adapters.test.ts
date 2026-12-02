@@ -102,7 +102,7 @@ const mockScheduleQueries = (includeUnsubmitted = true) => {
     users: [
       { user_id: 'host', user_name: '主催者' },
       { user_id: 'player', user_name: 'プレイヤー' },
-      { user_id: 'spectator', user_name: '見学者' },
+      { user_id: 'spectator', user_name: '観戦者' },
       { user_id: 'unsubmitted', user_name: '未提出者' },
       { user_id: 'pending', user_name: '申請中' },
     ],
@@ -134,7 +134,7 @@ describe('スケジュールの提出画面のデータ取得', () => {
         ],
         otherUserAvailabilityTimeBlocks: [
           { userId: 'player', userName: 'プレイヤー' },
-          { userId: 'spectator', userName: '見学者' },
+          { userId: 'spectator', userName: '観戦者' },
         ],
         members: [
           {

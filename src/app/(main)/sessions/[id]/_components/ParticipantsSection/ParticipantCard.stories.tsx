@@ -187,7 +187,7 @@ export const Spectator: Story = {
       user: {
         userId: '01HSPECTATOR0000000000001',
         userName: 'spectator_1',
-        nickname: '見学者',
+        nickname: '観戦者',
       },
     }),
   },

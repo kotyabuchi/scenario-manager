@@ -1,11 +1,12 @@
 import Link from 'next/link';
-import { isNil } from 'ramda';
 
 import {
-  formatDateBlock,
   formatSeatLabel,
+  getRecruitmentDate,
 } from '../RecruitmentCard/recruitmentCardLabels';
 import * as styles from './styles';
+
+import { DateBlock } from '@/components/elements/DateBlock';
 
 import type { Route } from 'next';
 import type { Ref } from 'react';
@@ -24,7 +25,7 @@ export const RecruitmentCompactRow = ({
   isSelected,
   ref,
 }: RecruitmentCompactRowProps) => {
-  const date = formatDateBlock(
+  const date = getRecruitmentDate(
     session.scheduleTimeBlocks,
     session.scheduleDate,
   );
@@ -38,19 +39,7 @@ export const RecruitmentCompactRow = ({
       aria-current={isSelected ? 'page' : undefined}
       className={styles.compactRow_link}
     >
-      {isNil(date) ? (
-        <span className={styles.compactRow_date({ isPending: true })}>
-          日程未定
-        </span>
-      ) : (
-        <time dateTime={date.dateTime} className={styles.compactRow_date()}>
-          <span className={styles.srOnly}>{`${date.month}${date.day}日`}</span>
-          <span aria-hidden="true">{date.month}</span>
-          <strong className={styles.compactRow_day} aria-hidden="true">
-            {date.day}
-          </strong>
-        </time>
-      )}
+      <DateBlock date={date} size="small" isHighlighted={isSelected} />
       <span className={styles.compactRow_content}>
         <span className={styles.compactRow_system}>{session.systemName}</span>
         <span className={styles.compactRow_title}>

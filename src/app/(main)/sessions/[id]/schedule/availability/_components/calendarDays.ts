@@ -42,7 +42,7 @@ const groupTimeBlockLines = (blocks: AvailabilityTimeBlockInput[]) => {
       endLabel = format(end, 'M/d H:mm');
     }
     const lines = linesByDate.get(dateKey) ?? [];
-    lines.push(`${format(start, 'H:mm')}–${endLabel}`);
+    lines.push(`${format(start, 'H:mm')}〜${endLabel}`);
     linesByDate.set(dateKey, lines);
   }
 

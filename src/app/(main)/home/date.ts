@@ -12,18 +12,3 @@ export const getHomeCalendarRange = (today: string) => {
       .slice(0, 10),
   };
 };
-
-const sessionDateParts = new Intl.DateTimeFormat('ja-JP', {
-  timeZone: 'Asia/Tokyo',
-  month: 'long',
-  day: 'numeric',
-  weekday: 'short',
-});
-
-/** 正規化済みの日付を、日程カードの日付欄に使う。 */
-export const getHomeSessionDateParts = (date: string) =>
-  Object.fromEntries(
-    sessionDateParts
-      .formatToParts(new Date(`${date}T00:00:00+09:00`))
-      .map(({ type, value }) => [type, value]),
-  );

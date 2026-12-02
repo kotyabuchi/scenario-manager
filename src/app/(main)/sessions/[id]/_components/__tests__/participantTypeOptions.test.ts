@@ -13,7 +13,7 @@ describe('参加申請の参加タイプ', () => {
       {
         value: 'SPECTATOR',
         label: '観戦者',
-        description: '席は使わず、見学として参加します',
+        description: '席は使わず、観戦者として参加します',
       },
     ]);
   });

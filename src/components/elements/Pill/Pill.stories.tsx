@@ -86,8 +86,8 @@ export const WithDot: Story = {
       <Pill tone="orange" dot>
         締切間近
       </Pill>
-      <Pill tone="gray" dot>
-        終了済み
+      <Pill tone="green" dot>
+        完了
       </Pill>
     </div>
   ),

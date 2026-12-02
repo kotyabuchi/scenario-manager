@@ -9,22 +9,18 @@ import Link from 'next/link';
 import { isNil } from 'ramda';
 
 import {
-  getSessionCardPhaseLabel,
   getSessionCardRoles,
   getSessionCardTitle,
-  phaseBadgeVariant,
 } from '../../sessionCardLabels';
 import * as styles from './styles';
 
+import { ParticipantRoleBadge } from '@/components/blocks/ParticipantRoleBadge';
+import { SessionPhaseBadge } from '@/components/blocks/SessionPhaseBadge';
 import { SessionSchedule } from '@/components/blocks/SessionSchedule';
-import { Badge } from '@/components/elements/badge';
 import { Card } from '@/components/elements/card/card';
+import { DateBlock } from '@/components/elements/DateBlock';
 import { formatPlaytime } from '@/lib/formatters';
-import {
-  formatSessionDateLong,
-  formatSessionTime,
-  toSessionSchedule,
-} from '@/lib/sessionSchedule';
+import { formatSessionTime, toSessionSchedule } from '@/lib/sessionSchedule';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { Route } from 'next';
@@ -41,11 +37,6 @@ type SessionCardProps = {
   isSelected?: boolean;
   nextStartsAt?: NextUpcomingSession['startsAt'] | undefined;
 };
-
-const weekdayFormatter = new Intl.DateTimeFormat('ja-JP', {
-  timeZone: 'UTC',
-  weekday: 'short',
-});
 
 /** 開催日程と参加状況を表示するセッション一覧のカード。 */
 export const SessionCard = ({
@@ -87,9 +78,6 @@ export const SessionCard = ({
     session.maxParticipantCount === 0
       ? `${session.confirmedCount}人`
       : `${session.confirmedCount} / ${session.maxParticipantCount}人`;
-  const date = isNil(primarySchedule)
-    ? null
-    : new Date(`${primarySchedule.date}T00:00:00Z`);
   const isNext = !isNil(nextSchedule);
   const actionLabel = showMeta ? undefined : session.actionLabel;
 
@@ -97,38 +85,12 @@ export const SessionCard = ({
     <Card asChild interactive overflow="visible" padding="none">
       <article className={styles.card_container}>
         <div className={styles.card_layout}>
-          {isNil(date) || isNil(primarySchedule) ? (
-            <div className={styles.card_date({ state: 'pending' })}>
-              <strong>
-                <span className={styles.card_screenReaderOnly}>日程</span>
-                未定
-              </strong>
-            </div>
-          ) : (
-            <div
-              className={styles.card_date({
-                state: isNext ? 'next' : 'confirmed',
-              })}
-            >
-              {/* 次の開催は色だけで示さず、読み上げでも伝える */}
-              {isNext ? (
-                <span className={styles.card_screenReaderOnly}>次の開催</span>
-              ) : null}
-              <time
-                dateTime={primarySchedule.date}
-                className={styles.card_dateParts}
-              >
-                <span className={styles.card_screenReaderOnly}>
-                  {formatSessionDateLong(primarySchedule.date)}
-                </span>
-                <span aria-hidden="true">{date.getUTCMonth() + 1}月</span>
-                <strong aria-hidden="true" className={styles.card_dateDay}>
-                  {date.getUTCDate()}
-                </strong>
-                <span aria-hidden="true">{weekdayFormatter.format(date)}</span>
-              </time>
-            </div>
-          )}
+          <DateBlock
+            date={primarySchedule?.date}
+            isHighlighted={isNext}
+            accessiblePrefix={isNext ? '次の開催' : undefined}
+            className={styles.card_datePlacement}
+          />
           <div className={styles.card_body}>
             {systemName ? (
               <span className={styles.card_system}>{systemName}</span>
@@ -144,9 +106,7 @@ export const SessionCard = ({
             </h3>
             <div className={styles.card_meta}>
               {roles.map((role) => (
-                <Badge key={role} size="xs" variant="subtle">
-                  {role}
-                </Badge>
+                <ParticipantRoleBadge key={role} participant={role} />
               ))}
               <span className={styles.card_metaItem}>
                 <Users size={15} aria-hidden="true" />
@@ -185,9 +145,7 @@ export const SessionCard = ({
             ) : null}
           </div>
           <div className={styles.card_aside}>
-            <Badge variant={phaseBadgeVariant[session.sessionPhase]}>
-              {getSessionCardPhaseLabel(session.sessionPhase)}
-            </Badge>
+            <SessionPhaseBadge phase={session.sessionPhase} />
             {actionLabel ? (
               <span className={styles.card_action}>
                 {actionLabel}

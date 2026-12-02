@@ -88,7 +88,7 @@ export const SubmitTimeBlocksPanel = ({
                       size="xs"
                       variant="ghost"
                       status="secondary"
-                      aria-label={`${label.dateLabel} ${label.timeLabel.replace(' - ', 'から')}を削除`}
+                      aria-label={`${label.dateLabel} ${label.timeLabel.replace('〜', 'から')}を削除`}
                       disabled={isPending}
                       onClick={() => handleRemove(index)}
                     >

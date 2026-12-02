@@ -1,4 +1,4 @@
-import { css, cva, cx } from '@/styled-system/css';
+import { css, cx } from '@/styled-system/css';
 
 export const compactList_header = css({
   display: 'flex',
@@ -59,35 +59,6 @@ export const compactRow_link = css({
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
-export const compactRow_date = cva({
-  base: {
-    display: 'flex',
-    flexShrink: 0,
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    w: '11',
-    h: '12',
-    borderRadius: 'xl',
-    bg: 'bg.subtle',
-    fontSize: '2xs',
-    lineHeight: 'tight',
-  },
-  variants: {
-    isPending: {
-      true: {
-        bg: 'transparent',
-        borderWidth: 'hairline',
-        borderStyle: 'dashed',
-        borderColor: 'border.subtle',
-        color: 'text.secondary',
-      },
-    },
-  },
-});
-
-export const compactRow_day = css({ fontSize: 'md', fontWeight: 'semibold' });
-
 export const compactRow_content = css({
   display: 'flex',
   flexDirection: 'column',
@@ -106,5 +77,3 @@ export const compactRow_title = css({
   lineHeight: 'snug',
   '[aria-current="page"] &': { fontWeight: 'bold' },
 });
-
-export const srOnly = css({ srOnly: true });

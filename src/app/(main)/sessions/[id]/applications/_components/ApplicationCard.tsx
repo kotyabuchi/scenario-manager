@@ -12,6 +12,7 @@ import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { Card } from '@/components/elements/card/card';
 import { Tooltip } from '@/components/elements/tooltip';
+import { ParticipantTypes } from '@/db/enum';
 import { formatRelativeTime } from '@/lib/formatters';
 
 import type { ApplicationWithUser } from '../adapter';
@@ -23,9 +24,18 @@ const PARTICIPANT_TYPE_MAP: Record<
   string,
   { badgeClass: string; label: string }
 > = {
-  PLAYER: { badgeClass: styles.card_typePlayer, label: 'プレイヤー' },
-  SPECTATOR: { badgeClass: styles.card_typeSpectator, label: '見学者' },
-  KEEPER: { badgeClass: styles.card_typeKeeper, label: 'キーパー' },
+  PLAYER: {
+    badgeClass: styles.card_typePlayer,
+    label: ParticipantTypes.PLAYER.label,
+  },
+  SPECTATOR: {
+    badgeClass: styles.card_typeSpectator,
+    label: ParticipantTypes.SPECTATOR.label,
+  },
+  KEEPER: {
+    badgeClass: styles.card_typeKeeper,
+    label: ParticipantTypes.KEEPER.label,
+  },
 };
 
 type ApplicationCardProps = {

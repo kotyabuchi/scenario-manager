@@ -9,7 +9,7 @@ import { BasicInfoEditForm } from './BasicInfoEditForm';
 
 import { FOLLOWERS_ONLY_LABEL } from '@/components/blocks/SessionVisibilitySwitch';
 import { Button } from '@/components/elements/button/button';
-import { SessionVisibilities } from '@/db/enum';
+import { ParticipantTypes, SessionVisibilities } from '@/db/enum';
 import { formatDateJst } from '@/lib/formatters';
 import { withUtcOffsetFallback } from '@/lib/sessionSchedule';
 import { underlineLabel } from '@/styles/interaction';
@@ -61,7 +61,7 @@ export const BasicInfoSection = ({
       '最大人数',
       optimisticInfo.maxParticipantCount === 0
         ? '制限なし'
-        : `${optimisticInfo.maxParticipantCount}人（PL）`,
+        : `${optimisticInfo.maxParticipantCount}人（${ParticipantTypes.PLAYER.shortLabel}）`,
     ],
     [
       '公開範囲',
@@ -69,7 +69,10 @@ export const BasicInfoSection = ({
         ? FOLLOWERS_ONLY_LABEL
         : '公開',
     ],
-    ['GM', keeperParticipant?.user.nickname ?? keeper?.userName ?? '未設定'],
+    [
+      ParticipantTypes.KEEPER.shortLabel,
+      keeperParticipant?.user.nickname ?? keeper?.userName ?? '未設定',
+    ],
     ['作成日', formatDateJst(withUtcOffsetFallback(session.createdAt))],
   ];
 

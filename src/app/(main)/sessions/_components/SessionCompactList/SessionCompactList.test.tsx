@@ -35,6 +35,7 @@ const recruiting = createUpcomingSession({
   gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAW',
   sessionName: '主催する募集中の卓',
   isHost: true,
+  isOrganizer: true,
 });
 const adjusting = createUpcomingSession({
   gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAX',
@@ -115,14 +116,15 @@ describe('SessionCompactList', () => {
     });
 
     expect(selected).toHaveAttribute('aria-current', 'page');
-    expect(selected).toHaveAccessibleDescription('13:00〜 ・ PL');
+    expect(selected).toHaveAccessibleDescription('11月8日（日） 13:00〜 ・ PL');
     expect(within(selected).getByText('11月').closest('time')).toHaveAttribute(
-      'aria-hidden',
-      'true',
+      'datetime',
+      '2026-11-08',
     );
+    expect(within(selected).getByText('日')).toBeVisible();
     expect(await within(nav).findByText('4件')).toBeInTheDocument();
     for (const [session, description] of [
-      [recruiting, '募集中 ・ 主催・GM'],
+      [recruiting, '募集中 ・ 主催 ・ GM'],
       [adjusting, 'スケジュール未提出 ・ PL'],
       [pending, '申請中 ・ PL'],
     ] as const) {
@@ -130,7 +132,11 @@ describe('SessionCompactList', () => {
         name: session.sessionName,
       });
       expect(row).not.toHaveAttribute('aria-current');
-      expect(row).toHaveAccessibleDescription(description);
+      expect(row).toHaveAccessibleDescription(`日程未定 ${description}`);
+      if (session === recruiting) {
+        expect(within(row).getByText('主催', { exact: true })).toBeVisible();
+        expect(within(row).getByText('GM', { exact: true })).toBeVisible();
+      }
       expect(within(row).getByText('未定', { exact: true })).toHaveAttribute(
         'aria-hidden',
         'true',

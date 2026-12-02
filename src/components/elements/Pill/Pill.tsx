@@ -1,17 +1,8 @@
 import * as styles from './styles';
 
-export type PillTone =
-  | 'gray'
-  | 'green'
-  | 'pink'
-  | 'orange'
-  | 'red'
-  | 'purple'
-  | 'muted'
-  | 'neutralSubtle'
-  /** データ駆動の動的色。`style` で `--pill-bg` / `--pill-text` を注入して使う（Tag が利用） */
-  | 'custom';
-type PillSize = 'xs' | 'sm' | 'md';
+type PillVariants = NonNullable<Parameters<typeof styles.pill>[0]>;
+export type PillTone = NonNullable<PillVariants['tone']>;
+type PillSize = NonNullable<PillVariants['size']>;
 
 export type PillProps = {
   /** ラベル本文 */

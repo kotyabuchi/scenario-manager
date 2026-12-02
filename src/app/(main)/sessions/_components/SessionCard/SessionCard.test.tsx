@@ -19,6 +19,7 @@ describe('SessionCard', () => {
       confirmedCount: 3,
       maxParticipantCount: 4,
       isHost: true,
+      isOrganizer: true,
     });
 
     render(<SessionCard session={session} />);

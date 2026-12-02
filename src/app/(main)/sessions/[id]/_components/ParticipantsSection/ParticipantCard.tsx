@@ -1,6 +1,7 @@
 import * as styles from '../../styles';
 import { CharacterSheetEdit } from './CharacterSheetEdit';
 
+import { ParticipantRoleBadge } from '@/components/blocks/ParticipantRoleBadge';
 import { Avatar } from '@/components/elements/avatar';
 import { ParticipantTypes } from '@/db/enum';
 
@@ -23,7 +24,6 @@ export const ParticipantCard = ({
 }: ParticipantCardProps) => {
   const { user, participantType, characterSheetUrl } = participant;
   const displayName = user.nickname ?? user.userName;
-  const roleLabel = ParticipantTypes[participantType].label;
   const isPlayer = participantType === ParticipantTypes.PLAYER.value;
   const hasCharacterSheet =
     participant.hasCharacterSheet ?? Boolean(characterSheetUrl);
@@ -51,9 +51,9 @@ export const ParticipantCard = ({
         </div>
         <div>
           <p className={styles.participants_name}>{displayName}</p>
-          <p className={styles.participants_roleLabel}>
-            {roleLabel}
-            {isSessionCreator && ' ・ 主催'}
+          <p className={styles.participants_roles}>
+            {isSessionCreator && <ParticipantRoleBadge participant="host" />}
+            <ParticipantRoleBadge participant={participantType} />
           </p>
         </div>
       </div>

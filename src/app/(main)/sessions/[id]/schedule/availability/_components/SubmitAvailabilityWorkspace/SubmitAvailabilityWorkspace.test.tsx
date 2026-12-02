@@ -133,10 +133,10 @@ describe('SubmitAvailabilityWorkspace', () => {
     expect(heading.id).not.toBe('');
     expect(calendar).toHaveAttribute('aria-labelledby', heading.id);
     const day = within(calendar).getByRole('button', {
-      name: '12月12日 あなたのスケジュール1件 13:00–16:00 他2人が参加可能',
+      name: '12月12日 あなたのスケジュール1件 13:00〜16:00 他2人が参加可能',
     });
     expect(day).toHaveAttribute('data-level', '0');
-    expect(day).toHaveTextContent('13:00–16:00');
+    expect(day).toHaveTextContent('13:00〜16:00');
     expect(day).toHaveTextContent('他2人が参加可能');
     expect(
       screen.getByRole('button', { name: /^12月13日 .*他1人が参加可能$/ }),
@@ -209,6 +209,21 @@ describe('SubmitAvailabilityWorkspace', () => {
       'data-browse-panel',
       'filter',
     );
+  });
+
+  it('他の参加者の主催と参加種別を個別に表示する', () => {
+    render(
+      <SubmitAvailabilityWorkspace
+        workspaceData={workspaceData}
+        cancelHref="/sessions"
+      />,
+    );
+
+    const sidebar = getSidebar();
+    expect(sidebar.getByText('主催', { exact: true })).toBeVisible();
+    expect(sidebar.getByText('GM', { exact: true })).toBeVisible();
+    expect(sidebar.getByText('観戦', { exact: true })).toBeVisible();
+    expect(sidebar.getAllByText('PL', { exact: true })).toHaveLength(2);
   });
 
   it('開始と終了をそれぞれ30分前後に動かし、日付をまたげる', async () => {
@@ -392,13 +407,13 @@ describe('SubmitAvailabilityWorkspace', () => {
     ).toBeVisible();
     expect(sidebar.getByText('まだ提出していません')).toBeVisible();
     expect(
-      sidebar.getByRole('button', { name: /23:00.*翌0?1:00/ }),
+      sidebar.getByRole('button', { name: '23:00〜翌01:00' }),
     ).toBeVisible();
 
     const slots = sidebar.getByRole('group', { name: '佐藤' });
     expect(slots).toBeInstanceOf(HTMLFieldSetElement);
     const chip = () =>
-      within(slots).getByRole('button', { name: /19:30.*22:00/ });
+      within(slots).getByRole('button', { name: '19:30〜22:00' });
     expect(chip()).toHaveAttribute('aria-pressed', 'false');
     await user.click(chip());
     expect(chip()).toHaveAttribute('aria-pressed', 'true');

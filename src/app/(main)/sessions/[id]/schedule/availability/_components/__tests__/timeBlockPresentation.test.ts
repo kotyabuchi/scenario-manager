@@ -10,7 +10,7 @@ import {
 } from '../timeBlockPresentation';
 
 describe('formatCoverageLabel', () => {
-  it('見学者がいない場合は必須参加者の人数を表示する', () => {
+  it('観戦者がいない場合は必須参加者の人数を表示する', () => {
     expect(
       formatCoverageLabel({
         totalRequiredUsers: 3,
@@ -21,7 +21,7 @@ describe('formatCoverageLabel', () => {
     ).toBe('必須参加者 2/3');
   });
 
-  it('参加できる見学者が0人でも見学者の人数を表示する', () => {
+  it('参加できる観戦者が0人でも観戦者の人数を表示する', () => {
     expect(
       formatCoverageLabel({
         totalRequiredUsers: 3,
@@ -29,7 +29,7 @@ describe('formatCoverageLabel', () => {
         totalSpectators: 2,
         coveredSpectators: 0,
       }),
-    ).toBe('必須参加者 3/3・見学 0/2');
+    ).toBe('必須参加者 3/3・観戦 0/2');
   });
 });
 
@@ -129,7 +129,7 @@ describe('formatTimeBlockDateTimeRange', () => {
     });
 
     expect(result.dateLabel).toMatch(/\d{1,2}\/\d{1,2} \([日月火水木金土]\)/);
-    expect(result.timeLabel).toMatch(/\d{2}:\d{2} - \d{2}:\d{2}/);
+    expect(result.timeLabel).toMatch(/\d{2}:\d{2}〜\d{2}:\d{2}/);
     expect(result.secondary).toBe('2時間');
   });
 
@@ -142,7 +142,7 @@ describe('formatTimeBlockDateTimeRange', () => {
 
     // 開始と終了それぞれに「日付 (曜日) 時刻」が含まれる
     expect(result.primary).toMatch(
-      /\d{1,2}\/\d{1,2} \([日月火水木金土]\) \d{2}:\d{2} - \d{1,2}\/\d{1,2} \([日月火水木金土]\) \d{2}:\d{2}/,
+      /\d{1,2}\/\d{1,2} \([日月火水木金土]\) \d{2}:\d{2}〜\d{1,2}\/\d{1,2} \([日月火水木金土]\) \d{2}:\d{2}/,
     );
   });
 

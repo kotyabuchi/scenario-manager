@@ -285,7 +285,10 @@ const getSessionScope = async (
     Database['public']['Tables']['session_participants']['Row'],
     'session_id' | 'participant_type' | 'participant_status'
   >[] = [];
-  const hostIds = new Set<string>();
+  const managedRoles = new Map<
+    string,
+    { isOrganizer: boolean; isKeeper: boolean }
+  >();
   for (let offset = 0; ; offset += SCOPE_PAGE_SIZE) {
     const { data, error } = await supabase
       .from('session_participants')
@@ -301,15 +304,20 @@ const getSessionScope = async (
   for (let offset = 0; ; offset += SCOPE_PAGE_SIZE) {
     const { data, error } = await supabase
       .from('game_sessions')
-      .select('game_session_id')
+      .select('game_session_id, created_by_id, keeper_id')
       .or(`created_by_id.eq.${userId},keeper_id.eq.${userId}`)
       .order('game_session_id', { ascending: true })
       .range(offset, offset + SCOPE_PAGE_SIZE - 1);
     if (error) return err(new Error(error.message));
-    for (const row of data) hostIds.add(row.game_session_id);
+    for (const row of data) {
+      managedRoles.set(row.game_session_id, {
+        isOrganizer: row.created_by_id === userId,
+        isKeeper: row.keeper_id === userId,
+      });
+    }
     if (data.length < SCOPE_PAGE_SIZE) break;
   }
-  return ok({ participants, hostIds });
+  return ok({ participants, managedRoles });
 };
 
 /** 表示対象の確定日程をRLSの範囲で一括取得する。 */
@@ -366,13 +374,13 @@ export const getNextUpcomingSession = async (
     const supabase = await createDbClient();
     const scope = await getSessionScope(supabase, userId);
     if (!scope.success) return scope;
-    const { participants, hostIds } = scope.data;
+    const { participants, managedRoles } = scope.data;
     const confirmedIds = participants
       .filter(
         (p) => p.participant_status === ParticipantStatuses.CONFIRMED.value,
       )
       .map((p) => p.session_id);
-    const sessionIds = [...new Set([...hostIds, ...confirmedIds])];
+    const sessionIds = [...new Set([...managedRoles.keys(), ...confirmedIds])];
     let next: {
       gameSessionId: string;
       sessionName: string;
@@ -571,9 +579,12 @@ export const getUpcomingSessions = async (
 
     const scope = await getSessionScope(supabase, userId);
     if (!scope.success) return scope;
-    const { participants: userSessions, hostIds } = scope.data;
+    const { participants: userSessions, managedRoles } = scope.data;
     const sessionIds = [
-      ...new Set([...hostIds, ...userSessions.map((s) => s.session_id)]),
+      ...new Set([
+        ...managedRoles.keys(),
+        ...userSessions.map((s) => s.session_id),
+      ]),
     ];
     if (sessionIds.length === 0)
       return ok({
@@ -617,11 +628,15 @@ export const getUpcomingSessions = async (
     const sessions = pageSessions.map((session): UpcomingSession => {
       const { gameSessionId } = session;
       const membership = membershipBySession.get(gameSessionId);
+      const management = managedRoles.get(gameSessionId);
       const card = {
         ...session,
         scheduleTimeBlocks: blocksResult.data.get(gameSessionId) ?? [],
-        myRole: membership?.participant_type ?? null,
-        isHost: hostIds.has(gameSessionId),
+        myRole: management?.isKeeper
+          ? ParticipantTypes.KEEPER.value
+          : (membership?.participant_type ?? null),
+        isHost: managedRoles.has(gameSessionId),
+        isOrganizer: management?.isOrganizer ?? false,
         myParticipantStatus: membership?.participant_status ?? null,
         pendingApplicationCount: pendingCountBySession.get(gameSessionId) ?? 0,
         hasAvailabilitySubmission: submittedSessionIds.has(gameSessionId),
@@ -664,7 +679,7 @@ export const getHistorySessions = async (
 
     const scope = await getSessionScope(supabase, userId);
     if (!scope.success) return scope;
-    const { participants: userSessions, hostIds } = scope.data;
+    const { participants: userSessions, managedRoles } = scope.data;
     const selectedParticipants =
       roles.length === 0
         ? userSessions
@@ -680,7 +695,9 @@ export const getHistorySessions = async (
             ),
           );
     const matchingHosts =
-      roles.length === 0 || roles.includes('keeper') ? [...hostIds] : [];
+      roles.length === 0 || roles.includes('keeper')
+        ? [...managedRoles.keys()]
+        : [];
     let sessionIds = [
       ...new Set([
         ...matchingHosts,
@@ -778,11 +795,15 @@ export const getHistorySessions = async (
     const sessions = pageSessions.map((session): MySessionWithRole => {
       const { gameSessionId, scenarioId } = session;
       const membership = membershipBySession.get(gameSessionId);
+      const management = managedRoles.get(gameSessionId);
       return {
         ...session,
         scheduleTimeBlocks: blocksResult.data.get(gameSessionId) ?? [],
-        myRole: membership?.participant_type ?? null,
-        isHost: hostIds.has(gameSessionId),
+        myRole: management?.isKeeper
+          ? ParticipantTypes.KEEPER.value
+          : (membership?.participant_type ?? null),
+        isHost: managedRoles.has(gameSessionId),
+        isOrganizer: management?.isOrganizer ?? false,
         myParticipantStatus: membership?.participant_status ?? null,
         isReviewed: !isNil(scenarioId) && reviewedScenarioIds.has(scenarioId),
         hasVideo: sessionsWithVideo.has(gameSessionId),
@@ -810,9 +831,12 @@ export const getCalendarSessions = async (
     const supabase = await createDbClient();
     const scope = await getSessionScope(supabase, userId);
     if (!scope.success) return scope;
-    const { participants, hostIds } = scope.data;
+    const { participants, managedRoles } = scope.data;
     const ids = [
-      ...new Set([...hostIds, ...participants.map((p) => p.session_id)]),
+      ...new Set([
+        ...managedRoles.keys(),
+        ...participants.map((p) => p.session_id),
+      ]),
     ];
     if (ids.length === 0) return ok({ sessions: [], unscheduledSessions: [] });
 
@@ -904,7 +928,7 @@ export const getCalendarSessions = async (
           scenarioName: row.scenario?.name ?? '',
           scheduleDate: day,
           myRole: roleMap.get(row.game_session_id) ?? null,
-          isHost: hostIds.has(row.game_session_id),
+          isHost: managedRoles.has(row.game_session_id),
         });
     }
     return ok({ sessions, unscheduledSessions: [] });

@@ -26,7 +26,7 @@ export const getSessionActionData = async (
   let applicationsQuery = supabase
     .from('game_sessions')
     .select(
-      'game_session_id, session_name, pending_applications:session_participants!inner(user_id)',
+      'game_session_id, session_name, created_by_id, keeper_id, pending_applications:session_participants!inner(user_id)',
     )
     .or(`created_by_id.eq.${userId},keeper_id.eq.${userId}`)
     .neq('session_phase', SessionPhases.COMPLETED.value)
@@ -76,6 +76,8 @@ export const getSessionActionData = async (
     gameSessionId: session.game_session_id,
     sessionName: session.session_name,
     pendingCount: session.pending_applications.length,
+    isHost: session.created_by_id === userId,
+    isKeeper: session.keeper_id === userId,
   }));
   return ok({ pendingApplications, submittedSessionIds });
 };

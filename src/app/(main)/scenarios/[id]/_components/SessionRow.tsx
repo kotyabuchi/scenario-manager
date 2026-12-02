@@ -4,10 +4,10 @@ import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
-import { Badge, type BadgeVariant } from '@/components/elements/badge';
+import { SessionPhaseBadge } from '@/components/blocks/SessionPhaseBadge';
 import { Card } from '@/components/elements/card/card';
-import { SessionPhases } from '@/db/enum';
-import { formatSessionDateLong } from '@/lib/sessionSchedule';
+import { DateBlock } from '@/components/elements/DateBlock';
+import { ParticipantTypes } from '@/db/enum';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { SessionWithKeeper } from '../interface';
@@ -15,17 +15,6 @@ import type { SessionWithKeeper } from '../interface';
 type SessionRowProps = {
   session: SessionWithKeeper;
   isUpcoming: boolean;
-};
-
-const phaseBadgeVariant: Record<
-  SessionWithKeeper['sessionPhase'],
-  BadgeVariant
-> = {
-  RECRUITING: 'recruiting',
-  PREPARATION: 'success',
-  IN_PROGRESS: 'success',
-  COMPLETED: 'neutral',
-  CANCELLED: 'error',
 };
 
 /** 日程・GM・フェーズを添えたセッション詳細へのリンクを表示する。 */
@@ -37,7 +26,12 @@ export const SessionRow = ({ session, isUpcoming }: SessionRowProps) => {
   const scheduleMeta = isUpcoming
     ? startTime && `${startTime}〜`
     : `${session.participantCount}人参加`;
-  const meta = [isNil(keeper) ? null : `GM: ${keeper.nickname}`, scheduleMeta]
+  const meta = [
+    isNil(keeper)
+      ? null
+      : `${ParticipantTypes.KEEPER.shortLabel}: ${keeper.nickname}`,
+    scheduleMeta,
+  ]
     .filter(Boolean)
     .join(' ・ ');
 
@@ -50,33 +44,19 @@ export const SessionRow = ({ session, isUpcoming }: SessionRowProps) => {
       radius="md"
     >
       <Link href={`/sessions/${gameSessionId}`}>
-        {isNil(date) ? (
-          <span className={styles.sessionRow_date({ isUpcoming: false })}>
-            <span className={styles.srOnly}>日程</span>未定
-          </span>
-        ) : (
-          <time
-            dateTime={date}
-            className={styles.sessionRow_date({ isUpcoming })}
-          >
-            <span className={styles.srOnly}>
-              {isUpcoming ? '開催予定' : '日程'} {formatSessionDateLong(date)}
-            </span>
-            <strong aria-hidden="true" className={styles.sessionRow_day}>
-              {Number(date.slice(8, 10))}
-            </strong>
-            <span aria-hidden="true">{Number(date.slice(5, 7))}月</span>
-          </time>
-        )}
+        <DateBlock
+          date={date}
+          size="small"
+          isHighlighted={isUpcoming}
+          accessiblePrefix={isUpcoming ? '開催予定' : '日程'}
+        />
         <span className={styles.sessionRow_info}>
           <span className={`${styles.sessionRow_name} ${underlineLabel}`}>
             {sessionName}
           </span>
           {meta ? <span className={styles.sessionRow_meta}>{meta}</span> : null}
         </span>
-        <Badge variant={phaseBadgeVariant[sessionPhase]}>
-          {SessionPhases[sessionPhase].label}
-        </Badge>
+        <SessionPhaseBadge phase={sessionPhase} />
         <CaretRight aria-hidden="true" className={styles.sessionRow_caret} />
       </Link>
     </Card>

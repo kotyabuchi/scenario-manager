@@ -2,39 +2,25 @@ import { useId } from 'react';
 import { Calendar, CaretRight, Clock, Plus } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 
-import { getHomeSessionDateParts } from '../date';
 import { SECTION_LOAD_ERROR } from '../messages';
 import * as styles from '../styles';
 
 import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
-import { Badge, type BadgeVariant } from '@/components/elements/badge';
+import { ParticipantRoleBadge } from '@/components/blocks/ParticipantRoleBadge';
+import { SessionPhaseBadge } from '@/components/blocks/SessionPhaseBadge';
+import { Badge } from '@/components/elements/badge';
 import { Card } from '@/components/elements/card/card';
+import { DateBlock } from '@/components/elements/DateBlock';
 import { LinkButton } from '@/components/elements/link-button';
-import { SessionPhases } from '@/db/enum';
 import { formatSessionTime } from '@/lib/sessionSchedule';
 
-import type {
-  UpcomingSession,
-  UpcomingSessionRole,
-  UpcomingSessionsProps,
-} from '../interface';
-
-const roleLabels: Record<UpcomingSessionRole, string> = {
-  KEEPER: '主催・GM',
-  PLAYER: 'プレイヤー',
-  SPECTATOR: '見学',
-};
-
-const phaseVariants: Partial<
-  Record<UpcomingSession['sessionPhase'], BadgeVariant>
-> = {
-  RECRUITING: 'recruiting',
-  PREPARATION: 'warning',
-  IN_PROGRESS: 'success',
-};
+import type { UpcomingSessionsProps } from '../interface';
 
 export const UpcomingSessions = ({ upcoming }: UpcomingSessionsProps) => {
   const headingId = useId();
+  const nextSessionId = upcoming?.sessions.find(
+    ({ schedule }) => schedule,
+  )?.gameSessionId;
   return (
     <section aria-labelledby={headingId} className={styles.mainSection}>
       <BrowsePanelHeader
@@ -91,18 +77,17 @@ export const UpcomingSessions = ({ upcoming }: UpcomingSessionsProps) => {
         </div>
       ) : (
         <ul className={styles.sessions_grid}>
-          {upcoming.sessions.map((session, index) => {
+          {upcoming.sessions.map((session) => {
             const {
               gameSessionId,
               sessionName,
               systemName,
               role,
+              isHost,
               schedule,
               sessionPhase,
             } = session;
-            const date = schedule
-              ? getHomeSessionDateParts(schedule.date)
-              : null;
+            const isNext = gameSessionId === nextSessionId;
             return (
               <Card
                 key={gameSessionId}
@@ -111,27 +96,12 @@ export const UpcomingSessions = ({ upcoming }: UpcomingSessionsProps) => {
                 className={styles.sessions_card}
               >
                 <li>
-                  <div
-                    className={styles.sessions_dateBox({
-                      highlighted: index === 0,
-                    })}
-                  >
-                    {date && schedule ? (
-                      <time
-                        dateTime={schedule.date}
-                        className={styles.sessions_date}
-                      >
-                        <span>{date.month}月</span>
-                        <strong className={styles.sessions_day}>
-                          {date.day}
-                          <span className={styles.srOnly}>日</span>
-                        </strong>
-                        <span>{date.weekday}</span>
-                      </time>
-                    ) : (
-                      <span>日程未定</span>
-                    )}
-                  </div>
+                  <DateBlock
+                    date={schedule?.date}
+                    isHighlighted={isNext}
+                    accessiblePrefix={isNext ? '次の開催' : undefined}
+                    className={styles.sessions_datePlacement}
+                  />
                   <div className={styles.sessions_details}>
                     {systemName ? (
                       <span className={styles.sessions_systemLabel}>
@@ -147,10 +117,11 @@ export const UpcomingSessions = ({ upcoming }: UpcomingSessionsProps) => {
                       </Link>
                     </h3>
                     <div className={styles.sessions_meta}>
+                      {isHost ? (
+                        <ParticipantRoleBadge participant="host" />
+                      ) : null}
                       {role ? (
-                        <Badge size="xs" variant="subtle">
-                          {roleLabels[role]}
-                        </Badge>
+                        <ParticipantRoleBadge participant={role} />
                       ) : null}
                       <span className={styles.sessions_time}>
                         <Clock size={15} aria-hidden="true" />
@@ -160,12 +131,10 @@ export const UpcomingSessions = ({ upcoming }: UpcomingSessionsProps) => {
                       </span>
                     </div>
                   </div>
-                  <Badge
-                    variant={phaseVariants[sessionPhase] ?? 'neutral'}
+                  <SessionPhaseBadge
+                    phase={sessionPhase}
                     className={styles.sessions_status}
-                  >
-                    {SessionPhases[sessionPhase].label}
-                  </Badge>
+                  />
                 </li>
               </Card>
             );

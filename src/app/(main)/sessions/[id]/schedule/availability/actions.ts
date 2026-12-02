@@ -24,7 +24,7 @@ import type { SaveAvailabilityTimeBlocksValues } from './schema';
 const logger = getAppLogger(['app', 'sessions', 'availability']);
 
 /**
- * 承認済み参加者（見学含む）またはセッション管理者のみスケジュールを提出可能
+ * 承認済み参加者（観戦含む）またはセッション管理者のみスケジュールを提出可能
  */
 const canSubmitAvailability = async (
   sessionId: string,

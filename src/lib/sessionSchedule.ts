@@ -149,19 +149,28 @@ export const getUpcomingSessionSchedule = (
 
 const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
 
-export const formatSessionDate = (date: string): string => {
+/** JSTの日付を表示用の月・日・曜日に分ける。 */
+export const getSessionDateParts = (date: string) => {
   const parsed = parseDate(date);
-  if (isNil(parsed)) return date;
-  const weekday = weekdays[parsed.getUTCDay()];
-  return `${parsed.getUTCMonth() + 1}/${parsed.getUTCDate()}(${weekday})`;
+  if (isNil(parsed)) return null;
+  return {
+    month: parsed.getUTCMonth() + 1,
+    day: parsed.getUTCDate(),
+    weekday: weekdays[parsed.getUTCDay()],
+  };
+};
+
+export const formatSessionDate = (date: string): string => {
+  const parts = getSessionDateParts(date);
+  if (isNil(parts)) return date;
+  return `${parts.month}/${parts.day}(${parts.weekday})`;
 };
 
 /** JSTの日付を「12月7日（土）」形式にする。 */
 export const formatSessionDateLong = (date: string): string => {
-  const parsed = parseDate(date);
-  if (isNil(parsed)) return date;
-  const weekday = weekdays[parsed.getUTCDay()];
-  return `${parsed.getUTCMonth() + 1}月${parsed.getUTCDate()}日（${weekday}）`;
+  const parts = getSessionDateParts(date);
+  if (isNil(parts)) return date;
+  return `${parts.month}月${parts.day}日（${parts.weekday}）`;
 };
 
 export const formatSessionTime = ({

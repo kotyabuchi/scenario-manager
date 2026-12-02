@@ -59,7 +59,7 @@ describe('DayTimeline', () => {
       screen.queryByText('全員がそろう時間はありません'),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole('img', { name: '鈴木 見学 18:00から20:00' }),
+      screen.getByRole('img', { name: '鈴木 観戦 18:00から20:00' }),
     ).toBeInTheDocument();
   });
 
@@ -70,12 +70,12 @@ describe('DayTimeline', () => {
     expect(screen.queryByText('この日は参加できません')).toBeNull();
   });
 
-  it('見学者の行名と帯の読み上げで見学の表記を揃える', () => {
+  it('観戦者の行名と帯の読み上げで観戦の表記を揃える', () => {
     render(<WithSpectator />);
 
-    expect(screen.getByText('鈴木')).toHaveTextContent('鈴木 見学');
+    expect(screen.getByText('鈴木')).toHaveTextContent('鈴木 観戦');
     expect(
-      screen.getByRole('img', { name: '鈴木 見学 18:00から20:00' }),
+      screen.getByRole('img', { name: '鈴木 観戦 18:00から20:00' }),
     ).toBeInTheDocument();
   });
 

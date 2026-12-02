@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { createPublicSession } from '../../../sessions/__mocks__/sessionMocks';
 import { RecruitmentCard } from './RecruitmentCard';
-import { formatDateBlock, formatSeatLabel } from './recruitmentCardLabels';
+import { formatSeatLabel, getRecruitmentDate } from './recruitmentCardLabels';
 
 const session = createPublicSession({
   sessionName: '月蝕の灯台守 新規PL募集',
@@ -28,34 +28,24 @@ describe('募集カードの表示用ラベル', () => {
     expect(formatSeatLabel(null, 4)).toEqual({ status: '定員 4人' });
   });
 
-  it('最初の日程ブロックを優先し、日本時間の日付と曜日を求める', () => {
+  it('最初の日程ブロックを優先して日本時間の日付を求める', () => {
     expect(
-      formatDateBlock(
+      getRecruitmentDate(
         [
           { startAt: '2026-12-12T15:00:00Z', endAt: '2026-12-12T19:00:00Z' },
           { startAt: '2026-12-20T06:00:00Z', endAt: '2026-12-20T10:00:00Z' },
         ],
         '2026-12-19',
       ),
-    ).toEqual({
-      dateTime: '2026-12-13',
-      month: '12月',
-      day: '13',
-      weekday: '日',
-    });
+    ).toBe('2026-12-13');
   });
 
   it('日程ブロックが無ければ一覧の日付を使い、両方が無ければ未定になる', () => {
-    const date = {
-      dateTime: '2026-12-13',
-      month: '12月',
-      day: '13',
-      weekday: '日',
-    };
-    expect(formatDateBlock(undefined, '2026-12-13')).toEqual(date);
-    expect(formatDateBlock([], '2026-12-13T00:00:00+09:00')).toEqual(date);
-    expect(formatDateBlock([], '2026-12-13T00:00:00')).toEqual(date);
-    expect(formatDateBlock([], null)).toBeNull();
+    const date = '2026-12-13';
+    expect(getRecruitmentDate(undefined, '2026-12-13')).toBe(date);
+    expect(getRecruitmentDate([], '2026-12-13T00:00:00+09:00')).toBe(date);
+    expect(getRecruitmentDate([], '2026-12-13T00:00:00')).toBe(date);
+    expect(getRecruitmentDate([], null)).toBeNull();
   });
 });
 
@@ -74,10 +64,12 @@ describe('募集カードの描画', () => {
       'datetime',
       '2026-12-13',
     );
+    expect(screen.getByText('日')).toBeVisible();
     expect(screen.getByText(session.systemName)).toBeInTheDocument();
     expect(screen.getByText('募集中')).toBeInTheDocument();
     expect(screen.getByText(session.sessionDescription)).toBeInTheDocument();
-    expect(screen.getByText('GM しおり')).toBeInTheDocument();
+    expect(screen.getByText('GM', { exact: true })).toBeVisible();
+    expect(screen.getByText('しおり', { exact: true })).toBeVisible();
     expect(screen.getByText('し')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByText('3〜4時間')).toBeInTheDocument();
     expect(screen.getByText('残り2席')).toBeInTheDocument();
