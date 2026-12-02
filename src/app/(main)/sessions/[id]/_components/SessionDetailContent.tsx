@@ -9,6 +9,7 @@ import { GMNotesSection } from './GMNotesSection';
 import { ParticipantsSection } from './ParticipantsSection';
 import { SessionActions } from './SessionActions';
 import { SessionDetailBackLink } from './SessionDetailBackLink';
+import { SessionDetailFrame } from './SessionDetailFrame';
 import { SessionPhaseStepper } from './SessionPhaseStepper';
 import { getAvailableSessionActions } from './sessionActionsModel';
 import { TimelineSection } from './TimelineSection';
@@ -91,109 +92,104 @@ export const SessionDetailContent = ({
       hasAvailabilitySubmission,
     ).length > 0;
   return (
-    <div className={styles.pageContainer}>
-      <div className={styles.detailContent}>
-        <article className={styles.detailFrame}>
-          <SessionDetailBackLink />
-          <div className={styles.detailBody}>
-            <header className={styles.detailIntro}>
-              {session.scenario?.system && (
-                <p className={styles.detailSystem}>
-                  {session.scenario.system.name}
-                </p>
-              )}
-              <h1 className={styles.detailTitle}>{optimisticTitle}</h1>
-              <div className={styles.detailChips}>
-                <span className={styles.detailPhase}>{phaseLabel}</span>
-                {session.isBeginnerFriendly && (
-                  <span className={styles.detailChip}>初心者歓迎</span>
-                )}
-              </div>
-            </header>
-            {userRole !== 'guest' && (
-              <SessionPhaseStepper
-                phase={session.sessionPhase}
-                actions={
-                  userRole === 'manager' ? (
-                    <SessionActions {...actionProps} />
-                  ) : undefined
-                }
-              />
-            )}
-            <div className={styles.detailToc}>
-              <SectionToc
-                sections={sections}
-                orientation="horizontal"
-                appearance="surfaceLinks"
-              />
+    <SessionDetailFrame
+      backBar={<SessionDetailBackLink />}
+      footer={
+        showFooter && (
+          <footer className={styles.detailFooter}>
+            <div>
+              <p className={styles.detailFooter_title}>
+                {session.sessionPhase === 'RECRUITING' &&
+                remainingSeatCount !== null
+                  ? remainingSeatCount > 0
+                    ? `あと${remainingSeatCount}人募集中`
+                    : '満席'
+                  : phaseLabel}
+              </p>
+              <p className={styles.detailFooter_note}>
+                {userRole === 'guest'
+                  ? '募集内容をご確認のうえお申し込みください'
+                  : participantStatus === 'PENDING'
+                    ? '参加申請の承認をお待ちください'
+                    : '参加中のセッションです'}
+              </p>
             </div>
-            <BasicInfoSection
-              session={session}
-              showEditButton={userRole === 'manager'}
-              systems={systems}
-              embedded
-              sectionPrefix={prefix}
-              onOptimisticNameChange={setOptimisticTitle}
-            />
-            <div id={`${prefix}-participants`}>
-              <ParticipantsSection
-                participants={session.participants}
-                userRole={userRole}
-                currentUserId={currentUserId}
-                maxPlayer={session.maxParticipantCount ?? null}
-                creatorUserId={session.creator.userId}
-                sessionId={session.gameSessionId}
-                sessionPhase={session.sessionPhase}
-                embedded
-              />
-            </div>
-            <div id={`${prefix}-tools`}>
-              <ToolsSection
-                links={session.links}
-                userRole={userRole}
-                sessionId={session.gameSessionId}
-                embedded
-              />
-            </div>
-            {userRole === 'manager' && (
-              <div id={`${prefix}-memo`}>
-                <GMNotesSection
-                  memo={session.sessionMemo ?? null}
-                  sessionId={session.gameSessionId}
-                  showEditButton
-                  embedded
-                />
-              </div>
-            )}
-            <div id={`${prefix}-timeline`}>
-              <TimelineSection events={timeline} embedded />
-            </div>
-          </div>
-          {showFooter && (
-            <footer className={styles.detailFooter}>
-              <div>
-                <p className={styles.detailFooter_title}>
-                  {session.sessionPhase === 'RECRUITING' &&
-                  remainingSeatCount !== null
-                    ? remainingSeatCount > 0
-                      ? `あと${remainingSeatCount}人募集中`
-                      : '満席'
-                    : phaseLabel}
-                </p>
-                <p className={styles.detailFooter_note}>
-                  {userRole === 'guest'
-                    ? '募集内容をご確認のうえお申し込みください'
-                    : participantStatus === 'PENDING'
-                      ? '参加申請の承認をお待ちください'
-                      : '参加中のセッションです'}
-                </p>
-              </div>
-              <SessionActions {...actionProps} placement="footer" />
-            </footer>
+            <SessionActions {...actionProps} placement="footer" />
+          </footer>
+        )
+      }
+    >
+      <header className={styles.detailIntro}>
+        {session.scenario?.system && (
+          <p className={styles.detailSystem}>{session.scenario.system.name}</p>
+        )}
+        <h1 className={styles.detailTitle}>{optimisticTitle}</h1>
+        <div className={styles.detailChips}>
+          <span className={styles.detailPhase}>{phaseLabel}</span>
+          {session.isBeginnerFriendly && (
+            <span className={styles.detailChip}>初心者歓迎</span>
           )}
-        </article>
+        </div>
+      </header>
+      {userRole !== 'guest' && (
+        <SessionPhaseStepper
+          phase={session.sessionPhase}
+          actions={
+            userRole === 'manager' ? (
+              <SessionActions {...actionProps} />
+            ) : undefined
+          }
+        />
+      )}
+      <div className={styles.detailToc}>
+        <SectionToc
+          sections={sections}
+          orientation="horizontal"
+          appearance="surfaceLinks"
+        />
       </div>
-    </div>
+      <BasicInfoSection
+        session={session}
+        showEditButton={userRole === 'manager'}
+        systems={systems}
+        embedded
+        sectionPrefix={prefix}
+        onOptimisticNameChange={setOptimisticTitle}
+      />
+      <div id={`${prefix}-participants`}>
+        <ParticipantsSection
+          participants={session.participants}
+          userRole={userRole}
+          currentUserId={currentUserId}
+          maxPlayer={session.maxParticipantCount ?? null}
+          creatorUserId={session.creator.userId}
+          sessionId={session.gameSessionId}
+          sessionPhase={session.sessionPhase}
+          embedded
+        />
+      </div>
+      <div id={`${prefix}-tools`}>
+        <ToolsSection
+          links={session.links}
+          userRole={userRole}
+          sessionId={session.gameSessionId}
+          embedded
+        />
+      </div>
+      {userRole === 'manager' && (
+        <div id={`${prefix}-memo`}>
+          <GMNotesSection
+            memo={session.sessionMemo ?? null}
+            sessionId={session.gameSessionId}
+            showEditButton
+            embedded
+          />
+        </div>
+      )}
+      <div id={`${prefix}-timeline`}>
+        <TimelineSection events={timeline} embedded />
+      </div>
+    </SessionDetailFrame>
   );
 };
 

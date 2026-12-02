@@ -11,14 +11,6 @@ export const pageContainer = css({
   bg: { base: 'bg.card', md: 'bg.page' },
 });
 
-export const mainContent = css({
-  maxW: 'contentWidth.wide',
-  w: 'full',
-  mx: 'auto',
-  px: { base: '4', md: '6' },
-  py: { base: '6', md: '8' },
-});
-
 export const phaseOverview = cx(
   sectionSurface,
   css({
@@ -183,38 +175,6 @@ export const phaseOverview_cancelNote = css({
   borderRadius: 'md',
   px: '3',
   py: '2',
-});
-
-export const pageGrid = css({
-  display: 'grid',
-  minW: '0',
-  gridTemplateColumns: 'minmax(0, 1fr)',
-  gap: '6',
-  lg: {
-    gridTemplateColumns: '[repeat(12, 1fr)]',
-  },
-});
-
-export const mainColumn = css({
-  display: 'flex',
-  minW: '0',
-  flexDirection: 'column',
-  gap: '6',
-  order: '1',
-  lg: {
-    gridColumn: '[span 8]',
-  },
-});
-
-export const sidebarColumn = css({
-  display: 'flex',
-  minW: '0',
-  flexDirection: 'column',
-  gap: '6',
-  order: '2',
-  lg: {
-    gridColumn: '[span 4]',
-  },
 });
 
 // ========================================
@@ -920,78 +880,6 @@ export const sessionActions_secondaryGroup = css({
   gap: '2',
   flexWrap: 'wrap',
   ml: 'auto',
-});
-
-// ========================================
-// ローディングスケルトン
-// ========================================
-export const loading_skeleton = css({
-  bg: 'bg.input',
-  rounded: 'md',
-  animation: 'pulse',
-});
-
-export const loading_status = css({ srOnly: true });
-
-export const loading_phaseSkeleton = cx(sectionSurface, css({ mb: '6' }));
-
-export const loading_phaseHeader = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: '4',
-  mb: '5',
-});
-
-export const loading_phaseTitleGroup = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '2',
-  minW: '0',
-  flex: '1',
-});
-
-export const loading_phaseLabel = css({ h: '3', w: '25' });
-export const loading_phaseTitle = css({ h: '4', w: '35' });
-export const loading_phaseAction = css({
-  h: '9',
-  w: { base: '24', md: '32' },
-  flexShrink: '0',
-});
-
-export const loading_phaseSteps = css({
-  display: 'grid',
-  gridTemplateColumns: '[repeat(4,minmax(0,1fr))]',
-  gap: '2',
-});
-
-export const loading_phaseStep = css({
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  gap: '2',
-  minW: '0',
-});
-
-export const loading_phaseCircle = css({
-  w: '10',
-  h: '10',
-  borderRadius: 'full',
-});
-export const loading_phaseStepLabel = css({ h: '3', w: '12' });
-
-export const loading_cardSkeleton = cx(sectionSurface, css({ minW: '0' }));
-
-export const loading_line = css({
-  h: '4',
-  w: 'full',
-  mb: '3',
-});
-
-export const loading_lineShort = css({
-  h: '4',
-  w: '[70%]',
-  mb: '3',
 });
 
 export const detailContent = css({

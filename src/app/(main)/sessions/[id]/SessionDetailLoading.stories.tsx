@@ -6,9 +6,13 @@ const meta = {
   title: 'Pages/Sessions/詳細/Components/Loading',
   component: SessionDetailSkeleton,
   parameters: { layout: 'fullscreen' },
+  globals: { viewport: { value: 'desktop1920', isRotated: false } },
 } satisfies Meta<typeof SessionDetailSkeleton>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+export const Mobile: Story = {
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};

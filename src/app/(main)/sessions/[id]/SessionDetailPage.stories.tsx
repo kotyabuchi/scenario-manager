@@ -20,6 +20,7 @@ import {
   AsParticipant as ParticipantContent,
   Preparation as PreparationContent,
 } from './_components/SessionDetailContent.stories';
+import { SessionDetailSkeleton } from './_components/SessionDetailSkeleton';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -91,6 +92,8 @@ export const Default: Story = {};
 export const Mobile: Story = {
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };
+export const Loading: Story = { render: () => <SessionDetailSkeleton /> };
+export const MobileLoading: Story = { ...Mobile, ...Loading };
 export const AsParticipant: Story = ParticipantContent;
 export const AsGuest: Story = GuestContent;
 export const Empty: Story = EmptyContent;

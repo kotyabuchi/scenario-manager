@@ -1,4 +1,4 @@
-import { css } from '@/styled-system/css';
+import { css, cx } from '@/styled-system/css';
 
 export const commentSection = css({
   display: 'flex',
@@ -88,3 +88,6 @@ export const commentForm_actions = css({
   gap: '2',
   '& > button': { marginInlineStart: 'auto' },
 });
+
+export const commentSkeleton_body = cx(commentCard_body, css({ flex: '1' }));
+export const commentSkeleton_submit = css({ alignSelf: 'flex-end' });

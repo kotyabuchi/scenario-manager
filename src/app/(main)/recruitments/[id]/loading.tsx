@@ -1,1 +1,1 @@
-export { SessionDetailSkeleton as default } from '../../sessions/[id]/_components/SessionDetailSkeleton';
+export { RecruitmentDetailSkeleton as default } from './_components/RecruitmentDetailSkeleton';

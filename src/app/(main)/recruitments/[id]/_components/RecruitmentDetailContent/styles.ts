@@ -215,3 +215,6 @@ export const steps_copy = css({
   lineHeight: 'relaxed',
   '& > strong': { color: 'text.title', fontWeight: 'semibold' },
 });
+
+export const skeleton_stepMarker = css({ flexShrink: '0' });
+export const skeleton_stepCopy = cx(steps_copy, css({ flex: '1', minW: '0' }));

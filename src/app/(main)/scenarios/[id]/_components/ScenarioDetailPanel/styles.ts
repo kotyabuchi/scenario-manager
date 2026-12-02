@@ -67,6 +67,8 @@ export const hero_media = css({
   padding: '4',
 });
 
+export const hero_loadingMedia = css({ position: 'absolute', inset: '0' });
+
 export const hero_image = css({
   objectFit: 'cover',
 });

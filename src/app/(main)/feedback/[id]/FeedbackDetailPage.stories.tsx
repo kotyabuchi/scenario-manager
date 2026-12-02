@@ -12,6 +12,7 @@ import {
 } from '../_components/_mocks';
 import { FeedbackBrowse } from '../_components/FeedbackBrowse';
 import { FeedbackDetail } from './_components/FeedbackDetail';
+import { FeedbackDetailSkeleton } from './_components/FeedbackDetailSkeleton';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -160,7 +161,20 @@ export const NoComments: Story = {
   },
 };
 
-export const Mobile: Story = {
-  name: 'スマホ',
-  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+const mobileGlobals = {
+  viewport: { value: 'smartphone390', isRotated: false },
+};
+
+export const Mobile: Story = { name: 'スマホ', globals: mobileGlobals };
+
+export const Loading: Story = {
+  ...AsAuthor,
+  name: '読み込み中',
+  render: () => <FeedbackDetailSkeleton />,
+};
+
+export const LoadingMobile: Story = {
+  ...Loading,
+  name: '読み込み中（スマホ）',
+  globals: mobileGlobals,
 };

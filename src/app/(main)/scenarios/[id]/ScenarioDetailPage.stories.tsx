@@ -12,13 +12,19 @@ import {
   detailStoryVariants,
   ScenarioDetailPanelPreview,
 } from './_components/ScenarioDetailPanel/ScenarioDetailPanelPreview';
+import { ScenarioDetailSkeleton } from './_components/ScenarioDetailSkeleton';
 
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ComponentProps } from 'react';
 
-const ScenarioDetailPagePreview = (
-  args: ComponentProps<typeof ScenarioDetailPanelPreview>,
-) => {
+type ScenarioDetailPagePreviewProps = ComponentProps<
+  typeof ScenarioDetailPanelPreview
+> & { isLoading?: boolean };
+
+const ScenarioDetailPagePreview = ({
+  isLoading,
+  ...args
+}: ScenarioDetailPagePreviewProps) => {
   const items = [args.scenario, ...scenarios.slice(1)];
   const listProps = useScenarioListFixture(items);
 
@@ -34,7 +40,11 @@ const ScenarioDetailPagePreview = (
         />
       }
     >
-      <ScenarioDetailPanelPreview {...args} />
+      {isLoading ? (
+        <ScenarioDetailSkeleton />
+      ) : (
+        <ScenarioDetailPanelPreview {...args} />
+      )}
     </ScenarioShell>
   );
 };
@@ -70,6 +80,8 @@ const mobileGlobals = {
 };
 
 export const Default: Story = {};
+export const Loading: Story = { args: { isLoading: true } };
+export const MobileLoading: Story = { ...Loading, globals: mobileGlobals };
 export const NoImage: Story = { args: detailStoryVariants.noImage };
 export const NoReviews: Story = { args: detailStoryVariants.noReviews };
 export const NoSessions: Story = { args: detailStoryVariants.noSessions };

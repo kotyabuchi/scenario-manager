@@ -1,7 +1,6 @@
 import { fn } from '@storybook/test';
 
 import { pageStoryUser } from '../../../../.storybook/components/PageStoryFrame';
-import { SessionDetailSkeleton } from '../sessions/[id]/_components/SessionDetailSkeleton';
 import {
   RecruitmentsStoryFrame,
   recruitmentDetailPath,
@@ -10,6 +9,7 @@ import {
 import { RecruitmentBrowse } from './_components/RecruitmentBrowse';
 import { RecruitmentDetailContent } from './[id]/_components/RecruitmentDetailContent';
 import detailStories from './[id]/_components/RecruitmentDetailContent/RecruitmentDetailContent.stories';
+import { RecruitmentDetailSkeleton } from './[id]/_components/RecruitmentDetailSkeleton';
 import ErrorPage from './error';
 
 import type { Meta, StoryObj } from '@storybook/react';
@@ -77,7 +77,11 @@ export const MultipleDates: Story = {
   },
 };
 export const Loading: Story = {
-  render: () => <SessionDetailSkeleton />,
+  render: () => <RecruitmentDetailSkeleton />,
+};
+export const LoadingMobile: Story = {
+  ...Loading,
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };
 export const Failed: Story = {
   render: () => (

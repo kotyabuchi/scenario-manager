@@ -1,6 +1,6 @@
 import type { FeedbackDetail } from '../interface';
 
-const PROGRESS_STATUSES = [
+export const PROGRESS_STATUSES = [
   'NEW',
   'TRIAGED',
   'PLANNED',

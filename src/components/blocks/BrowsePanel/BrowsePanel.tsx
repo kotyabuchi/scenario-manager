@@ -10,6 +10,7 @@ type BrowsePanelProps = {
   detailLayout?: 'withToc' | 'withIntro';
   'aria-labelledby'?: AriaAttributes['aria-labelledby'];
   'aria-busy'?: AriaAttributes['aria-busy'];
+  'aria-hidden'?: AriaAttributes['aria-hidden'];
   children: ReactNode;
   fixedHeader?: ReactNode;
   overlay?: ReactNode;
@@ -23,6 +24,7 @@ export const BrowsePanel = ({
   detailLayout,
   'aria-labelledby': labelledBy,
   'aria-busy': busy,
+  'aria-hidden': hidden,
   children,
   fixedHeader,
   overlay,
@@ -32,6 +34,7 @@ export const BrowsePanel = ({
     className={styles.surface({ layout })}
     aria-labelledby={labelledBy}
     aria-busy={busy}
+    aria-hidden={hidden}
     data-browse-panel={layout}
   >
     {fixedHeader ? (
