@@ -1,0 +1,86 @@
+@@META {"title":"サービスについて（淡い緑）","nav":"none","guest":true}
+@@BODY
+  <div style="flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 20px">
+    <header style="display: flex; align-items: center; gap: 16px; padding: 10px 8px 0">
+      <p style="margin: 0; font-size: 18px; font-weight: 700; color: #151e18">サービスについて</p>
+      <div style="flex-grow: 1"></div>
+      <a href="Home.dc.html" class="u-host on-dark" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 14px; background: {{accent}}; color: #ffffff; font-weight: 600; font-size: 14px"><span class="u">Discordでログイン</span></a>
+    </header>
+
+    <main class="panel" style="flex-grow: 1; min-height: 0; overflow-y: auto; box-sizing: border-box; padding: 48px 32px; border-radius: 28px; display: flex; justify-content: center">
+      <div style="width: 920px; display: flex; gap: 40px; align-items: flex-start">
+        <article style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 36px">
+          <header style="display: flex; flex-direction: column; gap: 14px">
+            <span aria-hidden="true" style="width: 56px; height: 56px; border-radius: 18px; background: {{accent}}; color: #ffffff; display: flex; align-items: center; justify-content: center">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"></path><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3"></path><path d="M9 8h6M9 11.5h4"></path></svg>
+            </span>
+            <h1 style="margin: 0; font-size: 32px; font-weight: 700">シナプレ管理くん</h1>
+            <p style="margin: 0; font-size: 17px; line-height: 1.8; color: #303d34">シナプレ管理くんは、TRPGのシナリオ検索とセッション管理をまとめるWebアプリです。</p>
+          </header>
+
+          <section id="sec-what" aria-labelledby="h-what" style="display: flex; flex-direction: column; gap: 14px">
+            <h2 id="h-what" style="margin: 0; font-size: 20px; font-weight: 600">できること</h2>
+            <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+              <sc-for list="{{features}}" as="f" hint-placeholder-count="4">
+                <li>
+                  <a href="{{f.href}}" class="surface u-host" style="height: 100%; box-sizing: border-box; padding: 18px 20px; border-radius: 22px; display: flex; gap: 14px; color: #151e18">
+                    <span aria-hidden="true" style="flex: 0 0 40px; height: 40px; border-radius: 13px; background: #e6ebe8; color: #303d34; display: flex; align-items: center; justify-content: center">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{f.icon}}"></path></svg>
+                    </span>
+                    <span style="display: flex; flex-direction: column; gap: 4px">
+                      <strong class="u" style="font-size: 16px; font-weight: 600">{{f.title}}</strong>
+                      <span style="font-size: 13px; line-height: 1.65; color: #3f4942">{{f.text}}</span>
+                    </span>
+                  </a>
+                </li>
+              </sc-for>
+            </ul>
+          </section>
+
+          <section id="sec-contact" aria-labelledby="h-contact" style="display: flex; flex-direction: column; gap: 14px">
+            <h2 id="h-contact" style="margin: 0; font-size: 20px; font-weight: 600">ご意見・不具合の報告</h2>
+            <div class="surface" style="padding: 22px 24px; border-radius: 22px; display: flex; align-items: center; gap: 18px">
+              <p style="margin: 0; flex-grow: 1; font-size: 15px; line-height: 1.8; color: #303d34">要望や不具合は「みんなのフィードバック」から送れます。同じ要望には投票でき、対応の状況もそこで確かめられます。</p>
+              <a href="FeedbackMain.dc.html" class="ghost u-host" style="flex: 0 0 auto; display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34"><span class="u">フィードバックを見る</span></a>
+            </div>
+          </section>
+
+          <section id="sec-copyright" aria-labelledby="h-copyright" style="display: flex; flex-direction: column; gap: 14px">
+            <h2 id="h-copyright" style="margin: 0; font-size: 20px; font-weight: 600">権利表記</h2>
+            <div class="surface" style="padding: 22px 24px; border-radius: 22px; display: flex; flex-direction: column; gap: 10px">
+              <p style="margin: 0; font-size: 15px; color: #303d34">© 2026 シナプレ管理くん. All rights reserved.</p>
+              <p style="margin: 0; font-size: 13px; line-height: 1.7; color: #5f6962">各シナリオの著作権は、それぞれの作者に帰属します。ゲームシステム名は各権利者の商標または登録商標です。</p>
+            </div>
+          </section>
+
+          <a href="MainGreen.dc.html" class="u-host on-dark" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 24px; border-radius: 16px; background: {{accent}}; color: #ffffff; font-size: 16px; font-weight: 600">
+            <span class="u">シナリオを探す</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+          </a>
+        </article>
+
+        <aside style="flex: 0 0 200px; position: sticky; top: 0">
+          <nav aria-label="このページの目次" class="toc" style="padding: 6px 4px">
+            <a href="#sec-what">できること</a>
+            <a href="#sec-contact">ご意見・不具合の報告</a>
+            <a href="#sec-copyright">権利表記</a>
+          </nav>
+        </aside>
+      </div>
+    </main>
+  </div>
+@@SCRIPT
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#151f18';
+    return {
+      accent,
+      features: [
+        { title: 'シナリオを探す', text: 'システム・人数・時間・タグで絞り込み、レビューを読んで選べます', href: 'MainGreen.dc.html', icon: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5' },
+        { title: 'セッションを募集する', text: '募集を出して参加申請を受け付け、メンバーを決められます', href: 'RecruitMain.dc.html', icon: 'M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1zM17 9a4 4 0 0 1 0 6' },
+        { title: '日程を合わせる', text: '参加者がスケジュールを出すと、全員が空いている候補が出ます', href: 'ScheduleSubmit.dc.html', icon: 'M3.5 6.5h17v13h-17zM3.5 10.5h17M8 4v4M16 4v4' },
+        { title: '遊んだ記録を残す', text: '振り返りメモとレビューで、遊んだセッションを残しておけます', href: 'SessionHistory.dc.html', icon: 'M12 7v5l3 2M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 4v4h4' },
+      ],
+    };
+  }
+}

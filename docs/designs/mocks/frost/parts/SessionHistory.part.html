@@ -1,0 +1,190 @@
+@@META {"title":"セッション履歴（淡い緑）","nav":"session"}
+@@CSS
+.seg{border:1px solid transparent;background:transparent;transition:background-color 140ms ease}
+.seg:hover{background:rgba(255,255,255,.6)}
+.seg[aria-pressed="true"]{background:#ffffff;border-color:#dfe4e0}
+.chk{background:transparent;border:1px solid transparent;transition:background-color 140ms ease}
+.chk:hover{background:rgba(255,255,255,.45)}
+@@BODY
+  <div style="flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 20px">
+    <header style="display: flex; align-items: center; gap: 16px; padding: 10px 8px 0">
+      <p style="margin: 0; font-size: 18px; font-weight: 700; color: #151e18">セッション</p>
+      <div style="flex-grow: 1"></div>
+      <a href="SessionNew.dc.html" class="u-host on-dark" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 14px; background: {{accent}}; color: #ffffff; font-weight: 600; font-size: 14px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        <span class="u">セッションを作成</span>
+      </a>
+      <span aria-label="ログイン中のユーザー" role="img" style="width: 44px; height: 44px; border-radius: 50%; background: #f8faf9; box-shadow: 0 6px 18px rgba(74, 89, 78, 0.16); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #303d34">あ</span>
+    </header>
+
+    <div style="display: flex; gap: 20px; flex-grow: 1; min-height: 0; align-items: stretch">
+
+      <!-- 左パネル: 表示の切り替えと履歴の絞り込み -->
+      <aside aria-labelledby="side-title" class="panel" style="flex: 0 0 312px; overflow-y: auto; box-sizing: border-box; padding: 24px 20px; border-radius: 28px; display: flex; flex-direction: column; gap: 20px">
+        <h2 id="side-title" style="margin: 0; font-size: 18px; font-weight: 600">マイセッション</h2>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px">
+          <li><a href="SessionsMain.dc.html" class="row u-host" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; font-size: 16px; color: #151e18"><span style="flex-grow: 1"><span class="u">すべて</span></span><span style="min-width: 28px; padding: 3px 8px; border-radius: 8px; background: #e5eae7; font-size: 14px; font-weight: 600; text-align: center">7</span></a></li>
+          <li><a href="SessionsMain.dc.html" class="row u-host" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; font-size: 16px; color: #151e18"><span style="flex-grow: 1"><span class="u">参加予定</span></span><span style="min-width: 28px; padding: 3px 8px; border-radius: 8px; background: #e5eae7; font-size: 14px; font-weight: 600; text-align: center">4</span></a></li>
+          <li><a href="SessionsMain.dc.html" class="row u-host" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; font-size: 16px; color: #151e18"><span style="flex-grow: 1"><span class="u">日程調整・募集中</span></span><span style="min-width: 28px; padding: 3px 8px; border-radius: 8px; background: #e5eae7; font-size: 14px; font-weight: 600; text-align: center">3</span></a></li>
+          <li><a href="#" class="row u-host" aria-current="page" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; font-size: 16px; color: #151e18"><span style="flex-grow: 1"><span class="u">過去のセッション</span></span></a></li>
+        </ul>
+
+        <hr style="margin: 0; border: 0; border-top: 1px solid rgba(255, 255, 255, 0.7)">
+
+        <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+          <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 2px">
+            <legend style="padding: 0 6px 8px; font-size: 16px; font-weight: 500; color: #303d34">{{g.label}}</legend>
+            <sc-for list="{{g.opts}}" as="o" hint-placeholder-count="3">
+              <button type="button" role="checkbox" class="chk u-host" aria-checked="{{o.checked}}" onClick="{{o.toggle}}" style="display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 14px; font-size: 15px; text-align: left; color: #151e18">
+                <span aria-hidden="true" style="flex: 0 0 22px; height: 22px; box-sizing: border-box; border-radius: 7px; background: {{o.boxBg}}; border: {{o.boxBorder}}; color: #ffffff; display: flex; align-items: center; justify-content: center">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="opacity: {{o.checkOpacity}}"><path d="m5 12 5 5 9-10"></path></svg>
+                </span>
+                <span style="flex-grow: 1"><span class="u">{{o.label}}</span></span>
+                <span style="font-size: 13px; color: #5f6962">{{o.count}}</span>
+              </button>
+            </sc-for>
+          </fieldset>
+        </sc-for>
+      </aside>
+
+      <main class="panel" style="flex: 1 1 0; min-width: 0; overflow-y: auto; box-sizing: border-box; padding: 32px; border-radius: 28px; display: flex; flex-direction: column; gap: 24px">
+        <div style="display: flex; align-items: center; gap: 14px">
+          <h1 style="margin: 0; flex-grow: 1; font-size: 26px; font-weight: 600; letter-spacing: -0.01em">過去のセッション <span style="font-size: 16px; font-weight: 500; color: #5f6962">{{total}}件</span></h1>
+          <div role="group" aria-label="並び替え" style="display: flex; gap: 2px; padding: 3px; border-radius: 13px; background: rgba(255, 255, 255, 0.35)">
+            <sc-for list="{{sorts}}" as="s" hint-placeholder-count="2">
+              <button type="button" class="seg" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}" style="height: 36px; padding: 0 14px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #303d34">{{s.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+
+        <!-- 今年のまとめ -->
+        <dl style="margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+          <sc-for list="{{summary}}" as="m" hint-placeholder-count="4">
+            <div class="surface" style="padding: 16px 20px; border-radius: 20px; display: flex; flex-direction: column-reverse; gap: 4px">
+              <dt style="font-size: 12px; color: #5f6962">{{m.label}}</dt>
+              <dd style="margin: 0; display: flex; align-items: baseline; gap: 4px"><strong style="font-size: 26px; font-weight: 600">{{m.value}}</strong><span style="font-size: 13px; color: #3f4942">{{m.unit}}</span></dd>
+            </div>
+          </sc-for>
+        </dl>
+
+        <sc-for list="{{months}}" as="mo" hint-placeholder-count="2">
+          <section aria-label="{{mo.label}}" style="display: flex; flex-direction: column; gap: 10px">
+            <h2 style="margin: 0; padding: 0 4px; font-size: 15px; font-weight: 600; color: #3f4942">{{mo.label}}</h2>
+            <ul class="surface" style="list-style: none; margin: 0; padding: 6px; border-radius: 22px; display: flex; flex-direction: column; gap: 2px">
+              <sc-for list="{{mo.items}}" as="h" hint-placeholder-count="3">
+                <li>
+                  <a href="SessionHistoryDetail.dc.html" class="hrow u-host" style="display: flex; align-items: center; gap: 18px; padding: 12px 16px; border-radius: 16px; color: #151e18">
+                    <span style="flex: 0 0 44px; height: 52px; border-radius: 13px; background: #e6ebe8; color: #303d34; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1"><strong style="font-size: 17px; font-weight: 600">{{h.day}}</strong><span style="font-size: 10px">{{h.wd}}</span></span>
+                    <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                      <span style="font-size: 12px; color: #5f6962">{{h.system}}</span>
+                      <strong class="u" style="font-size: 16px; font-weight: 600">{{h.title}}</strong>
+                    </span>
+                    <span aria-label="参加者 {{h.members}}人" style="flex: 0 0 auto; display: flex">
+                      <sc-for list="{{h.faces}}" as="f" hint-placeholder-count="3">
+                        <span aria-hidden="true" style="width: 28px; height: 28px; margin-left: -6px; box-sizing: border-box; border-radius: 50%; border: 2px solid #fafbfa; background: #e5eae7; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{f}}</span>
+                      </sc-for>
+                    </span>
+                    <span style="flex: 0 0 64px; font-size: 13px; color: #3f4942; text-align: right">{{h.hours}}</span>
+                    <span style="flex: 0 0 56px; text-align: center; padding: 3px 0; border-radius: 8px; background: #edf1ee; font-size: 12px; font-weight: 600; color: #303d34">{{h.role}}</span>
+                    <span style="flex: 0 0 52px; text-align: center; padding: 3px 0; border-radius: 8px; background: {{h.stBg}}; color: {{h.stFg}}; font-size: 12px; font-weight: 600">{{h.status}}</span>
+                  </a>
+                </li>
+              </sc-for>
+            </ul>
+          </section>
+        </sc-for>
+
+        <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+          <div class="surface" style="padding: 40px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+            <strong style="font-size: 16px">条件に合うセッションはありません</strong>
+            <span style="font-size: 14px; color: #5f6962">左の絞り込みを外すと、ほかの履歴も出ます</span>
+          </div>
+        </sc-if>
+      </main>
+    </div>
+  </div>
+@@SCRIPT
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      sort: 'new',
+      roles: { GM: true, PL: true, 観戦: true },
+      statuses: { 完了: true, 中止: true },
+      systems: {},
+    };
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#151f18';
+    const data = [
+      { ym: '2026年11月', d: 22, wd: '日', title: '廃線ラストトレイン卓', system: 'クトゥルフ神話TRPG', role: 'PL', status: '完了', hours: 5, faces: ['し', 'み', 'ゆ'] },
+      { ym: '2026年11月', d: 15, wd: '日', title: 'ひだまりの喫茶店', system: 'エモクロアTRPG', role: 'GM', status: '完了', hours: 3, faces: ['こ'] },
+      { ym: '2026年11月', d: 8, wd: '日', title: '雨音の図書館', system: 'エモクロアTRPG', role: 'PL', status: '中止', hours: 0, faces: ['れ', 'し'] },
+      { ym: '2026年10月', d: 25, wd: '日', title: '月蝕の灯台守', system: 'クトゥルフ神話TRPG', role: '観戦', status: '完了', hours: 4, faces: ['し', 'み', 'ゆ', 'こ'] },
+      { ym: '2026年10月', d: 11, wd: '日', title: '最終列車の乗客名簿', system: 'マーダーミステリー', role: 'PL', status: '完了', hours: 4, faces: ['み', 'れ', 'こ', 'ゆ', 'し'] },
+      { ym: '2026年10月', d: 3, wd: '土', title: '影送りの社', system: 'シノビガミ', role: 'GM', status: '完了', hours: 4, faces: ['ゆ', 'れ', 'み'] },
+    ];
+    const sysNames = [...new Set(data.map((d) => d.system))];
+    const pick = (key, label) => (this.state[key][label] ?? (key === 'systems'));
+    const toggle = (key, label) => () =>
+      this.setState({ [key]: { ...this.state[key], [label]: !pick(key, label) } });
+    const opt = (key, label, count) => {
+      const on = pick(key, label);
+      return {
+        label, count,
+        checked: on ? 'true' : 'false',
+        boxBg: on ? accent : 'transparent',
+        boxBorder: on ? '0' : '1.5px solid #a3aca6',
+        checkOpacity: on ? '1' : '0',
+        toggle: toggle(key, label),
+      };
+    };
+    const count = (k, v) => data.filter((d) => d[k] === v).length;
+    const groups = [
+      { label: '役割', opts: ['GM', 'PL', '観戦'].map((r) => opt('roles', r, count('role', r))) },
+      { label: '状態', opts: ['完了', '中止'].map((s) => opt('statuses', s, count('status', s))) },
+      { label: 'システム', opts: sysNames.map((s) => opt('systems', s, count('system', s))) },
+    ];
+
+    const filtered = data
+      .filter((d) => pick('roles', d.role) && pick('statuses', d.status) && pick('systems', d.system))
+      .sort((a, b) => {
+        const ka = a.ym + String(a.d).padStart(2, '0');
+        const kb = b.ym + String(b.d).padStart(2, '0');
+        return this.state.sort === 'new' ? kb.localeCompare(ka) : ka.localeCompare(kb);
+      });
+    const months = [];
+    for (const d of filtered) {
+      let m = months.find((x) => x.label === d.ym);
+      if (!m) { m = { label: d.ym, items: [] }; months.push(m); }
+      const cancelled = d.status === '中止';
+      m.items.push({
+        ...d,
+        day: d.d,
+        members: d.faces.length,
+        hours: cancelled ? '—' : `${d.hours}時間`,
+        stBg: cancelled ? '#efe3e3' : '#d9eadf',
+        stFg: cancelled ? '#6b3a3a' : '#24513a',
+      });
+    }
+    const sorts = [
+      { id: 'new', label: '新しい順' },
+      { id: 'old', label: '古い順' },
+    ].map((s) => ({ ...s, pressed: this.state.sort === s.id ? 'true' : 'false', pick: () => this.setState({ sort: s.id }) }));
+
+    return {
+      accent,
+      groups,
+      sorts,
+      total: filtered.length,
+      months,
+      empty: filtered.length === 0,
+      summary: [
+        { label: '今年遊んだセッション', value: 24, unit: '回' },
+        { label: 'GMをした回数', value: 9, unit: '回' },
+        { label: '遊んだ時間', value: 96, unit: '時間' },
+        { label: 'いっしょに遊んだ人', value: 17, unit: '人' },
+      ],
+    };
+  }
+}

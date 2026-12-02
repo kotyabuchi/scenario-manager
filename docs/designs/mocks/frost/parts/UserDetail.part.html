@@ -1,0 +1,256 @@
+@@META {"title":"ユーザー詳細（淡い緑・公開プロフィール）","nav":"none"}
+@@CSS
+.seg{border:1px solid transparent;background:transparent;transition:background-color 140ms ease}
+.seg:hover{background:rgba(255,255,255,.6)}
+.seg[aria-pressed="true"]{background:#ffffff;border-color:#dfe4e0}
+@@BODY
+  <div style="flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 20px">
+    <header style="display: flex; align-items: center; gap: 16px; padding: 10px 8px 0">
+      <p style="margin: 0; font-size: 18px; font-weight: 700; color: #151e18">ユーザー</p>
+      <div style="flex-grow: 1"></div>
+      <span aria-label="ログイン中のユーザー" role="img" style="width: 44px; height: 44px; border-radius: 50%; background: #f8faf9; box-shadow: 0 6px 18px rgba(74, 89, 78, 0.16); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #303d34">あ</span>
+    </header>
+
+    <div style="display: flex; gap: 20px; flex-grow: 1; min-height: 0; align-items: stretch">
+
+      <!-- 左パネル: プロフィール -->
+      <aside aria-labelledby="u-name" class="panel" style="flex: 0 0 312px; overflow-y: auto; box-sizing: border-box; padding: 24px 20px; border-radius: 28px; display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+          <span role="img" aria-label="しおりのプロフィール画像" style="width: 104px; height: 104px; border-radius: 50%; background: linear-gradient(150deg, #e3dff0, #c3bbe0); font-size: 40px; font-weight: 700; color: #463a72; display: flex; align-items: center; justify-content: center">し</span>
+          <h1 id="u-name" style="margin: 6px 0 0; font-size: 24px; font-weight: 700">しおり</h1>
+          <span style="font-size: 14px; color: #5f6962">@shiori_gm</span>
+        </div>
+        <p style="margin: 0; font-size: 14px; line-height: 1.8; color: #303d34">クトゥルフ神話TRPGのGMを中心に、月2〜3卓ほど回しています。初心者さん歓迎の卓が多めです。ゆったり進行・ロールプレイ重視。</p>
+        <dl style="margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{stats}}" as="s" hint-placeholder-count="3">
+            <div class="surface" style="padding: 12px 8px; border-radius: 16px; display: flex; flex-direction: column-reverse; align-items: center; gap: 2px">
+              <dt style="font-size: 11px; color: #5f6962">{{s.label}}</dt>
+              <dd style="margin: 0; font-size: 22px; font-weight: 600">{{s.value}}</dd>
+            </div>
+          </sc-for>
+        </dl>
+        <div style="display: flex; flex-direction: column; gap: 6px; padding: 0 4px; font-size: 13px; color: #3f4942">
+          <span>よく遊ぶシステム</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+            <span style="padding: 3px 10px; border-radius: 9px; background: #cddce3; font-size: 12px; font-weight: 600; color: #303d34">クトゥルフ神話TRPG</span>
+            <span style="padding: 3px 10px; border-radius: 9px; background: #dad7ea; font-size: 12px; font-weight: 600; color: #303d34">エモクロアTRPG</span>
+          </div>
+        </div>
+        <span style="padding: 0 4px; font-size: 12px; color: #5f6962">2026年3月から利用・最終ログイン 12月1日</span>
+      </aside>
+
+      <main class="panel" style="flex: 1 1 0; min-width: 0; overflow-y: auto; box-sizing: border-box; padding: 32px; border-radius: 28px; display: flex; gap: 28px; align-items: flex-start">
+        <div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 32px">
+
+          <!-- 主催中の募集 -->
+          <section id="sec-recruit" aria-labelledby="h-recruit" style="display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; align-items: center; gap: 10px">
+              <h2 id="h-recruit" style="margin: 0; font-size: 20px; font-weight: 600">主催中の募集</h2>
+              <span style="padding: 2px 9px; border-radius: 8px; background: #e5eae7; font-size: 14px; font-weight: 600">2</span>
+            </div>
+            <!-- 募集のカードは募集一覧（RecruitMain）と同じ形 -->
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+              <sc-for list="{{recruits}}" as="r" hint-placeholder-count="2">
+                <article class="card u-host" style="border-radius: 24px; padding: 14px 20px 14px 14px; display: flex; gap: 18px">
+                  <sc-if value="{{r.dated}}" hint-placeholder-val="{{ true }}">
+                    <span style="flex: 0 0 72px; height: 76px; border-radius: 18px; background: #e6ebe8; color: #303d34; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15">
+                      <span style="font-size: 11px">{{r.month}}</span>
+                      <strong style="font-size: 24px; font-weight: 600">{{r.day}}</strong>
+                      <span style="font-size: 11px">{{r.weekday}}</span>
+                    </span>
+                  </sc-if>
+                  <sc-if value="{{r.undated}}" hint-placeholder-val="{{ false }}">
+                    <span style="flex: 0 0 72px; height: 76px; box-sizing: border-box; border-radius: 18px; border: 1.5px dashed #bec6c0; color: #5f6962; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; font-weight: 600">未定<span style="font-size: 10px; font-weight: 500">日程調整</span></span>
+                  </sc-if>
+                  <div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 7px">
+                    <div style="display: flex; align-items: center; gap: 8px">
+                      <span style="padding: 2px 8px; border-radius: 7px; background: {{r.tint}}; font-size: 12px; font-weight: 600; color: #303d34">{{r.system}}</span>
+                      <sc-if value="{{r.beginner}}" hint-placeholder-val="{{ true }}">
+                        <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #24513a"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.5-7-11a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 6.5-7 11-7 11z"></path></svg>初心者歓迎</span>
+                      </sc-if>
+                      <div style="flex-grow: 1"></div>
+                      <span style="padding: 3px 10px; border-radius: 9px; font-size: 12px; font-weight: 600; background: {{r.phaseBg}}; color: {{r.phaseFg}}">{{r.phase}}</span>
+                    </div>
+                    <h3 style="margin: 0; font-size: 17px; font-weight: 700; line-height: 1.35"><a href="RecruitDetail.dc.html" class="u" style="color: #151e18">{{r.title}}</a></h3>
+                    <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #3f4942; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical">{{r.desc}}</p>
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 13px; color: #3f4942">
+                      <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 50%; background: #e5eae7; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">し</span>GM しおり</span>
+                      <span style="display: inline-flex; align-items: center; gap: 5px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>{{r.time}}</span>
+                      <div style="flex-grow: 1"></div>
+                      <span style="font-weight: 700; color: #151e18">残り{{r.seats}}席</span>
+                      <span style="color: #5f6962">/ {{r.total}}人</span>
+                    </div>
+                  </div>
+                </article>
+              </sc-for>
+            </div>
+          </section>
+
+          <!-- 遊んだセッション -->
+          <section id="sec-history" aria-labelledby="h-history" style="display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; align-items: center; gap: 10px">
+              <h2 id="h-history" style="margin: 0; flex-grow: 1; font-size: 20px; font-weight: 600">遊んだセッション</h2>
+              <div role="group" aria-label="役割で絞り込む" style="display: flex; gap: 2px; padding: 3px; border-radius: 13px; background: rgba(255, 255, 255, 0.35)">
+                <sc-for list="{{roles}}" as="r" hint-placeholder-count="3">
+                  <button type="button" class="seg" aria-pressed="{{r.pressed}}" onClick="{{r.pick}}" style="height: 34px; padding: 0 14px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #303d34">{{r.label}}</button>
+                </sc-for>
+              </div>
+            </div>
+            <!-- 過去のセッションは、セッション履歴（SessionHistory）と同じく年月ごとに区切った行で出す -->
+            <sc-for list="{{months}}" as="mo" hint-placeholder-count="2">
+              <section aria-label="{{mo.label}}" style="display: flex; flex-direction: column; gap: 10px">
+                <h3 style="margin: 0; padding: 0 4px; font-size: 15px; font-weight: 600; color: #3f4942">{{mo.label}}</h3>
+                <ul class="surface" style="list-style: none; margin: 0; padding: 6px; border-radius: 22px; display: flex; flex-direction: column; gap: 2px">
+                  <sc-for list="{{mo.items}}" as="h" hint-placeholder-count="3">
+                    <li>
+                      <a href="SessionHistoryDetail.dc.html" class="hrow u-host" style="display: flex; align-items: center; gap: 18px; padding: 12px 16px; border-radius: 16px; color: #151e18">
+                        <span style="flex: 0 0 44px; height: 52px; border-radius: 13px; background: #e6ebe8; color: #303d34; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1"><strong style="font-size: 17px; font-weight: 600">{{h.day}}</strong><span style="font-size: 10px">{{h.wd}}</span></span>
+                        <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                          <span style="font-size: 12px; color: #5f6962">{{h.system}}</span>
+                          <strong class="u" style="font-size: 16px; font-weight: 600">{{h.title}}</strong>
+                        </span>
+                        <span aria-label="参加者 {{h.members}}人" style="flex: 0 0 auto; display: flex">
+                          <sc-for list="{{h.faces}}" as="f" hint-placeholder-count="3">
+                            <span aria-hidden="true" style="width: 28px; height: 28px; margin-left: -6px; box-sizing: border-box; border-radius: 50%; border: 2px solid #fafbfa; background: #e5eae7; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{f}}</span>
+                          </sc-for>
+                        </span>
+                        <span style="flex: 0 0 64px; font-size: 13px; color: #3f4942; text-align: right">{{h.hours}}</span>
+                        <span style="flex: 0 0 56px; text-align: center; padding: 3px 0; border-radius: 8px; background: #edf1ee; font-size: 12px; font-weight: 600; color: #303d34">{{h.role}}</span>
+                        <span style="flex: 0 0 52px; text-align: center; padding: 3px 0; border-radius: 8px; background: {{h.stBg}}; color: {{h.stFg}}; font-size: 12px; font-weight: 600">{{h.status}}</span>
+                      </a>
+                    </li>
+                  </sc-for>
+                </ul>
+              </section>
+            </sc-for>
+            <sc-if value="{{noHistory}}" hint-placeholder-val="{{ false }}">
+              <p style="margin: 0; font-size: 14px; color: #5f6962">この役割で遊んだセッションはまだありません。</p>
+            </sc-if>
+          </section>
+
+          <!-- 書いたレビュー -->
+          <section id="sec-review" aria-labelledby="h-review" style="display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; align-items: center; gap: 10px">
+              <h2 id="h-review" style="margin: 0; font-size: 20px; font-weight: 600">書いたレビュー</h2>
+              <span style="padding: 2px 9px; border-radius: 8px; background: #e5eae7; font-size: 14px; font-weight: 600">2</span>
+            </div>
+            <sc-for list="{{reviews}}" as="v" hint-placeholder-count="2">
+              <article class="surface" style="padding: 20px 22px; border-radius: 22px; display: flex; flex-direction: column; gap: 10px">
+                <div style="display: flex; align-items: center; gap: 12px">
+                  <a href="DetailGreen.dc.html" class="u-host" style="flex-grow: 1; font-size: 16px; font-weight: 600; color: #151e18"><span class="u">{{v.title}}</span></a>
+                  <span role="img" aria-label="評価 {{v.rating}} / 5" style="display: inline-flex; gap: 2px">
+                    <sc-for list="{{v.stars}}" as="st" hint-placeholder-count="5">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="{{st.fill}}" stroke="#5f6962" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"></path></svg>
+                    </sc-for>
+                  </span>
+                </div>
+                <span style="font-size: 12px; color: #5f6962">{{v.meta}}</span>
+                <sc-if value="{{v.shown}}" hint-placeholder-val="{{ true }}">
+                  <p style="margin: 0; font-size: 14px; line-height: 1.8; color: #303d34">{{v.body}}</p>
+                </sc-if>
+                <sc-if value="{{v.hidden}}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: #f0f3f1">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3f4942" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 8.5 4.2 9.5 6-.4.8-1.3 2-2.5 3.2M6.6 7.6C4.6 8.9 3.1 10.8 2.5 12c1 1.8 4.5 6 9.5 6 1.6 0 3-.4 4.3-1"></path></svg>
+                    <span style="flex-grow: 1; font-size: 14px; color: #3f4942">ネタバレを含むため隠しています</span>
+                    <button type="button" class="ghost u-host" onClick="{{v.reveal}}" style="height: 36px; padding: 0 14px; border-radius: 12px; font-size: 13px; font-weight: 600; color: #303d34"><span class="u">表示する</span></button>
+                  </div>
+                </sc-if>
+              </article>
+            </sc-for>
+          </section>
+        </div>
+
+        <aside style="flex: 0 0 220px; position: sticky; top: 0">
+          <nav aria-label="このページの目次" class="toc" style="padding: 6px 4px">
+            <a href="#sec-recruit">主催中の募集</a>
+            <a href="#sec-history">遊んだセッション</a>
+            <a href="#sec-review">書いたレビュー</a>
+          </nav>
+        </aside>
+      </main>
+    </div>
+  </div>
+@@SCRIPT
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { role: 'all', revealed: {} };
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#151f18';
+    const roleDefs = [
+      { id: 'all', label: 'すべて' },
+      { id: 'GM', label: 'GM' },
+      { id: 'PL', label: 'PL' },
+    ];
+    const roles = roleDefs.map((r) => ({
+      ...r,
+      pressed: this.state.role === r.id ? 'true' : 'false',
+      pick: () => this.setState({ role: r.id }),
+    }));
+    const recruits = [
+      { title: '月蝕の灯台守 新規PL募集', desc: '初めての方も歓迎です。キャラ作成から一緒にやります。ボイセで、雰囲気重視のゆったり進行です。', system: 'クトゥルフ神話TRPG', tint: '#cddce3', phase: '募集中', phaseBg: '#f3dde6', phaseFg: '#7d2a4c', beginner: true, time: '約4時間', seats: 2, total: 3, date: ['12月', '13', '日'] },
+      { title: 'ひだまりの喫茶店 2人用', desc: '1名決まったので、もう1名を募集しています。日程は参加が決まってから調整します。', system: 'エモクロアTRPG', tint: '#dad7ea', phase: '準備中', phaseBg: '#dbe6ee', phaseFg: '#2f4d63', beginner: true, time: '約3時間', seats: 1, total: 2, date: null },
+    ].map((r) => ({
+      ...r,
+      dated: !!r.date,
+      undated: !r.date,
+      month: r.date ? r.date[0] : '',
+      day: r.date ? r.date[1] : '',
+      weekday: r.date ? r.date[2] : '',
+    }));
+
+    // セッション履歴と同じデータの形・同じ並べ方（新しい順、年月ごと）
+    const all = [
+      { ym: '2026年11月', d: 22, wd: '日', title: '廃線ラストトレイン卓', system: 'クトゥルフ神話TRPG', role: 'GM', status: '完了', hours: 5, faces: ['あ', 'み', 'ゆ'] },
+      { ym: '2026年11月', d: 8, wd: '日', title: '雨音の図書館', system: 'エモクロアTRPG', role: 'PL', status: '中止', hours: 0, faces: ['れ', 'あ'] },
+      { ym: '2026年11月', d: 1, wd: '日', title: '夜鳴きの街 第3話', system: 'ダブルクロス', role: 'PL', status: '完了', hours: 4, faces: ['み', 'こ', 'れ'] },
+      { ym: '2026年10月', d: 25, wd: '日', title: '月蝕の灯台守', system: 'クトゥルフ神話TRPG', role: 'GM', status: '完了', hours: 4, faces: ['あ', 'み', 'ゆ', 'こ'] },
+      { ym: '2026年10月', d: 11, wd: '日', title: '最終列車の乗客名簿', system: 'マーダーミステリー', role: 'PL', status: '完了', hours: 4, faces: ['み', 'れ', 'こ', 'ゆ', 'あ'] },
+      { ym: '2026年9月', d: 27, wd: '日', title: '深海より還る声', system: 'クトゥルフ神話TRPG', role: 'GM', status: '完了', hours: 4, faces: ['ゆ', 'こ'] },
+    ];
+    const months = [];
+    for (const d of all.filter((h) => this.state.role === 'all' || h.role === this.state.role)) {
+      let m = months.find((x) => x.label === d.ym);
+      if (!m) { m = { label: d.ym, items: [] }; months.push(m); }
+      const cancelled = d.status === '中止';
+      m.items.push({
+        ...d,
+        day: d.d,
+        members: d.faces.length,
+        hours: cancelled ? '—' : `${d.hours}時間`,
+        stBg: cancelled ? '#efe3e3' : '#d9eadf',
+        stFg: cancelled ? '#6b3a3a' : '#24513a',
+      });
+    }
+
+    const reviewDefs = [
+      { id: 'r1', title: '雨音の図書館', rating: 5, meta: 'PLとして遊んだ・11月9日', spoiler: false, body: '静かな雰囲気の中で少しずつ真相に近づいていく感覚がとても良かったです。2人でじっくり話し合える構成で、初めての方とも遊びやすいと思います。' },
+      { id: 'r2', title: '深海より還る声', rating: 4, meta: 'GMとして回した・9月28日', spoiler: true, body: '終盤のラジオの演出は、事前に音声を用意しておくと盛り上がります。2人だと探索がやや重いので、情報の出し方を調整しました。' },
+    ];
+    const reviews = reviewDefs.map((v) => {
+      const shown = !v.spoiler || this.state.revealed[v.id] === true;
+      return {
+        ...v,
+        stars: [1, 2, 3, 4, 5].map((n) => ({ fill: n <= v.rating ? '#3f4942' : 'none' })),
+        shown,
+        hidden: !shown,
+        reveal: () => this.setState({ revealed: { ...this.state.revealed, [v.id]: true } }),
+      };
+    });
+
+    return {
+      accent,
+      stats: [
+        { label: 'GM', value: 18 },
+        { label: 'PL', value: 26 },
+        { label: 'レビュー', value: 2 },
+      ],
+      roles,
+      recruits,
+      months,
+      noHistory: months.length === 0,
+      reviews,
+    };
+  }
+}

@@ -1,0 +1,175 @@
+@@META {"title":"プロフィール設定（淡い緑）","nav":"settings"}
+@@CSS
+.err{margin:0;display:flex;align-items:center;gap:6px;font-size:13px;color:#8a2f3c}
+@@BODY
+  <div style="flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 20px">
+    <header style="display: flex; align-items: center; gap: 16px; padding: 10px 8px 0">
+      <p style="margin: 0; font-size: 18px; font-weight: 700; color: #151e18">設定</p>
+      <div style="flex-grow: 1"></div>
+      <span aria-label="ログイン中のユーザー" role="img" style="width: 44px; height: 44px; border-radius: 50%; background: #f8faf9; box-shadow: 0 6px 18px rgba(74, 89, 78, 0.16); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #303d34">{{initial}}</span>
+    </header>
+
+    <div style="display: flex; gap: 20px; flex-grow: 1; min-height: 0; align-items: stretch">
+
+      <!-- 左パネル: 公開プロフィールでの見え方 -->
+      <aside aria-labelledby="pv-title" class="panel" style="flex: 0 0 312px; overflow-y: auto; box-sizing: border-box; padding: 24px 20px; border-radius: 28px; display: flex; flex-direction: column; gap: 16px">
+        <h2 style="margin: 0; padding: 0 6px; font-size: 24px; font-weight: 600">プロフィール設定</h2>
+        <h3 id="pv-title" style="margin: 8px 0 0; padding: 0 6px; font-size: 13px; font-weight: 600; color: #5f6962">ほかの人からの見え方</h3>
+        <article class="surface" style="padding: 22px; border-radius: 26px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+          <span role="img" aria-label="{{nickname}}のプロフィール画像" style="width: 84px; height: 84px; border-radius: 50%; background: linear-gradient(150deg, #d9eadf, #b9cfc1); font-size: 32px; font-weight: 700; color: #24513a; display: flex; align-items: center; justify-content: center">{{initial}}</span>
+          <strong style="font-size: 19px; word-break: break-all">{{nicknameShown}}</strong>
+          <span style="font-size: 13px; color: #5f6962">@{{userName}}</span>
+          <p style="margin: 4px 0 0; font-size: 13px; line-height: 1.7; color: #3f4942; text-align: left; white-space: pre-wrap; word-break: break-word">{{bioShown}}</p>
+        </article>
+        <a href="UserDetail.dc.html" class="ghost u-host" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34">
+          <span class="u">公開プロフィールを開く</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        </a>
+        <p style="margin: 0; padding: 0 6px; font-size: 12px; line-height: 1.7; color: #5f6962">プロフィール画像は Discord のアイコンを使います。変えるときは Discord 側で変更してください。</p>
+      </aside>
+
+      <main class="panel" style="flex: 1 1 0; min-width: 0; min-height: 0; box-sizing: border-box; border-radius: 28px; display: flex; flex-direction: column; overflow: hidden">
+        <form aria-label="プロフィールを編集" style="flex: 1 1 0; min-height: 0; display: flex; flex-direction: column">
+          <div style="flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 36px 40px; display: flex; justify-content: center">
+            <div style="width: 860px; display: flex; flex-direction: column; gap: 20px">
+
+              <section aria-labelledby="h-basic" class="surface" style="padding: 26px 28px; border-radius: 26px; display: flex; flex-direction: column; gap: 20px">
+                <h2 id="h-basic" style="margin: 0; font-size: 20px; font-weight: 600">プロフィール</h2>
+
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+                  <div style="display: flex; flex-direction: column; gap: 8px">
+                    <label for="f-nick" style="font-size: 14px; font-weight: 500; color: #303d34">表示名 <span style="margin-left: 4px; font-size: 12px; color: #8a2f3c">必須</span></label>
+                    <input id="f-nick" class="field" type="text" value="{{nickname}}" onInput="{{typeNick}}" aria-invalid="{{nickInvalid}}" aria-describedby="nick-hint" style="height: 48px; padding: 0 16px; font-size: 15px">
+                    <sc-if value="{{nickErr}}" hint-placeholder-val="{{ false }}">
+                      <p id="nick-hint" class="err" role="alert"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.5v.01"></path></svg>{{nickErr}}</p>
+                    </sc-if>
+                    <sc-if value="{{nickOk}}" hint-placeholder-val="{{ true }}">
+                      <span id="nick-hint" style="font-size: 12px; color: #5f6962">セッションや募集に表示される名前です。50文字まで</span>
+                    </sc-if>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 8px">
+                    <label for="f-id" style="font-size: 14px; font-weight: 500; color: #303d34">ユーザーID <span style="margin-left: 4px; font-size: 12px; color: #8a2f3c">必須</span></label>
+                    <span style="position: relative; display: block">
+                      <span aria-hidden="true" style="position: absolute; left: 16px; top: 14px; font-size: 15px; color: #5f6962">@</span>
+                      <input id="f-id" class="field" type="text" value="{{userName}}" onInput="{{typeId}}" aria-invalid="{{idInvalid}}" aria-describedby="id-hint" style="height: 48px; padding: 0 16px 0 34px; font-size: 15px">
+                    </span>
+                    <sc-if value="{{idErr}}" hint-placeholder-val="{{ false }}">
+                      <p id="id-hint" class="err" role="alert"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.5v.01"></path></svg>{{idErr}}</p>
+                    </sc-if>
+                    <sc-if value="{{idOk}}" hint-placeholder-val="{{ true }}">
+                      <span id="id-hint" style="font-size: 12px; color: #5f6962">英数字とアンダースコア、3〜30文字。プロフィールのURLになります</span>
+                    </sc-if>
+                  </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 8px">
+                  <label for="f-bio" style="font-size: 14px; font-weight: 500; color: #303d34">自己紹介</label>
+                  <textarea id="f-bio" class="field" rows="6" onInput="{{typeBio}}" aria-invalid="{{bioInvalid}}" aria-describedby="bio-count" placeholder="遊んでいるシステムや、好きな卓の雰囲気など" style="padding: 14px 16px; font-size: 15px; line-height: 1.8; resize: vertical">{{bio}}</textarea>
+                  <span id="bio-count" style="align-self: flex-end; font-size: 12px; color: {{bioCountColor}}">{{bioLen}} / 500</span>
+                </div>
+              </section>
+
+              <section aria-labelledby="h-account" class="surface" style="padding: 26px 28px; border-radius: 26px; display: flex; flex-direction: column; gap: 6px">
+                <h2 id="h-account" style="margin: 0 0 10px; font-size: 20px; font-weight: 600">アカウント</h2>
+                <dl style="margin: 0; display: grid; grid-template-columns: 160px 1fr; row-gap: 0">
+                  <dt style="padding: 14px 0; border-bottom: 1px solid #e6ebe8; font-size: 14px; color: #5f6962">ログイン方法</dt>
+                  <dd style="margin: 0; padding: 14px 0; border-bottom: 1px solid #e6ebe8; display: flex; align-items: center; gap: 10px; font-size: 15px">
+                    <span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 8px; background: #e3dff0; color: #463a72; display: flex; align-items: center; justify-content: center">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 6.5A15 15 0 0 1 12 6a15 15 0 0 1 4.5.5c1.6 2.3 2.5 5 2.5 8.5-1.3 1.2-2.8 2-4.3 2.5l-.9-1.6M7.5 6.5C5.9 8.8 5 11.5 5 15c1.3 1.2 2.8 2 4.3 2.5l.9-1.6M8.5 15.5c2.3 1 4.7 1 7 0"></path></svg>
+                    </span>
+                    Discord（akane_trpg）
+                  </dd>
+                  <dt style="padding: 14px 0; border-bottom: 1px solid #e6ebe8; font-size: 14px; color: #5f6962">権限</dt>
+                  <dd style="margin: 0; padding: 14px 0; border-bottom: 1px solid #e6ebe8; font-size: 15px">メンバー</dd>
+                  <dt style="padding: 14px 0; font-size: 14px; color: #5f6962">登録日</dt>
+                  <dd style="margin: 0; padding: 14px 0; font-size: 15px">2026年4月12日</dd>
+                </dl>
+                <div style="display: flex; align-items: center; gap: 12px; padding-top: 12px">
+                  <span style="flex-grow: 1; font-size: 14px; color: #3f4942">この端末からログアウトします。</span>
+                  <button type="button" class="ghost u-host" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"></path></svg>
+                    <span class="u">ログアウト</span>
+                  </button>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <div style="flex: 0 0 auto; display: flex; align-items: center; gap: 14px; padding: 18px 40px; border-top: 1px solid rgba(255, 255, 255, 0.6); background: rgba(248, 250, 249, 0.6)">
+            <span role="status" style="flex-grow: 1; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: {{statusColor}}">
+              <span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: {{statusDot}}"></span>{{status}}
+            </span>
+            <button type="button" class="ghost u-host" onClick="{{reset}}" aria-disabled="{{resetBlocked}}" style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34"><span class="u">変更を取り消す</span></button>
+            <button type="button" class="u-host on-dark" onClick="{{save}}" aria-disabled="{{saveBlocked}}" style="height: 48px; padding: 0 24px; border: 0; border-radius: 14px; background: {{saveBg}}; color: {{saveFg}}; font-size: 15px; font-weight: 600"><span class="u">更新する</span></button>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+@@SCRIPT
+const SAVED = {
+  nickname: 'あかね',
+  userName: 'akane_trpg',
+  bio: 'クトゥルフ神話TRPGとエモクロアをよく遊んでいます。ボイセ・テキセどちらも大丈夫です。\n平日は21時から、休日は昼からなら参加しやすいです。',
+};
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { ...SAVED, saved: { ...SAVED }, justSaved: false };
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#151f18';
+    const { nickname, userName, bio, saved } = this.state;
+
+    const nickErr = nickname.trim() === '' ? '表示名を入力してください'
+      : nickname.length > 50 ? '表示名は50文字以内で入力してください' : '';
+    const idErr = userName.length < 3 ? 'ユーザーIDは3文字以上で入力してください'
+      : userName.length > 30 ? 'ユーザーIDは30文字以内で入力してください'
+      : !/^[a-zA-Z0-9_]+$/.test(userName) ? 'ユーザーIDは英数字とアンダースコアのみ使用できます' : '';
+    const bioOver = bio.length > 500;
+    const hasError = nickErr !== '' || idErr !== '' || bioOver;
+    const dirty = nickname !== saved.nickname || userName !== saved.userName || bio !== saved.bio;
+
+    const status = hasError ? '入力内容を直すと更新できます'
+      : dirty ? '未保存の変更があります'
+      : this.state.justSaved ? 'プロフィールを更新しました' : '変更はありません';
+
+    const set = (k) => (e) => this.setState({ [k]: e.target.value, justSaved: false });
+    const blocked = hasError || !dirty;
+
+    return {
+      accent,
+      nickname,
+      userName,
+      bio,
+      initial: nickname.trim().slice(0, 1) || '?',
+      nicknameShown: nickname.trim() || '表示名',
+      bioShown: bio.trim() || '自己紹介はまだありません',
+      typeNick: set('nickname'),
+      typeId: set('userName'),
+      typeBio: set('bio'),
+      nickErr,
+      nickOk: nickErr === '',
+      nickInvalid: nickErr !== '' ? 'true' : 'false',
+      idErr,
+      idOk: idErr === '',
+      idInvalid: idErr !== '' ? 'true' : 'false',
+      bioLen: bio.length,
+      bioInvalid: bioOver ? 'true' : 'false',
+      bioCountColor: bioOver ? '#8a2f3c' : '#5f6962',
+      status,
+      statusColor: hasError ? '#8a2f3c' : '#3f4942',
+      statusDot: hasError ? '#8a2f3c' : dirty ? '#b08a3e' : this.state.justSaved ? '#3f7a57' : '#bec6c0',
+      resetBlocked: dirty ? "false" : "true",
+      saveBlocked: blocked ? 'true' : 'false',
+      saveBg: blocked ? '#dfe4e0' : accent,
+      saveFg: blocked ? '#5f6962' : '#ffffff',
+      save: () => {
+        if (blocked) return;
+        this.setState({ saved: { nickname, userName, bio }, justSaved: true });
+      },
+      reset: () => dirty && this.setState({ ...saved, justSaved: false }),
+    };
+  }
+}
