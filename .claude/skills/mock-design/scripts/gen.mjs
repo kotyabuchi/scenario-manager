@@ -121,6 +121,13 @@ button:disabled{cursor:not-allowed}
 .ghost:disabled{opacity:.55}
 .ghost:disabled:hover{background:#f3f6f4;border-color:transparent}
 
+/* 地の無いアイコンのボタン（ダイアログの閉じる） */
+.iconbtn{border:0;background:transparent;transition:background-color 140ms ease}
+.iconbtn:hover{background:#f0f3f1}
+
+/* 危ない操作のボタン（拒否・削除・中止）。確認のダイアログで使う */
+.danger{background:#8a2f3c;color:#ffffff;border:1px solid transparent}
+
 .toc a{display:block;padding:8px 12px;border-radius:12px;font-size:14px;color:#3f4942;transition:background-color 140ms ease}
 .toc a:hover{background:rgba(255,255,255,.5)}
 
@@ -148,7 +155,7 @@ button:disabled{cursor:not-allowed}
 ${section('CSS')}
 </style>
 </helmet>
-<div style="width: 1920px; height: ${h}px; overflow: hidden; box-sizing: border-box; padding: 24px; background: #e3e8e5; font-family: Inter, 'Noto Sans JP', sans-serif; color: #151e18; display: flex; gap: 24px; align-items: stretch">
+<div style="position: relative; width: 1920px; height: ${h}px; overflow: hidden; box-sizing: border-box; padding: 24px; background: #e3e8e5; font-family: Inter, 'Noto Sans JP', sans-serif; color: #151e18; display: flex; gap: 24px; align-items: stretch">
 
 ${nav}
 
