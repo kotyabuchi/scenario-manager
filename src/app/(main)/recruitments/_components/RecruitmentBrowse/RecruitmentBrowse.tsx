@@ -14,6 +14,7 @@ import {
   RecruitmentFilters,
   removeChip,
 } from '../RecruitmentFilters';
+import { RecruitmentListSkeleton } from '../RecruitmentListSkeleton';
 import { RecruitmentFilterSheet } from './RecruitmentFilterSheet';
 import { RECRUITMENT_PAGE_HEADING } from './recruitmentPageHeading';
 import * as styles from './styles';
@@ -87,6 +88,8 @@ export const RecruitmentBrowse = ({
   const queryLengthAlert = (
     <SearchQueryLengthAlert failureId={queryLengthErrorId} />
   );
+  const hasData = !isNil(data);
+  const isInitialLoading = isLoading && !hasData;
   if (isDetailOpen) {
     return isListVisible ? (
       <RecruitmentCompactList
@@ -98,6 +101,7 @@ export const RecruitmentBrowse = ({
         totalCount={totalCount}
         queryLengthAlert={queryLengthAlert}
         isLoading={isLoading}
+        isInitialLoading={isInitialLoading}
         hasMore={hasNextPage}
         isLoadingMore={isFetchingNextPage}
         onLoadMore={loadMore}
@@ -107,7 +111,6 @@ export const RecruitmentBrowse = ({
   }
 
   const chips = getRecruitmentFilterChips(values, systems);
-  const hasData = !isNil(data);
   const isSettled = !isFetching && !isError;
 
   return (
@@ -180,9 +183,7 @@ export const RecruitmentBrowse = ({
               </Button>
             </div>
           )}
-          {isLoading && (
-            <output className={styles.browse_status}>読み込み中</output>
-          )}
+          {isInitialLoading ? <RecruitmentListSkeleton /> : null}
           {hasData && isSettled && sessions.length === 0 && (
             <Card padding="none" className={styles.browse_empty}>
               <h2 className={styles.browse_emptyTitle}>
@@ -196,8 +197,11 @@ export const RecruitmentBrowse = ({
               )}
             </Card>
           )}
-          {sessions.length > 0 && (
-            <div className={styles.browse_cards}>
+          {(sessions.length > 0 || (hasData && isLoading)) && (
+            <div
+              className={styles.browse_cards}
+              aria-busy={isLoading && !isFetchingNextPage}
+            >
               {sessions.map((session) => {
                 const detailPath = `/recruitments/${session.gameSessionId}`;
                 return (

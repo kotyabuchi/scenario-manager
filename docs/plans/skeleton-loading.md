@@ -70,7 +70,10 @@
 - 再取得の扱いは決定事項のとおりにする。
 
 ### Step 2-3. ルートの読み込み境界
-- `recruitments/loading.tsx` と `feedback/loading.tsx` を足す。
+- `recruitments/layout.tsx` と `feedback/layout.tsx` は async のため、Batch 1 と同じ形にする。
+  - layout を同期の処理にし、データ取得を Route 部品に切り出す。
+  - それを `<Suspense>` で包み、絞り込みの列と一覧の形のスケルトンを出す。
+- 詳細の `children` 側の境界（`loading.tsx`）は Batch 3 で置く。
 
 ### Step 2-4. テスト
 - `RecruitmentBrowse.test.tsx`（128・139・335行）を `role="status"` の形に直す。

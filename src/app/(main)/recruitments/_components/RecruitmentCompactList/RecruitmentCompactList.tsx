@@ -9,6 +9,7 @@ import { SessionLoadMore } from '../../../sessions/_components/SessionLoadMore/S
 import { buildSessionListHref } from '../../../sessions/routeState';
 import { RecruitmentFilterSheet } from '../RecruitmentBrowse/RecruitmentFilterSheet';
 import { getRecruitmentFilterChips } from '../RecruitmentFilters/activeFilters';
+import { RecruitmentListSkeleton } from '../RecruitmentListSkeleton';
 import { formatFilterSummary } from './filterSummary';
 import { RecruitmentCompactRow } from './RecruitmentCompactRow';
 import * as styles from './styles';
@@ -36,6 +37,7 @@ type RecruitmentCompactListProps = {
   totalCount: number;
   queryLengthAlert?: ReactNode;
   isLoading?: boolean;
+  isInitialLoading?: boolean;
   hasMore?: boolean;
   isLoadingMore?: boolean;
   onLoadMore?: () => void;
@@ -51,6 +53,7 @@ export const RecruitmentCompactList = ({
   totalCount,
   queryLengthAlert,
   isLoading = false,
+  isInitialLoading = false,
   hasMore = false,
   isLoadingMore = false,
   onLoadMore,
@@ -107,8 +110,13 @@ export const RecruitmentCompactList = ({
         </div>
       }
     >
-      {sessions.length > 0 ? (
-        <ul className={styles.compactList_rows}>
+      {isInitialLoading ? (
+        <RecruitmentListSkeleton compact />
+      ) : sessions.length > 0 || isLoading ? (
+        <ul
+          className={styles.compactList_rows}
+          aria-busy={isLoading && !isLoadingMore}
+        >
           {sessions.map((session) => {
             const isSelected = session.gameSessionId === selectedSessionId;
             return (
@@ -130,9 +138,6 @@ export const RecruitmentCompactList = ({
           disabled={isLoading}
           isLoading={isLoadingMore}
         />
-      ) : null}
-      {isLoading && !isLoadingMore ? (
-        <output className={styles.compactList_notice}>読み込み中</output>
       ) : null}
       {onRetry ? (
         <div role="alert" className={styles.compactList_notice}>

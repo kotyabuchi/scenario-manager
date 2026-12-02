@@ -23,6 +23,8 @@ import { FeedbackCard } from '../FeedbackCard';
 import { FeedbackCompactList } from '../FeedbackCompactList';
 import { FEEDBACK_SORT_LABELS } from '../FeedbackCompactList/filterSummary';
 import { FeedbackFilters } from '../FeedbackFilters';
+import { FeedbackListSkeleton } from '../FeedbackListSkeleton';
+import { FEEDBACK_PAGE_HEADING } from './feedbackPageHeading';
 import * as styles from './styles';
 
 import {
@@ -106,6 +108,8 @@ export const FeedbackBrowse = ({
   const listQuery = serializeFeedbackSearchParams(params);
   const feedbacks = data?.pages.flatMap((page) => page.feedbacks) ?? [];
   const isLoading = isFetching || isPending || q !== params.q;
+  const hasData = !isNil(data);
+  const isInitialLoading = isLoading && !hasData;
   const hasError = isError && !isLoading;
   const handleLoadMore = () => void fetchNextPage({ cancelRefetch: false });
   const handleRetry = () =>
@@ -122,6 +126,7 @@ export const FeedbackBrowse = ({
         listQuery={listQuery}
         filters={params}
         isLoading={isLoading}
+        isInitialLoading={isInitialLoading}
         isLoadingMore={isFetchingNextPage}
         {...(hasNextPage ? { onLoadMore: handleLoadMore } : {})}
         {...(hasError ? { onRetry: handleRetry } : {})}
@@ -159,8 +164,7 @@ export const FeedbackBrowse = ({
             id={headingId}
             level="h1"
             layout="list"
-            title="みんなのフィードバック"
-            description="投票の多い声から優先して対応します"
+            {...FEEDBACK_PAGE_HEADING}
             actions={
               <Button
                 type="button"
@@ -229,9 +233,7 @@ export const FeedbackBrowse = ({
               </Button>
             </div>
           ) : null}
-          {isLoading ? (
-            <output className={styles.status}>読み込み中</output>
-          ) : null}
+          {isInitialLoading ? <FeedbackListSkeleton /> : null}
           {isSettled && feedbacks.length === 0 ? (
             <div className={styles.notice}>
               <h2 className={styles.emptyTitle}>
@@ -246,8 +248,11 @@ export const FeedbackBrowse = ({
               </p>
             </div>
           ) : null}
-          {feedbacks.length > 0 ? (
-            <div className={styles.cards}>
+          {feedbacks.length > 0 || (hasData && isLoading) ? (
+            <div
+              className={styles.cards}
+              aria-busy={isLoading && !isFetchingNextPage}
+            >
               {feedbacks.map((feedback) => (
                 <FeedbackCard
                   key={feedback.feedbackId}

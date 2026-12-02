@@ -32,5 +32,5 @@ export const Default: Story = { name: '選択中の投稿あり' };
 export const Empty: Story = { name: '空', args: { feedbacks: [] } };
 export const Loading: Story = {
   name: '読み込み中',
-  args: { feedbacks: [], isLoading: true },
+  args: { feedbacks: [], isLoading: true, isInitialLoading: true },
 };

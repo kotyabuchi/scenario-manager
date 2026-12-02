@@ -85,3 +85,13 @@ export const Empty: Story = {
   name: '0件',
   args: { sessions: [], totalCount: 0 },
 };
+
+export const Loading: Story = {
+  name: '読み込み中',
+  args: {
+    sessions: [],
+    totalCount: 0,
+    isLoading: true,
+    isInitialLoading: true,
+  },
+};

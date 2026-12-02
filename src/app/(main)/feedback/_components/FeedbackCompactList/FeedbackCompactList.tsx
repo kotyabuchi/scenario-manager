@@ -4,6 +4,7 @@ import Link from 'next/link';
 
 import { SessionLoadMore } from '../../../sessions/_components/SessionLoadMore/SessionLoadMore';
 import { buildFeedbackIndexHref } from '../../feedbackSearchUrl';
+import { FeedbackListSkeleton } from '../FeedbackListSkeleton';
 import { FeedbackCompactRow } from './FeedbackCompactRow';
 import { formatFilterSummary } from './filterSummary';
 import * as styles from './styles';
@@ -23,6 +24,7 @@ type FeedbackCompactListProps = {
   listQuery: string;
   filters: Parameters<typeof formatFilterSummary>[0];
   isLoading?: boolean;
+  isInitialLoading?: boolean;
   isLoadingMore?: boolean;
   onLoadMore?: () => void;
   onRetry?: () => void;
@@ -35,6 +37,7 @@ export const FeedbackCompactList = ({
   listQuery,
   filters,
   isLoading = false,
+  isInitialLoading = false,
   isLoadingMore = false,
   onLoadMore,
   onRetry,
@@ -77,8 +80,10 @@ export const FeedbackCompactList = ({
         </div>
       }
     >
-      {feedbacks.length > 0 ? (
-        <ul className={styles.rows}>
+      {isInitialLoading ? (
+        <FeedbackListSkeleton compact />
+      ) : feedbacks.length > 0 || isLoading ? (
+        <ul className={styles.rows} aria-busy={isLoading && !isLoadingMore}>
           {feedbacks.map((feedback) => {
             const isSelected = feedback.feedbackId === selectedFeedbackId;
             return (
@@ -99,9 +104,6 @@ export const FeedbackCompactList = ({
           disabled={isLoading}
           isLoading={isLoadingMore}
         />
-      ) : null}
-      {isLoading && !isLoadingMore ? (
-        <output className={styles.notice}>読み込み中</output>
       ) : null}
       {onRetry ? (
         <div role="alert" className={styles.notice}>

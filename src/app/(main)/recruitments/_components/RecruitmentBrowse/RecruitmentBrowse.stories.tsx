@@ -70,6 +70,13 @@ export const Empty: Story = {
 export const Loading: Story = {
   name: '読み込み中',
   args: { fetcher: () => new Promise<Response>(() => {}) },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByRole('status', {
+        name: '募集を読み込み中',
+      }),
+    ).toBeVisible();
+  },
 };
 
 export const Failed: Story = {

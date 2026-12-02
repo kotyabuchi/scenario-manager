@@ -125,7 +125,15 @@ describe('募集一覧', { timeout: 15_000 }, () => {
     });
 
     const emptyMessage = '条件に合う募集はありません';
-    expect(screen.getByText('読み込み中')).toBeVisible();
+    const loading = screen.getByRole('status', { name: '募集を読み込み中' });
+    expect(loading).toBeVisible();
+    expect(loading).toHaveAttribute('aria-busy', 'true');
+    const cards = within(loading).getAllByRole('article', { hidden: true });
+    expect(cards).toHaveLength(4);
+    for (const card of cards) {
+      expect(card).toHaveAttribute('aria-hidden', 'true');
+    }
+    expect(within(loading).queryByRole('article')).not.toBeInTheDocument();
     expect(screen.queryByText(emptyMessage)).not.toBeInTheDocument();
 
     await act(async () =>
@@ -136,7 +144,9 @@ describe('募集一覧', { timeout: 15_000 }, () => {
       screen.getByText('状態やゲームシステムの条件を外してみてください'),
     ).toBeVisible();
     expect(screen.getByText('0件')).toHaveAttribute('aria-live', 'polite');
-    expect(screen.queryByText('読み込み中')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('status', { name: '募集を読み込み中' }),
+    ).not.toBeInTheDocument();
   });
 
   it('詳細ルートで一覧が表示されると取得し、開いている募集を選択中にする', async () => {
@@ -331,11 +341,21 @@ describe('募集一覧', { timeout: 15_000 }, () => {
     expect(observersAtFetchStart).toBe(0);
     expect(pendingQuery()?.state.fetchStatus).toBe('fetching');
     expect(fetcher).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('最初の募集')).toBeVisible();
-    expect(screen.getByText('読み込み中')).toBeVisible();
+    const card = screen.getByRole('article');
+    expect(
+      within(card).getByRole('link', { name: '最初の募集' }),
+    ).toBeVisible();
+    expect(card.parentElement).toHaveAttribute('aria-busy', 'true');
+    expect(
+      screen.queryByRole('status', { name: '募集を読み込み中' }),
+    ).not.toBeInTheDocument();
 
     await act(async () => request.resolve(Response.json(result('港町の募集'))));
     expect(await screen.findByText('港町の募集')).toBeVisible();
+    expect(screen.getByRole('article').parentElement).toHaveAttribute(
+      'aria-busy',
+      'false',
+    );
     const link = screen.getByRole('link', { name: /港町の募集/ });
     const href = link.getAttribute('href');
     const detailUrl = new URL(href ?? '', 'https://example.test');

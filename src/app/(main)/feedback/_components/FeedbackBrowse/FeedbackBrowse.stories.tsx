@@ -1,3 +1,4 @@
+import { expect, within } from '@storybook/test';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 
 import {
@@ -70,6 +71,13 @@ export const FirstUse: Story = {
 export const Loading: Story = {
   name: '読み込み中',
   args: { fetcher: () => new Promise<Response>(() => {}) },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByRole('status', {
+        name: 'フィードバックを読み込み中',
+      }),
+    ).toBeVisible();
+  },
 };
 export const Failed: Story = {
   name: '失敗',

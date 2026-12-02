@@ -36,6 +36,41 @@ const defaultProps = {
 } satisfies ComponentProps<typeof RecruitmentCompactList>;
 
 describe('RecruitmentCompactList', () => {
+  it('初回取得中は読み上げから隠した行のスケルトンを並べる', () => {
+    render(
+      <RecruitmentCompactList
+        {...defaultProps}
+        sessions={[]}
+        isLoading
+        isInitialLoading
+      />,
+    );
+
+    const loading = within(
+      screen.getByRole('navigation', { name: '募集' }),
+    ).getByRole('status', { name: '募集を読み込み中' });
+    expect(loading).toHaveAttribute('aria-busy', 'true');
+    const rows = within(loading).getAllByRole('listitem', { hidden: true });
+    expect(rows).toHaveLength(6);
+    for (const row of rows) {
+      expect(row).toHaveAttribute('aria-hidden', 'true');
+    }
+    expect(within(loading).queryByRole('listitem')).not.toBeInTheDocument();
+  });
+
+  it('再取得中も表示済みの行を保持し、一覧が読み込み中であることを伝える', () => {
+    render(<RecruitmentCompactList {...defaultProps} isLoading />);
+
+    const list = screen.getByRole('list');
+    expect(list).toHaveAttribute('aria-busy', 'true');
+    expect(
+      within(list).getByRole('link', { name: /月蝕の灯台守/ }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('status', { name: '募集を読み込み中' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('募集の見出しでナビゲーションをラベル付けし、適用中の条件を要約する', () => {
     render(<RecruitmentCompactList {...defaultProps} />);
 
