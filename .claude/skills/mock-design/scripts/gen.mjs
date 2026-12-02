@@ -137,6 +137,14 @@ button:disabled{cursor:not-allowed}
 /* 年月で区切った一覧の行 */
 .hrow{transition:background-color 140ms ease}
 .hrow:hover{background:#ffffff}
+/* ヘッダーの簡易通知 */
+.nbell>summary{list-style:none;transition:background-color 140ms ease}
+.nbell>summary::-webkit-details-marker{display:none}
+.nbell>summary:hover,.nbell[open]>summary{background:#ffffff}
+.nrow{transition:background-color 140ms ease}
+.nrow:hover{background:#ffffff}
+.nbtn{background:#f3f6f4;border:1px solid transparent;transition:background-color 140ms ease,border-color 140ms ease}
+.nbtn:hover{background:#fafbfa;border-color:#dfe4e0}
 ${section('CSS')}
 </style>
 </helmet>
