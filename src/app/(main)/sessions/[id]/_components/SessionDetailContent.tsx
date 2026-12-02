@@ -13,13 +13,13 @@ import * as styles from '../styles';
 import { BasicInfoSection } from './BasicInfoSection';
 import { GMNotesSection } from './GMNotesSection';
 import { ParticipantsSection } from './ParticipantsSection';
+import { SessionActionCard } from './SessionActionCard';
 import { SessionActions } from './SessionActions';
 import { SessionCountdownCard } from './SessionCountdownCard';
 import { SessionDetailBackLink } from './SessionDetailBackLink';
 import { SessionDetailFrame } from './SessionDetailFrame';
 import { SessionPhaseStepper } from './SessionPhaseStepper';
 import { SessionStats } from './SessionStats';
-import { getAvailableSessionActions } from './sessionActionsModel';
 import { TimelineSection } from './TimelineSection';
 import { ToolsSection } from './ToolsSection';
 
@@ -89,10 +89,6 @@ export const SessionDetailContent = ({
   ).sort(compareSessionSchedules);
   const schedule =
     schedules.find(({ date }) => date >= today) ?? schedules[0] ?? null;
-  const remainingSeatCount =
-    session.maxParticipantCount > 0
-      ? Math.max(0, session.maxParticipantCount - confirmedCount)
-      : null;
   const phaseLabel = getSessionCardPhaseLabel(session.sessionPhase);
   const actionProps = {
     session,
@@ -101,111 +97,86 @@ export const SessionDetailContent = ({
     participantStatus,
     hasAvailabilitySubmission,
   };
-  const showFooter =
-    !isManager &&
-    getAvailableSessionActions(
-      session.sessionPhase,
-      session.schedulePhase,
-      userRole,
-      participantStatus,
-      session.gameSessionId,
-      hasAvailabilitySubmission,
-    ).length > 0;
   return (
     <SessionDetailFrame
       backBar={<SessionDetailBackLink hideInTwoPane={!isNil(currentUserId)} />}
       mobileToc={<BrowsePanelToc sections={sections} titleRef={titleRef} />}
       aside={
         <>
-          <div>
-            <h2 id={tocTitleId} className={styles.detailTocTitle}>
-              目次
-            </h2>
-            <SectionToc
-              sections={sections}
-              appearance="rows"
-              ariaLabelledBy={tocTitleId}
+          <SessionActionCard {...actionProps} confirmedCount={confirmedCount} />
+          <div className={styles.detailAsideContents}>
+            <div>
+              <h2 id={tocTitleId} className={styles.detailTocTitle}>
+                目次
+              </h2>
+              <SectionToc
+                sections={sections}
+                appearance="rows"
+                ariaLabelledBy={tocTitleId}
+              />
+            </div>
+            <SessionCountdownCard
+              session={session}
+              schedule={schedule}
+              today={today}
+              confirmedCount={confirmedCount}
+              userRole={userRole}
             />
           </div>
-          <SessionCountdownCard
+        </>
+      }
+      intro={
+        <>
+          <header className={styles.detailIntro}>
+            {session.scenario?.system && (
+              <p className={styles.detailSystem}>
+                {session.scenario.system.name}
+              </p>
+            )}
+            <h1 ref={titleRef} tabIndex={-1} className={styles.detailTitle}>
+              {optimisticTitle}
+            </h1>
+            <div className={styles.detailChips}>
+              <Badge
+                className={styles.detailChip}
+                variant={phaseBadgeVariant[session.sessionPhase]}
+              >
+                {phaseLabel}
+              </Badge>
+              {session.isBeginnerFriendly && (
+                <Badge className={styles.detailChip}>初心者歓迎</Badge>
+              )}
+              {isManager && (
+                <Badge className={styles.detailChip}>あなたが主催</Badge>
+              )}
+            </div>
+            {session.scenario ? (
+              <p className={styles.detailScenario}>
+                {'シナリオ: '}
+                <Link
+                  href={`/scenarios/${session.scenario.scenarioId}`}
+                  className={styles.detailScenarioLink}
+                >
+                  {session.scenario.name}
+                </Link>
+              </p>
+            ) : null}
+          </header>
+          {isManager ? (
+            <SessionPhaseStepper
+              phase={session.sessionPhase}
+              actions={<SessionActions {...actionProps} />}
+            />
+          ) : null}
+          <SessionStats
             session={session}
             schedule={schedule}
-            today={today}
+            schedules={schedules}
             confirmedCount={confirmedCount}
-            userRole={userRole}
           />
         </>
       }
-      footer={
-        showFooter && (
-          <footer className={styles.detailFooter}>
-            <div>
-              <p className={styles.detailFooter_title}>
-                {session.sessionPhase === 'RECRUITING' &&
-                remainingSeatCount !== null
-                  ? remainingSeatCount > 0
-                    ? `あと${remainingSeatCount}人募集中`
-                    : '満席'
-                  : phaseLabel}
-              </p>
-              <p className={styles.detailFooter_note}>
-                {userRole === 'guest'
-                  ? '募集内容をご確認のうえお申し込みください'
-                  : participantStatus === 'PENDING'
-                    ? '参加申請の承認をお待ちください'
-                    : '参加中のセッションです'}
-              </p>
-            </div>
-            <SessionActions {...actionProps} placement="footer" />
-          </footer>
-        )
-      }
     >
-      <header className={styles.detailIntro}>
-        {session.scenario?.system && (
-          <p className={styles.detailSystem}>{session.scenario.system.name}</p>
-        )}
-        <h1 ref={titleRef} tabIndex={-1} className={styles.detailTitle}>
-          {optimisticTitle}
-        </h1>
-        <div className={styles.detailChips}>
-          <Badge
-            className={styles.detailChip}
-            variant={phaseBadgeVariant[session.sessionPhase]}
-          >
-            {phaseLabel}
-          </Badge>
-          {session.isBeginnerFriendly && (
-            <Badge className={styles.detailChip}>初心者歓迎</Badge>
-          )}
-          {isManager && (
-            <Badge className={styles.detailChip}>あなたが主催</Badge>
-          )}
-        </div>
-        {session.scenario ? (
-          <p className={styles.detailScenario}>
-            {'シナリオ: '}
-            <Link
-              href={`/scenarios/${session.scenario.scenarioId}`}
-              className={styles.detailScenarioLink}
-            >
-              {session.scenario.name}
-            </Link>
-          </p>
-        ) : null}
-      </header>
-      {isManager ? (
-        <SessionPhaseStepper
-          phase={session.sessionPhase}
-          actions={<SessionActions {...actionProps} />}
-        />
-      ) : null}
-      <SessionStats
-        session={session}
-        schedule={schedule}
-        schedules={schedules}
-        confirmedCount={confirmedCount}
-      />
       <BasicInfoSection
         session={session}
         showEditButton={isManager}

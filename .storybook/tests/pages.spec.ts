@@ -99,6 +99,62 @@ for (const viewport of [
       await expect(detailViewport).toHaveJSProperty('scrollTop', 0);
     }
   });
+
+  for (const [story, title] of [
+    ['as-guest', '参加を申請する'],
+    ['as-pending', '承認待ち'],
+    ['as-participant', '参加中のセッション'],
+  ] as const) {
+    test(`${story} ${viewport.width}pxで操作カードを1つ表示する`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await openPageStory(page, `pages-sessions-詳細--${story}`);
+      const detail = page.getByRole('region', { name: 'セッション詳細' });
+      const card = detail.getByRole('region', { name: title, exact: true });
+      const aside = detail.getByRole('complementary', {
+        name: 'セッションの案内',
+      });
+      const toc = aside.getByRole('navigation', { name: '目次' });
+      const countdown = aside.getByRole('region', { name: '開催日程' });
+      const basic = detail.getByRole('heading', {
+        name: '基本情報',
+        exact: true,
+        level: 2,
+      });
+
+      await expect(card).toHaveCount(1);
+      await expect(card).toBeVisible();
+      await expect(detail.locator('footer')).toHaveCount(0);
+      const cardBox = await card.boundingBox();
+      const basicBox = await basic.boundingBox();
+      if (!cardBox || !basicBox)
+        throw new Error('操作カードか基本情報がありません');
+
+      if (viewport.width > 1000) {
+        await expect(
+          aside.getByRole('region', { name: title, exact: true }),
+        ).toBeVisible();
+        const tocBox = await toc.boundingBox();
+        const countdownBox = await countdown.boundingBox();
+        if (!tocBox || !countdownBox)
+          throw new Error('右の列の案内がありません');
+        expect(cardBox.x).toBeGreaterThan(basicBox.x + basicBox.width);
+        expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(tocBox.y);
+        expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(countdownBox.y);
+      } else {
+        await expect(toc).toBeHidden();
+        await expect(countdown).toBeHidden();
+        const statsBox = await detail
+          .locator('dl')
+          .filter({ has: page.getByText('想定時間', { exact: true }) })
+          .boundingBox();
+        if (!statsBox) throw new Error('数値の行がありません');
+        expect(statsBox.y + statsBox.height).toBeLessThanOrEqual(cardBox.y);
+        expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(basicBox.y);
+      }
+    });
+  }
 }
 
 test('スマホのセッション詳細では参加申請ボタンが下部ナビより上に収まる', async ({
@@ -108,6 +164,7 @@ test('スマホのセッション詳細では参加申請ボタンが下部ナ�
   await openPageStory(page, 'pages-sessions-詳細--as-guest');
   const apply = page
     .getByRole('region', { name: 'セッション詳細' })
+    .getByRole('region', { name: '参加を申請する', exact: true })
     .getByRole('button', { name: '参加申請', exact: true });
   const bottomNav = page.getByRole('navigation', {
     name: 'モバイルナビゲーション',

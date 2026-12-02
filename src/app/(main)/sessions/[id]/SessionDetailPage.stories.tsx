@@ -119,6 +119,16 @@ export const MobileLoading: Story = {
 };
 export const AsParticipant: Story = ParticipantContent;
 export const AsGuest: Story = GuestContent;
+export const AsPending: Story = {
+  args: {
+    ...AsParticipant.args,
+    currentUserId: '01HPLAYER000000000000000002',
+    participantStatus: 'PENDING',
+    timeline: (AsParticipant.args?.timeline ?? []).filter(
+      ({ type }) => type !== 'approved',
+    ),
+  },
+};
 export const Empty: Story = EmptyContent;
 export const Preparation: Story = PreparationContent;
 export const MultipleDates: Story = MultipleDatesContent;
@@ -143,6 +153,7 @@ export const MobileParticipant: Story = {
   globals: Mobile.globals,
 };
 export const MobileGuest: Story = { ...AsGuest, globals: Mobile.globals };
+export const MobilePending: Story = { ...AsPending, globals: Mobile.globals };
 export const MobileEmpty: Story = { ...Empty, globals: Mobile.globals };
 export const MobilePreparation: Story = {
   ...Preparation,

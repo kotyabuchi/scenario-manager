@@ -551,17 +551,9 @@ export const sessionActions_inline = css({
   minW: '0',
 });
 
-export const sessionActions_menuWrap = cva({
-  variants: {
-    placement: {
-      phase: {},
-      footer: {
-        position: 'absolute',
-        top: '0',
-        right: '0',
-      },
-    },
-  },
+export const sessionActions_card = css({
+  display: 'grid',
+  gap: '2',
 });
 
 export const sessionActions_menuTrigger = css({
@@ -602,21 +594,54 @@ export const detailBackLink = css({
   _hover: { color: 'primary.text', textDecoration: 'underline' },
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
+export const detailLayout = css({
+  display: 'grid',
+  gap: '4',
+  '@container browse-panel-detail (min-width: 920px)': {
+    '& > [data-browse-panel-detail-toc]': { display: 'none' },
+  },
+});
+
 export const detailArticle = css({
-  display: 'flex',
-  flexDirection: 'column',
+  display: 'grid',
   gap: '8',
   minW: '0',
+  '@container browse-panel-detail (min-width: 920px)': {
+    gridTemplateColumns: 'minmax(0, 1fr) 280px',
+    gridTemplateRows: 'auto 1fr',
+    columnGap: '12',
+  },
+});
+
+export const detailSectionStack = css({
+  display: 'grid',
+  gap: '8',
+  minW: '0',
+  alignContent: 'start',
   '& > [id]': { scrollMarginTop: '20' },
 });
 
 export const detailAside = css({
-  position: 'sticky',
-  top: '8',
-  alignSelf: 'start',
-  flexDirection: 'column',
+  display: 'none',
+  '&:has(> [data-session-action-card])': { display: 'grid' },
   gap: '5',
   minW: '0',
+  '@container browse-panel-detail (min-width: 920px)': {
+    display: 'grid',
+    gridColumn: '2',
+    gridRow: '1 / span 2',
+    position: 'sticky',
+    top: '8',
+    alignSelf: 'start',
+  },
+});
+
+export const detailAsideContents = css({
+  display: 'none',
+  '@container browse-panel-detail (min-width: 920px)': {
+    display: 'grid',
+    gap: '5',
+  },
 });
 
 export const detailTocTitle = css({
@@ -665,31 +690,4 @@ export const detailScenarioLink = css({
   fontWeight: 'semibold',
   _hover: { textDecoration: 'underline' },
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
-});
-export const detailFooter = css({
-  pr: { base: '4', md: '20' },
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: '3',
-  p: '4',
-  bg: 'bg.card',
-  borderTopWidth: 'hairline',
-  borderTopStyle: 'solid',
-  borderColor: 'lightGreen.border',
-  borderBottomRadius: '2xl',
-  position: 'sticky',
-  bottom: { base: '[var(--mobile-bottom-nav-height)]', md: '0' },
-  zIndex: 'sticky',
-  shadow: 'header.default',
-});
-export const detailFooter_title = css({
-  fontSize: 'md',
-  fontWeight: 'semibold',
-  color: 'primary.text',
-});
-export const detailFooter_note = css({
-  mt: '1',
-  fontSize: 'xs',
-  color: 'text.secondary',
 });

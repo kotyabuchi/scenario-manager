@@ -12,7 +12,7 @@ export class SessionDetailPage extends BasePage {
   readonly editButton: Locator;
 
   // アクションボタン
-  readonly actionButtons: Locator;
+  readonly participateButton: Locator;
 
   // 基本情報セクション
   readonly basicInfoSection: Locator;
@@ -48,9 +48,9 @@ export class SessionDetailPage extends BasePage {
     this.editButton = page.getByRole('button', { name: '基本情報を編集' });
 
     // アクションボタン
-    this.actionButtons = page.locator(
-      '[class*="sessionActions"] button, [class*="sessionActions"] a',
-    );
+    this.participateButton = page
+      .getByRole('region', { name: '参加を申請する', exact: true })
+      .getByRole('button', { name: '参加申請', exact: true });
 
     // セクション
     this.basicInfoSection = page.getByRole('region', {
@@ -99,7 +99,7 @@ export class SessionDetailPage extends BasePage {
 
   /** 参加申請ボタンをクリック */
   async clickParticipateButton() {
-    await this.page.getByRole('button', { name: '参加申請' }).click();
+    await this.participateButton.click();
   }
 
   /** キャンセルボタンをクリック */

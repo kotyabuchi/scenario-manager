@@ -3,7 +3,7 @@ import { SchedulePhases, SessionPhases } from '@/db/enum';
 import type { Route } from 'next';
 import type { UserRole } from '../../interface';
 
-type SessionActionPlacement = 'primary' | 'secondary' | 'menu';
+type SessionActionPlacement = 'primary' | 'secondary' | 'menu' | 'card';
 type SessionActionType = 'button' | 'link' | 'phase';
 type SessionActionIcon =
   | 'calendar'
@@ -33,6 +33,7 @@ type SessionActionDescriptor = {
 type SessionActionGroups = {
   phaseActions: SessionActionDescriptor[];
   menuActions: SessionActionDescriptor[];
+  cardActions: SessionActionDescriptor[];
 };
 
 const getManagerActions = (
@@ -143,11 +144,11 @@ const getParticipantActions = (
   if (participantStatus === 'PENDING') {
     actions.push({
       id: 'cancel-application',
-      placement: 'menu',
+      placement: 'card',
       type: 'button',
       label: '申請取り消し',
       icon: 'x-circle',
-      variant: 'secondary',
+      variant: 'danger',
       dialog: 'cancelApplication',
     });
   } else if (participantStatus === 'CONFIRMED') {
@@ -159,11 +160,11 @@ const getParticipantActions = (
     ) {
       actions.push({
         id: 'schedule-respond',
-        placement: 'primary',
+        placement: 'card',
         type: 'link',
         label: availabilityActionLabel,
         icon: 'calendar',
-        variant: 'primary',
+        variant: hasAvailabilitySubmission ? 'secondary' : 'primary',
         href: `/sessions/${sessionId}/schedule/availability` as Route,
       });
     }
@@ -175,7 +176,7 @@ const getParticipantActions = (
     ) {
       actions.push({
         id: 'withdraw',
-        placement: 'menu',
+        placement: 'card',
         type: 'button',
         label: '辞退する',
         icon: 'sign-out',
@@ -193,7 +194,7 @@ const getGuestActions = (phase: string): SessionActionDescriptor[] => {
     return [
       {
         id: 'participate',
-        placement: 'primary',
+        placement: 'card',
         type: 'button',
         label: '参加申請',
         icon: 'user-plus',
@@ -249,7 +250,10 @@ const getSessionActionGroups = (
 ): SessionActionGroups => {
   return {
     phaseActions: actions.filter((action) => action.placement === 'primary'),
-    menuActions: actions.filter((action) => action.placement !== 'primary'),
+    menuActions: actions.filter(
+      ({ placement }) => placement === 'secondary' || placement === 'menu',
+    ),
+    cardActions: actions.filter(({ placement }) => placement === 'card'),
   };
 };
 

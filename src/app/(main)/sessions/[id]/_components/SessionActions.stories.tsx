@@ -28,13 +28,3 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Phase: Story = {};
-export const Participation: Story = {
-  args: {
-    userRole: 'guest',
-    currentUserId: '01HPLAYER000000000000000001',
-    placement: 'footer',
-  },
-};
-export const Guest: Story = {
-  args: { userRole: 'guest', currentUserId: null, placement: 'footer' },
-};

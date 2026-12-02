@@ -54,7 +54,7 @@ const getScheduleLabel = (session: SessionDetailView): string => {
 };
 
 type SessionActionsProps = {
-  placement?: 'phase' | 'footer';
+  placement?: 'phase' | 'card';
   session: SessionDetailView;
   userRole: UserRole;
   currentUserId: string | null;
@@ -168,12 +168,9 @@ export const SessionActions = ({
 
   const renderActionButton = (action: SessionActionDescriptor) => {
     const isPhasePlacement = placement === 'phase';
-    const size = isPhasePlacement ? 'md' : 'sm';
-    const variant = isPhasePlacement
-      ? 'subtle'
-      : action.variant === 'primary'
-        ? 'solid'
-        : 'outline';
+    const size = isPhasePlacement ? 'md' : 'lg';
+    const variant =
+      !isPhasePlacement && action.variant === 'primary' ? 'solid' : 'subtle';
     const status = isPhasePlacement ? 'secondary' : action.variant;
     const label = isPhasePlacement ? (
       <span className={underlineLabel}>{action.label}</span>
@@ -233,7 +230,7 @@ export const SessionActions = ({
     if (actionGroups.menuActions.length === 0) return null;
 
     return (
-      <div className={styles.sessionActions_menuWrap({ placement })}>
+      <div>
         <Menu.Root
           positioning={{ placement: 'bottom-end' }}
           size="sm"
@@ -279,10 +276,16 @@ export const SessionActions = ({
 
   return (
     <>
-      <div className={styles.sessionActions_inline}>
-        {actionGroups.phaseActions.map(renderActionButton)}
-        {renderActionsMenu()}
-      </div>
+      {placement === 'card' ? (
+        <div className={styles.sessionActions_card}>
+          {actionGroups.cardActions.map(renderActionButton)}
+        </div>
+      ) : (
+        <div className={styles.sessionActions_inline}>
+          {actionGroups.phaseActions.map(renderActionButton)}
+          {renderActionsMenu()}
+        </div>
+      )}
 
       <ParticipationRequestDialog
         sessionId={session.gameSessionId}

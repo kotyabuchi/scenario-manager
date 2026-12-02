@@ -92,8 +92,12 @@ describe('sessionActionsModel', () => {
         'schedule-respond',
         'withdraw',
       ]);
-      expect(actions[0]?.placement).toBe('primary');
-      expect(actions[1]?.placement).toBe('menu');
+      const groups = getSessionActionGroups(actions);
+      expect(groups.phaseActions).toEqual([]);
+      expect(groups.menuActions).toEqual([]);
+      expect(groups.cardActions).toEqual(actions);
+      expect(actions[0]?.variant).toBe('primary');
+      expect(actions[1]?.variant).toBe('danger');
       expect(actions[0]?.label).toBe('スケジュールを提出');
       expect(actions[0]?.href).toBe(
         '/sessions/session-1/schedule/availability',
@@ -125,6 +129,7 @@ describe('sessionActionsModel', () => {
 
       expect(managerAvailabilityAction?.label).toBe('スケジュールを更新');
       expect(participantActions[0]?.label).toBe('スケジュールを更新');
+      expect(participantActions[0]?.variant).toBe('secondary');
     });
 
     it('COMPLETED/CANCELLED では操作を返さない', () => {

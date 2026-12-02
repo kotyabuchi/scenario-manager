@@ -51,6 +51,7 @@ describe('SessionDetailContent', () => {
     expect(
       article
         .getAllByRole('heading', { level: 2 })
+        .filter((heading) => !heading.closest('aside'))
         .map((heading) => heading.textContent),
     ).toEqual([
       '進行状況',
@@ -194,6 +195,11 @@ describe('SessionDetailContent', () => {
 
     const progress = screen.getByRole('region', { name: '進行状況' });
     expect(
+      screen.queryByRole('region', {
+        name: /参加を申請する|承認待ち|参加中のセッション/,
+      }),
+    ).not.toBeInTheDocument();
+    expect(
       within(progress).getByRole('link', { name: '確定日程を編集' }),
     ).toBeInTheDocument();
     await user.click(
@@ -214,5 +220,20 @@ describe('SessionDetailContent', () => {
     expect(
       within(dialog).getByText('この操作は取り消せません。'),
     ).toBeInTheDocument();
+  });
+
+  it('参加申請を案内の操作カードに1つだけ表示し、詳細のfooterを取り除く', () => {
+    render(<SessionDetailContent {...props} session={mockSession} />);
+
+    const aside = screen.getByRole('complementary', {
+      name: 'セッションの案内',
+    });
+    const card = within(aside).getByRole('region', { name: '参加を申請する' });
+    expect(
+      within(card).getByRole('button', { name: '参加申請' }),
+    ).toBeVisible();
+    expect(screen.getAllByRole('button', { name: '参加申請' })).toHaveLength(1);
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
+    expect(screen.getByRole('article').querySelector('footer')).toBeNull();
   });
 });
