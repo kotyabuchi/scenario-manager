@@ -91,7 +91,7 @@ button:disabled{cursor:not-allowed}
 
 /* 面の明度差: パネル(暗め) < カード(明るめ) */
 .panel{background:rgba(255,255,255,.2);box-shadow:0 0 0 1px rgba(255,255,255,.5) inset}
-.surface{background:#fafbfa;border:1px solid #dfe4e0}
+.surface{background:#fafbfa;border:1px solid transparent}
 
 /* ホバー下線 */
 .u{text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:1px;text-underline-offset:3px;transition:text-decoration-color 140ms ease}
@@ -125,8 +125,8 @@ button:disabled{cursor:not-allowed}
 .toc a:hover{background:rgba(255,255,255,.5)}
 
 /* 一覧のカード（ホーム・セッション一覧・募集一覧と同じ） */
-.card{background:#fafbfa;border:1px solid #dfe4e0;transition:background-color 140ms ease,border-color 140ms ease}
-.card:hover{background:#ffffff;border-color:#cad2cc}
+.card{background:#fafbfa;border:1px solid transparent;transition:background-color 140ms ease,border-color 140ms ease}
+.card:hover{background:#ffffff}
 .card:focus-within{border-color:#151f18}
 
 /* 並べ替え・表示の切り替え（シナリオ・募集・フィードバック一覧と同じ） */
