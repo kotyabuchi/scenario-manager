@@ -5,32 +5,28 @@
 ## 開発フロー
 
 ```
-/requirements → [Plan] → /pencil-design → レビュー → /gen-test → /implement-tests → /refactor
-    ↓             ↓            ↓              ↓           ↓              ↓               ↓
- 要件定義      実装計画     UIデザイン        承認        Red           Green          Refactor
- (仕様策定)   (複雑な場合)  (Pencil)            (失敗テスト)   (最小実装)     (品質改善)
+/requirements → 画面モック → [Plan] → /gen-test → /implement-tests → /refactor
+    ↓              ↓           ↓          ↓              ↓               ↓
+ 要件定義       UIデザイン    実装計画      Red           Green          Refactor
+ (仕様策定)   (Claude Artifact) (docs/plans/) (失敗テスト)   (最小実装)     (品質改善)
 ```
 
 **Note**: `[Plan]`は複雑な機能（3ファイル以上、100行以上）の場合のみ。詳細は`plan-mode.md`を参照。
 
 ## UI開発フロー（Design First）
 
-**UIを含む機能開発では、実装前にPencilでデザインを作成する。**
+**UIを含む機能開発では、Claude で作った画面モック（Artifact）を元に計画を立て、Storybook で照合しながら実装する。**
 
 1. **要件定義** (`/requirements`) - ユーザーと対話しながら詳細仕様を策定
-2. **UIデザイン** (`/pencil-design`) - Pencilでデザインを作成
-3. **レビュー・承認** - ユーザーにデザインを確認してもらう
-4. **TDD実装** (`/gen-test` → `/implement-tests` → `/refactor`)
+2. **画面モック** - Claude の Artifact で画面モックを作り、ユーザーに確認・承認してもらう
+3. **計画** - モックの URL を計画書（`docs/plans/`）の Context に記載し、モックとの差分を Batch / Step に分解する
+4. **実装** - Storybook でモックと見比べながら1ユニットずつ実装する（TDD: `/gen-test` → `/implement-tests` → `/refactor`）
 
 ## デザインの管理
 
-**Pencil**でデザインを管理する。
-プロジェクト名: `scenario-manager`
-
-フレーム名は `セクション名 / 画面名` 形式で統一:
-- `Components` - 共通コンポーネント定義
-- `Scenarios / 検索画面` - /scenarios
-- `Scenarios / 詳細画面` - /scenarios/[id]
+- 正本は **Claude の Artifact で作った画面モック**（現行はフロストトーン）。モックの URL は、それを使う計画書（例: `docs/plans/sessions-mock-redesign.md`）の Context に書く。
+- 実装の見た目の確認は Storybook（ページ全体の Story を含む。`react-rules.md`）で行い、モックと照合する。
+- 静的なモックの HTML をリポジトリに置く場合は `docs/designs/mocks/` 配下に置く。
 
 ## TDDスキル・エージェント一覧
 
@@ -38,14 +34,10 @@
 |------|------|---------|------|
 | `/requirements` | スキル | 要件定義 | ユーザーと対話しながら詳細仕様を策定 |
 | `Plan` | エージェント | 計画 | 複雑な機能の実装計画を設計（3ファイル以上、100行以上の変更） |
-| `/pencil-design` | スキル | UIデザイン | 要件定義を元にPencilでUIデザインを作成 |
-| `/stitch-design` | スキル | UIデザイン | 要件定義を元にGoogle Stitch MCPでデザインを生成 |
-| `/component-spec` | スキル | 要件定義 | Pencilデザインを元にコンポーネント仕様を定義 |
 | `/gen-test` | スキル | Red | 要件定義書から失敗するテストを生成 |
 | `tdd-implementer` | エージェント | Green | テストを通過させる最小限の実装（自律実行） |
 | `tdd-refactorer` | エージェント | Refactor | テストを維持しながらコード品質を改善（自律実行） |
 | `/fix-bug` | スキル | バグ修正 | テストケース見直し → 再現テスト → 修正 |
-| `/redesign` | スキル | UI更新 | Pencilデザインを唯一の情報源としてUIをリデザイン |
 | `/exec-plan` | スキル | 実装 | 計画をTodoList化してサブエージェントで順次実装 |
 
 **スキル vs エージェントの使い分け**:
@@ -65,13 +57,7 @@
 
 ## 進捗追跡
 
-TDD進捗は `.claude/PROGRESS.md` の「TDD進捗」セクションで追跡する:
-
-```markdown
-| 対象 | 要件定義 | テスト設計 | テスト実装 | 機能実装 | リファクタ | 状態 |
-|------|:-------:|:--------:|:--------:|:-------:|:---------:|------|
-| searchFormSchema | ✅ | ✅ | ✅ | ✅ | ⬜ | 機能実装済 |
-```
+未実装の機能・技術的な課題は GitHub Issue（`gh issue list`）で管理する。進行中の実装は `docs/plans/` の計画書のチェックボックスで追跡し、完了した計画は `docs/plans/done/` に移す。
 
 ## バグ修正フロー
 
@@ -95,7 +81,8 @@ TDD進捗は `.claude/PROGRESS.md` の「TDD進捗」セクションで追跡す
 ├── requirements-v1.md          # プロジェクト全体の基本要件
 ├── requirements-feedback.md    # フィードバック機能
 ├── requirements-session-flow.md # セッションフロー
-└── requirements-review-ui.md   # レビューUI
+├── requirements-review-ui.md   # レビューUI
+└── components/                 # 共通コンポーネントの仕様
 ```
 
 ## スキル使い分けガイド

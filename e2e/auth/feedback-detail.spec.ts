@@ -150,7 +150,7 @@ test.describe('投票の切り替え（直列・PC のみ）', () => {
 
     // FIXME: 共有フィードバックの投票状態を複数テストが変異させるため、リロード永続検証が
     // 先行テストの残留状態と競合し不安定。テスト毎の新規フィードバック or DBリセット
-    // （Docker+seed 分離基盤）導入後に test() へ戻す。詳細は PROGRESS の Category B 参照。
+    // （Docker+seed 分離基盤）導入後に test() へ戻す（Issue #28）。
     test.fixme(
       '投票後にページリロードしても状態が保持される',
       async ({ page }) => {

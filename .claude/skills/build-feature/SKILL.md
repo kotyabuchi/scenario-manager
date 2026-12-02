@@ -1,21 +1,21 @@
 ---
 name: build-feature
 description: >
-  機能名やPROGRESS.mdのタスク名を元に、計画策定→codex-debateクロスレビュー→ユーザー承認→Batch単位実装を一貫して実行する。
+  機能名やGitHub Issueの番号を元に、計画策定→codex-debateクロスレビュー→ユーザー承認→Batch単位実装を一貫して実行する。
   各Batchチェックポイントでcodex-debateとreact-doctorを活用して品質を担保する。
   「機能を開発して」「build-feature」「プラン立てて実装して」で起動。
-argument-hint: "[機能名 | PROGRESS.mdのタスク名]"
+argument-hint: "[機能名 | Issue番号]"
 ---
 
 # Build Feature — 計画駆動の機能開発オーケストレーター
 
-機能名や PROGRESS.md のタスク名から、計画策定 → クロスモデルレビュー → ユーザー承認 → Batch単位の実装を一貫して管理する。
+機能名や GitHub Issue の番号から、計画策定 → クロスモデルレビュー → ユーザー承認 → Batch単位の実装を一貫して管理する。
 各 Batch のチェックポイントで `/codex-debate` と `/react-doctor` を実行し、品質を継続的に担保する。
 
 ## When to Use
 
 - 新機能の開発を計画段階から一貫して進めたい
-- PROGRESS.md の未着手タスクに着手したい
+- GitHub Issue の未着手タスクに着手したい
 - codex-debate によるクロスレビューを計画・実装の両段階で活用したい
 
 ## Prerequisites
@@ -33,17 +33,17 @@ argument-hint: "[機能名 | PROGRESS.mdのタスク名]"
 
 | 入力 | 解釈 |
 |------|------|
-| 機能名（例: `参加申請承認画面`） | PROGRESS.md と要件定義書を検索して関連タスクを特定 |
-| PROGRESS.md のセクション名（例: `#10`） | 該当セクションのタスク内容を抽出 |
-| 空 | PROGRESS.md の「次のアクション」セクションから候補を提示し AskUserQuestion で選択 |
+| 機能名（例: `参加申請承認画面`） | GitHub Issue（`gh issue list --search`）と要件定義書を検索して関連タスクを特定 |
+| Issue 番号（例: `#18`） | `gh issue view` で該当 Issue のタスク内容を抽出 |
+| 空 | `gh issue list` の open な Issue と `docs/plans/` の進行中の計画から候補を提示し AskUserQuestion で選択 |
 
 ### Step 1-2: コンテキスト収集
 
 タスクに関連する情報を収集する:
 
-1. **PROGRESS.md** — 該当タスクの状態、TODO リスト、関連ファイル
+1. **GitHub Issue** — 該当タスクの内容・受け入れ条件・関連ファイル
 2. **要件定義書** — `.claude/requirements/` 内の関連ドキュメント
-3. **モックデザイン** — `docs/designs/mocks/` 内の関連デザイン（UI タスクの場合）
+3. **画面モック** — Claude で作った画面モック（Artifact。URL は関連する計画書の Context）と `docs/designs/mocks/`（UI タスクの場合）
 4. **既存実装** — 関連する既存コードの探索（Explore エージェント使用）
 
 ### Step 1-3: スコープの確認
@@ -251,11 +251,10 @@ TaskUpdate で Batch タスクと品質チェックタスクを `completed` に�
 {git log --oneline の出力}
 ```
 
-### Step 6-2: PROGRESS.md の更新
+### Step 6-2: Issue と計画書の更新
 
-PROGRESS.md の該当タスクのステータスを更新する:
-- `⬜` → `✅` に変更
-- 作業ログに完了日時と内容を追記
+- 計画書の完了した Step のチェックボックスを `[x]` にし、すべて終わったら `docs/plans/done/` に `git mv` する
+- 対応した GitHub Issue に完了内容をコメントし、マージ後に閉じる（`gh issue comment` / `gh issue close`）
 
 ---
 

@@ -2,11 +2,11 @@
 
 ## 目的
 
-`docs/plans/session-availability-confirmation-redesign.md` の実装について、直近コミット履歴と現行コードを突き合わせて、**Batch 1〜7 + 追加実装**の充足度をレビューする。
+`docs/plans/done/session-availability-confirmation-redesign.md` の実装について、直近コミット履歴と現行コードを突き合わせて、**Batch 1〜7 + 追加実装**の充足度をレビューする。
 
 ## 対象
 
-- 計画書: `docs/plans/session-availability-confirmation-redesign.md`
+- 計画書: `docs/plans/done/session-availability-confirmation-redesign.md`
 - 主な実装コミット範囲: `c1189c8` 〜 `eb4e90c`
 - 関連フォローアップコミットを含む（同レンジ内）:
   - `6b8ec6f` フェーズ制約のサーバー側強化
@@ -52,6 +52,6 @@
 
 ## 実行メモ
 
-- 既存の `docs/plans/session-availability-confirmation-redesign.md` は未コミット変更があるため編集しない
+- 既存の `docs/plans/done/session-availability-confirmation-redesign.md` は未コミット変更があるため編集しない
 - 本レビューは「コード/履歴確認ベース」。`pnpm check` / `pnpm vitest` / 手動テストは別途実行が必要
 

@@ -10,14 +10,14 @@ description: 要件定義を対話的に作成・改善する。新機能の仕�
 **TDD開発フローの最初のフェーズ**
 
 ユーザーと対話しながら要件を明確化し、構造化されたドキュメントを作成するスキル。
-要件定義が完了したら、PROGRESS.mdを更新し、次フェーズ（`/gen-test`）へ引き継ぐ。
+要件定義が完了したら、次フェーズ（`/gen-test`）へ引き継ぐ。未実装のまま残る範囲は GitHub Issue に起票する。
 
 ```
 [/requirements] → /gen-test → /implement-tests → /refactor
     ↓
  要件定義書作成
     ↓
- PROGRESS.md更新（要件定義: ✅）
+ 残る範囲を GitHub Issue に起票
 ```
 
 ## 使用方法
@@ -112,15 +112,11 @@ ls .claude/requirements/
 .claude/requirements/feedback.md
 ```
 
-### Step 6: PROGRESS.md更新（必須）
+### Step 6: 残る範囲の Issue 起票（必要に応じて）
 
-要件定義完了後、PROGRESS.mdのTDD進捗テーブルを更新:
+今回は実装しない範囲（後回しにする機能・保留した論点）があれば、GitHub Issue に起票する（`gh issue create`）。進捗は Issue と `docs/plans/` の計画書で管理する。
 
-```markdown
-## TDD進捗: <機能名>
-
-| 対象 | 要件定義 | テスト設計 | テスト実装 | 機能実装 | リファクタ | 状態 |
-|------|:-------:|:--------:|:--------:|:-------:|:---------:|------|
+------|:-------:|:--------:|:--------:|:-------:|:---------:|------|
 | <関数/コンポーネント名> | ✅ | ⬜ | ⬜ | ⬜ | ⬜ | 要件定義済 |
 ```
 
@@ -276,7 +272,7 @@ ls .claude/requirements/
 要件定義が完了しました。
 
 📄 要件定義書: .claude/requirements/<機能名>.md
-📊 PROGRESS.md: 更新済み
+📌 Issue: 起票した番号（あれば）
 
 次のフェーズ:
 /gen-test <機能名>

@@ -4,7 +4,6 @@ import { searchFormSchema } from './schema';
 
 /**
  * 募集一覧の検索フォームスキーマテスト
- * 要件: requirements-session-list.md セクション3.2, 6.2
  *
  * 対応テストケース:
  * - T-SF-001: 全項目デフォルト値でバリデーション成功

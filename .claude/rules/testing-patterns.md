@@ -3,7 +3,7 @@
 E2E（Playwright）と UT（Vitest）を**グリーンに保つ**ための、このプロジェクトで実証済みの知見。
 新規テスト作成・既存テスト修正・UIリデザイン時に必ず参照すること。
 
-> 出典: 2026-06 のテストグリーン化作業（E2E 63失敗 → 286 passed）。経緯は `.claude/PROGRESS.md` の「E2Eテスト失敗の分類と対応方針」参照。
+> 出典: 2026-06 のテストグリーン化作業（E2E 63失敗 → 286 passed）。（当時の進捗ファイルは廃止。残課題は GitHub Issue で管理する）
 
 ---
 
@@ -47,7 +47,7 @@ E2E は現状**共有のクラウド Supabase** に対して実行され、並�
 - **per-user な状態でアサートする**: 投票なら「自分が投票したか」= `aria-pressed`。ユーザー単位で決定論的。
 - **状態を変異させるテストは自己クリーンアップ**: 既存 `e2e/helpers/cleanup.ts`（`cleanupE2ESession`）+ `afterAll` を使い、変異を必ず元に戻す。クリーンアップ漏れは後続テストを汚染する。
 - **固定 `waitForTimeout` を避ける**: `await expect(locator).toHaveText(期待値)` 等で「サーバー反映（aria-live 更新）」を明示的に待つ。固定待ち→reload はコミット前リロードでフレークになる。
-- **真にデータ分離が要る場合のみ** Docker+seed（`supabase db reset`）を検討。現状 `feedback-detail` の「投票後リロード保持」のみ `test.fixme`（共有投票状態の競合）。将来タスクは PROGRESS 参照。
+- **真にデータ分離が要る場合のみ** Docker+seed（`supabase db reset`）を検討。現状 `feedback-detail` の「投票後リロード保持」のみ `test.fixme`（共有投票状態の競合）。将来タスクは Issue #28（Docker と seed で E2E のデータを分ける）。
 
 ---
 

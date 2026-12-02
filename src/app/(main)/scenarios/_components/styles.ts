@@ -2,7 +2,7 @@ import { css, cx } from '@/styled-system/css';
 import { systemText, systemTint } from '@/styles/systemColor';
 
 /**
- * シナリオ一覧スタイル: グリーントーンのモック（docs/redegins/green-tone/mock）準拠
+ * シナリオ一覧のスタイル
  */
 
 // ScenarioCard スタイル（グリーントーンのモック準拠）

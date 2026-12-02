@@ -14,7 +14,6 @@
  *
  * `green` が既定のトーン。`blue` は最初のモック（青灰＋濃紺）の値で、
  * `<html data-panda-theme="blue">` のときだけ切り替える（`toneThemes`）。
- * 経緯と各値の決め方は `docs/redegins/green-tone-design.md` を参照。
  */
 export const TONES = {
   green: {

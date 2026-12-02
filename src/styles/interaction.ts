@@ -1,7 +1,7 @@
 import { css } from '@/styled-system/css';
 
 /**
- * ホバー・選択の共通表現（グリーントーン準拠。docs/redegins/green-tone-design.md）
+ * ホバー・選択の共通表現
  *
  * - ホバーでは要素を動かさない。親（`group` クラス）のホバーでラベルに下線を出す。
  * - 下線は常に引いたまま色だけ transparent → border.underline に変え、滑らかに出す。

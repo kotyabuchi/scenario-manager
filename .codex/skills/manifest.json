@@ -3,7 +3,7 @@
   "sourceDir": ".claude\\skills",
   "outputDir": ".codex\\skills",
   "prefix": "scenario-manager",
-  "skillCount": 14,
+  "skillCount": 13,
   "skills": [
     {
       "sourceName": "agentation",
@@ -66,13 +66,6 @@
       "exportedName": "scenario-manager-review-plan",
       "sourcePath": ".claude\\skills\\review-plan",
       "outputPath": ".codex\\skills\\scenario-manager-review-plan",
-      "fileCount": 1
-    },
-    {
-      "sourceName": "stitch-design",
-      "exportedName": "scenario-manager-stitch-design",
-      "sourcePath": ".claude\\skills\\stitch-design",
-      "outputPath": ".codex\\skills\\scenario-manager-stitch-design",
       "fileCount": 1
     },
     {

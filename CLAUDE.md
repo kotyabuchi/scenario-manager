@@ -100,11 +100,8 @@ src/
 | スキル | フェーズ | 用途 |
 |--------|---------|------|
 | `/requirements` | 要件定義 | 詳細仕様の策定 |
-| `/pencil-design` | UIデザイン | Pencilでデザイン作成 |
-| `/stitch-design` | UIデザイン | Google Stitch MCPでデザイン生成 |
 | `/gen-test` | Red | 失敗するテストを生成 |
 | `/fix-bug` | バグ修正 | 再現テスト → 修正 |
-| `/redesign` | UI更新 | Pencilデザインからリデザイン |
 | `/review-fix` | レビュー | コード規約準拠チェック |
 | `/review-diff` | レビュー | 未コミット差分の多角的レビュー |
 | `/review-plan` | レビュー | 実装計画の多角的レビュー |
@@ -126,18 +123,11 @@ Serenaメモリ（`.serena/memories/`）:
 
 ## Progress Management
 
-**進捗管理ファイル**: `.claude/PROGRESS.md`
-
-| 状態 | マーク | 用途 |
-|------|--------|------|
-| 未着手 | `[ ]` | タスク未開始、テスト不在 |
-| 作業中 | `[→]` | タスク着手中 |
-| 一部完了 | `[-]` | テストskip/偽陽性（コードは存在） |
-| 完了 | `[x]` | タスク完了、テスト通過 |
+進捗と未実装の機能は GitHub Issue（`gh issue list`）で管理する。計画は `docs/plans/`（完了したものは `docs/plans/done/`）。
 
 ## Database Schema
 
-主要テーブル: `users`, `scenarios`, `scenario_systems`, `tags`, `game_sessions`, `game_schedules`, `session_participants`, `user_reviews`
+主要テーブル: `users`, `scenarios`, `scenario_systems`, `tags`, `game_sessions`, `session_participants`, `user_reviews`
 
 - ID生成: ULID（26文字）
 - タイムスタンプ: `created_at`, `updated_at` は自動設定
