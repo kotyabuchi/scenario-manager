@@ -59,7 +59,7 @@ const nav = [
   ...(guest
     ? []
     : [
-        item('notice', '通知', '#'),
+        item('notice', '通知', 'Notifications.dc.html'),
         item('me', 'マイページ', 'UserDetail.dc.html'),
       ]),
   '    <div style="flex-grow: 1"></div>',
@@ -128,6 +128,11 @@ button:disabled{cursor:not-allowed}
 .card{background:#fafbfa;border:1px solid #dfe4e0;transition:background-color 140ms ease,border-color 140ms ease}
 .card:hover{background:#ffffff;border-color:#cad2cc}
 .card:focus-within{border-color:#151f18}
+
+/* 並べ替え・表示の切り替え（シナリオ・募集・フィードバック一覧と同じ） */
+.seg{border:0;background:transparent;transition:background-color 140ms ease}
+.seg:hover{background:rgba(255,255,255,.55)}
+.seg[aria-pressed="true"]{background:#fafbfa;box-shadow:0 1px 3px rgba(74,89,78,.14)}
 
 /* 年月で区切った一覧の行 */
 .hrow{transition:background-color 140ms ease}

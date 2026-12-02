@@ -1,0 +1,160 @@
+@@META {"title":"通知（淡い緑）","nav":"notice"}
+@@BODY
+  <div style="flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 20px">
+    <header style="display: flex; align-items: center; gap: 16px; padding: 10px 8px 0">
+      <p style="margin: 0; font-size: 18px; font-weight: 700; color: #151e18">通知</p>
+      <div style="flex-grow: 1"></div>
+      <span aria-label="ログイン中のユーザー" role="img" style="width: 44px; height: 44px; border-radius: 50%; background: #f8faf9; box-shadow: 0 6px 18px rgba(74, 89, 78, 0.16); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #303d34">あ</span>
+    </header>
+
+    <div style="display: flex; gap: 20px; flex-grow: 1; min-height: 0; align-items: stretch">
+
+      <!-- 左パネル: 種類で絞り込む -->
+      <aside aria-labelledby="side-title" class="panel" style="flex: 0 0 312px; overflow-y: auto; box-sizing: border-box; padding: 24px 20px; border-radius: 28px; display: flex; flex-direction: column; gap: 20px">
+        <h2 id="side-title" style="margin: 0; font-size: 18px; font-weight: 600">通知の種類</h2>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px">
+          <sc-for list="{{cats}}" as="c" hint-placeholder-count="4">
+            <li>
+              <button type="button" class="row u-host" aria-pressed="{{c.pressed}}" onClick="{{c.pick}}" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; font-size: 16px; text-align: left; color: #151e18">
+                <span style="flex-grow: 1"><span class="u">{{c.name}}</span></span>
+                <span style="min-width: 28px; padding: 3px 8px; border-radius: 8px; background: #e5eae7; font-size: 14px; font-weight: 600; text-align: center">{{c.count}}</span>
+              </button>
+            </li>
+          </sc-for>
+        </ul>
+        <hr style="margin: 0; border: 0; border-top: 1px solid rgba(255, 255, 255, 0.7)">
+        <p style="margin: 0; padding: 0 6px; font-size: 13px; line-height: 1.7; color: #5f6962">通知は90日たつと消えます。押すと既読になり、その画面へ移ります。</p>
+      </aside>
+
+      <main class="panel" style="flex: 1 1 0; min-width: 0; overflow-y: auto; box-sizing: border-box; padding: 32px; border-radius: 28px; display: flex; flex-direction: column; gap: 24px">
+        <div style="display: flex; align-items: center; gap: 14px">
+          <h1 style="margin: 0; flex-grow: 1; font-size: 26px; font-weight: 600; letter-spacing: -0.01em">通知 <span style="font-size: 16px; font-weight: 500; color: #5f6962">未読 {{unread}}件</span></h1>
+          <div role="group" aria-label="表示する通知" style="display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: #ebefec">
+            <sc-for list="{{views}}" as="v" hint-placeholder-count="2">
+              <button type="button" class="seg" aria-pressed="{{v.pressed}}" onClick="{{v.pick}}" style="height: 38px; padding: 0 14px; border-radius: 12px; font-size: 13px; font-weight: 600; color: #303d34">{{v.label}}</button>
+            </sc-for>
+          </div>
+          <button type="button" class="ghost u-host" aria-disabled="{{allReadDisabled}}" onClick="{{readAll}}" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #303d34; opacity: {{allReadOpacity}}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12.5 6.5 17 15 8M10 15.5l1.5 1.5L22 7"></path></svg>
+            <span class="u">すべて既読にする</span>
+          </button>
+        </div>
+
+        <!-- 日ごとに区切る（過去のセッションの一覧と同じく、見出し＋面の中に行） -->
+        <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+          <section aria-label="{{g.label}}" style="display: flex; flex-direction: column; gap: 10px">
+            <h2 style="margin: 0; padding: 0 4px; font-size: 15px; font-weight: 600; color: #3f4942">{{g.label}}</h2>
+            <ul class="surface" style="list-style: none; margin: 0; padding: 6px; border-radius: 22px; display: flex; flex-direction: column; gap: 2px">
+              <sc-for list="{{g.items}}" as="n" hint-placeholder-count="3">
+                <li>
+                  <a href="{{n.href}}" class="hrow u-host" onClick="{{n.open}}" style="display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px; border-radius: 16px; color: #151e18">
+                    <span aria-hidden="true" style="flex: 0 0 34px; height: 34px; border-radius: 50%; background: {{n.bg}}; color: #303d34; display: flex; align-items: center; justify-content: center">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{n.icon}}"></path></svg>
+                    </span>
+                    <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+                      <span style="font-size: 12px; font-weight: 600; color: #5f6962">{{n.kind}}</span>
+                      <strong class="u" style="font-size: 15px; font-weight: {{n.weight}}; line-height: 1.5">{{n.title}}</strong>
+                      <span style="font-size: 13px; line-height: 1.6; color: #3f4942">{{n.message}}</span>
+                    </span>
+                    <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 6px">
+                      <span style="font-size: 12px; color: #5f6962">{{n.when}}</span>
+                      <sc-if value="{{n.unread}}" hint-placeholder-val="{{ true }}">
+                        <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #151e18"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: {{accent}}"></span>未読</span>
+                      </sc-if>
+                    </span>
+                  </a>
+                </li>
+              </sc-for>
+            </ul>
+          </section>
+        </sc-for>
+
+        <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+          <div class="surface" style="padding: 40px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+            <strong style="font-size: 16px">{{emptyTitle}}</strong>
+            <span style="font-size: 14px; color: #5f6962">セッションやフィードバックに動きがあると、ここに届きます</span>
+          </div>
+        </sc-if>
+      </main>
+    </div>
+  </div>
+@@SCRIPT
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { cat: 'all', view: 'all', read: {} };
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#151f18';
+    // 種類ごとの見た目（ホームの「最近のアクティビティ」と同じアイコンと地の色）
+    const types = {
+      APPLICATION_RECEIVED: { kind: '参加申請', cat: 'session', icon: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M19 8v6M16 11h6', bg: '#dbe6ee', href: 'Applications.dc.html' },
+      APPLICATION_APPROVED: { kind: '参加申請', cat: 'session', icon: 'M5 12.5 10 17 19 7', bg: '#d9eadf', href: 'SessionsDetail.dc.html' },
+      SCHEDULE_REQUESTED: { kind: 'スケジュール', cat: 'session', icon: 'M3.5 6.5h17v13h-17zM3.5 10.5h17M8 4v4M16 4v4', bg: '#dbe6ee', href: 'ScheduleSubmit.dc.html' },
+      DATE_CONFIRMED: { kind: '日程', cat: 'session', icon: 'M3.5 6.5h17v13h-17zM3.5 10.5h17M8 4v4M16 4v4M9 15l2 2 4-4', bg: '#d9eadf', href: 'SessionsDetail.dc.html' },
+      FEEDBACK_STATUS_CHANGED: { kind: 'フィードバック', cat: 'feedback', icon: 'M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4 3.5V16h-.5A1.5 1.5 0 0 1 4 14.5z', bg: '#e6ebe8', href: 'FeedbackDetail.dc.html' },
+      FEEDBACK_COMMENT: { kind: 'フィードバック', cat: 'feedback', icon: 'M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4 3.5V16h-.5A1.5 1.5 0 0 1 4 14.5zM8.5 9h7M8.5 12h4', bg: '#e6ebe8', href: 'FeedbackDetail.dc.html' },
+      FEEDBACK_MERGED: { kind: 'フィードバック', cat: 'feedback', icon: 'M6 4v6a6 6 0 0 0 6 6h6M14 12l4 4-4 4', bg: '#e6ebe8', href: 'FeedbackDetail.dc.html' },
+    };
+    const defs = [
+      { id: 'n1', day: '今日', type: 'APPLICATION_RECEIVED', title: 'ゆずさんが「夜明けのない図書館 タイマン」に参加を申請しました', message: '申請の内容を確かめて、承認するか決めてください', when: '10:24', read: false },
+      { id: 'n2', day: '今日', type: 'FEEDBACK_STATUS_CHANGED', title: '「ダークモードに対応してほしい」が対応中になりました', message: 'あなたが投票したフィードバックです', when: '9:02', read: false },
+      { id: 'n3', day: '昨日', type: 'SCHEDULE_REQUESTED', title: '「深海卓 第2回」のスケジュールを出してください', message: 'GMのあおいさんが日程を決めるために、参加できる時間を集めています', when: '21:40', read: false },
+      { id: 'n4', day: '昨日', type: 'FEEDBACK_COMMENT', title: '「スマホで募集を絞り込みたい」に運営がコメントしました', message: '「次の更新で、募集一覧の絞り込みをスマホでも使えるようにします」', when: '18:15', read: true },
+      { id: 'n5', day: '今週', type: 'DATE_CONFIRMED', title: '「廃線ラストトレイン卓」の日程が決まりました', message: '12月5日（土） 13:00〜18:00', when: '11月30日', read: true },
+      { id: 'n6', day: '今週', type: 'APPLICATION_APPROVED', title: '「雪月花殺人事件」への参加が承認されました', message: 'PLとして参加します。キャラクターの準備を進めてください', when: '11月29日', read: true },
+      { id: 'n7', day: 'それより前', type: 'FEEDBACK_MERGED', title: '「通知を一覧で見たい」が別のフィードバックにまとめられました', message: '「通知の画面がほしい」に投票が移りました', when: '11月20日', read: true },
+    ];
+    const isRead = (n) => this.state.read[n.id] ?? n.read;
+    const all = defs.map((n) => ({ ...n, ...types[n.type] }));
+    const inCat = (n) => this.state.cat === 'all' || n.cat === this.state.cat;
+    const shown = all.filter(inCat).filter((n) => this.state.view === 'all' || !isRead(n));
+
+    const groups = [];
+    for (const n of shown) {
+      let g = groups.find((x) => x.label === n.day);
+      if (!g) { g = { label: n.day, items: [] }; groups.push(g); }
+      const unread = !isRead(n);
+      g.items.push({
+        ...n,
+        unread,
+        weight: unread ? '700' : '500',
+        open: () => this.setState({ read: { ...this.state.read, [n.id]: true } }),
+      });
+    }
+    const unreadIn = (pred) => all.filter((n) => pred(n) && !isRead(n)).length;
+    const cats = [
+      { id: 'all', name: 'すべて' },
+      { id: 'session', name: 'セッション' },
+      { id: 'feedback', name: 'フィードバック' },
+    ].map((c) => ({
+      ...c,
+      count: all.filter((n) => c.id === 'all' || n.cat === c.id).length,
+      pressed: this.state.cat === c.id ? 'true' : 'false',
+      pick: () => this.setState({ cat: c.id }),
+    }));
+    const views = [
+      { id: 'all', label: 'すべて' },
+      { id: 'unread', label: '未読だけ' },
+    ].map((v) => ({ ...v, pressed: this.state.view === v.id ? 'true' : 'false', pick: () => this.setState({ view: v.id }) }));
+    const unread = unreadIn(inCat);
+    const readAll = () => {
+      if (unread === 0) return;
+      const read = { ...this.state.read };
+      for (const n of all.filter(inCat)) read[n.id] = true;
+      this.setState({ read });
+    };
+    return {
+      accent,
+      cats,
+      views,
+      groups,
+      unread,
+      readAll,
+      allReadDisabled: unread === 0 ? 'true' : 'false',
+      allReadOpacity: unread === 0 ? '0.55' : '1',
+      empty: shown.length === 0,
+      emptyTitle: this.state.view === 'unread' ? '未読の通知はありません' : '通知はまだありません',
+    };
+  }
+}

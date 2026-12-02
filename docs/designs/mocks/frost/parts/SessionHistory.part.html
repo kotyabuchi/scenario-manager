@@ -1,8 +1,5 @@
 @@META {"title":"セッション履歴（淡い緑）","nav":"session"}
 @@CSS
-.seg{border:1px solid transparent;background:transparent;transition:background-color 140ms ease}
-.seg:hover{background:rgba(255,255,255,.6)}
-.seg[aria-pressed="true"]{background:#ffffff;border-color:#dfe4e0}
 .chk{background:transparent;border:1px solid transparent;transition:background-color 140ms ease}
 .chk:hover{background:rgba(255,255,255,.45)}
 @@BODY
@@ -50,9 +47,9 @@
       <main class="panel" style="flex: 1 1 0; min-width: 0; overflow-y: auto; box-sizing: border-box; padding: 32px; border-radius: 28px; display: flex; flex-direction: column; gap: 24px">
         <div style="display: flex; align-items: center; gap: 14px">
           <h1 style="margin: 0; flex-grow: 1; font-size: 26px; font-weight: 600; letter-spacing: -0.01em">過去のセッション <span style="font-size: 16px; font-weight: 500; color: #5f6962">{{total}}件</span></h1>
-          <div role="group" aria-label="並び替え" style="display: flex; gap: 2px; padding: 3px; border-radius: 13px; background: rgba(255, 255, 255, 0.35)">
+          <div role="group" aria-label="並び替え" style="display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: #ebefec">
             <sc-for list="{{sorts}}" as="s" hint-placeholder-count="2">
-              <button type="button" class="seg" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}" style="height: 36px; padding: 0 14px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #303d34">{{s.label}}</button>
+              <button type="button" class="seg" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}" style="height: 38px; padding: 0 14px; border-radius: 12px; font-size: 13px; font-weight: 600; color: #303d34">{{s.label}}</button>
             </sc-for>
           </div>
         </div>

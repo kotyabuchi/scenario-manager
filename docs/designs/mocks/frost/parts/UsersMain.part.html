@@ -1,0 +1,163 @@
+@@META {"title":"ユーザー一覧（淡い緑）","nav":"none"}
+@@CSS
+.chk{background:transparent;border:1px solid transparent;transition:background-color 140ms ease}
+.chk:hover{background:rgba(255,255,255,.45)}
+@@BODY
+  <div style="flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 20px">
+    <header style="display: flex; align-items: center; gap: 16px; padding: 10px 8px 0">
+      <p style="margin: 0; font-size: 18px; font-weight: 700; color: #151e18">ユーザー</p>
+      <div style="flex-grow: 1"></div>
+      <span aria-label="ログイン中のユーザー" role="img" style="width: 44px; height: 44px; border-radius: 50%; background: #f8faf9; box-shadow: 0 6px 18px rgba(74, 89, 78, 0.16); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #303d34">あ</span>
+    </header>
+
+    <div style="display: flex; gap: 20px; flex-grow: 1; min-height: 0; align-items: stretch">
+
+      <!-- 左パネル: 探す・絞り込む（シナリオ一覧・セッション履歴と同じ形） -->
+      <aside aria-labelledby="filter-title" class="panel" style="flex: 0 0 312px; overflow-y: auto; box-sizing: border-box; padding: 24px 20px; border-radius: 28px; display: flex; flex-direction: column; gap: 20px">
+        <h2 id="filter-title" style="margin: 0; font-size: 18px; font-weight: 600">絞り込み</h2>
+        <div style="position: relative">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5f6962" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 14px; top: 13px"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg>
+          <input class="field" type="search" aria-label="名前やユーザーIDで探す" placeholder="名前やユーザーIDで探す" value="{{q}}" onInput="{{setQ}}" style="height: 44px; padding: 0 14px 0 42px; font-size: 15px">
+        </div>
+
+        <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+          <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 2px">
+            <legend style="padding: 0 6px 8px; font-size: 16px; font-weight: 500; color: #303d34">{{g.label}}</legend>
+            <sc-for list="{{g.opts}}" as="o" hint-placeholder-count="3">
+              <button type="button" role="checkbox" class="chk u-host" aria-checked="{{o.checked}}" onClick="{{o.toggle}}" style="display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 14px; font-size: 15px; text-align: left; color: #151e18">
+                <span aria-hidden="true" style="flex: 0 0 22px; height: 22px; box-sizing: border-box; border-radius: 7px; background: {{o.boxBg}}; border: {{o.boxBorder}}; color: #ffffff; display: flex; align-items: center; justify-content: center">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="opacity: {{o.checkOpacity}}"><path d="m5 12 5 5 9-10"></path></svg>
+                </span>
+                <span style="flex-grow: 1"><span class="u">{{o.label}}</span></span>
+                <span style="font-size: 13px; color: #5f6962">{{o.count}}</span>
+              </button>
+            </sc-for>
+          </fieldset>
+        </sc-for>
+      </aside>
+
+      <main class="panel" style="flex: 1 1 0; min-width: 0; overflow-y: auto; box-sizing: border-box; padding: 32px; border-radius: 28px; display: flex; flex-direction: column; gap: 24px">
+        <div style="display: flex; align-items: center; gap: 14px">
+          <h1 style="margin: 0; flex-grow: 1; font-size: 26px; font-weight: 600; letter-spacing: -0.01em">ユーザー <span style="font-size: 16px; font-weight: 500; color: #5f6962">{{total}}人</span></h1>
+          <div role="group" aria-label="並び替え" style="display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: #ebefec">
+            <sc-for list="{{sorts}}" as="s" hint-placeholder-count="3">
+              <button type="button" class="seg" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}" style="height: 38px; padding: 0 14px; border-radius: 12px; font-size: 13px; font-weight: 600; color: #303d34">{{s.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+
+        <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+          <sc-for list="{{users}}" as="u" hint-placeholder-count="6">
+            <li class="card u-host" style="border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+              <div style="display: flex; align-items: center; gap: 12px">
+                <span aria-hidden="true" style="flex: 0 0 40px; height: 40px; border-radius: 50%; background: #e5eae7; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #303d34">{{u.initial}}</span>
+                <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <h2 style="margin: 0; font-size: 17px; font-weight: 700"><a href="UserDetail.dc.html" class="u" style="color: #151e18">{{u.name}}</a></h2>
+                  <span style="font-size: 13px; color: #5f6962">@{{u.handle}}</span>
+                </span>
+                <sc-if value="{{u.together}}" hint-placeholder-val="{{ true }}">
+                  <span style="flex: 0 0 auto; padding: 2px 8px; border-radius: 7px; background: #edf1ee; font-size: 12px; font-weight: 600; color: #303d34">いっしょに {{u.togetherCount}}回</span>
+                </sc-if>
+              </div>
+              <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #3f4942; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical">{{u.bio}}</p>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                <sc-for list="{{u.systems}}" as="sy" hint-placeholder-count="2">
+                  <span style="padding: 2px 8px; border-radius: 7px; background: {{sy.tint}}; font-size: 12px; font-weight: 600; color: #303d34">{{sy.name}}</span>
+                </sc-for>
+              </div>
+              <div style="display: flex; gap: 14px; font-size: 13px; color: #3f4942">
+                <span>GM <strong style="color: #151e18">{{u.gm}}</strong>回</span>
+                <span>PL <strong style="color: #151e18">{{u.pl}}</strong>回</span>
+                <span>レビュー <strong style="color: #151e18">{{u.reviews}}</strong>件</span>
+              </div>
+            </li>
+          </sc-for>
+        </ul>
+
+        <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+          <div class="surface" style="padding: 40px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+            <strong style="font-size: 16px">条件に合うユーザーはいません</strong>
+            <span style="font-size: 14px; color: #5f6962">名前の一部や、@ を付けないユーザーIDでも探せます</span>
+          </div>
+        </sc-if>
+      </main>
+    </div>
+  </div>
+@@SCRIPT
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { q: '', sort: 'together', onlyTogether: false, systems: {} };
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#151f18';
+    const sys = {
+      coc: { name: 'クトゥルフ神話TRPG', tint: '#cddce3' },
+      emo: { name: 'エモクロアTRPG', tint: '#dad7ea' },
+      mm: { name: 'マーダーミステリー', tint: '#e5ddd4' },
+      shino: { name: 'シノビガミ', tint: '#d4e2d8' },
+      dx: { name: 'ダブルクロス', tint: '#e3dbe0' },
+    };
+    const data = [
+      { name: 'しおり', handle: 'shiori_gm', bio: 'クトゥルフ神話TRPGのGMを中心に、月2〜3卓ほど回しています。初心者さん歓迎の卓が多めです。', sys: ['coc', 'emo'], gm: 18, pl: 26, reviews: 2, together: 5, joined: 3 },
+      { name: 'みなと', handle: 'minato', bio: 'PL専です。ロールプレイが好きで、エモクロアとマダミスをよく遊びます。', sys: ['emo', 'mm'], gm: 0, pl: 31, reviews: 6, together: 3, joined: 5 },
+      { name: 'ゆず', handle: 'yuzu_trpg', bio: '最近TRPGを始めました。いろいろなシステムを遊んでみたいです。', sys: ['coc'], gm: 0, pl: 4, reviews: 1, together: 0, joined: 1 },
+      { name: 'あおい', handle: 'aoi_keeper', bio: '深海卓のGMです。長めのキャンペーンをゆっくり回しています。', sys: ['coc', 'shino'], gm: 22, pl: 9, reviews: 4, together: 2, joined: 8 },
+      { name: 'れん', handle: 'ren', bio: 'ダブルクロスのオープンキャンペーンを毎週回しています。途中参加歓迎です。', sys: ['dx'], gm: 30, pl: 12, reviews: 0, together: 1, joined: 10 },
+      { name: 'こはく', handle: 'kohaku', bio: 'GMの勉強中で、よく観戦させてもらっています。', sys: ['mm', 'coc'], gm: 1, pl: 7, reviews: 3, together: 0, joined: 2 },
+    ];
+    const sysOn = Object.keys(this.state.systems).filter((k) => this.state.systems[k]);
+    const q = this.state.q.trim().replace(/^@/, '').toLowerCase();
+    let list = data
+      .filter((u) => !q || u.name.toLowerCase().includes(q) || u.handle.toLowerCase().includes(q))
+      .filter((u) => !this.state.onlyTogether || u.together > 0)
+      .filter((u) => sysOn.length === 0 || u.sys.some((s) => sysOn.includes(s)));
+    if (this.state.sort === 'together') list = [...list].sort((a, b) => b.together - a.together);
+    if (this.state.sort === 'new') list = [...list].sort((a, b) => a.joined - b.joined);
+    if (this.state.sort === 'gm') list = [...list].sort((a, b) => b.gm - a.gm);
+
+    const box = (on) => ({
+      checked: on ? 'true' : 'false',
+      boxBg: on ? accent : 'transparent',
+      boxBorder: on ? '0' : '1.5px solid #a3aca6',
+      checkOpacity: on ? '1' : '0',
+    });
+    const groups = [
+      {
+        label: 'つながり',
+        opts: [{ label: 'いっしょに遊んだ人だけ', count: data.filter((u) => u.together > 0).length, ...box(this.state.onlyTogether), toggle: () => this.setState({ onlyTogether: !this.state.onlyTogether }) }],
+      },
+      {
+        label: 'よく遊ぶシステム',
+        opts: Object.keys(sys).map((k) => ({
+          label: sys[k].name,
+          count: data.filter((u) => u.sys.includes(k)).length,
+          ...box(!!this.state.systems[k]),
+          toggle: () => this.setState({ systems: { ...this.state.systems, [k]: !this.state.systems[k] } }),
+        })),
+      },
+    ];
+    const sorts = [
+      { id: 'together', label: 'いっしょに遊んだ順' },
+      { id: 'gm', label: 'GM回数順' },
+      { id: 'new', label: '新しい順' },
+    ].map((s) => ({ ...s, pressed: this.state.sort === s.id ? 'true' : 'false', pick: () => this.setState({ sort: s.id }) }));
+
+    return {
+      accent,
+      q: this.state.q,
+      setQ: (e) => this.setState({ q: e.target.value }),
+      groups,
+      sorts,
+      total: list.length,
+      empty: list.length === 0,
+      users: list.map((u) => ({
+        ...u,
+        initial: u.name.slice(0, 1),
+        systems: u.sys.map((s) => sys[s]),
+        together: u.together > 0,
+        togetherCount: u.together,
+      })),
+    };
+  }
+}
