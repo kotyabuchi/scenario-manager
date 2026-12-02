@@ -6,6 +6,7 @@ import { ProfileEditFormWrapper } from './_components';
 import { getUserByAuthUserId } from './adapter';
 import * as styles from './styles';
 
+import { LoginRequired } from '@/components/blocks/AuthPrompt';
 import { LinkButton } from '@/components/elements/link-button';
 import { createClient } from '@/lib/supabase/server';
 
@@ -20,8 +21,13 @@ export default async function ProfilePage() {
     data: { user: authUser },
   } = await supabase.auth.getUser();
 
-  if (!authUser) {
-    redirect('/');
+  if (isNil(authUser)) {
+    return (
+      <LoginRequired
+        title={metadata.title}
+        message="プロフィールを編集するにはログインが必要です"
+      />
+    );
   }
 
   const result = await getUserByAuthUserId(authUser.id);

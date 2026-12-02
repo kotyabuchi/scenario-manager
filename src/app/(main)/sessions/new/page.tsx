@@ -1,9 +1,10 @@
-import { redirect } from 'next/navigation';
+import { isNil } from 'ramda';
 
 import { getAllSystems, getUserByAuthUserId } from '../../scenarios/adapter';
 import { SessionFormContainer } from './_components/SessionFormContainer';
 import * as styles from './styles';
 
+import { LoginRequired } from '@/components/blocks/AuthPrompt';
 import { PageHeader } from '@/components/blocks/PageHeader';
 import { createClient } from '@/lib/supabase/server';
 
@@ -19,8 +20,13 @@ export default async function NewSessionPage() {
     data: { user: authUser },
   } = await supabase.auth.getUser();
 
-  if (!authUser) {
-    redirect('/');
+  if (isNil(authUser)) {
+    return (
+      <LoginRequired
+        title={metadata.title}
+        message="セッションを作成するにはログインが必要です"
+      />
+    );
   }
 
   const userResult = await getUserByAuthUserId(authUser.id);

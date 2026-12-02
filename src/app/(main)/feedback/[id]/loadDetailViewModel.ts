@@ -1,14 +1,14 @@
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { isNil } from 'ramda';
 
 import { getFeedbackById } from '../adapter';
+import { getFeedbackAuth } from '../getFeedbackAuth';
 import {
   loadFeedbackSearchParams,
   serializeFeedbackSearchParams,
 } from '../searchParams';
 
 import { Roles } from '@/db/enum';
-import { createClient } from '@/lib/supabase/server';
 import { isValidUlid } from '@/lib/validateUlid';
 
 import type { SearchParams } from 'nuqs/server';
@@ -20,11 +20,8 @@ export const getFeedbackDetailViewModel = async (
 ) => {
   if (!isValidUlid(id)) notFound();
 
-  const supabase = await createClient();
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
-  if (isNil(authUser)) redirect('/');
+  const { supabase, user: authUser } = await getFeedbackAuth();
+  if (isNil(authUser)) return null;
 
   const { data: user } = await supabase
     .from('users')

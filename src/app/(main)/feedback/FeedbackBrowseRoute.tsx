@@ -1,18 +1,15 @@
-import { redirect } from 'next/navigation';
 import { isNil } from 'ramda';
 
 import { FeedbackBrowse } from './_components/FeedbackBrowse';
+import { FeedbackBrowseLoginRequired } from './_components/FeedbackBrowseLoginRequired';
 import { getFeedbackCounts } from './adapter';
+import { getFeedbackAuth } from './getFeedbackAuth';
 
 import { getAppLogger } from '@/lib/logger';
-import { createClient } from '@/lib/supabase/server';
 
 export const FeedbackBrowseRoute = async () => {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (isNil(user)) redirect('/');
+  const { supabase, user } = await getFeedbackAuth();
+  if (isNil(user)) return <FeedbackBrowseLoginRequired />;
 
   const [{ data: dbUser }, counts] = await Promise.all([
     supabase

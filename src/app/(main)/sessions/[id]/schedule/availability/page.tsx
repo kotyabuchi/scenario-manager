@@ -12,10 +12,10 @@ import { saveAvailabilityTimeBlocksAction } from './actions';
 import { getAvailabilityWorkspaceData } from './adapter';
 
 import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
+import { LoginRequired } from '@/components/blocks/AuthPrompt';
 import { ParticipantStatuses } from '@/db/enum';
 import { createDbClient } from '@/lib/supabase/server';
 
-import type { Route } from 'next';
 import type { AvailabilityTimeBlockInput } from './interface';
 
 export const metadata = {
@@ -63,7 +63,12 @@ export default async function AvailabilityPage({
 
   const currentUserId = await getCurrentUserId();
   if (isNil(currentUserId)) {
-    redirect('/login' as Route);
+    return (
+      <LoginRequired
+        title={metadata.title}
+        message="スケジュールを提出するにはログインが必要です"
+      />
+    );
   }
 
   const hasPermission = await canViewAvailabilityPage(id, currentUserId);

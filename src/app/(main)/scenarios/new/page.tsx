@@ -1,11 +1,12 @@
 import { Link as LinkIcon } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
+import { isNil } from 'ramda';
 
 import { getAllSystems, getAllTags } from '../adapter';
 import { ScenarioForm } from './_components';
 import * as styles from './styles';
 
+import { LoginRequired } from '@/components/blocks/AuthPrompt';
 import { PageHeader } from '@/components/blocks/PageHeader';
 import { createClient } from '@/lib/supabase/server';
 
@@ -21,8 +22,13 @@ export default async function ScenarioNewPage() {
     data: { user: authUser },
   } = await supabase.auth.getUser();
 
-  if (!authUser) {
-    redirect('/');
+  if (isNil(authUser)) {
+    return (
+      <LoginRequired
+        title={metadata.title}
+        message="シナリオを登録するにはログインが必要です"
+      />
+    );
   }
 
   // システムとタグを取得

@@ -11,6 +11,7 @@ import {
   FirstUse as FirstUseContent,
   Loading as LoadingContent,
 } from './_components/FeedbackBrowse/FeedbackBrowse.stories';
+import { FeedbackBrowseLoginRequired } from './_components/FeedbackBrowseLoginRequired';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -29,6 +30,7 @@ const meta = {
   decorators: [
     (Story, { parameters }) => (
       <FeedbackStoryFrame
+        {...(parameters.isGuest === true ? { user: null } : {})}
         searchParams={
           typeof parameters.searchParams === 'string'
             ? parameters.searchParams
@@ -45,6 +47,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { name: '既定' };
+export const Guest: Story = {
+  name: '未ログイン',
+  parameters: { isGuest: true },
+  render: () => <FeedbackBrowseLoginRequired />,
+};
 export const WithActiveFilters: Story = {
   name: '条件あり',
   parameters: { searchParams: '?category=FEATURE&mine=true&sort=newest' },

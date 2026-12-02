@@ -8,9 +8,8 @@ import { getApplications, getSessionBasicInfo } from './adapter';
 import * as styles from './styles';
 
 import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
+import { LoginRequired } from '@/components/blocks/AuthPrompt';
 import { PageHeader } from '@/components/blocks/PageHeader';
-
-import type { Route } from 'next';
 
 export const metadata = {
   title: '参加申請管理',
@@ -39,7 +38,12 @@ export default async function ApplicationsPage({
   // 認証チェック
   const currentUserId = await getCurrentUserId();
   if (isNil(currentUserId)) {
-    redirect('/login' as Route);
+    return (
+      <LoginRequired
+        title={metadata.title}
+        message="参加申請を管理するにはログインが必要です"
+      />
+    );
   }
 
   // 認可チェック（GM/作成者のみアクセス可能）

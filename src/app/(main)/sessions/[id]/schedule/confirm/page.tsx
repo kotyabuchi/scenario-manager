@@ -13,8 +13,8 @@ import { confirmScheduleTimeBlocksAction } from './actions';
 import { getScheduleRecommendations } from './adapter';
 
 import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
+import { LoginRequired } from '@/components/blocks/AuthPrompt';
 
-import type { Route } from 'next';
 import type { AvailabilityTimeBlockInput } from '../availability/interface';
 
 export const metadata = {
@@ -42,7 +42,12 @@ export default async function ScheduleConfirmPage({
 
   const currentUserId = await getCurrentUserId();
   if (isNil(currentUserId)) {
-    redirect('/login' as Route);
+    return (
+      <LoginRequired
+        title={metadata.title}
+        message="日程を確定するにはログインが必要です"
+      />
+    );
   }
 
   const isManager = await isSessionManager(id, currentUserId);

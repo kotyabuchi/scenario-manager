@@ -1,6 +1,8 @@
 import { preload } from 'react-dom';
+import { isNil } from 'ramda';
 
 import { buildFeedbackSearchUrl } from './feedbackSearchUrl';
+import { getFeedbackAuth } from './getFeedbackAuth';
 import { loadFeedbackSearchParams } from './searchParams';
 
 import type { Metadata } from 'next';
@@ -16,6 +18,9 @@ export default async function FeedbackPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
+  const { user } = await getFeedbackAuth();
+  if (isNil(user)) return null;
+
   const params = await loadFeedbackSearchParams(searchParams);
   preload(buildFeedbackSearchUrl(params, 0), {
     as: 'fetch',

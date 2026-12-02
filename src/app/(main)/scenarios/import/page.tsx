@@ -1,10 +1,11 @@
-import { redirect } from 'next/navigation';
+import { isNil } from 'ramda';
 
 import { getAllSystems, getAllTags } from '../adapter';
 import { ImportPageContent } from './_components';
 import { importSearchParamsCache } from './searchParams';
 import * as styles from './styles';
 
+import { LoginRequired } from '@/components/blocks/AuthPrompt';
 import { PageHeader } from '@/components/blocks/PageHeader';
 import { createClient } from '@/lib/supabase/server';
 
@@ -29,8 +30,13 @@ export default async function ScenarioImportPage({ searchParams }: PageProps) {
     data: { user: authUser },
   } = await supabase.auth.getUser();
 
-  if (!authUser) {
-    redirect('/');
+  if (isNil(authUser)) {
+    return (
+      <LoginRequired
+        title={metadata.title}
+        message="シナリオを取り込むにはログインが必要です"
+      />
+    );
   }
 
   // システムとタグを取得
