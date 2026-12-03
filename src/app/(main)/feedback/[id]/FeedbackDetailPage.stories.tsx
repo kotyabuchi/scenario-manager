@@ -9,6 +9,7 @@ import {
   mockComments,
   mockDuplicateFeedback,
   mockFeedbackDetail,
+  mockFeedbackDetailWithScreenshot,
 } from '../_components/_mocks';
 import { FeedbackBrowse } from '../_components/FeedbackBrowse';
 import { FeedbackDetail } from './_components/FeedbackDetail';
@@ -86,6 +87,19 @@ export const AsAuthor: Story = {
 };
 
 export const AsUser: Story = { name: '他の人' };
+
+export const WithScreenshot: Story = {
+  name: 'スクリーンショットあり',
+  args: { feedback: mockFeedbackDetailWithScreenshot },
+  parameters: {
+    nextjs: {
+      appDirectory: true,
+      navigation: {
+        pathname: `/feedback/${mockFeedbackDetailWithScreenshot.feedbackId}`,
+      },
+    },
+  },
+};
 
 export const PlannedWithHistory: Story = {
   name: '対応予定（履歴あり）',

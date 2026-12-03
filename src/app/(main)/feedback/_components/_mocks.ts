@@ -1,4 +1,7 @@
-import { exampleFeedback } from '../__mocks__/feedbackMocks';
+import {
+  exampleFeedback,
+  feedbackWithScreenshot,
+} from '../__mocks__/feedbackMocks';
 
 import type { CommentWithUser, FeedbackDetail } from '../interface';
 
@@ -64,4 +67,11 @@ export const mockFeedbackDetail: FeedbackDetail = {
       createdAt: '2026-11-23T12:00:00Z',
     },
   ],
+};
+
+export const mockFeedbackDetailWithScreenshot: FeedbackDetail = {
+  ...feedbackWithScreenshot,
+  comments: [],
+  mergedFeedbacks: [],
+  statusHistory: [],
 };

@@ -1,4 +1,10 @@
-import { css } from '@/styled-system/css';
+import { css, cx } from '@/styled-system/css';
+import { button } from '@/styled-system/recipes';
+
+export const fileUpload_buttonTrigger = cx(
+  button({ variant: 'ghost', status: 'secondary', size: 'sm' }),
+  css({ alignSelf: 'flex-start' }),
+);
 
 /**
  * FileUpload スタイル定義 - 画面設計準拠

@@ -12,7 +12,17 @@ import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
+import type { ReactNode, Ref } from 'react';
+
 type FileUploadProps = {
+  /** ファイル選択操作の表示形式 */
+  variant?: 'dropzone' | 'button';
+  /** ボタン型のラベル */
+  triggerLabel?: string;
+  /** ボタン型でラベルの前に表示するアイコン */
+  triggerIcon?: ReactNode;
+  /** ボタン型のトリガー要素（フォーカスを戻す先など） */
+  triggerRef?: Ref<HTMLButtonElement>;
   /** ファイル変更時のコールバック */
   onFileChange?: (details: FileUploadFileChangeDetails) => void;
   /** ファイル受け入れ時のコールバック */
@@ -70,6 +80,11 @@ const formatFileSize = (bytes: number): string => {
  * />
  */
 export const FileUpload = ({
+  variant = 'dropzone',
+  triggerLabel = 'ファイルを選択',
+  triggerIcon,
+  triggerRef,
+  acceptedFiles,
   onFileChange,
   onFileAccept,
   onFileReject,
@@ -94,6 +109,7 @@ export const FileUpload = ({
 
   return (
     <ArkFileUpload.Root
+      acceptedFiles={acceptedFiles}
       onFileChange={onFileChange}
       onFileAccept={onFileAccept}
       onFileReject={onFileReject}
@@ -114,66 +130,82 @@ export const FileUpload = ({
           {label}
         </ArkFileUpload.Label>
       )}
-      <ArkFileUpload.Dropzone
-        className={
-          square
-            ? `${styles.fileUpload_dropzone} ${styles.fileUpload_dropzoneSquare}`
-            : styles.fileUpload_dropzone
-        }
-      >
-        <UploadSimple
-          size={compact ? 20 : 32}
-          className={styles.fileUpload_icon}
-        />
-        <div className={styles.fileUpload_text}>{dropzoneText}</div>
-        {!isNil(hint) && <div className={styles.fileUpload_hint}>{hint}</div>}
-        <ArkFileUpload.Trigger className={styles.fileUpload_trigger}>
-          ファイルを選択
+      {variant === 'button' ? (
+        <ArkFileUpload.Trigger
+          ref={triggerRef}
+          className={styles.fileUpload_buttonTrigger}
+        >
+          {triggerIcon}
+          {triggerLabel}
         </ArkFileUpload.Trigger>
-      </ArkFileUpload.Dropzone>
+      ) : (
+        <>
+          <ArkFileUpload.Dropzone
+            className={
+              square
+                ? `${styles.fileUpload_dropzone} ${styles.fileUpload_dropzoneSquare}`
+                : styles.fileUpload_dropzone
+            }
+          >
+            <UploadSimple
+              size={compact ? 20 : 32}
+              className={styles.fileUpload_icon}
+            />
+            <div className={styles.fileUpload_text}>{dropzoneText}</div>
+            {!isNil(hint) && (
+              <div className={styles.fileUpload_hint}>{hint}</div>
+            )}
+            <ArkFileUpload.Trigger className={styles.fileUpload_trigger}>
+              ファイルを選択
+            </ArkFileUpload.Trigger>
+          </ArkFileUpload.Dropzone>
 
-      <ArkFileUpload.ItemGroup className={styles.fileUpload_itemGroup}>
-        <ArkFileUpload.Context>
-          {(context) =>
-            context.acceptedFiles.map((file) => (
-              <ArkFileUpload.Item key={file.name} file={file}>
-                <div className={styles.fileUpload_item}>
-                  <ArkFileUpload.ItemPreview
-                    type="image/*"
-                    className={styles.fileUpload_itemPreview}
-                  >
-                    <ArkFileUpload.ItemPreviewImage />
-                  </ArkFileUpload.ItemPreview>
-                  <ArkFileUpload.ItemPreview
-                    type=".*"
-                    className={styles.fileUpload_itemPreview}
-                  >
-                    <File
-                      size={20}
-                      className={styles.fileUpload_itemPreviewIcon}
-                    />
-                  </ArkFileUpload.ItemPreview>
-                  <div className={styles.fileUpload_itemInfo}>
-                    <ArkFileUpload.ItemName
-                      className={styles.fileUpload_itemName}
-                    />
-                    <div className={styles.fileUpload_itemSize}>
-                      {formatFileSize(file.size)}
+          <ArkFileUpload.ItemGroup className={styles.fileUpload_itemGroup}>
+            <ArkFileUpload.Context>
+              {(context) =>
+                context.acceptedFiles.map((file) => (
+                  <ArkFileUpload.Item key={file.name} file={file}>
+                    <div className={styles.fileUpload_item}>
+                      <ArkFileUpload.ItemPreview
+                        type="image/*"
+                        className={styles.fileUpload_itemPreview}
+                      >
+                        <ArkFileUpload.ItemPreviewImage />
+                      </ArkFileUpload.ItemPreview>
+                      <ArkFileUpload.ItemPreview
+                        type=".*"
+                        className={styles.fileUpload_itemPreview}
+                      >
+                        <File
+                          size={20}
+                          className={styles.fileUpload_itemPreviewIcon}
+                        />
+                      </ArkFileUpload.ItemPreview>
+                      <div className={styles.fileUpload_itemInfo}>
+                        <ArkFileUpload.ItemName
+                          className={styles.fileUpload_itemName}
+                        />
+                        <div className={styles.fileUpload_itemSize}>
+                          {formatFileSize(file.size)}
+                        </div>
+                      </div>
+                      <ArkFileUpload.ItemDeleteTrigger
+                        className={styles.fileUpload_itemDeleteTrigger}
+                      >
+                        <Trash size={16} />
+                      </ArkFileUpload.ItemDeleteTrigger>
                     </div>
-                  </div>
-                  <ArkFileUpload.ItemDeleteTrigger
-                    className={styles.fileUpload_itemDeleteTrigger}
-                  >
-                    <Trash size={16} />
-                  </ArkFileUpload.ItemDeleteTrigger>
-                </div>
-              </ArkFileUpload.Item>
-            ))
-          }
-        </ArkFileUpload.Context>
-      </ArkFileUpload.ItemGroup>
+                  </ArkFileUpload.Item>
+                ))
+              }
+            </ArkFileUpload.Context>
+          </ArkFileUpload.ItemGroup>
+        </>
+      )}
 
-      <ArkFileUpload.HiddenInput />
+      <ArkFileUpload.HiddenInput
+        aria-hidden={variant === 'button' || undefined}
+      />
     </ArkFileUpload.Root>
   );
 };

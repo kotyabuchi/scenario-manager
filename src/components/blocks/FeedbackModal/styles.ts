@@ -51,6 +51,38 @@ export const categoryTile = css({
   },
 });
 
+export const screenshot = css({
+  display: 'grid',
+  justifyItems: 'start',
+  gap: '1',
+  minW: '0',
+});
+
+export const screenshotPreview = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '2',
+  maxW: 'full',
+  p: '2',
+  borderRadius: 'xl',
+  bg: 'bg.subtle',
+});
+
+export const screenshotThumbnail = css({
+  w: '14',
+  h: '10',
+  flexShrink: 0,
+  borderRadius: 'md',
+  objectFit: 'contain',
+});
+
+export const screenshotFilename = css({
+  minW: '0',
+  truncate: true,
+  fontSize: 'sm',
+  color: 'text.body',
+});
+
 export const notice = css({
   display: 'flex',
   alignItems: 'flex-start',
@@ -153,3 +185,5 @@ export const feedbackLink = css({
     outlineOffset: '1',
   },
 });
+
+export const srOnly = css({ srOnly: true });

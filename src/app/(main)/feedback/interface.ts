@@ -27,7 +27,9 @@ type FeedbackStatusHistory = CamelCaseKeys<
 >;
 
 // 詳細用
-type FeedbackDetail = FeedbackRow & {
+type FeedbackDetail = Omit<FeedbackRow, 'screenshotUrl'> & {
+  /** 添付を取得するための認証付きURL。添付がない場合は null。 */
+  screenshotUrl: string | null;
   user: FeedbackUser;
   comments: CommentWithUser[];
   hasVoted: boolean;

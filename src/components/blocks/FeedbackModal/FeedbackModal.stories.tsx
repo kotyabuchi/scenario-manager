@@ -43,6 +43,26 @@ const selectCategory =
     await expect(dialog.getByRole('radio', { name: label })).toBeChecked();
   };
 
+const attachScreenshot: Play = async (context) => {
+  await selectCategory(FeedbackCategories.BUG.label)(context);
+  const dialogElement = await getDialog(context.canvasElement);
+  const input =
+    dialogElement.querySelector<HTMLInputElement>('input[type="file"]');
+  if (!input) throw new Error('添付ファイルの入力欄が見つかりません');
+
+  const response = await fetch('/storybook/scenario-umibe.jpg');
+  const image = await response.blob();
+  await context.userEvent.upload(
+    input,
+    new File([image], '一覧のスクリーンショット.jpg', { type: 'image/jpeg' }),
+  );
+  await expect(
+    await within(dialogElement).findByRole('img', {
+      name: '添付するスクリーンショット',
+    }),
+  ).toBeVisible();
+};
+
 const submitFeedback: Play = async ({ canvasElement, userEvent }) => {
   const dialog = within(await getDialog(canvasElement));
   await userEvent.type(
@@ -58,11 +78,22 @@ const submitFeedback: Play = async ({ canvasElement, userEvent }) => {
 
 export const Create: Story = {
   name: '機能要望',
+  play: async ({ canvasElement }) => {
+    const dialog = within(await getDialog(canvasElement));
+    await expect(
+      dialog.queryByRole('button', { name: 'スクリーンショットを添付' }),
+    ).not.toBeInTheDocument();
+  },
 };
 
 export const Bug: Story = {
   name: '不具合',
   play: selectCategory(FeedbackCategories.BUG.label),
+};
+
+export const WithScreenshot: Story = {
+  name: '不具合・スクリーンショット付き',
+  play: attachScreenshot,
 };
 
 export const CategorySelected: Story = {
@@ -106,7 +137,7 @@ export const ValidationError: Story = {
 };
 
 export const Submitting: Story = {
-  name: '送信中',
+  name: 'スクリーンショット付きで送信中',
   beforeEach: () => {
     const submission =
       Promise.withResolvers<Awaited<ReturnType<typeof createFeedbackAction>>>();
@@ -116,10 +147,14 @@ export const Submitting: Story = {
     return () => submission.resolve(ok({ feedbackId: 'storybook-feedback' }));
   },
   play: async (context) => {
+    await attachScreenshot(context);
     await submitFeedback(context);
     const dialog = within(await getDialog(context.canvasElement));
     await expect(
-      await dialog.findByRole('button', { name: '送信中...' }),
+      await dialog.findByRole('button', { name: /送信中/ }),
+    ).toBeDisabled();
+    await expect(
+      dialog.getByRole('button', { name: 'スクリーンショットを外す' }),
     ).toBeDisabled();
   },
 };

@@ -2,6 +2,8 @@ import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
 import { extractValues, FeedbackCategories, FeedbackStatuses } from '@/db/enum';
+import { getAppLogger } from '@/lib/logger';
+import { deleteScreenshot } from '@/lib/storage/feedbackScreenshots';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys, camelCaseRows } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
@@ -11,6 +13,7 @@ import type { Database } from '@/db/types';
 type FeedbackCategory = Database['public']['Enums']['feedback_category'];
 type FeedbackStatus = Database['public']['Enums']['feedback_status'];
 type FeedbackPriority = Database['public']['Enums']['feedback_priority'];
+type FeedbackTableRow = Database['public']['Tables']['feedbacks']['Row'];
 
 import type {
   CommentWithUser,
@@ -48,9 +51,18 @@ const toCommentWithUser = <T extends Record<string, unknown>>(
   row: T,
 ): CommentWithUser => camelCaseKeys(row) as unknown as CommentWithUser;
 
+const toScreenshotUrl = (
+  key: FeedbackTableRow['screenshot_url'],
+): string | null => {
+  if (isNil(key)) return null;
+
+  const encodedKey = key.split('/').map(encodeURIComponent).join('/');
+  return `/api/feedback/screenshots/${encodedKey}`;
+};
+
 /** Supabase行をキャメルケースに変換しFeedbackDetailとして返す */
-const toFeedbackDetail = <T extends Record<string, unknown>>(
-  row: T,
+const toFeedbackDetail = (
+  row: Pick<FeedbackTableRow, 'screenshot_url'> & Record<string, unknown>,
   comments: CommentWithUser[],
   hasVoted: boolean,
   mergedFeedbacks: MergedFeedback[],
@@ -59,6 +71,7 @@ const toFeedbackDetail = <T extends Record<string, unknown>>(
   const camel = camelCaseKeys(row) as Record<string, unknown>;
   return {
     ...camel,
+    screenshotUrl: toScreenshotUrl(row.screenshot_url),
     comments,
     hasVoted,
     mergedFeedbacks,
@@ -430,6 +443,53 @@ export const updateFeedbackStatus = async (
   }
 };
 
+const logger = getAppLogger(['app', 'feedback']);
+
+const lookupScreenshotReference = async (
+  key: string,
+): Promise<Result<boolean>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data, error } = await supabase
+      .from('feedbacks')
+      .select('feedback_id')
+      .eq('screenshot_url', key)
+      .limit(1);
+
+    if (!isNil(error)) return err(new Error(error.message));
+    return ok((data?.length ?? 0) > 0);
+  } catch (error) {
+    return err(
+      error instanceof Error
+        ? error
+        : new Error('スクリーンショットの参照を確認できませんでした'),
+    );
+  }
+};
+
+/**
+ * キーを参照しているフィードバックがあるかを確認する。
+ * #33 で添付列が増えたら、この関数が使う検索条件に加える。
+ */
+export const isScreenshotKeyReferenced = async (
+  key: string,
+): Promise<boolean> => {
+  const reference = await lookupScreenshotReference(key);
+  if (!reference.success) {
+    logger.warn`スクリーンショットの参照を確認できませんでした: ${reference.error}`;
+    return false;
+  }
+  return reference.data;
+};
+
+/**
+ * フィードバック行から添付キーを集める。
+ * #33 で添付列が増えたら、この関数で集める対象に加える。
+ */
+const collectScreenshotKeys = (
+  row: Pick<FeedbackTableRow, 'screenshot_url'>,
+): string[] => (isNil(row.screenshot_url) ? [] : [row.screenshot_url]);
+
 /**
  * フィードバックを削除する（投稿者本人 & ステータス NEW のみ）
  */
@@ -443,7 +503,7 @@ export const deleteFeedback = async (
     // 投稿者本人 & ステータス NEW のみ削除可能
     const { data: feedback } = await supabase
       .from('feedbacks')
-      .select('user_id, status')
+      .select('user_id, status, screenshot_url')
       .eq('feedback_id', feedbackId)
       .maybeSingle();
 
@@ -455,12 +515,34 @@ export const deleteFeedback = async (
       return err(new Error('受付中のフィードバックのみ削除できます'));
 
     // ON DELETE CASCADE により関連データ（投票・コメント）は自動削除される
-    const { error } = await supabase
+    const { data: deletedFeedback, error } = await supabase
       .from('feedbacks')
       .delete()
-      .eq('feedback_id', feedbackId);
+      .eq('feedback_id', feedbackId)
+      .eq('user_id', userId)
+      .eq('status', 'NEW')
+      .select('screenshot_url')
+      .maybeSingle();
 
-    if (error) return err(new Error(error.message));
+    if (!isNil(error)) return err(new Error(error.message));
+    if (isNil(deletedFeedback)) {
+      return err(new Error('フィードバックの削除に失敗しました'));
+    }
+
+    for (const key of collectScreenshotKeys(deletedFeedback)) {
+      // 他のフィードバックが参照している画像は削除しない。
+      const reference = await lookupScreenshotReference(key);
+      if (!reference.success) {
+        logger.warn`削除後のスクリーンショットの参照を確認できませんでした: ${reference.error}`;
+        continue;
+      }
+      if (reference.data) continue;
+
+      const deleted = await deleteScreenshot(key);
+      if (!deleted.success) {
+        logger.warn`スクリーンショットを削除できませんでした: ${deleted.error}`;
+      }
+    }
     return ok(undefined);
   } catch (e) {
     return err(
