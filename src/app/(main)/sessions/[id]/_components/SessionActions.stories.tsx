@@ -27,4 +27,4 @@ const meta = {
 } satisfies Meta<typeof SessionActions>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const Phase: Story = {};
+export const Phase: Story = { name: '段階' };

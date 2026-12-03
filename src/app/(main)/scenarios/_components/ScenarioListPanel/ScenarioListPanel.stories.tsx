@@ -71,20 +71,28 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 /** 条件を指定済み。チェック・スライダーを復元し、「フィルターをクリア」を出す */
 export const WithActiveFilters: Story = {
+  name: '条件あり',
   parameters: { searchParams: '?systems=coc7,emo&tags=horror&minPlayer=2' },
 };
 /** 常設パネルを置けない幅。「絞り込み」ボタンからシートで開く */
-export const Narrow: Story = { args: { width: 680 } };
-export const WithLoadMore: Story = { args: { paginated: true } };
+export const Narrow: Story = { name: '狭い幅', args: { width: 680 } };
+export const WithLoadMore: Story = {
+  name: 'もっと見るあり',
+  args: { paginated: true },
+};
 export const LoadingMore: Story = {
+  name: '続きを読み込み中',
   args: { paginated: true, isLoadingMore: true },
 };
-export const Loading: Story = { args: { isLoading: true } };
-export const Empty: Story = { args: { items: [] } };
-export const SearchError: Story = { args: { items: [], onRetry: () => {} } };
+export const Loading: Story = { name: '読み込み中', args: { isLoading: true } };
+export const Empty: Story = { name: '空', args: { items: [] } };
+export const SearchError: Story = {
+  name: '検索エラー',
+  args: { items: [], onRetry: () => {} },
+};
 
 export const QueryTooLong: Story = {
   name: '検索条件が多すぎる',
@@ -101,16 +109,19 @@ export const QueryTooLong: Story = {
   },
 };
 export const CompactSearchError: Story = {
+  name: '検索エラー（縮めた一覧）',
   args: { items: [], onRetry: () => {}, variant: 'compact', width: 330 },
 };
 /** 構文入りの検索欄と、名前から解決できなかったタグの通知 */
 export const UnmatchedSearch: Story = {
+  name: '一致しない検索',
   parameters: {
     searchParams: '?author=海&tags=horror&unmatched=tags%3A存在しないタグ',
   },
   args: { items: [] },
 };
 export const LongContent: Story = {
+  name: '長い内容',
   args: {
     width: 360,
     items: [

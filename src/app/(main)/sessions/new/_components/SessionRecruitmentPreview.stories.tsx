@@ -36,8 +36,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 export const Scheduled: Story = {
+  name: '日程あり',
   args: { scenario: scenarioFixture, defaultValues: filledSessionValues },
 };

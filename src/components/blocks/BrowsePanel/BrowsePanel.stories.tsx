@@ -33,7 +33,7 @@ const sessions = Array.from(
 );
 
 const meta = {
-  title: 'Components/BrowsePanel',
+  title: 'Blocks/BrowsePanel',
   component: BrowsePanel,
 } satisfies Meta<typeof BrowsePanel>;
 

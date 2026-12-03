@@ -1,6 +1,12 @@
 'use client';
 
-import { type RefObject, useCallback, useEffect, useState } from 'react';
+import {
+  type RefObject,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Check } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
@@ -53,6 +59,9 @@ export const SectionToc = ({
     sections[0]?.id,
   );
   const active = activeId ?? autoActive;
+  // 目次で選んだ区画。短い区画では後ろの区画も上側の帯に入るので、
+  // 利用者が自分でスクロールするまでは帯の判定で上書きしない。
+  const selectedIdRef = useRef<string | undefined>(undefined);
   const isProgress = appearance === 'progress';
   const hasRows = appearance === 'rows' || isProgress;
   const detailScrollerRef = useTwoPaneDetailScroller();
@@ -99,8 +108,10 @@ export const SectionToc = ({
           ? elements.at(-1)?.id
           : elements.findLast((element) => visible.has(element))?.id;
         clearTimeout(timer);
-        if (isNil(next)) return;
-        timer = setTimeout(() => setAutoActive(next), 140);
+        if (isNil(next) || !isNil(selectedIdRef.current)) return;
+        timer = setTimeout(() => {
+          if (isNil(selectedIdRef.current)) setAutoActive(next);
+        }, 140);
       };
       const isAtScrollEnd = () => {
         if (isNil(root)) return false;
@@ -149,9 +160,23 @@ export const SectionToc = ({
       resizeObserver.observe(viewport);
     }
     window.addEventListener('resize', updateObserver);
+    // 利用者自身のスクロール操作で、目次で選んだ区画の固定を外す。
+    const releaseSelection = () => {
+      selectedIdRef.current = undefined;
+    };
+    const userScrollEvents = ['wheel', 'touchmove', 'keydown'] as const;
+    for (const type of userScrollEvents) {
+      window.addEventListener(type, releaseSelection, {
+        capture: true,
+        passive: true,
+      });
+    }
 
     return () => {
       window.removeEventListener('resize', updateObserver);
+      for (const type of userScrollEvents) {
+        window.removeEventListener(type, releaseSelection, { capture: true });
+      }
       resizeObserver?.disconnect();
       observer?.disconnect();
       removeScrollListener?.();
@@ -167,6 +192,10 @@ export const SectionToc = ({
     if (isNil(el)) return;
 
     e.preventDefault();
+    if (isNil(activeId)) {
+      selectedIdRef.current = id;
+      setAutoActive(id);
+    }
     if (el.getAttribute('tabindex') === '-1') {
       el.focus({ preventScroll: true });
     }

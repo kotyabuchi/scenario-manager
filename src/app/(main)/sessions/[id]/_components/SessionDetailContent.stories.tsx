@@ -55,6 +55,7 @@ const storySession = {
  * 主催者向けの基本表示。
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     today: '2026-03-17',
     session: storySession,
@@ -68,6 +69,7 @@ export const Default: Story = {
  * participantロールで表示。編集ボタン・GMメモは非表示。
  */
 export const AsParticipant: Story = {
+  name: '参加者',
   args: {
     today: '2026-03-17',
     session: {
@@ -92,6 +94,7 @@ export const AsParticipant: Story = {
  * guestロールで表示。編集ボタン・GMメモは非表示。
  */
 export const AsGuest: Story = {
+  name: 'ゲスト',
   args: {
     today: '2026-03-17',
     session: {
@@ -112,6 +115,7 @@ export const AsGuest: Story = {
  * 参加者0人、タイムライン0件、リンク0件の空状態。
  */
 export const Empty: Story = {
+  name: '空',
   args: {
     today: '2026-03-17',
     session: emptySession,
@@ -129,6 +133,7 @@ const confirmedEvent = (date: string, description: string): TimelineEvent => ({
 
 /** 準備中フェーズ。日程確定済み。 */
 export const Preparation: Story = {
+  name: '準備中',
   args: {
     today: '2026-12-02',
     session: {
@@ -151,6 +156,7 @@ export const Preparation: Story = {
 
 /** 複数日に分かれる確定日程をページ全体で確認する。 */
 export const MultipleDates: Story = {
+  name: '複数日程',
   args: {
     today: '2026-11-09',
     session: {
@@ -176,6 +182,7 @@ export const MultipleDates: Story = {
  * セッション進行中フェーズ。
  */
 export const InProgress: Story = {
+  name: '開催中',
   args: {
     today: '2026-03-17',
     session: {
@@ -196,6 +203,7 @@ export const InProgress: Story = {
  * 完了フェーズ。完了メモあり。
  */
 export const Completed: Story = {
+  name: '完了',
   args: {
     today: '2026-03-17',
     session: {
@@ -221,6 +229,7 @@ export const Completed: Story = {
  * キャンセルフェーズ。キャンセル理由あり。
  */
 export const Cancelled: Story = {
+  name: '中止',
   args: {
     today: '2026-03-17',
     session: {

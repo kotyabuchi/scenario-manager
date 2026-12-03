@@ -11,7 +11,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import type { Route } from 'next';
 
 const meta = {
-  title: 'Components/SessionCard',
+  title: 'Blocks/SessionCard',
   component: SessionCard,
   tags: ['autodocs'],
   args: {

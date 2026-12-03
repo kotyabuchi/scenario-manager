@@ -29,6 +29,7 @@ type Story = StoryObj<typeof meta>;
  * モーダルを開くと最初の検索結果が表示される
  */
 export const Default: Story = {
+  name: '既定',
   beforeEach: () => {
     mocked(searchScenariosForSessionAction).mockResolvedValue(
       ok([scenarioFixture]),
@@ -65,6 +66,7 @@ export const Default: Story = {
  * システム一覧なしの状態
  */
 export const NoSystems: Story = {
+  name: 'システムなし',
   args: {
     open: true,
     systems: [],

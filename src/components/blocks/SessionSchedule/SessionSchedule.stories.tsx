@@ -3,12 +3,13 @@ import { SessionSchedule } from './SessionSchedule';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Components/Blocks/SessionSchedule',
+  title: 'Blocks/SessionSchedule',
   component: SessionSchedule,
 } satisfies Meta<typeof SessionSchedule>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const MultipleDates: Story = {
+  name: '複数日程',
   args: {
     rows: [
       {
@@ -23,9 +24,10 @@ export const MultipleDates: Story = {
     ],
   },
 };
-export const Empty: Story = { args: { rows: [] } };
+export const Empty: Story = { name: '空', args: { rows: [] } };
 
 export const DetailDates: Story = {
+  name: '日程の詳細',
   args: {
     ...MultipleDates.args,
     rows: MultipleDates.args.rows,

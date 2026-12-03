@@ -10,7 +10,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 const headingId = 'editor-heading';
 
 const meta = {
-  title: 'Components/AvailabilityTimeBlockEditor',
+  title: 'Pages/Sessions/共通/Components/AvailabilityTimeBlockEditor',
   component: AvailabilityTimeBlockEditor,
   args: {
     selectedDate: new Date(2026, 11, 13, 19),

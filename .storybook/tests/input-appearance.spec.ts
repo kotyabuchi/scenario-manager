@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
  * スタイルの詳細度は jsdom では計算されないため、実ブラウザで確認する。
  */
 test.beforeEach(async ({ page }) => {
-  await page.goto('/iframe.html?id=ui-input--appearances&viewMode=story');
+  await page.goto('/iframe.html?id=elements-input--appearances&viewMode=story');
   // この Story は入力欄だけでテキストが無いため、toBeEmpty ではなく入力欄の表示で描画完了を待つ
   await expect(page.getByRole('textbox').first()).toBeVisible({
     timeout: 30_000,

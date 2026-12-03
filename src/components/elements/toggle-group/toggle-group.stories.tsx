@@ -46,6 +46,7 @@ const textItems: ToggleItem[] = [
  * デフォルト（単一選択）
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     items: defaultItems,
     defaultValue: 'menu',
@@ -56,6 +57,7 @@ export const Default: Story = {
  * デフォルト（単一選択,文字列）
  */
 export const Text: Story = {
+  name: 'テキスト',
   args: {
     items: textItems,
     defaultValue: 'menu',
@@ -66,6 +68,7 @@ export const Text: Story = {
  * 複数選択
  */
 export const Multiple: Story = {
+  name: '複数選択',
   args: {
     items: defaultItems,
     defaultValue: ['menu', 'list'],
@@ -77,6 +80,7 @@ export const Multiple: Story = {
  * 無効状態
  */
 export const Disabled: Story = {
+  name: '無効',
   args: {
     items: defaultItems,
     defaultValue: 'menu',
@@ -88,6 +92,7 @@ export const Disabled: Story = {
  * 選択なし
  */
 export const NoSelection: Story = {
+  name: '選択なし',
   args: {
     items: defaultItems,
     defaultValue: '',
@@ -98,6 +103,7 @@ export const NoSelection: Story = {
  * インタラクティブ
  */
 export const Interactive: Story = {
+  name: '操作できる',
   args: {
     items: defaultItems,
   },
@@ -122,6 +128,7 @@ export const Interactive: Story = {
  * 複数選択インタラクティブ
  */
 export const MultipleInteractive: Story = {
+  name: '複数選択・操作できる',
   args: {
     items: defaultItems,
     multiple: true,
@@ -146,6 +153,7 @@ export const MultipleInteractive: Story = {
 
 /** 文字の長さが異なる項目も等幅で並ぶ。 */
 export const Wide: Story = {
+  name: '広い幅',
   args: {
     items: [
       { value: 'menu', item: 'メニュー' },
@@ -167,6 +175,7 @@ export const Wide: Story = {
 };
 
 export const Wrapped: Story = {
+  name: '折り返し',
   args: {
     variant: 'wrapped',
     items: textItems,
@@ -176,6 +185,7 @@ export const Wrapped: Story = {
 };
 
 export const SizesAndVariants: Story = {
+  name: 'サイズとバリエーション',
   args: { items: textItems },
   render: () => (
     <Grid columns={{ base: 1, md: 2 }} gap="3">

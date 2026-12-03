@@ -66,17 +66,22 @@ const meta = {
 } satisfies Meta<typeof HistoryTab>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 export const Mobile: Story = {
+  name: 'スマホ',
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };
 export const DetailOpen: Story = {
+  name: '詳細を開いた状態',
   parameters: {
     showDetail: true,
     nextjs: { navigation: { pathname: `/sessions/history/${selectedId}` } },
   },
 };
-export const Empty: Story = EmptyContent;
-export const Loading: Story = LoadingContent;
-export const Failed: Story = FailedContent;
-export const Guest: Story = { parameters: { isGuest: true } };
+export const Empty: Story = { ...EmptyContent, name: '空' };
+export const Loading: Story = { ...LoadingContent, name: '読み込み中' };
+export const Failed: Story = { ...FailedContent, name: '取得失敗' };
+export const Guest: Story = {
+  name: '未ログイン',
+  parameters: { isGuest: true },
+};

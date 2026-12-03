@@ -79,26 +79,82 @@ const mobileGlobals = {
   viewport: { value: 'smartphone390', isRotated: false },
 };
 
-export const Default: Story = {};
-export const Loading: Story = { args: { isLoading: true } };
-export const MobileLoading: Story = { ...Loading, globals: mobileGlobals };
-export const NoImage: Story = { args: detailStoryVariants.noImage };
-export const NoReviews: Story = { args: detailStoryVariants.noReviews };
-export const NoSessions: Story = { args: detailStoryVariants.noSessions };
-export const LongContent: Story = { args: detailStoryVariants.longContent };
-export const LoggedOut: Story = { args: detailStoryVariants.loggedOut };
-export const Played: Story = { args: detailStoryVariants.played };
+export const Default: Story = { name: '既定' };
+export const Loading: Story = { name: '読み込み中', args: { isLoading: true } };
+export const MobileLoading: Story = {
+  name: '読み込み中（スマホ）',
+  ...Loading,
+  globals: mobileGlobals,
+};
+export const NoImage: Story = {
+  name: '画像なし',
+  args: detailStoryVariants.noImage,
+};
+export const NoReviews: Story = {
+  name: 'レビューなし',
+  args: detailStoryVariants.noReviews,
+};
+export const NoSessions: Story = {
+  name: 'セッションなし',
+  args: detailStoryVariants.noSessions,
+};
+export const LongContent: Story = {
+  name: '長い内容',
+  args: detailStoryVariants.longContent,
+};
+export const LoggedOut: Story = {
+  name: '未ログイン',
+  args: detailStoryVariants.loggedOut,
+};
+export const Played: Story = {
+  name: 'プレイ済み',
+  args: detailStoryVariants.played,
+};
+// 右の列が入らず、目次をボタンにたたむ幅。
+export const WithoutAside: Story = {
+  name: '右の列なし',
+  parameters: {
+    viewport: {
+      options: {
+        desktop1360: {
+          name: 'PC 1360 × 900',
+          styles: { width: '1360px', height: '900px' },
+          type: 'desktop',
+        },
+      },
+    },
+  },
+  globals: { viewport: { value: 'desktop1360', isRotated: false } },
+};
 
-export const Mobile: Story = { globals: mobileGlobals };
-export const MobileNoImage: Story = { ...NoImage, globals: mobileGlobals };
-export const MobileNoReviews: Story = { ...NoReviews, globals: mobileGlobals };
+export const Mobile: Story = { name: 'スマホ', globals: mobileGlobals };
+export const MobileNoImage: Story = {
+  name: '画像なし（スマホ）',
+  ...NoImage,
+  globals: mobileGlobals,
+};
+export const MobileNoReviews: Story = {
+  name: 'レビューなし（スマホ）',
+  ...NoReviews,
+  globals: mobileGlobals,
+};
 export const MobileNoSessions: Story = {
+  name: 'セッションなし（スマホ）',
   ...NoSessions,
   globals: mobileGlobals,
 };
 export const MobileLongContent: Story = {
+  name: '長い内容（スマホ）',
   ...LongContent,
   globals: mobileGlobals,
 };
-export const MobileLoggedOut: Story = { ...LoggedOut, globals: mobileGlobals };
-export const MobilePlayed: Story = { ...Played, globals: mobileGlobals };
+export const MobileLoggedOut: Story = {
+  name: '未ログイン（スマホ）',
+  ...LoggedOut,
+  globals: mobileGlobals,
+};
+export const MobilePlayed: Story = {
+  name: 'プレイ済み（スマホ）',
+  ...Played,
+  globals: mobileGlobals,
+};

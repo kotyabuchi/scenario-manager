@@ -10,7 +10,7 @@ import type { Meta, StoryObj } from '@storybook/react';
  * チェッカー背景で重ねて確認できる。
  */
 const meta = {
-  title: 'Design Tokens/Colors',
+  title: 'Tokens/Colors',
   parameters: { layout: 'fullscreen' },
 } satisfies Meta;
 
@@ -84,6 +84,7 @@ const Group = ({
  * 全カラートークン（colorValues 全件）
  */
 export const Palette: Story = {
+  name: 'パレット',
   render: () => {
     const singles: [string, Leaf][] = [];
     const groups: [string, [string, Leaf][]][] = [];

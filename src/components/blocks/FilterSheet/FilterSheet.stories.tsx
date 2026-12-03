@@ -6,7 +6,7 @@ import { FilterSheet } from './FilterSheet';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Components/FilterSheet',
+  title: 'Blocks/FilterSheet',
   component: FilterSheet,
 } satisfies Meta<typeof FilterSheet>;
 
@@ -14,6 +14,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+  name: '既定',
   args: {
     activeFilterCount: 1,
     totalCount: 12,

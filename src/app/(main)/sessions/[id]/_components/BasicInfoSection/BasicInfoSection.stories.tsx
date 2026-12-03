@@ -138,6 +138,7 @@ const mockSystems = [
  * 基本表示（managerビュー、編集ボタンあり）
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     session: mockSession,
     showEditButton: true,
@@ -169,6 +170,7 @@ export const Editing: Story = {
  * participantビュー（編集ボタンなし）
  */
 export const AsParticipant: Story = {
+  name: '参加者',
   args: {
     session: mockSession,
     showEditButton: false,
@@ -180,6 +182,7 @@ export const AsParticipant: Story = {
  * シナリオ未設定の状態
  */
 export const WithoutScenario: Story = {
+  name: 'シナリオなし',
   args: {
     session: {
       ...mockSession,

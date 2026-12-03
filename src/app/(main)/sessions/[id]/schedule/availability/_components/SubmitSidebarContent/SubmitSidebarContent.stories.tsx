@@ -94,9 +94,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 export const Copied: Story = {
+  name: 'コピー済み',
   args: {
     myTimeBlocks: otherUserTimeBlocks.slice(0, 1),
   },
@@ -109,6 +110,7 @@ export const Copied: Story = {
 };
 
 export const Empty: Story = {
+  name: '空',
   args: {
     members: [],
     otherUserTimeBlocks: [],

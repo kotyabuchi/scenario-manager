@@ -60,9 +60,7 @@ const authorNewArgs = {
 } satisfies NonNullable<Story['args']>;
 
 /** 自分の投稿（NEW） - 編集・削除両方表示 */
-export const AuthorNew: Story = {
-  args: authorNewArgs,
-};
+export const AuthorNew: Story = { name: '作者・新規', args: authorNewArgs };
 
 export const DeleteConfirmation: Story = {
   name: '削除の確認',
@@ -103,6 +101,7 @@ export const DeleteError: Story = {
 
 /** 自分の投稿（TRIAGED） - 編集のみ表示 */
 export const AuthorTriaged: Story = {
+  name: '作者・確認済み',
   args: {
     feedbackId: '01JFEEDBACK0002',
     isAuthor: true,
@@ -117,6 +116,7 @@ export const AuthorTriaged: Story = {
 
 /** 自分の投稿（PLANNED以降） - 操作不可（非表示） */
 export const AuthorPlanned: Story = {
+  name: '作者・対応予定',
   args: {
     feedbackId: '01JFEEDBACK0003',
     isAuthor: true,
@@ -131,6 +131,7 @@ export const AuthorPlanned: Story = {
 
 /** 他人の投稿（非表示） */
 export const NotAuthor: Story = {
+  name: '作者以外',
   args: {
     feedbackId: '01JFEEDBACK0001',
     isAuthor: false,

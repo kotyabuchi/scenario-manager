@@ -31,6 +31,7 @@ type Story = StoryObj<typeof meta>;
  * プレイヤーとして追加されたメンバー
  */
 export const Player: Story = {
+  name: 'プレイヤー',
   args: {
     user: {
       user_id: '01HTESTUSER00000001AAA',
@@ -46,6 +47,7 @@ export const Player: Story = {
  * 観戦者として追加されたメンバー
  */
 export const Spectator: Story = {
+  name: '観戦者',
   args: {
     user: {
       user_id: '01HTESTUSER00000002BBB',

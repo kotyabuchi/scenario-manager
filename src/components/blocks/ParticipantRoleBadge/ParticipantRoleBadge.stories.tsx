@@ -3,7 +3,7 @@ import { ParticipantRoleBadge } from './ParticipantRoleBadge';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 const meta = {
-  title: 'Components/ParticipantRoleBadge',
+  title: 'Blocks/ParticipantRoleBadge',
   component: ParticipantRoleBadge,
   args: { participant: 'PLAYER' },
 } satisfies Meta<typeof ParticipantRoleBadge>;
@@ -11,9 +11,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 export const AllRoles: Story = {
+  name: 'すべての役割',
   render: () => (
     <>
       <ParticipantRoleBadge participant="host" />{' '}

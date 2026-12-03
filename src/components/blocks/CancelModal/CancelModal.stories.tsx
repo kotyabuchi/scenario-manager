@@ -18,6 +18,7 @@ type Story = StoryObj<typeof meta>;
  * セッションキャンセル（GM用）
  */
 export const CancelSession: Story = {
+  name: 'セッションの中止',
   args: {
     isOpen: true,
     type: 'cancel_session',
@@ -29,6 +30,7 @@ export const CancelSession: Story = {
  * 参加辞退（PL用）
  */
 export const WithdrawApplication: Story = {
+  name: '申請の取り消し',
   args: {
     isOpen: true,
     type: 'withdraw_application',
@@ -40,6 +42,7 @@ export const WithdrawApplication: Story = {
  * 参加者除外（GM用）
  */
 export const KickParticipant: Story = {
+  name: '参加者の除外',
   args: {
     isOpen: true,
     type: 'kick_participant',
@@ -52,6 +55,7 @@ export const KickParticipant: Story = {
  * 処理中状態
  */
 export const Submitting: Story = {
+  name: '送信中',
   args: {
     isOpen: true,
     isSubmitting: true,
@@ -64,6 +68,7 @@ export const Submitting: Story = {
  * 閉じた状態
  */
 export const Closed: Story = {
+  name: '閉じた状態',
   args: {
     isOpen: false,
   },

@@ -13,9 +13,10 @@ const meta = {
 } satisfies Meta<typeof ToolsSection>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const Empty: Story = {};
-export const Guest: Story = { args: { userRole: 'guest' } };
+export const Empty: Story = { name: '空' };
+export const Guest: Story = { name: '未参加', args: { userRole: 'guest' } };
 export const LongLink: Story = {
+  name: '長いリンク',
   args: {
     links: [
       {

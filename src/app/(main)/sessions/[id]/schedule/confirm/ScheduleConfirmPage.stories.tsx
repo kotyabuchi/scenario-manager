@@ -205,9 +205,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 export const NoCandidates: Story = {
+  name: '候補なし',
   args: {
     workspaceData: makeWorkspaceData({ withSubmissions: false }),
     recommendationGroups: [],
@@ -215,6 +216,7 @@ export const NoCandidates: Story = {
 };
 
 export const Selected: Story = {
+  name: '選択中',
   args: {
     workspaceData: makeWorkspaceData({
       selectedBlocks: [firstBlock, secondBlock],
@@ -223,10 +225,12 @@ export const Selected: Story = {
 };
 
 export const BelowMinimum: Story = {
+  name: '最少人数未満',
   args: { workspaceData: belowMinimumWorkspaceData },
 };
 
 export const OverlapError: Story = {
+  name: '重複のエラー',
   args: {
     workspaceData: belowMinimumWorkspaceData,
     recommendationGroups: [
@@ -245,6 +249,7 @@ export const OverlapError: Story = {
 };
 
 export const NotSubmitted: Story = {
+  name: '未提出',
   args: {
     workspaceData: makeWorkspaceData({ spectatorSubmitted: false }),
     recommendationGroups: [requiredUsersGroup],
@@ -252,5 +257,6 @@ export const NotSubmitted: Story = {
 };
 
 export const Mobile: Story = {
+  name: 'スマホ',
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };

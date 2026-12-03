@@ -47,10 +47,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** 未ログイン時。中央の「メニュー」からクイック操作を開ける。 */
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 /** 現在のページに応じたアクティブ表示を確認する。 */
 export const SessionsPage: Story = {
+  name: 'セッション',
   parameters: {
     nextjs: {
       appDirectory: true,
@@ -61,6 +62,7 @@ export const SessionsPage: Story = {
 
 /** ログイン時のマイページを現在地として表示する。 */
 export const MyPage: Story = {
+  name: 'マイページ',
   parameters: {
     isSignedIn: true,
     nextjs: { appDirectory: true, navigation: { pathname: '/users/u_1' } },

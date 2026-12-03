@@ -3,7 +3,7 @@ import { RecruitmentCompactRowSkeleton } from './RecruitmentCompactRowSkeleton';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Pages/Recruitments/一覧/Components/RecruitmentCompactRowSkeleton',
+  title: 'Pages/Recruitments/詳細/Components/RecruitmentCompactRowSkeleton',
   component: RecruitmentCompactRowSkeleton,
   decorators: [
     (Story) => (
@@ -17,4 +17,4 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };

@@ -24,9 +24,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Empty: Story = {};
+export const Empty: Story = { name: '空' };
 
 export const WithErrors: Story = {
+  name: 'エラーあり',
   args: {
     errors: {
       sessionName: {

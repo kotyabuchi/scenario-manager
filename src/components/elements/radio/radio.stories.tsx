@@ -21,6 +21,7 @@ type Story = StoryObj<typeof meta>;
  * デフォルト（未選択）
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     children: null,
   },
@@ -37,6 +38,7 @@ export const Default: Story = {
  * 選択済み
  */
 export const Selected: Story = {
+  name: '選択中',
   args: {
     defaultValue: 'option2',
     children: null,
@@ -54,6 +56,7 @@ export const Selected: Story = {
  * 一部無効
  */
 export const WithDisabledItem: Story = {
+  name: '無効な項目あり',
   args: {
     defaultValue: 'option1',
     children: null,
@@ -73,6 +76,7 @@ export const WithDisabledItem: Story = {
  * 全体無効
  */
 export const Disabled: Story = {
+  name: '無効',
   args: {
     defaultValue: 'option1',
     disabled: true,
@@ -91,6 +95,7 @@ export const Disabled: Story = {
  * インタラクティブ
  */
 export const Interactive: Story = {
+  name: '操作できる',
   args: {
     children: null,
   },

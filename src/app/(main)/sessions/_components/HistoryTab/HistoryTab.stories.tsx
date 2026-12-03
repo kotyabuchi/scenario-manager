@@ -38,11 +38,13 @@ const meta = {
 } satisfies Meta<typeof HistoryTab>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 export const Empty: Story = {
+  name: '空',
   args: { fetcher: async () => Response.json(empty) },
 };
 export const Loading: Story = {
+  name: '読み込み中',
   args: { fetcher: () => new Promise<Response>(() => {}) },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -52,5 +54,6 @@ export const Loading: Story = {
   },
 };
 export const Failed: Story = {
+  name: '取得失敗',
   args: { fetcher: async () => new Response(null, { status: 500 }) },
 };

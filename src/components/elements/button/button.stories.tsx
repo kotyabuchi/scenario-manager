@@ -7,7 +7,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 const { size: sizes, variant: variants, status: statuses } = button.variantMap;
 
 const meta = {
-  title: 'UI/Button',
+  title: 'Elements/Button',
   component: Button,
   tags: ['autodocs'],
   argTypes: {
@@ -43,6 +43,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+  name: '既定',
   args: {
     status: 'primary',
     variant: 'solid',
@@ -55,21 +56,25 @@ export const Default: Story = {
 };
 
 export const PrimaryOutline: Story = {
+  name: '主要・枠線',
   args: { variant: 'outline', status: 'primary' },
   render: (args) => <Button {...args}>Primary Outline</Button>,
 };
 
 export const SecondaryOutline: Story = {
+  name: '補助・枠線',
   args: { variant: 'outline', status: 'secondary' },
   render: (args) => <Button {...args}>Secondary Outline</Button>,
 };
 
 export const Text: Story = {
+  name: 'テキスト',
   args: { variant: 'text', status: 'secondary', size: 'sm' },
   render: (args) => <Button {...args}>日時を追加</Button>,
 };
 
 export const AllVariants: Story = {
+  name: 'すべてのバリエーション',
   render: () => (
     <table>
       <thead>
@@ -105,6 +110,7 @@ export const AllVariants: Story = {
 };
 
 export const Expanded: Story = {
+  name: '展開',
   args: { variant: 'subtle', status: 'secondary', 'aria-expanded': true },
   render: (args) => <Button {...args}>絞り込み</Button>,
 };

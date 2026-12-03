@@ -68,6 +68,6 @@ export const SignedIn: Story = {
   name: 'ログイン済み',
   args: { viewerId: pageStoryUser.userId },
 };
-export const Empty: Story = EmptyContent;
-export const Loading: Story = LoadingContent;
-export const Failed: Story = FailedContent;
+export const Empty: Story = { ...EmptyContent, name: '空' };
+export const Loading: Story = { ...LoadingContent, name: '読み込み中' };
+export const Failed: Story = { ...FailedContent, name: '取得失敗' };

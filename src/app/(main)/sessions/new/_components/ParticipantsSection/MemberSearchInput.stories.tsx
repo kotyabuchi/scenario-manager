@@ -30,6 +30,7 @@ type Story = StoryObj<typeof meta>;
  * 初期状態（空の検索入力）
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     excludeUserIds: [],
   },
@@ -39,6 +40,7 @@ export const Default: Story = {
  * 一部のユーザーを除外した状態
  */
 export const WithExclusions: Story = {
+  name: '除外あり',
   args: {
     excludeUserIds: ['01HTESTUSER00000001AAA', '01HTESTUSER00000002BBB'],
   },

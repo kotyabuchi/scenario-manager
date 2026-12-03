@@ -29,12 +29,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Unscheduled: Story = {
+  name: '日程未定',
   args: {
     defaultValues: { scheduleType: 'later', recruitedPlayerCount: 0 },
   },
 };
 
 export const Scheduled: Story = {
+  name: '日程あり',
   args: {
     defaultValues: {
       scheduleType: 'specify',

@@ -3,7 +3,7 @@ import { ParticipantCard, type ParticipantCardProps } from './ParticipantCard';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Components/Blocks/ParticipantCard',
+  title: 'Blocks/ParticipantCard',
   component: ParticipantCard,
   tags: ['autodocs'],
   parameters: { layout: 'centered' },
@@ -20,6 +20,7 @@ export default meta;
 type Story = StoryObj<ParticipantCardProps>;
 
 export const WithImage: Story = {
+  name: '画像あり',
   args: {
     name: 'はるか',
     image: '/storybook/avatar-haruka.jpg',
@@ -29,6 +30,7 @@ export const WithImage: Story = {
 };
 
 export const WithInitialAndDetail: Story = {
+  name: '頭文字と補足つき',
   args: {
     name: '雨宮',
     participantType: 'PLAYER',
@@ -36,6 +38,4 @@ export const WithInitialAndDetail: Story = {
   },
 };
 
-export const Vacant: Story = {
-  args: { variant: 'vacant' },
-};
+export const Vacant: Story = { name: '空席', args: { variant: 'vacant' } };

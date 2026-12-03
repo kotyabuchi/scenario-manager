@@ -27,9 +27,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 export const OwnPost: Story = {
+  name: '自分の投稿',
   args: {
     viewerId: exampleFeedback.userId,
     feedback: { ...exampleFeedback, hasVoted: true },
@@ -37,6 +38,7 @@ export const OwnPost: Story = {
 };
 
 export const LongText: Story = {
+  name: '長い文',
   args: {
     feedback: {
       ...exampleFeedback,

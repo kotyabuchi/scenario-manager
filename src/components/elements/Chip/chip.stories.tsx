@@ -7,7 +7,7 @@ import { css } from '@/styled-system/css';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta: Meta<typeof Chip> = {
-  title: 'UI/Chip',
+  title: 'Elements/Chip',
   component: Chip,
   tags: ['autodocs'],
   args: { onClick: fn() },
@@ -46,6 +46,7 @@ const chipGroup = css({
  * デフォルト
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     label: 'CoC7版',
     selected: false,
@@ -56,6 +57,7 @@ export const Default: Story = {
  * 選択状態
  */
 export const Selected: Story = {
+  name: '選択中',
   args: {
     label: 'CoC7版',
     selected: true,
@@ -66,6 +68,7 @@ export const Selected: Story = {
  * 通常・選択中・無効・削除可
  */
 export const States: Story = {
+  name: '状態',
   render: () => (
     <div className={chipGroup}>
       <Chip label="通常" />
@@ -80,6 +83,7 @@ export const States: Story = {
  * 削除可能なチップ
  */
 export const Removable: Story = {
+  name: '削除できる',
   args: {
     label: 'ホラー',
     removable: true,
@@ -90,6 +94,7 @@ export const Removable: Story = {
  * 無効状態
  */
 export const Disabled: Story = {
+  name: '無効',
   args: {
     label: '無効なチップ',
     disabled: true,
@@ -100,6 +105,7 @@ export const Disabled: Story = {
  * 選択可能なチップ一覧
  */
 export const SelectableGroup: Story = {
+  name: '選択できるグループ',
   render: () => (
     <div className={chipGroup}>
       <Chip label="ホラー" selected />
@@ -115,6 +121,7 @@ export const SelectableGroup: Story = {
  * 削除可能なチップ一覧（タグ表示）
  */
 export const RemovableGroup: Story = {
+  name: '削除できるグループ',
   render: () => (
     <div className={chipGroup}>
       <Chip label="ホラー" removable />

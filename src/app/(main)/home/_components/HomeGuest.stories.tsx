@@ -25,7 +25,7 @@ const GuestPreview = () => {
 };
 
 const meta = {
-  title: 'Pages/Home/ゲスト',
+  title: 'Pages/Home/ホーム/Components/HomeGuest',
   component: HomeGuest,
   tags: ['autodocs'],
   parameters: {
@@ -45,4 +45,4 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };

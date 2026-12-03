@@ -59,7 +59,8 @@ test('モバイルでも検索を入力・実行・リセットできる', async
     page,
     'pages-scenarios-一覧-components-scenariolistpanel--default',
   );
-  const search = page.getByRole('searchbox', { name: 'フリーワード検索' });
+  // 検索欄は補完の候補を出すため combobox になっている。
+  const search = page.getByRole('combobox', { name: 'フリーワード検索' });
   await search.fill('検索に一致しない固有語');
   await expect(search).toHaveValue('検索に一致しない固有語');
   await search.press('Enter');
@@ -74,7 +75,7 @@ test('モバイルでも検索を入力・実行・リセットできる', async
 
 test('1360pxの2ペインで左の絞り込みを重ねて開ける', async ({ page }) => {
   await page.setViewportSize({ width: 1360, height: 900 });
-  await openStory(page, 'pages-scenarios-2ペイン--without-aside');
+  await openStory(page, 'pages-scenarios-詳細--without-aside');
 
   const list = page.getByRole('region', { name: 'シナリオ一覧', exact: true });
   const detail = page.getByRole('region', {
@@ -100,7 +101,10 @@ test('1360pxの2ペインで左の絞り込みを重ねて開ける', async ({ p
   const trigger = list.getByRole('button', { name: '絞り込み', exact: true });
   await trigger.click();
   const dialog = page.getByRole('dialog', { name: '絞り込み' });
-  await expect(dialog.getByText('プレイ人数', { exact: true })).toBeVisible();
+  // 見出しの文字とスライダーの読み上げ用ラベルが同じ名前なので、スライダーで確かめる。
+  await expect(
+    dialog.getByRole('slider', { name: 'プレイ人数' }).first(),
+  ).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();

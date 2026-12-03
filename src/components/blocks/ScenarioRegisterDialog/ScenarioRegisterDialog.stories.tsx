@@ -18,6 +18,7 @@ export default meta;
 type Story = StoryObj<typeof ScenarioRegisterDialog>;
 
 export const Trigger: Story = {
+  name: '開くボタン',
   render: () => (
     <ScenarioRegisterDialog>
       <Button>シナリオを登録</Button>
@@ -46,6 +47,7 @@ export const Trigger: Story = {
 };
 
 export const Controlled: Story = {
+  name: '外部で制御',
   render: () => {
     const [open, setOpen] = useState(false);
 

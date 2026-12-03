@@ -39,6 +39,7 @@ type Story = StoryObj<typeof meta>;
  * 単体（人気バッジ）
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     scenario: baseScenario,
     badge: { label: '人気', variant: 'recruiting' },
@@ -56,6 +57,7 @@ export const Default: Story = {
  * バッジ各種（人気/新着/おすすめ/なし）。狭い画面では折り返す。
  */
 export const Badges: Story = {
+  name: 'バッジ',
   args: { scenario: baseScenario },
   render: () => (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
@@ -88,6 +90,7 @@ export const Badges: Story = {
  * 現行 vs Alt の比較（同データ）。狭い画面では縦に積まれる。
  */
 export const Comparison: Story = {
+  name: '比較',
   args: { scenario: baseScenario },
   render: () => (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24 }}>
@@ -114,6 +117,7 @@ export const Comparison: Story = {
  * Alt をグリッドで複数（実リスト想定・レスポンシブ）
  */
 export const Grid: Story = {
+  name: 'グリッド',
   args: { scenario: baseScenario },
   render: () => (
     <div

@@ -44,6 +44,7 @@ export const Discord: Story = {
 };
 
 export const Ccfolia: Story = {
+  name: 'ココフォリア',
   args: {
     link: {
       ...baseLink,
@@ -56,6 +57,7 @@ export const Ccfolia: Story = {
 };
 
 export const Other: Story = {
+  name: 'その他',
   args: {
     link: {
       ...baseLink,

@@ -13,6 +13,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const MySessions: Story = {
+  name: '自分のセッション',
   args: {
     sessions: [
       createUpcomingSession({
@@ -35,6 +36,7 @@ export const MySessions: Story = {
 };
 
 export const EmptyList: Story = {
+  name: '空の一覧',
   args: {
     sessions: [],
   },

@@ -9,7 +9,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 const { size: sizes, variant: variants, status: statuses } = button.variantMap;
 
 const meta = {
-  title: 'UI/IconButton',
+  title: 'Elements/IconButton',
   component: IconButton,
   tags: ['autodocs'],
   argTypes: {
@@ -42,6 +42,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+  name: '既定',
   args: {
     status: 'primary',
     variant: 'solid',
@@ -58,6 +59,7 @@ export const Default: Story = {
 };
 
 export const AllVariants: Story = {
+  name: 'すべてのバリエーション',
   render: () => (
     <table>
       <thead>

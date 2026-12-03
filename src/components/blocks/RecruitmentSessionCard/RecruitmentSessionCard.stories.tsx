@@ -11,7 +11,7 @@ const session = {
 };
 
 const meta = {
-  title: 'Components/RecruitmentSessionCard',
+  title: 'Blocks/RecruitmentSessionCard',
   component: RecruitmentSessionCard,
   args: {
     session,
@@ -23,13 +23,15 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 export const Full: Story = {
+  name: '満席',
   args: { session: { ...session, remainingSeatCount: 0 } },
 };
 
 export const Unscheduled: Story = {
+  name: '日程未定',
   args: { session: { ...session, scheduleDate: null } },
 };
 

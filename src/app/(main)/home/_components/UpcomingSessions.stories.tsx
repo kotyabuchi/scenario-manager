@@ -24,7 +24,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 export const Mobile: Story = {
   name: 'スマホ',
@@ -32,6 +32,7 @@ export const Mobile: Story = {
 };
 
 export const Empty: Story = {
+  name: '空',
   args: { upcoming: { sessions: [], totalCount: 0, hasMore: false } },
 };
 

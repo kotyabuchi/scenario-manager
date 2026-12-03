@@ -135,6 +135,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+  name: '既定',
   args: {
     groups: recommendationGroups,
     selectedTimeBlocks,
@@ -142,6 +143,7 @@ export const Default: Story = {
 };
 
 export const NoCandidates: Story = {
+  name: '候補なし',
   args: {
     groups: [],
     selectedTimeBlocks: [],
@@ -149,6 +151,7 @@ export const NoCandidates: Story = {
 };
 
 export const WithError: Story = {
+  name: 'エラーあり',
   args: {
     groups: recommendationGroups,
     selectedTimeBlocks,

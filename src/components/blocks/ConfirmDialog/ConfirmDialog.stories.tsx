@@ -49,6 +49,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Positive: Story = {
+  name: '進める操作',
   args: {
     tone: 'positive',
     title: '募集を締め切りますか？',
@@ -64,9 +65,7 @@ const negativeArgs = {
   confirmLabel: '拒否する',
 } as const;
 
-export const Negative: Story = {
-  args: negativeArgs,
-};
+export const Negative: Story = { name: '断る・消す操作', args: negativeArgs };
 
 const criticalArgs = {
   tone: 'critical',
@@ -78,12 +77,12 @@ const criticalArgs = {
 } as const;
 
 export const Critical: Story = {
-  name: 'Critical（未入力）',
+  name: '重大な操作（未入力）',
   args: criticalArgs,
 };
 
 export const CriticalConfirmed: Story = {
-  name: 'Critical（入力済み）',
+  name: '重大な操作（入力済み）',
   args: criticalArgs,
   play: async ({ canvasElement, userEvent }) => {
     const dialog = await within(canvasElement.ownerDocument.body).findByRole(
@@ -140,11 +139,12 @@ const sessionCancellationArgs = {
 } as const;
 
 export const CriticalWithReason: Story = {
-  name: 'Critical（理由の欄あり）',
+  name: '重大な操作（理由の欄あり）',
   args: sessionCancellationArgs,
 };
 
 export const MobileSheet: Story = {
+  name: 'シート（スマホ）',
   args: { ...sessionCancellationArgs, mobileSheet: true },
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };

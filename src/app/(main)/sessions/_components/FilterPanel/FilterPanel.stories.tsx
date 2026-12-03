@@ -15,6 +15,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+  name: '既定',
   args: {
     systems: [
       createScenarioSystem(),
@@ -35,6 +36,7 @@ export const Default: Story = {
 };
 
 export const WithSelections: Story = {
+  name: '選択あり',
   args: {
     systems: [
       createScenarioSystem(),

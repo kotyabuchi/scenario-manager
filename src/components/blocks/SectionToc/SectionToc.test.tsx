@@ -259,6 +259,48 @@ describe('SectionToc', () => {
     );
   });
 
+  it('押したリンクは、後ろの区画が帯に入っても自分でスクロールするまで現在地に残る', () => {
+    vi.useFakeTimers();
+    const intersections = mockIntersections();
+    render(
+      <>
+        <SectionToc
+          sections={[
+            { id: 'about', label: '概要' },
+            { id: 'members', label: '参加者' },
+          ]}
+        />
+        <section id="about">概要の内容</section>
+        <section id="members">参加者の内容</section>
+      </>,
+    );
+    const about = screen.getByRole('link', { name: '概要' });
+    const members = screen.getByRole('link', { name: '参加者' });
+    screen.getByText('概要の内容').scrollIntoView = vi.fn();
+    const reportBothVisible = () =>
+      act(() => {
+        intersections.mock.lastCall?.[0]([
+          { target: screen.getByText('概要の内容'), isIntersecting: true },
+          { target: screen.getByText('参加者の内容'), isIntersecting: true },
+        ]);
+        vi.runOnlyPendingTimers();
+      });
+
+    reportBothVisible();
+    expect(members).toHaveAttribute('aria-current', 'location');
+
+    // 短い区画へ移ると、すぐ下の区画も上側の帯に入る。
+    fireEvent.click(about);
+    reportBothVisible();
+    expect(about).toHaveAttribute('aria-current', 'location');
+    expect(members).not.toHaveAttribute('aria-current');
+
+    // 自分でスクロールしたら、また帯の判定に従う。
+    fireEvent.wheel(window);
+    reportBothVisible();
+    expect(members).toHaveAttribute('aria-current', 'location');
+  });
+
   it('指定のスクロール領域の末尾では、最後の区画が上側に届かなくても現在地になる', () => {
     vi.useFakeTimers();
     const intersections = mockIntersections();

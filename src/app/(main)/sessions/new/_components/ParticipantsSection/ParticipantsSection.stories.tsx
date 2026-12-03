@@ -50,9 +50,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Empty: Story = {};
+export const Empty: Story = { name: '空' };
 
 export const WithInvitations: Story = {
+  name: '招待あり',
   beforeEach: () => {
     mocked(searchUsersAction).mockResolvedValue(ok(invitedUsers));
   },

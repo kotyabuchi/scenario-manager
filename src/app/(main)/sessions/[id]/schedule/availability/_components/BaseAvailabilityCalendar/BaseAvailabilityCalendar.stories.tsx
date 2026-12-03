@@ -7,7 +7,7 @@ import { BaseAvailabilityCalendar } from './BaseAvailabilityCalendar';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Components/BaseAvailabilityCalendar',
+  title: 'Pages/Sessions/共通/Components/BaseAvailabilityCalendar',
   component: BaseAvailabilityCalendar,
   args: {
     title: 'スケジュールカレンダー',

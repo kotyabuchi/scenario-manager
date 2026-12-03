@@ -125,30 +125,32 @@ const mobile = {
 };
 
 /** 承認待ちが並び、プレイヤーの席に空きがある。 */
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 /** すべての申請を表示する。 */
 export const All: Story = {
+  name: 'すべて',
   parameters: { searchParams: '?status=all' },
 };
 
 /** プレイヤーの席が埋まっている。観戦の申請だけ承認できる。 */
 export const SeatsFull: Story = {
+  name: '満席',
   args: { summary: { ...summary, remainingSeatCount: 0 } },
 };
 
 /** 申請がまだ無い。 */
-export const Empty: Story = {
-  args: { applications: [] },
-};
+export const Empty: Story = { name: '空', args: { applications: [] } };
 
 /** 検索に一致する申請が無い。 */
 export const NoSearchResults: Story = {
+  name: '検索結果なし',
   parameters: { searchParams: '?q=存在しない名前' },
 };
 
 /** 承認に失敗し、カードにエラーが出る。 */
 export const ApproveFailed: Story = {
+  name: '承認失敗',
   beforeEach: () => {
     mocked(approveApplicationAction).mockResolvedValue(
       err(
@@ -171,10 +173,25 @@ export const ApproveFailed: Story = {
 };
 
 /** 読み込み中。 */
-export const Loading: Story = { render: () => <ApplicationsLoading /> };
+export const Loading: Story = {
+  name: '読み込み中',
+  render: () => <ApplicationsLoading />,
+};
 
-export const Mobile: Story = { ...Default, ...mobile };
-export const MobileSeatsFull: Story = { ...SeatsFull, ...mobile };
-export const MobileEmpty: Story = { ...Empty, ...mobile };
-export const MobileApproveFailed: Story = { ...ApproveFailed, ...mobile };
-export const MobileLoading: Story = { ...Loading, ...mobile };
+export const Mobile: Story = { name: 'スマホ', ...Default, ...mobile };
+export const MobileSeatsFull: Story = {
+  name: '満席（スマホ）',
+  ...SeatsFull,
+  ...mobile,
+};
+export const MobileEmpty: Story = { name: '空（スマホ）', ...Empty, ...mobile };
+export const MobileApproveFailed: Story = {
+  name: '承認失敗（スマホ）',
+  ...ApproveFailed,
+  ...mobile,
+};
+export const MobileLoading: Story = {
+  name: '読み込み中（スマホ）',
+  ...Loading,
+  ...mobile,
+};

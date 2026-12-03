@@ -8,7 +8,7 @@ import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Components/MiniCalendar',
+  title: 'Blocks/MiniCalendar',
   component: MiniCalendar,
   tags: ['autodocs'],
   parameters: {
@@ -35,6 +35,7 @@ type Story = StoryObj<typeof meta>;
 
 /** 開催日程のあるカレンダー */
 export const Default: Story = {
+  name: '既定',
   args: {
     onPreviousMonth: fn(),
     onNextMonth: fn(),
@@ -59,6 +60,7 @@ export const NextMonth: Story = {
 
 /** 開催日程のないカレンダー */
 export const Empty: Story = {
+  name: '空',
   args: {
     markedDates: [],
   },

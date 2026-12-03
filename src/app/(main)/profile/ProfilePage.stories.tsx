@@ -51,11 +51,11 @@ const editNickname: NonNullable<Story['play']> = async ({
   await expect(await canvas.findByText('未保存の変更があります')).toBeVisible();
 };
 
-export const Default: Story = { name: '既定・PC' };
-export const DefaultMobile: Story = { name: '既定・スマホ', globals: mobile };
+export const Default: Story = { name: '既定' };
+export const DefaultMobile: Story = { name: 'スマホ', globals: mobile };
 
 export const Invalid: Story = {
-  name: '入力エラー・PC',
+  name: '入力エラー',
   play: async ({ canvas, userEvent }) => {
     await userEvent.clear(canvas.getByRole('textbox', { name: /表示名/ }));
     await expect(
@@ -65,19 +65,19 @@ export const Invalid: Story = {
 };
 export const InvalidMobile: Story = {
   ...Invalid,
-  name: '入力エラー・スマホ',
+  name: '入力エラー（スマホ）',
   globals: mobile,
 };
 
-export const Unsaved: Story = { name: '未保存・PC', play: editNickname };
+export const Unsaved: Story = { name: '未保存', play: editNickname };
 export const UnsavedMobile: Story = {
   ...Unsaved,
-  name: '未保存・スマホ',
+  name: '未保存（スマホ）',
   globals: mobile,
 };
 
 export const Pending: Story = {
-  name: '送信中・PC',
+  name: '送信中',
   beforeEach: () => {
     const response =
       Promise.withResolvers<Awaited<ReturnType<typeof updateProfile>>>();
@@ -95,13 +95,13 @@ export const Pending: Story = {
 };
 export const PendingMobile: Story = {
   ...Pending,
-  name: '送信中・スマホ',
+  name: '送信中（スマホ）',
   globals: mobile,
 };
 
 const saveError = 'このユーザーIDは既に使用されています';
 export const Failed: Story = {
-  name: '更新失敗・PC',
+  name: '更新失敗',
   beforeEach: () => {
     mocked(updateProfile).mockResolvedValue(err({ message: saveError }));
   },
@@ -118,16 +118,16 @@ export const Failed: Story = {
 };
 export const FailedMobile: Story = {
   ...Failed,
-  name: '更新失敗・スマホ',
+  name: '更新失敗（スマホ）',
   globals: mobile,
 };
 
 export const Loading: Story = {
-  name: '読み込み中・PC',
+  name: '読み込み中',
   render: () => <ProfileLoading />,
 };
 export const LoadingMobile: Story = {
   ...Loading,
-  name: '読み込み中・スマホ',
+  name: '読み込み中（スマホ）',
   globals: mobile,
 };

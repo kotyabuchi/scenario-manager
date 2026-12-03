@@ -153,11 +153,13 @@ const meta = {
 } satisfies Meta<typeof SessionsBrowse>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 export const Mobile: Story = {
+  name: 'スマホ',
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };
 export const DetailOpen: Story = {
+  name: '詳細を開いた状態',
   args: {
     fetcher: async (input) => {
       const { searchParams } = new URL(String(input), 'http://storybook.local');
@@ -187,6 +189,7 @@ export const DetailOpen: Story = {
   },
 };
 export const Empty: Story = {
+  name: '空',
   args: {
     fetcher: async (input) => {
       const { pathname, searchParams } = new URL(
@@ -202,6 +205,7 @@ export const Empty: Story = {
   },
 };
 export const Loading: Story = {
+  name: '読み込み中',
   args: { fetcher: () => new Promise<Response>(() => {}) },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -211,6 +215,7 @@ export const Loading: Story = {
   },
 };
 export const Failed: Story = {
+  name: '取得失敗',
   args: {
     fetcher: async (input) => {
       const { searchParams } = new URL(String(input), 'http://storybook.local');
@@ -220,10 +225,29 @@ export const Failed: Story = {
     },
   },
 };
-export const Guest: Story = { parameters: { isGuest: true } };
+export const Guest: Story = {
+  name: '未ログイン',
+  parameters: { isGuest: true },
+};
 
 const mobile = { viewport: { value: 'smartphone390', isRotated: false } };
-export const MobileEmpty: Story = { ...Empty, globals: mobile };
-export const MobileLoading: Story = { ...Loading, globals: mobile };
-export const MobileFailed: Story = { ...Failed, globals: mobile };
-export const MobileGuest: Story = { ...Guest, globals: mobile };
+export const MobileEmpty: Story = {
+  name: '空（スマホ）',
+  ...Empty,
+  globals: mobile,
+};
+export const MobileLoading: Story = {
+  name: '読み込み中（スマホ）',
+  ...Loading,
+  globals: mobile,
+};
+export const MobileFailed: Story = {
+  name: '取得失敗（スマホ）',
+  ...Failed,
+  globals: mobile,
+};
+export const MobileGuest: Story = {
+  name: '未ログイン（スマホ）',
+  ...Guest,
+  globals: mobile,
+};

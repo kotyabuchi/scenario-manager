@@ -34,7 +34,7 @@ type Story = StoryObj<typeof meta>;
 /**
  * 初期状態（メッセージなし）
  */
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 /**
  * 複数メッセージが表示された状態
@@ -75,6 +75,7 @@ const WithMessagesWrapper = () => {
 };
 
 export const WithMessages: Story = {
+  name: 'メッセージあり',
   render: () => <WithMessagesWrapper />,
 };
 
@@ -147,5 +148,6 @@ const InteractiveWrapper = () => {
 };
 
 export const Interactive: Story = {
+  name: '操作できる',
   render: () => <InteractiveWrapper />,
 };

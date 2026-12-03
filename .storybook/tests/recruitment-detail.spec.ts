@@ -9,6 +9,11 @@ const openStory = async (page: Page, id: string) => {
     timeout: 30_000,
   });
   await expect(page.locator('.sb-errordisplay')).toBeHidden();
+  // storybook dev のときだけ出る Agentation のツールバーが、スマホ幅で
+  // シート下端のボタンに重なるので隠す（storybook build には出ない）。
+  await page.addStyleTag({
+    content: '[data-feedback-toolbar] { display: none !important; }',
+  });
 };
 
 for (const { width, height, opensSheet } of [
@@ -90,8 +95,11 @@ for (const { width, height, opensSheet } of [
       exact: true,
     });
     await expect(card.getByText('募集中', { exact: true })).toBeVisible();
-    await expect(card.getByText('GM', { exact: true })).toBeVisible();
-    await expect(card.getByText('GM太郎', { exact: true })).toBeVisible();
+    // 人の欄は GM ではなく作成者を出す（「作成者」は読み上げ専用の文字）。
+    await expect(
+      card.getByText('作成者 しおり', { exact: true }),
+    ).toBeVisible();
+    await expect(card.getByText('GM', { exact: true })).toHaveCount(0);
     await expect(card).toContainText('3〜4時間');
     await expect(card).toContainText('残り1席');
     await expect(detailLink).toHaveAttribute('href', /^\/recruitments\//);
@@ -252,10 +260,23 @@ for (const width of [390, 1920]) {
       .getByRole('link', { name: '参加者' });
     await participants.scrollIntoViewIfNeeded();
     const pageTop = await page.evaluate(() => window.scrollY);
-    const detailTop = await detailViewport.evaluate(
-      (element) => element.scrollTop,
-    );
     await participants.click();
+
+    // 押した区画が、スクロール余白を残して表示領域の先頭に来る。
+    // 見出しには人数が続くので、名前は前方一致で取る。
+    const members = detail.getByRole('region', { name: /^参加者/ });
+    const offsetFromTop = () =>
+      members.evaluate((element, isPane) => {
+        const root = isPane ? element.closest('[data-can-scroll-down]') : null;
+        const rootTop = root?.getBoundingClientRect().top ?? 0;
+        const margin = Number.parseFloat(
+          getComputedStyle(element).scrollMarginTop,
+        );
+        return element.getBoundingClientRect().top - rootTop - margin;
+      }, width === 1920);
+    await expect
+      .poll(async () => Math.abs(await offsetFromTop()))
+      .toBeLessThan(2);
 
     if (width === 1920) {
       const listViewport = page
@@ -264,14 +285,12 @@ for (const width of [390, 1920]) {
           '[data-browse-panel="compact"] > div > [data-can-scroll-down]',
         );
       await expect(listViewport).toHaveCSS('overflow-y', 'auto');
-      await expect
-        .poll(() => detailViewport.evaluate((element) => element.scrollTop))
-        .toBeGreaterThan(detailTop);
+      // 広い画面は詳細ペインの中だけが動き、ページは動かない。
+      await expect(detailViewport).toHaveCSS('overflow-y', 'auto');
       expect(await page.evaluate(() => window.scrollY)).toBe(pageTop);
     } else {
-      await expect
-        .poll(() => page.evaluate(() => window.scrollY))
-        .toBeGreaterThan(pageTop);
+      // 狭い画面はページ全体が動き、詳細ペインは動かない。
+      expect(await page.evaluate(() => window.scrollY)).not.toBe(pageTop);
       await expect(detailViewport).toHaveJSProperty('scrollTop', 0);
     }
     await expect(participants).toHaveAttribute('aria-current', 'location');

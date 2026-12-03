@@ -25,6 +25,7 @@ type Story = StoryObj<typeof meta>;
  * プレイ人数・プレイ時間が範囲指定のシナリオ
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     scenario: scenarioFixture,
   },
@@ -34,6 +35,7 @@ export const Default: Story = {
  * プレイ人数が固定のシナリオ
  */
 export const FixedPlayers: Story = {
+  name: '人数固定',
   args: {
     scenario: {
       scenarioId: '01HTESTSCENARIO002BBBB',
@@ -55,6 +57,7 @@ export const FixedPlayers: Story = {
  * プレイ人数・プレイ時間が未設定のシナリオ
  */
 export const Unset: Story = {
+  name: '未設定',
   args: {
     scenario: {
       scenarioId: '01HTESTSCENARIO003CCCC',

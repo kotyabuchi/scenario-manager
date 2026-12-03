@@ -3,7 +3,7 @@ import { PageHeader } from './PageHeader';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Components/PageHeader',
+  title: 'Blocks/PageHeader',
   component: PageHeader,
   tags: ['autodocs'],
   args: {
@@ -16,9 +16,10 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 export const WithBackLabel: Story = {
+  name: '戻るラベルつき',
   args: {
     backLabel: '深海卓 第2回',
     title: '日程を確定する',
@@ -26,6 +27,7 @@ export const WithBackLabel: Story = {
 };
 
 export const WithBackLabelAndDescription: Story = {
+  name: '戻るラベルと説明つき',
   args: {
     backLabel: '深海卓 第2回',
     title: 'スケジュールの提出',

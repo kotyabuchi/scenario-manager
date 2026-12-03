@@ -5,7 +5,7 @@ import { SkeletonStatus } from '@/components/elements/skeleton';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Components/Blocks/ReviewCardSkeleton',
+  title: 'Blocks/ReviewCardSkeleton',
   component: ReviewCardSkeleton,
   decorators: [
     (Story) => (
@@ -19,5 +19,5 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Scenario: Story = { args: { showAuthor: true } };
-export const Profile: Story = {};
+export const Scenario: Story = { name: 'シナリオ', args: { showAuthor: true } };
+export const Profile: Story = { name: 'プロフィール' };

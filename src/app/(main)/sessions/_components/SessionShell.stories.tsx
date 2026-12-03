@@ -23,8 +23,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const ListOnly: Story = {};
+export const ListOnly: Story = { name: '一覧のみ' };
 export const DetailOpen: Story = {
+  name: '詳細を開いた状態',
   args: { children: <h1>星降る夜の約束</h1> },
   parameters: {
     nextjs: {

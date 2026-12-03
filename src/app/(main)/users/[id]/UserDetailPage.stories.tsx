@@ -52,24 +52,24 @@ type Story = StoryObj<typeof meta>;
 
 const mobile = { viewport: { value: 'smartphone390', isRotated: false } };
 
-export const OwnProfile: Story = { name: '本人・PC' };
+export const OwnProfile: Story = { name: '本人' };
 export const OwnProfileMobile: Story = {
-  name: '本人・スマホ',
+  name: '本人（スマホ）',
   globals: mobile,
 };
 
 export const OtherProfile: Story = {
-  name: '他人・PC',
+  name: '他人',
   args: { viewModel: otherUserViewModel },
 };
 export const OtherProfileMobile: Story = {
   ...OtherProfile,
-  name: '他人・スマホ',
+  name: '他人（スマホ）',
   globals: mobile,
 };
 
 export const Empty: Story = {
-  name: '空・PC',
+  name: '空',
   args: { viewModel: emptyUserViewModel },
   parameters: {
     nextjs: {
@@ -79,28 +79,28 @@ export const Empty: Story = {
 };
 export const EmptyMobile: Story = {
   ...Empty,
-  name: '空・スマホ',
+  name: '空（スマホ）',
   globals: mobile,
 };
 
 export const Loading: Story = {
-  name: '読み込み中・PC',
+  name: '読み込み中',
   render: () => <UserProfileLoading />,
 };
 export const LoadingMobile: Story = {
   ...Loading,
-  name: '読み込み中・スマホ',
+  name: '読み込み中（スマホ）',
   globals: mobile,
 };
 
 const loadError = new Error('公開プロフィールの取得に失敗しました');
 const reset = fn();
 export const LoadError: Story = {
-  name: 'エラー・PC',
+  name: 'エラー',
   render: () => <UserDetailError error={loadError} reset={reset} />,
 };
 export const LoadErrorMobile: Story = {
   ...LoadError,
-  name: 'エラー・スマホ',
+  name: 'エラー（スマホ）',
   globals: mobile,
 };

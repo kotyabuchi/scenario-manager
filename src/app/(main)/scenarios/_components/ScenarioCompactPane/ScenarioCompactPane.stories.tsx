@@ -49,7 +49,7 @@ const Preview = ({
 };
 
 const meta = {
-  title: 'Pages/Scenarios/一覧/Components/ScenarioCompactPane',
+  title: 'Pages/Scenarios/詳細/Components/ScenarioCompactPane',
   component: Preview,
   parameters: { layout: 'fullscreen', nextjs: { appDirectory: true } },
   decorators: [
@@ -72,10 +72,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** 詳細を開いている行が選択中（aria-current＋斜線） */
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 /** 適用中の条件がある状態。チップから条件を外せる */
 export const WithActiveFilters: Story = {
+  name: '条件あり',
   parameters: {
     searchParams:
       '?systems=coc7,emo&minPlayer=2&maxPlayer=4&minPlaytime=3&author=海&is=fav&unmatched=tags%3A未登録',
@@ -85,16 +86,21 @@ export const WithActiveFilters: Story = {
 
 /** 絞り込みパネルを重ねて開いた状態 */
 export const FilterOpen: Story = {
+  name: '絞り込みを開いた状態',
   parameters: { searchParams: '?systems=coc7' },
   args: { defaultFilterOpen: true },
 };
 
 export const WithExclusions: Story = {
+  name: '除外あり',
   parameters: {
     searchParams: '?notTags=horror&notIs=fav&notAuthor=山田&notQ=霧',
   },
 };
 
-export const WithLoadMore: Story = { args: { paginated: true } };
-export const Loading: Story = { args: { isLoading: true } };
-export const Empty: Story = { args: { items: [] } };
+export const WithLoadMore: Story = {
+  name: 'もっと見るあり',
+  args: { paginated: true },
+};
+export const Loading: Story = { name: '読み込み中', args: { isLoading: true } };
+export const Empty: Story = { name: '空', args: { items: [] } };

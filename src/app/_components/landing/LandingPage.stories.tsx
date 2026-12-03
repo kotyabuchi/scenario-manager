@@ -27,19 +27,23 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Guest: Story = {
+  name: '未ログイン',
   args: { isAuthenticated: false },
 };
 
 export const LoggedIn: Story = {
+  name: 'ログイン済み',
   args: { isAuthenticated: true },
 };
 
 export const GuestMobile: Story = {
+  name: '未ログイン（スマホ）',
   ...Guest,
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };
 
 export const LoggedInMobile: Story = {
+  name: 'ログイン済み（スマホ）',
   ...LoggedIn,
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };

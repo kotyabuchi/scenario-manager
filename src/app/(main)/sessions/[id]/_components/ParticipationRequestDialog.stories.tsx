@@ -7,7 +7,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 // --- Meta ---
 
 const meta = {
-  title: 'Pages/Sessions/詳細/Components/ダイアログ/ParticipationRequestDialog',
+  title: 'Pages/Sessions/詳細/Components/ParticipationRequestDialog',
   component: ParticipationRequestDialog,
   tags: ['autodocs'],
   parameters: {
@@ -28,6 +28,7 @@ type Story = StoryObj<typeof meta>;
  * デフォルト表示。GM未設定のセッションで、KEEPER/PLAYER/SPECTATOR の3択が表示される。
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     sessionId: '01HSESSION0000000000000001',
     sessionName: '深淵の呼び声 - 第1回セッション',
@@ -44,6 +45,7 @@ export const Default: Story = {
  * GM設定済みの場合。KEEPER選択肢が非表示になり、PLAYER/SPECTATOR の2択のみ。
  */
 export const WithKeeper: Story = {
+  name: 'GMあり',
   args: {
     sessionId: '01HSESSION0000000000000001',
     sessionName: '深淵の呼び声 - 第1回セッション',
@@ -60,6 +62,7 @@ export const WithKeeper: Story = {
  * シナリオ名なしの表示。シナリオに紐付かないセッションの申請ダイアログ。
  */
 export const WithoutScenario: Story = {
+  name: 'シナリオなし',
   args: {
     sessionId: '01HSESSION0000000000000002',
     sessionName: 'フリーセッション - 第3回',
@@ -76,6 +79,7 @@ export const WithoutScenario: Story = {
  * 日程調整中の表示。
  */
 export const ScheduleAdjusting: Story = {
+  name: '日程調整中',
   args: {
     sessionId: '01HSESSION0000000000000003',
     sessionName: '狂気山脈セッション',
@@ -92,6 +96,7 @@ export const ScheduleAdjusting: Story = {
  * ダイアログが閉じた状態。
  */
 export const Closed: Story = {
+  name: '閉じた状態',
   args: {
     sessionId: '01HSESSION0000000000000001',
     sessionName: '深淵の呼び声 - 第1回セッション',

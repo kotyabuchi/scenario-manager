@@ -16,5 +16,5 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
-export const Selected: Story = { args: { isSelected: true } };
+export const Default: Story = { name: '既定' };
+export const Selected: Story = { name: '選択中', args: { isSelected: true } };

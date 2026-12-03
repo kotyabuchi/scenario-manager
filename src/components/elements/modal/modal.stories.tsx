@@ -15,7 +15,7 @@ type StoryArgs = ComponentProps<typeof Modal> & {
 };
 
 const meta = {
-  title: 'UI/Modal',
+  title: 'Elements/Modal',
   component: Modal,
   tags: ['autodocs'],
   args: {
@@ -52,6 +52,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+  name: '既定',
   args: {
     renderFooter: (onClose) => (
       <>
@@ -65,6 +66,7 @@ export const Default: Story = {
 };
 
 export const Help: Story = {
+  name: 'ヘルプ',
   args: {
     title: '検索の書き方',
     size: 'md',
@@ -78,6 +80,7 @@ export const Help: Story = {
 };
 
 export const WithAlert: Story = {
+  name: '警告つき',
   args: {
     ...Default.args,
     alert: 'シナリオ名を保存できませんでした。もう一度お試しください。',
@@ -87,6 +90,7 @@ export const WithAlert: Story = {
 const sections = Array.from({ length: 24 }, (_, index) => `第${index + 1}条`);
 
 export const LongContent: Story = {
+  name: '長い内容',
   args: {
     title: '利用規約',
     children: sections.map((section) => (
@@ -105,6 +109,7 @@ export const LongContent: Story = {
 };
 
 export const MobileSheet: Story = {
+  name: 'シート（スマホ）',
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
   args: {
     ...Default.args,

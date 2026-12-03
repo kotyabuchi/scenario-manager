@@ -5,7 +5,7 @@ import { CompleteSessionDialog } from './CompleteSessionDialog';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Pages/Sessions/詳細/Components/ダイアログ/CompleteSessionDialog',
+  title: 'Pages/Sessions/詳細/Components/CompleteSessionDialog',
   component: CompleteSessionDialog,
   tags: ['autodocs'],
   parameters: {
@@ -24,6 +24,7 @@ type Story = StoryObj<typeof meta>;
  * デフォルト表示。シナリオ情報カード + チェックリスト + GMメモフォーム。
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     sessionId: '01HSESSION0000000000000001',
     expectedUpdatedAt: '2026-01-15T10:00:00.000Z',
@@ -38,6 +39,7 @@ export const Default: Story = {
  * 日程未定の場合。scheduleLabel に「日程未定」が表示される。
  */
 export const WithoutSchedule: Story = {
+  name: '日程なし',
   args: {
     sessionId: '01HSESSION0000000000000002',
     expectedUpdatedAt: '2026-01-15T10:00:00.000Z',
@@ -52,6 +54,7 @@ export const WithoutSchedule: Story = {
  * サクセス画面。完了後のチェックマーク + レビュー誘導。
  */
 export const SuccessView: Story = {
+  name: '完了の表示',
   args: {
     sessionId: '01HSESSION0000000000000003',
     expectedUpdatedAt: '2026-01-15T10:00:00.000Z',

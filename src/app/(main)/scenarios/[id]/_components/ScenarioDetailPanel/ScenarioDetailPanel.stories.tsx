@@ -44,18 +44,21 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 export const NarrowPane: Story = {
+  name: '狭いペイン',
   globals: { viewport: { value: 'panelNarrow', isRotated: false } },
 };
 
 export const OpenedInApp: Story = {
+  name: 'アプリ内で開いた状態',
   parameters: { openedInApp: true },
 };
 
 /** 320px幅で目次と主要アクションを確認する。 */
 export const MobilePage: Story = {
+  name: 'ページ全体（スマホ）',
   parameters: {
     viewport: {
       options: {
@@ -70,13 +73,26 @@ export const MobilePage: Story = {
   globals: { viewport: { value: 'smallMobile', isRotated: false } },
 };
 
-export const NoImage: Story = { args: detailStoryVariants.noImage };
-export const NoReviews: Story = { args: detailStoryVariants.noReviews };
-export const NoSessions: Story = { args: detailStoryVariants.noSessions };
-export const Played: Story = { args: detailStoryVariants.played };
+export const NoImage: Story = {
+  name: '画像なし',
+  args: detailStoryVariants.noImage,
+};
+export const NoReviews: Story = {
+  name: 'レビューなし',
+  args: detailStoryVariants.noReviews,
+};
+export const NoSessions: Story = {
+  name: 'セッションなし',
+  args: detailStoryVariants.noSessions,
+};
+export const Played: Story = {
+  name: 'プレイ済み',
+  args: detailStoryVariants.played,
+};
 
 /** 未ログイン時にお気に入りを押すと認証案内を表示する。 */
 export const LoggedOut: Story = {
+  name: '未ログイン',
   args: detailStoryVariants.loggedOut,
   decorators: [
     (Story) => {
@@ -97,11 +113,13 @@ export const LoggedOut: Story = {
 };
 
 export const Favorite: Story = {
+  name: 'お気に入り済み',
   args: { isFavorite: true },
 };
 
 /** クリック直後の楽観表示と処理中の再操作防止を確認する。 */
 export const FavoritePending: Story = {
+  name: 'お気に入りの保存中',
   args: {
     onToggleFavorite: async () => {
       const responseDelayMs = 3000;
@@ -119,6 +137,7 @@ export const FavoritePending: Story = {
 
 /** お気に入りを押すと通信失敗を再現し、元の状態への復帰と再試行を確認できる。 */
 export const FavoriteFailure: Story = {
+  name: 'お気に入りの保存失敗',
   args: {
     onToggleFavorite: async () => {
       const responseDelayMs = 500;
@@ -129,6 +148,7 @@ export const FavoriteFailure: Story = {
 };
 
 export const PlayedEmpty: Story = {
+  name: 'プレイ済み・空',
   args: {
     ...detailStoryVariants.noReviews,
     ...detailStoryVariants.noSessions,
@@ -138,6 +158,7 @@ export const PlayedEmpty: Story = {
 };
 
 export const Minimal: Story = {
+  name: '最小限',
   args: {
     ...detailStoryVariants.noReviews,
     ...detailStoryVariants.noSessions,
@@ -154,12 +175,14 @@ export const Minimal: Story = {
 };
 
 export const LongContent: Story = {
+  name: '長い内容',
   ...NarrowPane,
   args: detailStoryVariants.longContent,
 };
 
 /** 改行機会のない英数字・URLを狭い画面で確認する。 */
 export const LongUnbrokenContent: Story = {
+  name: '空白のない長文',
   ...MobilePage,
   args: {
     scenario: {
