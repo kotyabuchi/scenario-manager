@@ -6,7 +6,6 @@ import { isNil } from 'ramda';
 
 import { SessionLoadMore } from '../../../sessions/_components/SessionLoadMore/SessionLoadMore';
 import { SessionPagePanel } from '../../../sessions/_components/SessionPagePanel';
-import { RecruitmentCard } from '../RecruitmentCard';
 import { RecruitmentCompactList } from '../RecruitmentCompactList';
 import { RECRUITMENT_SORT_LABELS } from '../RecruitmentCompactList/filterSummary';
 import {
@@ -20,6 +19,7 @@ import { RECRUITMENT_PAGE_HEADING } from './recruitmentPageHeading';
 import * as styles from './styles';
 import { useRecruitmentBrowse } from './useRecruitmentBrowse';
 
+import { RecruitmentSessionCard } from '@/components/blocks/RecruitmentSessionCard';
 import { SearchQueryLengthAlert } from '@/components/blocks/SearchQueryLengthAlert';
 import { Button } from '@/components/elements/button/button';
 import { Card } from '@/components/elements/card/card';
@@ -205,9 +205,10 @@ export const RecruitmentBrowse = ({
               {sessions.map((session) => {
                 const detailPath = `/recruitments/${session.gameSessionId}`;
                 return (
-                  <RecruitmentCard
+                  <RecruitmentSessionCard
                     key={session.gameSessionId}
                     session={session}
+                    heading="h2"
                     href={`${detailPath}${listQuery}` as Route}
                   />
                 );

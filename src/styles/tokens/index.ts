@@ -8,6 +8,7 @@ import { easings } from './easing';
 import { fontSizes } from './fontSizes';
 import { fonts } from './fonts';
 import { letterSpacings } from './letterSpacings';
+import { lineHeights } from './lineHeights';
 import { radii } from './radii';
 import { sizes } from './sizes';
 import { spacing } from './spacing';
@@ -22,6 +23,7 @@ export const tokens = defineTokens({
   fonts,
   fontSizes,
   letterSpacings,
+  lineHeights,
   radii,
   sizes,
   spacing,

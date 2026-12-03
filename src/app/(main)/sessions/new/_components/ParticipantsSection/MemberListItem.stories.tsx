@@ -17,9 +17,9 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div style={{ width: '480px' }}>
+      <ul>
         <Story />
-      </div>
+      </ul>
     ),
   ],
 } satisfies Meta<typeof MemberListItem>;

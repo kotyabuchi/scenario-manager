@@ -1,154 +1,99 @@
-import * as formStyles from './_components/styles';
+import * as sectionStyles from './_components/styles';
+import { creationSections } from './creationSections';
 import * as styles from './styles';
 
-import { PageHeaderSkeleton } from '@/components/blocks/PageHeader/PageHeaderSkeleton';
-import { formField_container } from '@/components/elements/form-field/styles';
+import { SessionCardSkeleton } from '@/components/blocks/SessionCard';
+import { ScrollArea } from '@/components/elements/scroll-area';
 import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
 
 export default function NewSessionLoading() {
   return (
-    <SkeletonStatus label="セッション作成を読み込み中">
-      <div className={styles.pageContainer}>
-        <PageHeaderSkeleton />
+    <SkeletonStatus
+      label="セッション作成を読み込み中"
+      className={styles.creationShell}
+    >
+      <div className={styles.creationGrid}>
+        <div className={styles.creationSidebar}>
+          <Skeleton width={100} height={20} withA11y={false} />
+          <Skeleton width={152} height={24} withA11y={false} />
+          <div className={styles.creationToc}>
+            <div className={styles.creationSections}>
+              {Object.values(creationSections).map(({ id }) => (
+                <Skeleton key={id} width="85%" height={20} withA11y={false} />
+              ))}
+            </div>
+          </div>
+          <div className={styles.creationHint}>
+            <Skeleton width="85%" height={20} withA11y={false} />
+            <Skeleton lines={3} withA11y={false} />
+          </div>
+        </div>
 
-        <div className={styles.mainContent}>
-          <div className={formStyles.form_card}>
-            <div className={formStyles.form_body}>
-              <section className={formStyles.form_section}>
-                <div className={formStyles.form_sectionHeader}>
-                  <Skeleton
-                    variant="rectangle"
-                    width={20}
-                    height={20}
-                    withA11y={false}
-                  />
+        <div className={styles.creationWorkspaceSurface}>
+          <div className={styles.creationWorkspace}>
+            <ScrollArea
+              className={styles.creationScrollArea}
+              viewportClassName={styles.creationScrollViewport}
+              scrollbar="hidden"
+            >
+              <div className={styles.creationSections}>
+                <div className={sectionStyles.section}>
                   <Skeleton width={72} height={20} withA11y={false} />
-                </div>
-                <div className={formField_container}>
                   <Skeleton width={92} withA11y={false} />
-                  <Skeleton variant="rectangle" height={44} withA11y={false} />
-                </div>
-                <div className={formField_container}>
+                  <Skeleton variant="rectangle" height={48} withA11y={false} />
                   <Skeleton width={64} withA11y={false} />
                   <Skeleton variant="rectangle" height={112} withA11y={false} />
                 </div>
-              </section>
-
-              <section className={formStyles.form_section}>
-                <div className={formStyles.form_sectionHeader}>
-                  <Skeleton
-                    variant="rectangle"
-                    width={20}
-                    height={20}
-                    withA11y={false}
-                  />
-                  <Skeleton width={56} height={20} withA11y={false} />
-                </div>
-                <div className={formStyles.form_optionRow}>
-                  <div className={formStyles.form_optionText}>
-                    <Skeleton width={92} withA11y={false} />
-                    <Skeleton width={132} height={12} withA11y={false} />
-                  </div>
-                  <Skeleton
-                    variant="rectangle"
-                    width={140}
-                    height={40}
-                    withA11y={false}
-                  />
-                </div>
-                <Skeleton variant="rectangle" height={40} withA11y={false} />
-                <div className={formStyles.form_membersEmpty}>
-                  <Skeleton
-                    width={192}
-                    className={styles.skeletonCenteredLine}
-                    withA11y={false}
-                  />
-                </div>
-              </section>
-
-              <section className={formStyles.form_section}>
-                <div className={formStyles.form_sectionHeader}>
-                  <Skeleton
-                    variant="rectangle"
-                    width={20}
-                    height={20}
-                    withA11y={false}
-                  />
+                <div className={sectionStyles.section}>
                   <Skeleton width={72} height={20} withA11y={false} />
+                  <Skeleton variant="rectangle" height={72} withA11y={false} />
                 </div>
-                <div className={formStyles.scenario_emptyState}>
-                  <Skeleton width="65%" withA11y={false} />
-                  <Skeleton width="72%" height={12} withA11y={false} />
-                  <Skeleton
-                    variant="rectangle"
-                    width={148}
-                    height={40}
-                    withA11y={false}
-                  />
-                </div>
-              </section>
-
-              <section className={formStyles.form_section}>
-                <div className={formStyles.form_sectionHeader}>
-                  <Skeleton
-                    variant="rectangle"
-                    width={20}
-                    height={20}
-                    withA11y={false}
-                  />
+                <div className={sectionStyles.section}>
                   <Skeleton width={56} height={20} withA11y={false} />
+                  <Skeleton width={124} withA11y={false} />
+                  <div className={styles.creationSkeletonRoles}>
+                    {['keeper', 'player', 'spectator'].map((role) => (
+                      <Skeleton
+                        key={role}
+                        variant="rectangle"
+                        height={60}
+                        withA11y={false}
+                      />
+                    ))}
+                  </div>
+                  <Skeleton width={108} withA11y={false} />
+                  <Skeleton variant="rectangle" height={48} withA11y={false} />
                 </div>
-                <div className={formStyles.form_miscGrid}>
-                  <div className={formStyles.form_miscSpan}>
-                    <div className={formStyles.form_optionRow}>
-                      <div className={formStyles.form_optionText}>
-                        <Skeleton width={72} withA11y={false} />
-                        <Skeleton width={160} height={12} withA11y={false} />
-                      </div>
-                      <Skeleton width={40} height={22} withA11y={false} />
-                    </div>
-                  </div>
-                  <div className={formField_container}>
-                    <Skeleton width={80} withA11y={false} />
-                    <Skeleton
-                      variant="rectangle"
-                      height={44}
-                      withA11y={false}
-                    />
-                  </div>
-                  <div className={formField_container}>
-                    <Skeleton width={96} withA11y={false} />
-                    <Skeleton
-                      variant="rectangle"
-                      height={44}
-                      withA11y={false}
-                    />
-                  </div>
+                <div className={sectionStyles.section}>
+                  <Skeleton width={160} height={20} withA11y={false} />
+                  <Skeleton variant="rectangle" height={64} withA11y={false} />
+                  <Skeleton variant="rectangle" height={48} withA11y={false} />
+                  <Skeleton variant="rectangle" height={64} withA11y={false} />
+                  <Skeleton variant="rectangle" height={64} withA11y={false} />
                 </div>
-                <div className={formStyles.form_optionCard}>
-                  <div className={formStyles.form_optionRow}>
-                    <div className={formStyles.form_optionText}>
-                      <Skeleton width={80} withA11y={false} />
-                      <Skeleton width={128} height={12} withA11y={false} />
-                    </div>
-                    <Skeleton width={40} height={22} withA11y={false} />
-                  </div>
-                  <hr className={formStyles.form_optionDivider} />
-                  <div className={formStyles.form_optionRow}>
-                    <Skeleton width={64} withA11y={false} />
-                    <Skeleton width={40} height={22} withA11y={false} />
-                  </div>
-                </div>
-              </section>
-
-              <div className={formStyles.form_submitArea}>
-                <Skeleton
-                  variant="rectangle"
-                  width={160}
-                  height={40}
-                  withA11y={false}
-                />
               </div>
+            </ScrollArea>
+            <div className={styles.creationSubmitBar}>
+              <div className={styles.creationSubmitNote}>
+                <Skeleton width="64%" withA11y={false} />
+              </div>
+              <Skeleton
+                variant="rectangle"
+                width={88}
+                height={44}
+                withA11y={false}
+              />
+              <Skeleton
+                variant="rectangle"
+                width={164}
+                height={44}
+                withA11y={false}
+              />
+            </div>
+            <div className={styles.creationPreview}>
+              <Skeleton width={120} height={20} withA11y={false} />
+              <SessionCardSkeleton layout="stacked" hasDescription />
+              <Skeleton width="72%" withA11y={false} />
             </div>
           </div>
         </div>

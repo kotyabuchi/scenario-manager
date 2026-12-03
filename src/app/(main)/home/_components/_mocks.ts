@@ -35,6 +35,7 @@ export const mockUpcomingSessions: UpcomingSession[] = [
     sessionName: '深淵の迷宮 初心者歓迎卓',
     sessionPhase: 'RECRUITING',
     systemName: 'クトゥルフ神話TRPG',
+    systemColor: 'oklch(0.674 0.103 245)',
     isHost: false,
     role: 'PLAYER',
     schedule: {
@@ -49,6 +50,7 @@ export const mockUpcomingSessions: UpcomingSession[] = [
     sessionName: '星降る夜の物語',
     sessionPhase: 'PREPARATION',
     systemName: 'エモクロアTRPG',
+    systemColor: 'oklch(0.674 0.103 153)',
     isHost: true,
     role: 'KEEPER',
     schedule: {
@@ -63,6 +65,7 @@ export const mockUpcomingSessions: UpcomingSession[] = [
     sessionName: '黒き森の秘密',
     sessionPhase: 'IN_PROGRESS',
     systemName: 'クトゥルフ神話TRPG',
+    systemColor: 'oklch(0.674 0.103 245)',
     isHost: false,
     role: 'SPECTATOR',
     schedule: {
@@ -77,6 +80,7 @@ export const mockUpcomingSessions: UpcomingSession[] = [
     sessionName: '雪月花殺人事件',
     sessionPhase: 'PREPARATION',
     systemName: 'マーダーミステリー',
+    systemColor: 'oklch(0.674 0.103 20)',
     isHost: false,
     role: 'PLAYER',
     schedule: {

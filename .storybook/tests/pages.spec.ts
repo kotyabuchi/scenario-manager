@@ -9,6 +9,61 @@ const openPageStory = async (page: Page, id: string) => {
   await expect(page.locator('.sb-errordisplay')).toBeHidden();
 };
 
+test('セッション作成の入力済み状態を1600pxで表示する', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await openPageStory(page, 'pages-sessions-作成--filled');
+
+  const toc = page.getByRole('navigation', { name: '目次' });
+  const markers = toc.locator('[data-complete]');
+  await expect(markers).toHaveCount(4);
+  await expect(toc.getByRole('link', { name: /基本情報/ })).toHaveAttribute(
+    'aria-current',
+    'location',
+  );
+  for (const marker of await markers.all()) {
+    await expect(marker).toHaveCSS('width', '24px');
+    await expect(marker).toHaveCSS('height', '24px');
+  }
+  await expect(toc.locator('[data-complete="true"]')).toHaveCount(2);
+
+  const preview = page.getByRole('complementary', {
+    name: '募集での見え方',
+  });
+  const previewCard = preview.getByRole('article');
+  await expect(previewCard).toHaveCSS(
+    'grid-template-columns',
+    /^\d+(\.\d+)?px$/,
+  );
+  const previewTitle = previewCard.getByRole('heading', {
+    name: '深海卓 第2回',
+    level: 3,
+  });
+  await expect(previewTitle).toBeVisible();
+  const dateBox = await previewCard
+    .getByText('12月', { exact: true })
+    .boundingBox();
+  const phaseBox = await previewCard
+    .getByText('募集中', { exact: true })
+    .boundingBox();
+  if (!dateBox || !phaseBox) throw new Error('日付と状態が表示されていません');
+  expect(dateBox.y).toBeLessThan(phaseBox.y);
+  const form = page.getByRole('form', { name: 'セッションを作成' });
+  await expect(form.locator('[data-can-scroll-down]')).toHaveCSS(
+    'scrollbar-width',
+    'none',
+  );
+  const settings = form.getByRole('region', { name: '日程と募集の設定' });
+  await expect(
+    settings.getByRole('group', { name: '日時の入力' }),
+  ).toBeAttached();
+  for (const name of ['開催開始日時 1', '開催終了日時 1', '使用ツール']) {
+    await expect(settings.getByLabel(name, { exact: true })).toHaveCSS(
+      'height',
+      '48px',
+    );
+  }
+});
+
 for (const viewport of [
   { width: 1920, height: 1080 },
   { width: 390, height: 844 },
@@ -16,6 +71,12 @@ for (const viewport of [
   for (const [id, heading, fontSize, fontWeight] of [
     ['pages-sessions-一覧--default', 'セッション', '26px', '600'],
     ['pages-sessions-履歴--default', 'セッション履歴', null, null],
+    [
+      `pages-sessions-作成--${viewport.width > 1000 ? 'default' : 'mobile'}`,
+      'セッションを作成',
+      '26px',
+      '600',
+    ],
     ['pages-recruitments-一覧--default', '募集', '26px', '600'],
     [
       'pages-sessions-詳細--default',
@@ -371,8 +432,23 @@ for (const viewport of [
       expect(Math.abs(first.x - second.x)).toBeLessThan(2);
       expect(second.y).toBeGreaterThan(first.y);
     }
-    const nextCard = cards.filter({ hasText: '直近' });
+    const nextLabel = page.getByText('次の開催', { exact: true });
+    const nextCard = cards.filter({ has: nextLabel });
     await expect(nextCard).toHaveCount(1);
+    const nextDate = nextCard.getByRole('time');
+    const otherDate = cards
+      .filter({ hasNot: nextLabel })
+      .first()
+      .getByRole('time');
+    await expect(nextDate).toBeVisible();
+    const otherDateBackground = await otherDate.evaluate(
+      (element) => getComputedStyle(element).backgroundColor,
+    );
+    await expect(nextDate).not.toHaveCSS(
+      'background-color',
+      otherDateBackground,
+    );
+
     const action = nextCard.getByText('詳細を見る', { exact: true });
     await action.scrollIntoViewIfNeeded();
     expect(

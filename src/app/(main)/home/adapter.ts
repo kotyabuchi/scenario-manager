@@ -94,7 +94,7 @@ export const getUpcomingSessions = async (
         `
         game_session_id, session_name, session_phase, schedule_date,
         scheduled_at, created_by_id, keeper_id,
-        scenario:scenarios(system:scenario_systems(name)),
+        scenario:scenarios(system:scenario_systems(name, color)),
         schedule_blocks:game_schedule_time_blocks(start_at, end_at)
         `,
       )
@@ -123,6 +123,7 @@ export const getUpcomingSessions = async (
           sessionName: session.session_name,
           sessionPhase: session.session_phase,
           systemName: session.scenario?.system?.name ?? null,
+          systemColor: session.scenario?.system?.color ?? null,
           isHost: session.created_by_id === userId,
           role:
             session.keeper_id === userId

@@ -79,11 +79,17 @@ for (const { width, height, opensSheet } of [
     const cards = page.getByRole('article');
     await expect(cards).toHaveCount(4);
     await expect(cards.first()).toHaveCSS('border-width', '0px');
-    const detailLink = page.getByRole('link', {
+    const title = page.getByRole('heading', {
+      name: '星降る夜の約束',
+      level: 2,
+      exact: true,
+    });
+    const card = cards.filter({ has: title });
+    const detailLink = card.getByRole('link', {
       name: '星降る夜の約束',
       exact: true,
     });
-    const card = cards.filter({ has: detailLink });
+    await expect(card.getByText('募集中', { exact: true })).toBeVisible();
     await expect(card.getByText('GM', { exact: true })).toBeVisible();
     await expect(card.getByText('GM太郎', { exact: true })).toBeVisible();
     await expect(card).toContainText('3〜4時間');

@@ -1,4 +1,8 @@
-import type { GameSessionRow, SessionParticipantRow } from '@/db/helpers';
+import type {
+  GameSessionRow,
+  ScenarioSystemRow,
+  SessionParticipantRow,
+} from '@/db/helpers';
 import type { SessionScheduleRow } from '@/lib/sessionSchedule';
 import type { ScenarioCardData } from '../scenarios/interface';
 
@@ -18,6 +22,7 @@ export type UpcomingSession = Pick<
   'gameSessionId' | 'sessionName' | 'sessionPhase'
 > & {
   systemName: string | null;
+  systemColor: ScenarioSystemRow['color'] | null;
   isHost: boolean;
   role: SessionParticipantRow['participantType'] | null;
   schedule: SessionScheduleRow | null;

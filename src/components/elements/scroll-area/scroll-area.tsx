@@ -17,6 +17,8 @@ export type ScrollAreaProps = {
    * スクロールする領域に当てるクラス。余白をスクロールの内側に取りたいときはここに付ける
    */
   viewportClassName?: string;
+  /** スクロール操作を保ったままバーを非表示にする。 */
+  scrollbar?: 'auto' | 'hidden';
   /** スクロールする要素。スクロール位置の保存・復元に使う */
   viewportRef?: Ref<HTMLDivElement>;
 };
@@ -43,6 +45,7 @@ export const ScrollArea = ({
   children,
   className,
   viewportClassName,
+  scrollbar = 'auto',
   viewportRef,
 }: ScrollAreaProps) => {
   const viewportElementRef = useRef<HTMLDivElement>(null);
@@ -69,7 +72,7 @@ export const ScrollArea = ({
     <div className={`${styles.root} ${className ?? ''}`}>
       <div
         ref={setViewport}
-        className={`${styles.viewport} ${viewportClassName ?? ''}`}
+        className={`${styles.viewport} ${scrollbar === 'hidden' ? styles.viewportWithoutScrollbar : ''} ${viewportClassName ?? ''}`}
       >
         <div ref={contentRef}>{children}</div>
       </div>

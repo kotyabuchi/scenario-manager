@@ -195,7 +195,7 @@ const session = (
   scenario_id: 'scenario',
   scenario: {
     name: 'Scenario',
-    system: { name: 'System' },
+    system: { name: 'System', color: 'oklch(0.674 0.103 245)' },
     min_playtime: 120,
     max_playtime: 180,
   },
@@ -279,7 +279,11 @@ describe('セッション一覧の取得契約', () => {
           gameSessionId: 'hosted',
           confirmedCount: 2,
           maxParticipantCount: 4,
-          scenario: { minPlaytime: 120, maxPlaytime: 180 },
+          scenario: {
+            minPlaytime: 120,
+            maxPlaytime: 180,
+            system: { color: 'oklch(0.674 0.103 245)' },
+          },
           pendingApplicationCount: 2,
           hasAvailabilitySubmission: false,
           actionLabel: '申請を確認',

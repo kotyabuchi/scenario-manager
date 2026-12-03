@@ -1,6 +1,6 @@
-import { SessionCardSkeleton } from '../SessionCard';
 import * as styles from './styles';
 
+import { SessionCardSkeleton } from '@/components/blocks/SessionCard';
 import { SkeletonStatus } from '@/components/elements/skeleton';
 
 const DEFAULT_CARD_COUNT = 4;
@@ -19,7 +19,7 @@ export const SessionListSkeleton = ({
     <div className={styles.list_grid}>
       {Array.from({ length: count }, (_, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: 識別子を持たない固定件数のプレースホルダー
-        <SessionCardSkeleton key={index} />
+        <SessionCardSkeleton key={index} hasAction />
       ))}
     </div>
   </SkeletonStatus>

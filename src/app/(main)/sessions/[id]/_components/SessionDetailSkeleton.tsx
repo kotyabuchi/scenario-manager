@@ -139,7 +139,10 @@ export const SessionDetailSkeleton = () => (
             </div>
             <div className={tocStyles.nav()}>
               {sections.map(({ id, tocWidth }) => (
-                <div className={tocStyles.rowItem} key={id}>
+                <div
+                  className={tocStyles.rowItem({ progress: false })}
+                  key={id}
+                >
                   <Skeleton width={tocWidth} height={14} withA11y={false} />
                 </div>
               ))}

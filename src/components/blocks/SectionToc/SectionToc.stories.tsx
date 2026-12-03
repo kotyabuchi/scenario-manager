@@ -137,6 +137,19 @@ export const Rows: Story = {
   args: { sections, appearance: 'rows' },
 };
 
+export const Progress: Story = {
+  ...Rows,
+  args: {
+    ...Rows.args,
+    appearance: 'progress',
+    details: {
+      overview: { note: '必須', isComplete: true },
+      info: { note: '必須', isComplete: false },
+      ho: { note: '任意' },
+    },
+  },
+};
+
 /** セッション詳細用の囲み付きアンカー。狭幅では折り返す。 */
 export const SurfaceLinks: Story = {
   ...Horizontal,

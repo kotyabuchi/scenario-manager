@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { type RefObject, useCallback, useEffect, useState } from 'react';
+import { Check } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import * as styles from './styles';
@@ -19,9 +20,13 @@ export type SectionTocProps = {
   sections: TocSection[];
   /** 並び @default 'vertical' */
   orientation?: 'vertical' | 'horizontal';
-  appearance?: 'default' | 'surfaceLinks' | 'rows';
+  appearance?: 'default' | 'surfaceLinks' | 'rows' | 'progress';
   /** 目次の見出しを参照する場合に指定 */
   ariaLabelledBy?: string;
+  /** 詳細ペインの外でスクロール領域を指定する場合に渡す。 */
+  scrollViewportRef?: RefObject<HTMLDivElement | null>;
+  /** progress の行に補足を出す。完了を示す行に isComplete を指定する。 */
+  details?: Partial<Record<string, { note: string; isComplete?: boolean }>>;
   /**
    * 現在地を外部制御する場合に指定。未指定なら IntersectionObserver で自動追従。
    */
@@ -40,20 +45,25 @@ export const SectionToc = ({
   orientation = 'vertical',
   appearance = 'default',
   ariaLabelledBy,
+  scrollViewportRef,
+  details,
   activeId,
 }: SectionTocProps) => {
   const [autoActive, setAutoActive] = useState<string | undefined>(
     sections[0]?.id,
   );
   const active = activeId ?? autoActive;
+  const isProgress = appearance === 'progress';
+  const hasRows = appearance === 'rows' || isProgress;
   const detailScrollerRef = useTwoPaneDetailScroller();
+  const scrollerRef = scrollViewportRef ?? detailScrollerRef;
   const getScrollRoot = useCallback(() => {
-    const viewport = detailScrollerRef?.current;
+    const viewport = scrollerRef?.current;
     if (isNil(viewport)) return null;
 
     const { overflowY } = getComputedStyle(viewport);
     return overflowY === 'auto' || overflowY === 'scroll' ? viewport : null;
-  }, [detailScrollerRef]);
+  }, [scrollerRef]);
 
   useEffect(() => {
     // 制御モード / セクションなし / IO 非対応環境では何もしない
@@ -68,6 +78,7 @@ export const SectionToc = ({
 
     let timer: ReturnType<typeof setTimeout> | undefined;
     let observer: IntersectionObserver | null = null;
+    let removeScrollListener: (() => void) | undefined;
     let observedHeight: number | undefined;
     const updateObserver = () => {
       const root = getScrollRoot();
@@ -79,8 +90,34 @@ export const SectionToc = ({
       const bottomMargin = Math.round(height * -0.7);
 
       observer?.disconnect();
+      removeScrollListener?.();
       clearTimeout(timer);
       const visible = new Set<Element>();
+      const updateActive = (isAtEnd: boolean) => {
+        // 末尾までスクロールしても最後の区画が上側の帯に届かない場合がある。
+        const next = isAtEnd
+          ? elements.at(-1)?.id
+          : elements.findLast((element) => visible.has(element))?.id;
+        clearTimeout(timer);
+        if (isNil(next)) return;
+        timer = setTimeout(() => setAutoActive(next), 140);
+      };
+      const isAtScrollEnd = () => {
+        if (isNil(root)) return false;
+        const maxScrollTop = root.scrollHeight - root.clientHeight;
+        return maxScrollTop > 0 && maxScrollTop - root.scrollTop <= 1;
+      };
+      let wasAtEnd = isAtScrollEnd();
+      const handleScroll = () => {
+        const isAtEnd = isAtScrollEnd();
+        if (wasAtEnd === isAtEnd) return;
+        wasAtEnd = isAtEnd;
+        updateActive(isAtEnd);
+      };
+      root?.addEventListener('scroll', handleScroll, { passive: true });
+      removeScrollListener = () =>
+        root?.removeEventListener('scroll', handleScroll);
+
       const nextObserver = new IntersectionObserver(
         (entries) => {
           if (observer !== nextObserver) return;
@@ -89,12 +126,8 @@ export const SectionToc = ({
             else visible.delete(target);
           }
 
-          // 上側の帯に入った区画のうち最後のものを現在地にする。末尾で上端まで届かない
-          // 区画も、帯に入れば前の区画に勝つ。通過するだけの区画は停止後まで切り替えない。
-          const next = elements.findLast((element) => visible.has(element))?.id;
-          clearTimeout(timer);
-          if (isNil(next)) return;
-          timer = setTimeout(() => setAutoActive(next), 140);
+          // 通過するだけの区画は停止後まで切り替えない。
+          updateActive(isAtScrollEnd());
         },
         {
           root,
@@ -109,7 +142,7 @@ export const SectionToc = ({
 
     updateObserver();
     // コンテナクエリでスクロール領域が変わるため、viewport のサイズ変化を監視する。
-    const viewport = detailScrollerRef?.current;
+    const viewport = scrollerRef?.current;
     let resizeObserver: ResizeObserver | undefined;
     if (!isNil(viewport) && typeof ResizeObserver !== 'undefined') {
       resizeObserver = new ResizeObserver(updateObserver);
@@ -121,10 +154,11 @@ export const SectionToc = ({
       window.removeEventListener('resize', updateObserver);
       resizeObserver?.disconnect();
       observer?.disconnect();
+      removeScrollListener?.();
       observer = null;
       clearTimeout(timer);
     };
-  }, [sections, activeId, getScrollRoot, detailScrollerRef]);
+  }, [sections, activeId, getScrollRoot, scrollerRef]);
 
   if (sections.length === 0) return null;
 
@@ -133,6 +167,9 @@ export const SectionToc = ({
     if (isNil(el)) return;
 
     e.preventDefault();
+    if (el.getAttribute('tabindex') === '-1') {
+      el.focus({ preventScroll: true });
+    }
     const behavior = 'smooth';
     const root = getScrollRoot();
     if (isNil(root)) {
@@ -161,12 +198,14 @@ export const SectionToc = ({
         appearance === 'surfaceLinks'
           ? styles.surfaceNav
           : styles.nav({
-              orientation: appearance === 'rows' ? 'vertical' : orientation,
+              orientation: hasRows ? 'vertical' : orientation,
             })
       }
     >
       {sections.map((section) => {
         const isActive = section.id === active;
+        const detail = isProgress ? details?.[section.id] : undefined;
+        const isComplete = detail?.isComplete ?? false;
         return (
           <a
             key={section.id}
@@ -175,12 +214,26 @@ export const SectionToc = ({
             className={
               appearance === 'surfaceLinks'
                 ? styles.surfaceItem({ active: isActive })
-                : appearance === 'rows'
-                  ? styles.rowItem
+                : hasRows
+                  ? styles.rowItem({ progress: isProgress })
                   : styles.itemClassName({ orientation, active: isActive })
             }
             onClick={(e) => handleClick(e, section.id)}
           >
+            {isProgress ? (
+              <span
+                className={styles.rowCheck}
+                data-complete={isComplete}
+                aria-hidden={isComplete ? undefined : true}
+              >
+                {isComplete ? (
+                  <>
+                    <Check weight="bold" size={14} aria-hidden="true" />
+                    <span className={styles.rowCheckLabel}>完了</span>
+                  </>
+                ) : null}
+              </span>
+            ) : null}
             {appearance === 'surfaceLinks' ? (
               section.label
             ) : (
@@ -190,6 +243,9 @@ export const SectionToc = ({
                 {section.label}
               </span>
             )}
+            {detail ? (
+              <span className={styles.rowNote}>{detail.note}</span>
+            ) : null}
           </a>
         );
       })}

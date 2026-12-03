@@ -26,7 +26,26 @@ export const radioGroup_items = cva({
       list: { flexDirection: 'column', gap: '1' },
       card: { flexDirection: 'column', gap: '2' },
     },
+    orientation: {
+      horizontal: {},
+      vertical: {},
+    },
   },
+  compoundVariants: [
+    {
+      variant: 'card',
+      orientation: 'horizontal',
+      css: {
+        sm: {
+          flexDirection: 'row',
+          '& > label': {
+            flex: '1',
+            minW: '0',
+          },
+        },
+      },
+    },
+  ],
   defaultVariants: { variant: 'chip' },
 });
 

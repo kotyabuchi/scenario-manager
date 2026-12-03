@@ -6,6 +6,12 @@ export const controlSizes = {
   lg: { h: 'control.lg', borderRadius: 'control.lg' },
 } as const;
 
+/** フォームの入力欄を、操作ボタンとは別にそろえる段。 */
+export const fieldSizes = {
+  ...controlSizes,
+  form: { h: 'formField', borderRadius: 'control.md' },
+} as const;
+
 export const segmentSizes = {
   xs: { borderRadius: 'segment.xs' },
   sm: { borderRadius: 'segment.sm' },

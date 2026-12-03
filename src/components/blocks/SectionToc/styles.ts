@@ -91,30 +91,77 @@ export const itemLabelActive = css({
   textDecoration: 'none',
 });
 
-export const rowItem = cx(
-  'group',
-  css({
+const row = cva({
+  base: {
     display: 'flex',
     alignItems: 'center',
     width: 'full',
-    minH: '11',
     px: '3.5',
-    py: '1.5',
-    borderRadius: 'xl-plus',
-    fontSize: 'sm',
-    color: 'text.body',
     textDecoration: 'none',
     bg: 'transparent',
     _hover: { bg: 'bg.hover' },
     _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
     '&[aria-current="location"]': {
       bg: 'bg.card',
-      color: 'text.title',
-      fontWeight: 'semibold',
       _hover: { bg: 'bg.card' },
     },
-  }),
-);
+  },
+  variants: {
+    progress: {
+      false: {
+        minH: '11',
+        py: '1.5',
+        borderRadius: 'xl-plus',
+        fontSize: 'sm',
+        color: 'text.body',
+        '&[aria-current="location"]': {
+          color: 'text.title',
+          fontWeight: 'semibold',
+        },
+      },
+      true: {
+        gap: '3',
+        py: '3',
+        borderRadius: '2xl',
+        fontSize: 'bodyCompact',
+        color: 'text.title',
+        transitionProperty: 'background',
+        transitionDuration: 'fast',
+      },
+    },
+  },
+  defaultVariants: { progress: false },
+});
+
+export const rowItem = (options: Parameters<typeof row>[0]) =>
+  cx('group', row(options));
+
+export const rowCheck = css({
+  display: 'grid',
+  placeItems: 'center',
+  flexShrink: '0',
+  w: '6',
+  h: '6',
+  borderRadius: 'lg',
+  borderWidth: 'soft',
+  borderStyle: 'solid',
+  borderColor: 'border.control',
+  '&[data-complete="true"]': {
+    bg: 'primary.default',
+    borderColor: 'primary.default',
+    color: 'primary.textOnPrimary',
+  },
+});
+
+export const rowCheckLabel = css({ srOnly: true });
+
+export const rowNote = css({
+  marginInlineStart: 'auto',
+  flexShrink: '0',
+  fontSize: 'xs',
+  fontWeight: 'normal',
+  color: 'text.secondary',
+});
 
 export const surfaceNav = css({
   display: 'flex',

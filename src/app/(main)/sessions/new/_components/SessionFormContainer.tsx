@@ -9,18 +9,19 @@ import { SessionForm } from './SessionForm';
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
 
-import type { SystemSummary } from '../interface';
+import type { ComponentProps } from 'react';
 import type { SessionFormValues } from '../schema';
 
-type SessionFormContainerProps = {
-  systems: SystemSummary[];
-  currentUserId: string | null;
-};
+type SessionFormContainerProps = Pick<
+  ComponentProps<typeof SessionForm>,
+  | 'systems'
+  | 'currentUserId'
+  | 'keeperName'
+  | 'defaultValues'
+  | 'initialScenario'
+>;
 
-export const SessionFormContainer = ({
-  systems,
-  currentUserId,
-}: SessionFormContainerProps) => {
+export const SessionFormContainer = (props: SessionFormContainerProps) => {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const { addMessage } = useSystemMessageActions();
@@ -40,11 +41,6 @@ export const SessionFormContainer = ({
   };
 
   return (
-    <SessionForm
-      onSubmit={handleSubmit}
-      isSubmitting={isPending}
-      systems={systems}
-      {...(currentUserId != null && { currentUserId })}
-    />
+    <SessionForm {...props} onSubmit={handleSubmit} isSubmitting={isPending} />
   );
 };

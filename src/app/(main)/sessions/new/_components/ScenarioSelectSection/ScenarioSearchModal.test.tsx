@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ScenarioSearchModal } from './ScenarioSearchModal';
@@ -18,19 +18,37 @@ const mockScenarios: ScenarioSummary[] = [
     scenarioId: '01HTESTSCENARIO001AAAA',
     name: 'テストシナリオA',
     systemName: 'クトゥルフ神話TRPG',
+    systemColor: 'oklch(0.674 0.103 245)',
     minPlayer: 3,
     maxPlayer: 5,
     minPlaytime: 120,
     maxPlaytime: 180,
+    handoutType: 'SECRET',
+    scenarioImageUrl: null,
   },
   {
     scenarioId: '01HTESTSCENARIO002BBBB',
     name: 'テストシナリオB',
     systemName: 'ソード・ワールド2.5',
+    systemColor: 'oklch(0.674 0.103 153)',
     minPlayer: 2,
     maxPlayer: 4,
     minPlaytime: 60,
     maxPlaytime: 90,
+    handoutType: 'PUBLIC',
+    scenarioImageUrl: null,
+  },
+  {
+    scenarioId: '01HTESTSCENARIO003CCCC',
+    name: 'テストシナリオC',
+    systemName: 'インセイン',
+    systemColor: 'oklch(0.674 0.103 20)',
+    minPlayer: null,
+    maxPlayer: null,
+    minPlaytime: null,
+    maxPlaytime: null,
+    handoutType: 'NONE',
+    scenarioImageUrl: null,
   },
 ];
 
@@ -159,10 +177,29 @@ describe('ScenarioSearchModal', () => {
         await Promise.resolve();
       });
 
-      expect(screen.getByText('テストシナリオA')).toBeInTheDocument();
+      const results = screen.getByRole('region', {
+        name: 'シナリオ検索結果',
+      });
+      const secretScenario = within(results).getByRole('button', {
+        name: /テストシナリオA.*秘匿HO/,
+      });
+      expect(secretScenario).toBeInTheDocument();
+      expect(within(secretScenario).getByText('3〜5人')).toBeInTheDocument();
+      expect(within(secretScenario).getByText('2〜3時間')).toBeInTheDocument();
+
+      const publicScenario = within(results).getByRole('button', {
+        name: /テストシナリオB.*公開HO/,
+      });
+      expect(within(publicScenario).getByText('2〜4人')).toBeInTheDocument();
+      expect(within(publicScenario).getByText('1〜2時間')).toBeInTheDocument();
+
+      const unspecifiedScenario = within(results).getByRole('button', {
+        name: /テストシナリオC.*HOなし/,
+      });
+      expect(within(unspecifiedScenario).getAllByText('-')).toHaveLength(2);
 
       // シナリオをクリックして選択
-      fireEvent.click(screen.getByText('テストシナリオA'));
+      fireEvent.click(secretScenario);
 
       // 「選択」ボタンをクリック
       fireEvent.click(screen.getByRole('button', { name: /選択/ }));

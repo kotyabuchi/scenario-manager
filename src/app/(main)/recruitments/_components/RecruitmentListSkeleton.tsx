@@ -3,10 +3,10 @@ import {
   browse_resultHeader,
   browse_results,
 } from './RecruitmentBrowse/styles';
-import { RecruitmentCardSkeleton } from './RecruitmentCard';
 import { RecruitmentCompactRowSkeleton } from './RecruitmentCompactList/RecruitmentCompactRowSkeleton';
 import { compactList_rows } from './RecruitmentCompactList/styles';
 
+import { SessionCardSkeleton } from '@/components/blocks/SessionCard';
 import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
 
 const CARD_COUNT = 4;
@@ -42,7 +42,7 @@ export const RecruitmentListSkeleton = ({
         <div className={browse_cards}>
           {Array.from({ length: CARD_COUNT }, (_, index) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: 固定件数のプレースホルダー
-            <RecruitmentCardSkeleton key={index} />
+            <SessionCardSkeleton key={index} hasDescription />
           ))}
         </div>
       </>

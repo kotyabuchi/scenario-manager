@@ -131,6 +131,11 @@ export const FieldGroupWithError: Story = {
   ),
 };
 
+export const ScreenReaderLegend: Story = {
+  ...FieldGroup,
+  args: { ...FieldGroup.args, hideLegend: true },
+};
+
 /**
  * ヒント付きフィールド
  */

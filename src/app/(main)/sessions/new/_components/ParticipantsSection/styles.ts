@@ -12,10 +12,6 @@ export const memberSearch_inputWrapper = css({
   gap: '2',
 });
 
-export const memberSearch_prefixIcon = css({
-  pointerEvents: 'none',
-});
-
 export const memberSearch_loadingIcon = css({
   position: 'absolute',
   right: '3',
@@ -25,7 +21,6 @@ export const memberSearch_loadingIcon = css({
 
 export const memberSearch_dropdown = css({
   position: 'absolute',
-  top: '[100%]',
   left: '0',
   right: '0',
   mt: '1',
@@ -51,7 +46,7 @@ export const memberSearch_item = css({
   border: 'none',
   textAlign: 'left',
   _hover: {
-    bg: 'gray.50',
+    bg: 'bg.highlighted',
   },
   '&[data-active=true]': {
     bg: 'primary.subtle',
@@ -80,11 +75,11 @@ export const memberItem = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  gap: '3',
+  gap: '2',
   px: '3',
   py: '2',
-  rounded: 'lg',
-  bg: 'gray.50',
+  rounded: '2xl',
+  bg: 'bg.sunken',
 });
 
 export const memberItem_info = css({
@@ -94,23 +89,10 @@ export const memberItem_info = css({
   minW: '0',
 });
 
-export const memberItem_text = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '0.5',
-  minW: '0',
-});
-
 export const memberItem_nickname = css({
   fontSize: 'sm',
-  fontWeight: 'medium',
+  fontWeight: 'semibold',
   color: 'text.title',
-  truncate: true,
-});
-
-export const memberItem_username = css({
-  fontSize: 'xs',
-  color: 'text.secondary',
   truncate: true,
 });
 
@@ -119,4 +101,16 @@ export const memberItem_actions = css({
   alignItems: 'center',
   gap: '2',
   flexShrink: 0,
+});
+
+export const membersList = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '1.5',
+  listStyle: 'none',
+});
+
+export const membersEmpty = css({
+  fontSize: 'sm',
+  color: 'text.secondary',
 });

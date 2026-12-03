@@ -99,7 +99,7 @@ export const RadioGroup = ({
       className={styles.radioGroup_root}
       {...rest}
     >
-      <div className={styles.radioGroup_items({ variant })}>
+      <div className={styles.radioGroup_items({ variant, orientation })}>
         {items.map((item) => (
           <ArkRadioGroup.Item
             key={item.value}

@@ -192,77 +192,10 @@ export const sessions_grid = css({
   },
 });
 
-export const sessions_card = css({
+export const sessions_item = css({
   display: 'grid',
-  gridTemplateColumns: 'auto minmax(0, 1fr)',
-  alignItems: 'center',
-  rowGap: '1.5',
-  columnGap: '3',
-  '@container home-main-column (min-width: 960px)': {
-    gridTemplateColumns: 'auto minmax(0, 1fr) auto',
-    gap: '4',
-  },
-});
-
-export const sessions_datePlacement = css({
-  gridRow: 'span 2',
-  alignSelf: 'start',
-  '@container home-main-column (min-width: 960px)': {
-    gridRow: 'auto',
-    alignSelf: 'center',
-  },
-});
-
-export const sessions_details = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '1.5',
   minW: '0',
 });
-
-export const sessions_systemLabel = css({
-  fontSize: 'xs',
-  color: 'text.secondary',
-  overflowWrap: 'anywhere',
-});
-
-export const sessions_name = css({
-  fontSize: 'sm',
-  fontWeight: 'bold',
-  color: 'text.title',
-  lineHeight: 'tight',
-  overflowWrap: 'anywhere',
-});
-
-export const sessions_link = css({
-  textDecoration: 'underline',
-  textDecorationColor: 'transparent',
-  textUnderlineOffset: '2px',
-  transitionProperty: 'colors',
-  transitionDuration: 'fast',
-  _hover: { textDecorationColor: 'border.underline' },
-  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
-});
-
-export const sessions_meta = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  rowGap: '1.5',
-  columnGap: '2',
-});
-
-export const sessions_time = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '1',
-  fontSize: 'xs',
-  color: 'text.secondary',
-  fontVariantNumeric: 'tabular-nums',
-  '& svg': { flexShrink: '0' },
-});
-
-export const sessions_status = css({ justifySelf: 'start' });
 
 export const activity_content = css({
   display: 'flex',

@@ -1,15 +1,11 @@
 import Link from 'next/link';
 
 import {
-  formatSeatLabel,
-  getRecruitmentDate,
-} from '../RecruitmentCard/recruitmentCardLabels';
-
-import {
   BrowseCompactRowContent,
   browseCompactRow,
 } from '@/components/blocks/BrowsePanel';
 import { DateBlock } from '@/components/elements/DateBlock';
+import { formatSeatLabel, getRecruitmentDate } from '@/lib/recruitmentCard';
 
 import type { Route } from 'next';
 import type { Ref } from 'react';

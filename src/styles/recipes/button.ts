@@ -4,7 +4,7 @@ import { defineRecipe } from '@pandacss/dev';
  * ボタンレシピ - 画面設計準拠
  *
  * バリアント:
- * - variant: solid, subtle, ghost, outline（塗り方）
+ * - variant: solid, subtle, ghost, outline, text（塗り方）
  * - status: primary（ブランド色）, secondary（ニュートラル）, danger（危険）
  */
 export const button = defineRecipe({
@@ -63,6 +63,7 @@ export const button = defineRecipe({
       },
       // Ghost: 背景なし
       ghost: {},
+      text: {},
       // Outline: 枠線のみ
       outline: {
         borderWidth: 'hairline',
@@ -125,6 +126,19 @@ export const button = defineRecipe({
     },
   },
   compoundVariants: [
+    {
+      variant: 'text',
+      css: {
+        bg: 'transparent',
+        color: 'text.body',
+        fontSize: 'supporting',
+        fontWeight: 'normal',
+        px: '1',
+        gap: '1.5',
+        '& :where(svg)': { width: '3.5', height: '3.5' },
+        _hover: { textDecoration: 'underline' },
+      },
+    },
     {
       variant: 'subtle',
       css: {

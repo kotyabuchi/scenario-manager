@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest';
+
+import { filledSessionValues } from '../__mocks__/sessionFormMocks';
+import { scenarioFixture } from '../_components/ScenarioSelectSection/fixtures';
+import { toRecruitmentPreview } from '../recruitmentPreview';
+
+describe('toRecruitmentPreview', () => {
+  it('フォームと選択シナリオから募集カードの値を作る', () => {
+    const session = toRecruitmentPreview(
+      {
+        ...filledSessionValues,
+        scheduleCandidates: [
+          { from: '2026-12-13T20:00' },
+          { from: '2026-12-05T16:00:00Z' },
+        ],
+        invitedMembers: [
+          { userId: 'creator', participantType: 'PLAYER' },
+          { userId: 'player', participantType: 'PLAYER' },
+          { userId: 'spectator', participantType: 'SPECTATOR' },
+        ],
+      },
+      scenarioFixture,
+      'あおい',
+      'creator',
+    );
+
+    expect(session).toEqual({
+      sessionName: filledSessionValues.sessionName,
+      sessionDescription: filledSessionValues.sessionDescription,
+      scenarioName: scenarioFixture.name,
+      systemName: scenarioFixture.systemName,
+      systemColor: scenarioFixture.systemColor,
+      keeperName: 'あおい',
+      scheduleDate: '2026-12-06',
+      sessionPhase: 'RECRUITING',
+      minPlaytime: 240,
+      maxPlaytime: 300,
+      maxPlayer: 3,
+      remainingSeatCount: 1,
+      isBeginnerFriendly: true,
+    });
+  });
+
+  it('日程未定・シナリオ未選択・追加募集0人を扱う', () => {
+    const session = toRecruitmentPreview(
+      {
+        sessionName: '',
+        sessionDescription: '',
+        scheduleType: 'later',
+        scheduledAt: '2026-12-06T20:00',
+        scheduleCandidates: [{ from: '2026-12-13T20:00' }],
+        recruitedPlayerCount: 0,
+        creatorParticipantType: 'SPECTATOR',
+      },
+      null,
+      '',
+    );
+
+    expect(session).toMatchObject({
+      sessionName: 'セッション名未入力',
+      sessionDescription: '',
+      scenarioName: '',
+      systemName: '',
+      systemColor: null,
+      keeperName: '',
+      scheduleDate: null,
+      minPlaytime: null,
+      maxPlaytime: null,
+      maxPlayer: null,
+      remainingSeatCount: null,
+      isBeginnerFriendly: false,
+    });
+  });
+
+  it('開始時刻の入力途中は日程未定として表示し、空き枠は0人のままにする', () => {
+    const session = toRecruitmentPreview(
+      {
+        sessionName: '深海卓',
+        sessionDescription: '',
+        scheduleType: 'specify',
+        scheduleCandidates: [{ from: '2026-12-' }],
+        recruitedPlayerCount: 0,
+      },
+      null,
+      'あおい',
+    );
+
+    expect(session).toMatchObject({
+      scheduleDate: null,
+      maxPlayer: 1,
+      remainingSeatCount: 0,
+    });
+  });
+});

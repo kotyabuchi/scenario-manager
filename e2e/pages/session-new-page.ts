@@ -15,9 +15,18 @@ export class SessionNewPage extends BasePage {
     // ストリーミング中は Suspense の差し込み前の隠し要素（body 直下の div[hidden]）にも
     // 同じフォームが一時的に残るので、表示中の main の中に絞る。
     const main = page.getByRole('main');
-    this.sessionNameInput = main.locator('#sessionName');
-    this.sessionDescriptionTextarea = main.locator('#sessionDescription');
-    this.submitButton = main.getByRole('button', { name: 'セッションを作成' });
+    this.sessionNameInput = main.getByRole('textbox', {
+      name: 'セッション名',
+      exact: true,
+    });
+    this.sessionDescriptionTextarea = main.getByRole('textbox', {
+      name: '募集文',
+      exact: true,
+    });
+    this.submitButton = main.getByRole('button', {
+      name: 'セッションを作成',
+      exact: true,
+    });
   }
 
   async goto() {

@@ -139,7 +139,10 @@ export const RecruitmentDetailSkeleton = () => (
           </Card>
           <div className={tocStyles.nav({ orientation: 'vertical' })}>
             {[64, 72, 124].map((width) => (
-              <div key={width} className={tocStyles.rowItem}>
+              <div
+                key={width}
+                className={tocStyles.rowItem({ progress: false })}
+              >
                 <Skeleton width={width} height={16} withA11y={false} />
               </div>
             ))}

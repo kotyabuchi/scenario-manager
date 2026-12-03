@@ -64,6 +64,11 @@ export const SecondaryOutline: Story = {
   render: (args) => <Button {...args}>Secondary Outline</Button>,
 };
 
+export const Text: Story = {
+  args: { variant: 'text', status: 'secondary', size: 'sm' },
+  render: (args) => <Button {...args}>日時を追加</Button>,
+};
+
 export const AllVariants: Story = {
   render: () => (
     <table>

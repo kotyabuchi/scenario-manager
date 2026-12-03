@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { createRef, useEffect } from 'react';
 import { composeStories } from '@storybook/react';
 import {
   act,
@@ -259,12 +259,54 @@ describe('SectionToc', () => {
     );
   });
 
+  it('指定のスクロール領域の末尾では、最後の区画が上側に届かなくても現在地になる', () => {
+    vi.useFakeTimers();
+    const intersections = mockIntersections();
+    const viewportRef = createRef<HTMLDivElement>();
+    const computedStyle = document.createElement('div').style;
+    computedStyle.overflowY = 'auto';
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue(computedStyle);
+
+    render(
+      <>
+        <SectionToc
+          scrollViewportRef={viewportRef}
+          sections={[
+            { id: 'basic', label: '基本情報' },
+            { id: 'settings', label: '設定' },
+          ]}
+        />
+        <div ref={viewportRef}>
+          <section id="basic">基本情報の内容</section>
+          <section id="settings">設定の内容</section>
+        </div>
+      </>,
+    );
+    const viewport = viewportRef.current;
+    if (isNil(viewport)) throw new Error('スクロール領域がありません');
+    expect(intersections.mock.lastCall?.[1].root).toBe(viewport);
+    Object.defineProperties(viewport, {
+      scrollHeight: { value: 1000 },
+      clientHeight: { value: 800 },
+    });
+    viewport.scrollTop = 200;
+    fireEvent.scroll(viewport);
+    act(() => vi.runOnlyPendingTimers());
+
+    expect(screen.getByRole('link', { name: '設定' })).toHaveAttribute(
+      'aria-current',
+      'location',
+    );
+  });
+
   it('ペインの外では window で現在地を監視し、対象へスクロールする', () => {
     const intersections = mockIntersections();
     render(
       <>
         <SectionToc sections={[{ id: 'target', label: '対象' }]} />
-        <section id="target">内容</section>
+        <section id="target" tabIndex={-1}>
+          内容
+        </section>
       </>,
     );
     const target = screen.getByText('内容');
@@ -272,6 +314,7 @@ describe('SectionToc', () => {
 
     expect(intersections.mock.lastCall?.[1].root).toBeNull();
     fireEvent.click(screen.getByRole('link', { name: '対象' }));
+    expect(target).toHaveFocus();
     expect(target.scrollIntoView).toHaveBeenCalledWith({
       behavior: 'smooth',
       block: 'start',

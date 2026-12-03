@@ -67,3 +67,8 @@ export const Overflowing: Story = {
 export const Fitting: Story = {
   args: { children: rows(3) },
 };
+
+export const HiddenScrollbar: Story = {
+  ...Overflowing,
+  args: { ...Overflowing.args, scrollbar: 'hidden' },
+};

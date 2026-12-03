@@ -83,15 +83,30 @@ test.describe('セッション認証済み機能', () => {
   test('セッション作成に必須フィールドが存在する', async ({ page }) => {
     await page.goto('/sessions/new');
     await page.waitForLoadState('domcontentloaded');
-    // セッション募集フォームの存在確認（h1: セッションを作成）
+    const main = page.getByRole('main');
+    const heading = main.getByRole('heading', { level: 1 });
+    await expect(heading).toHaveText('セッションを作成');
     await expect(
-      page.getByRole('heading', { name: /セッションを作成/ }),
+      main.getByRole('textbox', { name: 'セッション名', exact: true }),
     ).toBeVisible();
+    await expect(
+      main.getByRole('textbox', { name: '募集文', exact: true }),
+    ).toBeVisible();
+    await expect(
+      main.getByRole('heading', {
+        level: 2,
+        name: /^(基本情報|シナリオ|参加者|日程と募集の設定)$/,
+      }),
+    ).toHaveText(['基本情報', 'シナリオ', '参加者', '日程と募集の設定']);
   });
 
   test('セッション作成ページのa11y違反がない', async ({ page }) => {
     await page.goto('/sessions/new');
-    await page.waitForLoadState('domcontentloaded');
+    await expect(
+      page
+        .getByRole('main')
+        .getByRole('radiogroup', { name: 'あなたの参加種別', exact: true }),
+    ).toBeVisible();
     const results = await new AxeBuilder({ page })
       .include('header')
       .include('main')

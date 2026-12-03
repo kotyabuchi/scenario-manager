@@ -1,0 +1,108 @@
+import { expect, mocked } from 'storybook/test';
+
+import {
+  PageStoryFrame,
+  pageStoryUser,
+} from '../../../../../.storybook/components/PageStoryFrame';
+import { filledSessionValues, mockSystems } from './__mocks__/sessionFormMocks';
+import { scenarioFixture } from './_components/ScenarioSelectSection/fixtures';
+import { SessionFormContainer } from './_components/SessionFormContainer';
+import { createSessionAction } from './actions';
+
+import { err } from '@/types/result';
+
+import type { Meta, StoryObj } from '@storybook/react';
+
+const meta = {
+  title: 'Pages/Sessions/作成',
+  component: SessionFormContainer,
+  args: {
+    systems: mockSystems,
+    currentUserId: pageStoryUser.userId,
+    keeperName: pageStoryUser.nickname ?? '',
+  },
+  parameters: {
+    layout: 'fullscreen',
+    nextjs: { appDirectory: true, navigation: { pathname: '/sessions/new' } },
+  },
+  globals: { viewport: { value: 'desktop1920', isRotated: false } },
+  decorators: [
+    (Story) => (
+      <PageStoryFrame>
+        <Story />
+      </PageStoryFrame>
+    ),
+  ],
+} satisfies Meta<typeof SessionFormContainer>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const mobile = { viewport: { value: 'smartphone390', isRotated: false } };
+
+export const Default: Story = { name: '空' };
+
+export const Mobile: Story = { name: '空（スマホ）', globals: mobile };
+
+export const Filled: Story = {
+  name: '入力済み',
+  args: {
+    defaultValues: filledSessionValues,
+    initialScenario: scenarioFixture,
+  },
+};
+
+export const MobileFilled: Story = {
+  ...Filled,
+  name: '入力済み（スマホ）',
+  globals: mobile,
+};
+
+export const Submitting: Story = {
+  ...Filled,
+  name: '送信中',
+  beforeEach: () => {
+    mocked(createSessionAction).mockImplementationOnce(
+      () => new Promise(() => {}),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'セッションを作成' }),
+    );
+    await expect(
+      await canvas.findByRole('button', { name: /作成中/ }),
+    ).toBeDisabled();
+  },
+};
+
+export const MobileSubmitting: Story = {
+  ...Submitting,
+  name: '送信中（スマホ）',
+  globals: mobile,
+};
+
+export const Failed: Story = {
+  ...Filled,
+  name: '送信エラー',
+  beforeEach: () => {
+    mocked(createSessionAction).mockResolvedValueOnce(
+      err(new Error('作成に失敗しました')),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'セッションを作成' }),
+    );
+    await expect(await canvas.findByText('作成に失敗しました')).toBeVisible();
+    await expect(
+      canvas.getByRole('textbox', { name: 'セッション名' }),
+    ).toHaveValue(filledSessionValues.sessionName);
+  },
+};
+
+export const MobileFailed: Story = {
+  ...Failed,
+  name: '送信エラー（スマホ）',
+  globals: mobile,
+};

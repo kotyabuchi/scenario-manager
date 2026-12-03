@@ -182,7 +182,7 @@ export const ScenarioDetailSkeleton = () => (
           </div>
           <div className={tocStyles.nav({ orientation: 'vertical' })}>
             {TOC_KEYS.map((key) => (
-              <div key={key} className={tocStyles.rowItem}>
+              <div key={key} className={tocStyles.rowItem({ progress: false })}>
                 <Skeleton width={96} height={20} withA11y={false} />
               </div>
             ))}

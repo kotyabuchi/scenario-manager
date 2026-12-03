@@ -1,12 +1,13 @@
-import { useFormContext } from 'react-hook-form';
-import {
-  BookOpenTextIcon,
-  MagnifyingGlassIcon,
-} from '@phosphor-icons/react/ssr';
+'use client';
 
-import * as styles from '../styles';
+import { useId } from 'react';
+import { useFormContext } from 'react-hook-form';
+import { MagnifyingGlassIcon } from '@phosphor-icons/react/ssr';
+
+import { section, sectionHeading } from '../styles';
 import { ScenarioSearchModal } from './ScenarioSearchModal';
 import { ScenarioSelectedCard } from './ScenarioSelectedCard';
+import * as styles from './styles';
 
 import { Button } from '@/components/elements/button/button';
 import { useToggleState } from '@/hooks/use-toggle-state';
@@ -16,6 +17,7 @@ import type { SessionFormInput } from '../../schema';
 import type { ParticipantType } from '../ParticipantsSection/MemberListItem';
 
 type ScenarioSelectSectionProps = {
+  id?: string;
   systems: SystemSummary[];
   selectedScenario: ScenarioSummary | null;
   onSelect: (scenario: ScenarioSummary | null) => void;
@@ -26,21 +28,30 @@ type ScenarioSelectSectionProps = {
 };
 
 export const ScenarioSelectSection = ({
+  id,
   systems,
   selectedScenario,
   onSelect,
   invitedMembers,
 }: ScenarioSelectSectionProps) => {
+  const headingId = useId();
   const { register } = useFormContext<SessionFormInput>();
   const [isSearchModalOpen, toggleSearchModalOpen, , setSearchModalClosed] =
     useToggleState(false);
 
   return (
-    <section className={styles.form_section}>
-      <h2 className={styles.form_sectionHeader}>
-        <BookOpenTextIcon className={styles.form_sectionIcon} />
-        シナリオ
-      </h2>
+    <section
+      id={id}
+      tabIndex={-1}
+      aria-labelledby={headingId}
+      className={section}
+    >
+      <div className={styles.scenarioSectionHeader}>
+        <h2 id={headingId} className={sectionHeading}>
+          シナリオ
+        </h2>
+        <p className={styles.scenarioSectionNote}>未定でも作成できます</p>
+      </div>
       <input type="hidden" {...register('scenarioId')} />
       {selectedScenario ? (
         <ScenarioSelectedCard
@@ -49,19 +60,14 @@ export const ScenarioSelectSection = ({
           onChange={toggleSearchModalOpen}
         />
       ) : (
-        <div className={styles.scenario_emptyState}>
-          <p className={styles.text_body}>
-            未定（後から設定することもできます）
-          </p>
-          <p className={styles.text_secondary}>
-            シナリオが決まっている場合は検索してください
-          </p>
+        <div className={styles.scenarioSectionEmpty}>
           <Button
             type="button"
             variant="subtle"
             status="secondary"
+            size="sm"
             onClick={toggleSearchModalOpen}
-            prefix={<MagnifyingGlassIcon size={18} />}
+            prefix={<MagnifyingGlassIcon aria-hidden="true" />}
           >
             シナリオを検索
           </Button>

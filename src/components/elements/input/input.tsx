@@ -8,7 +8,7 @@ import { input, inputGroup } from '@/styled-system/recipes';
 
 import type { ReactNode } from 'react';
 import type { ComponentProps } from 'styled-system/types';
-import type { ControlSize, FieldFocusStyle } from '@/styles/recipes/input';
+import type { FieldFocusStyle, FieldSize } from '@/styles/recipes/input';
 
 const StyledInput = styled(ark.input, input);
 // prefix/suffix 使用時の内部 input。レシピを持たず、スタイル用 props だけ受け付ける
@@ -25,7 +25,7 @@ type InputProps = Omit<
   /** 入力欄の右側に配置する要素（単位、ボタン等） */
   suffix?: ReactNode;
   /** 高さと角丸の段。既定は md。 */
-  size?: ControlSize;
+  size?: FieldSize;
   /** リングに加えてフォーカス時に線と背景を変える場合は field。 */
   focusStyle?: FieldFocusStyle;
   /** 入力エラーを表示する。 */

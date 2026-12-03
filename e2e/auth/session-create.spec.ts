@@ -39,8 +39,8 @@ test.describe('セッション作成', () => {
     const name = generateE2ESessionName('作成テスト');
     await sessionNewPage.fillMinimum(name, 'E2Eテスト用の募集文です');
     await sessionNewPage.submit();
-    await expect(page).toHaveURL(/\/sessions\//);
-    const id = page.url().match(/\/sessions\/([^/]+)/)?.[1];
+    await expect(page).toHaveURL(/\/sessions\/[A-Z0-9]{26}$/);
+    const id = page.url().match(/\/sessions\/([A-Z0-9]{26})$/)?.[1];
     if (id) createdSessionIds.push(id);
   });
 
@@ -48,8 +48,8 @@ test.describe('セッション作成', () => {
     const name = generateE2ESessionName('詳細確認テスト');
     await sessionNewPage.fillMinimum(name, 'E2Eテスト用の募集文（詳細確認）');
     await sessionNewPage.submit();
-    await expect(page).toHaveURL(/\/sessions\//);
-    const id = page.url().match(/\/sessions\/([^/]+)/)?.[1];
+    await expect(page).toHaveURL(/\/sessions\/[A-Z0-9]{26}$/);
+    const id = page.url().match(/\/sessions\/([A-Z0-9]{26})$/)?.[1];
     if (id) createdSessionIds.push(id);
     // 詳細ページの見出し（h1）は作成したセッション名になる
     await expect(page.getByRole('heading', { level: 1 })).toContainText(name);

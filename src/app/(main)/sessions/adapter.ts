@@ -99,7 +99,7 @@ export const searchPublicSessions = async (
         scenario:scenarios!inner(
           scenario_id, name, min_playtime, max_playtime,
           scenario_system_id,
-          system:scenario_systems!inner(name)
+          system:scenario_systems!inner(name, color)
         ),
         keyword_scenario:scenarios()
       `,
@@ -225,8 +225,7 @@ export const searchPublicSessions = async (
     }
 
     const sessions: PublicSession[] = (result ?? []).map((session) => {
-      const scenario = session.scenario as Record<string, unknown>;
-      const system = (scenario?.system ?? {}) as Record<string, unknown>;
+      const scenario = session.scenario;
       const keeper = keeperMap.get(session.game_session_id);
 
       return {
@@ -236,8 +235,9 @@ export const searchPublicSessions = async (
         isBeginnerFriendly: session.is_beginner_friendly,
         sessionPhase: session.session_phase,
         scenarioId: session.scenario_id ?? '',
-        scenarioName: (scenario?.name as string) ?? '',
-        systemName: (system?.name as string) ?? '',
+        scenarioName: scenario?.name ?? '',
+        systemName: scenario?.system?.name ?? '',
+        systemColor: scenario?.system?.color ?? null,
         scheduleDate: session.schedule_date ?? null,
         scheduleTimeBlocks:
           blocksResult.data.get(session.game_session_id) ?? [],
@@ -259,8 +259,8 @@ export const searchPublicSessions = async (
           session.max_participant_count === 0
             ? null
             : session.remaining_seat_count,
-        minPlaytime: (scenario?.min_playtime as number) ?? null,
-        maxPlaytime: (scenario?.max_playtime as number) ?? null,
+        minPlaytime: scenario?.min_playtime ?? null,
+        maxPlaytime: scenario?.max_playtime ?? null,
         createdAt: session.created_at,
       };
     });
@@ -464,7 +464,7 @@ const getScopedSessionPage = async (
       .select(`
       game_session_id, session_name, session_phase, schedule_phase, schedule_date, scenario_id,
       created_at, max_participant_count,
-      scenario:scenarios(name, min_playtime, max_playtime, system:scenario_systems(name)),
+      scenario:scenarios(name, min_playtime, max_playtime, system:scenario_systems(name, color)),
       participants:session_participants(participant_status, participant_type)
     `)
       .in('game_session_id', ids)

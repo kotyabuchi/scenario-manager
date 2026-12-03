@@ -28,9 +28,11 @@ export const formField_fieldset = css({
 export const formField_label = css({
   fontSize: 'sm',
   fontWeight: 'medium',
-  color: 'text.neutral',
+  color: 'text.body',
   letterSpacing: 'slightlyLoose',
 });
+
+export const formField_hiddenLegend = css({ srOnly: true });
 
 // 必須マーク
 export const formField_required = css({

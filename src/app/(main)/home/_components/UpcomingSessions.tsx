@@ -1,19 +1,17 @@
 import { useId } from 'react';
 import { Calendar, CaretRight, Clock, Plus } from '@phosphor-icons/react/ssr';
-import Link from 'next/link';
 
 import { SECTION_LOAD_ERROR } from '../messages';
 import * as styles from '../styles';
 
 import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
 import { ParticipantRoleBadge } from '@/components/blocks/ParticipantRoleBadge';
-import { SessionPhaseBadge } from '@/components/blocks/SessionPhaseBadge';
+import { SessionCard, SessionCardMeta } from '@/components/blocks/SessionCard';
 import { Badge } from '@/components/elements/badge';
-import { Card } from '@/components/elements/card/card';
-import { DateBlock } from '@/components/elements/DateBlock';
 import { LinkButton } from '@/components/elements/link-button';
 import { formatSessionTime } from '@/lib/sessionSchedule';
 
+import type { Route } from 'next';
 import type { UpcomingSessionsProps } from '../interface';
 
 export const UpcomingSessions = ({ upcoming }: UpcomingSessionsProps) => {
@@ -82,6 +80,7 @@ export const UpcomingSessions = ({ upcoming }: UpcomingSessionsProps) => {
               gameSessionId,
               sessionName,
               systemName,
+              systemColor,
               role,
               isHost,
               schedule,
@@ -89,54 +88,35 @@ export const UpcomingSessions = ({ upcoming }: UpcomingSessionsProps) => {
             } = session;
             const isNext = gameSessionId === nextSessionId;
             return (
-              <Card
-                key={gameSessionId}
-                asChild
-                padding="sm"
-                className={styles.sessions_card}
-              >
-                <li>
-                  <DateBlock
-                    date={schedule?.date}
-                    isHighlighted={isNext}
-                    accessiblePrefix={isNext ? '次の開催' : undefined}
-                    className={styles.sessions_datePlacement}
-                  />
-                  <div className={styles.sessions_details}>
-                    {systemName ? (
-                      <span className={styles.sessions_systemLabel}>
-                        {systemName}
-                      </span>
-                    ) : null}
-                    <h3 className={styles.sessions_name}>
-                      <Link
-                        href={`/sessions/${gameSessionId}`}
-                        className={styles.sessions_link}
-                      >
-                        {sessionName}
-                      </Link>
-                    </h3>
-                    <div className={styles.sessions_meta}>
+              <li key={gameSessionId} className={styles.sessions_item}>
+                <SessionCard
+                  title={sessionName}
+                  heading="h3"
+                  href={`/sessions/${gameSessionId}` as Route}
+                  date={schedule?.date}
+                  isNext={isNext}
+                  systemName={systemName}
+                  systemColor={systemColor}
+                  phase={sessionPhase}
+                  meta={
+                    <>
                       {isHost ? (
                         <ParticipantRoleBadge participant="host" />
                       ) : null}
                       {role ? (
                         <ParticipantRoleBadge participant={role} />
                       ) : null}
-                      <span className={styles.sessions_time}>
-                        <Clock size={15} aria-hidden="true" />
-                        {schedule?.endTime
-                          ? formatSessionTime(schedule)
-                          : (schedule?.startTime ?? '未定')}
-                      </span>
-                    </div>
-                  </div>
-                  <SessionPhaseBadge
-                    phase={sessionPhase}
-                    className={styles.sessions_status}
-                  />
-                </li>
-              </Card>
+                      {schedule ? (
+                        <SessionCardMeta icon={<Clock />}>
+                          {schedule.endTime
+                            ? formatSessionTime(schedule)
+                            : (schedule.startTime ?? '未定')}
+                        </SessionCardMeta>
+                      ) : null}
+                    </>
+                  }
+                />
+              </li>
             );
           })}
         </ul>

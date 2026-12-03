@@ -5,9 +5,11 @@ import {
   fieldBorder,
   fieldFocusStyles,
   fieldGroupFocusStyles,
+  fieldSizes,
 } from '../control';
 
 export type ControlSize = keyof typeof controlSizes;
+export type FieldSize = keyof typeof fieldSizes;
 export type FieldFocusStyle = keyof typeof fieldFocusStyles;
 
 /** 単体と外枠付きの入力欄で共有するベーススタイル。 */
@@ -56,7 +58,7 @@ export const input = defineRecipe({
   },
   variants: {
     focusStyle: fieldFocusStyles,
-    size: controlSizes,
+    size: fieldSizes,
   },
   defaultVariants: {
     size: 'md',
@@ -115,6 +117,7 @@ export const inputGroup = defineSlotRecipe({
       sm: { root: controlSizes.sm },
       md: { root: controlSizes.md },
       lg: { root: controlSizes.lg },
+      form: { root: fieldSizes.form },
     },
     focusStyle: {
       ring: {},

@@ -36,7 +36,8 @@ export const viewport = css({
   // （スクロール要素でないとき＝--scroll-area-overflow-y: visible では効かない）
   scrollbarGutter: 'stable both-edges',
   // マスクは2層。1層目（端のぼかし）は全体、2層目（不透明）は右端のスクロールバーの幅だけに敷く
-  maskSize: '[100% 100%, token(sizes.scrollbar) 100%]',
+  maskSize:
+    '[100% 100%, var(--scroll-area-scrollbar-mask-width, token(sizes.scrollbar)) 100%]',
   maskPosition: '[0 0, right top]',
   maskRepeat: 'no-repeat',
   // スクロールできる領域はブラウザが Tab で止まる対象にする。そのときのフォーカス表示
@@ -53,4 +54,12 @@ export const viewport = css({
   '&[data-can-scroll-up="true"][data-can-scroll-down="true"]': {
     maskImage: `[linear-gradient(to bottom, transparent, black ${FADE}, black calc(100% - ${FADE}), transparent), ${KEEP_SCROLLBAR}]`,
   },
+});
+
+export const viewportWithoutScrollbar = css({
+  // biome-ignore lint/plugin: 非表示時に使う none は Panda の scrollbarWidth のトークンにない
+  scrollbarWidth: '[none]',
+  scrollbarGutter: 'auto',
+  '--scroll-area-scrollbar-mask-width': '0px',
+  '&::-webkit-scrollbar': { display: 'none' },
 });

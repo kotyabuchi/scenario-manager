@@ -15,7 +15,7 @@ import * as styles from './styles';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
 import { numberInput } from '@/styled-system/recipes';
 
-import type { ControlSize, FieldFocusStyle } from '@/styles/recipes/input';
+import type { FieldFocusStyle, FieldSize } from '@/styles/recipes/input';
 
 const stepperTranslations = {
   decrementLabel: '値を減らす',
@@ -85,7 +85,7 @@ type NumberInputProps = {
   /** 縦に並ぶ増減ボタン、または左右の ± ボタン */
   layout?: 'stacked' | 'stepper';
   /** 高さと角丸の段。既定は md。 */
-  size?: ControlSize;
+  size?: FieldSize;
   /** リングに加えてフォーカス時に線と背景を変える場合は field。 */
   focusStyle?: FieldFocusStyle;
   /** 入力要素のアクセシブル名（可視ラベルが無い場合に指定） */

@@ -374,7 +374,9 @@ describe('getUpcomingSessions', () => {
       { ...sessionRow('morning'), scheduled_at: '2026-11-30T01:00:00Z' },
       {
         ...sessionRow('midnight'),
-        scenario: { system: { name: 'エモクロアTRPG' } },
+        scenario: {
+          system: { name: 'エモクロアTRPG', color: 'oklch(0.674 0.103 153)' },
+        },
         schedule_date: '2026-11-29',
         schedule_blocks: [tomorrow, yesterday, midnight],
       },
@@ -400,6 +402,7 @@ describe('getUpcomingSessions', () => {
           {
             gameSessionId: 'midnight',
             systemName: 'エモクロアTRPG',
+            systemColor: 'oklch(0.674 0.103 153)',
             isHost: true,
             role: null,
             schedule: {

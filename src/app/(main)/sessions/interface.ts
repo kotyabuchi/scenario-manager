@@ -8,6 +8,7 @@ import type {
   UserRow,
 } from '@/db/helpers';
 import type { Database } from '@/db/types';
+import type { RecruitmentCardSession } from '@/lib/recruitmentCard';
 import type { PublicSearchPhase } from './publicSearchPhases';
 
 // 基本型
@@ -109,7 +110,7 @@ type MySessionWithRole = Pick<
 > & {
   scenario:
     | (Pick<Scenario, 'name' | 'minPlaytime' | 'maxPlaytime'> & {
-        system: Pick<ScenarioSystem, 'name'> | null;
+        system: Pick<ScenarioSystem, 'name' | 'color'> | null;
       })
     | null;
   scheduleTimeBlocks: Pick<GameScheduleTimeBlock, 'startAt' | 'endAt'>[];
@@ -129,25 +130,12 @@ type UpcomingSession = MySessionWithRole & {
 };
 
 // 公開セッション（ネタバレ保護）
-type PublicSession = {
+type PublicSession = RecruitmentCardSession & {
   gameSessionId: string;
-  sessionName: string;
-  sessionDescription: string;
-  isBeginnerFriendly: boolean;
-  sessionPhase: string;
   scenarioId: string;
-  scenarioName: string;
-  systemName: string;
-  scheduleDate: string | null;
-  scheduleTimeBlocks?: Pick<GameScheduleTimeBlock, 'startAt' | 'endAt'>[];
   schedulePhase: string | null;
-  keeperName: string | null;
   keeperUserId: string | null;
   participantCount: number;
-  maxPlayer: number | null;
-  remainingSeatCount: number | null;
-  minPlaytime: number | null;
-  maxPlaytime: number | null;
   createdAt: string;
 };
 

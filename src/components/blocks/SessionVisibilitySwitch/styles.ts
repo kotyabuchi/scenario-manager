@@ -1,4 +1,4 @@
-import { css } from '@/styled-system/css';
+import { css, cva } from '@/styled-system/css';
 
 export const visibility_row = css({
   display: 'flex',
@@ -13,13 +13,22 @@ export const visibility_text = css({
   gap: '1',
 });
 
-export const visibility_label = css({
-  fontSize: 'sm',
-  fontWeight: 'bold',
-  color: 'text.title',
+export const visibility_label = cva({
+  base: { color: 'text.title' },
+  variants: {
+    appearance: {
+      default: { fontSize: 'sm', fontWeight: 'bold' },
+      setting: { fontSize: 'bodyCompact', fontWeight: 'medium' },
+    },
+  },
 });
 
-export const visibility_description = css({
-  fontSize: 'xs',
-  color: 'text.secondary',
+export const visibility_description = cva({
+  base: { color: 'text.secondary' },
+  variants: {
+    appearance: {
+      default: { fontSize: 'xs' },
+      setting: { fontSize: 'supporting', lineHeight: 'supporting' },
+    },
+  },
 });

@@ -1,18 +1,60 @@
 import { css, cva } from '@/styled-system/css';
 
-// ScenarioSelectedCard styles
-export const scenarioCard = css({
+export const scenarioSectionHeader = css({
   display: 'flex',
-  alignItems: 'flex-start',
+  flexWrap: 'wrap',
+  alignItems: 'center',
   justifyContent: 'space-between',
-  gap: '4',
+  gap: '2',
+});
+
+export const scenarioSectionNote = css({
+  fontSize: 'xs',
+  color: 'text.secondary',
+});
+
+export const scenarioSectionEmpty = css({
+  display: 'flex',
+  justifyContent: 'center',
   p: '4',
-  bg: 'bg.card',
-  rounded: 'lg',
-  shadow: 'card.default',
-  borderLeftWidth: 'thick',
-  borderLeftStyle: 'solid',
-  borderLeftColor: 'primary.default',
+  bg: 'bg.sunken',
+  rounded: '2xl-plus',
+  borderWidth: 'thin',
+  borderStyle: 'dashed',
+  borderColor: 'border.subtle',
+});
+
+export const scenarioCard = css({
+  display: 'grid',
+  gridTemplateColumns: {
+    base: 'auto minmax(0, 1fr)',
+    sm: 'auto minmax(0, 1fr) auto',
+  },
+  alignItems: 'center',
+  gap: { base: '2', sm: '4' },
+  p: '3',
+  bg: 'bg.sunken',
+  rounded: '2xl-plus',
+});
+
+export const scenarioCard_thumbnail = css({
+  position: 'relative',
+  display: 'grid',
+  placeItems: 'center',
+  w: '16',
+  aspectRatio: 'square',
+  rounded: '2xl',
+  overflow: 'hidden',
+  bg: 'bg.muted',
+  color: 'text.secondary',
+  fontSize: 'xl',
+  borderWidth: 'thin',
+  borderStyle: 'solid',
+  borderColor: 'bg.card',
+});
+
+export const scenarioCard_image = css({
+  objectFit: 'cover',
 });
 
 export const scenarioCard_content = css({
@@ -24,58 +66,31 @@ export const scenarioCard_content = css({
 
 export const scenarioCard_system = css({
   fontSize: 'xs',
-  fontWeight: 'semibold',
-  color: 'primary.text',
-  bg: 'primary.subtle',
-  px: '2',
-  py: '0.5',
-  rounded: 'sm',
-  w: 'fit',
+  color: 'text.secondary',
+  overflowWrap: 'anywhere',
 });
 
 export const scenarioCard_title = css({
   fontSize: 'md',
   fontWeight: 'bold',
   color: 'text.title',
-  lineClamp: '1',
+  overflowWrap: 'anywhere',
 });
 
 export const scenarioCard_meta = css({
-  display: 'flex',
-  gap: '3',
-  mt: '1',
-});
-
-export const scenarioCard_metaItem = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '1',
-  fontSize: 'xs',
-  color: 'text.secondary',
+  fontSize: 'supporting',
+  color: 'text.body',
 });
 
 export const scenarioCard_actions = css({
   display: 'flex',
   alignItems: 'center',
+  justifyContent: 'flex-end',
   gap: '1',
-  flexShrink: '0',
+  gridColumn: { base: '1 / -1', sm: 'auto' },
 });
 
-export const scenarioCard_changeLink = css({
-  fontSize: 'sm',
-  color: 'primary.default',
-  cursor: 'pointer',
-  bg: 'transparent',
-  border: 'none',
-  _hover: {
-    textDecoration: 'underline',
-  },
-  _focusVisible: {
-    outline: 'focusRing',
-  },
-});
-
-// ScenarioSearchModal styles
+// シナリオ検索モーダル
 export const modalBody = css({
   display: 'flex',
   flexDirection: 'column',
@@ -323,6 +338,7 @@ export const scenarioList_itemSystem = css({
 
 export const scenarioList_itemMeta = css({
   display: 'flex',
+  flexWrap: 'wrap',
   gap: '3',
   mt: '1',
 });

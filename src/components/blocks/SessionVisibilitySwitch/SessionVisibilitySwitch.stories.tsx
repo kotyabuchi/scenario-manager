@@ -23,3 +23,10 @@ export const Public: Story = {};
 export const FollowersOnly: Story = {
   args: { value: SessionVisibilities.FOLLOWERS_ONLY.value },
 };
+
+export const Setting: Story = {
+  args: {
+    appearance: 'setting',
+    description: 'オンにすると、フォロワーだけが募集を見られます',
+  },
+};

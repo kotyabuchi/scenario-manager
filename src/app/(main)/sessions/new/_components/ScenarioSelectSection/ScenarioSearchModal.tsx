@@ -13,13 +13,14 @@ import {
 } from '@phosphor-icons/react/ssr';
 
 import { searchScenariosForSessionAction } from '../../actions';
-import { formatPlayerCount, formatPlaytime } from './formatters';
+import { formatHandoutType } from './formatters';
 import * as styles from './styles';
 
 import { Button } from '@/components/elements/button/button';
 import { Input } from '@/components/elements/input';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Select } from '@/components/elements/select';
+import { formatPlayerCount, formatPlaytime } from '@/lib/formatters';
 
 import type { ScenarioSummary, SystemSummary } from '../../interface';
 import type { ParticipantType } from '../ParticipantsSection/MemberListItem';
@@ -417,6 +418,9 @@ export const ScenarioSearchModal = ({
                   <span className={styles.scenarioList_itemMetaItem}>
                     <ClockIcon weight="fill" size={14} aria-hidden="true" />
                     {formatPlaytime(scenario.minPlaytime, scenario.maxPlaytime)}
+                  </span>
+                  <span className={styles.scenarioList_itemMetaItem}>
+                    {formatHandoutType(scenario.handoutType)}
                   </span>
                 </div>
               </div>

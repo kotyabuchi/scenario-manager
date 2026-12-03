@@ -242,6 +242,12 @@ export const semanticTokens = {
   fontSizes: {
     // 省スペースのラベルに使う文字サイズ
     labelSmall: { value: '{sizes.2.5}' },
+    bodyCompact: { value: '{fontSizes.sm-plus}' },
+    supporting: { value: '{fontSizes.xs-plus}' },
+  },
+
+  lineHeights: {
+    supporting: { value: '{lineHeights.relaxed-plus}' },
   },
 
   radii: {
@@ -266,6 +272,7 @@ export const semanticTokens = {
       md: { value: '{sizes.11}' },
       lg: { value: '{sizes.12.5}' },
     },
+    formField: { value: '{sizes.12}' },
     multilineField: { value: '7.5rem' },
     contentWidth: {
       compact: { value: '560px' },

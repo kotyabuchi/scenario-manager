@@ -16,10 +16,12 @@ const coc = createScenarioSystem();
 const emoklore = createScenarioSystem({
   systemId: '01HSYSTEM00000000000000002',
   name: 'エモクロアTRPG',
+  color: 'oklch(0.674 0.103 153)',
 });
 const shinobigami = createScenarioSystem({
   systemId: '01HSYSTEM00000000000000003',
   name: 'シノビガミ',
+  color: 'oklch(0.674 0.103 20)',
 });
 const systems = [coc, emoklore, shinobigami];
 
@@ -31,6 +33,7 @@ const sessions = [
     scenarioName: '星降る夜の約束',
     sessionDescription: '星祭りを前に、不思議な手紙が届きます。',
     systemName: emoklore.name,
+    systemColor: emoklore.color,
     scheduleDate: '2026-12-13T21:00:00+09:00',
     schedulePhase: 'CONFIRMED',
     isBeginnerFriendly: true,
@@ -55,6 +58,7 @@ const sessions = [
     scenarioName: '雨上がりのアトリエ',
     sessionDescription: 'アトリエに残された絵を手がかりに真相を追います。',
     systemName: shinobigami.name,
+    systemColor: shinobigami.color,
     sessionPhase: 'PREPARATION',
     scheduleDate: '2026-12-27T20:00:00+09:00',
     schedulePhase: 'CONFIRMED',

@@ -12,6 +12,10 @@ type FormFieldProps = {
   id?: string;
   /** 必須マーク表示 */
   required?: boolean;
+  /** 必須マークの文言 */
+  requiredText?: string;
+  /** グループの legend を読み上げ用に残して視覚的に隠す。 */
+  hideLegend?: boolean;
   /** エラーオブジェクト（React Hook Form互換） */
   error?: { message?: string } | undefined;
   /** ヒントテキスト */
@@ -42,6 +46,8 @@ export const FormField = ({
   label,
   id,
   required = false,
+  requiredText = '*',
+  hideLegend = false,
   error,
   hint,
   children,
@@ -52,7 +58,9 @@ export const FormField = ({
       <div className={styles.formField_container}>
         <label htmlFor={id} className={styles.formField_label}>
           {label}
-          {required && <span className={styles.formField_required}>*</span>}
+          {required && (
+            <span className={styles.formField_required}>{requiredText}</span>
+          )}
         </label>
         {children}
         {!isNil(hint) && <p className={styles.formField_hint}>{hint}</p>}
@@ -64,9 +72,15 @@ export const FormField = ({
   // idがない場合はfieldset/legendを使用（複数入力グループ用）
   return (
     <fieldset className={styles.formField_fieldset}>
-      <legend className={styles.formField_label}>
+      <legend
+        className={
+          hideLegend ? styles.formField_hiddenLegend : styles.formField_label
+        }
+      >
         {label}
-        {required && <span className={styles.formField_required}>*</span>}
+        {required && (
+          <span className={styles.formField_required}>{requiredText}</span>
+        )}
       </legend>
       {children}
       {!isNil(hint) && <p className={styles.formField_hint}>{hint}</p>}

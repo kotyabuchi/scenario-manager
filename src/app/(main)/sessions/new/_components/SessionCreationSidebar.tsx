@@ -1,0 +1,76 @@
+'use client';
+
+import { useFormContext, useWatch } from 'react-hook-form';
+import { ArrowLeft } from '@phosphor-icons/react/ssr';
+import Link from 'next/link';
+
+import { creationSections } from '../creationSections';
+import * as styles from '../styles';
+
+import { browseCompactBackLink } from '@/components/blocks/BrowsePanel/styles';
+import { SectionToc } from '@/components/blocks/SectionToc';
+import { underlineLabel } from '@/styles/interaction';
+
+import type { RefObject } from 'react';
+import type { SessionFormInput } from '../schema';
+
+type SessionCreationSidebarProps = {
+  scrollViewportRef: RefObject<HTMLDivElement | null>;
+};
+
+const sections = Object.values(creationSections);
+
+export const SessionCreationSidebar = ({
+  scrollViewportRef,
+}: SessionCreationSidebarProps) => {
+  const { control } = useFormContext<SessionFormInput>();
+  const [name, description, scenarioId] = useWatch({
+    control,
+    name: ['sessionName', 'sessionDescription', 'scenarioId'],
+  });
+
+  return (
+    <aside
+      className={styles.creationSidebar}
+      aria-labelledby="create-session-title"
+    >
+      <Link href="/sessions" className={browseCompactBackLink}>
+        <ArrowLeft size={16} aria-hidden="true" />
+        <span className={underlineLabel}>一覧に戻る</span>
+      </Link>
+      <h1 id="create-session-title" className={styles.creationTitle}>
+        セッションを作成
+      </h1>
+      <div className={styles.creationToc}>
+        <SectionToc
+          sections={sections}
+          appearance="progress"
+          scrollViewportRef={scrollViewportRef}
+          details={{
+            [creationSections.basic.id]: {
+              note: '必須',
+              isComplete: Boolean(name?.trim() && description?.trim()),
+            },
+            [creationSections.scenario.id]: {
+              note: '任意',
+              isComplete: Boolean(scenarioId),
+            },
+            [creationSections.participants.id]: { note: '任意' },
+            [creationSections.settings.id]: { note: '任意' },
+          }}
+        />
+      </div>
+      <section
+        className={styles.creationHint}
+        aria-labelledby="creation-hint-title"
+      >
+        <h2 id="creation-hint-title" className={styles.creationHintTitle}>
+          必須はセッション名と募集文だけ
+        </h2>
+        <p className={styles.creationHintDescription}>
+          シナリオ・日程・人数は未定のままでも作れます。日程は、参加者のスケジュールを集めてから確定できます。
+        </p>
+      </section>
+    </aside>
+  );
+};

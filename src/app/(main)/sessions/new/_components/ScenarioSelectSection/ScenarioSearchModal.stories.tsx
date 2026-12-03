@@ -1,6 +1,10 @@
-import { fn } from '@storybook/test';
+import { expect, fn, mocked, within } from 'storybook/test';
 
+import { searchScenariosForSessionAction } from '../../actions';
+import { scenarioFixture } from './fixtures';
 import { ScenarioSearchModal } from './ScenarioSearchModal';
+
+import { ok } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -22,10 +26,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * モーダルが開いた初期状態（検索結果なし）
- * 「シナリオ名を入力して検索してください」が表示される
+ * モーダルを開くと最初の検索結果が表示される
  */
 export const Default: Story = {
+  beforeEach: () => {
+    mocked(searchScenariosForSessionAction).mockResolvedValue(
+      ok([scenarioFixture]),
+    );
+  },
   args: {
     open: true,
     systems: [
@@ -33,6 +41,17 @@ export const Default: Story = {
       { systemId: '01HSYSTEM00000000002BB', name: 'ソード・ワールド2.5' },
       { systemId: '01HSYSTEM00000000003CC', name: 'インセイン' },
     ],
+  },
+  play: async ({ canvasElement }) => {
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole(
+      'dialog',
+      { name: 'シナリオを選ぶ' },
+    );
+    const result = await within(dialog).findByRole('button', {
+      name: /深海より還る声.*秘匿HO/,
+    });
+    await expect(within(result).getByText('2〜3人')).toBeVisible();
+    await expect(within(result).getByText('4〜5時間')).toBeVisible();
   },
 };
 

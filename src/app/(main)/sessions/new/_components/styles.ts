@@ -1,217 +1,152 @@
-import { css, cx } from '@/styled-system/css';
-import { sectionSurface } from '@/styles/sectionSurface';
+import { css } from '@/styled-system/css';
 
-export const form_card = css({
-  w: 'full',
-  maxW: 'contentWidth.standard',
-});
-
-export const form_body = css({
+export const section = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: { base: '6', md: '5' },
+  gap: '4',
+  minW: '0',
+  scrollMarginTop: '8',
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+  borderBottomWidth: 'hairline',
+  borderBottomStyle: 'solid',
+  borderBottomColor: 'border.paper',
+  pb: '5',
+  md: {
+    bg: 'bg.card',
+    borderWidth: 'hairline',
+    borderStyle: 'solid',
+    borderColor: 'border.paper',
+    borderRadius: '3xl-plus',
+    px: '6',
+    pt: '7',
+    pb: '6',
+  },
 });
 
-export const form_section = cx(
-  sectionSurface,
-  css({
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '5',
-    minW: '0',
-  }),
-);
-
-export const form_sectionHeader = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-  fontSize: 'lg',
-  fontWeight: 'bold',
+export const sectionHeading = css({
+  fontSize: 'md',
+  fontWeight: 'semibold',
   color: 'text.title',
 });
 
-export const form_sectionIcon = css({
-  color: 'primary.default',
-  fontSize: 'xl',
-});
-
-export const form_charCount = css({
+export const descriptionCount = css({
+  mt: '1',
   textAlign: 'right',
   fontSize: 'xs',
   color: 'text.secondary',
 });
 
-export const form_optionCard = css({
-  bg: 'gray.50',
-  rounded: 'xl',
-  p: '5',
+export const settingSurface = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '6',
+  gap: '3',
+  p: '3',
+  borderRadius: '2xl',
+  transitionProperty: 'background',
+  transitionDuration: 'fast',
+  _hover: { bg: 'bg.frame' },
 });
 
-export const form_optionRow = css({
+export const settingRow = css({
   display: 'flex',
-  alignItems: 'center',
   justifyContent: 'space-between',
+  alignItems: 'center',
   gap: '4',
 });
 
-export const form_optionText = css({
+export const settingText = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '1',
 });
 
-export const form_optionTitle = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-  fontSize: 'sm',
-  fontWeight: 'bold',
+export const settingTitle = css({
+  fontSize: 'bodyCompact',
+  fontWeight: 'medium',
   color: 'text.title',
 });
 
-export const form_optionDescription = css({
-  fontSize: 'xs',
+export const settingDescription = css({
+  fontSize: 'supporting',
   color: 'text.secondary',
+  lineHeight: 'supporting',
 });
 
-export const form_optionSelect = css({
-  w: '35',
-});
-
-export const form_optionDivider = css({
-  borderTopWidth: 'hairline',
-  borderTopStyle: 'solid',
-  borderTopColor: 'gray.200',
-  m: '0',
-});
-
-export const form_miscGrid = css({
-  display: 'grid',
-  gap: '8',
-  gridTemplateColumns: '1fr',
-  md: {
-    gridTemplateColumns: 'repeat(2, 1fr)',
-  },
-});
-
-export const form_miscSpan = css({
-  gridColumn: '1 / -1',
+export const scheduleList = css({
+  containerType: 'inline-size',
   display: 'flex',
   flexDirection: 'column',
-  gap: '3',
+  gap: '2',
 });
 
-export const form_helperText = css({
-  fontSize: 'xs',
-  color: 'text.secondary',
-  mt: '1.5',
-  ml: '1',
-});
-
-export const form_scheduleList = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '3',
-});
-
-export const form_scheduleRow = css({
+export const scheduleRow = css({
   display: 'flex',
   alignItems: 'center',
   gap: '2',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  transitionTimingFunction: 'ease-out',
-  '&[data-has-value=true]': {
-    gap: '3',
-  },
 });
 
-export const form_scheduleRange = css({
-  display: 'grid',
-  alignItems: 'center',
-  gap: '2',
-  gridTemplateColumns: '1fr auto 1fr',
+export const scheduleRange = css({
   flex: '1',
-  w: 'full',
+  minW: '0',
+  display: 'grid',
+  alignItems: 'center',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  gap: '1',
+  '@/sm': {
+    gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)',
+    gap: '2',
+  },
 });
 
-export const form_scheduleRangeSeparator = css({
+export const scheduleSeparator = css({
   fontSize: 'sm',
   color: 'text.secondary',
 });
 
-export const form_scheduleRemoveWrap = css({
+export const scheduleRemove = css({
   display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
   maxW: '0',
-  // biome-ignore lint/plugin: 空の日程欄では削除ボタンを幅ゼロまで畳んで隠す。
-  opacity: '[0]',
   overflow: 'hidden',
   pointerEvents: 'none',
   mr: '-2',
-  transform: 'translateX(8px)',
-  transitionProperty: '[max-width, opacity, margin, transform]',
+  transform: 'translateX(var(--spacing-2))',
+  transition: 'all',
   transitionDuration: 'fast',
   transitionTimingFunction: 'ease-out',
-  '[data-has-value=true] &': {
-    // biome-ignore lint/plugin: 日程を入力した行だけ削除ボタンの幅を広げて表示する。
-    opacity: '[1]',
-    pointerEvents: 'auto',
+  '[data-can-remove=true] &': {
     maxW: '9',
+    pointerEvents: 'auto',
     mr: '0',
     transform: 'translateX(0)',
   },
 });
 
-export const form_membersList = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '2',
+export const scheduleAdd = css({ alignSelf: 'flex-start' });
+
+export const recruitmentFields = css({
+  display: 'grid',
+  gridTemplateColumns: {
+    base: 'minmax(0, 1fr)',
+    sm: 'repeat(2, minmax(0, 1fr))',
+  },
+  gap: '4',
+  px: '3',
+  pt: '1',
+  pb: '2',
 });
 
-export const form_membersEmpty = css({
-  fontSize: 'sm',
-  color: 'text.secondary',
-  textAlign: 'center',
-  py: '4',
-});
-
-export const form_submitArea = css({
-  display: 'flex',
-  justifyContent: 'flex-end',
-});
-
-export const form_storyCanvas = css({
-  bg: { base: 'bg.card', md: 'bg.page' },
-  minH: 'screen',
-  p: { base: '4', md: '8' },
-  display: 'flex',
-  justifyContent: 'center',
-});
-
-export const scenario_emptyState = css({
-  display: 'flex',
-  flexDirection: 'column',
+export const recruitmentCount = css({
+  display: 'grid',
   alignItems: 'center',
-  gap: '3',
-  py: '8',
-  borderWidth: 'thin',
-  borderStyle: 'dashed',
-  borderColor: 'gray.200',
-  borderRadius: 'md',
-});
-
-export const text_body = css({
-  fontSize: 'md',
-  color: 'text.body',
-});
-
-export const text_secondary = css({
+  gridTemplateColumns: 'minmax(0, 1fr) auto',
+  gap: '2',
   fontSize: 'sm',
   color: 'text.secondary',
+});
+
+export const beginnerTitle = css({
+  display: 'flex',
+  alignItems: 'center',
+  flexWrap: 'wrap',
+  gap: '2',
 });

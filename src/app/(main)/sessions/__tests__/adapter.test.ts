@@ -51,7 +51,7 @@ describe('募集一覧の取得クエリ', () => {
       remaining_seat_count: 2,
       scenario: {
         name: '霧に沈む街',
-        system: { name: 'クトゥルフ神話TRPG' },
+        system: { name: 'クトゥルフ神話TRPG', color: 'oklch(0.674 0.103 245)' },
       },
     };
     const requests: URL[] = [];
@@ -90,6 +90,7 @@ describe('募集一覧の取得クエリ', () => {
         sessions: [
           {
             sessionDescription: '初めての方も参加できます。',
+            systemColor: 'oklch(0.674 0.103 245)',
             isBeginnerFriendly: true,
           },
         ],
@@ -99,6 +100,7 @@ describe('募集一覧の取得クエリ', () => {
     const select = query?.get('select');
     expect(select).toContain('session_description,is_beginner_friendly');
     expect(select).toContain('keyword_scenario:scenarios()');
+    expect(select).toContain('system:scenario_systems!inner(name,color)');
     expect(query?.get('keyword_scenario.name')).toBeNull();
     expect(query?.get('or')).toBeNull();
   });

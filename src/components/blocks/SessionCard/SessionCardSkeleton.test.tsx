@@ -7,7 +7,7 @@ import { SessionCardSkeleton } from './SessionCardSkeleton';
 
 describe('SessionCardSkeleton', () => {
   it('カードの形を読み上げの対象から外す', () => {
-    const { unmount } = render(<SessionCardSkeleton />);
+    const { unmount } = render(<SessionCardSkeleton hasAction />);
 
     expect(screen.getByRole('article', { hidden: true })).toHaveAttribute(
       'aria-hidden',

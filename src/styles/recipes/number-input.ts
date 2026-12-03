@@ -5,6 +5,7 @@ import {
   fieldBorder,
   fieldFocusStyles,
   fieldGroupFocusStyles,
+  fieldSizes,
 } from '../control';
 
 const numberInputInputBase = {
@@ -55,6 +56,13 @@ export const numberInput = defineSlotRecipe({
       sm: { wrapper: controlSizes.sm, stepperInput: controlSizes.sm },
       md: { wrapper: controlSizes.md, stepperInput: controlSizes.md },
       lg: { wrapper: controlSizes.lg, stepperInput: controlSizes.lg },
+      form: {
+        wrapper: {
+          ...fieldSizes.form,
+          '&:hover:not(:focus-within)': { bg: 'bg.muted' },
+        },
+        stepperInput: fieldSizes.form,
+      },
     },
     focusStyle: {
       ring: { wrapper: { boxShadow: 'md' } },

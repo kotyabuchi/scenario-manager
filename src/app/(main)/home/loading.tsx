@@ -7,8 +7,8 @@ import { ScenarioCardSkeleton } from '@/app/(main)/scenarios/_components/Scenari
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 import * as panelStyles from '@/components/blocks/BrowsePanel/styles';
 import * as calendarStyles from '@/components/blocks/MiniCalendar/styles';
+import { SessionCardSkeleton } from '@/components/blocks/SessionCard';
 import { Card } from '@/components/elements/card/card';
-import { DateBlock } from '@/components/elements/DateBlock';
 import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
 
 const todoCards = [1, 2];
@@ -151,39 +151,9 @@ export default function HomeLoading() {
               </header>
               <ul className={styles.sessions_grid}>
                 {sessionCards.map((card) => (
-                  <Card
-                    key={card}
-                    asChild
-                    padding="sm"
-                    className={styles.sessions_card}
-                  >
-                    <li>
-                      <DateBlock
-                        isLoading
-                        className={styles.sessions_datePlacement}
-                      />
-                      <div className={styles.sessions_details}>
-                        <Skeleton width="45%" height={12} withA11y={false} />
-                        <Skeleton width="90%" withA11y={false} />
-                        <div className={styles.sessions_meta}>
-                          <Skeleton
-                            width={24}
-                            height={16}
-                            variant="rectangle"
-                            withA11y={false}
-                          />
-                          <Skeleton width={56} height={12} withA11y={false} />
-                        </div>
-                      </div>
-                      <Skeleton
-                        className={styles.sessions_status}
-                        width={56}
-                        height={20}
-                        variant="rectangle"
-                        withA11y={false}
-                      />
-                    </li>
-                  </Card>
+                  <li key={card} className={styles.sessions_item}>
+                    <SessionCardSkeleton />
+                  </li>
                 ))}
               </ul>
             </section>
