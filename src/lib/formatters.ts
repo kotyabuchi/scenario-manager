@@ -102,6 +102,16 @@ const jstYearFormatter = new Intl.DateTimeFormat('ja-JP', {
   timeZone: 'Asia/Tokyo',
 });
 
+const jstYearMonthFormatter = new Intl.DateTimeFormat('ja-JP', {
+  year: 'numeric',
+  month: 'long',
+  timeZone: 'Asia/Tokyo',
+});
+
+/** ISO 日時を日本標準時の年月表示に整形する。 */
+export const formatYearMonthJst = (isoDateString: string): string =>
+  jstYearMonthFormatter.format(new Date(isoDateString));
+
 const jstMonthDayFormatter = new Intl.DateTimeFormat('ja-JP', {
   month: 'long',
   day: 'numeric',
