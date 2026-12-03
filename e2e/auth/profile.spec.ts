@@ -30,7 +30,7 @@ test.describe('プロフィール設定', () => {
     await expect(profilePage.nicknameInput).not.toHaveValue('');
   });
 
-  test('「公開プロフィールを見る」リンクが存在する', async () => {
+  test('「公開プロフィールを開く」リンクが存在する', async () => {
     await expect(profilePage.publicProfileLink).toBeVisible();
   });
 

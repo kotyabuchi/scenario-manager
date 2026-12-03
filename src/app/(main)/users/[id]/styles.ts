@@ -26,3 +26,18 @@ export const notFound = css({
   textAlign: 'center',
   py: '16',
 });
+
+export const summary = css({
+  display: 'grid',
+  gap: '2',
+  p: '5',
+  borderRadius: '2xl',
+  bg: 'bg.card',
+  boxShadow: 'card.default',
+  color: 'text.body',
+  overflowWrap: 'anywhere',
+});
+
+export const summary_bio = css({
+  whiteSpace: 'pre-wrap',
+});

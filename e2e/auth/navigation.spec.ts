@@ -39,7 +39,7 @@ test.describe('認証済みナビゲーション', () => {
   }) => {
     await page.goto('/profile');
     const publicProfile = page.getByRole('link', {
-      name: '公開プロフィールを見る',
+      name: '公開プロフィールを開く',
     });
     const profileHref = (await publicProfile.getAttribute('href')) ?? '';
     expect(profileHref).toMatch(/^\/users\/[^/]+$/);

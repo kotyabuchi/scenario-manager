@@ -86,10 +86,9 @@ describe('DesktopHeader', () => {
     ['/feedback', 'フィードバック'],
     ['/feedback/example', 'フィードバック'],
     ['/schedules', 'スケジュール'],
-    ['/users', 'ユーザー'],
     ['/users/u_1', 'ユーザー'],
     ['/about', 'サービスについて'],
-    ['/profile', 'プロフィール設定'],
+    ['/profile', '設定'],
     ['/sessions/example/schedule/availability', 'セッション'],
     ['/sessions/example/schedule/confirm', 'セッション'],
   ])('%s の区分名に %s を表示する', (pathname, label) => {

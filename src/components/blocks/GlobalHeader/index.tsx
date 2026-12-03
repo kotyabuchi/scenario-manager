@@ -28,7 +28,6 @@ const navItems: NavItem[] = [
   { href: '/scenarios', label: 'シナリオ' },
   { href: '/sessions', label: 'セッション' },
   { href: '/schedules', label: 'スケジュール' },
-  { href: '/users', label: 'ユーザー' },
 ];
 
 /**
