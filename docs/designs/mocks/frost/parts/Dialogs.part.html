@@ -1,4 +1,4 @@
-@@META {"title":"ダイアログの見本（淡い緑）","nav":"scenario"}
+@@META {"title":"確認ダイアログの見本（淡い緑）","nav":"feedback"}
 @@CSS
 .dlg-code{padding:1px 7px;border-radius:7px;background:#e5eae7;font-family:inherit;font-size:13px;font-weight:600;color:#303d34}
 .dlg-scroll{scrollbar-width:thin;scrollbar-color:#cad2cc transparent}
@@ -6,9 +6,9 @@
   <!-- 後ろの画面（幕の下になる） -->
   <div aria-hidden="true" style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 20px">
     <header style="display: flex; align-items: center; gap: 16px; padding: 10px 8px 0">
-      <p style="margin: 0; font-size: 18px; font-weight: 700; color: #151e18">シナリオ</p>
+      <p style="margin: 0; font-size: 18px; font-weight: 700; color: #151e18">フィードバック</p>
       <div style="flex-grow: 1"></div>
-      <span style="height: 44px; padding: 0 18px; border-radius: 14px; background: {{accent}}; color: #ffffff; font-size: 14px; font-weight: 600; display: flex; align-items: center">シナリオを登録</span>
+      
       <span style="width: 44px; height: 44px; border-radius: 50%; background: #f8faf9"></span>
       <span style="width: 44px; height: 44px; border-radius: 50%; background: #f8faf9"></span>
     </header>
@@ -18,129 +18,53 @@
     </div>
   </div>
 
-  <!-- 幕: 画面全体を覆う。見本として3種類を並べる（実際は1つずつ開く） -->
+  <!-- 幕: 画面全体を覆う。確認の汎用ダイアログを3種類並べる（実際は1つずつ開く） -->
   <div style="position: absolute; inset: 0; background: rgba(21, 31, 24, 0.28); display: flex; align-items: center; justify-content: center; gap: 40px">
-
-    <!-- 1. 確認（幅 440）: 取り消しにくい操作の前に聞く。閉じるボタンは付けず、幕を押しても閉じない -->
-    <div style="display: flex; flex-direction: column; gap: 12px">
-      <span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">確認 ・ 幅 440</span>
-      <section role="alertdialog" aria-modal="true" aria-labelledby="dc-title" aria-describedby="dc-desc" style="width: 440px; box-sizing: border-box; padding: 28px; border-radius: 28px; background: #fafbfa; box-shadow: 0 30px 80px rgba(21, 31, 24, 0.25); display: flex; flex-direction: column; gap: 18px">
-        <h2 id="dc-title" style="margin: 0; font-size: 21px; font-weight: 600">あかねさんの申請を拒否しますか？</h2>
-        <p id="dc-desc" style="margin: 0; font-size: 15px; line-height: 1.7; color: #3f4942">申請者に通知が届きます。拒否したあとで取り消すことはできません。</p>
-        <div style="display: flex; justify-content: flex-end; gap: 10px">
-          <!-- 開いたときは「やめる」にフォーカスを置く -->
-          <button type="button" class="ghost u-host" style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34; outline: 2px solid #151f18; outline-offset: 2px"><span class="u">やめる</span></button>
-          <button type="button" class="danger u-host on-dark" style="height: 44px; padding: 0 20px; border-radius: 14px; font-size: 14px; font-weight: 600"><span class="u">拒否する</span></button>
-        </div>
-      </section>
-    </div>
-
-    <!-- 2. 入力（幅 600）: 見出し＋閉じる、入力欄、下にボタン。フィードバックを送るダイアログと同じ形 -->
-    <div style="display: flex; flex-direction: column; gap: 12px">
-      <span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">入力 ・ 幅 600</span>
-      <section role="dialog" aria-modal="true" aria-labelledby="di-title" style="width: 600px; box-sizing: border-box; padding: 28px; border-radius: 28px; background: #fafbfa; box-shadow: 0 30px 80px rgba(21, 31, 24, 0.25); display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; flex-direction: column; gap: 12px"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">肯定 ・ 主ボタンはアクセントの色</span><section role="alertdialog" aria-modal="true" aria-labelledby="cp-title" aria-describedby="cp-desc" style="width: 440px; box-sizing: border-box; padding: 28px; border-radius: 28px; background: #fafbfa; box-shadow: 0 30px 80px rgba(21, 31, 24, 0.25); display: flex; flex-direction: column; gap: 18px">
         <div style="display: flex; align-items: center">
-          <h2 id="di-title" style="margin: 0; flex-grow: 1; font-size: 21px; font-weight: 600">フィードバックを送る</h2>
-          <button type="button" aria-label="閉じる" class="iconbtn" style="width: 40px; height: 40px; border-radius: 12px; color: #303d34; display: flex; align-items: center; justify-content: center">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
-          </button>
+          <h2 id="cp-title" style="margin: 0; flex-grow: 1; font-size: 21px; font-weight: 600">募集を締め切りますか？</h2>
+          
         </div>
-        <div style="display: flex; flex-direction: column; gap: 8px">
-                    <div role="radiogroup" aria-label="種類" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
-            <sc-for list="{{kinds}}" as="k" hint-placeholder-count="4">
-              <button type="button" role="radio" class="opt" aria-checked="{{k.checked}}" style="height: 72px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 600; color: #303d34">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{k.sw}}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{k.icon}}"></path></svg>
-                {{k.name}}
-              </button>
-            </sc-for>
-          </div>
-        </div>
-        <label style="display: flex; flex-direction: column; gap: 8px">
-          <span style="font-size: 13px; font-weight: 600; color: #3f4942">タイトル <span style="margin-left: 4px; font-size: 12px; color: #8a2f3c">必須</span></span>
-          <input type="text" class="field" placeholder="例: 募集一覧でシステムを2つ選ぶと、1件も出なくなる" style="height: 48px; padding: 0 14px; font-size: 15px">
-        </label>
-        <label style="display: flex; flex-direction: column; gap: 8px">
-          <span style="font-size: 13px; font-weight: 600; color: #3f4942">詳細 <span style="margin-left: 4px; font-size: 12px; color: #8a2f3c">必須</span></span>
-          <textarea rows="5" class="field" placeholder="例: スマホで募集一覧を開き、システムで「クトゥルフ神話TRPG」と「エモクロアTRPG」を選ぶと、何も出なくなりました。" style="padding: 12px 14px; font-size: 14px; line-height: 1.6; resize: none"></textarea>
-        </label>
-        <!-- 種類が「不具合」「画面・操作性」のときだけ出す -->
-        <sc-if value="{{showShot}}" hint-placeholder-val="{{ true }}">
-          <button type="button" class="ghost u-host" style="align-self: flex-start; height: 40px; padding: 0 14px; border-radius: 12px; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #303d34"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"></path></svg><span class="u">スクリーンショットを添付</span></button>
-        </sc-if>
-        <!-- 似た声の案内 -->
-        <div style="display: flex; align-items: center; gap: 10px">
-          <span style="flex: 0 0 auto; color: #303d34; display: flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"></path></svg></span>
-          <span style="flex-grow: 1; font-size: 13px; color: #303d34">似た声がないか覗いてみませんか？</span>
-          <a href="FeedbackMain.dc.html" class="u-host" style="flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: #151e18"><span class="u">みんなのフィードバックを見る</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
-        </div>
-        <p style="margin: 0; display: flex; align-items: center; gap: 6px; font-size: 12px; color: #5f6962"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01"></path></svg>現在のページURLやブラウザの情報が自動で送信されます</p>
-        <div style="display: flex; justify-content: flex-end; gap: 10px">
-          <button type="button" class="ghost u-host" style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34"><span class="u">キャンセル</span></button>
-          <button type="button" class="u-host on-dark" style="height: 44px; padding: 0 22px; border: 0; border-radius: 14px; background: {{accent}}; color: #ffffff; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 3 10.5l7 2.5 2.5 7zM10 13 21 3"></path></svg><span class="u">送信する</span></button>
-        </div>
-      </section>
-    </div>
+        <p id="cp-desc" style="margin: 0; font-size: 15px; line-height: 1.7; color: #3f4942">締め切ると、新しい参加申請を受け付けなくなります。</p>
+        <div style="display: flex; justify-content: flex-end; gap: 10px"><button type="button" class="ghost u-host" style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34; outline: 2px solid #151f18; outline-offset: 2px; "><span class="u">キャンセル</span></button><button type="button" class="u-host on-dark" style="height: 44px; padding: 0 22px; border: 0; border-radius: 14px; background: {{accent}}; color: #ffffff; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; "><span class="u">締め切る</span></button></div>
+      </section></div>
 
-    <!-- 3. 説明（幅 600）: 読むだけ。下のボタンは置かず、閉じるボタン・Escape・幕で閉じる。長いときは本文だけスクロール -->
-    <div style="display: flex; flex-direction: column; gap: 12px">
-      <span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">説明 ・ 幅 600 ・ 本文だけスクロール</span>
-      <section role="dialog" aria-modal="true" aria-labelledby="dh-title" style="width: 600px; max-height: 640px; box-sizing: border-box; padding: 28px 28px 12px; border-radius: 28px; background: #fafbfa; box-shadow: 0 30px 80px rgba(21, 31, 24, 0.25); display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; flex-direction: column; gap: 12px"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">否定 ・ 主ボタンは赤</span><section role="alertdialog" aria-modal="true" aria-labelledby="cn-title" aria-describedby="cn-desc" style="width: 440px; box-sizing: border-box; padding: 28px; border-radius: 28px; background: #fafbfa; box-shadow: 0 30px 80px rgba(21, 31, 24, 0.25); display: flex; flex-direction: column; gap: 18px">
         <div style="display: flex; align-items: center">
-          <h2 id="dh-title" style="margin: 0; flex-grow: 1; font-size: 21px; font-weight: 600">検索の書き方</h2>
-          <button type="button" aria-label="閉じる" class="iconbtn" style="width: 40px; height: 40px; border-radius: 12px; color: #303d34; display: flex; align-items: center; justify-content: center">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
-          </button>
+          <h2 id="cn-title" style="margin: 0; flex-grow: 1; font-size: 21px; font-weight: 600">あかねさんの申請を拒否しますか？</h2>
+          
         </div>
-        <div class="dlg-scroll" tabindex="0" aria-label="検索の書き方の本文" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 8px 16px 0; display: flex; flex-direction: column; gap: 20px; font-size: 14px; line-height: 1.7; color: #3f4942">
-          <section style="display: flex; flex-direction: column; gap: 6px">
-            <h3 style="margin: 0; font-size: 15px; font-weight: 600; color: #151e18">基本</h3>
-            <p style="margin: 0">言葉を入れるとシナリオ名から探します。<code class="dlg-code">キー:値</code> の形で書くと、その項目で絞り込みます。空白で区切って並べた条件は、すべてを満たすものに絞ります。</p>
-          </section>
-          <section style="display: flex; flex-direction: column; gap: 8px">
-            <h3 style="margin: 0; font-size: 15px; font-weight: 600; color: #151e18">使えるキー</h3>
-            <dl style="margin: 0; display: flex; flex-direction: column; gap: 4px">
-              <sc-for list="{{keys}}" as="k" hint-placeholder-count="6">
-                <div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 14px; background: #f3f6f4">
-                  <dt><code class="dlg-code">{{k.key}}{{k.value}}</code></dt>
-                  <dd style="margin: 0; font-size: 13px"><strong style="font-weight: 600; color: #151e18">{{k.target}}</strong>。{{k.how}}</dd>
-                </div>
-              </sc-for>
-            </dl>
-          </section>
-          <section style="display: flex; flex-direction: column; gap: 6px">
-            <h3 style="margin: 0; font-size: 15px; font-weight: 600; color: #151e18">除外</h3>
-            <p style="margin: 0">条件の先頭に <code class="dlg-code">-</code> を付けると、それに当てはまるものを除きます。言葉・作者・タグ・システム・分類に使えます。</p>
-          </section>
-          <section style="display: flex; flex-direction: column; gap: 6px">
-            <h3 style="margin: 0; font-size: 15px; font-weight: 600; color: #151e18">空白を含む名前</h3>
-            <p style="margin: 0">値に空白やカンマが入るときは、<code class="dlg-code">"</code> で囲みます。</p>
-          </section>
+        <p id="cn-desc" style="margin: 0; font-size: 15px; line-height: 1.7; color: #3f4942">拒否したあとで取り消すことはできません。</p>
+        <div style="display: flex; justify-content: flex-end; gap: 10px"><button type="button" class="ghost u-host" style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34; outline: 2px solid #151f18; outline-offset: 2px; "><span class="u">キャンセル</span></button><button type="button" class="danger u-host on-dark" style="height: 44px; padding: 0 20px; border-radius: 14px; font-size: 14px; font-weight: 600; "><span class="u">拒否する</span></button></div>
+      </section></div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">致命的 ・ 言葉を入力するまで押せない</span><section role="alertdialog" aria-modal="true" aria-labelledby="cc-title" aria-describedby="cc-desc" style="width: 440px; box-sizing: border-box; padding: 28px; border-radius: 28px; background: #fafbfa; box-shadow: 0 30px 80px rgba(21, 31, 24, 0.25); display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; align-items: center">
+          <h2 id="cc-title" style="margin: 0; flex-grow: 1; font-size: 21px; font-weight: 600">フィードバックを削除しますか？</h2>
+          
         </div>
-      </section>
-    </div>
+        <p id="cc-desc" style="margin: 0; font-size: 15px; line-height: 1.7; color: #3f4942">「募集一覧でシステムを2つ選ぶと、1件も出なくなる」を削除します。</p>
+        <div role="note" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 16px; background: #fbf4f5; color: #8a2f3c"><span style="flex: 0 0 auto; display: flex; padding-top: 2px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20zM12 10v4M12 17h.01"></path></svg></span><span style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.6"><strong style="font-weight: 600">この操作は取り消せません。</strong><span style="color: #3f4942">関連する投票・コメントもすべて削除されます。</span></span></div>
+        <label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 600; color: #3f4942">確認のため「削除する」と入力してください</span><input type="text" class="field" value="{{typed}}" onInput="{{type}}" autocomplete="off" placeholder="削除する" style="height: 48px; padding: 0 14px; font-size: 15px; outline: 2px solid #151f18; outline-offset: 2px; "></label>
+        <div style="display: flex; justify-content: flex-end; gap: 10px"><button type="button" class="ghost u-host" style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34; "><span class="u">キャンセル</span></button><button type="button" class="danger u-host on-dark" aria-disabled="{{notTyped}}" style="height: 44px; padding: 0 20px; border-radius: 14px; font-size: 14px; font-weight: 600; opacity: {{actOpacity}}; "><span class="u">削除する</span></button></div>
+      </section></div>
   </div>
 @@SCRIPT
 class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { typed: '' };
+  }
   renderVals() {
     const accent = this.props.accent ?? '#151f18';
-    // フィードバックを送るダイアログ（FeedbackMain）と同じ種類とアイコン。見本は「不具合」を選んだ状態
-    const kindDefs = [
-      { id: 'BUG', name: '不具合', icon: 'M8 9a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0zM12 9v9M8 13H4M20 13h-4M5 8.5l3 1.5M19 8.5l-3 1.5M5 19l3-2M19 19l-3-2M9.5 5.5 8 4M14.5 5.5 16 4', t: '例: 募集一覧でシステムを2つ選ぶと、1件も出なくなる', b: '例: スマホで募集一覧を開き、システムで「クトゥルフ神話TRPG」と「エモクロアTRPG」を選ぶと、何も出なくなりました。' },
-      { id: 'FEATURE', name: '機能要望', icon: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z', t: '例: スマホで募集を絞り込みたい', b: '例: 外出先で、遊べるシステムと曜日に合う募集だけを探したいです。' },
-      { id: 'UI_UX', name: '画面・操作性', icon: 'M9 9l11 4-5 2-2 5zM6 3l1 3M3 6l3 1M3 11l2-1M11 3l-1 2', t: '例: 日程を確定するボタンが見つけにくい', b: '例: 候補を選んだあと、どこを押せば確定できるのか迷いました。' },
-      { id: 'OTHER', name: 'その他', icon: 'M12 4a8 8 0 0 0-7 11.8L4 20l4.2-1A8 8 0 1 0 12 4zM8.5 12h.01M12 12h.01M15.5 12h.01', t: '例: 友だちに紹介するページがほしい', b: '例: 気になったこと・思いついたことを自由に書いてください。' },
-    ];
-    const kinds = kindDefs.map((k) => ({ ...k, checked: k.id === 'BUG' ? 'true' : 'false', sw: k.id === 'BUG' ? 2.2 : 1.6 }));
-    const showShot = true;
-    // 実装の SearchSyntaxHelp と同じキー
-    const keys = [
-      { key: 'author:', value: '作者名', target: '作者', how: '作者名の一部で探します' },
-      { key: 'tags:', value: 'ホラー,初心者向け', target: 'タグ', how: 'カンマ（,）で区切ると、すべてのタグを持つものに絞ります' },
-      { key: 'system:', value: 'クトゥルフ神話TRPG', target: 'システム', how: 'カンマ（,）で区切ると、いずれかのシステムのものに絞ります' },
-      { key: 'players:', value: '3-4', target: 'プレイ人数', how: '数字ひとつ、または「最小-最大」の範囲で指定します（片側は省略できます）' },
-      { key: 'time:', value: '2-4', target: 'プレイ時間', how: '時間単位で、players: と同じ書き方で指定します' },
-      { key: 'is:', value: 'fav', target: '分類', how: 'fav（お気に入り）・played（プレイ済み）・unplayed（未プレイ）' },
-    ];
-    return { accent, kinds, showShot, keys };
+    // 「削除する」と同じ言葉が入るまで押せない
+    const ready = this.state.typed.trim() === '削除する';
+    return {
+      accent,
+      typed: this.state.typed,
+      type: (e) => this.setState({ typed: e.target.value }),
+      notTyped: ready ? 'false' : 'true',
+      actOpacity: ready ? 1 : 0.45,
+    };
   }
 }
