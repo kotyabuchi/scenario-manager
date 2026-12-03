@@ -1,14 +1,13 @@
 'use client';
 
-import { BookOpen, Plus } from '@phosphor-icons/react/ssr';
+import { BookOpen } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import { BOTTOM_NAV_ITEMS, isNavItemActive, MAIN_NAV_ITEMS } from './navItems';
+import { getSideMenuItems, isNavItemActive } from './navItems';
 import * as styles from './styles';
 
 import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
-import { ScenarioRegisterDialog } from '@/components/blocks/ScenarioRegisterDialog';
 import { useAuth } from '@/context';
 import { underlineLabel } from '@/styles/interaction';
 
@@ -25,10 +24,12 @@ import type { NavItem } from './navItems';
  */
 export const SideMenu = () => {
   const pathname = usePathname();
-  const { isLoading, isAuthenticated } = useAuth();
+  const { user, isLoading, isAuthenticated } = useAuth();
   const openAuthPrompt = useAuthPrompt();
 
-  const isLoggedIn = !isLoading && isAuthenticated;
+  const items = getSideMenuItems(
+    !isLoading && isAuthenticated ? user?.userId : undefined,
+  );
   const handleHomeClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (isAuthenticated) return;
     event.preventDefault();
@@ -79,27 +80,10 @@ export const SideMenu = () => {
         </Link>
 
         <nav className={styles.nav} aria-label="メインメニュー">
-          {MAIN_NAV_ITEMS.map(renderNavLink)}
+          {items.main.map(renderNavLink)}
         </nav>
 
-        <div className={styles.bottom}>
-          {isLoggedIn && (
-            <ScenarioRegisterDialog>
-              <button
-                type="button"
-                className={`group ${styles.item({ active: false })}`}
-              >
-                <span className={styles.itemIcon({ active: false })}>
-                  <Plus size={24} aria-hidden="true" />
-                </span>
-                <span className={`${styles.itemLabel} ${underlineLabel}`}>
-                  シナリオを登録
-                </span>
-              </button>
-            </ScenarioRegisterDialog>
-          )}
-          {BOTTOM_NAV_ITEMS.map(renderNavLink)}
-        </div>
+        <div className={styles.bottom}>{items.bottom.map(renderNavLink)}</div>
       </div>
     </aside>
   );

@@ -79,12 +79,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** 閉じた状態（アイコンだけの列）。未ログインのためシナリオ登録は出ない。 */
+/** 未ログイン時の閉じたメニュー。 */
 export const LoggedOut: Story = {
   decorators: [withAuth(null)],
 };
 
-/** ログイン済み。下端にシナリオ登録が加わる。 */
+/** ログイン時。マイページと設定が加わる。 */
 export const LoggedIn: Story = {
   decorators: [withAuth(mockUser)],
 };
@@ -99,7 +99,9 @@ export const ExpandedByKeyboard: Story = {
     const scenario = canvas.getByRole('link', { name: 'シナリオ' });
     scenario.focus();
     await userEvent.tab();
-    await expect(canvas.getByRole('link', { name: '募集' })).toHaveFocus();
+    await expect(
+      canvas.getByRole('link', { name: 'セッション' }),
+    ).toHaveFocus();
   },
 };
 

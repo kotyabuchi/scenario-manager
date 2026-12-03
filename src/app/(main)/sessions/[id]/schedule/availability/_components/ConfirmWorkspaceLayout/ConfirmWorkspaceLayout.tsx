@@ -4,6 +4,7 @@ import { WorkspaceLayoutFrame } from '../WorkspaceLayoutFrame';
 import type { WorkspaceLayoutProps } from '../workspaceLayoutProps';
 
 export const ConfirmWorkspaceLayout = ({
+  heading,
   calendarSection,
   selectedTimeBlocksSection,
   sidebarSection,
@@ -12,6 +13,7 @@ export const ConfirmWorkspaceLayout = ({
   stickyBar,
 }: WorkspaceLayoutProps) => (
   <WorkspaceLayoutFrame
+    heading={heading}
     sidebarTitle="候補と選択中の日程"
     mobileSidebarOpen={mobileSidebarOpen}
     onMobileSidebarOpenChange={onMobileSidebarOpenChange}

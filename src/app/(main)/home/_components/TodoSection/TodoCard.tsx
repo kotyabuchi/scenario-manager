@@ -68,7 +68,7 @@ export const TodoCard = ({ todo }: TodoCardProps) => {
           }
           variant="ghost"
           status="secondary"
-          size="sm"
+          size="xs"
           className={styles.card_action}
           aria-describedby={titleId}
         >

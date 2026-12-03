@@ -61,7 +61,7 @@ export const FilterSheet = ({
           <Button
             type="button"
             status="primary"
-            size="sm"
+            size="md"
             onClick={() => onOpenChange(false)}
           >
             {isNil(totalCount) ? '一覧に戻る' : `${totalCount}件を表示`}

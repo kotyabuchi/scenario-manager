@@ -17,7 +17,7 @@ test.describe('認証済みナビゲーション', () => {
     await expect(userControl(page)).toBeVisible();
   });
 
-  test('アバターからマイページ（プロフィール）に遷移する', async ({ page }) => {
+  test('アバターからプロフィール設定に遷移する', async ({ page }) => {
     await page.goto('/scenarios');
     await page.waitForLoadState('domcontentloaded');
     const control = userControl(page);
@@ -26,9 +26,33 @@ test.describe('認証済みナビゲーション', () => {
     ).startsWith('ユーザーメニュー');
     await control.click();
     if (isUserMenu) {
-      await page.getByRole('menuitem', { name: 'マイページ' }).click();
+      await page.getByRole('menuitem', { name: 'プロフィール設定' }).click();
     }
-    await expect(page).toHaveURL(/\/profile/);
+    await expect(page).toHaveURL(/\/profile$/);
+    await expect(
+      page.getByRole('heading', { name: 'プロフィール設定', level: 1 }),
+    ).toBeVisible();
+  });
+
+  test('マイページは本人の公開プロフィールを開き、現在地になる', async ({
+    page,
+  }) => {
+    await page.goto('/profile');
+    const publicProfile = page.getByRole('link', {
+      name: '公開プロフィールを見る',
+    });
+    const profileHref = (await publicProfile.getAttribute('href')) ?? '';
+    expect(profileHref).toMatch(/^\/users\/[^/]+$/);
+    const profileUrl = new URL(profileHref, page.url());
+
+    const myPage = page
+      .getByRole('navigation')
+      .getByRole('link', { name: 'マイページ', exact: true })
+      .filter({ visible: true });
+    await expect(myPage).toHaveAttribute('href', profileUrl.pathname);
+    await myPage.click();
+    await expect(page).toHaveURL(profileUrl.href);
+    await expect(myPage).toHaveAttribute('aria-current', 'page');
   });
 
   test('PCのユーザーメニューにログアウトがある', async ({ page }) => {

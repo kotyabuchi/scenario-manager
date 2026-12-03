@@ -5,20 +5,23 @@ import { ScenariosPage } from '../pages/scenarios-page';
 import { SessionsPage } from '../pages/sessions-page';
 
 test.describe('シナリオの固定ルート', () => {
-  test('シナリオ一覧の登録ダイアログから手動入力ページを開ける', async ({
+  test('シナリオ一覧で登録ダイアログを開き、手動入力に進める', async ({
     page,
   }) => {
-    // 空の検索結果で一覧の登録ボタンを表示する。
-    await page.route(
-      (url) => url.pathname === '/api/scenarios/search',
-      (route) => route.fulfill({ json: { scenarios: [], totalCount: 0 } }),
-    );
     const scenarios = new ScenariosPage(page);
     await scenarios.goto();
-    await scenarios.listPane
-      .getByRole('button', { name: 'シナリオを登録する', exact: true })
-      .filter({ visible: true })
-      .click();
+    const registerButton = page
+      .getByRole('banner')
+      .getByRole('button', { name: 'シナリオを登録', exact: true });
+    if (await registerButton.isVisible()) {
+      await registerButton.click();
+    } else {
+      await page.getByRole('button', { name: 'メニューを開く' }).click();
+      await page
+        .getByRole('region', { name: 'クイック操作' })
+        .getByRole('button', { name: 'シナリオ登録', exact: true })
+        .click();
+    }
 
     await page
       .getByRole('dialog', { name: 'シナリオを登録', exact: true })
@@ -98,10 +101,18 @@ test.describe('セッションの固定ルート', () => {
 
   test('募集一覧から作成フォームを開ける', async ({ page }) => {
     await page.goto('/recruitments');
-    await page
-      .getByRole('link', { name: 'セッションを募集', exact: true })
-      .filter({ visible: true })
-      .click();
+    const recruitLink = page
+      .getByRole('banner')
+      .getByRole('link', { name: 'セッションを募集', exact: true });
+    if (await recruitLink.isVisible()) {
+      await recruitLink.click();
+    } else {
+      await page.getByRole('button', { name: 'メニューを開く' }).click();
+      await page
+        .getByRole('region', { name: 'クイック操作' })
+        .getByRole('button', { name: 'セッション募集', exact: true })
+        .click();
+    }
 
     await expect(page).toHaveURL(/\/sessions\/new$/);
     await expect(

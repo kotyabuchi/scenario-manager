@@ -26,13 +26,18 @@ describe('日程の確定の作業面', () => {
   it('ページ見出し、カレンダー、タイムラインと自由追加を表示する', () => {
     render(<ScheduleConfirmContent {...meta.args} />);
 
+    const panel = within(
+      screen.getByRole('region', { name: /^日程を確定する$/ }),
+    );
     expect(
-      screen.getByRole('heading', { level: 1, name: '日程を確定する' }),
+      panel.getByRole('heading', { level: 1, name: '日程を確定する' }),
     ).toBeVisible();
-    expect(screen.getByText('スケジュールの提出 3 / 3人')).toBeVisible();
-    const calendar = screen.getByRole('region', {
-      name: '日程確定カレンダー',
-    });
+    expect(
+      panel.getByRole('link', { name: /^セッション詳細に戻る$/ }),
+    ).toHaveAttribute('href', `/sessions/${meta.args.workspaceData.sessionId}`);
+    expect(panel.getByText(meta.args.workspaceData.sessionName)).toBeVisible();
+    expect(panel.getByText('スケジュールの提出 3 / 3人')).toBeVisible();
+    const calendar = panel.getByRole('region', { name: '日程確定カレンダー' });
     const calendarHeading = within(calendar).getByRole('heading', {
       level: 2,
       name: '日程確定カレンダー',

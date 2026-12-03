@@ -14,8 +14,8 @@ vi.mock('./actions', () => ({
   updateFeedbackAction: vi.fn(),
 }));
 
-const renderDialog = async () => {
-  render(<FeedbackModal open onOpenChange={vi.fn()} />);
+const renderDialog = async (onSuccess = vi.fn()) => {
+  render(<FeedbackModal open onOpenChange={vi.fn()} onSuccess={onSuccess} />);
   return within(
     await screen.findByRole('dialog', { name: 'フィードバックを送る' }),
   );
@@ -86,9 +86,10 @@ describe('FeedbackModal', () => {
     }
   });
 
-  it('選んだ種類で送信し、通知を約束しない完了メッセージを表示する', async () => {
+  it('選んだ種類で送信し、完了メッセージを表示して送信後の処理を呼ぶ', async () => {
     const user = userEvent.setup();
-    const dialog = await renderDialog();
+    const onSuccess = vi.fn();
+    const dialog = await renderDialog(onSuccess);
 
     await user.click(dialog.getByText('不具合', { exact: true }));
     await user.type(
@@ -109,6 +110,7 @@ describe('FeedbackModal', () => {
       '対応の状況は、投稿の詳細ページで確認できます。',
     );
     expect(completion).not.toHaveTextContent('通知');
+    expect(onSuccess).toHaveBeenCalledTimes(1);
     expect(createFeedbackAction).toHaveBeenCalledWith(
       expect.objectContaining({
         category: FeedbackCategories.BUG.value,

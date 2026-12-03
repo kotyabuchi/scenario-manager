@@ -256,7 +256,7 @@ export const RecruitmentApplyCard = ({
             />
             <FieldError error={errors.applicationMessage} />
           </div>
-          <Button type="submit" size="lg" disabled={isSubmitting || isApplying}>
+          <Button type="submit" size="md" disabled={isSubmitting || isApplying}>
             {`${selectedType.label}として申請する`}
           </Button>
         </form>

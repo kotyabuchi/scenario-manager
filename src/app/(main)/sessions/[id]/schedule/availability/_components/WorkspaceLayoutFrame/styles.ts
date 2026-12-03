@@ -14,7 +14,44 @@ export const workspaceMain = css({
   flexDirection: 'column',
   minW: '0',
   containerType: 'inline-size',
-  gap: '4',
+  gap: '5.5',
+  bg: 'bg.panel',
+  borderRadius: '3xl-plus',
+  pt: { base: '4', md: '7' },
+  px: { base: '4', md: '8' },
+  pb: '4',
+});
+
+export const workspaceHeading = css({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'start',
+  gap: '2',
+});
+
+export const workspaceHeadingIcon = css({ fontSize: 'lg' });
+
+export const workspaceTitleRow = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'baseline',
+  rowGap: '1.5',
+  columnGap: '3.5',
+  width: 'full',
+  '& > *': { maxWidth: 'full' },
+});
+
+export const workspaceTitle = css({
+  color: 'text.title',
+  fontSize: '2xl-plus',
+  fontWeight: 'semibold',
+  letterSpacing: 'slightlyTight',
+});
+
+export const workspaceDescription = css({
+  color: 'text.secondary',
+  fontSize: 'sm',
+  overflowWrap: 'anywhere',
 });
 
 export const desktopSidebar = css({

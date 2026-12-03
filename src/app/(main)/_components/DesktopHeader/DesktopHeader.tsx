@@ -3,10 +3,11 @@
 import { Plus, SignIn } from '@phosphor-icons/react/ssr';
 import { usePathname } from 'next/navigation';
 
+import { FeedbackPostAction } from './FeedbackPostAction';
 import * as styles from './styles';
 import { UserMenu } from './UserMenu';
 
-import { findCurrentNavItem } from '@/components/blocks/SideMenu';
+import { ScenarioRegisterDialog } from '@/components/blocks/ScenarioRegisterDialog';
 import { ToneToggle } from '@/components/blocks/ToneToggle';
 import { Button } from '@/components/elements/button/button';
 import { LinkButton } from '@/components/elements/link-button';
@@ -18,35 +19,63 @@ type DesktopHeaderProps = {
   onLogout: () => Promise<void>;
 };
 
+const SECTION_LABELS = new Map([
+  ['home', 'ホーム'],
+  ['scenarios', 'シナリオ'],
+  ['sessions', 'セッション'],
+  ['recruitments', '募集'],
+  ['feedback', 'フィードバック'],
+  ['schedules', 'スケジュール'],
+  ['users', 'ユーザー'],
+  ['profile', 'プロフィール設定'],
+  ['about', 'サービスについて'],
+]);
+
 /**
- * DesktopHeader - PC（lg以上）のアプリヘッダー
- *
- * 左に現在のセクション名（画面タイトル）、右に配色の切り替え・（セッションの画面では）「セッションを作成」・
- * ログイン中のユーザーメニュー（未ログイン時はログインボタン）。
- * サービス名は SideMenu が出すので、ここには置かない。ナビ項目に無いページではタイトルを出さない。
- * 背景の上に直接置き、面は持たない。モバイル・タブレットは GlobalHeader が担う。
+ * PC のアプリヘッダー。左に区分名、右に配色の切り替え・区分の主な操作・ユーザー操作を置く。
  */
 export const DesktopHeader = ({ onLogout }: DesktopHeaderProps) => {
   const pathname = usePathname();
   const { user, discordMeta, isLoading, isAuthenticated } = useAuth();
   const { login } = useDiscordAuth();
 
-  const section = findCurrentNavItem(pathname);
+  const [section = '', page, ...subpages] = pathname.split('/').filter(Boolean);
+  const title = SECTION_LABELS.get(section);
   const isLoggedIn = !isLoading && isAuthenticated;
-  // セッションの画面では、作成の入口をヘッダーに置く（一覧の見出しの行には置かない）
+  const isBrowsePage = subpages.length === 0;
   const showSessionCreateButton =
-    pathname.startsWith('/sessions') && pathname !== '/sessions/new';
+    section === 'sessions' &&
+    page !== 'new' &&
+    (isBrowsePage || (page === 'history' && subpages.length === 1));
+  const showRecruitmentButton = section === 'recruitments' && isBrowsePage;
+  const showScenarioRegisterButton =
+    section === 'scenarios' &&
+    isBrowsePage &&
+    page !== 'new' &&
+    page !== 'import';
+  const showFeedbackButton = section === 'feedback' && isBrowsePage;
 
   return (
     <header className={styles.header}>
-      {section && <p className={styles.title}>{section.label}</p>}
+      {title ? <p className={styles.title}>{title}</p> : null}
       <div className={styles.actions}>
         <ToneToggle />
-        {isLoggedIn && showSessionCreateButton ? (
-          <LinkButton href="/sessions/new">
+        {isLoggedIn && (showSessionCreateButton || showRecruitmentButton) ? (
+          <LinkButton href="/sessions/new" size="md" status="primary">
             <Plus size={16} aria-hidden="true" />
-            セッションを作成
+            {showRecruitmentButton ? 'セッションを募集' : 'セッションを作成'}
           </LinkButton>
+        ) : null}
+        {isLoggedIn && showScenarioRegisterButton ? (
+          <ScenarioRegisterDialog>
+            <Button type="button" size="md" status="primary">
+              <Plus size={16} aria-hidden="true" />
+              シナリオを登録
+            </Button>
+          </ScenarioRegisterDialog>
+        ) : null}
+        {isLoggedIn && showFeedbackButton ? (
+          <FeedbackPostAction key={pathname} />
         ) : null}
         {isLoggedIn ? (
           <UserMenu

@@ -261,9 +261,12 @@ test('フィードバックのゲストStoryは共有ナビも未ログインに
     name: 'メインナビゲーション',
   });
   await expect(
-    menu.getByRole('button', { name: 'ログイン', exact: true }),
+    page
+      .getByRole('banner')
+      .getByRole('button', { name: 'ログイン', exact: true }),
   ).toBeVisible();
-  await expect(menu.locator('a[href="/profile"]')).toHaveCount(0);
+  await expect(menu.getByRole('link', { name: 'マイページ' })).toHaveCount(0);
+  await expect(menu.getByRole('link', { name: '設定' })).toHaveCount(0);
 });
 
 test('フィードバック全画面Storyは実際の検索・カテゴリ・新規投稿を操作できる', async ({
@@ -295,8 +298,18 @@ test('フィードバック全画面Storyは実際の検索・カテゴリ・新
   await categories.getByText('不具合', { exact: true }).click();
   await expect(bugCategory).toBeChecked();
   await expect(results.getByText('2件', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '新規投稿', exact: true }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(
+    results.getByRole('button', { name: /^(新規投稿|フィードバックを送る)$/ }),
+  ).toHaveCount(0);
+  const postButton = page
+    .getByRole('banner')
+    .getByRole('button', { name: 'フィードバックを送る', exact: true });
+  await postButton.click();
+  await expect(
+    page.getByRole('dialog', { name: 'フィードバックを送る', exact: true }),
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(postButton).toBeFocused();
   expect(apiRequests).toEqual([]);
 });
 

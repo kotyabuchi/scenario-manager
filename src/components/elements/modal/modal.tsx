@@ -15,6 +15,7 @@ type ModalProps = {
   onExitComplete?: () => void;
   title: string;
   children: ReactNode;
+  trigger?: ReactNode;
   footer?: ReactNode;
   size?: 'sm' | 'md' | 'lg';
   mobileSheet?: boolean;
@@ -28,6 +29,7 @@ export const Modal = ({
   onExitComplete,
   title,
   children,
+  trigger,
   footer,
   size = 'md',
   mobileSheet = false,
@@ -46,6 +48,7 @@ export const Modal = ({
       unmountOnExit
       initialFocusEl={() => contentRef.current}
     >
+      {trigger ? <Dialog.Trigger asChild>{trigger}</Dialog.Trigger> : null}
       <Portal>
         <Dialog.Backdrop className={styles.backdrop} />
         <Dialog.Positioner className={styles.positioner({ mobileSheet })}>

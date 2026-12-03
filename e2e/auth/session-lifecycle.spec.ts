@@ -125,6 +125,10 @@ test.describe('セッションライフサイクル', () => {
       scheduleConfirmPage = new ScheduleConfirmPage(page);
       await scheduleConfirmPage.goto(sessionId);
       await expect(scheduleConfirmPage.pageTitle).toBeVisible();
+      await expect(scheduleConfirmPage.backLink).toHaveAttribute(
+        'href',
+        `/sessions/${sessionId}`,
+      );
     });
 
     test('日程確定ページの構造が正しい', async ({ page }) => {

@@ -111,7 +111,7 @@ export const ActionSection = ({
             footer={
               <>
                 <Button
-                  size="sm"
+                  size="md"
                   onClick={() => setIsDeleteModalOpen(false)}
                   disabled={isPending}
                 >
@@ -119,7 +119,7 @@ export const ActionSection = ({
                 </Button>
                 <Button
                   status="danger"
-                  size="sm"
+                  size="md"
                   onClick={handleDelete}
                   loading={isPending}
                   loadingText="削除中..."

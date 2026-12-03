@@ -195,8 +195,12 @@ test.describe('スケジュール提出ページ', () => {
     await availabilityPage.goto(sessionId);
   });
 
-  test('ページタイトルが表示される', async () => {
+  test('作業面に見出しとセッション詳細への戻るリンクが表示される', async () => {
     await expect(availabilityPage.pageTitle).toBeVisible();
+    await expect(availabilityPage.backLink).toHaveAttribute(
+      'href',
+      `/sessions/${sessionId}`,
+    );
   });
 
   test('追加フォームが表示される', async () => {

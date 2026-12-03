@@ -9,6 +9,7 @@ import * as stickyStyles from './WorkspaceStickyBar/styles';
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 import * as calendarGridStyles from '@/components/blocks/ScheduleCalendar/styles';
 import { Skeleton } from '@/components/elements/skeleton';
+import { token } from '@/styled-system/tokens';
 
 const DAYS_OF_WEEK = [0, 1, 2, 3, 4, 5, 6];
 const WEEKS = [0, 1, 2, 3, 4];
@@ -23,6 +24,8 @@ export const ScheduleWorkspaceSkeleton = ({
   mode,
 }: ScheduleWorkspaceSkeletonProps) => {
   const isConfirm = mode === 'confirm';
+  const panelButtonHeight = token('sizes.control.sm');
+  const primaryButtonHeight = token('sizes.control.md');
 
   const calendar = (
     <BrowsePanel>
@@ -36,8 +39,8 @@ export const ScheduleWorkspaceSkeleton = ({
         <div className={calendarGridStyles.calendar_month}>
           <Skeleton
             variant="rectangle"
-            width={32}
-            height={32}
+            width={panelButtonHeight}
+            height={panelButtonHeight}
             withA11y={false}
           />
           <div className={calendarGridStyles.calendar_month_caption}>
@@ -46,8 +49,8 @@ export const ScheduleWorkspaceSkeleton = ({
           <Skeleton
             className={loadingCalendarNext}
             variant="rectangle"
-            width={32}
-            height={32}
+            width={panelButtonHeight}
+            height={panelButtonHeight}
             withA11y={false}
           />
           <div className={calendarGridStyles.calendar_month_grid}>
@@ -123,13 +126,17 @@ export const ScheduleWorkspaceSkeleton = ({
               <Skeleton
                 variant="rectangle"
                 width={56}
-                height={36}
+                height={primaryButtonHeight}
                 withA11y={false}
               />
             ) : null}
           </div>
           {isConfirm ? null : (
-            <Skeleton variant="rectangle" height={36} withA11y={false} />
+            <Skeleton
+              variant="rectangle"
+              height={primaryButtonHeight}
+              withA11y={false}
+            />
           )}
         </div>
       </div>
@@ -179,6 +186,26 @@ export const ScheduleWorkspaceSkeleton = ({
   return (
     <div className={workspaceStyles.workspace}>
       <div className={workspaceStyles.workspaceMain}>
+        <div className={workspaceStyles.workspaceHeading}>
+          <Skeleton
+            variant="rectangle"
+            width={token('sizes.45')}
+            height={token('sizes.8')}
+            withA11y={false}
+          />
+          <div className={workspaceStyles.workspaceTitleRow}>
+            <Skeleton
+              width={token(isConfirm ? 'sizes.45' : 'sizes.48')}
+              height={token('sizes.8')}
+              withA11y={false}
+            />
+            <Skeleton
+              width={token('sizes.70')}
+              height={token('sizes.5')}
+              withA11y={false}
+            />
+          </div>
+        </div>
         <div
           className={isConfirm ? sectionStack : submitStyles.workspacePanels}
         >
@@ -200,19 +227,19 @@ export const ScheduleWorkspaceSkeleton = ({
                 className={stickyStyles.mobileOnly}
                 variant="rectangle"
                 width={96}
-                height={32}
+                height={panelButtonHeight}
                 withA11y={false}
               />
               <Skeleton
                 variant="rectangle"
                 width={72}
-                height={32}
+                height={primaryButtonHeight}
                 withA11y={false}
               />
               <Skeleton
                 variant="rectangle"
                 width={88}
-                height={32}
+                height={primaryButtonHeight}
                 withA11y={false}
               />
             </div>

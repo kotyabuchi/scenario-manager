@@ -45,7 +45,7 @@ export const UpcomingSessions = ({ upcoming }: UpcomingSessionsProps) => {
               すべて見る
               <CaretRight size={16} aria-hidden="true" />
             </LinkButton>
-            <LinkButton href="/sessions/new" size="sm">
+            <LinkButton href="/sessions/new" size="md">
               <Plus size={16} aria-hidden="true" />
               セッションを作成
             </LinkButton>

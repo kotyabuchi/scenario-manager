@@ -7,6 +7,7 @@ import type { Locator, Page } from '@playwright/test';
  */
 export class ScheduleConfirmPage extends BasePage {
   readonly pageTitle: Locator;
+  readonly backLink: Locator;
   readonly calendarTitle: Locator;
   readonly emptyConfirmedMessage: Locator;
   readonly emptyRecommendationMessage: Locator;
@@ -16,9 +17,17 @@ export class ScheduleConfirmPage extends BasePage {
   constructor(page: Page) {
     super(page);
 
-    this.pageTitle = page.getByRole('heading', {
+    const panel = page.getByRole('region', {
+      name: '日程を確定する',
+      exact: true,
+    });
+    this.pageTitle = panel.getByRole('heading', {
       level: 1,
       name: '日程を確定する',
+      exact: true,
+    });
+    this.backLink = panel.getByRole('link', {
+      name: 'セッション詳細に戻る',
       exact: true,
     });
     this.calendarTitle = page.getByRole('heading', {

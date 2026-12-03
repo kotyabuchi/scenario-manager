@@ -60,6 +60,7 @@ export const RecruitmentApplyPending = ({
           type="button"
           variant="subtle"
           status="secondary"
+          size="sm"
           className={styles.pending_cancel}
           disabled={isApplying}
           onClick={() => setIsCancelOpen(true)}

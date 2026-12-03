@@ -10,8 +10,10 @@ import {
   vi,
 } from 'vitest';
 
+import { SubmitAvailabilityPageContent } from '../SubmitAvailabilityPageContent';
 import { SubmitAvailabilityWorkspace } from './SubmitAvailabilityWorkspace';
 
+import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
 import { err, ok, type Result } from '@/types/result';
 
 import type {
@@ -22,7 +24,7 @@ import type {
 } from '../../interface';
 
 const myId = 'player-self';
-const sessionId = 'session';
+const sessionId = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
 const submittedAt = new Date(2026, 10, 26, 12).toISOString();
 
 const makeBlock = (start: string, end: string) => ({
@@ -124,6 +126,29 @@ describe('SubmitAvailabilityWorkspace', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it('作業面の中に見出しとセッション詳細へのリンクを表示する', () => {
+    render(
+      <SubmitAvailabilityPageContent
+        workspaceData={workspaceData}
+        cancelHref={resolveSessionDetailReturnTo(undefined, sessionId)}
+      />,
+    );
+
+    const panel = within(
+      screen.getByRole('region', { name: /^スケジュールの提出$/ }),
+    );
+    expect(panel.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'スケジュールの提出',
+    );
+    expect(
+      panel.getByRole('link', { name: /^セッション詳細に戻る$/ }),
+    ).toHaveAttribute('href', `/sessions/${sessionId}`);
+    expect(panel.getByText(workspaceData.sessionName)).toBeVisible();
+    expect(
+      panel.getByRole('region', { name: 'スケジュールカレンダー' }),
+    ).toBeVisible();
   });
 
   it('カレンダーのセルと凡例に自分と他の人のスケジュールを表示する', () => {

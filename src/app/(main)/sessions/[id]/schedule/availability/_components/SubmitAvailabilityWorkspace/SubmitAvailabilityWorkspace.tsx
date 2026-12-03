@@ -28,8 +28,10 @@ import type {
   AvailabilityTimeBlockRow,
   AvailabilityWorkspaceData,
 } from '../../interface';
+import type { WorkspaceHeading } from '../workspaceLayoutProps';
 
 type SubmitAvailabilityWorkspaceProps = {
+  heading?: WorkspaceHeading | undefined;
   workspaceData: AvailabilityWorkspaceData;
   cancelHref: Route<string>;
   onSaveTimeBlocks?:
@@ -68,6 +70,7 @@ const toTimeBlockInput = (
 });
 
 export const SubmitAvailabilityWorkspace = ({
+  heading,
   workspaceData,
   cancelHref,
   onSaveTimeBlocks,
@@ -177,6 +180,7 @@ export const SubmitAvailabilityWorkspace = ({
 
   return (
     <SubmitWorkspaceLayout
+      heading={heading}
       mobileSidebarOpen={mobileSidebarOpen}
       onMobileSidebarOpenChange={setMobileSidebarOpen}
       calendarSection={

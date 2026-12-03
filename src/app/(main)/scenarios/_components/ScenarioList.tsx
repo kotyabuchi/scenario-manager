@@ -64,12 +64,12 @@ export const ScenarioList = ({
             条件をリセット
           </Button>
           {requiresLogin ? (
-            <Button status="primary" size="sm" onClick={onRequireLogin}>
+            <Button status="primary" size="md" onClick={onRequireLogin}>
               ログイン
             </Button>
           ) : (
             <ScenarioRegisterDialog>
-              <Button status="primary" size="sm">
+              <Button status="primary" size="md">
                 <Plus size={16} />
                 シナリオを登録する
               </Button>

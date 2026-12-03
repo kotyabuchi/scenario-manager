@@ -4,6 +4,7 @@ import * as styles from './styles';
 import type { WorkspaceLayoutProps } from '../workspaceLayoutProps';
 
 export const SubmitWorkspaceLayout = ({
+  heading,
   calendarSection,
   selectedTimeBlocksSection,
   sidebarSection,
@@ -12,6 +13,7 @@ export const SubmitWorkspaceLayout = ({
   stickyBar,
 }: WorkspaceLayoutProps) => (
   <WorkspaceLayoutFrame
+    heading={heading}
     sidebarTitle="他の人のスケジュール"
     hideMobileTitle
     mobileSidebarOpen={mobileSidebarOpen}

@@ -26,7 +26,7 @@ export const ScenarioDetailSkeleton = () => (
         <Skeleton
           variant="rectangle"
           width={78}
-          height="var(--sizes-control-xs)"
+          height="var(--sizes-control-sm)"
           withA11y={false}
         />
       </div>
@@ -53,7 +53,7 @@ export const ScenarioDetailSkeleton = () => (
                 key={key}
                 variant="rectangle"
                 width={width}
-                height="var(--sizes-control-lg)"
+                height="var(--sizes-control-md)"
                 withA11y={false}
               />
             ))}

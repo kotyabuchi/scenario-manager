@@ -20,6 +20,7 @@ import {
 import * as styles from './styles';
 
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
+import { Button } from '@/components/elements/button/button';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
 import { getTokyoDate } from '@/lib/sessionSchedule';
 
@@ -184,12 +185,15 @@ export const CalendarView = ({
         {remote && isError && !isFetching && (
           <p role="alert">
             カレンダーを取得できませんでした。
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              status="secondary"
+              size="sm"
               onClick={() => void refetch({ cancelRefetch: false })}
             >
               再試行
-            </button>
+            </Button>
           </p>
         )}
         {remote && !isFetching && !isError && visibleSessions?.length === 0 && (
@@ -200,7 +204,7 @@ export const CalendarView = ({
             type="button"
             variant="ghost"
             status="secondary"
-            size="xs"
+            size="sm"
             onClick={handlePrevMonth}
             aria-label="前月"
           >
@@ -213,7 +217,7 @@ export const CalendarView = ({
             type="button"
             variant="ghost"
             status="secondary"
-            size="xs"
+            size="sm"
             className={styles.calendarNextMonth}
             onClick={handleNextMonth}
             aria-label="次月"

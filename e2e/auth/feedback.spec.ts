@@ -22,16 +22,19 @@ test.describe('フィードバック一覧', () => {
     await expect(feedbackPage.searchInput).toBeVisible();
   });
 
-  test('新規投稿ボタンが表示される', async () => {
-    await expect(feedbackPage.newPostButton).toBeVisible();
+  test('フィードバック投稿の入口が表示される', async ({ isMobile }) => {
+    if (isMobile) {
+      const menu = await feedbackPage.openQuickActions();
+      await expect(
+        menu.getByRole('button', { name: 'フィードバック', exact: true }),
+      ).toBeVisible();
+    } else {
+      await expect(feedbackPage.newPostButton).toBeVisible();
+    }
   });
 
-  test('投稿モーダルを開いて種類のタイルを選べる', async ({ isMobile }) => {
-    if (isMobile) {
-      await feedbackPage.openPostDialogFromBottomNav();
-    } else {
-      await feedbackPage.newPostButton.click();
-    }
+  test('投稿モーダルを開いて種類のタイルを選べる', async () => {
+    await feedbackPage.openPostDialog();
 
     const dialog = feedbackPage.postDialog;
     await expect(dialog).toBeVisible();
@@ -47,7 +50,7 @@ test.describe('フィードバック一覧', () => {
   });
 
   test('投稿モーダルの必須欄を空で送ると検証メッセージが表示される', async () => {
-    await feedbackPage.newPostButton.click();
+    await feedbackPage.openPostDialog();
 
     const dialog = feedbackPage.postDialog;
     await dialog.getByRole('button', { name: '送信する' }).click();

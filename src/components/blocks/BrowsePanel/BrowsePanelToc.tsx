@@ -56,7 +56,7 @@ export const BrowsePanelToc = ({ sections, titleRef }: BrowsePanelTocProps) => {
         <Dialog.Trigger asChild>
           <Button
             ref={triggerRef}
-            size="xs"
+            size="sm"
             variant="outline"
             status="secondary"
           >

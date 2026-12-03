@@ -190,7 +190,7 @@ export const AdminSection = ({
             <Button
               type="submit"
               status="primary"
-              size="sm"
+              size="md"
               aria-disabled={isPending}
             >
               {isPending ? '保存中...' : '保存'}

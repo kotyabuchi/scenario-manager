@@ -7,11 +7,11 @@ import {
 } from '../../../../../../../.storybook/components/PageStoryFrame';
 import { SubmitAvailabilityPageContent } from './_components/SubmitAvailabilityPageContent';
 
+import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
 import { buildScheduleMembers } from '@/lib/availability/scheduleMembers';
 import { err, ok } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
-import type { Route } from 'next';
 import type { ComponentProps } from 'react';
 import type {
   AvailabilityTimeBlockInput,
@@ -22,7 +22,7 @@ import type {
 const SESSION_ID = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
 const CURRENT_USER_ID = '01HPLAYER00000000000000001';
 const HOST_USER_ID = '01HKEEPER00000000000000001';
-const sessionHref = `/sessions/${SESSION_ID}` as const;
+const sessionHref = resolveSessionDetailReturnTo(undefined, SESSION_ID);
 
 // ストーリーを閲覧する時点より先の日付を使う。
 const firstDay = new Date(new Date().getFullYear() + 1, 2, 1);
@@ -158,7 +158,7 @@ const meta = {
   globals: { viewport: { value: 'desktop1920', isRotated: false } },
   args: {
     workspaceData,
-    cancelHref: sessionHref as Route<string>,
+    cancelHref: sessionHref,
     onSaveTimeBlocks: fn<SaveTimeBlocks>((timeBlocks) => {
       const savedAt = new Date().toISOString();
       return ok(

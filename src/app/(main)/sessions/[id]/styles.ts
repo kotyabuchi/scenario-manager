@@ -127,8 +127,6 @@ export const sectionAction = cx(
   'group',
   css({
     ml: 'auto',
-    h: '9',
-    borderRadius: 'xl',
   }),
 );
 

@@ -38,6 +38,8 @@ import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Textarea } from '@/components/elements/textarea';
 import { FeedbackCategories } from '@/db/enum';
 
+import type { ReactNode } from 'react';
+
 const CATEGORY_FIELDS = {
   [FeedbackCategories.BUG.value]: {
     Icon: Warning,
@@ -72,7 +74,9 @@ type EditTarget = FeedbackFormValues & { feedbackId: string };
 type FeedbackModalProps = {
   open: boolean;
   onOpenChange: (details: { open: boolean }) => void;
+  /** 送信が成功したあとに呼ぶ（一覧の再取得など、呼び出し側の後処理） */
   onSuccess?: () => void;
+  trigger?: ReactNode;
   editTarget?: EditTarget;
 };
 
@@ -80,6 +84,7 @@ export const FeedbackModal = ({
   open,
   onOpenChange,
   onSuccess,
+  trigger,
   editTarget,
 }: FeedbackModalProps) => {
   const isEditMode = !isNil(editTarget);
@@ -221,6 +226,7 @@ export const FeedbackModal = ({
       }}
       onExitComplete={handleExitComplete}
       title={isEditMode ? 'フィードバックを編集' : 'フィードバックを送る'}
+      trigger={trigger}
       footer={footer}
       mobileSheet
     >

@@ -5,6 +5,15 @@ import { AuthProvider } from '@/context';
 import { styled } from '@/styled-system/jsx';
 
 import type { Meta, StoryObj } from '@storybook/react';
+import type { AuthUser } from '@/context/auth-context';
+
+const mockUser: AuthUser = {
+  userId: 'u_1',
+  discordId: 'd_1',
+  nickname: 'はるか',
+  avatar: null,
+  role: 'MEMBER',
+};
 
 const meta = {
   title: 'Blocks/BottomNav',
@@ -19,8 +28,11 @@ const meta = {
     },
   },
   decorators: [
-    (Story) => (
-      <AuthProvider initialUser={null} initialDiscordMeta={null}>
+    (Story, { parameters }) => (
+      <AuthProvider
+        initialUser={parameters.isSignedIn ? mockUser : null}
+        initialDiscordMeta={null}
+      >
         <AuthPromptProvider>
           <styled.div minHeight="[844px]" bg="bg.page">
             <Story />
@@ -44,5 +56,13 @@ export const SessionsPage: Story = {
       appDirectory: true,
       navigation: { pathname: '/sessions' },
     },
+  },
+};
+
+/** ログイン時のマイページを現在地として表示する。 */
+export const MyPage: Story = {
+  parameters: {
+    isSignedIn: true,
+    nextjs: { appDirectory: true, navigation: { pathname: '/users/u_1' } },
   },
 };

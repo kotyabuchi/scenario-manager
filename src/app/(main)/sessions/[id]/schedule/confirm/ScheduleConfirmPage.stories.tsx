@@ -6,6 +6,7 @@ import {
 } from '../../../../../../../.storybook/components/PageStoryFrame';
 import { ScheduleConfirmContent } from './_components/ScheduleConfirmContent';
 
+import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
 import { buildScheduleMembers } from '@/lib/availability/scheduleMembers';
 import { ok } from '@/types/result';
 
@@ -17,7 +18,7 @@ import type {
   RecommendationItem,
 } from '../availability/interface';
 
-const sessionId = '01JSESSIONAVAILTEST0000000001';
+const sessionId = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
 const hostUserId = pageStoryUser.userId;
 const playerId = 'player';
 const spectatorId = 'spectator';
@@ -196,7 +197,7 @@ const meta = {
   args: {
     workspaceData: makeWorkspaceData(),
     recommendationGroups: [allUsersGroup, requiredUsersGroup],
-    cancelHref: '/sessions',
+    cancelHref: resolveSessionDetailReturnTo(undefined, sessionId),
     onConfirmTimeBlocks: fn(() => ok([])),
   },
 } satisfies Meta<typeof ScheduleConfirmContent>;

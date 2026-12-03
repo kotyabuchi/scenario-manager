@@ -68,12 +68,13 @@ describe('Button', () => {
       'md',
       'lg',
     ] as const)('size="%s" の高さと角丸を適用する', (size) => {
+      const controlToken = `control.${size}`;
       render(<Default size={size} />);
       expect(screen.getByRole('button')).toHaveClass(`button--size_${size}`);
       expect(buttonRecipe.variants?.size?.[size]).toMatchObject({
-        h: `control.${size}`,
-        minW: `control.${size}`,
-        borderRadius: `control.${size}`,
+        h: controlToken,
+        minW: controlToken,
+        borderRadius: size === 'xs' ? 'xl' : controlToken,
       });
     });
 

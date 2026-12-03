@@ -1,16 +1,21 @@
 'use client';
 
-import { useRef } from 'react';
+import { useId, useRef } from 'react';
 import { Dialog } from '@ark-ui/react/dialog';
 import { Portal } from '@ark-ui/react/portal';
+import { ArrowLeft } from '@phosphor-icons/react/ssr';
+import Link from 'next/link';
 
 import * as styles from './styles';
 
+import { browseCompactBackLink } from '@/components/blocks/BrowsePanel';
 import { ModalCloseButton } from '@/components/elements/modal';
 
 import type { ReactNode } from 'react';
+import type { WorkspaceHeading } from '../workspaceLayoutProps';
 
 type WorkspaceLayoutFrameProps = {
+  heading?: WorkspaceHeading | undefined;
   main: ReactNode;
   sidebar: ReactNode;
   sidebarTitle: string;
@@ -20,6 +25,7 @@ type WorkspaceLayoutFrameProps = {
 };
 
 export const WorkspaceLayoutFrame = ({
+  heading,
   main,
   sidebar,
   sidebarTitle,
@@ -27,12 +33,39 @@ export const WorkspaceLayoutFrame = ({
   mobileSidebarOpen,
   onMobileSidebarOpenChange,
 }: WorkspaceLayoutFrameProps) => {
+  const headingId = useId();
   const mobileDrawerRef = useRef<HTMLDivElement>(null);
 
   return (
     <>
       <div className={styles.workspace}>
-        <div className={styles.workspaceMain}>{main}</div>
+        <section
+          className={styles.workspaceMain}
+          aria-labelledby={heading ? headingId : undefined}
+        >
+          {heading ? (
+            <header className={styles.workspaceHeading}>
+              <Link className={browseCompactBackLink} href={heading.backHref}>
+                <ArrowLeft
+                  className={styles.workspaceHeadingIcon}
+                  aria-hidden="true"
+                />
+                セッション詳細に戻る
+              </Link>
+              <div className={styles.workspaceTitleRow}>
+                <h1 id={headingId} className={styles.workspaceTitle}>
+                  {heading.title}
+                </h1>
+                <p className={styles.workspaceDescription}>
+                  <span>{heading.sessionName}</span>
+                  <span aria-hidden="true"> ・ </span>
+                  <span>{heading.description}</span>
+                </p>
+              </div>
+            </header>
+          ) : null}
+          {main}
+        </section>
 
         <aside className={styles.desktopSidebar} aria-label={sidebarTitle}>
           {sidebar}

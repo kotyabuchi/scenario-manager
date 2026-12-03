@@ -30,10 +30,9 @@ export class FeedbackPage extends BasePage {
     this.searchInput = results.getByRole('searchbox', {
       name: 'フィードバックを検索',
     });
-    this.newPostButton = results.getByRole('button', {
-      name: '新規投稿',
-      exact: true,
-    });
+    this.newPostButton = page
+      .getByRole('banner')
+      .getByRole('button', { name: 'フィードバックを送る', exact: true });
     this.postDialog = page.getByRole('dialog', {
       name: 'フィードバックを送る',
     });
@@ -50,12 +49,17 @@ export class FeedbackPage extends BasePage {
     await this.navigate('/feedback');
   }
 
-  async openPostDialogFromBottomNav() {
-    const navigation = this.page.getByRole('navigation', {
-      name: 'モバイルナビゲーション',
-    });
-    await navigation.getByRole('button', { name: 'メニューを開く' }).click();
-    await navigation
+  async openQuickActions() {
+    await this.page.getByRole('button', { name: 'メニューを開く' }).click();
+    return this.page.getByRole('region', { name: 'クイック操作' });
+  }
+
+  async openPostDialog() {
+    if (await this.newPostButton.isVisible()) {
+      await this.newPostButton.click();
+      return;
+    }
+    await (await this.openQuickActions())
       .getByRole('button', { name: 'フィードバック', exact: true })
       .click();
   }

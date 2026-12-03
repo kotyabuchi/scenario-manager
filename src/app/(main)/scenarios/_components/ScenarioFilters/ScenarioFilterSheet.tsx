@@ -46,7 +46,7 @@ export const ScenarioFilterSheet = ({
           type="button"
           variant="ghost"
           status="secondary"
-          size="sm"
+          size="md"
           onClick={onClear}
         >
           フィルターをクリア

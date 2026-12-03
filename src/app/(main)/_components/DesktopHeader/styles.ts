@@ -1,7 +1,7 @@
 import { css } from '@/styled-system/css';
 
 /**
- * DesktopHeader スタイル（モック scenario-list.mock.html の header）
+ * PC のアプリヘッダー。
  *
  * 背景（bg.page）の上に直接置く。面・影は持たない。
  * 高さは MainLayoutContent が使うビューポート高の計算（sizes.desktopContentHeight）と揃える。
@@ -10,9 +10,10 @@ export const header = css({
   display: 'none',
   lg: { display: 'flex' },
   alignItems: 'center',
-  gap: '3.5',
+  gap: '4',
   height: '14',
   px: '2',
+  pt: '2.5',
   flexShrink: '0',
 });
 
@@ -28,7 +29,7 @@ export const title = css({
 export const actions = css({
   display: 'flex',
   alignItems: 'center',
-  gap: '2.5',
+  gap: '4',
   ml: 'auto',
 });
 

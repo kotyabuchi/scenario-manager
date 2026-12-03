@@ -124,7 +124,11 @@ export const SessionDetailSkeleton = () => (
       }
       mobileToc={
         <div className={mobileToc} data-browse-panel-detail-toc>
-          <Skeleton width={68} height={32} withA11y={false} />
+          <Skeleton
+            width={68}
+            height="var(--sizes-control-sm)"
+            withA11y={false}
+          />
         </div>
       }
       aside={
@@ -200,8 +204,16 @@ export const SessionDetailSkeleton = () => (
                 ))}
               </ol>
               <div className={styles.sessionActions_inline}>
-                <Skeleton width={108} height={44} withA11y={false} />
-                <Skeleton width={32} height={32} withA11y={false} />
+                <Skeleton
+                  width={108}
+                  height="var(--sizes-control-md)"
+                  withA11y={false}
+                />
+                <Skeleton
+                  width="var(--sizes-control-xs)"
+                  height="var(--sizes-control-xs)"
+                  withA11y={false}
+                />
               </div>
             </div>
           </div>

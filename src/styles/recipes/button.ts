@@ -81,7 +81,7 @@ export const button = defineRecipe({
       xs: {
         h: 'control.xs',
         minW: 'control.xs',
-        borderRadius: 'control.xs',
+        borderRadius: 'xl',
         fontSize: 'sm',
         px: '3',
         '& :where(svg)': {

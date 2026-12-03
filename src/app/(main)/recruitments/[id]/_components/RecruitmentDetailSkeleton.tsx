@@ -130,7 +130,11 @@ export const RecruitmentDetailSkeleton = () => (
                 <Skeleton width={146} height={20} withA11y={false} />
                 <Skeleton variant="rectangle" height={112} withA11y={false} />
               </div>
-              <Skeleton variant="rectangle" height={48} withA11y={false} />
+              <Skeleton
+                variant="rectangle"
+                height="var(--sizes-control-md)"
+                withA11y={false}
+              />
             </div>
           </Card>
           <div className={tocStyles.nav({ orientation: 'vertical' })}>

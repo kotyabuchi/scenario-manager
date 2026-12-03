@@ -128,7 +128,7 @@ export const BasicInfoEditForm = ({
             <div className={styles.basicInfoEdit_scenarioActions}>
               <Button
                 type="button"
-                size="sm"
+                size="xs"
                 variant="ghost"
                 status="secondary"
                 prefix={<MagnifyingGlass size={14} />}
@@ -140,7 +140,7 @@ export const BasicInfoEditForm = ({
               {!isNil(watchedScenarioId) && (
                 <Button
                   type="button"
-                  size="sm"
+                  size="xs"
                   variant="ghost"
                   status="danger"
                   prefix={<Trash size={14} />}
@@ -245,7 +245,7 @@ export const BasicInfoEditForm = ({
           type="button"
           variant="ghost"
           status="secondary"
-          size="sm"
+          size="md"
           disabled={isPending}
           onClick={handleCancel}
         >
@@ -254,7 +254,7 @@ export const BasicInfoEditForm = ({
         <Button
           type="submit"
           variant="solid"
-          size="sm"
+          size="md"
           loading={isPending}
           loadingText="保存中..."
         >

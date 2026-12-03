@@ -204,7 +204,7 @@ export const ScenarioCompactPane = ({
                 <Dialog.Trigger asChild>
                   <Button
                     ref={triggerRef}
-                    size="xs"
+                    size="sm"
                     variant="subtle"
                     status="secondary"
                     className="group"

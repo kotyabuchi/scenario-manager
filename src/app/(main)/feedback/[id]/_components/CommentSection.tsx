@@ -170,7 +170,7 @@ export const CommentSection = ({
               <Button
                 type="submit"
                 status="primary"
-                size="sm"
+                size="md"
                 disabled={isPending}
                 loading={isPending}
                 loadingText="送信中..."

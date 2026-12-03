@@ -88,16 +88,6 @@ export const FeedbackBrowseSkeleton = () => {
             level="h1"
             layout="list"
             {...FEEDBACK_PAGE_HEADING}
-            actions={
-              <div aria-hidden="true">
-                <Skeleton
-                  variant="rectangle"
-                  width={112}
-                  height={40}
-                  withA11y={false}
-                />
-              </div>
-            }
           />
           <div className={browseStyles.controls} aria-hidden="true">
             <div className={browseStyles.narrowOnly}>

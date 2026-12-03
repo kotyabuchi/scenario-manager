@@ -23,7 +23,7 @@ import * as styles from './styles';
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
-import { Modal } from '@/components/elements/modal';
+import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Textarea } from '@/components/elements/textarea';
 
 type ParticipationRequestDialogProps = {
@@ -249,14 +249,9 @@ export const ParticipationRequestDialog = ({
           >
             申請を送る
           </Button>
-          <button
-            type="button"
-            className={styles.dialog_cancelLink}
-            onClick={handleClose}
-            disabled={isPending}
-          >
+          <ModalDismissButton onClick={handleClose} disabled={isPending}>
             キャンセル
-          </button>
+          </ModalDismissButton>
         </div>
       </form>
     </Modal>

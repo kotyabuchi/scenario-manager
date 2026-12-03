@@ -4,6 +4,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DesktopHeader } from './DesktopHeader';
 
+import {
+  createQueryTestWrapper,
+  createTestQueryClient,
+} from '@/__tests__/helpers/queryClient';
+import { checkRateLimitAction } from '@/components/blocks/FeedbackModal/actions';
+import { ok } from '@/types/result';
+
 import type { AuthContextType } from '@/context/auth-context';
 
 const mockPathname = vi.fn(() => '/scenarios');
@@ -43,11 +50,23 @@ vi.mock('@/hooks/useDiscordAuth', () => ({
   useDiscordAuth: () => ({ login: mockLogin }),
 }));
 
+vi.mock('@/components/blocks/FeedbackModal/actions', () => ({
+  checkRateLimitAction: vi.fn(),
+  createFeedbackAction: vi.fn(),
+  updateFeedbackAction: vi.fn(),
+}));
+
+const PRIMARY_ACTION_NAME =
+  /^(セッションを作成|シナリオを登録|セッションを募集|フィードバックを送る)$/;
+
 describe('DesktopHeader', () => {
   beforeEach(() => {
     mockPathname.mockReturnValue('/scenarios');
     mockUseAuth.mockReturnValue(loggedOutAuth);
     mockLogin.mockClear();
+    vi.mocked(checkRateLimitAction).mockResolvedValue(
+      ok({ isLimited: false, remaining: 10 }),
+    );
   });
 
   it('header 要素に現在のセクション名だけを出し、サービス名は出さない', () => {
@@ -58,42 +77,125 @@ describe('DesktopHeader', () => {
     expect(banner).not.toHaveTextContent('シナプレ管理くん');
   });
 
-  it('ナビ項目に無いページではタイトルを出さない', () => {
-    mockPathname.mockReturnValue('/profile');
+  it.each([
+    ['/home', 'ホーム'],
+    ['/scenarios/new', 'シナリオ'],
+    ['/scenarios/import', 'シナリオ'],
+    ['/sessions/new', 'セッション'],
+    ['/recruitments', '募集'],
+    ['/feedback', 'フィードバック'],
+    ['/feedback/example', 'フィードバック'],
+    ['/schedules', 'スケジュール'],
+    ['/users', 'ユーザー'],
+    ['/users/u_1', 'ユーザー'],
+    ['/about', 'サービスについて'],
+    ['/profile', 'プロフィール設定'],
+    ['/sessions/example/schedule/availability', 'セッション'],
+    ['/sessions/example/schedule/confirm', 'セッション'],
+  ])('%s の区分名に %s を表示する', (pathname, label) => {
+    mockPathname.mockReturnValue(pathname);
     render(<DesktopHeader onLogout={vi.fn()} />);
-    const banner = screen.getByRole('banner');
-    expect(banner).not.toHaveTextContent('シナプレ管理くん');
-    expect(within(banner).queryByText('シナリオ')).not.toBeInTheDocument();
+    expect(within(screen.getByRole('banner')).getByText(label)).toBeVisible();
+  });
+
+  it.each([
+    ['/sessions', 'セッションを作成'],
+    ['/sessions/example', 'セッションを作成'],
+    ['/sessions/history/example', 'セッションを作成'],
+    ['/recruitments', 'セッションを募集'],
+    ['/recruitments/example', 'セッションを募集'],
+  ])('%s では %s から作成フォームを開ける', (pathname, name) => {
+    mockPathname.mockReturnValue(pathname);
+    mockUseAuth.mockReturnValue(loggedInAuth);
+    render(<DesktopHeader onLogout={vi.fn()} />);
+    expect(screen.getByRole('link', { name })).toHaveAttribute(
+      'href',
+      '/sessions/new',
+    );
+  });
+
+  it.each([
+    '/scenarios',
+    '/scenarios/example',
+  ])('%s では登録ダイアログから手動入力と取り込みを選べる', async (pathname) => {
+    mockPathname.mockReturnValue(pathname);
+    mockUseAuth.mockReturnValue(loggedInAuth);
+    const user = userEvent.setup();
+    render(<DesktopHeader onLogout={vi.fn()} />);
+    await user.click(screen.getByRole('button', { name: 'シナリオを登録' }));
+    const dialog = within(
+      await screen.findByRole('dialog', { name: 'シナリオを登録' }),
+    );
+    expect(dialog.getByRole('link', { name: '手動で入力' })).toHaveAttribute(
+      'href',
+      '/scenarios/new',
+    );
+    expect(
+      dialog.getByRole('link', { name: 'URLからインポート' }),
+    ).toHaveAttribute('href', '/scenarios/import');
   });
 
   it.each([
     '/feedback',
     '/feedback/example',
-  ])('%s ではフィードバックの画面名を出す', (pathname) => {
+  ])('%s では投稿モーダルを開ける', async (pathname) => {
     mockPathname.mockReturnValue(pathname);
-    render(<DesktopHeader onLogout={vi.fn()} />);
+    mockUseAuth.mockReturnValue(loggedInAuth);
+    const user = userEvent.setup();
+    render(<DesktopHeader onLogout={vi.fn()} />, {
+      wrapper: createQueryTestWrapper({
+        queryClient: createTestQueryClient(),
+      }),
+    });
+    await user.click(
+      screen.getByRole('button', { name: 'フィードバックを送る' }),
+    );
     expect(
-      within(screen.getByRole('banner')).getByText('フィードバック'),
+      await screen.findByRole('dialog', { name: 'フィードバックを送る' }),
     ).toBeVisible();
   });
 
   it.each([
-    ['/sessions', true, 1],
-    ['/sessions/new', true, 0],
-    ['/scenarios', true, 0],
-    ['/sessions', false, 0],
-  ])('%s（ログイン %s）では作成リンクを %i 個出す', (pathname, isLoggedIn, count) => {
+    '/sessions/new',
+    '/scenarios/new',
+    '/scenarios/import',
+    '/sessions/example/applications',
+    '/sessions/example/schedule/availability',
+    '/sessions/example/schedule/confirm',
+    '/sessions-archive',
+  ])('%s では区分の主な操作を表示しない', (pathname) => {
     mockPathname.mockReturnValue(pathname);
-    mockUseAuth.mockReturnValue(isLoggedIn ? loggedInAuth : loggedOutAuth);
+    mockUseAuth.mockReturnValue(loggedInAuth);
     render(<DesktopHeader onLogout={vi.fn()} />);
-    const links = screen.queryAllByRole('link', { name: 'セッションを作成' });
-    expect(links).toHaveLength(count);
-    for (const link of links) {
-      expect(link).toHaveAttribute('href', '/sessions/new');
-    }
+    expect(
+      screen.queryByRole('link', { name: PRIMARY_ACTION_NAME }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: PRIMARY_ACTION_NAME }),
+    ).toBeNull();
   });
 
   describe('未ログイン時', () => {
+    it.each([
+      '/sessions',
+      '/sessions/example',
+      '/scenarios',
+      '/scenarios/example',
+      '/recruitments',
+      '/recruitments/example',
+      '/feedback',
+      '/feedback/example',
+    ])('%s では区分の主な操作を表示しない', (pathname) => {
+      mockPathname.mockReturnValue(pathname);
+      render(<DesktopHeader onLogout={vi.fn()} />);
+      expect(
+        screen.queryByRole('link', { name: PRIMARY_ACTION_NAME }),
+      ).toBeNull();
+      expect(
+        screen.queryByRole('button', { name: PRIMARY_ACTION_NAME }),
+      ).toBeNull();
+    });
+
     it('ログインボタンを出し、押すとログインを始める', async () => {
       const user = userEvent.setup();
       render(<DesktopHeader onLogout={vi.fn()} />);
@@ -120,14 +222,14 @@ describe('DesktopHeader', () => {
       ).not.toBeInTheDocument();
     });
 
-    it('アバターを押すとマイページとログアウトのメニューが開く', async () => {
+    it('アバターを押すとプロフィール設定とログアウトのメニューが開く', async () => {
       const user = userEvent.setup();
       render(<DesktopHeader onLogout={vi.fn()} />);
       await user.click(
         screen.getByRole('button', { name: 'ユーザーメニュー: はるか' }),
       );
       expect(
-        await screen.findByRole('menuitem', { name: 'マイページ' }),
+        await screen.findByRole('menuitem', { name: 'プロフィール設定' }),
       ).toHaveAttribute('href', '/profile');
       expect(
         screen.getByRole('menuitem', { name: 'ログアウト' }),

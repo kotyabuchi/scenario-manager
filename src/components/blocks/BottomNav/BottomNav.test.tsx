@@ -1,16 +1,21 @@
 import { composeStories } from '@storybook/react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { AuthContextType } from '@/context/auth-context';
+
+const mockPathname = vi.fn(() => '/scenarios');
+const mockUseAuth = vi.fn<() => Partial<AuthContextType>>();
 
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/scenarios',
+  usePathname: () => mockPathname(),
   useRouter: () => ({ push: vi.fn() }),
 }));
 
 vi.mock('@/context', () => ({
   AuthProvider: ({ children }: { children: React.ReactNode }) => children,
-  useAuth: () => ({ isAuthenticated: false, isNewUser: false }),
+  useAuth: () => mockUseAuth(),
 }));
 
 vi.mock('../AuthPrompt', () => ({
@@ -32,6 +37,11 @@ import * as stories from './BottomNav.stories';
 const { Default } = composeStories(stories);
 
 describe('BottomNav', () => {
+  beforeEach(() => {
+    mockPathname.mockReturnValue('/scenarios');
+    mockUseAuth.mockReturnValue({ isAuthenticated: false, isNewUser: false });
+  });
+
   it('現在のページを示すラベルと、未ログイン向けのメニューを表示する', async () => {
     const user = userEvent.setup();
     render(<Default />);
@@ -43,6 +53,7 @@ describe('BottomNav', () => {
       'aria-current',
       'page',
     );
+    expect(within(nav).queryByRole('link', { name: 'マイページ' })).toBeNull();
 
     await user.click(screen.getByRole('button', { name: 'メニューを開く' }));
     const actions = screen.getByRole('region', { name: 'クイック操作' });
@@ -50,6 +61,33 @@ describe('BottomNav', () => {
     expect(
       within(actions).getByRole('button', { name: 'ログイン' }),
     ).toBeInTheDocument();
+  });
+
+  it.each([
+    'my-id',
+    'はるか',
+  ])('マイページは本人（%s）の公開プロフィールを現在地として表示する', (userId) => {
+    const pathname = `/users/${encodeURIComponent(userId)}`;
+    mockPathname.mockReturnValue(pathname);
+    mockUseAuth.mockReturnValue({
+      isAuthenticated: true,
+      isLoading: false,
+      user: {
+        userId,
+        discordId: 'd_1',
+        nickname: 'はるか',
+        avatar: null,
+        role: 'MEMBER',
+      },
+    });
+    render(<Default />);
+
+    const nav = screen.getByRole('navigation', {
+      name: 'モバイルナビゲーション',
+    });
+    const myPage = within(nav).getByRole('link', { name: 'マイページ' });
+    expect(myPage).toHaveAttribute('href', pathname);
+    expect(myPage).toHaveAttribute('aria-current', 'page');
   });
 
   it('Escapeでメニューを閉じ、再び開閉ボタンを操作できる', async () => {

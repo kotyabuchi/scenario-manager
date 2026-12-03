@@ -17,7 +17,7 @@ export const TodoCardSkeleton = () => (
         className={styles.card_action}
         variant="rectangle"
         width={112}
-        height={32}
+        height="var(--sizes-control-xs)"
         withA11y={false}
       />
     </li>

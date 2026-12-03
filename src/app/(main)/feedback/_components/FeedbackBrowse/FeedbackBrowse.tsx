@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { MagnifyingGlass, Plus } from '@phosphor-icons/react/ssr';
+import { MagnifyingGlass } from '@phosphor-icons/react/ssr';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useQueryStates } from 'nuqs';
 import { isNil } from 'ramda';
 
@@ -31,7 +31,6 @@ import {
   BrowsePanel,
   BrowsePanelHeader,
 } from '@/components/blocks/BrowsePanel';
-import { FeedbackModal } from '@/components/blocks/FeedbackModal';
 import { FilterSheet } from '@/components/blocks/FilterSheet';
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { Button } from '@/components/elements/button/button';
@@ -65,12 +64,10 @@ export const FeedbackBrowse = ({
 }: FeedbackBrowseProps) => {
   const headingId = useId();
   const pathname = usePathname();
-  const router = useRouter();
   const queryClient = useQueryClient();
   const { isDetailOpen, isListVisible, isWide } = useTwoPaneState();
   const wasDetailOpen = useRef(isDetailOpen);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [params, setParams] = useQueryStates(searchParamsParsers, {
     history: 'push',
     shallow: true,
@@ -147,11 +144,6 @@ export const FeedbackBrowse = ({
   const isSettled = !isLoading && !isError;
   const hasNoPosts = counts?.total === 0;
 
-  const handlePostSuccess = () => {
-    void queryClient.invalidateQueries({ queryKey: feedbackListKey });
-    router.refresh();
-  };
-
   return (
     <div className={styles.layout}>
       {isWide !== false ? (
@@ -166,17 +158,6 @@ export const FeedbackBrowse = ({
             level="h1"
             layout="list"
             {...FEEDBACK_PAGE_HEADING}
-            actions={
-              <Button
-                type="button"
-                status="primary"
-                size="sm"
-                onClick={() => setIsModalOpen(true)}
-              >
-                <Plus size={16} weight="bold" aria-hidden="true" />
-                新規投稿
-              </Button>
-            }
           />
           <div className={styles.controls}>
             {canUseSheet ? (
@@ -220,11 +201,6 @@ export const FeedbackBrowse = ({
                 {isNil(totalCount) ? null : `${totalCount}件`}
               </span>
             }
-          />
-          <FeedbackModal
-            open={isModalOpen}
-            onOpenChange={({ open }) => setIsModalOpen(open)}
-            onSuccess={handlePostSuccess}
           />
           {hasError ? (
             <div role="alert" className={styles.notice}>

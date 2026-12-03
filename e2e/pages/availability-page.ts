@@ -8,6 +8,7 @@ import type { Locator, Page } from '@playwright/test';
 export class AvailabilityPage extends BasePage {
   // ページヘッダー
   readonly pageTitle: Locator;
+  readonly backLink: Locator;
 
   // スケジュール入力
   readonly startInput: Locator;
@@ -27,9 +28,17 @@ export class AvailabilityPage extends BasePage {
     super(page);
 
     // ページヘッダー
-    this.pageTitle = page.getByRole('heading', {
+    const panel = page.getByRole('region', {
+      name: 'スケジュールの提出',
+      exact: true,
+    });
+    this.pageTitle = panel.getByRole('heading', {
       level: 1,
       name: 'スケジュールの提出',
+      exact: true,
+    });
+    this.backLink = panel.getByRole('link', {
+      name: 'セッション詳細に戻る',
       exact: true,
     });
 

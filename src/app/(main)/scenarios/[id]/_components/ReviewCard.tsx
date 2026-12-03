@@ -6,6 +6,7 @@ import * as styles from './styles';
 
 import { Avatar } from '@/components/elements/avatar';
 import { Badge } from '@/components/elements/badge';
+import { Button } from '@/components/elements/button/button';
 import { Card } from '@/components/elements/card/card';
 import { underlineLabel } from '@/styles/interaction';
 
@@ -67,8 +68,11 @@ export const ReviewCard = ({
         ) : null}
         {/* 自分のレビューには操作を出さない（編集の画面はまだ無いため、押しても何も起きないボタンを置かない） */}
         {!isOwner ? (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            status="secondary"
+            size="xs"
             className={`group ${styles.reviewCard_actionText}`}
             // 同じ名前のボタンが並ぶので、どのレビューの操作かを名前に含める
             aria-label={`${user.nickname}さんのレビューを${isHidden ? '再表示' : '非表示'}`}
@@ -77,7 +81,7 @@ export const ReviewCard = ({
             <span className={underlineLabel}>
               {isHidden ? '再表示' : '非表示'}
             </span>
-          </button>
+          </Button>
         ) : null}
       </div>
 
@@ -93,8 +97,11 @@ export const ReviewCard = ({
 
           {!isNil(spoilerComment) ? (
             <>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                status="secondary"
+                size="xs"
                 className={`group ${styles.reviewCard_spoilerToggle}`}
                 aria-expanded={isSpoilerExpanded}
                 onClick={onToggleSpoiler}
@@ -105,7 +112,7 @@ export const ReviewCard = ({
                     ? 'ネタバレを非表示'
                     : 'ネタバレを表示する'}
                 </span>
-              </button>
+              </Button>
               {isSpoilerExpanded ? (
                 <p className={styles.reviewCard_commentText}>
                   {spoilerComment}

@@ -122,7 +122,7 @@ export const GMNotesSection = ({
               type="button"
               variant="ghost"
               status="secondary"
-              size="sm"
+              size="md"
               disabled={isPending}
               onClick={handleCancel}
             >
@@ -131,7 +131,7 @@ export const GMNotesSection = ({
             <Button
               type="submit"
               variant="solid"
-              size="sm"
+              size="md"
               loading={isPending}
               loadingText="保存中..."
             >

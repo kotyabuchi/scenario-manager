@@ -302,12 +302,6 @@ export const reviewCard_rating = css({
 
 export const reviewCard_actionText = css({
   ml: 'auto',
-  fontSize: 'xs',
-  color: 'text.body',
-  cursor: 'pointer',
-  textDecoration: 'none',
-  whiteSpace: 'nowrap',
-  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
 export const reviewCard_commentText = css({
@@ -320,16 +314,7 @@ export const reviewCard_commentText = css({
 });
 
 export const reviewCard_spoilerToggle = css({
-  display: 'flex',
-  alignItems: 'center',
   alignSelf: 'flex-start',
-  gap: '2',
-  color: 'text.title',
-  fontSize: 'xs',
-  fontWeight: 'medium',
-  cursor: 'pointer',
-  textDecoration: 'none',
-  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
   '& svg': {
     transitionProperty: '[transform]',
     transitionDuration: 'fast',

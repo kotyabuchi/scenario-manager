@@ -70,10 +70,47 @@ export const Guest: Story = {
   decorators: [withAuth(null)],
 };
 
-/** ナビ項目に無いページ（セクション名なし）。 */
-export const WithoutSection: Story = {
+/** プロフィール設定の区分名。 */
+export const ProfileSettings: Story = {
   decorators: [withAuth(mockUser)],
   parameters: {
     nextjs: { appDirectory: true, navigation: { pathname: '/profile' } },
+  },
+};
+
+/** シナリオ登録の入口から既存のダイアログを開く。 */
+export const ScenarioRegisterOpen: Story = {
+  decorators: [withAuth(mockUser)],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'シナリオを登録' }),
+    );
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(
+      await body.findByRole('dialog', { name: 'シナリオを登録' }),
+    ).toBeVisible();
+  },
+};
+
+/** フィードバック詳細にも投稿の入口を表示する。 */
+export const FeedbackDetail: Story = {
+  decorators: [withAuth(mockUser)],
+  parameters: {
+    nextjs: {
+      appDirectory: true,
+      navigation: { pathname: '/feedback/example' },
+    },
+  },
+};
+
+/** セッションの区分名を表示する入力画面。 */
+export const ScheduleSubmit: Story = {
+  decorators: [withAuth(mockUser)],
+  parameters: {
+    nextjs: {
+      appDirectory: true,
+      navigation: { pathname: '/sessions/example/schedule/availability' },
+    },
   },
 };

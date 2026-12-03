@@ -15,7 +15,7 @@ export const BrowseFilterClearButton = ({
 }: BrowseFilterClearButtonProps) => (
   <Button
     type="button"
-    size="xs"
+    size="sm"
     variant="subtle"
     status="secondary"
     className="group"

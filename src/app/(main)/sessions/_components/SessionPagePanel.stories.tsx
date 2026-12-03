@@ -8,11 +8,6 @@ const meta = {
   args: {
     title: 'セッション',
     description: '参加・主催しているセッション',
-    createAction: {
-      href: '/sessions/new',
-      label: 'セッションを作成',
-      compactLabel: '新規作成',
-    },
     children: <p>参加予定のセッション</p>,
   },
 } satisfies Meta<typeof SessionPagePanel>;

@@ -83,7 +83,7 @@ export const ScenarioDetailActions = ({
   return (
     <div className={styles.actions}>
       <div className={styles.actions_controls}>
-        <Button asChild size="lg">
+        <Button asChild size="md">
           <Link
             href={sessionHref}
             onClick={handleCreateSession}
@@ -97,7 +97,7 @@ export const ScenarioDetailActions = ({
           type="button"
           variant="subtle"
           status="secondary"
-          size="lg"
+          size="md"
           className="group"
           aria-pressed={favorite.pressed}
           aria-busy={favorite.isPending}
@@ -116,7 +116,7 @@ export const ScenarioDetailActions = ({
           type="button"
           variant="subtle"
           status="secondary"
-          size="lg"
+          size="md"
           className="group"
           aria-pressed={played.pressed}
           aria-busy={played.isPending}
@@ -131,7 +131,7 @@ export const ScenarioDetailActions = ({
           <span className={underlineLabel}>プレイ済み</span>
         </Button>
         {distributeUrl && (
-          <IconButton asChild variant="subtle" status="secondary" size="lg">
+          <IconButton asChild variant="subtle" status="secondary" size="md">
             <a
               href={distributeUrl}
               aria-label="配布ページを開く"

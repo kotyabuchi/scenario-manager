@@ -17,7 +17,7 @@ export const FeedbackDetailSkeleton = () => (
             <Skeleton
               variant="rectangle"
               width={88}
-              height={32}
+              height="var(--sizes-control-sm)"
               withA11y={false}
             />
           </div>
@@ -55,13 +55,13 @@ export const FeedbackDetailSkeleton = () => (
             <Skeleton
               variant="rectangle"
               width={72}
-              height={32}
+              height="var(--sizes-control-sm)"
               withA11y={false}
             />
             <Skeleton
               variant="rectangle"
               width={72}
-              height={32}
+              height="var(--sizes-control-sm)"
               withA11y={false}
             />
           </div>
@@ -107,7 +107,7 @@ export const FeedbackDetailSkeleton = () => (
                 <Skeleton
                   variant="rectangle"
                   width={104}
-                  height={32}
+                  height="var(--sizes-control-md)"
                   className={commentStyles.commentSkeleton_submit}
                   withA11y={false}
                 />

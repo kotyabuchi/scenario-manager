@@ -93,7 +93,7 @@ export const LinkItem = ({
         <div className={styles.deleteConfirm_actions}>
           <Button
             type="button"
-            size="sm"
+            size="xs"
             variant="outline"
             status="secondary"
             onClick={handleCancelDelete}
@@ -102,7 +102,7 @@ export const LinkItem = ({
           </Button>
           <Button
             type="button"
-            size="sm"
+            size="xs"
             variant="solid"
             status="danger"
             onClick={handleConfirmDelete}

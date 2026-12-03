@@ -77,8 +77,8 @@ export const createFeedbackAction = async (
   }
 
   // フィードバック作成
+  const feedbackId = ulid();
   try {
-    const feedbackId = ulid();
     const { error } = await supabase.from('feedbacks').insert({
       feedback_id: feedbackId,
       user_id: user.user_id,
@@ -92,12 +92,13 @@ export const createFeedbackAction = async (
     if (error) {
       return err(new Error('フィードバックの作成に失敗しました'));
     }
-
-    return ok({ feedbackId });
   } catch (error) {
     logger.error`Failed to create feedback: ${error}`;
     return err(new Error('フィードバックの送信に失敗しました'));
   }
+
+  revalidatePath('/feedback', 'layout');
+  return ok({ feedbackId });
 };
 
 /**

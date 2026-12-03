@@ -240,7 +240,9 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
 
     await scenarioLink.focus();
     await page.keyboard.press('Tab');
-    await expect(sideMenu.getByRole('link', { name: '募集' })).toBeFocused();
+    await expect(
+      sideMenu.getByRole('link', { name: 'セッション' }),
+    ).toBeFocused();
     await expect.poll(async () => (await panel.boundingBox())?.width).toBe(240);
   });
 

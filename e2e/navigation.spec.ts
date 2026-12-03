@@ -52,7 +52,7 @@ test.describe('グローバルナビゲーション', () => {
     ).toBeVisible();
   });
 
-  test('モバイルのクイック操作には既存の検索・ログインも残る', async ({
+  test('未ログインのモバイルには検索・ログイン、PCには募集とフィードバックの入口がある', async ({
     page,
   }) => {
     await page.goto('/scenarios');
@@ -69,8 +69,24 @@ test.describe('グローバルナビゲーション', () => {
         menu.getByRole('button', { name: 'ログイン' }),
       ).toBeVisible();
     } else {
-      await expect(navLink(page, 'スケジュール')).toBeVisible();
-      await expect(navLink(page, '募集')).toBeVisible();
+      const menu = page.getByRole('complementary', {
+        name: 'メインナビゲーション',
+      });
+      await expect(menu.getByRole('link', { name: '募集' })).toBeVisible();
+      await expect(
+        menu.getByRole('link', { name: 'フィードバック' }),
+      ).toBeVisible();
+      for (const name of [
+        'スケジュール',
+        'ユーザー',
+        'サービスについて',
+        'マイページ',
+        '設定',
+      ]) {
+        await expect(menu.getByRole('link', { name, exact: true })).toHaveCount(
+          0,
+        );
+      }
     }
   });
 

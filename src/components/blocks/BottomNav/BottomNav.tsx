@@ -11,6 +11,7 @@ import {
 } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { isNil } from 'ramda';
 
 import { useAuthPrompt } from '../AuthPrompt';
 import { FeedbackModal } from '../FeedbackModal';
@@ -27,18 +28,21 @@ import type { Route } from 'next';
 import type { MouseEvent } from 'react';
 
 type NavItem = {
-  href: Route<string>;
+  href: Route<`/users/${string}`>;
   label: string;
   icon: typeof House;
 };
 
-const navItems: NavItem[] = [
+const LEFT_NAV_ITEMS: NavItem[] = [
   { href: '/home', label: 'ホーム', icon: House },
   { href: '/sessions', label: 'セッション', icon: Calendar },
-  // center FAB is rendered separately
-  { href: '/scenarios', label: 'シナリオ', icon: BookOpen },
-  { href: '/profile', label: 'マイページ', icon: User },
 ];
+
+const SCENARIOS_ITEM: NavItem = {
+  href: '/scenarios',
+  label: 'シナリオ',
+  icon: BookOpen,
+};
 
 const SCROLL_THRESHOLD = 10;
 
@@ -51,7 +55,8 @@ export const BottomNav = () => {
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [isScenarioRegisterOpen, setIsScenarioRegisterOpen] = useState(false);
   const { addMessage } = useSystemMessageActions();
-  const { isAuthenticated: isAuthenticatedNow } = useAuth();
+  const { user, isLoading, isAuthenticated: isAuthenticatedNow } = useAuth();
+  const userId = !isLoading && isAuthenticatedNow ? user?.userId : undefined;
   const openAuthPrompt = useAuthPrompt();
   const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -127,21 +132,35 @@ export const BottomNav = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [handleScroll]);
 
-  const isActive = (href: string) =>
-    pathname === href || pathname.startsWith(`${href}/`);
-  const handleProtectedLink = (
-    event: MouseEvent<HTMLAnchorElement>,
-    href: Route<string>,
-  ) => {
+  const handleHomeClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (isAuthenticatedNow) return;
     event.preventDefault();
     openAuthPrompt({
-      message:
-        href === '/home'
-          ? 'ホームを見るにはログインが必要です。'
-          : 'マイページを見るにはログインが必要です。',
-      returnTo: href,
+      message: 'ホームを見るにはログインが必要です。',
+      returnTo: '/home',
     });
+  };
+
+  const renderNavLink = ({ href, label, icon: Icon }: NavItem) => {
+    const active = pathname === href || pathname.startsWith(`${href}/`);
+    return (
+      <Link
+        key={href}
+        href={href}
+        className={styles.navItem({ active })}
+        aria-current={active ? 'page' : undefined}
+        {...(href === '/home' ? { onClick: handleHomeClick } : {})}
+      >
+        <span className={styles.navIcon({ active })}>
+          <Icon
+            size={24}
+            weight={active ? 'fill' : 'regular'}
+            aria-hidden="true"
+          />
+        </span>
+        <span className={styles.navLabel}>{label}</span>
+      </Link>
+    );
   };
 
   return (
@@ -158,35 +177,9 @@ export const BottomNav = () => {
         data-bottom-nav-visible={isVisible}
       >
         <nav className={styles.nav} aria-label="モバイルナビゲーション">
-          {/* 左2つ */}
-          {navItems.slice(0, 2).map((item) => {
-            const active = isActive(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={styles.navItem({ active })}
-                aria-current={active ? 'page' : undefined}
-                {...(item.href === '/home'
-                  ? {
-                      onClick: (event: MouseEvent<HTMLAnchorElement>) =>
-                        handleProtectedLink(event, item.href),
-                    }
-                  : {})}
-              >
-                <span className={styles.navIcon({ active })}>
-                  <item.icon
-                    size={24}
-                    weight={active ? 'fill' : 'regular'}
-                    aria-hidden="true"
-                  />
-                </span>
-                <span className={styles.navLabel}>{item.label}</span>
-              </Link>
-            );
-          })}
+          {LEFT_NAV_ITEMS.map(renderNavLink)}
 
-          {/* Center Speed Dial FAB */}
+          {/* 中央のクイック操作 */}
           <div className={styles.fabWrapper}>
             <section
               id="mobile-quick-actions"
@@ -226,33 +219,14 @@ export const BottomNav = () => {
             </button>
           </div>
 
-          {/* 右2つ */}
-          {navItems.slice(2).map((item) => {
-            const active = isActive(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={styles.navItem({ active })}
-                aria-current={active ? 'page' : undefined}
-                {...(item.href === '/profile'
-                  ? {
-                      onClick: (event: MouseEvent<HTMLAnchorElement>) =>
-                        handleProtectedLink(event, item.href),
-                    }
-                  : {})}
-              >
-                <span className={styles.navIcon({ active })}>
-                  <item.icon
-                    size={24}
-                    weight={active ? 'fill' : 'regular'}
-                    aria-hidden="true"
-                  />
-                </span>
-                <span className={styles.navLabel}>{item.label}</span>
-              </Link>
-            );
-          })}
+          {renderNavLink(SCENARIOS_ITEM)}
+          {isNil(userId)
+            ? null
+            : renderNavLink({
+                href: `/users/${encodeURIComponent(userId)}`,
+                label: 'マイページ',
+                icon: User,
+              })}
         </nav>
       </div>
       <FeedbackModal

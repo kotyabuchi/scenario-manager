@@ -148,13 +148,15 @@ export const CompleteSessionDialog = ({
             >
               レビューを書く（準備中）
             </Button>
-            <button
+            <Button
               type="button"
-              className={styles.dialog_cancelLink}
+              variant="ghost"
+              status="secondary"
+              size="sm"
               onClick={handleClose}
             >
               後で
-            </button>
+            </Button>
           </div>
         </div>
       </Modal>

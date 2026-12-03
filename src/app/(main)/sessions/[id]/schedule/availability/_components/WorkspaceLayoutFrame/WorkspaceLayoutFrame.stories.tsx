@@ -3,6 +3,7 @@ import { useArgs } from 'storybook/preview-api';
 
 import { WorkspaceLayoutFrame } from './WorkspaceLayoutFrame';
 
+import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
 import {
   BrowsePanel,
   BrowsePanelHeader,
@@ -15,6 +16,15 @@ const meta = {
   title: 'Components/WorkspaceLayoutFrame',
   component: WorkspaceLayoutFrame,
   args: {
+    heading: {
+      backHref: resolveSessionDetailReturnTo(
+        undefined,
+        '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+      ),
+      title: '日程を確定する',
+      sessionName: '深海卓 第2回',
+      description: 'スケジュールの提出 4 / 5人（かいさんが未提出）',
+    },
     main: (
       <BrowsePanel>
         <BrowsePanelHeader title="日程確定カレンダー" />
@@ -48,6 +58,7 @@ const meta = {
             <Button
               onClick={() => setOpen(true)}
               aria-expanded={mobileSidebarOpen}
+              size="sm"
             >
               候補と選択中の日程
             </Button>

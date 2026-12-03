@@ -68,7 +68,7 @@ export const WorkspaceStickyBar = ({
           ) : null}
 
           {cancelHref ? (
-            <Button asChild variant="ghost" status="secondary" size="sm">
+            <Button asChild variant="ghost" status="secondary" size="md">
               <Link href={cancelHref}>キャンセル</Link>
             </Button>
           ) : null}
@@ -78,7 +78,7 @@ export const WorkspaceStickyBar = ({
             status="primary"
             onClick={onPrimaryAction}
             disabled={primaryDisabled}
-            size="sm"
+            size="md"
           >
             {primaryActionLabel}
           </Button>

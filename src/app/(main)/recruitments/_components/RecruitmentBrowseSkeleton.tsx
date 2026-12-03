@@ -104,16 +104,6 @@ export const RecruitmentBrowseSkeleton = () => {
       <SessionPagePanel
         title={RECRUITMENT_PAGE_HEADING.title}
         description={RECRUITMENT_PAGE_HEADING.description}
-        actions={
-          <div aria-hidden="true">
-            <Skeleton
-              variant="rectangle"
-              width={isWide === true ? 152 : 120}
-              height={44}
-              withA11y={false}
-            />
-          </div>
-        }
         headingAction={
           <div className={browseStyles.browse_narrowOnly} aria-hidden="true">
             <Skeleton

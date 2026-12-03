@@ -96,7 +96,7 @@ export const CharacterSheetEdit = ({
             type="button"
             variant="ghost"
             status="secondary"
-            size="sm"
+            size="md"
             onClick={handleCancel}
             prefix={<X size={14} />}
           >
@@ -105,7 +105,7 @@ export const CharacterSheetEdit = ({
           <Button
             type="submit"
             variant="solid"
-            size="sm"
+            size="md"
             loading={isPending}
             loadingText="保存中..."
           >

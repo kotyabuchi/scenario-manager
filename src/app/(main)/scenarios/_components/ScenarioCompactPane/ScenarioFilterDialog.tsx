@@ -61,7 +61,7 @@ export const ScenarioFilterDialog = ({
           <Dialog.Title className={styles.dialogTitle}>絞り込み</Dialog.Title>
           <Dialog.CloseTrigger asChild>
             <IconButton
-              size="xs"
+              size="sm"
               variant="subtle"
               status="secondary"
               aria-label="絞り込みを閉じる"
@@ -90,7 +90,7 @@ export const ScenarioFilterDialog = ({
         <div className={styles.dialogFooter}>
           <Button
             type="button"
-            size="sm"
+            size="md"
             variant="subtle"
             status="secondary"
             className="group"
@@ -98,7 +98,7 @@ export const ScenarioFilterDialog = ({
           >
             <span className={underlineLabel}>リセット</span>
           </Button>
-          <Button type="button" size="sm" className="group" onClick={onApply}>
+          <Button type="button" size="md" className="group" onClick={onApply}>
             <span className={underlineLabelOnDark}>{applyLabel}</span>
           </Button>
         </div>

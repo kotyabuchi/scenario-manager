@@ -31,8 +31,10 @@ import type {
   RecommendationGroup,
   RecommendationItem,
 } from '../../interface';
+import type { WorkspaceHeading } from '../workspaceLayoutProps';
 
 type ConfirmAvailabilityWorkspaceProps = {
+  heading?: WorkspaceHeading | undefined;
   workspaceData: AvailabilityWorkspaceData;
   cancelHref: Route<string>;
   recommendationGroups: RecommendationGroup[];
@@ -96,6 +98,7 @@ const toggleRecommendationTimeBlocks = (
 };
 
 export const ConfirmAvailabilityWorkspace = ({
+  heading,
   workspaceData,
   cancelHref,
   recommendationGroups,
@@ -190,6 +193,7 @@ export const ConfirmAvailabilityWorkspace = ({
 
   return (
     <ConfirmWorkspaceLayout
+      heading={heading}
       mobileSidebarOpen={mobileSidebarOpen}
       onMobileSidebarOpenChange={setMobileSidebarOpen}
       calendarSection={

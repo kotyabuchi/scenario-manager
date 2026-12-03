@@ -16,7 +16,7 @@ type UserMenuProps = {
   onLogout: () => Promise<void>;
 };
 
-/** ヘッダー右上のアバター。クリックでマイページ・ログアウトのメニューを開く。 */
+/** ヘッダー右上のアバター。クリックでプロフィール設定とログアウトのメニューを開く。 */
 export const UserMenu = ({
   displayName,
   avatarUrl,
@@ -49,7 +49,7 @@ export const UserMenu = ({
             <Menu.Item value="profile" asChild>
               <Link href="/profile">
                 <User aria-hidden="true" />
-                <Menu.ItemText>マイページ</Menu.ItemText>
+                <Menu.ItemText>プロフィール設定</Menu.ItemText>
               </Link>
             </Menu.Item>
           </Menu.ItemGroup>

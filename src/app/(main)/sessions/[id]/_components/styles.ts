@@ -392,22 +392,6 @@ export const dialog_submitButton = css({
   },
 });
 
-export const dialog_cancelLink = css({
-  fontSize: 'sm',
-  color: 'text.secondary',
-  cursor: 'pointer',
-  bg: 'transparent',
-  border: 'none',
-  p: '1',
-  _hover: {
-    textDecoration: 'underline',
-  },
-  _focusVisible: {
-    outline: 'focusRing',
-    outlineOffset: '0.5',
-  },
-});
-
 // ========================================
 // 完了ダイアログ: シナリオ情報カード
 // ========================================

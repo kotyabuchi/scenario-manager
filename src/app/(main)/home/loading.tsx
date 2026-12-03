@@ -42,14 +42,14 @@ export default function HomeLoading() {
                 <Skeleton width={96} height={18} withA11y={false} />
                 <div className={panelStyles.actionSpacer} />
                 <Skeleton
-                  width={28}
-                  height={28}
+                  width="var(--sizes-control-xs)"
+                  height="var(--sizes-control-xs)"
                   variant="rectangle"
                   withA11y={false}
                 />
                 <Skeleton
-                  width={28}
-                  height={28}
+                  width="var(--sizes-control-xs)"
+                  height="var(--sizes-control-xs)"
                   variant="rectangle"
                   withA11y={false}
                 />
@@ -137,13 +137,13 @@ export default function HomeLoading() {
                 <div className={styles.sessions_actions}>
                   <Skeleton
                     width={88}
-                    height={32}
+                    height="var(--sizes-control-sm)"
                     variant="rectangle"
                     withA11y={false}
                   />
                   <Skeleton
                     width={140}
-                    height={32}
+                    height="var(--sizes-control-md)"
                     variant="rectangle"
                     withA11y={false}
                   />
@@ -193,7 +193,7 @@ export default function HomeLoading() {
                 <div className={panelStyles.actionSpacer} />
                 <Skeleton
                   width={120}
-                  height={32}
+                  height="var(--sizes-control-sm)"
                   variant="rectangle"
                   withA11y={false}
                 />
@@ -217,7 +217,7 @@ export default function HomeLoading() {
                   <Skeleton
                     key={width}
                     width={width}
-                    height={32}
+                    height="var(--sizes-control-xs)"
                     variant="rectangle"
                     withA11y={false}
                   />
