@@ -13,6 +13,11 @@ export type PillProps = {
   size?: PillSize;
   /** ステータスドットを表示するか @default false */
   dot?: boolean;
+  /**
+   * 文字の前に置くアイコン（装飾。`aria-hidden` を付けて渡す）。
+   * 本文の span の外に置き、preflight で block になる svg でも文字と横に並べる。
+   */
+  icon?: React.ReactNode;
   /** 追加クラス名 */
   className?: string | undefined;
   /**
@@ -37,6 +42,7 @@ export const Pill = ({
   tone = 'gray',
   size = 'md',
   dot = false,
+  icon,
   className,
   style,
   ...attributes
@@ -53,6 +59,7 @@ export const Pill = ({
       {dot && (
         <span data-testid="pill-dot" className={styles.pillDot({ tone })} />
       )}
+      {icon}
       <span>{children}</span>
     </span>
   );

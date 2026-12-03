@@ -4,12 +4,10 @@ import { isNil } from 'ramda';
 import { getCurrentUserId } from '../../adapter';
 import { isSessionManager } from '../../participantAdapter';
 import { ApplicationApprovalContent } from './_components/ApplicationApprovalContent';
-import { getApplications, getSessionBasicInfo } from './adapter';
-import * as styles from './styles';
+import { getApplicationSessionSummary, getApplications } from './adapter';
 
 import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
-import { PageHeader } from '@/components/blocks/PageHeader';
 
 export const metadata = {
   title: '参加申請管理',
@@ -53,34 +51,21 @@ export default async function ApplicationsPage({
   }
 
   // データ並列取得
-  const [applicationsResult, basicInfoResult] = await Promise.all([
+  const [applicationsResult, summaryResult] = await Promise.all([
     getApplications(id),
-    getSessionBasicInfo(id),
+    getApplicationSessionSummary(id),
   ]);
 
-  if (!applicationsResult.success) {
+  if (!applicationsResult.success || !summaryResult.success) {
     notFound();
   }
-
-  if (!basicInfoResult.success) {
-    notFound();
-  }
-
-  const applications = applicationsResult.data;
-  const { sessionName, maxPlayer } = basicInfoResult.data;
 
   return (
-    <div className={styles.pageContainer}>
-      <PageHeader backHref={detailReturnTo} title="参加申請管理" />
-
-      <div className={styles.mainContent}>
-        <ApplicationApprovalContent
-          sessionId={id}
-          sessionName={sessionName}
-          maxPlayer={maxPlayer}
-          applications={applications}
-        />
-      </div>
-    </div>
+    <ApplicationApprovalContent
+      sessionId={id}
+      summary={summaryResult.data}
+      applications={applicationsResult.data}
+      backHref={detailReturnTo}
+    />
   );
 }

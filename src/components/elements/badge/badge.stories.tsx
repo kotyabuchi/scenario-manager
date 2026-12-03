@@ -1,3 +1,5 @@
+import { Check } from '@phosphor-icons/react/ssr';
+
 import { Badge } from './badge';
 
 import { Flex, Stack } from '@/styled-system/jsx';
@@ -105,6 +107,17 @@ export const WithDot: Story = {
     variant: 'success',
     children: 'Active',
     showDot: true,
+  },
+};
+
+/**
+ * アイコン付き（承認済みなど）
+ */
+export const WithIcon: Story = {
+  args: {
+    variant: 'success',
+    children: '承認済み',
+    icon: <Check size={14} weight="bold" aria-hidden="true" />,
   },
 };
 

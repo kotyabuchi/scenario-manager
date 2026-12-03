@@ -38,7 +38,7 @@ export type BadgeProps = {
    * 追加のクラス名
    */
   className?: string | undefined;
-} & Pick<PillProps, 'aria-hidden' | 'data-testid'>;
+} & Pick<PillProps, 'aria-hidden' | 'data-testid' | 'icon'>;
 
 const toneByVariant: Record<BadgeVariant, PillTone> = {
   success: 'green',

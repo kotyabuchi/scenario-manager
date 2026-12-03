@@ -34,6 +34,19 @@ describe('Pill', () => {
     expect(screen.getByTestId('pill-dot')).toBeInTheDocument();
   });
 
+  it('icon を本文の span の外、文字の前に置く', () => {
+    render(
+      <Pill tone="green" icon={<svg data-testid="pill-icon" aria-hidden />}>
+        承認済み
+      </Pill>,
+    );
+
+    const icon = screen.getByTestId('pill-icon');
+    const label = screen.getByText('承認済み');
+    expect(label).not.toContainElement(icon);
+    expect(icon.nextElementSibling).toBe(label);
+  });
+
   it('dot 未指定でドットが表示されない', () => {
     render(<Default />);
 

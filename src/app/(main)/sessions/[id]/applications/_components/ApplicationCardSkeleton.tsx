@@ -8,44 +8,24 @@ export const ApplicationCardSkeleton = () => (
   <Card asChild className={styles.card_root} padding="none">
     <article aria-hidden="true">
       <div className={styles.card_header}>
-        <div className={styles.card_userRow}>
-          <Skeleton
-            variant="rectangle"
-            width={36}
-            height={36}
-            withA11y={false}
-          />
-          <div className={styles.card_userInfo}>
-            <Skeleton width={96} height={16} withA11y={false} />
-            <Skeleton width={64} height={12} withA11y={false} />
-          </div>
+        <Skeleton variant="circle" width={44} height={44} withA11y={false} />
+        <div className={styles.card_userInfo}>
+          <Skeleton width={96} height={16} withA11y={false} />
+          <Skeleton width={120} height={12} withA11y={false} />
         </div>
-        <Skeleton variant="rectangle" width={44} height={20} withA11y={false} />
+        <Skeleton variant="rectangle" width={64} height={22} withA11y={false} />
       </div>
 
-      <Skeleton width={64} height={12} withA11y={false} />
-
-      <hr className={styles.card_divider} />
-      <div className={styles.card_statsRow}>
-        <Skeleton width={96} height={12} withA11y={false} />
-        <Skeleton width={64} height={12} withA11y={false} />
-      </div>
-
-      <div className={styles.card_quoteMessage}>
+      <div className={styles.card_message}>
         <Skeleton lines={2} withA11y={false} />
       </div>
 
       <div className={styles.card_actions}>
+        <Skeleton variant="rectangle" width={96} height={40} withA11y={false} />
         <Skeleton
-          className={styles.card_actionButton}
           variant="rectangle"
-          height={32}
-          withA11y={false}
-        />
-        <Skeleton
-          className={styles.card_actionButton}
-          variant="rectangle"
-          height={32}
+          width={104}
+          height={40}
           withA11y={false}
         />
       </div>

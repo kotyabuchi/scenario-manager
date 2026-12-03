@@ -3,7 +3,7 @@ import { fn } from '@storybook/test';
 import { ApplicationCard } from './ApplicationCard';
 
 import type { Meta, StoryObj } from '@storybook/react';
-import type { ApplicationWithUser } from '../adapter';
+import type { ApplicationWithUser } from '../interface';
 
 const baseApplication: ApplicationWithUser = {
   sessionId: '01HSESSION0000000000000001',
@@ -29,6 +29,7 @@ const meta = {
   args: {
     sessionId: '01HSESSION0000000000000001',
     onStatusChange: fn(),
+    onSucceeded: fn(),
   },
 } satisfies Meta<typeof ApplicationCard>;
 
@@ -83,5 +84,28 @@ export const WithMessage: Story = {
         bio: null,
       },
     },
+  },
+};
+
+export const PlayerSeatFull: Story = {
+  name: 'PlayerSeatFull（プレイヤーの席が埋まっている）',
+  args: {
+    application: {
+      ...baseApplication,
+      applicationMessage: '初めてですが、よろしくお願いします。',
+    },
+    isPlayerSeatFull: true,
+  },
+};
+
+export const Spectator: Story = {
+  name: 'Spectator（観戦の申請。席が埋まっていても承認できる）',
+  args: {
+    application: {
+      ...baseApplication,
+      participantType: 'SPECTATOR',
+      applicationMessage: '見学させてください。',
+    },
+    isPlayerSeatFull: true,
   },
 };
