@@ -1,6 +1,10 @@
-import { fn } from '@storybook/test';
+import { useArgs } from 'storybook/preview-api';
+import { expect, fn, mocked, within } from 'storybook/test';
 
+import { cancelSessionAction } from '../actions';
 import { CancelSessionDialog } from './CancelSessionDialog';
+
+import { err } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -12,7 +16,23 @@ const meta = {
     layout: 'centered',
   },
   args: {
+    sessionId: '01HSESSION0000000000000001',
+    sessionName: '週末CoC7版セッション',
+    open: true,
     onOpenChange: fn(),
+  },
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+
+    return (
+      <CancelSessionDialog
+        {...args}
+        onOpenChange={(details) => {
+          args.onOpenChange(details);
+          updateArgs({ open: details.open });
+        }}
+      />
+    );
   },
 } satisfies Meta<typeof CancelSessionDialog>;
 
@@ -21,12 +41,50 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * デフォルト表示。対象セッションと注意文、取り消し理由（任意）フォーム。
+ * 確認の言葉が未入力の状態。
  */
-export const Default: Story = {
-  args: {
-    sessionId: '01HSESSION0000000000000001',
-    sessionName: '週末CoC7版セッション',
-    open: true,
+export const Default: Story = {};
+
+/** 取り消しの実行が可能になった状態。 */
+export const ConfirmTextEntered = {
+  play: async ({ canvasElement, userEvent }) => {
+    const dialog = within(
+      await within(canvasElement.ownerDocument.body).findByRole('alertdialog', {
+        name: 'セッションを取り消しますか？',
+      }),
+    );
+    await userEvent.type(
+      dialog.getByRole('textbox', {
+        name: '確認のため「取り消す」と入力してください',
+      }),
+      '取り消す',
+    );
+    await expect(
+      dialog.getByRole('button', { name: 'セッションを取り消す' }),
+    ).not.toHaveAttribute('aria-disabled', 'true');
+  },
+} satisfies Story;
+
+export const Failed: Story = {
+  beforeEach: () => {
+    mocked(cancelSessionAction).mockResolvedValueOnce(
+      err(new Error('セッションの取り消しに失敗しました')),
+    );
+  },
+  play: async (context) => {
+    await ConfirmTextEntered.play(context);
+
+    const dialog = within(
+      await within(context.canvasElement.ownerDocument.body).findByRole(
+        'alertdialog',
+        { name: 'セッションを取り消しますか？' },
+      ),
+    );
+    await context.userEvent.click(
+      dialog.getByRole('button', { name: 'セッションを取り消す' }),
+    );
+    await expect(await dialog.findByRole('alert')).toHaveTextContent(
+      'セッションの取り消しに失敗しました',
+    );
   },
 };

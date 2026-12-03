@@ -9,7 +9,7 @@ import { SchedulePhases, SessionPhases } from '@/db/enum';
 
 describe('sessionActionsModel', () => {
   describe('getAvailableSessionActions', () => {
-    it('manager + RECRUITING で募集を締めるを主CTAとして返す', () => {
+    it('manager + RECRUITING で募集を締め切るを主CTAとして返す', () => {
       const actions = getAvailableSessionActions(
         SessionPhases.RECRUITING.value,
         SchedulePhases.ADJUSTING.value,
@@ -27,8 +27,9 @@ describe('sessionActionsModel', () => {
         actions.find((action) => action.id === 'close-recruiting'),
       ).toMatchObject({
         placement: 'primary',
-        type: 'phase',
-        nextPhase: 'PREPARATION',
+        type: 'button',
+        label: '募集を締め切る',
+        dialog: 'closeRecruiting',
       });
     });
 

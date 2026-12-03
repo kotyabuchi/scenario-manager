@@ -1,5 +1,5 @@
 import { css, cva, cx } from '@/styled-system/css';
-import { systemTint } from '@/styles/systemColor';
+import { systemText, systemTint } from '@/styles/systemColor';
 
 // 参加申請
 export const participationForm = css({
@@ -141,7 +141,7 @@ export const charCount = cva({
 });
 
 // ========================================
-// ダイアログ共通（Cancel/Complete/Withdraw 各ダイアログで使用）
+// ダイアログ共通
 // ========================================
 
 export const dialog_form = css({
@@ -168,47 +168,6 @@ export const dialog_serverError = css({
   p: '3',
   borderRadius: 'lg',
   fontSize: 'sm',
-});
-
-// 情報ボックス（キャンセルダイアログ用、薄赤背景）
-export const dialog_infoBox = css({
-  display: 'flex',
-  gap: '3',
-  p: '4',
-  borderRadius: 'xl',
-  bg: 'error.subtleHover',
-});
-
-export const dialog_targetName = css({
-  fontSize: 'sm',
-  color: 'text.body',
-  '& strong': {
-    fontWeight: 'semibold',
-  },
-});
-
-export const dialog_infoBox_icon = css({
-  color: 'error.default',
-  flexShrink: '0',
-  mt: '0.5',
-});
-
-export const dialog_infoBox_content = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '1',
-});
-
-export const dialog_infoBox_title = css({
-  fontSize: 'sm',
-  fontWeight: 'bold',
-  color: 'error.textDark',
-});
-
-export const dialog_infoBox_description = css({
-  fontSize: 'sm',
-  color: 'error.text',
-  lineHeight: 'relaxed',
 });
 
 // 警告ボックス（辞退ダイアログ用、極薄赤背景）
@@ -253,41 +212,44 @@ export const dialog_requiredBadge = css({
 
 export const dialog_scenarioCard = css({
   display: 'flex',
-  gap: '4',
-  p: '5',
-  bg: 'bg.input',
-  borderRadius: 'xl',
+  alignItems: 'center',
+  gap: '3.5',
+  p: '2.5',
+  bg: 'bg.sunken',
+  borderRadius: '2xl-plus',
 });
 
-export const dialog_scenarioCard_thumbnail = css({
-  w: '16',
-  h: '16',
-  borderRadius: 'lg',
-  bg: 'primary.subtle',
+const dialog_scenarioCard_thumbnailBase = css({
+  w: '14',
+  h: '14',
+  borderRadius: 'xl-plus',
   flexShrink: '0',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  color: 'primary.default',
 });
+
+export const dialog_scenarioCard_thumbnail = cx(
+  dialog_scenarioCard_thumbnailBase,
+  systemTint,
+  systemText,
+);
 
 export const dialog_scenarioCard_info = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '1',
+  gap: '0.5',
   minW: '0',
+  overflowWrap: 'anywhere',
 });
 
 export const dialog_scenarioCard_system = css({
   fontSize: 'xs',
-  color: 'primary.default',
-  textTransform: 'uppercase',
-  letterSpacing: 'wider',
-  fontWeight: 'medium',
+  color: 'text.secondary',
 });
 
 export const dialog_scenarioCard_title = css({
-  fontSize: 'lg',
+  fontSize: 'md',
   fontWeight: 'bold',
   color: 'text.title',
 });
@@ -295,7 +257,7 @@ export const dialog_scenarioCard_title = css({
 export const dialog_scenarioCard_date = css({
   display: 'flex',
   alignItems: 'center',
-  gap: '1',
+  gap: '1.5',
   fontSize: 'sm',
   color: 'text.secondary',
 });
@@ -307,38 +269,39 @@ export const dialog_scenarioCard_date = css({
 export const dialog_checklist = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '3',
+  gap: '2',
 });
 
 export const dialog_checklist_label = css({
   fontSize: 'sm',
-  fontWeight: 'bold',
-  color: 'text.title',
+  fontWeight: 'semibold',
+  color: 'text.body',
+});
+
+export const dialog_checklist_items = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '1.5',
+  listStyle: 'none',
 });
 
 export const dialog_checklist_item = css({
   display: 'flex',
   alignItems: 'center',
-  gap: '3',
-  p: '3',
-  borderRadius: 'lg',
+  gap: '2.5',
+  fontSize: 'sm',
+  color: 'text.body',
 });
 
-export const dialog_checklist_checkbox = css({
+export const dialog_checklist_check = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  w: '5',
-  h: '5',
-  borderRadius: 'sm',
-  bg: 'primary.default',
-  color: 'white',
+  p: '1',
+  borderRadius: 'md',
+  bg: 'primary.subtle',
+  color: 'text.success',
   flexShrink: '0',
-});
-
-export const dialog_checklist_itemText = css({
-  fontSize: 'sm',
-  color: 'text.body',
 });
 
 // ========================================
@@ -350,37 +313,37 @@ export const dialog_success_container = css({
   flexDirection: 'column',
   alignItems: 'center',
   textAlign: 'center',
-  py: '6',
-  gap: '6',
+  pt: '2',
+  px: '1',
+  gap: '3',
 });
 
 export const dialog_success_iconCircle = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  w: '20',
-  h: '20',
+  w: '16',
+  h: '16',
   borderRadius: 'full',
-  bg: 'primary.default',
-  color: 'white',
-  shadow: 'md',
+  bg: 'primary.subtle',
+  color: 'text.success',
 });
 
 export const dialog_success_title = css({
-  fontSize: '2xl',
-  fontWeight: 'bold',
+  fontSize: 'lg',
+  fontWeight: 'semibold',
   color: 'text.title',
 });
 
 export const dialog_success_description = css({
   fontSize: 'sm',
-  color: 'text.secondary',
+  color: 'text.body',
   lineHeight: 'relaxed',
 });
 
 export const dialog_success_actions = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '3',
+  gap: '2',
   w: 'full',
 });

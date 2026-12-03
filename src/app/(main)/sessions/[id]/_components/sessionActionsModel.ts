@@ -4,7 +4,7 @@ import type { Route } from 'next';
 import type { UserRole } from '../../interface';
 
 type SessionActionPlacement = 'primary' | 'secondary' | 'menu' | 'card';
-type SessionActionType = 'button' | 'link' | 'phase';
+type SessionActionType = 'button' | 'link';
 type SessionActionIcon =
   | 'calendar'
   | 'check-circle'
@@ -25,9 +25,9 @@ type SessionActionDescriptor = {
     | 'withdraw'
     | 'cancelApplication'
     | 'cancelSession'
-    | 'complete';
+    | 'complete'
+    | 'closeRecruiting';
   href?: Route<string>;
-  nextPhase?: 'PREPARATION';
 };
 
 type SessionActionGroups = {
@@ -51,11 +51,11 @@ const getManagerActions = (
     actions.push({
       id: 'close-recruiting',
       placement: 'primary',
-      type: 'phase',
-      label: '募集を締める',
+      type: 'button',
+      label: '募集を締め切る',
       icon: 'check-circle',
       variant: 'primary',
-      nextPhase: 'PREPARATION',
+      dialog: 'closeRecruiting',
     });
     actions.push({
       id: 'schedule',

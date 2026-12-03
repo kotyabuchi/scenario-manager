@@ -174,7 +174,7 @@ test.describe('セッションフロー', () => {
 
       // セッションを継続する操作でダイアログを閉じる
       await detailPage.cancelSessionDialog
-        .getByRole('button', { name: 'セッションを続ける', exact: true })
+        .getByRole('button', { name: '戻る', exact: true })
         .click();
       await expect(detailPage.cancelSessionDialog).not.toBeVisible();
     });

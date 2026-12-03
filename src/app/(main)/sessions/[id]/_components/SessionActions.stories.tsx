@@ -31,6 +31,23 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 export const Phase: Story = {};
 
+/** GMが募集の締め切り確認を開いた状態。 */
+export const CloseRecruiting: Story = {
+  play: async ({ canvasElement, userEvent }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: '募集を締め切る' }),
+    );
+
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole(
+      'alertdialog',
+      { name: '募集を締め切りますか？' },
+    );
+    await expect(dialog).toHaveAccessibleDescription(
+      '締め切ると、新しい参加申請を受け付けなくなります。',
+    );
+  },
+};
+
 /** 募集中のセッションで、ログイン済みの閲覧者が参加申請を開く。 */
 export const ParticipationRequest: Story = {
   args: {

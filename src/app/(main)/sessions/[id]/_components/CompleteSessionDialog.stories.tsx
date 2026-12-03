@@ -1,4 +1,5 @@
-import { fn } from '@storybook/test';
+import { useArgs } from 'storybook/preview-api';
+import { expect, fn, waitFor, within } from 'storybook/test';
 
 import { CompleteSessionDialog } from './CompleteSessionDialog';
 
@@ -12,7 +13,29 @@ const meta = {
     layout: 'centered',
   },
   args: {
+    sessionId: '01HSESSION0000000000000001',
+    expectedUpdatedAt: '2026-01-15T10:00:00.000Z',
+    scenarioName: '深淵の迷宮',
+    system: {
+      name: 'クトゥルフ神話TRPG',
+      color: 'oklch(0.674 0.103 245)',
+    },
+    scheduleLabel: '2026年3月15日',
+    open: true,
     onOpenChange: fn(),
+  },
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+
+    return (
+      <CompleteSessionDialog
+        {...args}
+        onOpenChange={(details) => {
+          args.onOpenChange(details);
+          updateArgs({ open: details.open });
+        }}
+      />
+    );
   },
 } satisfies Meta<typeof CompleteSessionDialog>;
 
@@ -24,13 +47,14 @@ type Story = StoryObj<typeof meta>;
  * デフォルト表示。シナリオ情報カード + チェックリスト + GMメモフォーム。
  */
 export const Default: Story = {
-  args: {
-    sessionId: '01HSESSION0000000000000001',
-    expectedUpdatedAt: '2026-01-15T10:00:00.000Z',
-    scenarioName: '深淵の迷宮',
-    systemName: 'クトゥルフ神話TRPG',
-    scheduleLabel: '2026年3月15日',
-    open: true,
+  play: async ({ canvasElement }) => {
+    const dialog = within(
+      await within(canvasElement.ownerDocument.body).findByRole('dialog', {
+        name: 'セッションを完了にしますか？',
+      }),
+    );
+    const note = dialog.getByRole('textbox', { name: /GMメモ/ });
+    await waitFor(() => expect(note).toHaveFocus());
   },
 };
 
@@ -39,26 +63,34 @@ export const Default: Story = {
  */
 export const WithoutSchedule: Story = {
   args: {
-    sessionId: '01HSESSION0000000000000002',
-    expectedUpdatedAt: '2026-01-15T10:00:00.000Z',
     scenarioName: '星の彼方の冒険',
-    systemName: 'ソード・ワールド2.5',
+    system: {
+      name: 'ソード・ワールド2.5',
+      color: 'oklch(0.674 0.103 65)',
+    },
     scheduleLabel: '日程未定',
-    open: true,
   },
 };
 
 /**
- * サクセス画面。完了後のチェックマーク + レビュー誘導。
+ * 完了後のチェックマークと次の操作を表示する。
  */
 export const SuccessView: Story = {
-  args: {
-    sessionId: '01HSESSION0000000000000003',
-    expectedUpdatedAt: '2026-01-15T10:00:00.000Z',
-    scenarioName: '深淵の迷宮',
-    systemName: 'クトゥルフ神話TRPG',
-    scheduleLabel: '2026年3月15日',
-    open: true,
-    initialView: 'success',
+  play: async ({ canvasElement, userEvent }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const confirmation = within(
+      await body.findByRole('dialog', { name: 'セッションを完了にしますか？' }),
+    );
+    await userEvent.click(
+      confirmation.getByRole('button', { name: '完了する' }),
+    );
+
+    const result = within(await body.findByRole('dialog', { name: '完了' }));
+    await waitFor(() =>
+      expect(result.getByRole('button', { name: '閉じる' })).toHaveFocus(),
+    );
+    await expect(
+      result.getByRole('button', { name: 'レビューを書く（準備中）' }),
+    ).toHaveAttribute('aria-disabled', 'true');
   },
 };

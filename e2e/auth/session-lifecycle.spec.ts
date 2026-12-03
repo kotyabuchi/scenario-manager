@@ -62,9 +62,9 @@ test.describe('セッションライフサイクル', () => {
       ).toHaveText('1募集中');
     });
 
-    test('「募集を締める」ボタンが表示される', async ({ page }) => {
+    test('「募集を締め切る」ボタンが表示される', async ({ page }) => {
       await expect(
-        page.getByRole('button', { name: '募集を締める' }),
+        page.getByRole('button', { name: '募集を締め切る' }),
       ).toBeVisible();
     });
 
@@ -104,14 +104,18 @@ test.describe('セッションライフサイクル', () => {
   });
 
   test.describe('募集締切（RECRUITING → PREPARATION）', () => {
-    test('募集を締めるとPREPARATIONフェーズに遷移する', async ({ page }) => {
+    test('募集を締め切るとPREPARATIONフェーズに遷移する', async ({ page }) => {
       sessionDetailPage = new SessionDetailPage(page);
       await sessionDetailPage.goto(sessionId);
 
-      await page.getByRole('button', { name: '募集を締める' }).click();
+      await page.getByRole('button', { name: '募集を締め切る' }).click();
+      await page
+        .getByRole('alertdialog', { name: '募集を締め切りますか？' })
+        .getByRole('button', { name: '締め切る', exact: true })
+        .click();
       // 成功メッセージを待つ
       await expect(
-        page.getByText('募集を締めました。準備フェーズに移行しました'),
+        page.getByText('募集を締め切りました。準備フェーズに移行しました'),
       ).toBeVisible();
       // フェーズが更新されたことを確認
       await expect(
@@ -182,12 +186,14 @@ test.describe('セッションライフサイクル', () => {
         .click();
 
       // キャンセルダイアログの操作
-      const dialog = page.getByRole('dialog', {
-        name: 'セッションを取り消す',
-        exact: true,
-      });
+      const dialog = sessionDetailPage.cancelSessionDialog;
       await expect(dialog).toBeVisible();
-      // 確認テキスト入力は廃止済み（理由は任意）。そのままキャンセル実行する
+      // 確認の言葉を入力してから取り消す。理由は任意。
+      await dialog
+        .getByRole('textbox', {
+          name: '確認のため「取り消す」と入力してください',
+        })
+        .fill('取り消す');
       // モバイルではナビバーがダイアログボタンと重なる場合があるため dispatchEvent を使用
       await dialog
         .getByRole('button', { name: 'セッションを取り消す', exact: true })

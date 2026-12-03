@@ -28,11 +28,12 @@ import { WithdrawDialog } from './WithdrawDialog';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { AuthPromptContext } from '@/components/blocks/AuthPrompt/authPromptContext';
+import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
 import { Button } from '@/components/elements/button/button';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
 import { LinkButton } from '@/components/elements/link-button';
 import { Menu } from '@/components/elements/menu/menu';
-import { ParticipantStatuses, SchedulePhases } from '@/db/enum';
+import { ParticipantStatuses, SchedulePhases, SessionPhases } from '@/db/enum';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
 import {
   formatSessionDateLong,
@@ -101,9 +102,14 @@ export const SessionActions = ({
   hasAvailabilitySubmission = false,
 }: SessionActionsProps) => {
   const openAuthPrompt = useContext(AuthPromptContext);
-  const [openDialog, setOpenDialog] = useState<string | null>(null);
+  const [openDialog, setOpenDialog] = useState<NonNullable<
+    SessionActionDescriptor['dialog']
+  > | null>(null);
   const [isPointerDismissed, setIsPointerDismissed] = useState(false);
   const [isPhaseUpdatePending, startPhaseUpdateTransition] = useTransition();
+  const [closeRecruitingError, setCloseRecruitingError] = useState<
+    string | null
+  >(null);
   const router = useRouter();
   const pathname = usePathname();
   const search = useSearchParams();
@@ -133,34 +139,34 @@ export const SessionActions = ({
 
   const actionGroups = getSessionActionGroups(actions);
 
+  const handleCloseRecruiting = () => {
+    if (isPhaseUpdatePending) return;
+    setCloseRecruitingError(null);
+
+    startPhaseUpdateTransition(async () => {
+      const result = await updateSessionPhaseAction(
+        session.gameSessionId,
+        SessionPhases.PREPARATION.value,
+        session.updatedAt,
+      );
+
+      if (!result.success) {
+        setCloseRecruitingError(
+          result.error?.message ?? '募集の締め切りに失敗しました',
+        );
+        return;
+      }
+
+      markSessionListsDirty();
+      setOpenDialog(null);
+      addMessage('success', '募集を締め切りました。準備フェーズに移行しました');
+      router.refresh();
+    });
+  };
+
   const handleActionSelect = (action: SessionActionDescriptor) => {
     if (action.type === 'link' && action.href) {
       router.push(resolveActionHref(action.href));
-      return;
-    }
-
-    if (action.type === 'phase' && action.nextPhase) {
-      const nextPhase = action.nextPhase;
-
-      startPhaseUpdateTransition(async () => {
-        const result = await updateSessionPhaseAction(
-          session.gameSessionId,
-          nextPhase,
-          session.updatedAt,
-        );
-
-        if (result.success) markSessionListsDirty();
-        if (!result.success) {
-          addMessage(
-            'danger',
-            result.error?.message ?? 'フェーズ更新に失敗しました',
-          );
-          return;
-        }
-
-        addMessage('success', '募集を締めました。準備フェーズに移行しました');
-        router.refresh();
-      });
       return;
     }
 
@@ -215,8 +221,6 @@ export const SessionActions = ({
       );
     }
 
-    const isPhaseAction = action.type === 'phase';
-
     return (
       <Button
         key={action.id}
@@ -227,9 +231,7 @@ export const SessionActions = ({
         className={isPhasePlacement ? styles.phaseAction : undefined}
         prefix={renderActionIcon(action)}
         onClick={() => handleActionSelect(action)}
-        loading={isPhaseAction && isPhaseUpdatePending}
-        disabled={!isPhaseAction && isPhaseUpdatePending}
-        {...(isPhaseAction ? { loadingText: '更新中...' } : {})}
+        disabled={isPhaseUpdatePending}
       >
         {label}
       </Button>
@@ -297,6 +299,18 @@ export const SessionActions = ({
         </div>
       )}
 
+      <ConfirmDialog
+        tone="positive"
+        open={openDialog === 'closeRecruiting'}
+        onOpenChange={({ open }) => !open && setOpenDialog(null)}
+        onExitComplete={() => setCloseRecruitingError(null)}
+        title="募集を締め切りますか？"
+        description="締め切ると、新しい参加申請を受け付けなくなります。"
+        confirmLabel="締め切る"
+        onConfirm={handleCloseRecruiting}
+        pending={isPhaseUpdatePending}
+        error={closeRecruitingError}
+      />
       <ParticipationRequestDialog
         sessionId={session.gameSessionId}
         scenarioName={session.scenario?.name}
@@ -332,7 +346,7 @@ export const SessionActions = ({
         sessionId={session.gameSessionId}
         expectedUpdatedAt={session.updatedAt}
         scenarioName={session.scenario?.name ?? '不明なシナリオ'}
-        systemName={session.scenario?.system?.name ?? ''}
+        system={session.scenario?.system}
         scheduleLabel={
           !isNil(session.scheduleDate)
             ? new Date(session.scheduleDate).toLocaleDateString('ja-JP', {

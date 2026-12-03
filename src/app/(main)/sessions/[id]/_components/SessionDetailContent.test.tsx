@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -8,9 +8,17 @@ import {
   mockTimeline,
   preparationSession,
 } from '../__mocks__/detailMocks';
+import { cancelSessionAction } from '../actions';
 import { SessionDetailContent } from './SessionDetailContent';
 
+import { ok } from '@/types/result';
+
 import type { ComponentProps } from 'react';
+
+vi.mock('../actions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../actions')>()),
+  cancelSessionAction: vi.fn(),
+}));
 
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
@@ -186,7 +194,8 @@ describe('SessionDetailContent', () => {
   });
 
   it('主な操作を進行欄に出し、メニューから取り消しダイアログを開く', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    vi.mocked(cancelSessionAction).mockResolvedValueOnce(ok(undefined));
     render(
       <SessionDetailContent
         {...props}
@@ -217,12 +226,34 @@ describe('SessionDetailContent', () => {
     ).not.toBeInTheDocument();
     await user.click(cancel);
 
-    const dialog = await screen.findByRole('dialog', {
+    const dialog = within(
+      await screen.findByRole('alertdialog', {
+        name: 'セッションを取り消しますか？',
+      }),
+    );
+    expect(dialog.getByText('この操作は取り消せません。')).toBeInTheDocument();
+
+    const confirm = dialog.getByRole('button', {
       name: 'セッションを取り消す',
     });
-    expect(
-      within(dialog).getByText('この操作は取り消せません。'),
-    ).toBeInTheDocument();
+    const confirmationInput = dialog.getByRole('textbox', {
+      name: '確認のため「取り消す」と入力してください',
+    });
+    expect(confirm).toHaveAttribute('aria-disabled', 'true');
+    await user.click(confirm);
+    expect(cancelSessionAction).not.toHaveBeenCalled();
+
+    await user.type(confirmationInput, '取り消す');
+    expect(confirm).not.toHaveAttribute('aria-disabled', 'true');
+    const reason = dialog.getByRole('textbox', { name: /取り消し理由/ });
+    await user.type(reason, '急用');
+    await user.click(confirm);
+    await waitFor(() =>
+      expect(cancelSessionAction).toHaveBeenCalledExactlyOnceWith(
+        preparationSession.gameSessionId,
+        { reason: '急用' },
+      ),
+    );
   });
 
   it('参加申請を案内の操作カードに1つだけ表示し、詳細のfooterを取り除く', () => {

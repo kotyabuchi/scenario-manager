@@ -84,8 +84,8 @@ export class SessionDetailPage extends BasePage {
 
     // ダイアログ
     this.participationDialog = page.getByRole('dialog', { name: /参加申請/ });
-    this.cancelSessionDialog = page.getByRole('dialog', {
-      name: 'セッションを取り消す',
+    this.cancelSessionDialog = page.getByRole('alertdialog', {
+      name: 'セッションを取り消しますか？',
       exact: true,
     });
     this.completeSessionDialog = page.getByRole('dialog', { name: /完了/ });
