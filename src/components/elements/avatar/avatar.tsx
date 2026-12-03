@@ -11,6 +11,7 @@ const imageSizeMap = {
   'md-plus': 40,
   lg: 44,
   xl: 64,
+  'xl-plus': 72,
   '2xl': 100,
 } as const;
 

@@ -1,4 +1,4 @@
-import { fn } from '@storybook/test';
+import { fn } from 'storybook/test';
 import { INITIAL_VIEWPORTS } from 'storybook/viewport';
 
 import { AuthPromptDialog } from './AuthPromptDialog';

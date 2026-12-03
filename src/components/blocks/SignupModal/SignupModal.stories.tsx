@@ -1,5 +1,6 @@
-import { fn, userEvent, within } from '@storybook/test';
+import { expect, fn, mocked, userEvent, within } from 'storybook/test';
 
+import { registerUser } from './actions';
 import { SignupModal } from './SignupModal';
 
 import type { Meta, StoryObj } from '@storybook/react';
@@ -12,13 +13,19 @@ const meta = {
   },
   tags: ['autodocs'],
   args: {
-    onSubmit: fn(async () => true),
     onComplete: fn(),
   },
 } satisfies Meta<typeof SignupModal>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+const STEP2_ARGS = {
+  isOpen: true,
+  initialStep: 2,
+  defaultUserName: 'taro_trpg',
+  defaultNickname: '太郎',
+} as const;
 
 /**
  * Step 1: 基本情報入力（デフォルト）
@@ -98,13 +105,7 @@ export const Step1Taken: Story = {
  */
 export const Step2Default: Story = {
   name: '手順2',
-  args: {
-    isOpen: true,
-    initialStep: 2,
-    defaultUserName: 'taro_trpg',
-    defaultNickname: '太郎',
-    avatarUrl: '/storybook/avatar-ren.jpg',
-  },
+  args: STEP2_ARGS,
 };
 
 /**
@@ -113,13 +114,8 @@ export const Step2Default: Story = {
 export const Step2Filled: Story = {
   name: '手順2・入力済み',
   args: {
-    isOpen: true,
-    initialStep: 2,
-    defaultUserName: 'taro_trpg',
-    defaultNickname: '太郎',
-    avatarUrl: '/storybook/avatar-ren.jpg',
+    ...STEP2_ARGS,
     defaultBio: 'TRPGが大好きです。CoC7版をメインに遊んでいます。',
-    defaultFavoriteSystems: ['coc7', 'dnd5e'],
     defaultFavoriteScenarios: '狂気山脈、悪霊の家',
   },
 };
@@ -129,13 +125,38 @@ export const Step2Filled: Story = {
  */
 export const Submitting: Story = {
   name: '送信中',
-  args: {
-    isOpen: true,
-    initialStep: 2,
-    defaultUserName: 'taro_trpg',
-    defaultNickname: '太郎',
-    avatarUrl: '/storybook/avatar-ren.jpg',
-    isSubmitting: true,
+  args: STEP2_ARGS,
+  beforeEach: () => {
+    const submission =
+      Promise.withResolvers<Awaited<ReturnType<typeof registerUser>>>();
+    mocked(registerUser).mockImplementationOnce(() => submission.promise);
+    return () =>
+      submission.resolve({ success: true, userId: 'storybook-user' });
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole('button', { name: '登録する' }));
+    await expect(
+      await canvas.findByRole('button', { name: /登録中/ }),
+    ).toBeDisabled();
+  },
+};
+
+export const SubmitError: Story = {
+  name: '登録失敗',
+  args: STEP2_ARGS,
+  beforeEach: () => {
+    mocked(registerUser).mockResolvedValueOnce({
+      success: false,
+      error: 'このユーザーIDは既に使用されています',
+    });
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole('button', { name: '登録する' }));
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
+      'このユーザーIDは既に使用されています',
+    );
   },
 };
 

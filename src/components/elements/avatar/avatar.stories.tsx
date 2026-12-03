@@ -13,7 +13,7 @@ const meta = {
   argTypes: {
     size: {
       control: 'select',
-      options: ['xs', 'sm', 'md', 'md-plus', 'lg', 'xl', '2xl'],
+      options: ['xs', 'sm', 'md', 'md-plus', 'lg', 'xl', 'xl-plus', '2xl'],
     },
     shape: {
       control: 'select',
@@ -103,6 +103,11 @@ export const SizeXl: Story = {
   args: {
     size: 'xl',
   },
+};
+
+export const SizeXlPlus: Story = {
+  name: 'サイズ XL プラス',
+  args: { size: 'xl-plus' },
 };
 
 export const Size2Xl: Story = { name: 'サイズ 2XL', args: { size: '2xl' } };

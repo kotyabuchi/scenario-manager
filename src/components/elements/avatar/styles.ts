@@ -43,6 +43,11 @@ export const avatar = cva({
         height: '16',
         fontSize: '2xl',
       },
+      'xl-plus': {
+        width: '18',
+        height: '18',
+        fontSize: '2xl',
+      },
       '2xl': {
         width: '25',
         height: '25',
@@ -61,6 +66,7 @@ export const avatar = cva({
     { size: 'md-plus', shape: 'square', css: { borderRadius: 'xl' } },
     { size: 'lg', shape: 'square', css: { borderRadius: 'xl-plus' } },
     { size: 'xl', shape: 'square', css: { borderRadius: '3xl-minus' } },
+    { size: 'xl-plus', shape: 'square', css: { borderRadius: '3xl-minus' } },
     { size: '2xl', shape: 'square', css: { borderRadius: '3xl-plus' } },
   ],
   defaultVariants: {

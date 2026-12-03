@@ -11,7 +11,6 @@ type CreateUserInput = {
   userName: string;
   nickname: string;
   bio?: string;
-  favoriteSystems?: string[];
   favoriteScenarios?: string;
 };
 
@@ -53,7 +52,6 @@ describe('createUser', () => {
       userName: 'taro_trpg',
       nickname: '太郎',
       bio: '自己紹介テキスト',
-      favoriteSystems: ['coc7', 'dnd5e'],
       favoriteScenarios: '好きなシナリオ',
     });
 
