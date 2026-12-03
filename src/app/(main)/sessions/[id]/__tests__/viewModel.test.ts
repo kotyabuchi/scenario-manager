@@ -1,9 +1,26 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { getAllSystems, getCurrentUserId } from '../../adapter';
 import { mockSession } from '../__mocks__/detailMocks';
-import { toSessionDetailView } from '../viewModel';
+import { getSessionDetail, SessionNotFoundError } from '../adapter';
+import { hasUserAvailabilitySubmission } from '../schedule/availability/adapter';
+import { loadSessionDetailView, toSessionDetailView } from '../viewModel';
+
+import { ok } from '@/types/result';
 
 import type { SessionDetail } from '../../interface';
+
+vi.mock('../../adapter', () => ({
+  getAllSystems: vi.fn(),
+  getCurrentUserId: vi.fn(),
+}));
+vi.mock('../adapter', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../adapter')>()),
+  getSessionDetail: vi.fn(),
+}));
+vi.mock('../schedule/availability/adapter', () => ({
+  hasUserAvailabilitySubmission: vi.fn(),
+}));
 
 const session = {
   gameSessionId: 'session',
@@ -111,5 +128,51 @@ describe('詳細の公開範囲', () => {
     expect(toSessionDetailView(session, 'manager', 'owner').sessionMemo).toBe(
       '秘密',
     );
+  });
+});
+
+describe('フォロワー限定セッションの詳細', () => {
+  beforeEach(() => {
+    vi.mocked(getSessionDetail).mockResolvedValue(ok(session));
+    vi.mocked(getAllSystems).mockResolvedValue(ok([]));
+    vi.mocked(hasUserAvailabilitySubmission).mockResolvedValue(ok(false));
+  });
+
+  it.each([
+    ['未ログイン', null],
+    ['GMでも参加者でもない人', 'stranger'],
+  ])('%sには見つからないとして返す', async (_, viewerId) => {
+    vi.mocked(getCurrentUserId).mockResolvedValue(viewerId);
+
+    const result = await loadSessionDetailView('session');
+
+    expect(result.success).toBe(false);
+    if (!result.success)
+      expect(result.error).toBeInstanceOf(SessionNotFoundError);
+  });
+
+  it.each([
+    ['作成者', 'owner', 'manager'],
+    ['参加者', 'player', 'participant'],
+  ])('%sには詳細を返す', async (_, viewerId, userRole) => {
+    vi.mocked(getCurrentUserId).mockResolvedValue(viewerId);
+
+    const result = await loadSessionDetailView('session');
+
+    expect(result).toMatchObject({ success: true, data: { userRole } });
+  });
+
+  it('公開のセッションは誰にでも返す', async () => {
+    vi.mocked(getSessionDetail).mockResolvedValue(
+      ok({ ...session, visibility: 'PUBLIC' } as SessionDetail),
+    );
+    vi.mocked(getCurrentUserId).mockResolvedValue(null);
+
+    const result = await loadSessionDetailView('session');
+
+    expect(result).toMatchObject({
+      success: true,
+      data: { userRole: 'guest' },
+    });
   });
 });
