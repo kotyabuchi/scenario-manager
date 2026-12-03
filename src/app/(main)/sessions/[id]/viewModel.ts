@@ -1,8 +1,12 @@
 import { getAllSystems, getCurrentUserId } from '../adapter';
-import { buildSessionTimeline, getSessionDetail } from './adapter';
+import {
+  buildSessionTimeline,
+  getSessionDetail,
+  SessionNotFoundError,
+} from './adapter';
 import { hasUserAvailabilitySubmission } from './schedule/availability/adapter';
 
-import { ParticipantStatuses } from '@/db/enum';
+import { ParticipantStatuses, SessionVisibilities } from '@/db/enum';
 import { err, ok } from '@/types/result';
 
 import type { SessionDetail, SessionDetailView, UserRole } from '../interface';
@@ -116,6 +120,13 @@ export const loadSessionDetailView = async (id: string) => {
     : participant
       ? 'participant'
       : 'guest';
+  // フォローの仕組みがまだ無いため、フォロワー限定は作成者・GM・参加者だけに見せる。
+  // それ以外の人には、存在を明かさないよう見つからないとして返す。
+  if (
+    session.visibility === SessionVisibilities.FOLLOWERS_ONLY.value &&
+    userRole === 'guest'
+  )
+    return err(new SessionNotFoundError());
   const availability = currentUserId
     ? await hasUserAvailabilitySubmission(id, currentUserId)
     : ok(false);

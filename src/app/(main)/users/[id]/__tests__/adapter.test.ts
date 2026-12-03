@@ -252,14 +252,14 @@ describe('getHostedRecruitments', () => {
     expect(query?.get('select')).toContain('scenario:scenarios(');
   });
 
-  it('既存の募集検索の取得条件を保つ', async () => {
+  it('募集検索は公開のセッションだけを取得する', async () => {
     const requests = mockPublicSearch();
 
     await searchPublicSessions({});
 
     const query = requests[0]?.searchParams;
     expect(query?.get('created_by_id')).toBeNull();
-    expect(query?.get('visibility')).toBeNull();
+    expect(query?.get('visibility')).toBe('eq.PUBLIC');
     expect(query?.get('select')).toContain('scenario:scenarios!inner(');
   });
 });

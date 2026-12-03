@@ -112,12 +112,12 @@ export const searchPublicSessions = async (
       ` as const,
         { count: 'exact' },
       )
-      .in('session_phase', targetPhases);
+      .in('session_phase', targetPhases)
+      // 公開検索には、閲覧者が誰でも全体公開のセッションだけを出す。
+      .eq('visibility', SessionVisibilities.PUBLIC.value);
 
     if (!isNil(creatorId)) {
-      query = query
-        .eq('created_by_id', creatorId)
-        .eq('visibility', SessionVisibilities.PUBLIC.value);
+      query = query.eq('created_by_id', creatorId);
     }
 
     // システムIDフィルタ

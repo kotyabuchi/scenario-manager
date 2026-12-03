@@ -203,6 +203,7 @@ const session = (
   max_participant_count: 4,
   remaining_seat_count: 2,
   schedule_phase: 'ADJUSTING',
+  visibility: 'PUBLIC',
   gm_memo: 'private',
 });
 const participant = (id: string, role = 'PLAYER', status = 'CONFIRMED') => ({
@@ -231,6 +232,23 @@ describe('セッション一覧の取得契約', () => {
       data: { sessions: [], totalCount: 0 },
     });
     expect(calls).toEqual([]);
+  });
+
+  it('公開検索はフォロワー限定のセッションを返さない', async () => {
+    data.game_sessions = [
+      session('public', 'RECRUITING', '2026-11-01'),
+      {
+        ...session('followers', 'RECRUITING', '2026-11-02'),
+        visibility: 'FOLLOWERS_ONLY',
+      },
+    ];
+
+    const result = await searchPublicSessions({});
+
+    expect(result).toMatchObject({
+      success: true,
+      data: { sessions: [{ gameSessionId: 'public' }], totalCount: 1 },
+    });
   });
 
   it('募集のGMは確定済みのKEEPER参加者から判定する', async () => {
