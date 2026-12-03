@@ -8,9 +8,21 @@ import {
   useFilterState,
 } from '@/components/blocks/FilterPanel';
 
-import type { ScenarioWithRelations, SortOption } from '../../interface';
+import type {
+  ScenarioCategoryCounts,
+  ScenarioWithRelations,
+  SortOption,
+} from '../../interface';
 
 const PAGE_SIZE = 3;
+
+/** 分類の絞り込み（すべて・お気に入り・プレイ済み・未プレイ）に出す件数。実際は検索 API が返す。 */
+const CATEGORY_COUNTS: ScenarioCategoryCounts = {
+  all: 128,
+  fav: 12,
+  played: 34,
+  unplayed: 94,
+};
 
 /** Storybook内だけで検索・並び替え・ページ追加を再現する。APIの代用にはしない。 */
 export const useScenarioListFixture = (
@@ -65,5 +77,6 @@ export const useScenarioListFixture = (
     hasMore: paginated && visibleCount < list.length,
     onLoadMore: () => setVisibleCount((count) => count + PAGE_SIZE),
     onResetFilters: () => draftState.commitWith(DEFAULT_FILTER),
+    categoryCounts: CATEGORY_COUNTS,
   };
 };
