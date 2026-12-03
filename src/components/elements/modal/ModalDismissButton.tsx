@@ -15,8 +15,9 @@ export const ModalDismissButton = ({
 }: ModalDismissButtonProps) => (
   <Button
     type="button"
-    variant="ghost"
+    variant="subtle"
     status="secondary"
+    size="md"
     onClick={onClick}
     disabled={disabled}
   >

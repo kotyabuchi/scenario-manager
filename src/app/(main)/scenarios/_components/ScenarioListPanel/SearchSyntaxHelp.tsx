@@ -64,6 +64,8 @@ export const SearchSyntaxHelp = ({ id }: SearchSyntaxHelpProps) => {
         onOpenChange={({ open }) => setIsOpen(open)}
         title="検索の書き方"
         size="md"
+        closeOnInteractOutside
+        initialFocus="close"
       >
         <div className={styles.searchHelp}>
           <section className={styles.searchHelpSection}>

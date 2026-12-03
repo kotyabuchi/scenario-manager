@@ -3,13 +3,18 @@
 import { useRef } from 'react';
 import { Dialog } from '@ark-ui/react/dialog';
 import { Portal } from '@ark-ui/react/portal';
+import { Warning } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
 import { ModalCloseButton } from './ModalCloseButton';
 import * as styles from './styles';
 
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
-type ModalProps = {
+type ModalProps = Pick<
+  ComponentProps<typeof Dialog.Root>,
+  'role' | 'closeOnInteractOutside' | 'closeOnEscape'
+> & {
   open: boolean;
   onOpenChange: (details: { open: boolean }) => void;
   onExitComplete?: () => void;
@@ -19,10 +24,16 @@ type ModalProps = {
   footer?: ReactNode;
   size?: 'sm' | 'md' | 'lg';
   mobileSheet?: boolean;
-  headerVariant?: 'default' | 'danger';
-  headerIcon?: ReactNode;
+  showCloseButton?: boolean;
+  initialFocus?: 'field' | 'close' | (() => HTMLElement | null);
+  description?: ReactNode;
+  alert?: string | null;
 };
 
+const FIELD_SELECTOR =
+  ':is(input:not([type="hidden"], [type="radio"], [type="checkbox"], [type="button"], [type="submit"], [type="reset"]), textarea, select, [role="combobox"]):not(:disabled, [aria-disabled="true"])';
+
+/** 入力・説明・確認に共通するダイアログ。 */
 export const Modal = ({
   open,
   onOpenChange,
@@ -33,20 +44,45 @@ export const Modal = ({
   footer,
   size = 'md',
   mobileSheet = false,
-  headerVariant = 'default',
-  headerIcon,
+  role = 'dialog',
+  showCloseButton = true,
+  closeOnInteractOutside = false,
+  closeOnEscape = true,
+  initialFocus = 'field',
+  description,
+  alert,
 }: ModalProps) => {
   const contentRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  const getInitialFocus = () => {
+    const fallback = closeRef.current ?? contentRef.current;
+
+    if (typeof initialFocus === 'function') return initialFocus() ?? fallback;
+    if (initialFocus === 'close' || isNil(bodyRef.current)) return fallback;
+
+    const fields =
+      bodyRef.current.querySelectorAll<HTMLElement>(FIELD_SELECTOR);
+    return (
+      Array.from(fields).find(
+        (field) => !field.closest('[hidden], [inert], [aria-hidden="true"]'),
+      ) ?? fallback
+    );
+  };
 
   return (
     <Dialog.Root
       open={open}
       onOpenChange={onOpenChange}
       onExitComplete={onExitComplete}
-      closeOnInteractOutside
+      role={role}
+      closeOnInteractOutside={closeOnInteractOutside}
+      closeOnEscape={closeOnEscape}
+      restoreFocus
       lazyMount
       unmountOnExit
-      initialFocusEl={() => contentRef.current}
+      initialFocusEl={getInitialFocus}
     >
       {trigger ? <Dialog.Trigger asChild>{trigger}</Dialog.Trigger> : null}
       <Portal>
@@ -56,34 +92,34 @@ export const Modal = ({
             ref={contentRef}
             className={styles.content({ size, mobileSheet })}
           >
-            {mobileSheet && <div className={styles.sheetHandle} aria-hidden />}
-            {headerVariant === 'danger' ? (
-              <header className={styles.headerDanger}>
-                {headerIcon && (
-                  <span className={styles.headerIcon_style}>{headerIcon}</span>
-                )}
-                <Dialog.Title className={styles.titleDanger}>
-                  {title}
-                </Dialog.Title>
-              </header>
-            ) : (
-              <>
-                <header className={styles.header}>
-                  <Dialog.Title className={styles.title}>{title}</Dialog.Title>
-                  <Dialog.CloseTrigger asChild>
-                    <ModalCloseButton />
-                  </Dialog.CloseTrigger>
-                </header>
-                <hr className={styles.divider} />
-              </>
-            )}
-            <div className={styles.body}>{children}</div>
-            {footer && (
-              <>
-                <hr className={styles.divider} />
-                <footer className={styles.footer}>{footer}</footer>
-              </>
-            )}
+            {mobileSheet ? (
+              <div className={styles.sheetHandle} aria-hidden />
+            ) : null}
+            <header className={styles.header}>
+              <Dialog.Title className={styles.title}>{title}</Dialog.Title>
+              {showCloseButton ? (
+                <Dialog.CloseTrigger asChild>
+                  <ModalCloseButton ref={closeRef} />
+                </Dialog.CloseTrigger>
+              ) : null}
+            </header>
+            <div ref={bodyRef} className={styles.body}>
+              {isNil(description) ? null : (
+                <Dialog.Description asChild>
+                  <div className={styles.description}>{description}</div>
+                </Dialog.Description>
+              )}
+              {children}
+            </div>
+            {alert ? (
+              <div className={styles.alert} role="alert">
+                <Warning size={16} className={styles.alertIcon} aria-hidden />
+                <span>{alert}</span>
+              </div>
+            ) : null}
+            {footer ? (
+              <footer className={styles.footer}>{footer}</footer>
+            ) : null}
           </Dialog.Content>
         </Dialog.Positioner>
       </Portal>

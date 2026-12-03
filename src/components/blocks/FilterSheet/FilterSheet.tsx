@@ -55,6 +55,8 @@ export const FilterSheet = ({
       onOpenChange={({ open }) => onOpenChange(open)}
       title="絞り込み"
       mobileSheet
+      closeOnInteractOutside
+      initialFocus="close"
       footer={
         <>
           {footerAction}

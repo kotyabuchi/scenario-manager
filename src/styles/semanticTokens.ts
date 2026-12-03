@@ -218,8 +218,8 @@ export const semanticTokens = {
       // Subtle Button
       subtleText: { value: '{colors.mist.800}' },
       // Destructive Button
-      destructiveBg: { value: '{colors.red.500}' },
-      destructiveBgHover: { value: '{colors.red.600}' },
+      destructiveBg: { value: '{colors.red.700}' },
+      destructiveBgHover: { value: '{colors.red.800}' },
       destructiveText: { value: '{colors.white}' },
       // Disabled Button
       disabledBg: { value: '{colors.gray.200}' },
@@ -278,6 +278,11 @@ export const semanticTokens = {
       compact: { value: '560px' },
       standard: { value: '800px' },
       wide: { value: '1120px' },
+    },
+    dialogWidth: {
+      sm: { value: '27.5rem' },
+      md: { value: '37.5rem' },
+      lg: { value: '47.5rem' },
     },
     popoverMaxHeight: { value: '300px' },
     // PC（lg以上）でメイン領域が使えるビューポート高。

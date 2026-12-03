@@ -1,150 +1,209 @@
-import { composeStories } from '@storybook/react';
+import { createRef, useState } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { isNil } from 'ramda';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import * as stories from './modal.stories';
+import { Modal } from './modal';
 
-const { Default, WithFooter } = composeStories(stories);
+import type { ComponentProps } from 'react';
 
-describe('Modal (Dialog)', () => {
-  describe('レンダリング', () => {
-    // DLG-01: openがtrueの時に表示される
-    it('ボタンクリックでモーダルが開く', async () => {
-      const user = userEvent.setup();
+type TestModalProps = Partial<
+  Omit<ComponentProps<typeof Modal>, 'open' | 'onOpenChange' | 'trigger'>
+>;
 
-      render(<Default />);
+const TestModal = ({
+  children = <p>ダイアログの本文</p>,
+  ...props
+}: TestModalProps) => {
+  const [open, setOpen] = useState(false);
 
-      const openButton = screen.getByRole('button', {
-        name: /モーダルを開く/i,
-      });
-      await user.click(openButton);
+  return (
+    <Modal
+      title="ダイアログの見出し"
+      {...props}
+      open={open}
+      onOpenChange={(details) => setOpen(details.open)}
+      trigger={<button type="button">開く</button>}
+    >
+      {children}
+    </Modal>
+  );
+};
 
-      await waitFor(() => {
-        expect(screen.getByRole('dialog')).toBeInTheDocument();
-      });
+const openModal = async (props?: TestModalProps) => {
+  const user = userEvent.setup({ pointerEventsCheck: 0 });
+  render(<TestModal {...props} />);
+  const trigger = screen.getByRole('button', { name: '開く' });
+  await user.click(trigger);
+  return { user, trigger };
+};
+
+const pressBackdrop = async (user: ReturnType<typeof userEvent.setup>) => {
+  const backdrop = document.querySelector(
+    '[data-scope="dialog"][data-part="backdrop"]',
+  );
+  if (isNil(backdrop)) throw new Error('ダイアログの幕が見つかりません');
+  // Ark は開いた直後の次のタスクで外側の操作の監視を始めるため、少し待つ。
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  await user.pointer({ keys: '[MouseLeft]', target: backdrop });
+};
+
+describe('Modal', () => {
+  // jsdom はレイアウトを持たず、Ark のフォーカストラップが要素を「見えない」と判断するため、
+  // 矩形を返してフォーカス可能にする。
+  beforeEach(() => {
+    vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([
+      new DOMRect(0, 0, 1, 1),
+    ] as unknown as DOMRectList);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    'dialog',
+    'alertdialog',
+  ] as const)('%s の role と aria-modal を付け、見出しを名前として使う', async (role) => {
+    await openModal({ role });
+
+    expect(
+      screen.getByRole(role, { name: 'ダイアログの見出し' }),
+    ).toHaveAttribute('aria-modal', 'true');
+    expect(screen.getByText('ダイアログの本文')).toBeVisible();
+  });
+
+  it('description を aria-describedby で関連付ける', async () => {
+    const description = '削除すると元に戻せません。';
+    await openModal({ description });
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute(
+      'aria-describedby',
+      screen.getByText(description).id,
+    );
+    expect(dialog).toHaveAccessibleDescription(description);
+  });
+
+  it('既定では幕を押しても閉じない', async () => {
+    const { user } = await openModal();
+    const close = screen.getByRole('button', { name: '閉じる' });
+    await waitFor(() => expect(close).toHaveFocus());
+
+    await pressBackdrop(user);
+    // Ark は次のフレームで外側の操作を判定するため、閉じる処理が走る時間を待つ。
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    expect(screen.getByRole('dialog')).toBeVisible();
+  });
+
+  it('closeOnInteractOutside が true なら幕を押すと閉じる', async () => {
+    const { user } = await openModal({ closeOnInteractOutside: true });
+    const close = screen.getByRole('button', { name: '閉じる' });
+    await waitFor(() => expect(close).toHaveFocus());
+
+    await pressBackdrop(user);
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('既定では Escape で閉じる', async () => {
+    const { user } = await openModal();
+    const close = screen.getByRole('button', { name: '閉じる' });
+    await waitFor(() => expect(close).toHaveFocus());
+
+    await user.keyboard('{Escape}');
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('closeOnEscape が false なら Escape で閉じない', async () => {
+    const { user } = await openModal({ closeOnEscape: false });
+    const close = screen.getByRole('button', { name: '閉じる' });
+    await waitFor(() => expect(close).toHaveFocus());
+
+    await user.keyboard('{Escape}');
+
+    expect(screen.getByRole('dialog')).toBeVisible();
+  });
+
+  it('既定の field は最初の入力欄にフォーカスする', async () => {
+    await openModal({
+      children: (
+        <>
+          <input type="hidden" name="id" />
+          <input type="radio" aria-label="種別" />
+          <input type="checkbox" aria-label="公開する" />
+          <input aria-label="変更できない項目" disabled />
+          <input aria-label="名前" />
+          <textarea aria-label="説明" />
+        </>
+      ),
     });
 
-    // DLG-02: タイトルが正しく表示される
-    it('タイトルが表示される', async () => {
-      const user = userEvent.setup();
+    const field = screen.getByRole('textbox', { name: '名前' });
+    await waitFor(() => expect(field).toHaveFocus());
+  });
 
-      render(<Default />);
-
-      await user.click(screen.getByRole('button', { name: /モーダルを開く/i }));
-
-      await waitFor(() => {
-        expect(screen.getByText('確認')).toBeInTheDocument();
-      });
+  it('close は入力欄があっても閉じるボタンにフォーカスする', async () => {
+    await openModal({
+      initialFocus: 'close',
+      children: <input aria-label="名前" />,
     });
 
-    // DLG-03: コンテンツが正しく表示される
-    it('コンテンツが表示される', async () => {
-      const user = userEvent.setup();
+    const close = screen.getByRole('button', { name: '閉じる' });
+    await waitFor(() => expect(close).toHaveFocus());
+  });
 
-      render(<Default />);
-
-      await user.click(screen.getByRole('button', { name: /モーダルを開く/i }));
-
-      await waitFor(() => {
-        expect(
-          screen.getByText(/モーダルの内容がここに表示されます/),
-        ).toBeInTheDocument();
-      });
+  it('関数が返す要素にフォーカスする', async () => {
+    const cancelRef = createRef<HTMLButtonElement>();
+    await openModal({
+      initialFocus: () => cancelRef.current,
+      children: <input aria-label="名前" />,
+      footer: (
+        <button type="button" ref={cancelRef}>
+          キャンセル
+        </button>
+      ),
     });
 
-    // DLG-04: フッターが正しく表示される
-    it('フッターが表示される', async () => {
-      const user = userEvent.setup();
+    const cancel = screen.getByRole('button', { name: 'キャンセル' });
+    await waitFor(() => expect(cancel).toHaveFocus());
+  });
 
-      render(<WithFooter />);
+  it('入力欄と閉じるボタンがなければ面にフォーカスする', async () => {
+    await openModal({ showCloseButton: false });
 
-      await user.click(
-        screen.getByRole('button', { name: /フッター付きモーダル/i }),
-      );
+    expect(screen.queryByRole('button', { name: '閉じる' })).toBeNull();
+    const dialog = screen.getByRole('dialog');
+    await waitFor(() => expect(dialog).toHaveFocus());
+  });
 
-      await waitFor(() => {
-        expect(
-          screen.getByRole('button', { name: /キャンセル/i }),
-        ).toBeInTheDocument();
-        expect(
-          screen.getByRole('button', { name: /削除する/i }),
-        ).toBeInTheDocument();
-      });
+  it('閉じるボタンで閉じると開いたボタンへフォーカスが戻る', async () => {
+    const { user, trigger } = await openModal();
+    const close = screen.getByRole('button', { name: '閉じる' });
+    await waitFor(() => expect(close).toHaveFocus());
+
+    await user.click(close);
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(trigger).toHaveFocus();
     });
   });
 
-  describe('閉じる操作', () => {
-    // DLG-05: 閉じるボタンでonOpenChangeが呼ばれる
-    it('閉じるボタンでモーダルが閉じる', async () => {
-      const user = userEvent.setup();
-
-      render(<Default />);
-
-      // モーダルを開く
-      await user.click(screen.getByRole('button', { name: /モーダルを開く/i }));
-
-      await waitFor(() => {
-        expect(screen.getByRole('dialog')).toBeInTheDocument();
-      });
-
-      // 閉じるボタンをクリック（Xボタン）
-      const closeButton = screen.getByLabelText(/閉じる/i);
-      if (closeButton) {
-        await user.click(closeButton);
-
-        await waitFor(() => {
-          expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-        });
-      }
+  it('失敗の帯を role="alert" でボタンのすぐ上に表示する', async () => {
+    await openModal({
+      alert: '送信できませんでした。もう一度お試しください。',
+      footer: <button type="button">送信する</button>,
     });
 
-    // DLG-06: Escapeキーで閉じる
-    it('Escapeキーでモーダルが閉じる', async () => {
-      const user = userEvent.setup();
-
-      render(<Default />);
-
-      await user.click(screen.getByRole('button', { name: /モーダルを開く/i }));
-
-      await waitFor(() => {
-        expect(screen.getByRole('dialog')).toBeInTheDocument();
-      });
-
-      await user.keyboard('{Escape}');
-
-      await waitFor(() => {
-        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('アクセシビリティ', () => {
-    // DLG-07: role="dialog"が設定される
-    it('role="dialog"が設定される', async () => {
-      const user = userEvent.setup();
-
-      render(<Default />);
-
-      await user.click(screen.getByRole('button', { name: /モーダルを開く/i }));
-
-      await waitFor(() => {
-        expect(screen.getByRole('dialog')).toBeInTheDocument();
-      });
-    });
-
-    // DLG-08: aria-modal="true"が設定される
-    it('aria-modal属性が設定される', async () => {
-      const user = userEvent.setup();
-
-      render(<Default />);
-
-      await user.click(screen.getByRole('button', { name: /モーダルを開く/i }));
-
-      await waitFor(() => {
-        const dialog = screen.getByRole('dialog');
-        expect(dialog).toHaveAttribute('aria-modal', 'true');
-      });
-    });
+    const alert = screen.getByRole('alert');
+    const submit = screen.getByRole('button', { name: '送信する' });
+    expect(alert).toHaveTextContent(
+      '送信できませんでした。もう一度お試しください。',
+    );
+    expect(alert.nextElementSibling).toContainElement(submit);
   });
 });

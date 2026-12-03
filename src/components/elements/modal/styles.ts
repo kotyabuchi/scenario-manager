@@ -1,20 +1,20 @@
 import { css, cva } from '@/styled-system/css';
 
-/**
- * Modal スタイル定義 - 画面設計準拠
- */
-
 export const backdrop = css({
   position: 'fixed',
   inset: '0',
   bg: 'overlay.dark',
-  backdropFilter: '[blur(4px)]',
+  backdropFilter: 'auto',
+  backdropBlur: 'xs',
   zIndex: 'overlay',
+  animationDuration: 'normal',
   _open: {
-    animation: '[fadeIn var(--durations-normal) var(--easings-standard-out)]',
+    animationName: 'fadeIn',
+    animationTimingFunction: 'standardOut',
   },
   _closed: {
-    animation: '[fadeOut var(--durations-normal) var(--easings-standard-in)]',
+    animationName: 'fadeOut',
+    animationTimingFunction: 'standardIn',
   },
 });
 
@@ -40,36 +40,42 @@ export const positioner = cva({
 
 export const content = cva({
   base: {
+    '--dialog-max-height': '90dvh',
     bg: 'bg.card',
-    borderTopRadius: { base: 'xl', md: '3xl-plus' },
-    borderBottomRadius: { base: 'xl', md: '3xl-plus' },
+    borderTopRadius: '3xl-plus',
+    borderBottomRadius: '3xl-plus',
     boxShadow: 'dialog.default',
     outline: 'none',
     w: 'full',
-    maxH: { base: '[95dvh]', md: '[90dvh]' },
+    maxH: 'var(--dialog-max-height)',
     display: 'flex',
     flexDirection: 'column',
+    gap: '4.5',
+    pt: { base: '5', md: '7' },
+    pb: { base: '5', md: '7' },
     overflow: 'hidden',
+    animationDuration: 'normal',
     _open: {
-      animation:
-        '[slideInUp var(--durations-normal) var(--easings-standard-out)]',
+      animationName: 'slideInUp',
+      animationTimingFunction: 'standardOut',
     },
     _closed: {
-      animation:
-        '[slideOutDown var(--durations-normal) var(--easings-standard-in)]',
+      animationName: 'slideOutDown',
+      animationTimingFunction: 'standardIn',
     },
   },
   variants: {
     size: {
-      sm: { maxW: '105' },
-      md: { maxW: 'contentWidth.compact' },
-      lg: { maxW: 'breakpoint-sm' },
+      sm: { maxW: 'dialogWidth.sm' },
+      md: { maxW: 'dialogWidth.md' },
+      lg: { maxW: 'dialogWidth.lg' },
     },
     mobileSheet: {
       true: {
-        borderTopRadius: { base: '3xl' },
-        borderBottomRadius: { base: 'square' },
-        maxH: { base: '[94dvh]', md: '[90dvh]' },
+        '--dialog-max-height': { base: '94dvh', md: '90dvh' },
+        borderTopRadius: { base: '3xl', md: '3xl-plus' },
+        borderBottomRadius: { base: 'square', md: '3xl-plus' },
+        pt: { base: '0', md: '7' },
       },
     },
   },
@@ -82,7 +88,8 @@ export const header = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  p: { base: '5', md: '7' },
+  gap: '2.5',
+  px: { base: '5', md: '7' },
   flexShrink: '0',
 });
 
@@ -92,28 +99,57 @@ export const title = css({
   color: 'text.onRaised',
 });
 
+export const closeButton = css({
+  flexShrink: '0',
+  _hover: {
+    bg: 'bg.subtle',
+  },
+});
+
 export const body = css({
-  p: { base: '5', md: '7' },
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4.5',
+  px: { base: '5', md: '7' },
+  // フォーカスリングをスクロール領域の端で切らない。
+  py: '1',
+  my: '-1',
   color: 'text.onRaised',
   overflowY: 'auto',
   minH: '0',
   flex: '1',
 });
 
-export const footer = css({
-  display: 'flex',
-  justifyContent: 'flex-end',
-  gap: '2',
-  p: { base: '4', md: '7' },
-  flexShrink: '0',
-  bg: 'bg.card',
+export const description = css({
+  fontSize: 'sm-plus',
+  color: 'text.body',
 });
 
-export const divider = css({
-  borderTopWidth: 'hairline',
-  borderTopStyle: 'solid',
-  borderTopColor: 'border.paper',
-  m: '0',
+export const footer = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  justifyContent: 'flex-end',
+  gap: '2.5',
+  px: { base: '5', md: '7' },
+  flexShrink: '0',
+});
+
+export const alert = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '2.5',
+  mx: { base: '5', md: '7' },
+  px: '3.5',
+  py: '3',
+  flexShrink: '0',
+  borderRadius: '2xl',
+  bg: 'bg.error',
+  color: 'error.textDark',
+  fontSize: 'sm',
+});
+
+export const alertIcon = css({
+  flexShrink: '0',
 });
 
 export const sheetHandle = css({
@@ -125,25 +161,5 @@ export const sheetHandle = css({
   alignSelf: 'center',
   mt: '3',
   mb: '0',
-  flexShrink: '0',
-});
-
-export const headerDanger = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '3',
-  p: { base: '4', md: '7' },
-  bg: 'error.default',
-  borderTopRadius: { base: 'xl', md: '3xl-plus' },
-});
-
-export const titleDanger = css({
-  fontSize: 'lg',
-  fontWeight: 'bold',
-  color: 'error.textOnError',
-});
-
-export const headerIcon_style = css({
-  color: 'error.textOnError',
   flexShrink: '0',
 });
