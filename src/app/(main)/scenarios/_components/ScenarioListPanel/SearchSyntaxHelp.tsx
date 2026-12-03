@@ -14,29 +14,29 @@ type SearchSyntaxHelpProps = {
 };
 
 const SEARCH_KEY_GUIDES = [
-  { key: 'author:', target: '作者', how: '作者名の一部で探します' },
+  { example: 'author:作者名', target: '作者', how: '作者名の一部で探します' },
   {
-    key: 'tags:',
+    example: 'tags:ホラー,初心者向け',
     target: 'タグ',
     how: 'カンマ（,）で区切ると、すべてのタグを持つものに絞ります',
   },
   {
-    key: 'system:',
+    example: 'system:クトゥルフ神話TRPG',
     target: 'システム',
     how: 'カンマ（,）で区切ると、いずれかのシステムのものに絞ります',
   },
   {
-    key: 'players:',
+    example: 'players:3-4',
     target: 'プレイ人数',
     how: '数字ひとつ、または「最小-最大」の範囲で指定します（片側は省略できます）',
   },
   {
-    key: 'time:',
+    example: 'time:2-4',
     target: 'プレイ時間',
     how: '時間単位で、players: と同じ書き方で指定します',
   },
   {
-    key: 'is:',
+    example: 'is:fav',
     target: '分類',
     how: Object.entries(scenarioCategoryLabels)
       .map(([value, label]) => `${value}（${label}）`)
@@ -67,7 +67,12 @@ export const SearchSyntaxHelp = ({ id }: SearchSyntaxHelpProps) => {
         closeOnInteractOutside
         initialFocus="close"
       >
-        <div className={styles.searchHelp}>
+        <section
+          aria-label="検索の書き方の本文"
+          className={styles.searchHelp}
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: 本文をキーボードでスクロールできるようにする
+          tabIndex={0}
+        >
           <section className={styles.searchHelpSection}>
             <h3 className={styles.searchHelpHeading}>基本</h3>
             <p>
@@ -79,13 +84,17 @@ export const SearchSyntaxHelp = ({ id }: SearchSyntaxHelpProps) => {
           <section className={styles.searchHelpSection}>
             <h3 className={styles.searchHelpHeading}>使えるキー</h3>
             <dl className={styles.searchHelpKeys}>
-              {SEARCH_KEY_GUIDES.map(({ key, target, how }) => (
-                <div key={key} className={styles.searchHelpKeyRow}>
+              {SEARCH_KEY_GUIDES.map(({ example, target, how }) => (
+                <div key={example} className={styles.searchHelpKeyRow}>
                   <dt>
-                    <code>{key}</code>
-                    <span className={styles.searchHelpKeyTarget}>{target}</span>
+                    <code>{example}</code>
                   </dt>
-                  <dd>{how}</dd>
+                  <dd>
+                    <strong className={styles.searchHelpKeyTarget}>
+                      {target}
+                    </strong>
+                    。{how}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -114,7 +123,7 @@ export const SearchSyntaxHelp = ({ id }: SearchSyntaxHelpProps) => {
               左の絞り込みで選んだ条件も、この欄に反映されます。
             </p>
           </section>
-        </div>
+        </section>
       </Modal>
     </>
   );

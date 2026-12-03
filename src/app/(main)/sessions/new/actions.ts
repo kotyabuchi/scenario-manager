@@ -144,6 +144,7 @@ const toScenarioSummary = (
 ): ScenarioSummary => ({
   scenarioId: scenario.scenarioId,
   name: scenario.name,
+  author: scenario.author,
   minPlayer: scenario.minPlayer,
   maxPlayer: scenario.maxPlayer,
   minPlaytime: scenario.minPlaytime,

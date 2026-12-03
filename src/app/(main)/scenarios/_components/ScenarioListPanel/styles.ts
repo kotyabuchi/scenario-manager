@@ -95,10 +95,16 @@ const helpCode = {
 export const searchHelp = css({
   display: 'flex',
   flexDirection: 'column',
+  flex: '1',
+  minH: '0',
+  overflowY: 'auto',
   gap: '5',
+  pr: '2',
+  pb: '4',
   fontSize: 'sm',
   color: 'text.body',
   lineHeight: 'relaxed',
+  _focusVisible: { outline: 'focusRing', outlineOffset: '-0.5' },
   '& code': helpCode,
   '& kbd': { ...helpCode, fontFamily: 'body', fontWeight: 'medium' },
 });
@@ -106,11 +112,12 @@ export const searchHelp = css({
 export const searchHelpSection = css({
   display: 'flex',
   flexDirection: 'column',
+  flexShrink: '0',
   gap: '1.5',
 });
 
 export const searchHelpHeading = css({
-  fontSize: 'sm',
+  fontSize: 'bodyCompact',
   fontWeight: 'semibold',
   color: 'text.title',
 });
@@ -118,20 +125,23 @@ export const searchHelpHeading = css({
 export const searchHelpKeys = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '2.5',
+  gap: '1',
 });
 
 export const searchHelpKeyRow = css({
-  display: 'grid',
-  gridTemplateColumns: '1fr',
-  gap: '0.5',
-  sm: { gridTemplateColumns: '[9rem minmax(0, 1fr)]', gap: '3' },
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '1.5',
+  px: '3',
+  py: '2.5',
+  borderRadius: 'xl-plus',
+  bg: 'bg.sunken',
+  '& dd': { fontSize: 'supporting' },
 });
 
 export const searchHelpKeyTarget = css({
-  ml: '1.5',
-  color: 'text.secondary',
-  fontSize: 'xs',
+  color: 'text.title',
+  fontWeight: 'semibold',
 });
 
 export const searchStatus = css({

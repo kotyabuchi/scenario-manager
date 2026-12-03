@@ -287,7 +287,7 @@ describe('SessionForm', () => {
       await user.click(screen.getByRole('button', { name: 'シナリオを検索' }));
       const dialog = within(await screen.findByRole('dialog'));
       await user.click(
-        await dialog.findByRole('button', { name: /深海より還る声.*秘匿HO/ }),
+        await dialog.findByRole('radio', { name: /深海より還る声.*潮見ルカ/ }),
       );
       await user.click(dialog.getByRole('button', { name: '選択' }));
       expect(scenario.getByText('完了')).toBeInTheDocument();

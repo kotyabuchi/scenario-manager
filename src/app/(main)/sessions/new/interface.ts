@@ -7,6 +7,7 @@ type ScenarioSummary = Pick<
   ScenarioRow,
   | 'scenarioId'
   | 'name'
+  | 'author'
   | 'minPlayer'
   | 'maxPlayer'
   | 'minPlaytime'

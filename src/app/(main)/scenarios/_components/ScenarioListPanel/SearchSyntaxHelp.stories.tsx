@@ -1,4 +1,4 @@
-import { userEvent, within } from '@storybook/test';
+import { expect, userEvent, waitFor, within } from '@storybook/test';
 
 import { SearchSyntaxHelp } from './SearchSyntaxHelp';
 
@@ -21,5 +21,21 @@ export const Opened: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: '検索の書き方' }));
+
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole(
+      'dialog',
+      { name: '検索の書き方' },
+    );
+    const close = within(dialog).getByRole('button', { name: '閉じる' });
+    await waitFor(() => expect(close).toHaveFocus());
+
+    const body = within(dialog).getByRole('region', {
+      name: '検索の書き方の本文',
+    });
+    await expect(body).toHaveAttribute('tabindex', '0');
+    await expect(within(body).getByText('author:作者名')).toBeInTheDocument();
+    await expect(
+      within(body).getByRole('heading', { name: '入力中の操作' }),
+    ).toBeInTheDocument();
   },
 };

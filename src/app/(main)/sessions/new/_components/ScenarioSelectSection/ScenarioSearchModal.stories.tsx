@@ -1,4 +1,4 @@
-import { expect, fn, mocked, within } from 'storybook/test';
+import { expect, fn, mocked, waitFor, within } from 'storybook/test';
 
 import { searchScenariosForSessionAction } from '../../actions';
 import { scenarioFixture } from './fixtures';
@@ -47,11 +47,17 @@ export const Default: Story = {
       'dialog',
       { name: 'シナリオを選ぶ' },
     );
-    const result = await within(dialog).findByRole('button', {
-      name: /深海より還る声.*秘匿HO/,
+    const candidates = await within(dialog).findByRole('radiogroup', {
+      name: 'シナリオの候補',
     });
-    await expect(within(result).getByText('2〜3人')).toBeVisible();
-    await expect(within(result).getByText('4〜5時間')).toBeVisible();
+    const result = await within(candidates).findByRole('radio', {
+      name: /深海より還る声.*2〜3人.*4〜5時間.*潮見ルカ/,
+    });
+    await expect(result).toBeVisible();
+    const idInput = within(dialog).getByLabelText(
+      'シナリオIDまたは詳細URLで検索',
+    );
+    await waitFor(() => expect(idInput).toHaveFocus());
   },
 };
 

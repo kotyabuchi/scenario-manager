@@ -38,6 +38,7 @@ export const FixedPlayers: Story = {
     scenario: {
       scenarioId: '01HTESTSCENARIO002BBBB',
       name: '星辰の彼方へ',
+      author: null,
       systemName: 'ソード・ワールド2.5',
       systemColor: 'oklch(0.674 0.103 153)',
       minPlayer: 4,
@@ -58,6 +59,7 @@ export const Unset: Story = {
     scenario: {
       scenarioId: '01HTESTSCENARIO003CCCC',
       name: '長いシナリオ名のテスト：これは非常に長いシナリオ名で、行を折り返して表示される場合の動作を確認するためのものです',
+      author: null,
       systemName: 'インセイン',
       systemColor: 'oklch(0.674 0.103 20)',
       minPlayer: null,
