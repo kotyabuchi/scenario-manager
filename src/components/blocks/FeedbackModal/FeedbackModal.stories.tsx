@@ -152,7 +152,7 @@ export const Submitting: Story = {
     const dialog = within(await getDialog(context.canvasElement));
     await expect(
       await dialog.findByRole('button', { name: /送信中/ }),
-    ).toBeDisabled();
+    ).toHaveAttribute('aria-disabled', 'true');
     await expect(
       dialog.getByRole('button', { name: 'スクリーンショットを外す' }),
     ).toBeDisabled();

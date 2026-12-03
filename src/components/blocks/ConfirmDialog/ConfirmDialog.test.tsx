@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ConfirmDialog } from './ConfirmDialog';
 
+import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
+
 import type { ComponentProps } from 'react';
 
 type TestDialogProps = ComponentProps<typeof ConfirmDialog>;
@@ -76,12 +78,7 @@ const openDialog = async (
 const criticalOptions = { tone: 'critical', confirmText, warning } as const;
 
 describe('ConfirmDialog', () => {
-  beforeEach(() => {
-    // jsdom でも Ark のフォーカストラップが要素をフォーカス可能と判定できるようにする。
-    vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([
-      new DOMRect(0, 0, 1, 1),
-    ] as unknown as DOMRectList);
-  });
+  beforeEach(mockVisibleClientRects);
 
   afterEach(() => {
     vi.restoreAllMocks();
@@ -205,7 +202,7 @@ describe('ConfirmDialog', () => {
 
     await waitFor(() => expect(dialog).toHaveFocus());
     expect(cancel).toBeDisabled();
-    expect(confirm).toBeDisabled();
+    expect(confirm).toHaveAttribute('aria-disabled', 'true');
     await user.click(cancel);
     await user.click(confirm);
     await user.keyboard('{Escape}');

@@ -73,7 +73,7 @@ export const Submitting: Story = {
     );
     await expect(
       await canvas.findByRole('button', { name: /作成中/ }),
-    ).toBeDisabled();
+    ).toHaveAttribute('aria-disabled', 'true');
   },
 };
 

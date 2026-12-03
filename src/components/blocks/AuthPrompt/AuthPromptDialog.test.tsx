@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AuthPromptDialog } from './AuthPromptDialog';
 
+import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
+
 const MESSAGE = 'お気に入りに追加するにはログインが必要です。';
 
 const TestDialog = () => {
@@ -21,11 +23,7 @@ const TestDialog = () => {
 };
 
 describe('AuthPromptDialog', () => {
-  beforeEach(() => {
-    vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([
-      new DOMRect(0, 0, 1, 1),
-    ] as unknown as DOMRectList);
-  });
+  beforeEach(mockVisibleClientRects);
 
   afterEach(() => {
     vi.restoreAllMocks();

@@ -138,7 +138,7 @@ export const Submitting: Story = {
     await userEvent.click(canvas.getByRole('button', { name: '登録する' }));
     await expect(
       await canvas.findByRole('button', { name: /登録中/ }),
-    ).toBeDisabled();
+    ).toHaveAttribute('aria-disabled', 'true');
   },
 };
 
@@ -148,14 +148,14 @@ export const SubmitError: Story = {
   beforeEach: () => {
     mocked(registerUser).mockResolvedValueOnce({
       success: false,
-      error: 'このユーザーIDは既に使用されています',
+      error: 'ユーザー登録に失敗しました',
     });
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement.ownerDocument.body);
     await userEvent.click(canvas.getByRole('button', { name: '登録する' }));
     await expect(await canvas.findByRole('alert')).toHaveTextContent(
-      'このユーザーIDは既に使用されています',
+      'ユーザー登録に失敗しました',
     );
   },
 };

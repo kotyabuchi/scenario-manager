@@ -154,7 +154,7 @@ export const button = defineRecipe({
         color: 'button.primaryText',
         fontWeight: 'semibold',
         _hover: {
-          '&:not([disabled])': {
+          '&:not([disabled],[aria-disabled=true])': {
             bg: 'button.primaryBgHover',
           },
         },
@@ -168,7 +168,7 @@ export const button = defineRecipe({
         bg: 'button.secondaryBg',
         color: 'button.secondaryText',
         _hover: {
-          '&:not([disabled])': {
+          '&:not([disabled],[aria-disabled=true])': {
             bg: 'button.secondaryBgHover',
           },
         },
@@ -183,7 +183,7 @@ export const button = defineRecipe({
         color: 'button.destructiveText',
         fontWeight: 'semibold',
         _hover: {
-          '&:not([disabled])': {
+          '&:not([disabled],[aria-disabled=true])': {
             bg: 'button.destructiveBgHover',
           },
         },
@@ -197,7 +197,7 @@ export const button = defineRecipe({
         bg: 'primary.50',
         color: 'primary.default',
         _hover: {
-          '&:not([disabled])': {
+          '&:not([disabled],[aria-disabled=true])': {
             bg: 'primary.100',
           },
         },
@@ -211,7 +211,7 @@ export const button = defineRecipe({
         bg: 'bg.sunken',
         color: 'button.subtleText',
         _hover: {
-          '&:not([disabled])': {
+          '&:not([disabled],[aria-disabled=true])': {
             bg: 'bg.card',
             borderColor: 'border.paper',
             _expanded: { borderColor: 'border.primary' },
@@ -227,7 +227,7 @@ export const button = defineRecipe({
         bg: 'error.subtle',
         color: 'error.text',
         _hover: {
-          '&:not([disabled])': {
+          '&:not([disabled],[aria-disabled=true])': {
             bg: 'error.subtleHover',
           },
         },
@@ -241,7 +241,7 @@ export const button = defineRecipe({
         bg: 'transparent',
         color: 'primary.default',
         _hover: {
-          '&:not([disabled])': {
+          '&:not([disabled],[aria-disabled=true])': {
             color: 'primary.hover',
           },
         },
@@ -255,7 +255,7 @@ export const button = defineRecipe({
         bg: 'transparent',
         color: 'button.ghostText',
         _hover: {
-          '&:not([disabled])': {
+          '&:not([disabled],[aria-disabled=true])': {
             color: 'button.ghostTextHover',
           },
         },
@@ -269,7 +269,7 @@ export const button = defineRecipe({
         bg: 'transparent',
         color: 'error.text',
         _hover: {
-          '&:not([disabled])': {
+          '&:not([disabled],[aria-disabled=true])': {
             color: 'error.hover',
           },
         },
@@ -284,7 +284,7 @@ export const button = defineRecipe({
         color: 'primary.default',
         borderColor: 'border.primary',
         _hover: {
-          '&:not([disabled])': {
+          '&:not([disabled],[aria-disabled=true])': {
             bg: 'primary.50',
             borderColor: 'border.primaryHover',
           },
@@ -299,7 +299,7 @@ export const button = defineRecipe({
         bg: 'button.secondaryBg',
         color: 'button.secondaryText',
         _hover: {
-          '&:not([disabled])': {
+          '&:not([disabled],[aria-disabled=true])': {
             bg: 'button.secondaryBgHover',
           },
         },
@@ -313,7 +313,7 @@ export const button = defineRecipe({
         bg: 'white',
         color: 'error.text',
         _hover: {
-          '&:not([disabled])': {
+          '&:not([disabled],[aria-disabled=true])': {
             bg: 'error.subtleHover',
           },
         },

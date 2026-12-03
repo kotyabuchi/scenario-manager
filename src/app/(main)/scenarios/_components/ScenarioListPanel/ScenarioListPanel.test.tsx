@@ -101,7 +101,7 @@ describe('ScenarioListPanel', () => {
     expect(onLoadMore).toHaveBeenCalledTimes(1);
     update({ hasMore: true, isLoadingMore: true, onLoadMore });
     const loadingButton = screen.getByRole('button', { name: /読み込み中/ });
-    expect(loadingButton).toBeDisabled();
+    expect(loadingButton).toHaveAttribute('aria-disabled', 'true');
     await user.click(loadingButton);
     expect(onLoadMore).toHaveBeenCalledTimes(1);
     expect(getCardTitles()).toHaveLength(2);

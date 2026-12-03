@@ -15,6 +15,7 @@ import {
 } from './actions';
 import { FeedbackModal } from './FeedbackModal';
 
+import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 import { FeedbackCategories } from '@/db/enum';
 import { resizeImageKeepAspect } from '@/lib/image';
 import { err, ok } from '@/types/result';
@@ -63,10 +64,7 @@ describe('FeedbackModal', () => {
       },
     );
     vi.mocked(resizeImageKeepAspect).mockImplementation(async (file) => file);
-    // jsdom でも Ark のフォーカストラップが要素をフォーカス可能と判定できるようにする。
-    vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([
-      new DOMRect(0, 0, 1, 1),
-    ] as unknown as DOMRectList);
+    mockVisibleClientRects();
 
     vi.mocked(checkRateLimitAction).mockResolvedValue(
       ok({ isLimited: false, remaining: 10 }),

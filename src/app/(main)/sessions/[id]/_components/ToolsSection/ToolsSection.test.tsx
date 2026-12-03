@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { deleteLinkAction, upsertLinkAction } from '../../actions';
 import { ToolsSection } from './ToolsSection';
 
+import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 import { err, ok } from '@/types/result';
 
 import type { SessionLink } from '../../../interface';
@@ -47,12 +48,7 @@ const openAddDialog = async (user: ReturnType<typeof userEvent.setup>) => {
 };
 
 describe('ToolsSection', () => {
-  beforeEach(() => {
-    // jsdom でも Ark のフォーカストラップがボタンをフォーカス可能と判定できるようにする。
-    vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([
-      new DOMRect(0, 0, 1, 1),
-    ] as unknown as DOMRectList);
-  });
+  beforeEach(mockVisibleClientRects);
 
   afterEach(() => {
     vi.restoreAllMocks();
@@ -96,7 +92,7 @@ describe('ToolsSection', () => {
 
     expect(deleteLinkAction).toHaveBeenCalledWith(link.linkId, link.sessionId);
     expect(linkElement).not.toBeInTheDocument();
-    expect(confirm).toBeDisabled();
+    expect(confirm).toHaveAttribute('aria-disabled', 'true');
     expect(cancel).toBeDisabled();
     await user.keyboard('{Escape}');
     expect(dialog).toBeVisible();

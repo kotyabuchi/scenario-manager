@@ -1,5 +1,5 @@
 import { composeStories } from '@storybook/react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -88,9 +88,21 @@ describe('Button', () => {
       expect(control).toHaveClass(
         'bg_bg.sunken',
         'expanded:bd-c_border.primary',
-        'hover:[&:not([disabled])]:bg_bg.card',
-        'hover:[&:not([disabled])]:bd-c_border.paper',
-        'hover:[&:not([disabled])]:expanded:bd-c_border.primary',
+      );
+      expect(buttonRecipe.compoundVariants).toContainEqual(
+        expect.objectContaining({
+          variant: 'subtle',
+          status: 'secondary',
+          css: expect.objectContaining({
+            _hover: {
+              '&:not([disabled],[aria-disabled=true])': {
+                bg: 'bg.card',
+                borderColor: 'border.paper',
+                _expanded: { borderColor: 'border.primary' },
+              },
+            },
+          }),
+        }),
       );
     });
 
@@ -130,16 +142,54 @@ describe('Button', () => {
       expect(handleClick).not.toHaveBeenCalled();
     });
 
-    // BTN-14: loading時はonClickが呼ばれない
-    it('loading状態ではクリックできない', async () => {
+    // BTN-14: loading時はクリック処理とフォーム送信を止める
+    it('loading状態ではクリックとEnterでフォームを送信できない', async () => {
       const user = userEvent.setup();
       const handleClick = vi.fn();
+      const handleSubmit = vi.fn();
 
-      render(<Default loading onClick={handleClick} />);
+      render(
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            handleSubmit();
+          }}
+        >
+          <Button type="submit" loading onClick={handleClick}>
+            保存
+          </Button>
+        </form>,
+      );
 
       const button = screen.getByRole('button');
       await user.click(button);
+      await user.keyboard('{Enter}');
+
       expect(handleClick).not.toHaveBeenCalled();
+      expect(handleSubmit).not.toHaveBeenCalled();
+    });
+
+    it('asChildでもloading状態では子要素のクリック処理と遷移を止める', () => {
+      const handleClick = vi.fn();
+      const handleLinkClick = vi.fn();
+      const content = (loading: boolean) => (
+        <Button asChild loading={loading} onClick={handleClick}>
+          <a href="https://example.com/next-page" onClick={handleLinkClick}>
+            次のページ
+          </a>
+        </Button>
+      );
+      const { rerender } = render(content(false));
+      const link = screen.getByRole('link', { name: '次のページ' });
+      link.focus();
+      rerender(content(true));
+
+      expect(link).toHaveAttribute('aria-disabled', 'true');
+      expect(link).not.toHaveAttribute('disabled');
+      expect(link).toHaveFocus();
+      expect(fireEvent.click(link)).toBe(false);
+      expect(handleClick).not.toHaveBeenCalled();
+      expect(handleLinkClick).not.toHaveBeenCalled();
     });
 
     // BTN-15: Enterキーでクリックできる
@@ -205,10 +255,22 @@ describe('Button', () => {
     });
 
     // BTN-21: disabled時にdisabled属性が設定される
-    it('disabled時にdisabled属性が設定される', () => {
-      render(<Default disabled />);
+    it.each([false, true])('disabledはloading=%sでも有効になる', (loading) => {
+      render(<Default disabled loading={loading} />);
 
       expect(screen.getByRole('button')).toBeDisabled();
+    });
+
+    it('loadingに切り替えてもフォーカスが残りaria-disabledが付く', () => {
+      const { rerender } = render(<Default />);
+      const button = screen.getByRole('button');
+      button.focus();
+
+      rerender(<Default loading />);
+
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+      expect(button).not.toBeDisabled();
+      expect(button).toHaveFocus();
     });
 
     // BTN-22: フォーカス可能

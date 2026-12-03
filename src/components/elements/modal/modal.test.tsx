@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Modal } from './modal';
 
+import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
+
 import type { ComponentProps } from 'react';
 
 type TestModalProps = Partial<
@@ -50,13 +52,7 @@ const pressBackdrop = async (user: ReturnType<typeof userEvent.setup>) => {
 };
 
 describe('Modal', () => {
-  // jsdom はレイアウトを持たず、Ark のフォーカストラップが要素を「見えない」と判断するため、
-  // 矩形を返してフォーカス可能にする。
-  beforeEach(() => {
-    vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([
-      new DOMRect(0, 0, 1, 1),
-    ] as unknown as DOMRectList);
-  });
+  beforeEach(mockVisibleClientRects);
 
   afterEach(() => {
     vi.restoreAllMocks();

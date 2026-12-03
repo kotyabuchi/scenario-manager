@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { registerUser } from './actions';
 import * as stories from './SignupModal.stories';
 
+import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
+
 vi.mock('./actions', () => ({ registerUser: vi.fn() }));
 
 const {
@@ -23,9 +25,7 @@ const {
 
 describe('SignupModal', () => {
   beforeEach(() => {
-    vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([
-      new DOMRect(0, 0, 1, 1),
-    ] as unknown as DOMRectList);
+    mockVisibleClientRects();
     vi.mocked(registerUser).mockReset();
     vi.mocked(registerUser).mockResolvedValue({
       success: true,
@@ -109,6 +109,18 @@ describe('SignupModal', () => {
     expect(screen.getByRole('status')).toHaveTextContent(message);
   });
 
+  it('使用済みのユーザーIDを無効として扱い、確認結果を欄の説明に含める', () => {
+    render(<Step1Taken />);
+
+    const userName = screen.getByLabelText(/ユーザーID/);
+    const status = screen.getByRole('status');
+    expect(status.id).not.toBe('');
+    expect(userName).toHaveAttribute('aria-invalid', 'true');
+    expect(userName).toHaveAccessibleDescription(
+      '英数字とアンダースコア（3〜20文字） このユーザーIDは既に使用されています',
+    );
+  });
+
   it('追加情報に自己紹介と好きなシナリオだけを表示する', () => {
     render(<Step2Default />);
 
@@ -162,9 +174,14 @@ describe('SignupModal', () => {
     vi.mocked(registerUser).mockReturnValueOnce(submission.promise);
     render(<Step2Filled />);
 
-    await user.click(screen.getByRole('button', { name: '登録する' }));
+    const bio = screen.getByRole('textbox', { name: /自己紹介/ });
+    await waitFor(() => expect(bio).toHaveFocus());
+    const submit = screen.getByRole('button', { name: '登録する' });
+    await user.click(submit);
 
-    expect(screen.getByRole('button', { name: /登録中/ })).toBeDisabled();
+    expect(await screen.findByRole('button', { name: /登録中/ })).toBe(submit);
+    expect(submit).toHaveAttribute('aria-disabled', 'true');
+    expect(submit).toHaveFocus();
     expect(registerUser).toHaveBeenCalledWith({
       userName: 'taro_trpg',
       nickname: '太郎',
@@ -179,19 +196,61 @@ describe('SignupModal', () => {
     const user = userEvent.setup();
     vi.mocked(registerUser).mockResolvedValueOnce({
       success: false,
-      error: 'このユーザーIDは既に使用されています',
+      error: 'ユーザー登録に失敗しました',
     });
     render(<Step2Filled />);
 
     await user.click(screen.getByRole('button', { name: '登録する' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'このユーザーIDは既に使用されています',
+      'ユーザー登録に失敗しました',
     );
     expect(screen.getByLabelText(/好きなシナリオ/)).toHaveValue(
       '狂気山脈、悪霊の家',
     );
-    expect(screen.getByRole('button', { name: '登録する' })).toBeEnabled();
+    const submit = await screen.findByRole('button', { name: '登録する' });
+    expect(submit).toBeEnabled();
+    expect(submit).not.toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('登録時にユーザーIDが重複したら基本情報に戻り、欄のエラーとフォーカスを表示する', async () => {
+    const user = userEvent.setup();
+    const message = 'このユーザーIDは既に使用されています';
+    vi.mocked(registerUser).mockResolvedValueOnce({
+      success: false,
+      error: message,
+      field: 'userName',
+    });
+    render(<Step1Default />);
+
+    const originalUserName = screen.getByLabelText(/ユーザーID/);
+    await user.clear(originalUserName);
+    await user.type(originalUserName, 'existing_user');
+    await user.click(screen.getByRole('button', { name: '次へ' }));
+
+    const bio = await screen.findByRole('textbox', { name: /自己紹介/ });
+    await user.type(bio, '自己紹介');
+    await user.click(screen.getByRole('button', { name: '登録する' }));
+
+    const userName = await screen.findByRole('textbox', { name: /ユーザーID/ });
+    const basicForm = userName.closest('form');
+    if (isNil(basicForm)) throw new Error('基本情報フォームが見つかりません');
+    expect(within(basicForm).getByRole('alert')).toHaveTextContent(message);
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    expect(userName).toHaveValue('existing_user');
+    expect(userName).toHaveAttribute('aria-invalid', 'true');
+    expect(userName).toHaveFocus();
+
+    await user.clear(userName);
+    await user.type(userName, 'new_user');
+    await user.click(screen.getByRole('button', { name: '次へ' }));
+
+    const restoredBio = await screen.findByRole('textbox', {
+      name: /自己紹介/,
+    });
+    expect(restoredBio).toHaveFocus();
+    expect(restoredBio).toHaveValue('自己紹介');
+    expect(restoredBio).toHaveAccessibleDescription('4 / 500文字');
   });
 
   it('完了画面を直接開くと「はじめる」にフォーカスがある', async () => {

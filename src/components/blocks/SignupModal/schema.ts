@@ -21,15 +21,22 @@ export const signupFormSchema = z.object({
 export const signupStep2Schema = z.object({
   bio: z
     .string()
-    .max(SIGNUP_DETAILS_MAX_LENGTH, '自己紹介は500文字以内で入力してください')
+    .max(
+      SIGNUP_DETAILS_MAX_LENGTH,
+      `自己紹介は${SIGNUP_DETAILS_MAX_LENGTH}文字以内で入力してください`,
+    )
     .optional()
     .default(''),
   favoriteScenarios: z
     .string()
-    .max(SIGNUP_DETAILS_MAX_LENGTH, '500文字以内で入力してください')
+    .max(
+      SIGNUP_DETAILS_MAX_LENGTH,
+      `${SIGNUP_DETAILS_MAX_LENGTH}文字以内で入力してください`,
+    )
     .optional()
     .default(''),
 });
 
 export type SignupFormValues = z.infer<typeof signupFormSchema>;
+export type SignupStep2Input = z.input<typeof signupStep2Schema>;
 export type SignupStep2Values = z.infer<typeof signupStep2Schema>;

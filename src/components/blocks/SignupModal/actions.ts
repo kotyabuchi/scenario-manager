@@ -1,31 +1,48 @@
 'use server';
 
+import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
+import { signupFormSchema, signupStep2Schema } from './schema';
+
+import { getAppLogger } from '@/lib/logger';
 import { getDiscordAccountIdFromAuthUser } from '@/lib/supabase/discordAuth';
 import { createClient } from '@/lib/supabase/server';
 
-type RegisterUserInput = {
-  userName: string;
-  nickname: string;
-  bio?: string | undefined;
-  favoriteScenarios?: string | undefined;
-};
+import type { SignupFormValues, SignupStep2Input } from './schema';
+
+const logger = getAppLogger(['app', 'auth']);
+const REGISTRATION_FAILED_MESSAGE = 'ユーザー登録に失敗しました';
+/** PostgreSQL の一意制約違反 */
+const UNIQUE_VIOLATION_CODE = '23505';
+/** users.user_name の一意制約（supabase/migrations/0000） */
+const USER_NAME_UNIQUE_CONSTRAINT = 'users_user_name_unique';
+const registerUserSchema = signupFormSchema.extend(signupStep2Schema.shape);
 
 type RegisterUserResult =
   | { success: true; userId: string }
-  | { success: false; error: string };
+  | { success: false; error: string; field?: 'userName' };
 
 export const registerUser = async (
-  input: RegisterUserInput,
+  input: SignupFormValues & SignupStep2Input,
 ): Promise<RegisterUserResult> => {
+  const parsed = registerUserSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      success: false,
+      error: parsed.error.issues[0]?.message ?? REGISTRATION_FAILED_MESSAGE,
+    };
+  }
+
+  const { userName, nickname, bio, favoriteScenarios } = parsed.data;
+
   try {
     const supabase = await createClient();
     const {
       data: { user: authUser },
     } = await supabase.auth.getUser();
 
-    if (!authUser) {
+    if (isNil(authUser)) {
       return { success: false, error: '認証されていません' };
     }
 
@@ -35,27 +52,32 @@ export const registerUser = async (
       user_id: userId,
       auth_user_id: authUser.id,
       discord_account_id: getDiscordAccountIdFromAuthUser(authUser),
-      user_name: input.userName,
-      nickname: input.nickname,
-      bio: input.bio || null,
-      favorite_scenarios: input.favoriteScenarios || null,
+      user_name: userName,
+      nickname,
+      bio: bio || null,
+      favorite_scenarios: favoriteScenarios || null,
       image: authUser.user_metadata?.avatar_url ?? null,
     });
 
-    if (error) {
-      if (error.code === '23505') {
+    if (!isNil(error)) {
+      // ユーザーIDの一意制約だけを欄のエラーにする（auth_user_id などの重複は登録済みの扱いで、固定文にする）
+      if (
+        error.code === UNIQUE_VIOLATION_CODE &&
+        error.message.includes(USER_NAME_UNIQUE_CONSTRAINT)
+      ) {
         return {
           success: false,
           error: 'このユーザーIDは既に使用されています',
+          field: 'userName',
         };
       }
-      return { success: false, error: error.message };
+      logger.error`ユーザー登録時にDBエラーが発生しました: ${error}`;
+      return { success: false, error: REGISTRATION_FAILED_MESSAGE };
     }
 
     return { success: true, userId };
-  } catch (e) {
-    const message =
-      e instanceof Error ? e.message : 'ユーザー登録に失敗しました';
-    return { success: false, error: message };
+  } catch (error) {
+    logger.error`ユーザー登録時に例外が発生しました: ${error}`;
+    return { success: false, error: REGISTRATION_FAILED_MESSAGE };
   }
 };

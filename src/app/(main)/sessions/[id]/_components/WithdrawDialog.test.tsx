@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withdrawFromSessionAction } from '../actions';
 import { WithdrawDialog } from './WithdrawDialog';
 
+import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
+
 vi.mock('../actions', () => ({
   withdrawFromSessionAction: vi.fn(),
 }));
@@ -23,12 +25,7 @@ const renderDialog = async () => {
 };
 
 describe('WithdrawDialog', () => {
-  beforeEach(() => {
-    // jsdom でも Ark のフォーカストラップが入力欄をフォーカス可能と判定できるようにする。
-    vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([
-      new DOMRect(0, 0, 1, 1),
-    ] as unknown as DOMRectList);
-  });
+  beforeEach(mockVisibleClientRects);
 
   afterEach(() => {
     vi.restoreAllMocks();
