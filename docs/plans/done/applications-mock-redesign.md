@@ -95,7 +95,7 @@
 - [x] `pnpm vitest --maxWorkers=2 "src/app/(main)" src/components` 通過
 - [x] `/review-diff` 実行
 - [x] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] レビュー通過後にコミット作成
 
 ## Batch 2: 申請カードと拒否の確認
 
@@ -130,7 +130,7 @@
 - [x] `pnpm vitest --maxWorkers=2 "src/app/(main)" src/components` 通過
 - [x] `/review-diff` 実行
 - [x] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] レビュー通過後にコミット作成
 
 ## Batch 3: 読み込み中・Story・E2E のセレクタ
 
@@ -151,13 +151,13 @@
 
 ### Review Checkpoint: Batch 3
 
-- [ ] `pnpm check` 通過
-- [ ] `pnpm exec tsc --noEmit -p .` 通過
-- [ ] `pnpm vitest --maxWorkers=2 "src/app/(main)" src/components` 通過
+- [x] `pnpm check` 通過
+- [x] `pnpm exec tsc --noEmit -p .` 通過
+- [x] `pnpm vitest --maxWorkers=2 "src/app/(main)" src/components` 通過
 - [x] Storybook（6106）で PC とスマホを目で確かめる
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ---
 
@@ -209,7 +209,7 @@ E2E（`pnpm test:e2e`）はマージ後に元のセッションが1回だけ流�
 
 ### 手動テスト
 
-- [ ] Storybook の `Pages/Sessions/参加申請管理` で PC とスマホの各状態がモックと合う
-- [ ] 左右の端が他の画面（セッション一覧）と同じ位置にある
-- [ ] 拒否で確認のダイアログが出て、やめると何も起きない
-- [ ] 席が埋まるとプレイヤーの「承認する」が押せず、理由が出る
+- [x] Storybook の `Pages/Sessions/参加申請管理` で PC とスマホの各状態がモックと合う
+- [x] 左右の端が他の画面（セッション一覧）と同じ位置にある
+- [x] 拒否で確認のダイアログが出て、やめると何も起きない
+- [x] 席が埋まるとプレイヤーの「承認する」が押せず、理由が出る

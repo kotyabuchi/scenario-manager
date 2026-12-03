@@ -120,7 +120,7 @@ test('個人一覧から申請管理を経由して検索条件とカードの�
   await expect(page).toHaveURL(
     new RegExp(`/sessions/${sessionId}/applications\\?`),
   );
-  await page.getByRole('link', { name: '戻る', exact: true }).click();
+  await new ApplicationsPage(page).backLink.click();
   await expect(page).toHaveURL(new RegExp(`/sessions/${sessionId}\\?`));
   await page.getByRole('link', { name: '一覧に戻る' }).click();
   await expect(page).toHaveURL(/\/sessions\?upcomingSort=created_desc$/);
@@ -136,37 +136,36 @@ test.describe('申請管理ページ', () => {
     await applicationsPage.goto(sessionId);
   });
 
-  test('ページタイトルが表示される', async ({ page }) => {
-    await expect(
-      page.getByRole('heading', { name: '参加申請管理' }),
-    ).toBeVisible();
+  test('一覧の見出しが表示される', async () => {
+    await expect(applicationsPage.heading).toBeVisible();
   });
 
-  test('ステータスフィルターに3つの選択肢がある', async () => {
-    await applicationsPage.openFilter();
-    await expect(applicationsPage.filterOption('すべて')).toBeVisible();
-    await expect(applicationsPage.filterOption('承認待ち')).toBeVisible();
-    await expect(applicationsPage.filterOption('承認済み')).toBeVisible();
+  test('状態の絞り込みに3つの選択肢がある', async () => {
+    await expect(applicationsPage.statusGroup.getByRole('radio')).toHaveCount(
+      3,
+    );
+    await expect(applicationsPage.statusOption('すべて')).toBeAttached();
+    await expect(applicationsPage.statusOption('承認待ち')).toBeAttached();
+    await expect(applicationsPage.statusOption('承認済み')).toBeAttached();
   });
 
-  test('フィルターは初期状態で「すべて」', async () => {
-    await expect(applicationsPage.filterTrigger).toContainText('すべて');
+  test('絞り込みは初期状態で「承認待ち」', async () => {
+    await expect(applicationsPage.statusOption('承認待ち')).toBeChecked();
   });
 
-  test('フィルター切り替えが動作する', async () => {
-    await applicationsPage.selectFilter('承認待ち');
-    await expect(applicationsPage.filterTrigger).toContainText('承認待ち');
+  test('絞り込みを切り替えると URL に反映される', async ({ page }) => {
+    await applicationsPage.selectStatus('すべて');
+    await expect(applicationsPage.statusOption('すべて')).toBeChecked();
+    await expect(page).toHaveURL(/[?&]status=all(?:&|$)/);
   });
 
-  test('GM（セッション作成者）が自動参加者として表示される', async ({
-    page,
-  }) => {
-    // セッション作成者はGMとして自動的に参加者になる
-    // サマリーの参加予定者数（progressbar）と「/ N名」表示で確認
-    await expect(
-      page.getByRole('progressbar', { name: '参加予定者数' }),
-    ).toBeVisible();
-    await expect(page.getByText(/\/\s*\d+\s*名/).first()).toBeVisible();
+  test('GM（セッション作成者）が承認済みの参加者として表示される', async () => {
+    // セッション作成者はGMとして自動的に参加者になり、承認済みに並ぶ
+    await applicationsPage.selectStatus('承認済み');
+    await expect(applicationsPage.statusOption('承認済み')).toBeChecked();
+    const firstCard = applicationsPage.applicationCards.first();
+    await expect(firstCard).toBeVisible();
+    await expect(firstCard.getByText('承認済み')).toBeVisible();
   });
 
   test('a11y違反がない', async ({ page }) => {
