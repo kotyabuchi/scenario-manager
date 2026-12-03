@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { fn } from 'storybook/test';
 
 import { ModalDismissButton } from './ModalDismissButton';
@@ -74,50 +74,6 @@ export const Help: Story = {
     children: (
       <p>複数のキーワードを空白で区切ると、すべてを含む名前に絞り込めます。</p>
     ),
-  },
-};
-
-export const WithFooter: Story = {
-  args: {
-    role: 'alertdialog',
-    title: 'フィードバックを削除しますか？',
-    description: 'この投稿と関連する投票・コメントを削除します。',
-    showCloseButton: false,
-    size: 'sm',
-    children: null,
-  },
-  render: function Render({ renderFooter: _renderFooter, ...args }) {
-    const [open, setOpen] = useState(args.open);
-    const cancelRef = useRef<HTMLButtonElement>(null);
-
-    return (
-      <Modal
-        {...args}
-        open={open}
-        onOpenChange={(details) => {
-          setOpen(details.open);
-          args.onOpenChange(details);
-        }}
-        trigger={<Button>削除の確認を開く</Button>}
-        initialFocus={() => cancelRef.current}
-        footer={
-          <>
-            <Button
-              ref={cancelRef}
-              variant="subtle"
-              status="secondary"
-              size="md"
-              onClick={() => setOpen(false)}
-            >
-              キャンセル
-            </Button>
-            <Button status="danger" size="md" onClick={() => setOpen(false)}>
-              削除する
-            </Button>
-          </>
-        }
-      />
-    );
   },
 };
 

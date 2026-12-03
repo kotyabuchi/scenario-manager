@@ -271,7 +271,7 @@ describe('ApplicationApprovalContent', () => {
     await user.click(
       screen.getByRole('button', { name: 'アリスの申請を拒否する' }),
     );
-    const dialog = await screen.findByRole('dialog', {
+    const dialog = await screen.findByRole('alertdialog', {
       name: 'アリスさんの申請を拒否しますか？',
     });
     expect(rejectApplicationAction).not.toHaveBeenCalled();
@@ -298,17 +298,19 @@ describe('ApplicationApprovalContent', () => {
     );
   });
 
-  it('確認ダイアログで「やめる」を選ぶと拒否しない', async () => {
+  it('確認ダイアログで「キャンセル」を選ぶと拒否しない', async () => {
     const { user } = setup('', [pendingAlice]);
 
     await user.click(
       screen.getByRole('button', { name: 'アリスの申請を拒否する' }),
     );
-    const dialog = await screen.findByRole('dialog');
-    await user.click(within(dialog).getByRole('button', { name: 'やめる' }));
+    const dialog = await screen.findByRole('alertdialog');
+    await user.click(
+      within(dialog).getByRole('button', { name: 'キャンセル' }),
+    );
 
     await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     });
     expect(rejectApplicationAction).not.toHaveBeenCalled();
     expect(screen.getByText('アリス')).toBeVisible();

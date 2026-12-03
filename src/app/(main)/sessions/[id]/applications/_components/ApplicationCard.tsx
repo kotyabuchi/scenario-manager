@@ -8,9 +8,9 @@ import { isNil } from 'ramda';
 import { approveApplicationAction, rejectApplicationAction } from '../actions';
 import { formatAppliedAt } from '../formatAppliedAt';
 import * as styles from '../styles';
-import { RejectApplicationDialog } from './RejectApplicationDialog';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
+import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
 import { ParticipantRoleBadge } from '@/components/blocks/ParticipantRoleBadge';
 import { Avatar } from '@/components/elements/avatar';
 import { Badge } from '@/components/elements/badge';
@@ -80,6 +80,7 @@ export const ApplicationCard = ({
   };
 
   const handleReject = () => {
+    if (isPending) return;
     setIsRejectDialogOpen(false);
     run(
       'REJECTED',
@@ -169,9 +170,12 @@ export const ApplicationCard = ({
           </p>
         )}
 
-        <RejectApplicationDialog
+        <ConfirmDialog
+          tone="negative"
           open={isRejectDialogOpen}
-          applicantName={displayName}
+          title={`${displayName}さんの申請を拒否しますか？`}
+          description="拒否したあとで取り消すことはできません。"
+          confirmLabel="拒否する"
           onOpenChange={({ open }) => setIsRejectDialogOpen(open)}
           onConfirm={handleReject}
         />

@@ -1,4 +1,4 @@
-import { fn } from '@storybook/test';
+import { expect, fn, within } from 'storybook/test';
 
 import { ApplicationCard } from './ApplicationCard';
 
@@ -44,6 +44,21 @@ export const Pending: Story = {
       ...baseApplication,
       participantStatus: 'PENDING',
     },
+  },
+};
+
+export const RejectConfirmation: Story = {
+  name: '拒否の確認',
+  args: Pending.args,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'テストユーザー01の申請を拒否する' }),
+    );
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole(
+      'alertdialog',
+      { name: 'テストユーザー01さんの申請を拒否しますか？' },
+    );
+    await expect(dialog).toBeVisible();
   },
 };
 

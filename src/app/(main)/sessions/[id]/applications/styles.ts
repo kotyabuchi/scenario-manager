@@ -239,12 +239,3 @@ export const card_errorMessage = css({
   p: '2',
   borderRadius: 'md',
 });
-
-// ========================================
-// 拒否の確認
-// ========================================
-export const rejectDialog_description = css({
-  fontSize: 'md',
-  lineHeight: 'relaxed',
-  color: 'text.body',
-});
