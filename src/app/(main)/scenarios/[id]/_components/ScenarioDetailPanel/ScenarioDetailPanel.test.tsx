@@ -474,16 +474,14 @@ describe('ScenarioDetailPanel', () => {
     expect(
       screen.queryByText('失踪事件の真相に驚きました。'),
     ).not.toBeInTheDocument();
-    await user.click(
-      screen.getByRole('button', { name: 'ネタバレを表示する' }),
-    );
-    expect(
-      screen.getByText('失踪事件の真相に驚きました。'),
-    ).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'ネタバレを非表示' }));
-    expect(
-      screen.queryByText('失踪事件の真相に驚きました。'),
-    ).not.toBeInTheDocument();
+    const reviews = within(screen.getByRole('region', { name: 'レビュー' }));
+    expect(reviews.getByRole('img', { name: '評価 5 / 5' })).toBeVisible();
+    expect(reviews.getByText('ネタバレを含むため隠しています')).toBeVisible();
+    const reveal = reviews.getByRole('button', { name: /^表示する$/ });
+    await user.click(reveal);
+
+    expect(reviews.getByText('失踪事件の真相に驚きました。')).toHaveFocus();
+    expect(reveal).not.toBeInTheDocument();
   });
 
   it('ネタバレ動画のサムネイルを個別に表示し、一括スイッチで隠せる', async () => {

@@ -82,14 +82,14 @@ export const SessionsPage: Story = {
 };
 
 /**
- * ユーザー画面
+ * ユーザー詳細
  */
-export const UsersPage: Story = {
+export const UserDetailPage: Story = {
   parameters: {
     nextjs: {
       appDirectory: true,
       navigation: {
-        pathname: '/users',
+        pathname: '/users/another-user',
       },
     },
   },

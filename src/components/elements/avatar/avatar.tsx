@@ -11,6 +11,7 @@ const imageSizeMap = {
   'md-plus': 40,
   lg: 44,
   xl: 64,
+  '2xl': 100,
 } as const;
 
 type AvatarProps = styles.AvatarVariants & {

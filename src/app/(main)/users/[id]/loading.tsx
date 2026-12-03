@@ -1,48 +1,81 @@
+import { PlayHistoryRowSkeleton } from './_components/PlayHistoryRowSkeleton';
+import * as panelStyles from './_components/styles';
 import * as styles from './styles';
 
-import * as cardStyles from '@/components/blocks/Profile/styles';
+import { BrowsePanel } from '@/components/blocks/BrowsePanel';
+import { ReviewCardSkeleton } from '@/components/blocks/ReviewCard';
+import { SessionCardSkeleton } from '@/components/blocks/SessionCard';
 import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
-
-const PROFILE_META = ['role', 'lastLogin'];
 
 export default function UserProfileLoading() {
   return (
     <SkeletonStatus
       label="公開プロフィールを読み込み中"
-      className={styles.container}
+      className={styles.userDetailShell}
     >
-      <div className={styles.title}>
-        <Skeleton width="min(240px, 100%)" height={28} withA11y={false} />
-      </div>
-      <div className={styles.content}>
-        <section className={styles.section}>
-          <div className={cardStyles.card_card}>
-            <div className={cardStyles.card_header}>
-              <Skeleton variant="circle" width={64} withA11y={false} />
-              <div className={cardStyles.card_info}>
-                <Skeleton width="min(152px, 100%)" lines={2} withA11y={false} />
-              </div>
+      <div className={styles.userDetailGrid}>
+        <BrowsePanel layout="list">
+          <div className={panelStyles.profile_body}>
+            <div className={panelStyles.profile_identity}>
+              <Skeleton variant="circle" width={100} withA11y={false} />
+              <Skeleton width="45%" height={24} withA11y={false} />
+              <Skeleton width="35%" withA11y={false} />
             </div>
-
-            <hr className={cardStyles.card_divider} />
-            <div>
-              <div className={cardStyles.card_sectionTitle}>
-                <Skeleton width={72} height={16} withA11y={false} />
-              </div>
-              <Skeleton lines={2} withA11y={false} />
-            </div>
-
-            <hr className={cardStyles.card_divider} />
-            <div>
-              {PROFILE_META.map((item) => (
-                <div className={cardStyles.card_metaItem} key={item}>
-                  <Skeleton width={64} height={12} withA11y={false} />
-                  <Skeleton width={96} height={16} withA11y={false} />
+            <Skeleton lines={3} withA11y={false} />
+            <div className={panelStyles.profile_stats}>
+              {['gm', 'pl', 'reviews'].map((stat) => (
+                <div key={stat} className={panelStyles.profile_stat}>
+                  <Skeleton width="70%" height={32} withA11y={false} />
                 </div>
               ))}
             </div>
+            <Skeleton width="70%" withA11y={false} />
+            <Skeleton width="85%" withA11y={false} />
           </div>
-        </section>
+        </BrowsePanel>
+        <div className={styles.detailViewport}>
+          <BrowsePanel layout="detail" detailLayout="withToc">
+            <div
+              data-browse-panel-detail-toc
+              className={panelStyles.loading_toc}
+            >
+              <Skeleton
+                variant="rectangle"
+                width={72}
+                height={36}
+                withA11y={false}
+              />
+            </div>
+            <article className={panelStyles.detail_article}>
+              <div className={panelStyles.section}>
+                <Skeleton width={144} height={24} withA11y={false} />
+                <div className={panelStyles.recruitments_grid}>
+                  <SessionCardSkeleton hasDescription />
+                  <SessionCardSkeleton hasDescription />
+                </div>
+              </div>
+              <div className={panelStyles.section}>
+                <Skeleton width={168} height={24} withA11y={false} />
+                <Skeleton width={96} withA11y={false} />
+                <ul className={panelStyles.history_list}>
+                  {['first', 'second', 'third'].map((row) => (
+                    <PlayHistoryRowSkeleton key={row} />
+                  ))}
+                </ul>
+              </div>
+              <div className={panelStyles.section}>
+                <Skeleton width={128} height={24} withA11y={false} />
+                <ReviewCardSkeleton />
+              </div>
+            </article>
+            <div
+              data-browse-panel-detail-aside
+              className={panelStyles.detail_aside}
+            >
+              <Skeleton lines={3} width="80%" withA11y={false} />
+            </div>
+          </BrowsePanel>
+        </div>
       </div>
     </SkeletonStatus>
   );

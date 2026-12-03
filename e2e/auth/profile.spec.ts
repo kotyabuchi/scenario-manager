@@ -30,13 +30,20 @@ test.describe('プロフィール設定', () => {
     await expect(profilePage.nicknameInput).not.toHaveValue('');
   });
 
-  test('「公開プロフィールを見る」リンクが存在する', async () => {
+  test('「公開プロフィールを開く」リンクが存在する', async () => {
     await expect(profilePage.publicProfileLink).toBeVisible();
   });
 
   test('公開プロフィールに遷移できる', async ({ page }) => {
+    const nickname = await profilePage.nicknameInput.inputValue();
     await profilePage.publicProfileLink.click();
     await expect(page).toHaveURL(/\/users\//);
+    await expect(
+      page.getByRole('heading', { name: nickname, level: 1, exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: 'プロフィールを編集' }),
+    ).toHaveAttribute('href', '/profile');
   });
 
   test('アクセシビリティ違反がない', async ({ page }) => {

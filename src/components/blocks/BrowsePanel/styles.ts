@@ -14,6 +14,8 @@ const phoneFlatSurface = {
   // biome-ignore lint/plugin: 影を解除する none が Panda の shadows トークンにない
   boxShadow: '[none]',
   borderRadius: 'square',
+  // 角丸が無いので切り取る必要がない。中の sticky をページのスクロールに対して効かせる。
+  overflow: 'visible',
 } as const;
 
 export const surface = cva({

@@ -4,6 +4,7 @@ import * as styles from './styles';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 import { mobileToc } from '@/components/blocks/BrowsePanel/tocStyles';
+import { ReviewCardSkeleton } from '@/components/blocks/ReviewCard';
 import * as tocStyles from '@/components/blocks/SectionToc/styles';
 import { Card } from '@/components/elements/card/card';
 import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
@@ -127,14 +128,7 @@ export const ScenarioDetailSkeleton = () => (
               <Skeleton width={160} height={20} withA11y={false} />
             </div>
           </div>
-          <Card className={styles.reviewCard} padding="none">
-            <div className={styles.reviewCard_header}>
-              <Skeleton variant="circle" width={32} withA11y={false} />
-              <Skeleton width={82} height={20} withA11y={false} />
-              <Skeleton width={38} height={16} withA11y={false} />
-            </div>
-            <Skeleton lines={2} withA11y={false} />
-          </Card>
+          <ReviewCardSkeleton showAuthor />
         </section>
 
         <section className={styles.section}>

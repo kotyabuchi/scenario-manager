@@ -68,9 +68,7 @@ describe('GlobalHeader', () => {
       expect(
         screen.getByRole('link', { name: 'スケジュール' }),
       ).toBeInTheDocument();
-      expect(
-        screen.getByRole('link', { name: 'ユーザー' }),
-      ).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'ユーザー' })).toBeNull();
     });
 
     it('ロゴがホームへのリンクになっている', () => {
@@ -107,10 +105,6 @@ describe('GlobalHeader', () => {
       expect(
         screen.getByRole('link', { name: 'スケジュール' }),
       ).toHaveAttribute('href', '/schedules');
-      expect(screen.getByRole('link', { name: 'ユーザー' })).toHaveAttribute(
-        'href',
-        '/users',
-      );
     });
   });
 
@@ -219,8 +213,8 @@ describe('GlobalHeader', () => {
       expect(screen.getByRole('banner')).toBeInTheDocument();
     });
 
-    it('ユーザー画面でレンダリングできる', () => {
-      mockPathname.mockReturnValue('/users');
+    it('ユーザー詳細でレンダリングできる', () => {
+      mockPathname.mockReturnValue('/users/another-user');
       render(<GlobalHeader />);
       expect(screen.getByRole('banner')).toBeInTheDocument();
     });

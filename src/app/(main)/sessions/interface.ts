@@ -165,6 +165,7 @@ type SessionPhase = Database['public']['Enums']['session_phase'];
 
 // 公開卓検索パラメータ
 type PublicSearchParams = {
+  keeperId?: string;
   systemIds?: string[];
   phases?: PublicSearchPhase[];
   dateFrom?: Date;

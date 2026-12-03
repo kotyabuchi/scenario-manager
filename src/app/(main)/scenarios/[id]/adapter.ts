@@ -2,6 +2,7 @@ import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
 import { ParticipantStatuses } from '@/db/enum';
+import { getReviewRole } from '@/lib/reviewRole';
 import { toSessionSchedule } from '@/lib/sessionSchedule';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
@@ -118,13 +119,10 @@ export const getScenarioReviews = async (
 
     return ok({
       reviews: (data ?? []).map(({ session, ...review }): ReviewWithUser => {
-        const role = isNil(session)
-          ? null
-          : session.keeper_id === review.user_id
-            ? 'GM'
-            : 'PL';
-
-        return { ...camelCaseKeys(review), role };
+        return {
+          ...camelCaseKeys(review),
+          role: getReviewRole(review.user_id, session),
+        };
       }),
       totalCount,
     });

@@ -8,9 +8,9 @@ import {
   Sparkle,
 } from '@phosphor-icons/react/ssr';
 
-import { ReviewCard } from './ReviewCard';
 import * as styles from './styles';
 
+import { ReviewCard } from '@/components/blocks/ReviewCard';
 import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { Select } from '@/components/elements/select';
@@ -52,21 +52,6 @@ export const ReviewSection = ({
   const [hiddenReviewIds, setHiddenReviewIds] = useState<Set<string>>(
     new Set(),
   );
-  const [expandedSpoilerIds, setExpandedSpoilerIds] = useState<Set<string>>(
-    new Set(),
-  );
-
-  const handleToggleSpoiler = (reviewId: string) => {
-    setExpandedSpoilerIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(reviewId)) {
-        next.delete(reviewId);
-      } else {
-        next.add(reviewId);
-      }
-      return next;
-    });
-  };
 
   // localStorageから非表示レビューを読み込む
   useEffect(() => {
@@ -88,18 +73,11 @@ export const ReviewSection = ({
     localStorage.setItem(storageKey, JSON.stringify([...ids]));
   };
 
-  const handleHideReview = (reviewId: string) => {
-    const newIds = new Set([...hiddenReviewIds, reviewId]);
-    setHiddenReviewIds(newIds);
-    saveHiddenReviews(newIds);
-  };
-
-  const handleShowReview = (reviewId: string) => {
-    const newIds = new Set(
-      [...hiddenReviewIds].filter((id) => id !== reviewId),
-    );
-    setHiddenReviewIds(newIds);
-    saveHiddenReviews(newIds);
+  const handleToggleHiddenReview = (reviewId: string) => {
+    const next = new Set(hiddenReviewIds);
+    if (!next.delete(reviewId)) next.add(reviewId);
+    setHiddenReviewIds(next);
+    saveHiddenReviews(next);
   };
 
   const sortedReviews = [...reviews].sort((a, b) => {
@@ -183,13 +161,19 @@ export const ReviewSection = ({
             .map((review) => (
               <ReviewCard
                 key={review.userReviewId}
+                header={{
+                  kind: 'author',
+                  user: review.user,
+                  role: review.role,
+                  ...(currentUserId !== review.userId
+                    ? {
+                        onToggleHidden: () =>
+                          handleToggleHiddenReview(review.userReviewId),
+                      }
+                    : {}),
+                }}
                 review={review}
-                isOwner={currentUserId === review.userId}
                 isHidden={hiddenReviewIds.has(review.userReviewId)}
-                isSpoilerExpanded={expandedSpoilerIds.has(review.userReviewId)}
-                onToggleSpoiler={() => handleToggleSpoiler(review.userReviewId)}
-                onHide={() => handleHideReview(review.userReviewId)}
-                onShow={() => handleShowReview(review.userReviewId)}
               />
             ))}
         </div>

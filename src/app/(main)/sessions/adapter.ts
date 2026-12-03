@@ -14,6 +14,7 @@ import {
   ParticipantTypes,
   SchedulePhases,
   SessionPhases,
+  SessionVisibilities,
 } from '@/db/enum';
 import { resolveCurrentAppUserIdByAuthUid } from '@/db/helpers';
 import { getSessionActionData } from '@/lib/getSessionActionData';
@@ -86,8 +87,13 @@ export const searchPublicSessions = async (
     const supabase = await createDbClient();
     const keyword = params.scenarioName;
     const hasKeyword = !isNil(keyword) && keyword.trim() !== '';
+    const { keeperId, systemIds } = params;
+    // 主催中の募集には、シナリオ未登録のセッションも含める。
+    const scenarioRelation =
+      isNil(keeperId) || (systemIds?.length ?? 0) > 0
+        ? 'scenarios!inner'
+        : 'scenarios';
 
-    // シナリオ付きセッションを取得（シナリオINNER JOINの代替）
     let query = supabase
       .from('game_sessions')
       .select(
@@ -96,16 +102,22 @@ export const searchPublicSessions = async (
         session_description, is_beginner_friendly,
         max_participant_count, remaining_seat_count,
         schedule_date, schedule_phase,
-        scenario:scenarios!inner(
+        scenario:${scenarioRelation}(
           scenario_id, name, min_playtime, max_playtime,
           scenario_system_id,
           system:scenario_systems!inner(name, color)
         ),
         keyword_scenario:scenarios()
-      `,
+      ` as const,
         { count: 'exact' },
       )
       .in('session_phase', targetPhases);
+
+    if (!isNil(keeperId)) {
+      query = query
+        .eq('keeper_id', keeperId)
+        .eq('visibility', SessionVisibilities.PUBLIC.value);
+    }
 
     // システムIDフィルタ
     if (!isNil(params.systemIds) && params.systemIds.length > 0) {

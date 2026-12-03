@@ -10,6 +10,7 @@ const meta = {
     layout: 'fullscreen',
     nextjs: { appDirectory: true, navigation: { pathname: '/profile' } },
   },
+  globals: { viewport: { value: 'desktop1920', isRotated: false } },
   decorators: [
     (Story) => (
       <PageStoryFrame>

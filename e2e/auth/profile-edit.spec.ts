@@ -52,9 +52,14 @@ test.describe('プロフィール編集', () => {
     await expect(page.getByText('プロフィールを更新しました')).toBeVisible();
   });
 
-  test('空のユーザーIDで送信するとバリデーションエラー', async ({ page }) => {
+  test('ユーザーIDを空にするとバリデーションエラーになり更新できない', async ({
+    page,
+  }) => {
     await profilePage.userNameInput.clear();
-    await profilePage.submitButton.click();
+    await expect(profilePage.submitButton).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
 
     await expect(
       page.getByText('ユーザーIDは3文字以上で入力してください'),

@@ -187,7 +187,6 @@ describe('SideMenu', () => {
     });
 
     it.each([
-      '/users',
       '/users/another-user',
       '/schedules',
       '/about',

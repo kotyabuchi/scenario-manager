@@ -1,28 +1,31 @@
 import { css } from '@/styled-system/css';
 
-export const container = css({
-  maxW: 'contentWidth.standard',
-  mx: 'auto',
-  px: '4',
-  py: '8',
+export const userDetailShell = css({
+  containerType: 'inline-size',
+  containerName: 'two-pane-shell',
+  minWidth: '0',
 });
 
-export const title = css({
-  fontSize: '2xl',
-  fontWeight: 'bold',
-  color: 'gray.900',
-  mb: '6',
-});
-
-export const content = css({
-  display: 'flex',
-  flexDirection: 'column',
+export const userDetailGrid = css({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr)',
   gap: '6',
+  width: 'full',
+  minWidth: '0',
+  p: '6',
+  lg: { p: '0' },
+  '@container two-pane-shell (min-width: 1072px)': {
+    gridTemplateColumns: 'token(sizes.sidePanelWidth) minmax(0, 1fr)',
+    gap: '5',
+    height: 'desktopContentHeight',
+  },
 });
 
-export const section = css({});
-
-export const notFound = css({
-  textAlign: 'center',
-  py: '16',
+export const detailViewport = css({
+  minWidth: '0',
+  '@container two-pane-shell (min-width: 1072px)': {
+    display: 'grid',
+    minHeight: '0',
+    overflowY: 'auto',
+  },
 });

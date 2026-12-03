@@ -1,7 +1,7 @@
 import { isNil } from 'ramda';
 
+import { getUserByAuthUserId } from '../../profile/adapter';
 import { getAllSystems } from '../../scenarios/adapter';
-import { getUserByAuthUserId } from '../../users/[id]/adapter';
 import { SessionFormContainer } from './_components/SessionFormContainer';
 
 import { LoginRequired } from '@/components/blocks/AuthPrompt';

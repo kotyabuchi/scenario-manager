@@ -27,7 +27,7 @@ const SECTION_LABELS = new Map([
   ['feedback', 'フィードバック'],
   ['schedules', 'スケジュール'],
   ['users', 'ユーザー'],
-  ['profile', 'プロフィール設定'],
+  ['profile', '設定'],
   ['about', 'サービスについて'],
 ]);
 

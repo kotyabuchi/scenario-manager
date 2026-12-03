@@ -31,6 +31,8 @@ type ToggleGroupBaseProps = {
   variant?: 'default' | 'wrapped';
   /** 各項目の高さと角丸の段。既定は通常 sm、折り返し時 xs。 */
   size?: ControlSize;
+  /** 項目の幅。既定は同じ幅にそろえる。文字の幅に合わせるときは hug。 */
+  itemWidth?: 'equal' | 'hug';
 };
 
 export type ToggleGroupProps = ToggleGroupBaseProps & {
@@ -71,9 +73,10 @@ export const ToggleGroup = ({
   className,
   variant = 'default',
   size = variant === 'wrapped' ? 'xs' : 'sm',
+  itemWidth = 'equal',
   'aria-label': ariaLabel,
 }: ToggleGroupProps | MultipleToggleGroupProps) => {
-  const classes = toggleGroup({ variant, size });
+  const classes = toggleGroup({ variant, size, itemWidth });
   return (
     <ArkToggleGroup.Root
       aria-label={ariaLabel}
