@@ -1,10 +1,6 @@
-import { expect, fn, mocked, waitFor, within } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
 
-import { searchScenariosForSessionAction } from '../../actions';
-import { scenarioFixture } from './fixtures';
 import { ScenarioSearchModal } from './ScenarioSearchModal';
-
-import { ok } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -29,11 +25,7 @@ type Story = StoryObj<typeof meta>;
  * モーダルを開くと最初の検索結果が表示される
  */
 export const Default: Story = {
-  beforeEach: () => {
-    mocked(searchScenariosForSessionAction).mockResolvedValue(
-      ok([scenarioFixture]),
-    );
-  },
+  name: '既定',
   args: {
     open: true,
     systems: [
@@ -65,6 +57,7 @@ export const Default: Story = {
  * システム一覧なしの状態
  */
 export const NoSystems: Story = {
+  name: 'システムなし',
   args: {
     open: true,
     systems: [],

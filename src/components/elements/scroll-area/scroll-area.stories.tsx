@@ -50,6 +50,7 @@ type Story = StoryObj<typeof meta>;
 
 /** 中身が枠を超えるとき。下端がぼけ、スクロールすると上端もぼける */
 export const Overflowing: Story = {
+  name: 'はみ出す',
   args: { children: rows(20) },
   play: async ({ canvasElement }) => {
     const viewport = within(canvasElement)
@@ -64,11 +65,10 @@ export const Overflowing: Story = {
 };
 
 /** 中身が枠に収まるとき。ぼかさない */
-export const Fitting: Story = {
-  args: { children: rows(3) },
-};
+export const Fitting: Story = { name: '収まる', args: { children: rows(3) } };
 
 export const HiddenScrollbar: Story = {
+  name: 'スクロールバーなし',
   ...Overflowing,
   args: { ...Overflowing.args, scrollbar: 'hidden' },
 };

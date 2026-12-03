@@ -63,30 +63,35 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 export const Loading: Story = {
+  name: '読み込み中',
   args: {
     viewerId: 'compact-list-loading',
     fetcher: () => new Promise<Response>(() => {}),
   },
 };
 export const Empty: Story = {
+  name: '空',
   args: {
     viewerId: 'compact-list-empty',
     fetcher: async () => Response.json({ sessions: [], totalCount: 0 }),
   },
 };
 export const LoadFailed: Story = {
+  name: '取得失敗',
   args: {
     viewerId: 'compact-list-error',
     fetcher: async () => new Response(null, { status: 500 }),
   },
 };
 export const UnscheduledOnly: Story = {
+  name: '日程未定のみ',
   parameters: { listQuery: '?group=adjusting&view=calendar' },
   args: { selectedSessionId: pending.gameSessionId },
 };
 export const LongTitle: Story = {
+  name: '長いタイトル',
   parameters: { listQuery: '?group=scheduled' },
   args: {
     viewerId: 'compact-list-long-title',

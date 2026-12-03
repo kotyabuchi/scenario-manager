@@ -5,7 +5,7 @@ import { WorkspaceStickyBar } from './WorkspaceStickyBar';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Components/WorkspaceStickyBar',
+  title: 'Pages/Sessions/共通/Components/WorkspaceStickyBar',
   component: WorkspaceStickyBar,
   args: {
     summary: <span>合計 7時間 / 2件</span>,
@@ -21,7 +21,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 export const Saving: Story = {
   name: '保存中',

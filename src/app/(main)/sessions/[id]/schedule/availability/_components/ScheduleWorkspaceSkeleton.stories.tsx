@@ -5,8 +5,7 @@ import { SkeletonStatus } from '@/components/elements/skeleton';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title:
-    'Pages/Sessions/スケジュールの提出/Components/ScheduleWorkspaceSkeleton',
+  title: 'Pages/Sessions/共通/Components/ScheduleWorkspaceSkeleton',
   component: ScheduleWorkspaceSkeleton,
   decorators: [
     (Story) => (
@@ -21,9 +20,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Submit: Story = {
+  name: 'スケジュールの提出',
   args: { mode: 'submit' },
 };
 
-export const Confirm: Story = {
-  args: { mode: 'confirm' },
-};
+export const Confirm: Story = { name: '日程の確定', args: { mode: 'confirm' } };

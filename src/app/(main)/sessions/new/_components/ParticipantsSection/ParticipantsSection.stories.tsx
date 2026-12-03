@@ -1,30 +1,11 @@
 import { FormProvider, useForm } from 'react-hook-form';
-import { mocked } from 'storybook/test';
 
-import { searchUsersAction } from '../../actions';
 import { ParticipantsSection } from './ParticipantsSection';
 
 import { ParticipantTypes } from '@/db/enum';
-import { ok } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
-import type { UserSummary } from '../../actions';
 import type { SessionFormInput } from '../../schema';
-
-const invitedUsers: UserSummary[] = [
-  {
-    user_id: '01J00000000000000000000001',
-    user_name: 'amamiya',
-    nickname: '雨宮',
-    image: null,
-  },
-  {
-    user_id: '01J00000000000000000000002',
-    user_name: 'kuro',
-    nickname: 'kuro',
-    image: null,
-  },
-];
 
 const meta = {
   title: 'Pages/Sessions/作成/Components/ParticipantsSection',
@@ -50,12 +31,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Empty: Story = {};
+export const Empty: Story = { name: '空' };
 
 export const WithInvitations: Story = {
-  beforeEach: () => {
-    mocked(searchUsersAction).mockResolvedValue(ok(invitedUsers));
-  },
+  name: '招待あり',
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole('combobox', { name: 'メンバーを招待' });
     await userEvent.type(input, 'amamiya');

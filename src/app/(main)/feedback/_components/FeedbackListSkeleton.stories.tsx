@@ -10,5 +10,5 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
-export const Compact: Story = { args: { compact: true } };
+export const Default: Story = { name: '既定' };
+export const Compact: Story = { name: '縮めた一覧', args: { compact: true } };

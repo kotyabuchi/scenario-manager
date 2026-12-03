@@ -39,5 +39,5 @@ export const Mobile: Story = {
 export const GuestMobile: Story = {
   ...Guest,
   ...Mobile,
-  name: 'スマホ（未ログイン）',
+  name: '未ログイン（スマホ）',
 };

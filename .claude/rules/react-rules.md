@@ -121,9 +121,18 @@ src/app/(auth)/login/
 
 - ページ全体: `Pages/<機能名>/<画面名>`。例: `Pages/Sessions/一覧`、`Pages/Sessions/詳細`、`Pages/Recruitments/一覧`。
 - ページ固有部品: `Pages/<機能名>/<画面名>/Components/<部品名>`。
-- 共通部品: `Components/...` など、`Pages` の外に分類する。
+- 機能の中で複数の画面が使う部品: `Pages/<機能名>/共通/Components/<部品名>`。
+- 置き場所で分ける共通部品: `src/components/elements` は `Elements/<部品名>`、`src/components/blocks` は `Blocks/<部品名>`、`src/app/(main)/_components` は `Layouts/<部品名>`、トークンは `Tokens/<名前>`。
+- `<部品名>` はファイル名（コンポーネント名）と同じにする。`Loading` のような汎用名にしない。
+- 2ペインの画面は、一覧を開いた状態を `一覧`、詳細を開いた状態を `詳細` に置く。詳細の左に出す縮めた一覧の部品も `詳細` に置く。
 - 機能名は `Sessions`、`Recruitments`、`Scenarios`、`Home`、`Feedback` などルートの責務に合わせ、画面名は `一覧`、`詳細`、`履歴`、`作成` など日本語に揃える。
 - `meta.title` は静的な文字列で記述する。Title変更時は固定Story IDを参照するテストやリンクも更新する。
+
+### Story の表示名（必須）
+
+- すべて日本語にする。英語の書き出し名（`Default` など）のままにせず、`name: '既定'` のように付ける。
+- PC 版を既定として名前に何も付けない。スマホ版は `<元の名前>（スマホ）`、既定のスマホ版は `スマホ` とする。
+- 表示名を変えても Story ID は変わらない（ID はタイトルと書き出し名から作られる）。
 
 ### 対象外
 - `page.tsx`, `layout.tsx` 等のNext.js固有ファイルそのもの（非同期のデータ取得を除いた表示部分と共通レイアウトでページStoryを構成する）

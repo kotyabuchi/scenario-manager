@@ -9,7 +9,7 @@ import { err } from '@/types/result';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Pages/Sessions/詳細/Components/ダイアログ/WithdrawDialog',
+  title: 'Pages/Sessions/詳細/Components/WithdrawDialog',
   component: WithdrawDialog,
   tags: ['autodocs'],
   parameters: {
@@ -42,13 +42,14 @@ type Story = StoryObj<typeof meta>;
 /**
  * デフォルト表示。警告ボックス + 辞退理由（必須）フォーム + 文字数カウンター。
  */
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 const errorMessage =
   '辞退できませんでした。時間をおいてもう一度お試しください。';
 
 /** 送信に失敗し、入力内容を残してエラーを表示する。 */
 export const SubmitFailed: Story = {
+  name: '送信失敗',
   beforeEach: () => {
     mocked(withdrawFromSessionAction).mockResolvedValueOnce(
       err(new Error(errorMessage)),

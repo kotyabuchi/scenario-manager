@@ -9,7 +9,7 @@ import { err } from '@/types/result';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Pages/Sessions/詳細/Components/ダイアログ/CancelSessionDialog',
+  title: 'Pages/Sessions/詳細/Components/CancelSessionDialog',
   component: CancelSessionDialog,
   tags: ['autodocs'],
   parameters: {
@@ -43,10 +43,11 @@ type Story = StoryObj<typeof meta>;
 /**
  * 確認の言葉が未入力の状態。
  */
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 /** 取り消しの実行が可能になった状態。 */
 export const ConfirmTextEntered = {
+  name: '確認の言葉を入力済み',
   play: async ({ canvasElement, userEvent }) => {
     const dialog = within(
       await within(canvasElement.ownerDocument.body).findByRole('alertdialog', {
@@ -66,6 +67,7 @@ export const ConfirmTextEntered = {
 } satisfies Story;
 
 export const Failed: Story = {
+  name: '失敗',
   beforeEach: () => {
     mocked(cancelSessionAction).mockResolvedValueOnce(
       err(new Error('セッションの取り消しに失敗しました')),

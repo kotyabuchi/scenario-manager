@@ -30,8 +30,14 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
-export const Spectator: Story = { args: { participantType: 'SPECTATOR' } };
+export const Spectator: Story = {
+  name: '観戦者',
+  args: { participantType: 'SPECTATOR' },
+};
 
-export const Submitting: Story = { args: { isSubmitting: true } };
+export const Submitting: Story = {
+  name: '送信中',
+  args: { isSubmitting: true },
+};

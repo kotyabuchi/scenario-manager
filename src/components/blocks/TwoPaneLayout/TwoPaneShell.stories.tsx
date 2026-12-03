@@ -13,7 +13,7 @@ const LIST_PATH = '/entries';
 const DETAIL_PATH = '/entries/example';
 
 const meta = {
-  title: 'Components/TwoPaneShell',
+  title: 'Blocks/TwoPaneShell',
   component: TwoPaneShell,
   parameters: {
     layout: 'fullscreen',
@@ -53,9 +53,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 export const WithDetail: Story = {
+  name: '詳細つき',
   parameters: {
     nextjs: { appDirectory: true, navigation: { pathname: DETAIL_PATH } },
   },
@@ -84,6 +85,7 @@ export const WithDetail: Story = {
 };
 
 export const NarrowDetail: Story = {
+  name: '狭い詳細',
   ...WithDetail,
   globals: {
     viewport: { value: 'mobile1', isRotated: false },

@@ -6,7 +6,7 @@ import { CompleteSessionDialog } from './CompleteSessionDialog';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Pages/Sessions/詳細/Components/ダイアログ/CompleteSessionDialog',
+  title: 'Pages/Sessions/詳細/Components/CompleteSessionDialog',
   component: CompleteSessionDialog,
   tags: ['autodocs'],
   parameters: {
@@ -47,6 +47,7 @@ type Story = StoryObj<typeof meta>;
  * デフォルト表示。シナリオ情報カード + チェックリスト + GMメモフォーム。
  */
 export const Default: Story = {
+  name: '既定',
   play: async ({ canvasElement }) => {
     const dialog = within(
       await within(canvasElement.ownerDocument.body).findByRole('dialog', {
@@ -62,6 +63,7 @@ export const Default: Story = {
  * 日程未定の場合。scheduleLabel に「日程未定」が表示される。
  */
 export const WithoutSchedule: Story = {
+  name: '日程なし',
   args: {
     scenarioName: '星の彼方の冒険',
     system: {
@@ -76,6 +78,7 @@ export const WithoutSchedule: Story = {
  * 完了後のチェックマークと次の操作を表示する。
  */
 export const SuccessView: Story = {
+  name: '完了の表示',
   play: async ({ canvasElement, userEvent }) => {
     const body = within(canvasElement.ownerDocument.body);
     const confirmation = within(

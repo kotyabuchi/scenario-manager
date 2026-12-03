@@ -36,9 +36,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Empty: Story = {};
+export const Empty: Story = { name: '空' };
 
 export const Selected: Story = {
+  name: '選択中',
   args: {
     selectedScenario: scenarioFixture,
   },

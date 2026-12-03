@@ -54,10 +54,12 @@ type Story = StoryObj<typeof meta>;
  * デフォルト（画像なし＝プレースホルダー、カラータグ）
  */
 export const Default: Story = {
+  name: '既定',
   args: { scenario: baseScenario },
 };
 
 export const Loading: Story = {
+  name: '読み込み中',
   args: { scenario: baseScenario },
   render: () => <ScenarioCardSkeleton />,
 };
@@ -66,6 +68,7 @@ export const Loading: Story = {
  * 色未設定タグ（グレーにフォールバック）
  */
 export const TagsWithoutColor: Story = {
+  name: '色なしのタグ',
   args: {
     scenario: {
       ...baseScenario,
@@ -81,6 +84,7 @@ export const TagsWithoutColor: Story = {
  * 長いタイトル＋多数タグ（3件で打ち切り）
  */
 export const LongTitleManyTags: Story = {
+  name: '長いタイトルと多いタグ',
   args: {
     scenario: {
       ...baseScenario,
@@ -100,6 +104,7 @@ export const LongTitleManyTags: Story = {
  * 概要なし・タグなし（最小）
  */
 export const Minimal: Story = {
+  name: '最小限',
   args: {
     scenario: {
       ...baseScenario,
@@ -114,6 +119,7 @@ export const Minimal: Story = {
  * PandaCSS の _hover / _groupHover は [data-hover] でも有効になるため、それで再現する。
  */
 export const Hover: Story = {
+  name: 'ホバー',
   args: { scenario: baseScenario },
   play: ({ canvasElement }) => {
     canvasElement.querySelector('a')?.setAttribute('data-hover', '');
@@ -124,6 +130,7 @@ export const Hover: Story = {
  * キーボードフォーカス状態（2px のフォーカスリング＋境界線を primary に）
  */
 export const FocusVisible: Story = {
+  name: 'キーボードでのフォーカス',
   args: { scenario: baseScenario },
   play: ({ canvasElement }) => {
     canvasElement.querySelector('a')?.focus();

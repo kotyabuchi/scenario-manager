@@ -52,7 +52,7 @@ const createParticipant = (
 };
 
 const meta = {
-  title: 'Pages/Sessions/詳細/Components/ParticipantCard',
+  title: 'Pages/Sessions/詳細/Components/SessionParticipantCard',
   component: SessionParticipantCard,
   tags: ['autodocs'],
   parameters: {

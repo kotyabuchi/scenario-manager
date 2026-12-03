@@ -38,7 +38,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Guest: Story = {};
+export const Guest: Story = { name: '未ログイン' };
 export const LoggedIn: Story = {
+  name: 'ログイン済み',
   args: { activeTab: 'upcoming', isLoggedIn: true },
 };

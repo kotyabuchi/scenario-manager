@@ -28,7 +28,7 @@ const meta = {
     },
   },
   args: {
-    feedback: { ...mockFeedbackDetail, statusHistory: [], mergedFeedbacks: [] },
+    feedback: { ...mockFeedbackDetail, mergedFeedbacks: [] },
     isAuthor: false,
     isModerator: false,
     isLoggedIn: true,
@@ -42,7 +42,7 @@ const meta = {
           userId: feedbackViewerId,
           discordId: '100000000',
           nickname: args.isModerator ? '運営' : 'GM太郎',
-          avatar: null,
+          avatar: '/storybook/avatar-haruka.jpg',
           role: args.isModerator ? 'MODERATOR' : 'MEMBER',
         }}
         list={

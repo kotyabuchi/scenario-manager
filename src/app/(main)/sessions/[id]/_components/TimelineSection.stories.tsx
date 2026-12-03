@@ -51,6 +51,7 @@ const allTypeEvents: TimelineEvent[] = [
  * 基本的なタイムライン（created, applied, approved の3イベント）
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     events: [...mockEvents].reverse(),
   },
@@ -60,6 +61,7 @@ export const Default: Story = {
  * 全5種類のイベント（created, applied, approved, date_confirmed, completed）
  */
 export const AllTypes: Story = {
+  name: 'すべての種類',
   args: {
     events: [...allTypeEvents].reverse(),
   },
@@ -69,6 +71,7 @@ export const AllTypes: Story = {
  * イベントが0件の空状態
  */
 export const Empty: Story = {
+  name: '空',
   args: {
     events: [],
   },

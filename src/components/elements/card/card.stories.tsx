@@ -5,7 +5,7 @@ import { css } from '@/styled-system/css';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'UI/Card',
+  title: 'Elements/Card',
   component: Card,
   tags: ['autodocs'],
   argTypes: {
@@ -46,6 +46,7 @@ const overflowLink = css({
 });
 
 export const Default: Story = {
+  name: '既定',
   render: (args) => (
     <div className={containerStyle}>
       <Card {...args}>
@@ -57,6 +58,7 @@ export const Default: Story = {
 };
 
 export const AllVariants: Story = {
+  name: 'すべてのバリエーション',
   render: () => (
     <div className={containerStyle}>
       <Card asChild radius="lg">

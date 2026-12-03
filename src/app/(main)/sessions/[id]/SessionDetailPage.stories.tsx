@@ -11,7 +11,7 @@ import { SessionsBrowse } from '../_components/SessionsBrowse';
 import ErrorPage from '../error';
 import sessionsMeta from '../SessionsPage.stories';
 import { SessionDetailContent } from './_components/SessionDetailContent';
-import {
+import contentMeta, {
   Cancelled as CancelledContent,
   Completed as CompletedContent,
   Default as DefaultContent,
@@ -39,7 +39,7 @@ const meta = {
       navigation: { pathname: `/sessions/${SESSION_ID}` },
     },
   },
-  args: DefaultContent.args,
+  args: { ...contentMeta.args, ...DefaultContent.args },
   render: (args) => (
     <SessionDetailContent
       {...args}
@@ -87,6 +87,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default = {
+  name: '既定',
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const pane = canvas.queryByRole('region', { name: 'セッション一覧' });
@@ -110,17 +111,23 @@ export const Default = {
   },
 } satisfies Story;
 export const Mobile = {
+  name: 'スマホ',
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
   play: Default.play,
 } satisfies Story;
-export const Loading: Story = { render: () => <SessionDetailSkeleton /> };
+export const Loading: Story = {
+  name: '読み込み中',
+  render: () => <SessionDetailSkeleton />,
+};
 export const MobileLoading: Story = {
+  name: '読み込み中（スマホ）',
   ...Loading,
   globals: Mobile.globals,
 };
-export const AsParticipant: Story = ParticipantContent;
-export const AsGuest: Story = GuestContent;
+export const AsParticipant: Story = { ...ParticipantContent, name: '参加者' };
+export const AsGuest: Story = { ...GuestContent, name: 'ゲスト' };
 export const AsPending: Story = {
+  name: '承認待ち',
   args: {
     ...AsParticipant.args,
     currentUserId: '01HPLAYER000000000000000002',
@@ -130,12 +137,16 @@ export const AsPending: Story = {
     ),
   },
 };
-export const Empty: Story = EmptyContent;
-export const Preparation: Story = PreparationContent;
-export const MultipleDates: Story = MultipleDatesContent;
-export const InProgress: Story = InProgressContent;
-export const Completed: Story = CompletedContent;
+export const Empty: Story = { ...EmptyContent, name: '空' };
+export const Preparation: Story = { ...PreparationContent, name: '準備中' };
+export const MultipleDates: Story = {
+  ...MultipleDatesContent,
+  name: '複数日程',
+};
+export const InProgress: Story = { ...InProgressContent, name: '開催中' };
+export const Completed: Story = { ...CompletedContent, name: '完了' };
 export const FromHistory: Story = {
+  name: '履歴から開いた状態',
   ...Completed,
   parameters: {
     fromHistory: true,
@@ -147,30 +158,55 @@ export const FromHistory: Story = {
     },
   },
 };
-export const Cancelled: Story = CancelledContent;
+export const Cancelled: Story = { ...CancelledContent, name: '中止' };
 
 export const MobileParticipant: Story = {
+  name: '参加者（スマホ）',
   ...AsParticipant,
   globals: Mobile.globals,
 };
-export const MobileGuest: Story = { ...AsGuest, globals: Mobile.globals };
-export const MobilePending: Story = { ...AsPending, globals: Mobile.globals };
-export const MobileEmpty: Story = { ...Empty, globals: Mobile.globals };
+export const MobileGuest: Story = {
+  name: 'ゲスト（スマホ）',
+  ...AsGuest,
+  globals: Mobile.globals,
+};
+export const MobilePending: Story = {
+  name: '承認待ち（スマホ）',
+  ...AsPending,
+  globals: Mobile.globals,
+};
+export const MobileEmpty: Story = {
+  name: '空（スマホ）',
+  ...Empty,
+  globals: Mobile.globals,
+};
 export const MobilePreparation: Story = {
+  name: '準備中（スマホ）',
   ...Preparation,
   globals: Mobile.globals,
 };
 export const MobileMultipleDates: Story = {
+  name: '複数日程（スマホ）',
   ...MultipleDates,
   globals: Mobile.globals,
 };
 export const MobileInProgress: Story = {
+  name: '開催中（スマホ）',
   ...InProgress,
   globals: Mobile.globals,
 };
-export const MobileCompleted: Story = { ...Completed, globals: Mobile.globals };
-export const MobileCancelled: Story = { ...Cancelled, globals: Mobile.globals };
+export const MobileCompleted: Story = {
+  name: '完了（スマホ）',
+  ...Completed,
+  globals: Mobile.globals,
+};
+export const MobileCancelled: Story = {
+  name: '中止（スマホ）',
+  ...Cancelled,
+  globals: Mobile.globals,
+};
 export const Failed: Story = {
+  name: '取得失敗',
   render: () => (
     <ErrorPage
       error={new Error('セッションの取得に失敗しました')}
@@ -178,4 +214,8 @@ export const Failed: Story = {
     />
   ),
 };
-export const MobileFailed: Story = { ...Failed, globals: Mobile.globals };
+export const MobileFailed: Story = {
+  name: '取得失敗（スマホ）',
+  ...Failed,
+  globals: Mobile.globals,
+};

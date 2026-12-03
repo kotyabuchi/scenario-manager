@@ -18,9 +18,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 export const Unsaved: Story = {
+  name: '未保存',
   args: {
     status: { tone: 'dirty', message: '未保存の変更があります' },
     isSaveBlocked: false,
@@ -29,6 +30,7 @@ export const Unsaved: Story = {
 };
 
 export const Invalid: Story = {
+  name: '入力エラー',
   args: {
     status: { tone: 'error', message: '入力内容を直すと更新できます' },
     isResetBlocked: false,

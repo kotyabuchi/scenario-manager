@@ -196,6 +196,7 @@ export const Mobile: Story = {
 };
 
 export const Interactive: Story = {
+  name: '操作できる',
   render: (args) => {
     const [open, setOpen] = useState(false);
 

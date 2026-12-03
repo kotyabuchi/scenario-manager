@@ -81,11 +81,13 @@ type Story = StoryObj<typeof meta>;
 
 /** 未ログイン時の閉じたメニュー。 */
 export const LoggedOut: Story = {
+  name: '未ログイン',
   decorators: [withAuth(null)],
 };
 
 /** ログイン時。マイページと設定が加わる。 */
 export const LoggedIn: Story = {
+  name: 'ログイン済み',
   decorators: [withAuth(mockUser)],
 };
 
@@ -93,6 +95,7 @@ export const LoggedIn: Story = {
  * 展開状態。ホバーと同じ展開を、キーボードフォーカス（:focus-visible を含む間は展開）で再現する。
  */
 export const ExpandedByKeyboard: Story = {
+  name: 'キーボードで展開',
   decorators: [withAuth(mockUser)],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -107,6 +110,7 @@ export const ExpandedByKeyboard: Story = {
 
 /** セッション画面を現在地として表示する。 */
 export const ActiveSessions: Story = {
+  name: 'セッションを選択中',
   decorators: [withAuth(mockUser)],
   parameters: {
     nextjs: { appDirectory: true, navigation: { pathname: '/sessions' } },
@@ -115,6 +119,7 @@ export const ActiveSessions: Story = {
 
 /** フィードバック詳細で下のグループのリンクを現在地として表示する。 */
 export const ActiveFeedback: Story = {
+  name: 'フィードバックを選択中',
   decorators: [withAuth(mockUser)],
   parameters: {
     nextjs: {

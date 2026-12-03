@@ -12,12 +12,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Upcoming: Story = {
+  name: '予定',
   args: {
     type: 'upcoming',
   },
 };
 
 export const History: Story = {
+  name: '履歴',
   args: {
     type: 'history',
   },

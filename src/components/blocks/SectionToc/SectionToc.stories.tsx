@@ -53,6 +53,7 @@ type Story = StoryObj<typeof meta>;
  * 縦（PC右固定の目次）＋実セクション。スクロールで現在地が自動追従。
  */
 export const Vertical: Story = {
+  name: '縦並び',
   args: { sections },
   render: (args) => (
     <div
@@ -76,6 +77,7 @@ export const Vertical: Story = {
  * 横（狭幅の上部固定向け）＋実セクション。
  */
 export const Horizontal: Story = {
+  name: '横並び',
   args: { sections, orientation: 'horizontal' },
   render: (args) => (
     <div style={{ background: 'var(--colors-bg-page)', minHeight: '100dvh' }}>
@@ -101,6 +103,7 @@ export const Horizontal: Story = {
  * 現在地を外部制御（activeId）。スクロール非依存の表示確認用。
  */
 export const Controlled: Story = {
+  name: '外部で制御',
   args: { sections, activeId: 'sessions' },
   decorators: [
     (Story) => (
@@ -115,6 +118,7 @@ export const Controlled: Story = {
  * 少数セクション（2件）
  */
 export const FewSections: Story = {
+  name: '区画が少ない',
   args: {
     sections: [
       { id: 'overview', label: '概要' },
@@ -133,11 +137,13 @@ export const FewSections: Story = {
 
 /** 幅いっぱいの行で並べる目次。現在地は面だけで示す（シナリオ詳細の右列）。 */
 export const Rows: Story = {
+  name: '行',
   ...Vertical,
   args: { sections, appearance: 'rows' },
 };
 
 export const Progress: Story = {
+  name: '進み具合',
   ...Rows,
   args: {
     ...Rows.args,
@@ -152,6 +158,7 @@ export const Progress: Story = {
 
 /** セッション詳細用の囲み付きアンカー。狭幅では折り返す。 */
 export const SurfaceLinks: Story = {
+  name: '面のリンク',
   ...Horizontal,
   args: { sections, orientation: 'horizontal', appearance: 'surfaceLinks' },
 };

@@ -14,6 +14,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Upcoming: Story = {
+  name: '予定',
   args: { variant: 'upcoming' },
   parameters: {
     nextjs: { appDirectory: true, navigation: { pathname: '/sessions' } },
@@ -27,6 +28,7 @@ export const Upcoming: Story = {
 };
 
 export const DetailOpen: Story = {
+  name: '詳細を開いた状態',
   ...Upcoming,
   parameters: {
     nextjs: {
@@ -37,6 +39,7 @@ export const DetailOpen: Story = {
 };
 
 export const History: Story = {
+  name: '履歴',
   args: { variant: 'history' },
   parameters: {
     nextjs: {

@@ -13,7 +13,7 @@ import { Button } from '@/components/elements/button/button';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Components/WorkspaceLayoutFrame',
+  title: 'Pages/Sessions/共通/Components/WorkspaceLayoutFrame',
   component: WorkspaceLayoutFrame,
   args: {
     heading: {
@@ -73,9 +73,10 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 export const MobileDrawer: Story = {
+  name: 'ドロワー（スマホ）',
   args: { mobileSidebarOpen: true },
   globals: { viewport: { value: 'smartphone390' } },
 };

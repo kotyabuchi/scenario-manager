@@ -50,7 +50,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = { name: 'PC' };
+export const Default: Story = { name: '既定' };
 export const Mobile: Story = {
   name: 'スマホ',
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
@@ -77,13 +77,16 @@ export const MultipleDates: Story = {
   },
 };
 export const Loading: Story = {
+  name: '読み込み中',
   render: () => <RecruitmentDetailSkeleton />,
 };
 export const LoadingMobile: Story = {
+  name: '読み込み中（スマホ）',
   ...Loading,
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };
 export const Failed: Story = {
+  name: '取得失敗',
   render: () => (
     <ErrorPage
       error={new Error('セッションの取得に失敗しました')}

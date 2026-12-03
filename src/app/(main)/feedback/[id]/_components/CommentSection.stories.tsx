@@ -40,16 +40,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 export const Moderator: Story = {
+  name: '運営',
   parameters: { isModerator: true },
 };
 
 export const NotLoggedIn: Story = {
+  name: '未ログイン',
   args: { isLoggedIn: false },
 };
 
-export const Empty: Story = {
-  args: { comments: [] },
-};
+export const Empty: Story = { name: '空', args: { comments: [] } };

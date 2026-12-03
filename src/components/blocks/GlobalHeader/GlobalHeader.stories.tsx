@@ -37,12 +37,13 @@ type Story = StoryObj<typeof meta>;
 /**
  * デフォルト（未ログイン、scenarios画面）
  */
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 /**
  * ホーム画面
  */
 export const HomePage: Story = {
+  name: 'ホーム',
   parameters: {
     nextjs: {
       appDirectory: true,
@@ -57,6 +58,7 @@ export const HomePage: Story = {
  * シナリオ画面
  */
 export const ScenariosPage: Story = {
+  name: 'シナリオ',
   parameters: {
     nextjs: {
       appDirectory: true,
@@ -71,6 +73,7 @@ export const ScenariosPage: Story = {
  * セッション画面
  */
 export const SessionsPage: Story = {
+  name: 'セッション',
   parameters: {
     nextjs: {
       appDirectory: true,
@@ -85,6 +88,7 @@ export const SessionsPage: Story = {
  * ユーザー詳細
  */
 export const UserDetailPage: Story = {
+  name: 'ユーザー詳細',
   parameters: {
     nextjs: {
       appDirectory: true,

@@ -11,7 +11,7 @@ import { Grid, VStack } from '@/styled-system/jsx';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'UI/Input',
+  title: 'Elements/Input',
   component: Input,
   tags: ['autodocs'],
   argTypes: {
@@ -45,6 +45,7 @@ type Story = StoryObj<typeof meta>;
  * デフォルト
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     placeholder: 'テキストを入力',
   },
@@ -54,6 +55,7 @@ export const Default: Story = {
  * サイズバリエーション
  */
 export const Sizes: Story = {
+  name: 'サイズ',
   render: () => (
     <VStack alignItems="stretch" gap="3">
       <Input size="xs" placeholder="Extra Small" />
@@ -68,6 +70,7 @@ export const Sizes: Story = {
  * 入力タイプバリエーション
  */
 export const Types: Story = {
+  name: '種類',
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <Input type="text" placeholder="テキスト" />
@@ -84,6 +87,7 @@ export const Types: Story = {
  * 無効状態
  */
 export const Disabled: Story = {
+  name: '無効',
   args: {
     placeholder: '入力できません',
     disabled: true,
@@ -94,6 +98,7 @@ export const Disabled: Story = {
  * 値入力済み
  */
 export const WithValue: Story = {
+  name: '値あり',
   args: {
     defaultValue: '入力済みの値',
   },
@@ -103,6 +108,7 @@ export const WithValue: Story = {
  * 数値入力（min/max指定）
  */
 export const NumberWithRange: Story = {
+  name: '範囲つきの数値',
   args: {
     type: 'number',
     min: 1,
@@ -115,6 +121,7 @@ export const NumberWithRange: Story = {
  * prefix付き（検索アイコン）
  */
 export const WithPrefix: Story = {
+  name: '前置きつき',
   args: {
     prefix: <MagnifyingGlass size={16} />,
     placeholder: 'シナリオを検索...',
@@ -125,6 +132,7 @@ export const WithPrefix: Story = {
  * suffix付き（単位表示）
  */
 export const WithSuffix: Story = {
+  name: '後置きつき',
   args: {
     suffix: <span>円</span>,
     type: 'number',
@@ -136,6 +144,7 @@ export const WithSuffix: Story = {
  * prefix + suffix 両方
  */
 export const WithPrefixAndSuffix: Story = {
+  name: '前置き・後置きつき',
   args: {
     prefix: <CurrencyJpy size={16} />,
     suffix: <span>.00</span>,
@@ -148,6 +157,7 @@ export const WithPrefixAndSuffix: Story = {
  * prefix/suffix + サイズバリエーション
  */
 export const PrefixSuffixSizes: Story = {
+  name: '前置き・後置きのサイズ',
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <Input
@@ -173,6 +183,7 @@ export const PrefixSuffixSizes: Story = {
  * prefix付きURL入力
  */
 export const UrlWithPrefix: Story = {
+  name: '前置きつきの URL',
   args: {
     prefix: <LinkIcon size={16} />,
     type: 'url',
@@ -184,6 +195,7 @@ export const UrlWithPrefix: Story = {
  * prefix付き無効状態
  */
 export const PrefixDisabled: Story = {
+  name: '前置き・無効',
   args: {
     prefix: <MagnifyingGlass size={16} />,
     placeholder: '検索できません',
@@ -192,6 +204,7 @@ export const PrefixDisabled: Story = {
 };
 
 export const FocusStyles: Story = {
+  name: 'フォーカスの見た目',
   render: () => (
     <Grid columns={{ base: 1, md: 2 }} gap="3">
       {(['ring', 'field'] as const).map((focusStyle) => (

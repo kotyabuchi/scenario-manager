@@ -73,7 +73,7 @@ test('PCでは一覧と詳細が独立してスクロールし、詳細の目次
 });
 
 test('複数日の日付と4種類の時刻を表示する', async ({ page }) => {
-  await openStory(page, 'components-blocks-sessionschedule--multiple-dates');
+  await openStory(page, 'blocks-sessionschedule--multiple-dates');
   const rows = page.locator('#storybook-root li');
   await expect(rows).toHaveCount(4);
   await expect(rows.nth(0)).toContainText('20:00〜23:00');

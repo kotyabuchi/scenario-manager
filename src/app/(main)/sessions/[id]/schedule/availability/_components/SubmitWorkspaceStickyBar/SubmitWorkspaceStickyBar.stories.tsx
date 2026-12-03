@@ -34,10 +34,12 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+  name: '既定',
   args: { statusText: '未保存の変更があります' },
 };
 
 export const Empty: Story = {
+  name: '空',
   args: { timeBlocks: [], statusText: '未提出', primaryDisabled: true },
 };
 

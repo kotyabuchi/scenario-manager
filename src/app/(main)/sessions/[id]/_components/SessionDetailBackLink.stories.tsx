@@ -19,9 +19,10 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Upcoming: Story = {};
+export const Upcoming: Story = { name: '予定' };
 
 export const Recruitment: Story = {
+  name: '募集',
   parameters: {
     nextjs: {
       navigation: { pathname: `/recruitments/${id}`, query: { q: '探索' } },
@@ -30,6 +31,7 @@ export const Recruitment: Story = {
 };
 
 export const History: Story = {
+  name: '履歴',
   parameters: {
     nextjs: {
       navigation: {

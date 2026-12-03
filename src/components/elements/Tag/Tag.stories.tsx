@@ -30,6 +30,7 @@ type Story = StoryObj<typeof meta>;
  * 色付き（DB の OKLCH 基準色から bg/text を導出）
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     label: 'ホラー',
     color: 'oklch(0.65 0.18 20)',
@@ -40,6 +41,7 @@ export const Default: Story = {
  * 色未設定（グレーにフォールバック）
  */
 export const NoColor: Story = {
+  name: '色なし',
   args: {
     label: '未分類',
     color: null,
@@ -59,6 +61,7 @@ const palette = [
 
 /** 各サイズで動的色とフォールバックを確認する。 */
 export const SizesAndPalette: Story = {
+  name: 'サイズと色',
   args: { label: 'タグ' },
   render: () => (
     <Stack gap="2">

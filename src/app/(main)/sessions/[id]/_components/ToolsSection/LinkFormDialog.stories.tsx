@@ -16,7 +16,7 @@ const existingLink: SessionLink = {
 };
 
 const meta = {
-  title: 'Pages/Sessions/詳細/Components/ダイアログ/LinkFormDialog',
+  title: 'Pages/Sessions/詳細/Components/LinkFormDialog',
   component: LinkFormDialog,
   tags: ['autodocs'],
   args: {

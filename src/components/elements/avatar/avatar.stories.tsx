@@ -32,14 +32,13 @@ type Story = StoryObj<typeof meta>;
 /**
  * デフォルト状態（フォールバック表示）
  */
-export const Default: Story = {
-  args: {},
-};
+export const Default: Story = { name: '既定', args: {} };
 
 /**
  * 画像あり
  */
 export const WithImage: Story = {
+  name: '画像あり',
   args: {
     src: '/storybook/avatar-haruka.jpg',
     alt: 'ユーザーアバター',
@@ -50,6 +49,7 @@ export const WithImage: Story = {
  * フォールバック（画像なし）
  */
 export const WithFallback: Story = {
+  name: '代替表示',
   args: {
     alt: 'ユーザーアバター',
   },
@@ -59,6 +59,7 @@ export const WithFallback: Story = {
  * サイズ: xs（24px）
  */
 export const SizeXs: Story = {
+  name: 'サイズ XS',
   args: {
     size: 'xs',
   },
@@ -68,6 +69,7 @@ export const SizeXs: Story = {
  * サイズ: sm（28px）
  */
 export const SizeSm: Story = {
+  name: 'サイズ SM',
   args: {
     size: 'sm',
   },
@@ -77,6 +79,7 @@ export const SizeSm: Story = {
  * サイズ: md（36px、デフォルト）
  */
 export const SizeMd: Story = {
+  name: 'サイズ MD',
   args: {
     size: 'md',
   },
@@ -86,6 +89,7 @@ export const SizeMd: Story = {
  * サイズ: lg（44px）
  */
 export const SizeLg: Story = {
+  name: 'サイズ LG',
   args: {
     size: 'lg',
   },
@@ -95,19 +99,19 @@ export const SizeLg: Story = {
  * サイズ: xl（64px）
  */
 export const SizeXl: Story = {
+  name: 'サイズ XL',
   args: {
     size: 'xl',
   },
 };
 
-export const Size2Xl: Story = {
-  args: { size: '2xl' },
-};
+export const Size2Xl: Story = { name: 'サイズ 2XL', args: { size: '2xl' } };
 
 /**
  * 2つの形と5段のサイズをイニシャルで比較する。
  */
 export const ShapesAndSizes: Story = {
+  name: '形とサイズ',
   render: () => (
     <div className={styles.avatarStory_grid}>
       <div className={styles.avatarStory_row}>
@@ -132,6 +136,7 @@ export const ShapesAndSizes: Story = {
  * カスタムフォールバック
  */
 export const CustomFallback: Story = {
+  name: '代替表示の指定',
   args: {
     fallback: <span>AB</span>,
   },

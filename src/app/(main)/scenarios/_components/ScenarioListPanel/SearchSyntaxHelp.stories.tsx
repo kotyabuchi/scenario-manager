@@ -14,10 +14,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** 検索欄の下に置く入口だけの状態 */
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 /** 入口を押してヘルプを開いた状態 */
 export const Opened: Story = {
+  name: '開いた状態',
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: '検索の書き方' }));

@@ -54,6 +54,7 @@ const mockSessions = [
  * 複数セッション（scheduleDate あり/なし混在）
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     sessions: mockSessions,
   },
@@ -63,6 +64,7 @@ export const Default: Story = {
  * セッションが0件の空状態
  */
 export const Empty: Story = {
+  name: '空',
   args: {
     sessions: [],
   },

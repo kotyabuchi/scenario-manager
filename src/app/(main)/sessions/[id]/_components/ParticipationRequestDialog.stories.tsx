@@ -9,7 +9,7 @@ import { err } from '@/types/result';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Pages/Sessions/詳細/Components/ダイアログ/ParticipationRequestDialog',
+  title: 'Pages/Sessions/詳細/Components/ParticipationRequestDialog',
   component: ParticipationRequestDialog,
   tags: ['autodocs'],
   parameters: { layout: 'centered' },
@@ -44,14 +44,16 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** GM を募集しており、参加枠が3つ表示される。 */
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 /** GM が決定済みで、プレイヤーと観戦者を選べる。 */
 export const WithKeeper: Story = {
+  name: 'GMあり',
   args: { hasKeeper: true, participantCount: 3 },
 };
 
 export const WithoutScenario: Story = {
+  name: 'シナリオなし',
   args: {
     scenarioName: undefined,
     system: undefined,
@@ -61,16 +63,19 @@ export const WithoutScenario: Story = {
 };
 
 export const ScheduleAdjusting: Story = {
+  name: '日程調整中',
   args: { scheduleLabel: '日程調整中' },
 };
 
 export const Closed: Story = {
+  name: '閉じた状態',
   args: { open: false },
 };
 
 const errorMessage = '参加申請に失敗しました。';
 
 export const SubmitFailed: Story = {
+  name: '送信失敗',
   beforeEach: () => {
     mocked(applyToSessionAction).mockResolvedValueOnce(
       err(new Error(errorMessage)),

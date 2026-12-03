@@ -9,6 +9,6 @@ const meta = {
 } satisfies Meta<typeof SessionLoadMore>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const Default: Story = {};
-export const Loading: Story = { args: { isLoading: true } };
-export const Disabled: Story = { args: { disabled: true } };
+export const Default: Story = { name: '既定' };
+export const Loading: Story = { name: '読み込み中', args: { isLoading: true } };
+export const Disabled: Story = { name: '無効', args: { disabled: true } };

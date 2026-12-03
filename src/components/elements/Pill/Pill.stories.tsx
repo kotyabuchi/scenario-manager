@@ -47,6 +47,7 @@ const pillGroup = css({
  * デフォルト（静的・グレー）
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     children: 'ラベル',
   },
@@ -56,6 +57,7 @@ export const Default: Story = {
  * 固定色のトーン
  */
 export const Tones: Story = {
+  name: '色調',
   args: { children: 'tone' },
   render: () => (
     <div className={pillGroup}>
@@ -74,6 +76,7 @@ export const Tones: Story = {
  * ドット付き（ステータス表示）
  */
 export const WithDot: Story = {
+  name: '点つき',
   args: { children: 'dot' },
   render: () => (
     <div className={pillGroup}>
@@ -97,6 +100,7 @@ export const WithDot: Story = {
  * サイズ
  */
 export const Sizes: Story = {
+  name: 'サイズ',
   args: { children: 'size' },
   render: () => (
     <div className={pillGroup}>

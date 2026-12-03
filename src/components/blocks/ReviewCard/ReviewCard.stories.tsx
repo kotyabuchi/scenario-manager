@@ -10,7 +10,7 @@ import { ReviewCard } from './ReviewCard';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Components/Blocks/ReviewCard',
+  title: 'Blocks/ReviewCard',
   component: ReviewCard,
 } satisfies Meta<typeof ReviewCard>;
 

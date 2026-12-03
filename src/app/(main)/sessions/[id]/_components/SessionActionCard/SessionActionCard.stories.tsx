@@ -34,24 +34,29 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Guest: Story = {};
+export const Guest: Story = { name: '未参加' };
 
 export const LoggedOutGuest: Story = {
+  name: '未ログイン',
   args: { currentUserId: null },
 };
 
 export const Pending: Story = {
+  name: '承認待ち',
   args: { userRole: 'participant', participantStatus: 'PENDING' },
 };
 
 export const Participant: Story = {
+  name: '参加者',
   args: { userRole: 'participant', participantStatus: 'CONFIRMED' },
 };
 
 export const AvailabilitySubmitted: Story = {
+  name: 'スケジュール提出済み',
   args: { ...Participant.args, hasAvailabilitySubmission: true },
 };
 
 export const Full: Story = {
+  name: '満席',
   args: { confirmedCount: mockSession.maxParticipantCount },
 };

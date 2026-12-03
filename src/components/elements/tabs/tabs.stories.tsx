@@ -31,6 +31,7 @@ const defaultItems: TabItem[] = [
  * デフォルトスタイル
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     items: defaultItems,
     defaultValue: 'tab1',
@@ -41,6 +42,7 @@ export const Default: Story = {
  * アンダーラインスタイル
  */
 export const Underline: Story = {
+  name: '下線',
   args: {
     items: defaultItems,
     defaultValue: 'tab1',
@@ -73,6 +75,7 @@ export const Segmented: Story = {
  * 無効タブあり
  */
 export const WithDisabled: Story = {
+  name: '無効なタブあり',
   args: {
     items: [
       { value: 'tab1', label: 'タブ1', content: <div>タブ1の内容です</div> },
@@ -92,6 +95,7 @@ export const WithDisabled: Story = {
  * インタラクティブ
  */
 export const Interactive: Story = {
+  name: '操作できる',
   args: {
     items: defaultItems,
   },
@@ -113,6 +117,7 @@ export const Interactive: Story = {
 };
 
 export const SizesAndVariants: Story = {
+  name: 'サイズとバリエーション',
   args: { items: defaultItems, defaultValue: 'tab1' },
   render: (args) => (
     <VStack alignItems="stretch" gap="4">

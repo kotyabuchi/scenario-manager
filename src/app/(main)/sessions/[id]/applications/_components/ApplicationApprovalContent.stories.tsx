@@ -181,6 +181,7 @@ type Story = StoryObj<typeof meta>;
  * 初期表示は承認待ちの2件。
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     applications: [
       pendingApplicationA,
@@ -195,6 +196,7 @@ export const Default: Story = {
  * 「この状態の申請はありません」メッセージが表示される。
  */
 export const Empty: Story = {
+  name: '空',
   args: {
     applications: [],
   },
@@ -206,6 +208,7 @@ export const Empty: Story = {
  * 承認済みフィルターで2件を表示する。
  */
 export const AllConfirmed: Story = {
+  name: 'すべて承認済み',
   parameters: { searchParams: '?status=confirmed' },
   args: {
     applications: [confirmedApplicationC, confirmedApplicationD],
@@ -218,6 +221,7 @@ export const AllConfirmed: Story = {
  * カードグリッドのレイアウト確認に使用する。
  */
 export const ManyPending: Story = {
+  name: '承認待ちが多い',
   args: {
     applications: manyPendingApplications,
   },
@@ -227,6 +231,7 @@ export const ManyPending: Story = {
  * プレイヤーの席を2 / 4で表示する。
  */
 export const WithMaxPlayer: Story = {
+  name: '最大人数つき',
   args: {
     summary: { ...summary, maxParticipantCount: 4, remainingSeatCount: 2 },
     applications: [
@@ -241,6 +246,7 @@ export const WithMaxPlayer: Story = {
  * 申請8件をまとめて表示する。
  */
 export const AllApplications: Story = {
+  name: 'すべての申請',
   parameters: { searchParams: '?status=all' },
   args: {
     summary: { ...summary, maxParticipantCount: 10, remainingSeatCount: 8 },

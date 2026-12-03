@@ -24,6 +24,7 @@ type Story = StoryObj<typeof meta>;
  * デフォルト表示状態（空のフォーム）
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     systems: mockSystems,
   },
@@ -33,6 +34,7 @@ export const Default: Story = {
  * シナリオ選択済み状態
  */
 export const WithScenario: Story = {
+  name: 'シナリオあり',
   args: {
     systems: mockSystems,
     initialScenario: scenarioFixture,
@@ -47,6 +49,7 @@ export const WithScenario: Story = {
  * 全項目入力済み状態
  */
 export const Filled: Story = {
+  name: '入力済み',
   args: {
     systems: mockSystems,
     defaultValues: filledSessionValues,
@@ -57,6 +60,7 @@ export const Filled: Story = {
  * 最小構成（必須項目のみ）
  */
 export const MinimalRequired: Story = {
+  name: '必須項目のみ',
   args: {
     systems: mockSystems,
     defaultValues: {
@@ -70,6 +74,7 @@ export const MinimalRequired: Story = {
  * フォロワー限定公開
  */
 export const FollowersOnly: Story = {
+  name: 'フォロワー限定',
   args: {
     systems: mockSystems,
     defaultValues: {
@@ -84,6 +89,7 @@ export const FollowersOnly: Story = {
  * バリデーションエラー状態
  */
 export const WithErrors: Story = {
+  name: 'エラーあり',
   args: {
     systems: mockSystems,
     errors: {
@@ -97,6 +103,7 @@ export const WithErrors: Story = {
  * 送信中状態
  */
 export const Submitting: Story = {
+  name: '送信中',
   args: {
     systems: mockSystems,
     isSubmitting: true,

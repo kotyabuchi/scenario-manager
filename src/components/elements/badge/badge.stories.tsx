@@ -43,6 +43,7 @@ type Story = StoryObj<typeof meta>;
  * デフォルト状態（neutral）
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     children: 'Draft',
   },
@@ -52,6 +53,7 @@ export const Default: Story = {
  * Success（公開中、完了）
  */
 export const Success: Story = {
+  name: '成功',
   args: {
     variant: 'success',
     children: 'Active',
@@ -62,6 +64,7 @@ export const Success: Story = {
  * Recruiting（募集中）
  */
 export const Recruiting: Story = {
+  name: '募集中',
   args: {
     variant: 'recruiting',
     children: '募集中',
@@ -72,6 +75,7 @@ export const Recruiting: Story = {
  * Warning（保留中、準備中）
  */
 export const Warning: Story = {
+  name: '警告',
   args: {
     variant: 'warning',
     children: 'Pending',
@@ -82,7 +86,7 @@ export const Warning: Story = {
  * Error（エラー、中止）
  */
 export const ErrorVariant: Story = {
-  name: 'Error',
+  name: 'エラー',
   args: {
     variant: 'error',
     children: 'Error',
@@ -93,6 +97,7 @@ export const ErrorVariant: Story = {
  * Neutral（下書き、非公開）
  */
 export const Neutral: Story = {
+  name: '中立',
   args: {
     variant: 'neutral',
     children: 'Draft',
@@ -103,6 +108,7 @@ export const Neutral: Story = {
  * ドット付き
  */
 export const WithDot: Story = {
+  name: '点つき',
   args: {
     variant: 'success',
     children: 'Active',
@@ -114,6 +120,7 @@ export const WithDot: Story = {
  * アイコン付き（承認済みなど）
  */
 export const WithIcon: Story = {
+  name: 'アイコンつき',
   args: {
     variant: 'success',
     children: '承認済み',
@@ -123,6 +130,7 @@ export const WithIcon: Story = {
 
 /** 各サイズと全色の組み合わせを確認する。 */
 export const SizesAndVariants: Story = {
+  name: 'サイズとバリエーション',
   args: { children: 'ラベル' },
   render: () => (
     <Stack gap="2">
@@ -146,6 +154,7 @@ export const SizesAndVariants: Story = {
  * 募集中=recruiting / 参加予定=success / 締切間近=warning / 完了=success
  */
 export const SessionStatuses: Story = {
+  name: 'セッションの状態',
   args: {
     children: 'セッション状態',
   },

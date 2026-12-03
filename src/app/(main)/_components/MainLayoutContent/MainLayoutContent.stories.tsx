@@ -11,7 +11,7 @@ import { PageHeader } from '@/components/blocks/PageHeader';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Components/Layouts/MainLayoutContent',
+  title: 'Layouts/MainLayoutContent',
   component: MainLayoutContent,
   parameters: {
     layout: 'fullscreen',
@@ -30,10 +30,14 @@ const meta = {
 } satisfies Meta<typeof MainLayoutContent>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const SignedIn: Story = {};
-export const Guest: Story = { args: { isAuthenticated: false } };
+export const SignedIn: Story = { name: 'ログイン済み' };
+export const Guest: Story = {
+  name: '未ログイン',
+  args: { isAuthenticated: false },
+};
 /** PC の SideMenu をキーボードフォーカスで展開し、メイン領域の上に重なることを確認する。 */
 export const SideMenuExpanded: Story = {
+  name: 'サイドメニュー展開',
   globals: { viewport: { value: 'desktop1920', isRotated: false } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

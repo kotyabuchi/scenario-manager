@@ -38,8 +38,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Confirmed: Story = {};
+export const Confirmed: Story = { name: '日程確定' };
 export const Undecided: Story = {
+  name: '未定',
   args: {
     schedule: null,
     session: { scenario: null, maxParticipantCount: 0 },

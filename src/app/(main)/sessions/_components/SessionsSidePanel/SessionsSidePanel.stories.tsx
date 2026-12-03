@@ -38,9 +38,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 export const Empty: Story = {
+  name: '空',
   args: {
     counts: { all: 0, scheduled: 0, adjusting: 0, recruiting: 0 },
     nextSession: null,
@@ -49,6 +50,7 @@ export const Empty: Story = {
 };
 
 export const Loading: Story = {
+  name: '読み込み中',
   args: {
     counts: {
       all: undefined,
@@ -71,6 +73,7 @@ export const Loading: Story = {
 };
 
 export const Failed: Story = {
+  name: '取得失敗',
   args: {
     ...Loading.args,
     isNextSessionError: true,
@@ -78,6 +81,4 @@ export const Failed: Story = {
   },
 };
 
-export const Sheet: Story = {
-  args: { variant: 'sheet' },
-};
+export const Sheet: Story = { name: 'シート', args: { variant: 'sheet' } };

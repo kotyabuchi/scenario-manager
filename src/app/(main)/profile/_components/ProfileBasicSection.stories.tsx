@@ -56,9 +56,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 export const Invalid: Story = {
+  name: '入力エラー',
   args: {
     initialValues: {
       nickname: '',
@@ -68,6 +69,4 @@ export const Invalid: Story = {
   },
 };
 
-export const Pending: Story = {
-  args: { isPending: true },
-};
+export const Pending: Story = { name: '承認待ち', args: { isPending: true } };

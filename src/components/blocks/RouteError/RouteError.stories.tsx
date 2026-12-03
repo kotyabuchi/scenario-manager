@@ -5,7 +5,7 @@ import { RouteError } from './RouteError';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Components/RouteError',
+  title: 'Blocks/RouteError',
   component: RouteError,
   args: { message: 'セッションの取得に失敗しました', onRetry: fn() },
 } satisfies Meta<typeof RouteError>;
@@ -13,4 +13,4 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };

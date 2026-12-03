@@ -5,7 +5,7 @@ import { FeedbackPostAction } from './FeedbackPostAction';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Components/Layouts/DesktopHeader/FeedbackPostAction',
+  title: 'Layouts/FeedbackPostAction',
   component: FeedbackPostAction,
 } satisfies Meta<typeof FeedbackPostAction>;
 
@@ -13,9 +13,10 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 export const Open: Story = {
+  name: '開いた状態',
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(

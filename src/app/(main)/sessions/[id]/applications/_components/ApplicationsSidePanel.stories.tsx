@@ -33,6 +33,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
-export const Searching: Story = { args: { status: 'all', q: '山田' } };
+export const Searching: Story = {
+  name: '検索中',
+  args: { status: 'all', q: '山田' },
+};

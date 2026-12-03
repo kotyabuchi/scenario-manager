@@ -23,9 +23,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 export const WithoutSchedule: Story = {
+  name: '日程なし',
   args: {
     summary: { ...summary, scheduleDate: null, scheduleTimeBlocks: [] },
   },

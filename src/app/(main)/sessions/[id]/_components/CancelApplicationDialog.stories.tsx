@@ -9,7 +9,7 @@ import { err } from '@/types/result';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Pages/Sessions/詳細/Components/ダイアログ/CancelApplicationDialog',
+  title: 'Pages/Sessions/詳細/Components/CancelApplicationDialog',
   component: CancelApplicationDialog,
   tags: ['autodocs'],
   parameters: {
@@ -43,9 +43,10 @@ type Story = StoryObj<typeof meta>;
 /**
  * デフォルト表示。確認メッセージ + 取り消しボタン。
  */
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 export const Failed: Story = {
+  name: '失敗',
   beforeEach: () => {
     mocked(cancelApplicationAction).mockResolvedValueOnce(
       err(new Error('申請の取り消しに失敗しました')),

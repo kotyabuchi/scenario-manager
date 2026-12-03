@@ -24,9 +24,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Desktop: Story = {};
+export const Desktop: Story = { name: '既定' };
 
 export const MobileBottomSheet: Story = {
+  name: 'スマホ',
   globals: {
     viewport: { value: 'iphone14', isRotated: false },
   },

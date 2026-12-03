@@ -24,6 +24,7 @@ type Story = StoryObj<typeof meta>;
  * Step 1: 基本情報入力（デフォルト）
  */
 export const Step1Default: Story = {
+  name: '手順1',
   args: {
     isOpen: true,
     defaultUserName: 'taro_trpg',
@@ -36,6 +37,7 @@ export const Step1Default: Story = {
  * Step 1: バリデーションエラー状態
  */
 export const Step1WithErrors: Story = {
+  name: '手順1・エラーあり',
   args: {
     isOpen: true,
     defaultUserName: '',
@@ -53,6 +55,7 @@ export const Step1WithErrors: Story = {
  * Step 1: ユーザー名チェック中
  */
 export const Step1Checking: Story = {
+  name: '手順1・確認中',
   args: {
     isOpen: true,
     defaultUserName: 'checking_name',
@@ -66,6 +69,7 @@ export const Step1Checking: Story = {
  * Step 1: ユーザー名使用可能
  */
 export const Step1Available: Story = {
+  name: '手順1・使える',
   args: {
     isOpen: true,
     defaultUserName: 'unique_name',
@@ -79,6 +83,7 @@ export const Step1Available: Story = {
  * Step 1: ユーザー名使用済み
  */
 export const Step1Taken: Story = {
+  name: '手順1・使用済み',
   args: {
     isOpen: true,
     defaultUserName: 'existing_user',
@@ -92,6 +97,7 @@ export const Step1Taken: Story = {
  * Step 2: 追加情報入力
  */
 export const Step2Default: Story = {
+  name: '手順2',
   args: {
     isOpen: true,
     initialStep: 2,
@@ -105,6 +111,7 @@ export const Step2Default: Story = {
  * Step 2: 入力済み状態
  */
 export const Step2Filled: Story = {
+  name: '手順2・入力済み',
   args: {
     isOpen: true,
     initialStep: 2,
@@ -121,6 +128,7 @@ export const Step2Filled: Story = {
  * 送信中状態
  */
 export const Submitting: Story = {
+  name: '送信中',
   args: {
     isOpen: true,
     initialStep: 2,
@@ -135,6 +143,7 @@ export const Submitting: Story = {
  * 登録完了画面
  */
 export const Completion: Story = {
+  name: '登録完了',
   args: {
     isOpen: true,
     initialStep: 3,
@@ -148,6 +157,7 @@ export const Completion: Story = {
  * 閉じた状態
  */
 export const Closed: Story = {
+  name: '閉じた状態',
   args: {
     isOpen: false,
   },

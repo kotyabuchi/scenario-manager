@@ -19,9 +19,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 export const WithCounts: Story = {
+  name: '件数つき',
   args: {
     counts: { all: 6, scheduled: 3, adjusting: 2, recruiting: 1 },
   },

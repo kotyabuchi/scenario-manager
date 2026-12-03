@@ -58,9 +58,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** 操作するとすぐ URL（検索条件）へ反映する。確定ボタンは無い */
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 export const WithActiveFilters: Story = {
+  name: '条件あり',
   parameters: {
     searchParams:
       '?systems=coc7,emo&tags=closed,horror&minPlayer=3&maxPlayer=5&minPlaytime=4&maxPlaytime=8',
@@ -69,6 +70,7 @@ export const WithActiveFilters: Story = {
 
 /** ログイン中は個人の分類を件数付きで選べる */
 export const WithCategoryCounts: Story = {
+  name: '分類の件数つき',
   args: {
     categoryCounts: { all: 128, fav: 12, played: 34, unplayed: 94 },
   },
@@ -76,6 +78,7 @@ export const WithCategoryCounts: Story = {
 
 /** 未ログイン時は「すべて」だけ件数を表示する */
 export const LoggedOutCategories: Story = {
+  name: '未ログインの分類',
   args: {
     categoryCounts: {
       all: 128,
@@ -88,5 +91,6 @@ export const LoggedOutCategories: Story = {
 
 /** システム・タグが少ない（「他N件を表示」が出ない）、タグなし */
 export const FewOptions: Story = {
+  name: '選択肢が少ない',
   args: { systems: systems.slice(0, 3), tags: [] },
 };

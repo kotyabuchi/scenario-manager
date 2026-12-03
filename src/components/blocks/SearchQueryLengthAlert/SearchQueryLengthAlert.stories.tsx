@@ -3,7 +3,7 @@ import { SearchQueryLengthAlert } from './SearchQueryLengthAlert';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Components/SearchQueryLengthAlert',
+  title: 'Blocks/SearchQueryLengthAlert',
   component: SearchQueryLengthAlert,
   args: { failureId: 1 },
 } satisfies Meta<typeof SearchQueryLengthAlert>;

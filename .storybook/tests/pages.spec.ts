@@ -151,6 +151,12 @@ for (const viewport of [
     const tocButton = detail.getByRole('button', { name: '目次', exact: true });
     const tocNavigation = detail.getByRole('navigation', { name: '目次' });
     await expect(tocButton.or(tocNavigation)).toBeVisible();
+    // ドロワーはモーダルで、開くと背景の詳細が読み上げの対象外になるので、
+    // スクロール位置は開く前に読んでおく。
+    const pageTop = await page.evaluate(() => window.scrollY);
+    const detailTop = await detailViewport.evaluate(
+      (element) => element.scrollTop,
+    );
     const useDrawer = await tocButton.isVisible();
     if (useDrawer) await tocButton.click();
     const toc = useDrawer
@@ -158,10 +164,6 @@ for (const viewport of [
       : tocNavigation;
     const timeline = toc.getByRole('link', { name: 'タイムライン' });
     await expect(timeline).toBeVisible();
-    const pageTop = await page.evaluate(() => window.scrollY);
-    const detailTop = await detailViewport.evaluate(
-      (element) => element.scrollTop,
-    );
     await timeline.click();
     if (useDrawer) await expect(toc).toBeHidden();
 
@@ -235,7 +237,9 @@ for (const viewport of [
   }
 }
 
-test('スマホのセッション詳細では参加申請ボタンが下部ナビより上に収まる', async ({
+// 操作は画面下の固定フッターではなく本文のカードにあるので、
+// スクロールしたときに下部ナビに隠れずに押せることを確かめる。
+test('スマホのセッション詳細では参加申請ボタンが下部ナビに隠れずに押せる', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -247,6 +251,9 @@ test('スマホのセッション詳細では参加申請ボタンが下部ナ�
   const bottomNav = page.getByRole('navigation', {
     name: 'モバイルナビゲーション',
   });
+  await apply.evaluate((element) =>
+    element.scrollIntoView({ block: 'center' }),
+  );
   await expect(apply).toBeInViewport({ ratio: 1 });
   const [applyBox, navBox] = await Promise.all([
     apply.boundingBox(),
@@ -256,6 +263,13 @@ test('スマホのセッション詳細では参加申請ボタンが下部ナ�
     throw new Error('参加申請ボタンまたは下部ナビが表示されていません');
   }
   expect(applyBox.y + applyBox.height).toBeLessThanOrEqual(navBox.y);
+  expect(
+    await apply.evaluate((element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      const hit = document.elementFromPoint(x + width / 2, y + height / 2);
+      return element.contains(hit);
+    }),
+  ).toBe(true);
 });
 
 test('ゲストは実認証を開始せずログイン案内を開ける', async ({ page }) => {
@@ -307,17 +321,29 @@ test('ホームのページStoryはホームナビを選択中として表示す
   ).toHaveAttribute('aria-current', 'page');
 });
 
-test('フィードバックのゲストStoryは共有ナビも未ログインになる', async ({
+test('フィードバック詳細の見出しはモックの文字の大きさで表示する', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
-  await openPageStory(page, 'pages-feedback-詳細--as-guest');
+  await openPageStory(page, 'pages-feedback-詳細--as-user');
   const title = page.getByRole('heading', { level: 1 });
   await expect(title).toHaveCSS('font-size', '32px');
   await expect(title).toHaveCSS('font-weight', '700');
   const comments = page.getByRole('heading', { level: 2, name: 'コメント' });
   await expect(comments).toHaveCSS('font-size', '20px');
   await expect(comments).toHaveCSS('font-weight', '600');
+});
+
+// 詳細は未ログインだとログイン案内になるため、ゲストの確認は一覧の Story で行う。
+test('フィードバックのゲストStoryは共有ナビも未ログインになる', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await openPageStory(page, 'pages-feedback-一覧--guest');
+  // 未ログインの一覧は開いた時点でログインの案内を出すので、閉じてから共有ナビを見る。
+  const prompt = page.getByRole('dialog', { name: 'ログイン / 新規登録' });
+  await prompt.getByRole('button', { name: 'あとで', exact: true }).click();
+  await expect(prompt).toBeHidden();
   const menu = page.getByRole('complementary', {
     name: 'メインナビゲーション',
   });
@@ -378,7 +404,7 @@ for (const viewport of [
   { width: 1920, height: 1080 },
   { width: 390, height: 844 },
 ]) {
-  test(`セッション一覧はサンプルの見出し・作成導線・独立セクション面を保つ ${viewport.width}px`, async ({
+  test(`セッション一覧はサンプルの見出し・作成導線・面で囲まない区画を保つ ${viewport.width}px`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
@@ -412,13 +438,17 @@ for (const viewport of [
     const unscheduled = page.locator(
       'section[aria-labelledby="unscheduled-title"]',
     );
+    // モックどおり、区画は面で囲まず見出しとカードの並びだけで区切る。
     for (const section of [scheduled, unscheduled]) {
+      await expect(section.getByRole('heading', { level: 2 })).toBeVisible();
       const surface = await section.evaluate((element) => ({
-        radius: Number.parseFloat(getComputedStyle(element).borderRadius),
+        background: getComputedStyle(element).backgroundColor,
         shadow: getComputedStyle(element).boxShadow,
       }));
-      expect(surface.radius).toBeGreaterThanOrEqual(12);
-      expect(surface.shadow).not.toBe('none');
+      expect(surface).toEqual({
+        background: 'rgba(0, 0, 0, 0)',
+        shadow: 'none',
+      });
     }
     const cards = scheduled.getByRole('article');
     await expect(cards).toHaveCount(2);

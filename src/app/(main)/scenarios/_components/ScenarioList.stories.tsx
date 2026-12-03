@@ -116,6 +116,7 @@ type Story = StoryObj<typeof meta>;
  * 現行カードの一覧
  */
 export const Current: Story = {
+  name: '現行',
   render: () => (
     <ScenarioList scenarios={scenarios} listHref={SCENARIO_LIST_PATH} />
   ),
@@ -125,6 +126,7 @@ export const Current: Story = {
  * Alt カードの一覧
  */
 export const Alt: Story = {
+  name: '別案',
   render: () => (
     <div className={styles.scenarioListContainer}>
       {scenarios.map((scenario, i) => (
@@ -142,6 +144,7 @@ export const Alt: Story = {
  * 現行 vs Alt を縦に並べて比較
  */
 export const Comparison: Story = {
+  name: '比較',
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 40 }}>
       <section>

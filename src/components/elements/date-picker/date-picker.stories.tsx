@@ -7,7 +7,7 @@ import { Grid, VStack } from '@/styled-system/jsx';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta: Meta<typeof DatePicker> = {
-  title: 'UI/DatePicker',
+  title: 'Elements/DatePicker',
   component: DatePicker,
   tags: ['autodocs'],
   argTypes: {
@@ -41,6 +41,7 @@ type Story = StoryObj<typeof DatePicker>;
  * デフォルト
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     placeholder: '日付を選択',
   },
@@ -50,6 +51,7 @@ export const Default: Story = {
  * 初期値あり
  */
 export const WithValue: Story = {
+  name: '値あり',
   render: () => {
     const [value, setValue] = useState([parseDate('2024-06-15')]);
     return (
@@ -66,6 +68,7 @@ export const WithValue: Story = {
  * 範囲選択
  */
 export const RangeSelection: Story = {
+  name: '範囲選択',
   render: () => {
     const [value, setValue] = useState([
       parseDate('2024-06-01'),
@@ -86,6 +89,7 @@ export const RangeSelection: Story = {
  * 複数日選択
  */
 export const MultipleSelection: Story = {
+  name: '複数選択',
   render: () => {
     const [value, setValue] = useState([
       parseDate('2024-06-01'),
@@ -107,6 +111,7 @@ export const MultipleSelection: Story = {
  * 最小・最大日付制限
  */
 export const WithMinMax: Story = {
+  name: '最小・最大つき',
   args: {
     placeholder: '予約可能日を選択',
     min: parseDate('2024-06-01'),
@@ -118,6 +123,7 @@ export const WithMinMax: Story = {
  * 無効状態
  */
 export const Disabled: Story = {
+  name: '無効',
   args: {
     placeholder: '選択できません',
     disabled: true,
@@ -128,6 +134,7 @@ export const Disabled: Story = {
  * 英語ロケール
  */
 export const EnglishLocale: Story = {
+  name: '英語表示',
   args: {
     placeholder: 'Select date',
     locale: 'en-US',
@@ -138,6 +145,7 @@ export const EnglishLocale: Story = {
  * セッション開催日選択
  */
 export const SessionDate: Story = {
+  name: '開催日',
   render: () => {
     const today = new Date();
     const todayString = today.toISOString().split('T')[0] ?? '';
@@ -155,6 +163,7 @@ export const SessionDate: Story = {
 };
 
 export const SizesAndVariants: Story = {
+  name: 'サイズとバリエーション',
   render: () => (
     <Grid columns={{ base: 1, md: 2 }} gap="3">
       {(['ring', 'field'] as const).map((focusStyle) => (

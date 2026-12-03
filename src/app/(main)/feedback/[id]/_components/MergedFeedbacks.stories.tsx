@@ -12,4 +12,4 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const MultiplePosts: Story = {};
+export const MultiplePosts: Story = { name: '複数の投稿' };

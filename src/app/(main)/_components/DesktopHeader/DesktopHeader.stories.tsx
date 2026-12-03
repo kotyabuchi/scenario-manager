@@ -25,7 +25,7 @@ const withAuth =
 
 // PC（lg以上）専用。背景の上に直接置かれる見た目を確認する
 const meta = {
-  title: 'Components/Layouts/DesktopHeader',
+  title: 'Layouts/DesktopHeader',
   component: DesktopHeader,
   parameters: {
     layout: 'padded',
@@ -47,11 +47,13 @@ type Story = StoryObj<typeof meta>;
 
 /** ログイン済み。右上にユーザーメニューのアバター。 */
 export const SignedIn: Story = {
+  name: 'ログイン済み',
   decorators: [withAuth(mockUser)],
 };
 
 /** ユーザーメニューを開いた状態。 */
 export const UserMenuOpen: Story = {
+  name: 'ユーザーメニューを開いた状態',
   decorators: [withAuth(mockUser)],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -67,11 +69,13 @@ export const UserMenuOpen: Story = {
 
 /** 未ログイン。同じ位置にログインボタン。 */
 export const Guest: Story = {
+  name: '未ログイン',
   decorators: [withAuth(null)],
 };
 
 /** プロフィール設定の区分名。 */
 export const ProfileSettings: Story = {
+  name: 'プロフィール設定',
   decorators: [withAuth(mockUser)],
   parameters: {
     nextjs: { appDirectory: true, navigation: { pathname: '/profile' } },
@@ -80,6 +84,7 @@ export const ProfileSettings: Story = {
 
 /** シナリオ登録の入口から既存のダイアログを開く。 */
 export const ScenarioRegisterOpen: Story = {
+  name: 'シナリオ登録を開いた状態',
   decorators: [withAuth(mockUser)],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -95,6 +100,7 @@ export const ScenarioRegisterOpen: Story = {
 
 /** フィードバック詳細にも投稿の入口を表示する。 */
 export const FeedbackDetail: Story = {
+  name: 'フィードバック詳細',
   decorators: [withAuth(mockUser)],
   parameters: {
     nextjs: {
@@ -106,6 +112,7 @@ export const FeedbackDetail: Story = {
 
 /** セッションの区分名を表示する入力画面。 */
 export const ScheduleSubmit: Story = {
+  name: 'スケジュールの提出',
   decorators: [withAuth(mockUser)],
   parameters: {
     nextjs: {

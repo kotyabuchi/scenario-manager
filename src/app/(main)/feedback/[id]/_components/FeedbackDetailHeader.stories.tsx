@@ -16,6 +16,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
-export const Moderator: Story = { args: { isModerator: true } };
+export const Moderator: Story = { name: '運営', args: { isModerator: true } };

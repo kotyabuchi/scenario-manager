@@ -29,10 +29,11 @@ const meta = {
 } satisfies Meta<typeof SessionActions>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const Phase: Story = {};
+export const Phase: Story = { name: '段階' };
 
 /** GMが募集の締め切り確認を開いた状態。 */
 export const CloseRecruiting: Story = {
+  name: '募集の締め切り',
   play: async ({ canvasElement, userEvent }) => {
     await userEvent.click(
       within(canvasElement).getByRole('button', { name: '募集を締め切る' }),
@@ -50,6 +51,7 @@ export const CloseRecruiting: Story = {
 
 /** 募集中のセッションで、ログイン済みの閲覧者が参加申請を開く。 */
 export const ParticipationRequest: Story = {
+  name: '参加申請',
   args: {
     placement: 'card',
     userRole: 'guest',

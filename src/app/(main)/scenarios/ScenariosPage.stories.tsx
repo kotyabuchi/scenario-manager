@@ -18,7 +18,8 @@ const ScenariosPagePreview = ({
   items?: ScenarioWithRelations[];
   isLoading?: boolean;
 }) => {
-  const listProps = useScenarioListFixture(items, false);
+  // 実際の画面は20件ずつ読み込むので、続きがある状態（「もっと見る」あり）で見せる
+  const listProps = useScenarioListFixture(items, true);
   return (
     <ScenarioShell
       list={
@@ -52,16 +53,18 @@ const meta = {
 } satisfies Meta<typeof ScenariosPagePreview>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 /** 条件を指定済み（チェック・スライダーの復元と「フィルターをクリア」） */
 export const WithActiveFilters: Story = {
+  name: '条件あり',
   parameters: {
     searchParams: '?systems=coc7,coc6&minPlayer=2&maxPlayer=4',
   },
 };
-export const Empty: Story = { args: { items: [] } };
-export const Loading: Story = { args: { isLoading: true } };
+export const Empty: Story = { name: '空', args: { items: [] } };
+export const Loading: Story = { name: '読み込み中', args: { isLoading: true } };
 /** スマホ幅: 絞り込みは見出し行の「絞り込み」ボタンからシートで開く */
 export const Mobile: Story = {
+  name: 'スマホ',
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };

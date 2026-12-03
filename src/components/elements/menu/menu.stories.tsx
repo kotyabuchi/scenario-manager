@@ -15,7 +15,7 @@ import { Menu } from './menu';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'UI/Menu',
+  title: 'Elements/Menu',
   component: Menu.Root,
   tags: ['autodocs'],
   argTypes: {
@@ -32,6 +32,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Basic: Story = {
+  name: '基本',
   args: {
     size: 'md',
   },
@@ -68,6 +69,7 @@ export const Basic: Story = {
 };
 
 export const WithGroups: Story = {
+  name: 'グループあり',
   args: {
     size: 'md',
   },
@@ -111,6 +113,7 @@ export const WithGroups: Story = {
 };
 
 export const WithDisabledItems: Story = {
+  name: '無効な項目あり',
   args: {
     size: 'md',
   },
@@ -142,6 +145,7 @@ export const WithDisabledItems: Story = {
 };
 
 export const SmallSize: Story = {
+  name: '小',
   args: {
     size: 'sm',
   },
@@ -170,6 +174,7 @@ export const SmallSize: Story = {
 };
 
 export const LargeSize: Story = {
+  name: '大',
   args: {
     size: 'lg',
   },

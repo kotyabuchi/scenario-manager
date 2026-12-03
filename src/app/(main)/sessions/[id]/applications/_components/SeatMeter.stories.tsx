@@ -11,8 +11,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
-export const Full: Story = { args: { occupied: 4 } };
+export const Full: Story = { name: '満席', args: { occupied: 4 } };
 
-export const Unlimited: Story = { args: { max: 0 } };
+export const Unlimited: Story = { name: '上限なし', args: { max: 0 } };

@@ -27,6 +27,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+  name: '既定',
   render: function Render(args) {
     const [blocks, setBlocks] = useState(args.timeBlocks);
     return (
@@ -42,6 +43,6 @@ export const Default: Story = {
   },
 };
 
-export const Empty: Story = { args: { timeBlocks: [] } };
+export const Empty: Story = { name: '空', args: { timeBlocks: [] } };
 
 export const Pending: Story = { name: '保存中', args: { isPending: true } };

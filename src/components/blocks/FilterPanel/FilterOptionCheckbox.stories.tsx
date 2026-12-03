@@ -5,7 +5,7 @@ import { FilterOptionCheckbox } from './FilterOptionCheckbox';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Components/FilterPanel/FilterOptionCheckbox',
+  title: 'Blocks/FilterOptionCheckbox',
   component: FilterOptionCheckbox,
   args: { name: 'グロ', state: 'none', onChange: fn() },
 } satisfies Meta<typeof FilterOptionCheckbox>;
@@ -13,6 +13,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Unspecified: Story = {};
-export const Included: Story = { args: { state: 'include' } };
-export const Excluded: Story = { args: { state: 'exclude' } };
+export const Unspecified: Story = { name: '指定なし' };
+export const Included: Story = { name: '指定あり', args: { state: 'include' } };
+export const Excluded: Story = { name: '除外', args: { state: 'exclude' } };

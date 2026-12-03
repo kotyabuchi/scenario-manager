@@ -63,6 +63,7 @@ const mockParticipants = [
  * managerロール、確定したキーパー・プレイヤーと空き枠
  */
 export const Default: Story = {
+  name: '既定',
   args: {
     participants: mockParticipants,
     userRole: 'manager',
@@ -78,6 +79,7 @@ export const Default: Story = {
  * participantロールで表示（申請管理ボタンなし）
  */
 export const AsParticipant: Story = {
+  name: '参加者',
   args: {
     participants: mockParticipants,
     userRole: 'participant',
@@ -93,6 +95,7 @@ export const AsParticipant: Story = {
  * 参加者が0件の空状態
  */
 export const Empty: Story = {
+  name: '空',
   args: {
     participants: [],
     userRole: 'manager',
@@ -105,5 +108,6 @@ export const Empty: Story = {
 };
 
 export const Guest: Story = {
+  name: '未ログイン',
   args: { ...Default.args, userRole: 'guest', currentUserId: null },
 };

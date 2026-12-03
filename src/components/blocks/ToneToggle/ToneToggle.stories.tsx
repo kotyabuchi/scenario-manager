@@ -11,4 +11,4 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** 押すと Storybook のプレビュー全体の配色も切り替わる */
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };

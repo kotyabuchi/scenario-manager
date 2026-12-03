@@ -6,7 +6,7 @@ import { calendar_storyContainer } from './styles';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Components/ScheduleCalendar',
+  title: 'Blocks/ScheduleCalendar',
   component: ScheduleCalendar,
   tags: ['autodocs'],
   parameters: {
@@ -26,6 +26,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+  name: '既定',
   args: {
     selectedDates: [new Date(2026, 11, 6)],
     onSelect: () => {},

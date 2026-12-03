@@ -37,9 +37,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<SidebarStoryProps>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 export const Completed: Story = {
+  name: '完了',
   args: {
     defaultValues: {
       ...filledSessionValues,

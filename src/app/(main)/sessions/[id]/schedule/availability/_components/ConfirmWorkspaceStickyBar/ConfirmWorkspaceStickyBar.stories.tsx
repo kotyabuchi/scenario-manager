@@ -33,7 +33,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 export const BelowMinimum: Story = {
   name: '最低時間未達',
@@ -41,6 +41,7 @@ export const BelowMinimum: Story = {
 };
 
 export const Empty: Story = {
+  name: '空',
   args: { timeBlocks: [], primaryDisabled: true },
 };
 

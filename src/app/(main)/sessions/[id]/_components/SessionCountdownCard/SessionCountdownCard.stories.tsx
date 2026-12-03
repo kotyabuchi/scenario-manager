@@ -23,7 +23,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Upcoming: Story = {};
-export const Today: Story = { args: { today: '2026-12-06' } };
-export const Undecided: Story = { args: { schedule: null } };
-export const AsParticipant: Story = { args: { userRole: 'participant' } };
+export const Upcoming: Story = { name: '予定' };
+export const Today: Story = { name: '当日', args: { today: '2026-12-06' } };
+export const Undecided: Story = { name: '未定', args: { schedule: null } };
+export const AsParticipant: Story = {
+  name: '参加者',
+  args: { userRole: 'participant' },
+};

@@ -33,9 +33,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { name: '既定' };
 
 export const Today: Story = {
+  name: '当日',
   args: {
     today: '2026-03-15',
     todayLabel: '3月15日（日）',
@@ -44,6 +45,7 @@ export const Today: Story = {
 };
 
 export const Past: Story = {
+  name: '過去',
   args: {
     today: '2026-03-16',
     todayLabel: '3月16日（月）',
@@ -52,5 +54,6 @@ export const Past: Story = {
 };
 
 export const NoSession: Story = {
+  name: 'セッションなし',
   args: { nextSession: null },
 };

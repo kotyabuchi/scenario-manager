@@ -5,7 +5,7 @@ import { SkeletonStatus } from '@/components/elements/skeleton';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Components/PageHeader/Loading',
+  title: 'Blocks/PageHeaderSkeleton',
   component: PageHeaderSkeleton,
   decorators: [
     (Story) => (
@@ -19,8 +19,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Compact: Story = {};
+export const Compact: Story = { name: '最小' };
 
 export const Stacked: Story = {
+  name: '縦に並べる',
   args: { withBackLabel: true, withDescription: true },
 };

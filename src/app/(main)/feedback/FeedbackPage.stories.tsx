@@ -56,10 +56,10 @@ export const WithActiveFilters: Story = {
   name: '条件あり',
   parameters: { searchParams: '?category=FEATURE&mine=true&sort=newest' },
 };
-export const Empty: Story = EmptyContent;
-export const FirstUse: Story = FirstUseContent;
-export const Loading: Story = LoadingContent;
-export const Failed: Story = FailedContent;
+export const Empty: Story = { ...EmptyContent, name: '空' };
+export const FirstUse: Story = { ...FirstUseContent, name: '初めての利用' };
+export const Loading: Story = { ...LoadingContent, name: '読み込み中' };
+export const Failed: Story = { ...FailedContent, name: '取得失敗' };
 export const Mobile: Story = {
   name: 'スマホ',
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
