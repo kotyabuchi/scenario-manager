@@ -1,9 +1,9 @@
 import { notFound } from 'next/navigation';
 import { isNil } from 'ramda';
 
-import { UserProfileSummary } from './_components/UserProfileSummary';
+import { UserDetailContent } from './_components/UserDetailContent';
 import { getUserById } from './adapter';
-import * as styles from './styles';
+import { getUserViewModel } from './viewModel';
 
 import type { Metadata } from 'next';
 import type { UserProfilePageProps } from './interface';
@@ -30,26 +30,9 @@ export default async function UserProfilePage({
   params,
 }: UserProfilePageProps) {
   const { id } = await params;
-  const result = await getUserById(id);
-  if (!result.success || isNil(result.data)) {
-    notFound();
-  }
+  const result = await getUserViewModel(id);
+  if (!result.success) throw result.error;
+  if (isNil(result.data)) notFound();
 
-  const { nickname, userName, bio } = result.data;
-
-  return (
-    <div className={styles.container}>
-      <h1 className={styles.title}>{nickname}のプロフィール</h1>
-
-      <div className={styles.content}>
-        <section className={styles.section}>
-          <UserProfileSummary
-            nickname={nickname}
-            userName={userName}
-            bio={bio}
-          />
-        </section>
-      </div>
-    </div>
-  );
+  return <UserDetailContent viewModel={result.data} />;
 }

@@ -3,7 +3,7 @@ import { RecruitmentCardSkeleton } from './RecruitmentCardSkeleton';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Pages/Recruitments/一覧/Components/RecruitmentCardSkeleton',
+  title: 'Components/RecruitmentCard/Skeleton',
   component: RecruitmentCardSkeleton,
 } satisfies Meta<typeof RecruitmentCardSkeleton>;
 

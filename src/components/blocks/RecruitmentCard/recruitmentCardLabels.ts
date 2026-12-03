@@ -2,7 +2,7 @@ import { isNil } from 'ramda';
 
 import { toSessionSchedule } from '@/lib/sessionSchedule';
 
-import type { PublicSession } from '../../../sessions/interface';
+import type { PublicSession } from '@/app/(main)/sessions/interface';
 
 /** 空き状況と、空席がある場合に添える定員を返す。 */
 export const formatSeatLabel = (

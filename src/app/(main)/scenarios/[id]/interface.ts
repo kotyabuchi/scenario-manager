@@ -75,13 +75,6 @@ type ScenarioDetailPageData = {
 };
 
 // コンポーネントProps
-type ReviewCardProps = {
-  review: ReviewWithUser;
-  isOwner: boolean;
-  onHide?: (reviewId: string) => void;
-  onEdit?: (reviewId: string) => void;
-};
-
 type ReviewListProps = {
   reviews: ReviewWithUser[];
   currentUserId?: string;
@@ -119,7 +112,6 @@ export type {
   ReviewSortOption,
   ReviewFilterOption,
   ScenarioDetailPageData,
-  ReviewCardProps,
   ReviewListProps,
   SessionCardProps,
   VideoCardProps,

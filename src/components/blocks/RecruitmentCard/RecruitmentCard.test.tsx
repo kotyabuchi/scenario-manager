@@ -1,9 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { createPublicSession } from '../../../sessions/__mocks__/sessionMocks';
 import { RecruitmentCard } from './RecruitmentCard';
 import { formatSeatLabel, getRecruitmentDate } from './recruitmentCardLabels';
+
+import { createPublicSession } from '@/app/(main)/sessions/__mocks__/sessionMocks';
 
 const session = createPublicSession({
   sessionName: '月蝕の灯台守 新規PL募集',
@@ -101,6 +102,7 @@ describe('募集カードの描画', () => {
     const detailHref = `/sessions/${session.gameSessionId}` as const;
     render(
       <RecruitmentCard
+        headingLevel={3}
         session={{
           ...session,
           sessionPhase: 'PREPARATION',
@@ -115,6 +117,9 @@ describe('募集カードの描画', () => {
     expect(screen.getByText('初心者歓迎')).toBeInTheDocument();
     expect(screen.getByText('満席')).toBeInTheDocument();
     expect(screen.queryByText('/ 4人')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 3, name: session.sessionName }),
+    ).toBeInTheDocument();
     const link = screen.getByRole('link', { name: session.sessionName });
     expect(link).toHaveAttribute('href', detailHref);
   });

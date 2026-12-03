@@ -1,18 +1,20 @@
 import { PageStoryFrame } from '../../../../../.storybook/components/PageStoryFrame';
+import { ownUserViewModel } from './__mocks__/userDetail';
 import UserProfileLoading from './loading';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Pages/Users/プロフィール/Components/Loading',
+  title: 'Pages/Users/詳細/Components/Loading',
   component: UserProfileLoading,
   parameters: {
     layout: 'fullscreen',
     nextjs: {
       appDirectory: true,
-      navigation: { pathname: '/users/01HKEEPER00000000000000001' },
+      navigation: { pathname: `/users/${ownUserViewModel.user.userId}` },
     },
   },
+  globals: { viewport: { value: 'desktop1920', isRotated: false } },
   decorators: [
     (Story) => (
       <PageStoryFrame>

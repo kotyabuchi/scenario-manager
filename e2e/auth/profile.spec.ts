@@ -35,8 +35,15 @@ test.describe('プロフィール設定', () => {
   });
 
   test('公開プロフィールに遷移できる', async ({ page }) => {
+    const nickname = await profilePage.nicknameInput.inputValue();
     await profilePage.publicProfileLink.click();
     await expect(page).toHaveURL(/\/users\//);
+    await expect(
+      page.getByRole('heading', { name: nickname, level: 1, exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: 'プロフィールを編集' }),
+    ).toHaveAttribute('href', '/profile');
   });
 
   test('アクセシビリティ違反がない', async ({ page }) => {

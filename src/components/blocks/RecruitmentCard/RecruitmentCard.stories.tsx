@@ -1,5 +1,6 @@
-import { createPublicSession } from '../../../sessions/__mocks__/sessionMocks';
 import { RecruitmentCard } from './RecruitmentCard';
+
+import { createPublicSession } from '@/app/(main)/sessions/__mocks__/sessionMocks';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -14,7 +15,7 @@ const href = `/recruitments/${session.gameSessionId}` as const;
 const Card = RecruitmentCard<typeof href>;
 
 const meta = {
-  title: 'Pages/Recruitments/一覧/Components/RecruitmentCard',
+  title: 'Components/RecruitmentCard',
   component: Card,
   tags: ['autodocs'],
   args: { session, href },

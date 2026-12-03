@@ -14,18 +14,21 @@ import { ParticipantTypes } from '@/db/enum';
 import { formatPlaytime } from '@/lib/formatters';
 
 import type { Route } from 'next';
-import type { PublicSession } from '../../../sessions/interface';
+import type { PublicSession } from '@/app/(main)/sessions/interface';
 
 type RecruitmentCardProps<T extends string = string> = {
   session: PublicSession;
   href: Route<T>;
+  headingLevel?: 2 | 3;
 };
 
 /** 開催日と参加条件を一覧で確認できる募集カード。 */
 export const RecruitmentCard = <T extends string>({
   session,
   href,
+  headingLevel = 2,
 }: RecruitmentCardProps<T>) => {
+  const Heading = headingLevel === 3 ? 'h3' : 'h2';
   const date = getRecruitmentDate(
     session.scheduleTimeBlocks,
     session.scheduleDate,
@@ -55,11 +58,11 @@ export const RecruitmentCard = <T extends string>({
               phase={session.sessionPhase}
             />
           </div>
-          <h2 className={styles.card_title}>
+          <Heading className={styles.card_title}>
             <Link<T> href={href} prefetch={false} className={styles.card_link}>
               {session.sessionName || session.scenarioName}
             </Link>
-          </h2>
+          </Heading>
           {session.sessionDescription ? (
             <p className={styles.card_description}>
               {session.sessionDescription}

@@ -3,10 +3,10 @@ import {
   browse_resultHeader,
   browse_results,
 } from './RecruitmentBrowse/styles';
-import { RecruitmentCardSkeleton } from './RecruitmentCard';
 import { RecruitmentCompactRowSkeleton } from './RecruitmentCompactList/RecruitmentCompactRowSkeleton';
 import { compactList_rows } from './RecruitmentCompactList/styles';
 
+import { RecruitmentCardSkeleton } from '@/components/blocks/RecruitmentCard';
 import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
 
 const CARD_COUNT = 4;

@@ -13,6 +13,8 @@ export const toggleGroup = defineSlotRecipe({
       alignItems: 'center',
       justifyContent: 'center',
       px: '2.5',
+      // 外枠の幅が中身で決まる場所でも、項目の文字を折り返さない
+      whiteSpace: 'nowrap',
       fontSize: 'xs',
       fontWeight: 'semibold',
       cursor: 'pointer',
@@ -80,5 +82,18 @@ export const toggleGroup = defineSlotRecipe({
         },
       },
     },
+    /** 項目の幅。equal は同じ幅にそろえ、hug は文字の幅に合わせる。 */
+    itemWidth: {
+      equal: {},
+      hug: {
+        item: {
+          flexGrow: '0',
+          flexBasis: 'auto',
+          minW: 'auto',
+          px: '3.5',
+        },
+      },
+    },
   },
+  defaultVariants: { itemWidth: 'equal' },
 });
