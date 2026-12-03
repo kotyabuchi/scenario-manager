@@ -221,3 +221,9 @@ export const Failed: Story = {
   },
 };
 export const Guest: Story = { parameters: { isGuest: true } };
+
+const mobile = { viewport: { value: 'smartphone390', isRotated: false } };
+export const MobileEmpty: Story = { ...Empty, globals: mobile };
+export const MobileLoading: Story = { ...Loading, globals: mobile };
+export const MobileFailed: Story = { ...Failed, globals: mobile };
+export const MobileGuest: Story = { ...Guest, globals: mobile };

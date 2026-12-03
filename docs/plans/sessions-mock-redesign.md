@@ -270,7 +270,7 @@
 ## Batch S11: 仕上げ
 
 - ページ全体の Story（`Pages/Sessions/一覧`・`詳細`・`作成`、PC とスマホ、主催者・参加者・ゲスト・空・読み込み中・エラー）を揃える。1366px と 1920px で目視する。
-- [ ] `pnpm build` / E2E 全体 / コミット（`test(sessions): セッションの3画面の Story と E2E を仕上げる`）
+- [x] `pnpm build` / E2E 全体 / コミット（`test(sessions): セッションの3画面の Story と E2E を仕上げる`）
 
 ---
 

@@ -9,6 +9,7 @@ import { scenarioFixture } from './_components/ScenarioSelectSection/fixtures';
 import { SessionFormContainer } from './_components/SessionFormContainer';
 import { createSessionAction } from './actions';
 
+import { LoginRequired } from '@/components/blocks/AuthPrompt';
 import { err } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
@@ -27,8 +28,8 @@ const meta = {
   },
   globals: { viewport: { value: 'desktop1920', isRotated: false } },
   decorators: [
-    (Story) => (
-      <PageStoryFrame>
+    (Story, { parameters }) => (
+      <PageStoryFrame {...(parameters.isGuest === true ? { user: null } : {})}>
         <Story />
       </PageStoryFrame>
     ),
@@ -104,5 +105,22 @@ export const Failed: Story = {
 export const MobileFailed: Story = {
   ...Failed,
   name: '送信エラー（スマホ）',
+  globals: mobile,
+};
+
+export const Guest: Story = {
+  name: '未ログイン',
+  parameters: { isGuest: true },
+  render: () => (
+    <LoginRequired
+      title="新規セッション"
+      message="セッションを作成するにはログインが必要です"
+    />
+  ),
+};
+
+export const MobileGuest: Story = {
+  ...Guest,
+  name: '未ログイン（スマホ）',
   globals: mobile,
 };

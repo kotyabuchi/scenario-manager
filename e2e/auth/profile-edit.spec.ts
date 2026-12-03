@@ -34,22 +34,32 @@ test.describe('プロフィール編集', () => {
       await profilePage.userNameInput.fill('e2e_test_user');
     }
 
-    // 表示名を一時変更して送信
+    // 送信の応答を待つ。成功のメッセージは前の送信の分が残ることがあるため、文言だけでは区別できない。
+    const submitAndWait = async () => {
+      await Promise.all([
+        page.waitForResponse(
+          (response) =>
+            response.request().method() === 'POST' &&
+            new URL(response.url()).pathname === '/profile',
+        ),
+        profilePage.submitButton.click(),
+      ]);
+    };
+
     const tempNickname = `${originalNickname}_E2E`;
-    await profilePage.nicknameInput.clear();
-    await profilePage.nicknameInput.fill(tempNickname);
-    await profilePage.submitButton.click();
-
-    // 成功メッセージの確認
-    await expect(page.getByText('プロフィールを更新しました')).toBeVisible();
-
-    // 元の表示名に復元（ユーザーIDは有効な値のまま維持）
-    await profilePage.nicknameInput.clear();
-    await profilePage.nicknameInput.fill(originalNickname);
-    await profilePage.submitButton.click();
-
-    // 復元の成功も確認
-    await expect(page.getByText('プロフィールを更新しました')).toBeVisible();
+    try {
+      // 表示名を一時変更して送信
+      await profilePage.nicknameInput.clear();
+      await profilePage.nicknameInput.fill(tempNickname);
+      await submitAndWait();
+      await expect(page.getByText('プロフィールを更新しました')).toBeVisible();
+    } finally {
+      // 失敗しても共有の DB に変更を残さないよう、元の表示名に必ず戻す（ユーザーIDは有効な値のまま）。
+      await profilePage.nicknameInput.clear();
+      await profilePage.nicknameInput.fill(originalNickname);
+      await submitAndWait();
+    }
+    await expect(profilePage.nicknameInput).toHaveValue(originalNickname);
   });
 
   test('ユーザーIDを空にするとバリデーションエラーになり更新できない', async ({

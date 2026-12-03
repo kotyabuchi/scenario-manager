@@ -35,14 +35,12 @@ test.describe('プロフィール設定', () => {
   });
 
   test('公開プロフィールに遷移できる', async ({ page }) => {
-    // 入力欄の初期値はハイドレーション後に入るため、入るまで待ってから読む。
-    await expect(profilePage.nicknameInput).not.toHaveValue('');
-    const nickname = await profilePage.nicknameInput.inputValue();
+    // 表示名は別のファイルのテストが書き換えるため比べず、自分のページに着いたことを確かめる。
+    const href = await profilePage.publicProfileLink.getAttribute('href');
+    expect(href).toMatch(/^\/users\//);
     await profilePage.publicProfileLink.click();
-    await expect(page).toHaveURL(/\/users\//);
-    await expect(
-      page.getByRole('heading', { name: nickname, level: 1, exact: true }),
-    ).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
     await expect(
       page.getByRole('link', { name: 'プロフィールを編集' }),
     ).toHaveAttribute('href', '/profile');

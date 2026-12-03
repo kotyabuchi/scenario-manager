@@ -1,4 +1,7 @@
 'use client';
+
+import { RouteError } from '@/components/blocks/RouteError';
+
 export default function ErrorPage({
   reset,
 }: {
@@ -6,11 +9,6 @@ export default function ErrorPage({
   reset: () => void;
 }) {
   return (
-    <div role="alert">
-      <p>セッションの取得に失敗しました</p>
-      <button type="button" onClick={reset}>
-        再試行
-      </button>
-    </div>
+    <RouteError message="セッションの取得に失敗しました" onRetry={reset} />
   );
 }

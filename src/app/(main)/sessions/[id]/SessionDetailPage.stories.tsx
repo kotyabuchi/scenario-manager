@@ -1,4 +1,4 @@
-import { expect, within } from '@storybook/test';
+import { expect, fn, within } from '@storybook/test';
 import { isNil } from 'ramda';
 
 import { pageStoryUser } from '../../../../../.storybook/components/PageStoryFrame';
@@ -8,6 +8,7 @@ import historyMeta from '../_components/HistoryTab/HistoryTab.stories';
 import { LoginPrompt } from '../_components/LoginPrompt';
 import { SessionPagePanel } from '../_components/SessionPagePanel';
 import { SessionsBrowse } from '../_components/SessionsBrowse';
+import ErrorPage from '../error';
 import sessionsMeta from '../SessionsPage.stories';
 import { SessionDetailContent } from './_components/SessionDetailContent';
 import {
@@ -169,3 +170,12 @@ export const MobileInProgress: Story = {
 };
 export const MobileCompleted: Story = { ...Completed, globals: Mobile.globals };
 export const MobileCancelled: Story = { ...Cancelled, globals: Mobile.globals };
+export const Failed: Story = {
+  render: () => (
+    <ErrorPage
+      error={new Error('セッションの取得に失敗しました')}
+      reset={fn()}
+    />
+  ),
+};
+export const MobileFailed: Story = { ...Failed, globals: Mobile.globals };
