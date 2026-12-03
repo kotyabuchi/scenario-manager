@@ -55,7 +55,7 @@ test.describe('フィードバック一覧', () => {
     const dialog = feedbackPage.postDialog;
     await dialog.getByRole('button', { name: '送信する' }).click();
     await expect(dialog.getByText('タイトルを入力してください')).toBeVisible();
-    await expect(dialog.getByText('内容を入力してください')).toBeVisible();
+    await expect(dialog.getByText('詳細を入力してください')).toBeVisible();
   });
 
   test('フィードバック件数が表示される', async () => {

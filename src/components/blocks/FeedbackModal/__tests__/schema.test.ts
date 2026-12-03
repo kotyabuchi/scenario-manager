@@ -166,7 +166,7 @@ describe('feedbackFormSchema', () => {
       });
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0]?.message).toBe('内容を入力してください');
+        expect(result.error.issues[0]?.message).toBe('詳細を入力してください');
       }
     });
 
@@ -180,7 +180,7 @@ describe('feedbackFormSchema', () => {
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.error.issues[0]?.message).toBe(
-          '内容は2000文字以内で入力してください',
+          '詳細は2000文字以内で入力してください',
         );
       }
     });

@@ -9,7 +9,7 @@ import { isNil } from 'ramda';
 import { ModalCloseButton } from './ModalCloseButton';
 import * as styles from './styles';
 
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, ReactNode, RefObject } from 'react';
 
 type ModalProps = Pick<
   ComponentProps<typeof Dialog.Root>,
@@ -28,6 +28,8 @@ type ModalProps = Pick<
   initialFocus?: 'field' | 'close' | (() => HTMLElement | null);
   description?: ReactNode;
   alert?: string | null;
+  /** 開いたあとに状態が変わり、閉じるボタンへフォーカスを移したいときに使う。 */
+  closeButtonRef?: RefObject<HTMLButtonElement | null>;
 };
 
 const FIELD_SELECTOR =
@@ -51,6 +53,7 @@ export const Modal = ({
   initialFocus = 'field',
   description,
   alert,
+  closeButtonRef,
 }: ModalProps) => {
   const contentRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -99,7 +102,12 @@ export const Modal = ({
               <Dialog.Title className={styles.title}>{title}</Dialog.Title>
               {showCloseButton ? (
                 <Dialog.CloseTrigger asChild>
-                  <ModalCloseButton ref={closeRef} />
+                  <ModalCloseButton
+                    ref={(node) => {
+                      closeRef.current = node;
+                      if (closeButtonRef) closeButtonRef.current = node;
+                    }}
+                  />
                 </Dialog.CloseTrigger>
               ) : null}
             </header>

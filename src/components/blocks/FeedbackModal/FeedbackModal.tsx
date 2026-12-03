@@ -13,11 +13,14 @@ import { RadioGroup } from '@ark-ui/react/radio-group';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   ArrowRight,
+  Bug,
   ChatCircle,
   Check,
+  Clock,
+  CursorClick,
+  Info,
   Lightbulb,
-  Monitor,
-  Warning,
+  PaperPlaneTilt,
 } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 import { isNil } from 'ramda';
@@ -42,24 +45,26 @@ import type { ReactNode } from 'react';
 
 const CATEGORY_FIELDS = {
   [FeedbackCategories.BUG.value]: {
-    Icon: Warning,
-    title: 'どんなことが起きましたか？',
-    description: '詳しく教えていただけると助かります',
+    Icon: Bug,
+    title: '例: 募集一覧でシステムを2つ選ぶと、1件も出なくなる',
+    description:
+      '例: スマホで募集一覧を開き、システムで「クトゥルフ神話TRPG」と「エモクロアTRPG」を選ぶと、何も出なくなりました。',
   },
   [FeedbackCategories.FEATURE.value]: {
     Icon: Lightbulb,
-    title: 'どんな機能があると嬉しいですか？',
-    description: 'どんな場面で使いたいか教えてください',
+    title: '例: スマホで募集を絞り込みたい',
+    description:
+      '例: 外出先で、遊べるシステムと曜日に合う募集だけを探したいです。',
   },
   [FeedbackCategories.UI_UX.value]: {
-    Icon: Monitor,
-    title: 'どこが使いづらいと感じましたか？',
-    description: '改善のアイデアがあれば教えてください',
+    Icon: CursorClick,
+    title: '例: 日程を確定するボタンが見つけにくい',
+    description: '例: 候補を選んだあと、どこを押せば確定できるのか迷いました。',
   },
   [FeedbackCategories.OTHER.value]: {
     Icon: ChatCircle,
-    title: 'どんなことでもお気軽にどうぞ',
-    description: '自由にお書きください',
+    title: '例: 友だちに紹介するページがほしい',
+    description: '例: 気になったこと・思いついたことを自由に書いてください。',
   },
 };
 
@@ -96,7 +101,9 @@ export const FeedbackModal = ({
   const [serverError, setServerError] = useState<string | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isRateLimited, setIsRateLimited] = useState(false);
-  const successCloseRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const showRateLimit = isRateLimited && !isEditMode && !isSubmitted;
+  const showStatus = isSubmitted || showRateLimit;
 
   useEffect(() => {
     if (!open || isEditMode) return;
@@ -120,16 +127,16 @@ export const FeedbackModal = ({
   // 親が毎回新しい関数を渡しても、閉じるタイマーを張り直さないようにする
   const closeAfterEdit = useEffectEvent(() => onOpenChange({ open: false }));
 
-  // 完了の表示に切り替わったら閉じるボタンにフォーカスを移す。編集の完了だけは2秒後に自動で閉じる
   useEffect(() => {
-    if (!open || !isSubmitted) return;
+    if (!open || !showStatus) return;
 
-    successCloseRef.current?.focus();
-    if (!isEditMode) return;
+    // 開いた後に状態が変わるので、見出しの閉じるボタンにフォーカスを移す。
+    closeButtonRef.current?.focus();
 
+    if (!isSubmitted || !isEditMode) return;
     const timer = setTimeout(closeAfterEdit, 2000);
     return () => clearTimeout(timer);
-  }, [open, isSubmitted, isEditMode]);
+  }, [open, showStatus, isSubmitted, isEditMode]);
 
   const {
     register,
@@ -199,24 +206,47 @@ export const FeedbackModal = ({
     setIsRateLimited(false);
   };
 
-  const showRateLimit = isRateLimited && !isEditMode && !isSubmitted;
-  const footer =
-    isSubmitted || showRateLimit ? null : (
-      <>
-        <ModalDismissButton disabled={isPending} onClick={handleClose}>
-          キャンセル
-        </ModalDismissButton>
-        <Button
-          type="submit"
-          status="primary"
-          loading={isPending}
-          loadingText={isEditMode ? '更新中...' : '送信中...'}
-          form={formId}
-        >
-          {isEditMode ? '更新する' : '送信する'}
-        </Button>
-      </>
-    );
+  const statusClassName = isSubmitted
+    ? styles.successMessage
+    : showRateLimit
+      ? styles.rateLimitMessage
+      : styles.emptyStatus;
+  const feedbackLink = (
+    <Link
+      href="/feedback"
+      className={styles.feedbackLink}
+      aria-disabled={isPending || undefined}
+      onNavigate={(event) => {
+        if (isPending) {
+          event.preventDefault();
+          return;
+        }
+        handleClose();
+      }}
+    >
+      みんなのフィードバックを見る <ArrowRight size={14} aria-hidden />
+    </Link>
+  );
+  const footer = showStatus ? null : (
+    <>
+      <ModalDismissButton disabled={isPending} onClick={handleClose}>
+        キャンセル
+      </ModalDismissButton>
+      <Button
+        type="submit"
+        status="primary"
+        size="md"
+        loading={isPending}
+        loadingText={isEditMode ? '更新中...' : '送信中...'}
+        prefix={
+          isEditMode ? undefined : <PaperPlaneTilt size={16} aria-hidden />
+        }
+        form={formId}
+      >
+        {isEditMode ? '更新する' : '送信する'}
+      </Button>
+    </>
+  );
 
   return (
     <Modal
@@ -228,18 +258,22 @@ export const FeedbackModal = ({
       title={isEditMode ? 'フィードバックを編集' : 'フィードバックを送る'}
       trigger={trigger}
       footer={footer}
+      initialFocus={showStatus ? 'close' : 'field'}
+      closeButtonRef={closeButtonRef}
+      alert={showStatus ? null : serverError}
+      closeOnEscape={!isPending}
       mobileSheet
     >
-      {isSubmitted ? (
-        <div className={styles.completion}>
-          <output className={styles.successMessage}>
-            <span className={styles.successIcon} aria-hidden="true">
-              <Check size={24} weight="bold" />
+      <output className={statusClassName}>
+        {isSubmitted ? (
+          <>
+            <span className={styles.successIcon} aria-hidden>
+              <Check size={18} weight="bold" />
             </span>
             {isEditMode ? (
               <strong>フィードバックを更新しました。</strong>
             ) : (
-              <>
+              <span className={styles.successDetails}>
                 <strong>
                   ご意見・ご要望をお送りいただきありがとうございます。
                 </strong>
@@ -247,44 +281,29 @@ export const FeedbackModal = ({
                   より良いサービス作りに役立てさせていただきます。
                   対応の状況は、投稿の詳細ページで確認できます。
                 </span>
-              </>
+              </span>
             )}
-          </output>
-          <Button
-            type="button"
-            variant="ghost"
-            status="secondary"
-            ref={successCloseRef}
-            onClick={handleClose}
-          >
-            閉じる
-          </Button>
-        </div>
-      ) : showRateLimit ? (
-        <output className={styles.rateLimitMessage}>
-          <span>1日のフィードバック投稿上限（10件）に達しました。</span>
-          <span>明日またお試しください。</span>
-          <Link
-            href="/feedback"
-            className={styles.feedbackLink}
-            onClick={handleClose}
-          >
-            みんなのフィードバックを見る <ArrowRight size={14} aria-hidden />
-          </Link>
-        </output>
-      ) : (
+          </>
+        ) : showRateLimit ? (
+          <>
+            <span className={styles.rateLimitIcon} aria-hidden>
+              <Clock size={26} />
+            </span>
+            <strong className={styles.rateLimitTitle}>
+              1日のフィードバック投稿上限（10件）に達しました。
+            </strong>
+            <span>明日またお試しください。</span>
+            {feedbackLink}
+          </>
+        ) : null}
+      </output>
+      {!showStatus && (
         <form
           id={formId}
           onSubmit={handleSubmit(onSubmit)}
           className={styles.form}
           noValidate
         >
-          {!isNil(serverError) && (
-            <div role="alert" className={styles.serverError}>
-              {serverError}
-            </div>
-          )}
-
           <div>
             <RadioGroup.Root
               aria-label="種類"
@@ -325,6 +344,7 @@ export const FeedbackModal = ({
             id={titleId}
             label="タイトル"
             required
+            requiredText="必須"
             error={errors.title}
           >
             <Input
@@ -341,8 +361,9 @@ export const FeedbackModal = ({
 
           <FormField
             id={descriptionId}
-            label="詳しく"
+            label="詳細"
             required
+            requiredText="必須"
             error={errors.description}
           >
             <Textarea
@@ -356,15 +377,30 @@ export const FeedbackModal = ({
               aria-invalid={!isNil(errors.description)}
               aria-describedby={isEditMode ? undefined : publicationNoticeId}
             />
-            {!isEditMode && (
-              <div className={styles.notices}>
-                <p id={publicationNoticeId}>
-                  送ると「みんなのフィードバック」に公開され、ほかの人も投票やコメントができます
-                </p>
-                <p>現在のページURLやブラウザの情報が自動で送信されます</p>
-              </div>
-            )}
           </FormField>
+
+          {!isEditMode && (
+            <>
+              <p id={publicationNoticeId} className={styles.notice}>
+                送ると「みんなのフィードバック」に公開され、ほかの人も投票やコメントができます
+              </p>
+              <div className={styles.similarFeedback}>
+                <Lightbulb
+                  size={16}
+                  className={styles.noticeIcon}
+                  aria-hidden
+                />
+                <span className={styles.similarFeedbackPrompt}>
+                  似た声がないか覗いてみませんか？
+                </span>
+                {feedbackLink}
+              </div>
+              <p className={styles.notice}>
+                <Info size={14} className={styles.noticeIcon} aria-hidden />
+                現在のページURLやブラウザの情報が自動で送信されます
+              </p>
+            </>
+          )}
         </form>
       )}
     </Modal>

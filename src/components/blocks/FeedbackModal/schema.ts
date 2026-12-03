@@ -20,8 +20,8 @@ export const feedbackFormSchema = z.object({
     .max(100, 'タイトルは100文字以内で入力してください'),
   description: z
     .string()
-    .min(1, '内容を入力してください')
-    .max(2000, '内容は2000文字以内で入力してください'),
+    .min(1, '詳細を入力してください')
+    .max(2000, '詳細は2000文字以内で入力してください'),
 });
 
 export type FeedbackFormValues = z.infer<typeof feedbackFormSchema>;

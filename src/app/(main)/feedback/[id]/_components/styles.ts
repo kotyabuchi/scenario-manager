@@ -150,9 +150,3 @@ export const actionSection = css({
   flexWrap: 'wrap',
   gap: '2',
 });
-
-export const deleteConfirm_message = css({
-  fontSize: 'sm',
-  color: 'text.body',
-  lineHeight: 'relaxed',
-});

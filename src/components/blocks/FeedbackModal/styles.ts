@@ -3,7 +3,7 @@ import { css } from '@/styled-system/css';
 export const form = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '5',
+  gap: '4.5',
 });
 
 export const categoryGrid = css({
@@ -22,7 +22,7 @@ export const categoryTile = css({
   alignItems: 'center',
   justifyContent: 'center',
   gap: '1.5',
-  minH: '16',
+  minH: '18',
   py: '2',
   borderRadius: '2xl',
   borderWidth: 'hairline',
@@ -30,7 +30,7 @@ export const categoryTile = css({
   borderColor: 'transparent',
   bg: 'bg.subtle',
   color: 'text.body',
-  fontSize: 'sm',
+  fontSize: 'xs-plus',
   fontWeight: 'semibold',
   textAlign: 'center',
   cursor: 'pointer',
@@ -51,35 +51,48 @@ export const categoryTile = css({
   },
 });
 
-export const notices = css({
-  display: 'grid',
-  gap: '1',
+export const notice = css({
+  display: 'flex',
+  alignItems: 'flex-start',
+  gap: '1.5',
   fontSize: 'xs',
   color: 'text.secondary',
 });
 
-export const serverError = css({
-  bg: 'error.subtleHover',
-  color: 'error.text',
-  p: '3',
-  borderRadius: 'lg',
-  fontSize: 'sm',
+export const noticeIcon = css({
+  flexShrink: 0,
 });
 
-export const completion = css({
+export const similarFeedback = css({
   display: 'flex',
-  flexDirection: 'column',
+  flexWrap: 'wrap',
   alignItems: 'center',
-  gap: '4',
-  py: '3',
-  textAlign: 'center',
+  gap: '2.5',
+  fontSize: 'xs-plus',
+  color: 'text.body',
+});
+
+export const similarFeedbackPrompt = css({
+  flexGrow: 1,
+});
+
+export const emptyStatus = css({
+  srOnly: true,
 });
 
 export const successMessage = css({
   display: 'flex',
-  flexDirection: 'column',
   alignItems: 'center',
-  gap: '3',
+  gap: '2.5',
+  pt: '2',
+  pb: '1',
+  fontSize: 'sm-plus',
+  color: 'text.success',
+});
+
+export const successDetails = css({
+  display: 'grid',
+  gap: '1',
   fontSize: 'sm',
   color: 'text.body',
 });
@@ -87,26 +100,56 @@ export const successMessage = css({
 export const successIcon = css({
   display: 'grid',
   placeItems: 'center',
-  w: '14',
-  h: '14',
-  borderRadius: '2xl',
-  bg: 'bg.success',
+  flexShrink: 0,
+  w: '8',
+  h: '8',
+  borderRadius: 'full',
+  bg: 'primary.subtle',
   color: 'text.success',
 });
 
 export const rateLimitMessage = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '1',
+  alignItems: 'center',
+  gap: '2.5',
+  px: '2',
+  pt: '5',
+  pb: '1',
   fontSize: 'sm',
-  color: 'text.secondary',
+  textAlign: 'center',
+  color: 'text.body',
+});
+
+export const rateLimitIcon = css({
+  display: 'grid',
+  placeItems: 'center',
+  w: '14',
+  h: '14',
+  borderRadius: 'full',
+  bg: 'warning.subtle',
+  color: 'warning.text',
+});
+
+export const rateLimitTitle = css({
+  fontSize: 'md',
+  fontWeight: 'semibold',
+  color: 'text.title',
 });
 
 export const feedbackLink = css({
   display: 'inline-flex',
   alignItems: 'center',
-  alignSelf: 'flex-start',
   gap: '1',
   color: 'primary.text',
+  fontWeight: 'semibold',
   textDecoration: 'underline',
+  _disabled: {
+    cursor: 'not-allowed',
+    color: 'text.secondary',
+  },
+  _focusVisible: {
+    outline: 'focusRing',
+    outlineOffset: '1',
+  },
 });
