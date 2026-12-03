@@ -1,3 +1,4 @@
+import { createScenarioSystem } from '../../__mocks__/sessionMocks';
 import {
   cancelledSession,
   completedSession,
@@ -19,6 +20,22 @@ import type { TimelineEvent } from '../../interface';
 const meta = {
   title: 'Pages/Sessions/詳細/Components/SessionDetailContent',
   component: SessionDetailContent,
+  // 実際の画面は viewModel がシステムの一覧を返し、シナリオを選び直すときの絞り込みに使う
+  args: {
+    systems: [
+      createScenarioSystem(),
+      createScenarioSystem({
+        systemId: '01HSYSTEM00000000000000002',
+        name: 'エモクロアTRPG',
+        color: 'oklch(0.674 0.103 330)',
+      }),
+      createScenarioSystem({
+        systemId: '01HSYSTEM00000000000000003',
+        name: 'ソード・ワールド2.5',
+        color: 'oklch(0.674 0.103 30)',
+      }),
+    ],
+  },
   decorators: [
     (Story) => (
       <AuthPromptProvider>

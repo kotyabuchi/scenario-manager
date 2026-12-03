@@ -1,10 +1,6 @@
-import { expect, fn, mocked, waitFor, within } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
 
-import { searchScenariosForSessionAction } from '../../actions';
-import { scenarioFixture } from './fixtures';
 import { ScenarioSearchModal } from './ScenarioSearchModal';
-
-import { ok } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -30,11 +26,6 @@ type Story = StoryObj<typeof meta>;
  */
 export const Default: Story = {
   name: '既定',
-  beforeEach: () => {
-    mocked(searchScenariosForSessionAction).mockResolvedValue(
-      ok([scenarioFixture]),
-    );
-  },
   args: {
     open: true,
     systems: [

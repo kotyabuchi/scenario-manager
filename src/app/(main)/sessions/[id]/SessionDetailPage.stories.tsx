@@ -11,7 +11,7 @@ import { SessionsBrowse } from '../_components/SessionsBrowse';
 import ErrorPage from '../error';
 import sessionsMeta from '../SessionsPage.stories';
 import { SessionDetailContent } from './_components/SessionDetailContent';
-import {
+import contentMeta, {
   Cancelled as CancelledContent,
   Completed as CompletedContent,
   Default as DefaultContent,
@@ -39,7 +39,7 @@ const meta = {
       navigation: { pathname: `/sessions/${SESSION_ID}` },
     },
   },
-  args: DefaultContent.args,
+  args: { ...contentMeta.args, ...DefaultContent.args },
   render: (args) => (
     <SessionDetailContent
       {...args}

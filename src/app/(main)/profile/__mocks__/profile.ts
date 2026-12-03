@@ -3,7 +3,7 @@ import type { ProfileSettings } from '../_components/ProfileSettings';
 
 export const profileSettingsArgs = {
   userId: '01HKEEPER00000000000000001',
-  avatar: null,
+  avatar: '/storybook/avatar-haruka.jpg',
   initialValues: {
     nickname: 'あかね',
     userName: 'akane_trpg',

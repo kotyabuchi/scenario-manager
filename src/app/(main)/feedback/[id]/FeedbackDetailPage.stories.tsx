@@ -27,7 +27,7 @@ const meta = {
     },
   },
   args: {
-    feedback: { ...mockFeedbackDetail, statusHistory: [], mergedFeedbacks: [] },
+    feedback: { ...mockFeedbackDetail, mergedFeedbacks: [] },
     isAuthor: false,
     isModerator: false,
     isLoggedIn: true,
@@ -41,7 +41,7 @@ const meta = {
           userId: feedbackViewerId,
           discordId: '100000000',
           nickname: args.isModerator ? '運営' : 'GM太郎',
-          avatar: null,
+          avatar: '/storybook/avatar-haruka.jpg',
           role: args.isModerator ? 'MODERATOR' : 'MEMBER',
         }}
         list={
@@ -86,13 +86,6 @@ export const AsAuthor: Story = {
 };
 
 export const AsUser: Story = { name: '他の人' };
-
-export const PlannedWithHistory: Story = {
-  name: '対応予定（履歴あり）',
-  args: {
-    feedback: { ...mockFeedbackDetail, mergedFeedbacks: [] },
-  },
-};
 
 export const WontFix: Story = {
   name: '対応しない',

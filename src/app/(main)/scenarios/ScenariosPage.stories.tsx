@@ -18,7 +18,8 @@ const ScenariosPagePreview = ({
   items?: ScenarioWithRelations[];
   isLoading?: boolean;
 }) => {
-  const listProps = useScenarioListFixture(items, false);
+  // 実際の画面は20件ずつ読み込むので、続きがある状態（「もっと見る」あり）で見せる
+  const listProps = useScenarioListFixture(items, true);
   return (
     <ScenarioShell
       list={

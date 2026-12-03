@@ -162,6 +162,7 @@ export const mockNewScenarios: ScenarioCardData[] = [
   {
     ...baseScenario,
     scenarioId: 'scenario-new-1',
+    scenarioImageUrl: '/storybook/scenario-umibe.jpg',
     name: '蒼い回廊の果てに',
     description:
       '目を覚ますと、そこは見知らぬ青い回廊だった。記憶を辿りながら脱出を目指す。',
@@ -200,6 +201,7 @@ export const mockNewScenarios: ScenarioCardData[] = [
   {
     ...baseScenario,
     scenarioId: 'scenario-new-3',
+    scenarioImageUrl: '/storybook/scenario-umibe.jpg',
     name: '最果ての灯台にて',
     description: '嵐の夜、灯台守から届いた一通の手紙。その謎を解き明かせ。',
     minPlayer: 2,

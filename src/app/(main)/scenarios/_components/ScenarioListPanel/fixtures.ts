@@ -137,6 +137,7 @@ export const scenarios = [
   }),
   createScenario({
     scenarioId: 'scenario-rain',
+    scenarioImageUrl: '/storybook/scenario-umibe.jpg',
     name: '雨上がりに君と',
     createdAt: '2026-07-04T00:00:00.000Z',
   }),
@@ -147,6 +148,7 @@ export const scenarios = [
   }),
   createScenario({
     scenarioId: 'scenario-end',
+    scenarioImageUrl: '/storybook/scenario-umibe.jpg',
     name: '終末にさよなら',
     createdAt: '2026-07-06T00:00:00.000Z',
   }),

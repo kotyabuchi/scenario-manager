@@ -23,6 +23,11 @@ const SESSION_ID = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
 const CURRENT_USER_ID = '01HPLAYER00000000000000001';
 const HOST_USER_ID = '01HKEEPER00000000000000001';
 const sessionHref = resolveSessionDetailReturnTo(undefined, SESSION_ID);
+// 実際の画面はユーザーの画像を足して返す（adapter.ts）。一部は画像なしの代わりの絵で見せる
+const memberImages = new Map([
+  [CURRENT_USER_ID, '/storybook/avatar-ren.jpg'],
+  [HOST_USER_ID, '/storybook/avatar-haruka.jpg'],
+]);
 
 // ストーリーを閲覧する時点より先の日付を使う。
 const firstDay = new Date(new Date().getFullYear() + 1, 2, 1);
@@ -122,7 +127,10 @@ const buildWorkspaceData = (
         ),
       ),
       currentUserId: CURRENT_USER_ID,
-    }),
+    }).map((member) => ({
+      ...member,
+      image: memberImages.get(member.userId) ?? null,
+    })),
     myAvailabilityTimeBlocks,
     myLastSubmittedAt: hasSubmitted ? submittedAt : null,
     otherUserAvailabilityTimeBlocks,

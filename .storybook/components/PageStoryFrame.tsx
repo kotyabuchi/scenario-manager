@@ -13,7 +13,7 @@ export const pageStoryUser: AuthUser = {
   userId: '01HKEEPER00000000000000001',
   discordId: '100000000',
   nickname: 'GM太郎',
-  avatar: null,
+  avatar: '/storybook/avatar-haruka.jpg',
   role: 'MEMBER',
 };
 
