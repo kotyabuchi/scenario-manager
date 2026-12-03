@@ -4,7 +4,11 @@ import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
-import { feedbackFormSchema, feedbackTextSchema } from './schema';
+import {
+  feedbackContextSchema,
+  feedbackFormSchema,
+  feedbackTextSchema,
+} from './schema';
 
 import {
   checkFeedbackRateLimit,
@@ -80,8 +84,10 @@ export const createFeedbackAction = async (
 
   const feedbackId = ulid();
   const { category, title, description, screenshot } = parsed.data;
-  const pageUrl = formData.get('pageUrl');
-  const browserInfo = formData.get('browserInfo');
+  const { pageUrl, browserInfo } = feedbackContextSchema.parse({
+    pageUrl: formData.get('pageUrl'),
+    browserInfo: formData.get('browserInfo'),
+  });
   const uploadedKeys: string[] = [];
   let insertSucceeded = false;
 
@@ -100,8 +106,8 @@ export const createFeedbackAction = async (
       category,
       title,
       description,
-      page_url: typeof pageUrl === 'string' ? pageUrl : null,
-      browser_info: typeof browserInfo === 'string' ? browserInfo : null,
+      page_url: pageUrl,
+      browser_info: browserInfo,
       screenshot_url: uploadedKeys[0] ?? null,
     });
 

@@ -2,7 +2,7 @@ import { isNil } from 'ramda';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createFeedbackAction, updateFeedbackAction } from '../actions';
-import { feedbackFormSchema } from '../schema';
+import { feedbackContextSchema, feedbackFormSchema } from '../schema';
 
 import {
   checkFeedbackRateLimit,
@@ -173,6 +173,38 @@ describe('feedbackFormSchema', () => {
         expect(result.data).not.toHaveProperty('browserInfo');
       }
     });
+  });
+});
+
+describe('feedbackContextSchema', () => {
+  it('上限までの文字列はそのまま残す', () => {
+    expect(
+      feedbackContextSchema.parse({
+        pageUrl: `https://example.com/${'a'.repeat(2028)}`,
+        browserInfo: 'b'.repeat(512),
+      }),
+    ).toEqual({
+      pageUrl: `https://example.com/${'a'.repeat(2028)}`,
+      browserInfo: 'b'.repeat(512),
+    });
+  });
+
+  it('上限を超えた分は送信を拒まずに切り詰める', () => {
+    const parsed = feedbackContextSchema.parse({
+      pageUrl: 'u'.repeat(5000),
+      browserInfo: 'b'.repeat(1000),
+    });
+    expect(parsed.pageUrl).toHaveLength(2048);
+    expect(parsed.browserInfo).toHaveLength(512);
+  });
+
+  it('未送信やファイルは null にする', () => {
+    expect(
+      feedbackContextSchema.parse({
+        pageUrl: null,
+        browserInfo: new File(['x'], 'x.txt'),
+      }),
+    ).toEqual({ pageUrl: null, browserInfo: null });
   });
 });
 
