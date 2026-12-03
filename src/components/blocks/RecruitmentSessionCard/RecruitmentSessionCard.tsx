@@ -9,7 +9,6 @@ import {
   type SessionCardProps,
 } from '@/components/blocks/SessionCard';
 import { Avatar } from '@/components/elements/avatar';
-import { ParticipantTypes } from '@/db/enum';
 import { formatPlaytime } from '@/lib/formatters';
 import { formatSeatLabel, getRecruitmentDate } from '@/lib/recruitmentCard';
 
@@ -34,7 +33,7 @@ export const RecruitmentSessionCard = ({
       ? null
       : formatPlaytime(session.minPlaytime, session.maxPlaytime);
   const seats = formatSeatLabel(session.remainingSeatCount, session.maxPlayer);
-  const keeperName = session.keeperName?.trim();
+  const creatorName = session.creatorName?.trim();
 
   return (
     <SessionCard
@@ -51,21 +50,20 @@ export const RecruitmentSessionCard = ({
       systemColor={session.systemColor}
       phase={session.sessionPhase}
       isBeginnerFriendly={session.isBeginnerFriendly}
+      isKeeperUndecided={session.isKeeperUndecided}
       description={session.sessionDescription}
       meta={
         <>
-          {keeperName ? (
+          {creatorName ? (
             <SessionCardMeta
+              screenReaderLabel="作成者"
               icon={
-                <Avatar size="xs" initial={Array.from(keeperName)[0] ?? ''} />
+                <Avatar size="xs" initial={Array.from(creatorName)[0] ?? ''} />
               }
             >
-              <span>{ParticipantTypes.KEEPER.shortLabel}</span>{' '}
-              <span>{keeperName}</span>
+              {creatorName}
             </SessionCardMeta>
-          ) : (
-            <span>{ParticipantTypes.KEEPER.shortLabel} 未定</span>
-          )}
+          ) : null}
           {duration ? (
             <SessionCardMeta icon={<Clock />}>{duration}</SessionCardMeta>
           ) : null}

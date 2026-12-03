@@ -5,7 +5,7 @@ import { scenarioFixture } from '../_components/ScenarioSelectSection/fixtures';
 import { toRecruitmentPreview } from '../recruitmentPreview';
 
 describe('toRecruitmentPreview', () => {
-  it('フォームと選択シナリオから募集カードの値を作る', () => {
+  it('作成者がGMのときはGM決定済みの募集カードの値を作る', () => {
     const session = toRecruitmentPreview(
       {
         ...filledSessionValues,
@@ -30,7 +30,8 @@ describe('toRecruitmentPreview', () => {
       scenarioName: scenarioFixture.name,
       systemName: scenarioFixture.systemName,
       systemColor: scenarioFixture.systemColor,
-      keeperName: 'あおい',
+      creatorName: 'あおい',
+      isKeeperUndecided: false,
       scheduleDate: '2026-12-06',
       sessionPhase: 'RECRUITING',
       minPlaytime: 240,
@@ -39,6 +40,39 @@ describe('toRecruitmentPreview', () => {
       remainingSeatCount: 1,
       isBeginnerFriendly: true,
     });
+  });
+
+  it('招待した人がGMのときはGMが決まっている', () => {
+    const session = toRecruitmentPreview(
+      {
+        ...filledSessionValues,
+        creatorParticipantType: 'PLAYER',
+        invitedMembers: [{ userId: 'keeper', participantType: 'KEEPER' }],
+      },
+      scenarioFixture,
+      'あおい',
+      'creator',
+    );
+
+    expect(session.isKeeperUndecided).toBe(false);
+  });
+
+  it('作成者も招待した人もGMでなければGM未定として扱う', () => {
+    const session = toRecruitmentPreview(
+      {
+        ...filledSessionValues,
+        creatorParticipantType: 'PLAYER',
+        invitedMembers: [
+          { userId: 'creator', participantType: 'KEEPER' },
+          { userId: 'player', participantType: 'PLAYER' },
+        ],
+      },
+      scenarioFixture,
+      'あおい',
+      'creator',
+    );
+
+    expect(session.isKeeperUndecided).toBe(true);
   });
 
   it('日程未定・シナリオ未選択・追加募集0人を扱う', () => {
@@ -62,7 +96,8 @@ describe('toRecruitmentPreview', () => {
       scenarioName: '',
       systemName: '',
       systemColor: null,
-      keeperName: '',
+      creatorName: '',
+      isKeeperUndecided: true,
       scheduleDate: null,
       minPlaytime: null,
       maxPlaytime: null,

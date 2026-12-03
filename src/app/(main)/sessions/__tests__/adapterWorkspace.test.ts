@@ -233,6 +233,52 @@ describe('セッション一覧の取得契約', () => {
     expect(calls).toEqual([]);
   });
 
+  it('募集のGMは確定済みのKEEPER参加者から判定する', async () => {
+    data.game_sessions = [
+      {
+        ...session('confirmed', 'RECRUITING', '2026-11-01'),
+        keeper_id: null,
+      },
+      session('pending', 'RECRUITING', '2026-11-02'),
+      session('withdrawn', 'RECRUITING', '2026-11-03'),
+    ];
+    data.session_participants = [
+      participant('confirmed', 'KEEPER'),
+      participant('pending', 'KEEPER', 'PENDING'),
+      participant('pending'),
+      participant('withdrawn', 'KEEPER', 'WITHDRAWN'),
+    ];
+
+    const result = await searchPublicSessions({});
+
+    expect(result).toMatchObject({
+      success: true,
+      data: {
+        sessions: [
+          { gameSessionId: 'confirmed', isKeeperUndecided: false },
+          { gameSessionId: 'pending', isKeeperUndecided: true },
+          { gameSessionId: 'withdrawn', isKeeperUndecided: true },
+        ],
+      },
+    });
+    const keeperQueries = calls.filter(
+      ({ table, filters }) =>
+        table === 'session_participants' &&
+        filters.some(
+          ([op, column, value]) =>
+            op === 'eq' && column === 'participant_type' && value === 'KEEPER',
+        ),
+    );
+    expect(keeperQueries).toMatchObject([
+      {
+        filters: expect.arrayContaining([
+          ['in', 'session_id', ['confirmed', 'pending', 'withdrawn']],
+          ['eq', 'participant_status', 'CONFIRMED'],
+        ]),
+      },
+    ]);
+  });
+
   it('カードの人数と所要時間を変換し、行動の材料を表示ページだけ一括取得する', async () => {
     const hosted = {
       ...session('hosted', 'RECRUITING', '2026-11-02', true),
@@ -730,7 +776,7 @@ describe('セッション一覧の取得契約', () => {
     );
   });
 
-  it('クエリ失敗は空一覧として扱わず、公開一覧に私有列を含めない', async () => {
+  it('クエリ失敗を空一覧として扱わず、公開結果から内部の列を除く', async () => {
     data.game_sessions = [session('host', 'RECRUITING', '2026-11-01', true)];
     failTable = 'session_participants';
     const failed = await getUpcomingSessions('viewer');
@@ -750,6 +796,6 @@ describe('セッション一覧の取得契約', () => {
         call.selection.includes('max_participant_count'),
     )?.selection;
     expect(selection).not.toContain('gm_memo');
-    expect(selection).not.toContain('created_by_id');
+    expect(selection).toContain('created_by_id');
   });
 });

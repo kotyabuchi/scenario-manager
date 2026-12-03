@@ -38,7 +38,7 @@ type SessionFormProps = {
   errors?: FieldErrors<SessionFormInput>;
   systems: SystemSummary[];
   currentUserId?: string | undefined;
-  keeperName?: string;
+  creatorName?: string;
   initialScenario?: ScenarioSummary;
 };
 
@@ -49,7 +49,7 @@ export const SessionForm = ({
   errors: externalErrors,
   systems,
   currentUserId,
-  keeperName = '',
+  creatorName = '',
   initialScenario,
 }: SessionFormProps) => {
   const formMethod = useForm<SessionFormInput>({
@@ -175,7 +175,7 @@ export const SessionForm = ({
               <SessionSubmitBar isSubmitting={isSubmitting} />
               <SessionRecruitmentPreview
                 scenario={selectedScenario}
-                keeperName={keeperName}
+                creatorName={creatorName}
                 currentUserId={currentUserId}
               />
             </form>

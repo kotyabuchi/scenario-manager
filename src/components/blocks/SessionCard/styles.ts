@@ -51,6 +51,12 @@ export const sessionCard_chips = css({
   fontWeight: 'semibold',
 });
 
+export const sessionCard_statusChips = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '2',
+});
+
 export const sessionCard_system = cx(
   systemTint,
   systemText,

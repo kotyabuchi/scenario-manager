@@ -16,7 +16,7 @@ type SessionFormContainerProps = Pick<
   ComponentProps<typeof SessionForm>,
   | 'systems'
   | 'currentUserId'
-  | 'keeperName'
+  | 'creatorName'
   | 'defaultValues'
   | 'initialScenario'
 >;

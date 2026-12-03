@@ -19,7 +19,7 @@ const meta = {
   args: {
     systems: mockSystems,
     currentUserId: pageStoryUser.userId,
-    keeperName: pageStoryUser.nickname ?? '',
+    creatorName: pageStoryUser.nickname ?? '',
   },
   parameters: {
     layout: 'fullscreen',

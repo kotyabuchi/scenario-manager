@@ -377,7 +377,7 @@ describe('SessionForm', () => {
 
   it('入力したタイトルと自分のニックネームを募集プレビューに表示する', async () => {
     const user = userEvent.setup();
-    render(<Default keeperName="あおい" />);
+    render(<Default creatorName="あおい" />);
 
     await user.type(
       screen.getByRole('textbox', { name: 'セッション名' }),

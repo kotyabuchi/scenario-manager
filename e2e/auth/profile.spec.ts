@@ -35,6 +35,8 @@ test.describe('プロフィール設定', () => {
   });
 
   test('公開プロフィールに遷移できる', async ({ page }) => {
+    // 入力欄の初期値はハイドレーション後に入るため、入るまで待ってから読む。
+    await expect(profilePage.nicknameInput).not.toHaveValue('');
     const nickname = await profilePage.nicknameInput.inputValue();
     await profilePage.publicProfileLink.click();
     await expect(page).toHaveURL(/\/users\//);

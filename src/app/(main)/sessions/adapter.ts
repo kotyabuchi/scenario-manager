@@ -87,10 +87,10 @@ export const searchPublicSessions = async (
     const supabase = await createDbClient();
     const keyword = params.scenarioName;
     const hasKeyword = !isNil(keyword) && keyword.trim() !== '';
-    const { keeperId, systemIds } = params;
+    const { creatorId, systemIds } = params;
     // 主催中の募集には、シナリオ未登録のセッションも含める。
     const scenarioRelation =
-      isNil(keeperId) || (systemIds?.length ?? 0) > 0
+      isNil(creatorId) || (systemIds?.length ?? 0) > 0
         ? 'scenarios!inner'
         : 'scenarios';
 
@@ -101,7 +101,8 @@ export const searchPublicSessions = async (
         game_session_id, session_name, session_phase, scenario_id, created_at,
         session_description, is_beginner_friendly,
         max_participant_count, remaining_seat_count,
-        schedule_date, schedule_phase,
+        schedule_date, schedule_phase, created_by_id,
+        creator:users!game_sessions_created_by_id_fkey(nickname),
         scenario:${scenarioRelation}(
           scenario_id, name, min_playtime, max_playtime,
           scenario_system_id,
@@ -113,9 +114,9 @@ export const searchPublicSessions = async (
       )
       .in('session_phase', targetPhases);
 
-    if (!isNil(keeperId)) {
+    if (!isNil(creatorId)) {
       query = query
-        .eq('keeper_id', keeperId)
+        .eq('created_by_id', creatorId)
         .eq('visibility', SessionVisibilities.PUBLIC.value);
     }
 
@@ -187,7 +188,6 @@ export const searchPublicSessions = async (
 
     const totalCount = count ?? 0;
 
-    // 各セッションのKeeperと参加者数を取得
     const sessionIds = (result ?? []).map((s) => s.game_session_id);
     const {
       data: { user },
@@ -199,46 +199,39 @@ export const searchPublicSessions = async (
         );
     if (!blocksResult.success) return blocksResult;
 
-    // Keeper情報を一括取得
-    const { data: keepers, error: keepersError } = await supabase
-      .from('session_participants')
-      .select('session_id, user_id, user:users(nickname)')
-      .in('session_id', sessionIds)
-      .eq('participant_type', ParticipantTypes.KEEPER.value);
+    const [keepersResult, participantsResult] = await Promise.all([
+      // 作成後のGM参加も反映するため、確定済みの参加者から判定する。
+      supabase
+        .from('session_participants')
+        .select('session_id')
+        .in('session_id', sessionIds)
+        .eq('participant_type', ParticipantTypes.KEEPER.value)
+        .eq('participant_status', ParticipantStatuses.CONFIRMED.value),
+      // カードの人数は定員に含まれる確定済みのGM・PLのみ数える。
+      supabase
+        .from('session_participants')
+        .select('session_id')
+        .in('session_id', sessionIds)
+        .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
+        .in('participant_type', [
+          ParticipantTypes.KEEPER.value,
+          ParticipantTypes.PLAYER.value,
+        ]),
+    ]);
+    if (keepersResult.error) return err(new Error(keepersResult.error.message));
+    if (participantsResult.error)
+      return err(new Error(participantsResult.error.message));
 
-    if (keepersError) return err(new Error(keepersError.message));
-    const keeperMap = new Map(
-      (keepers ?? []).map((k) => [
-        k.session_id,
-        {
-          keeperName: (k.user as Record<string, unknown>)?.nickname as
-            | string
-            | null,
-          keeperUserId: k.user_id,
-        },
-      ]),
+    const keeperSessionIds = new Set(
+      keepersResult.data.map((keeper) => keeper.session_id),
     );
-
-    // カードの人数は定員に含まれる確定済みのGM・PLのみ数える
-    const { data: participants, error: participantsError } = await supabase
-      .from('session_participants')
-      .select('session_id')
-      .in('session_id', sessionIds)
-      .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
-      .in('participant_type', [
-        ParticipantTypes.KEEPER.value,
-        ParticipantTypes.PLAYER.value,
-      ]);
-
-    if (participantsError) return err(new Error(participantsError.message));
     const countMap = new Map<string, number>();
-    for (const p of participants ?? []) {
+    for (const p of participantsResult.data) {
       countMap.set(p.session_id, (countMap.get(p.session_id) ?? 0) + 1);
     }
 
     const sessions: PublicSession[] = (result ?? []).map((session) => {
       const scenario = session.scenario;
-      const keeper = keeperMap.get(session.game_session_id);
 
       return {
         gameSessionId: session.game_session_id,
@@ -254,8 +247,8 @@ export const searchPublicSessions = async (
         scheduleTimeBlocks:
           blocksResult.data.get(session.game_session_id) ?? [],
         schedulePhase: session.schedule_phase ?? null,
-        keeperName: keeper?.keeperName ?? null,
-        keeperUserId: keeper?.keeperUserId ?? null,
+        creatorName: session.creator?.nickname ?? null,
+        isKeeperUndecided: !keeperSessionIds.has(session.game_session_id),
         participantCount:
           session.max_participant_count === 0
             ? (countMap.get(session.game_session_id) ?? 0)

@@ -161,7 +161,7 @@ export const getHostedRecruitments = async (
     let totalCount: number;
     do {
       const result = await searchPublicSessions(
-        { keeperId: userId },
+        { creatorId: userId },
         'date_asc',
         HOSTED_RECRUITMENT_PAGE_SIZE,
         sessions.length,

@@ -49,6 +49,9 @@ describe('募集一覧の取得クエリ', () => {
       created_at: '2026-11-01T00:00:00Z',
       max_participant_count: 4,
       remaining_seat_count: 2,
+      created_by_id: 'creator-1',
+      keeper_id: null,
+      creator: { nickname: 'しおり' },
       scenario: {
         name: '霧に沈む街',
         system: { name: 'クトゥルフ神話TRPG', color: 'oklch(0.674 0.103 245)' },
@@ -78,7 +81,7 @@ describe('募集一覧の取得クエリ', () => {
     return requests;
   };
 
-  it('募集文と初心者歓迎を公開募集の一覧に返す', async () => {
+  it('募集文・作成者・GM未定・初心者歓迎を公開募集の一覧に返す', async () => {
     const requests = mockPublicSearch();
 
     const result = await searchPublicSessions({});
@@ -92,6 +95,8 @@ describe('募集一覧の取得クエリ', () => {
             sessionDescription: '初めての方も参加できます。',
             systemColor: 'oklch(0.674 0.103 245)',
             isBeginnerFriendly: true,
+            creatorName: 'しおり',
+            isKeeperUndecided: true,
           },
         ],
       },
@@ -99,6 +104,11 @@ describe('募集一覧の取得クエリ', () => {
     const query = requests[0]?.searchParams;
     const select = query?.get('select');
     expect(select).toContain('session_description,is_beginner_friendly');
+    expect(select).toContain('created_by_id');
+    expect(select).not.toContain('keeper_id');
+    expect(select).toContain(
+      'creator:users!game_sessions_created_by_id_fkey(nickname)',
+    );
     expect(select).toContain('keyword_scenario:scenarios()');
     expect(select).toContain('system:scenario_systems!inner(name,color)');
     expect(query?.get('keyword_scenario.name')).toBeNull();

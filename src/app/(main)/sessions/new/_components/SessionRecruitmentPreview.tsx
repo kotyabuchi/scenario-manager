@@ -14,13 +14,13 @@ import type { SessionFormInput } from '../schema';
 
 type SessionRecruitmentPreviewProps = {
   scenario: ScenarioSummary | null;
-  keeperName: string;
+  creatorName: string;
   currentUserId?: string | undefined;
 };
 
 export const SessionRecruitmentPreview = ({
   scenario,
-  keeperName,
+  creatorName,
   currentUserId,
 }: SessionRecruitmentPreviewProps) => {
   const { control } = useFormContext<SessionFormInput>();
@@ -63,7 +63,7 @@ export const SessionRecruitmentPreview = ({
       invitedMembers,
     },
     scenario,
-    keeperName,
+    creatorName,
     currentUserId,
   );
   const visibilityNote =

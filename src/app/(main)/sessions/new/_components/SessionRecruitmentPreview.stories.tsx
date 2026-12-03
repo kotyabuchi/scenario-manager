@@ -16,7 +16,7 @@ const meta = {
   title: 'Pages/Sessions/作成/Components/SessionRecruitmentPreview',
   component: SessionRecruitmentPreview,
   parameters: { layout: 'centered' },
-  args: { keeperName: 'あおい', scenario: null },
+  args: { creatorName: 'あおい', scenario: null },
   render: function Render({ defaultValues, ...args }) {
     const methods = useForm<SessionFormInput>({
       defaultValues: {

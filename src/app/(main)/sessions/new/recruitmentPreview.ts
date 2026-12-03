@@ -25,7 +25,7 @@ type RecruitmentPreviewFields = Pick<
 export const toRecruitmentPreview = (
   values: RecruitmentPreviewFields,
   scenario: ScenarioSummary | null,
-  keeperName: string,
+  creatorName: string,
   currentUserId?: string,
 ): RecruitmentCardSession => {
   // 自分を招待した場合は、作成者の参加種別を優先する。
@@ -36,8 +36,9 @@ export const toRecruitmentPreview = (
     ]),
   );
   participants.delete(currentUserId ?? '');
+  const invitedParticipantTypes = [...participants.values()];
   const confirmedCount =
-    [...participants.values()].filter(
+    invitedParticipantTypes.filter(
       (type) => type !== ParticipantTypes.SPECTATOR.value,
     ).length +
     (values.creatorParticipantType === ParticipantTypes.SPECTATOR.value
@@ -60,7 +61,10 @@ export const toRecruitmentPreview = (
     scenarioName: scenario?.name ?? '',
     systemName: scenario?.systemName ?? '',
     systemColor: scenario?.systemColor ?? null,
-    keeperName,
+    creatorName,
+    isKeeperUndecided:
+      values.creatorParticipantType !== ParticipantTypes.KEEPER.value &&
+      !invitedParticipantTypes.includes(ParticipantTypes.KEEPER.value),
     sessionPhase: SessionPhases.RECRUITING.value,
     scheduleDate: schedule?.date ?? null,
     maxPlayer: capacity || null,

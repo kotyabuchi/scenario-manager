@@ -30,5 +30,25 @@ export const Full: Story = {
 };
 
 export const Unscheduled: Story = {
-  args: { session: { ...session, scheduleDate: null, keeperName: null } },
+  args: { session: { ...session, scheduleDate: null } },
+};
+
+export const KeeperUndecided: Story = {
+  name: 'GM未定',
+  args: { session: { ...session, isKeeperUndecided: true } },
+};
+
+export const WithoutScenario: Story = {
+  name: 'シナリオ無し',
+  args: {
+    session: {
+      ...session,
+      sessionName: '週末のセッション',
+      scenarioName: '',
+      systemName: '',
+      systemColor: null,
+      minPlaytime: null,
+      maxPlaytime: null,
+    },
+  },
 };

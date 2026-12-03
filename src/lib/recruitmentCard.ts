@@ -18,7 +18,8 @@ type RecruitmentCardSession = Pick<
     scenarioName: ScenarioRow['name'];
     systemName: ScenarioSystemRow['name'];
     systemColor: ScenarioSystemRow['color'] | null;
-    keeperName: UserRow['nickname'] | null;
+    creatorName: UserRow['nickname'] | null;
+    isKeeperUndecided: boolean;
     sessionPhase: string;
     scheduleTimeBlocks?: Pick<GameScheduleTimeBlockRow, 'startAt' | 'endAt'>[];
     maxPlayer: GameSessionRow['maxParticipantCount'] | null;

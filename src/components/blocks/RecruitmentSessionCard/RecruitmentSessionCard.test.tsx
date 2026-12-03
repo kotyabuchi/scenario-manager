@@ -32,23 +32,48 @@ describe('募集カードの描画', () => {
     expect(screen.getByText(session.systemName)).toBeInTheDocument();
     expect(screen.getByText('募集中')).toBeInTheDocument();
     expect(screen.getByText(session.sessionDescription)).toBeInTheDocument();
-    expect(screen.getByText('GM', { exact: true })).toBeVisible();
-    expect(screen.getByText('しおり', { exact: true })).toBeVisible();
+    expect(screen.queryByText('GM', { exact: true })).not.toBeInTheDocument();
+    expect(screen.queryByText('主催')).not.toBeInTheDocument();
+    expect(screen.queryByText('GM未定')).not.toBeInTheDocument();
+    const creator = screen.getByText('しおり');
+    expect(creator).toBeVisible();
+    expect(creator).toHaveTextContent('作成者 しおり');
+    expect(
+      screen.getByText('作成者').closest('[aria-hidden="true"]'),
+    ).toBeNull();
     expect(screen.getByText('し')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByTestId('avatar')).toHaveAttribute('data-size', 'xs');
     expect(screen.getByText('3〜4時間')).toBeInTheDocument();
     expect(screen.getByText('残り2席')).toBeInTheDocument();
     expect(screen.getByText('/ 4人')).toBeInTheDocument();
     expect(screen.queryByText('初心者歓迎')).not.toBeInTheDocument();
   });
 
-  it('日程とGMが未定で定員の無い募集を表示する', () => {
+  it('GM未定のチップを状態チップの直前に表示する', () => {
+    render(
+      <RecruitmentSessionCard
+        heading="h2"
+        session={{ ...session, isKeeperUndecided: true }}
+      />,
+    );
+
+    const undecidedBadge = screen.getByText('GM未定');
+    expect(undecidedBadge).toBeVisible();
+    const phaseBadge = screen.getByText('募集中');
+    expect(undecidedBadge.compareDocumentPosition(phaseBadge)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(screen.getByText('しおり')).toBeVisible();
+  });
+
+  it('作成者名が空で日程未定・定員なしの募集を表示する', () => {
     render(
       <RecruitmentSessionCard
         heading="h2"
         session={{
           ...session,
           scheduleDate: null,
-          keeperName: null,
+          creatorName: ' ',
           remainingSeatCount: null,
           maxPlayer: null,
         }}
@@ -58,8 +83,30 @@ describe('募集カードの描画', () => {
 
     expect(screen.getByText('未定')).toBeInTheDocument();
     expect(screen.getByText('日程調整')).toBeInTheDocument();
-    expect(screen.getByText('GM 未定')).toBeInTheDocument();
+    expect(screen.queryByTestId('avatar')).not.toBeInTheDocument();
     expect(screen.getByText('定員なし')).toBeInTheDocument();
+  });
+
+  it('シナリオの無い募集はセッション名を表示し、システムのチップを表示しない', () => {
+    render(
+      <RecruitmentSessionCard
+        heading="h2"
+        session={{
+          ...session,
+          scenarioName: '',
+          systemName: '',
+          systemColor: null,
+          minPlaytime: null,
+          maxPlaytime: null,
+        }}
+      />,
+    );
+
+    expect(
+      screen.getByRole('heading', { name: session.sessionName }),
+    ).toBeVisible();
+    expect(screen.queryByText(session.systemName)).not.toBeInTheDocument();
+    expect(screen.queryByText('3〜4時間')).not.toBeInTheDocument();
   });
 
   it('準備中、初心者歓迎、満席を表示する', () => {

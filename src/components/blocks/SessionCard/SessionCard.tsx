@@ -5,8 +5,10 @@ import { isNil } from 'ramda';
 import * as styles from './styles';
 
 import { SessionPhaseBadge } from '@/components/blocks/SessionPhaseBadge';
+import { Badge } from '@/components/elements/badge';
 import { Card } from '@/components/elements/card/card';
 import { DateBlock } from '@/components/elements/DateBlock';
+import { ParticipantTypes } from '@/db/enum';
 import { systemColorStyle } from '@/lib/systemColor';
 import { underlineLabel } from '@/styles/interaction';
 
@@ -25,6 +27,7 @@ type SessionCardProps = {
   systemColor?: string | null | undefined;
   phase: string;
   isBeginnerFriendly?: boolean | undefined;
+  isKeeperUndecided?: boolean | undefined;
   description?: string | null | undefined;
   meta: ReactNode;
   action?: string | undefined;
@@ -45,6 +48,7 @@ export const SessionCard = ({
   systemColor,
   phase,
   isBeginnerFriendly,
+  isKeeperUndecided,
   description,
   meta,
   action,
@@ -77,7 +81,14 @@ export const SessionCard = ({
               </span>
             ) : null}
           </div>
-          <SessionPhaseBadge phase={phase} />
+          <div className={styles.sessionCard_statusChips}>
+            {isKeeperUndecided ? (
+              <Badge size="xs" variant="subtle">
+                {ParticipantTypes.KEEPER.shortLabel}未定
+              </Badge>
+            ) : null}
+            <SessionPhaseBadge phase={phase} />
+          </div>
         </div>
         <Heading className={styles.sessionCard_title}>
           {isNil(href) ? (

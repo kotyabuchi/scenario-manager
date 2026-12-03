@@ -134,7 +134,6 @@ type PublicSession = RecruitmentCardSession & {
   gameSessionId: string;
   scenarioId: string;
   schedulePhase: string | null;
-  keeperUserId: string | null;
   participantCount: number;
   createdAt: string;
 };
@@ -165,7 +164,7 @@ type SessionPhase = Database['public']['Enums']['session_phase'];
 
 // 公開卓検索パラメータ
 type PublicSearchParams = {
-  keeperId?: string;
+  creatorId?: GameSessionRow['createdById'];
   systemIds?: string[];
   phases?: PublicSearchPhase[];
   dateFrom?: Date;

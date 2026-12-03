@@ -41,7 +41,7 @@ export default async function NewSessionPage() {
     <SessionFormContainer
       systems={systems}
       currentUserId={user?.userId}
-      keeperName={user?.nickname?.trim() || user?.userName || ''}
+      creatorName={user?.nickname?.trim() || user?.userName || ''}
     />
   );
 }

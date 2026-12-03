@@ -213,6 +213,8 @@ describe('getHostedRecruitments', () => {
               ...makeSession('recruiting'),
               session_phase: 'RECRUITING',
               session_description: '参加者募集中',
+              created_by_id: userId,
+              creator: { nickname: 'テストユーザー' },
               scenario_id: null,
               scenario: null,
               created_at: '2026-11-01T00:00:00Z',
@@ -235,13 +237,16 @@ describe('getHostedRecruitments', () => {
         {
           gameSessionId: 'recruiting',
           sessionDescription: '参加者募集中',
+          creatorName: 'テストユーザー',
+          isKeeperUndecided: true,
           sessionPhase: 'RECRUITING',
           participantCount: 1,
         },
       ],
     });
     const query = requests[0]?.searchParams;
-    expect(query?.get('keeper_id')).toBe('eq.user-1');
+    expect(query?.get('created_by_id')).toBe('eq.user-1');
+    expect(query?.get('keeper_id')).toBeNull();
     expect(query?.get('visibility')).toBe('eq.PUBLIC');
     expect(query?.get('session_phase')).toBe('in.(RECRUITING,PREPARATION)');
     expect(query?.get('select')).toContain('scenario:scenarios(');
@@ -253,7 +258,7 @@ describe('getHostedRecruitments', () => {
     await searchPublicSessions({});
 
     const query = requests[0]?.searchParams;
-    expect(query?.get('keeper_id')).toBeNull();
+    expect(query?.get('created_by_id')).toBeNull();
     expect(query?.get('visibility')).toBeNull();
     expect(query?.get('select')).toContain('scenario:scenarios!inner(');
   });
