@@ -7,7 +7,7 @@ import { ok } from '@/types/result';
 import type * as Actions from '../actions';
 
 export const createFeedbackAction = fn<typeof Actions.createFeedbackAction>(
-  async () => {
+  async (_formData) => {
     await waitForMockAction();
     return ok({ feedbackId: ulid() });
   },

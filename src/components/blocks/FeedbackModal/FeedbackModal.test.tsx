@@ -1,4 +1,10 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -10,6 +16,7 @@ import {
 import { FeedbackModal } from './FeedbackModal';
 
 import { FeedbackCategories } from '@/db/enum';
+import { resizeImageKeepAspect } from '@/lib/image';
 import { err, ok } from '@/types/result';
 
 vi.mock('./actions', () => ({
@@ -17,6 +24,25 @@ vi.mock('./actions', () => ({
   createFeedbackAction: vi.fn(),
   updateFeedbackAction: vi.fn(),
 }));
+
+vi.mock('@/lib/image', () => ({
+  resizeImageKeepAspect: vi.fn(),
+}));
+
+const createObjectURL = vi.fn<(file: Blob) => string>();
+const revokeObjectURL = vi.fn<(url: string) => void>();
+const previewUrl = 'blob:feedback-screenshot';
+
+const makeScreenshot = () =>
+  new File(['画像の内容'], '一覧.png', { type: 'image/png' });
+
+const getScreenshotInput = () => {
+  const input = screen
+    .getByRole('dialog', { name: 'フィードバックを送る' })
+    .querySelector<HTMLInputElement>('input[type="file"]');
+  if (!input) throw new Error('添付ファイルの入力欄が見つかりません');
+  return input;
+};
 
 const renderDialog = async (onSuccess = vi.fn()) => {
   render(<FeedbackModal open onOpenChange={vi.fn()} onSuccess={onSuccess} />);
@@ -28,6 +54,15 @@ const renderDialog = async (onSuccess = vi.fn()) => {
 describe('FeedbackModal', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    createObjectURL.mockReturnValue(previewUrl);
+    vi.stubGlobal(
+      'URL',
+      class extends URL {
+        static override createObjectURL = createObjectURL;
+        static override revokeObjectURL = revokeObjectURL;
+      },
+    );
+    vi.mocked(resizeImageKeepAspect).mockImplementation(async (file) => file);
     // jsdom でも Ark のフォーカストラップが要素をフォーカス可能と判定できるようにする。
     vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([
       new DOMRect(0, 0, 1, 1),
@@ -42,7 +77,9 @@ describe('FeedbackModal', () => {
   });
 
   afterEach(() => {
+    cleanup();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('4つの種類を表示し、クリックと矢印キーで単一選択できる', async () => {
@@ -120,7 +157,7 @@ describe('FeedbackModal', () => {
     expect(createFeedbackAction).not.toHaveBeenCalled();
   });
 
-  it('公開の注記を表示し、どの種類にもスクリーンショット添付操作がない', async () => {
+  it('公開の注記を表示し、不具合と画面・操作性のときだけ添付操作を表示する', async () => {
     const user = userEvent.setup();
     const dialog = await renderDialog();
     const categories = within(dialog.getByRole('radiogroup', { name: '種類' }));
@@ -131,12 +168,114 @@ describe('FeedbackModal', () => {
       '送ると「みんなのフィードバック」に公開され、ほかの人も投票やコメントができます',
     );
 
-    for (const { label } of Object.values(FeedbackCategories)) {
+    for (const label of ['不具合', '画面・操作性', '機能要望', 'その他']) {
       await user.click(categories.getByText(label, { exact: true }));
-      expect(
-        dialog.queryByRole('button', { name: /スクリーンショット/ }),
-      ).not.toBeInTheDocument();
+      const attach = dialog.queryByRole('button', {
+        name: 'スクリーンショットを添付',
+      });
+      if (label === '不具合' || label === '画面・操作性') {
+        expect(attach).toBeVisible();
+      } else {
+        expect(attach).not.toBeInTheDocument();
+      }
     }
+  });
+
+  it('画像を選ぶとプレビューが表示され、外した画像をもう一度選べる', async () => {
+    const user = userEvent.setup();
+    const dialog = await renderDialog();
+    await user.click(dialog.getByText('不具合', { exact: true }));
+
+    const screenshot = makeScreenshot();
+    await user.upload(getScreenshotInput(), screenshot);
+
+    const image = await dialog.findByRole('img', {
+      name: '添付するスクリーンショット',
+    });
+    expect(image).toHaveAttribute('src', previewUrl);
+    expect(dialog.getByText('一覧.png')).toBeVisible();
+    expect(
+      dialog.queryByRole('button', { name: 'スクリーンショットを添付' }),
+    ).not.toBeInTheDocument();
+    // 添付ボタンが消えても、フォーカスは「外す」に移って失われない
+    const removeButton = dialog.getByRole('button', {
+      name: 'スクリーンショットを外す',
+    });
+    await waitFor(() => expect(removeButton).toHaveFocus());
+
+    await user.click(removeButton);
+    expect(image).not.toBeInTheDocument();
+    expect(revokeObjectURL).toHaveBeenCalledWith(previewUrl);
+    const attachButton = dialog.getByRole('button', {
+      name: 'スクリーンショットを添付',
+    });
+    expect(attachButton).toBeEnabled();
+    await waitFor(() => expect(attachButton).toHaveFocus());
+
+    await user.upload(getScreenshotInput(), screenshot);
+    expect(await dialog.findByRole('img')).toBeVisible();
+    expect(resizeImageKeepAspect).toHaveBeenCalledTimes(2);
+  });
+
+  it('対象外の種類に切り替えると添付が外れ、種類を戻しても復元されない', async () => {
+    const user = userEvent.setup();
+    const dialog = await renderDialog();
+    await user.click(dialog.getByText('不具合', { exact: true }));
+    await user.upload(getScreenshotInput(), makeScreenshot());
+    expect(await dialog.findByRole('img')).toBeVisible();
+
+    await user.click(dialog.getByText('機能要望', { exact: true }));
+    expect(dialog.queryByRole('img')).not.toBeInTheDocument();
+    expect(revokeObjectURL).toHaveBeenCalledWith(previewUrl);
+
+    await user.click(dialog.getByText('画面・操作性', { exact: true }));
+    expect(
+      dialog.getByRole('button', { name: 'スクリーンショットを添付' }),
+    ).toBeVisible();
+    expect(dialog.queryByText('一覧.png')).not.toBeInTheDocument();
+  });
+
+  it('縮小中に対象外へ切り替えた場合は、完了後も画像を添付しない', async () => {
+    const preparation = Promise.withResolvers<File>();
+    vi.mocked(resizeImageKeepAspect).mockReturnValueOnce(preparation.promise);
+    const user = userEvent.setup();
+    const dialog = await renderDialog();
+    await user.click(dialog.getByText('不具合', { exact: true }));
+    const screenshot = makeScreenshot();
+    await user.upload(getScreenshotInput(), screenshot);
+    expect(dialog.getByRole('button', { name: '送信する' })).toBeDisabled();
+    // 縮小中であることを読み上げ、選び直せるようにボタンは押せるままにする
+    expect(dialog.getByText('画像を準備しています')).toHaveRole('status');
+    expect(dialog.getByRole('button', { name: '画像を準備中…' })).toBeEnabled();
+
+    await user.click(dialog.getByText('機能要望', { exact: true }));
+    preparation.resolve(screenshot);
+    await user.click(dialog.getByText('不具合', { exact: true }));
+
+    expect(
+      dialog.getByRole('button', { name: 'スクリーンショットを添付' }),
+    ).toBeEnabled();
+    expect(dialog.queryByRole('img')).not.toBeInTheDocument();
+    expect(createObjectURL).not.toHaveBeenCalled();
+  });
+
+  it('画像の縮小に失敗したときは元の画像をプレビューし、アンマウントで解放する', async () => {
+    vi.mocked(resizeImageKeepAspect).mockRejectedValueOnce(
+      new Error('縮小できませんでした'),
+    );
+    const user = userEvent.setup();
+    const { unmount } = render(<FeedbackModal open onOpenChange={vi.fn()} />);
+    const dialog = within(await screen.findByRole('dialog'));
+    await user.click(dialog.getByText('不具合', { exact: true }));
+    const screenshot = makeScreenshot();
+    await user.upload(getScreenshotInput(), screenshot);
+
+    expect(await dialog.findByRole('img')).toBeVisible();
+    expect(createObjectURL).toHaveBeenCalledWith(screenshot);
+    expect(dialog.getByText('一覧.png')).toBeVisible();
+
+    unmount();
+    expect(revokeObjectURL).toHaveBeenCalledWith(previewUrl);
   });
 
   it('送信フォームからみんなのフィードバックを見られる', async () => {
@@ -206,6 +345,9 @@ describe('FeedbackModal', () => {
     );
     expect(dialog.queryByText(/似た声|公開され|自動で送信されます/)).toBeNull();
     expect(dialog.queryByRole('link')).toBeNull();
+    expect(
+      dialog.queryByRole('button', { name: 'スクリーンショットを添付' }),
+    ).not.toBeInTheDocument();
     expect(checkRateLimitAction).not.toHaveBeenCalled();
 
     await user.click(dialog.getByRole('button', { name: '更新する' }));
@@ -252,13 +394,47 @@ describe('FeedbackModal', () => {
     );
     expect(completion).not.toHaveTextContent('通知');
     expect(onSuccess).toHaveBeenCalledTimes(1);
-    expect(createFeedbackAction).toHaveBeenCalledWith(
-      expect.objectContaining({
-        category: FeedbackCategories.BUG.value,
-        title: '一覧で表示が崩れる',
-        description: '検索条件を変えると表示が崩れます。',
-      }),
+    const [formData] = vi.mocked(createFeedbackAction).mock.lastCall ?? [];
+    expect(formData).toBeInstanceOf(FormData);
+    expect(formData?.get('category')).toBe(FeedbackCategories.BUG.value);
+    expect(formData?.get('title')).toBe('一覧で表示が崩れる');
+    expect(formData?.get('description')).toBe(
+      '検索条件を変えると表示が崩れます。',
     );
+    expect(formData?.get('pageUrl')).toBe(window.location.href);
+    expect(formData?.get('browserInfo')).toBe(
+      `${navigator.userAgent} | ${window.innerWidth}x${window.innerHeight}`,
+    );
+    expect(formData?.has('screenshot')).toBe(false);
+  });
+
+  it('縮小後の画像を FormData に入れて送信する', async () => {
+    const resized = new File(['縮小後'], '一覧.webp', { type: 'image/webp' });
+    vi.mocked(resizeImageKeepAspect).mockResolvedValueOnce(resized);
+    const user = userEvent.setup();
+    const dialog = await renderDialog();
+
+    await user.click(dialog.getByText('画面・操作性', { exact: true }));
+    const screenshot = makeScreenshot();
+    await user.upload(getScreenshotInput(), screenshot);
+    expect(await dialog.findByText('一覧.webp')).toBeVisible();
+
+    await user.type(
+      dialog.getByRole('textbox', { name: /^タイトル/ }),
+      '一覧で表示が崩れる',
+    );
+    await user.type(
+      dialog.getByRole('textbox', { name: /^詳細/ }),
+      '検索条件を変えると表示が崩れます。',
+    );
+    await user.click(dialog.getByRole('button', { name: '送信する' }));
+
+    await waitFor(() => expect(createFeedbackAction).toHaveBeenCalledTimes(1));
+    const [formData] = vi.mocked(createFeedbackAction).mock.lastCall ?? [];
+    expect(resizeImageKeepAspect).toHaveBeenCalledWith(screenshot);
+    expect(formData).toBeInstanceOf(FormData);
+    expect(formData?.get('screenshot')).toBe(resized);
+    expect(dialog.queryByRole('img')).not.toBeInTheDocument();
   });
 
   it('送信失敗時に入力を保持して再送信できる', async () => {
@@ -280,7 +456,8 @@ describe('FeedbackModal', () => {
     expect(title).toHaveValue('検索条件を保存したい');
     expect(description).toHaveValue('同じ条件をもう一度使いたいです。');
 
-    await user.click(dialog.getByRole('button', { name: '送信する' }));
+    const retry = await dialog.findByRole('button', { name: '送信する' });
+    await user.click(retry);
     expect(
       await dialog.findByText(
         'ご意見・ご要望をお送りいただきありがとうございます。',

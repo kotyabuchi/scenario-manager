@@ -1,3 +1,5 @@
+import { Camera } from '@phosphor-icons/react/ssr';
+
 import { FileUpload } from './file-upload';
 
 import type { Meta, StoryObj } from '@storybook/react';
@@ -41,6 +43,16 @@ const meta: Meta<typeof FileUpload> = {
 export default meta;
 
 type Story = StoryObj<typeof FileUpload>;
+
+/** ボタン型 */
+export const Button: Story = {
+  args: {
+    variant: 'button',
+    triggerLabel: '画像を添付',
+    triggerIcon: <Camera aria-hidden />,
+    accept: 'image/*',
+  },
+};
 
 /**
  * デフォルト

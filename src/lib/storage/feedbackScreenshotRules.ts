@@ -20,3 +20,7 @@ export const SCREENSHOT_CATEGORIES = [
   FeedbackCategories.BUG.value,
   FeedbackCategories.UI_UX.value,
 ] as const;
+
+/** スクリーンショットを添付できる種類か */
+export const isScreenshotCategory = (category: string): boolean =>
+  SCREENSHOT_CATEGORIES.some((allowed) => allowed === category);

@@ -30,6 +30,7 @@ import {
   createFeedbackAction,
   updateFeedbackAction,
 } from './actions';
+import { ScreenshotField } from './ScreenshotField';
 import { type FeedbackFormValues, feedbackFormSchema } from './schema';
 import * as styles from './styles';
 
@@ -40,6 +41,7 @@ import { Input } from '@/components/elements/input';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Textarea } from '@/components/elements/textarea';
 import { FeedbackCategories } from '@/db/enum';
+import { isScreenshotCategory } from '@/lib/storage/feedbackScreenshotRules';
 
 import type { ReactNode } from 'react';
 
@@ -74,7 +76,31 @@ const DEFAULT_VALUES: FeedbackFormValues = {
   description: '',
 };
 
-type EditTarget = FeedbackFormValues & { feedbackId: string };
+type EditTarget = Pick<
+  FeedbackFormValues,
+  'category' | 'title' | 'description'
+> & {
+  feedbackId: string;
+};
+
+const toFeedbackFormData = ({
+  category,
+  title,
+  description,
+  screenshot,
+}: FeedbackFormValues) => {
+  const formData = new FormData();
+  formData.set('category', category);
+  formData.set('title', title);
+  formData.set('description', description);
+  formData.set('pageUrl', window.location.href);
+  formData.set(
+    'browserInfo',
+    `${navigator.userAgent} | ${window.innerWidth}x${window.innerHeight}`,
+  );
+  if (!isNil(screenshot)) formData.set('screenshot', screenshot);
+  return formData;
+};
 
 type FeedbackModalProps = {
   open: boolean;
@@ -101,6 +127,7 @@ export const FeedbackModal = ({
   const [serverError, setServerError] = useState<string | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isRateLimited, setIsRateLimited] = useState(false);
+  const [isPreparingScreenshot, setIsPreparingScreenshot] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const showRateLimit = isRateLimited && !isEditMode && !isSubmitted;
   const showStatus = isSubmitted || showRateLimit;
@@ -143,6 +170,8 @@ export const FeedbackModal = ({
     handleSubmit,
     watch,
     setValue,
+    setError,
+    clearErrors,
     reset,
     formState: { errors },
   } = useForm<FeedbackFormValues>({
@@ -163,11 +192,23 @@ export const FeedbackModal = ({
   }, [editCategory, editTitle, editDescription, reset]);
 
   const category = watch('category');
+  const screenshot = watch('screenshot');
+  const canAttachScreenshot =
+    !isEditMode && !showStatus && isScreenshotCategory(category);
   const placeholders = CATEGORY_FIELDS[category];
+
+  const handleScreenshotChange = (file: File | null) => {
+    if (isNil(file)) {
+      setValue('screenshot', null);
+      clearErrors('screenshot');
+      return;
+    }
+    setValue('screenshot', file, { shouldValidate: true });
+  };
 
   const onSubmit = (data: FeedbackFormValues) => {
     // 送信中に Enter でもう一度送られても、二重に投稿しない
-    if (isPending) return;
+    if (isPending || isPreparingScreenshot) return;
     setServerError(null);
     const failureMessage = isEditMode
       ? '更新に失敗しました'
@@ -177,11 +218,7 @@ export const FeedbackModal = ({
       try {
         const result = isEditMode
           ? await updateFeedbackAction(editTarget.feedbackId, data)
-          : await createFeedbackAction({
-              ...data,
-              pageUrl: window.location.href,
-              browserInfo: `${navigator.userAgent} | ${window.innerWidth}x${window.innerHeight}`,
-            });
+          : await createFeedbackAction(toFeedbackFormData(data));
 
         if (!result.success) {
           setServerError(result.error?.message ?? failureMessage);
@@ -236,6 +273,7 @@ export const FeedbackModal = ({
         type="submit"
         status="primary"
         size="md"
+        disabled={isPreparingScreenshot}
         loading={isPending}
         loadingText={isEditMode ? '更新中...' : '送信中...'}
         prefix={
@@ -314,6 +352,10 @@ export const FeedbackModal = ({
                   feedbackFormSchema.shape.category.safeParse(value);
                 if (nextCategory.success) {
                   setValue('category', nextCategory.data);
+                  // 対象外の種類に切り替えたら外す（添付欄のアンマウントで縮小中の処理も捨てる）
+                  if (!isScreenshotCategory(nextCategory.data)) {
+                    handleScreenshotChange(null);
+                  }
                 }
               }}
               className={styles.categoryGrid}
@@ -378,6 +420,21 @@ export const FeedbackModal = ({
               aria-describedby={isEditMode ? undefined : publicationNoticeId}
             />
           </FormField>
+
+          {canAttachScreenshot && (
+            <ScreenshotField
+              value={screenshot}
+              onChange={handleScreenshotChange}
+              onReject={() =>
+                setError('screenshot', {
+                  message: 'PNG・JPEG・WebP 形式の画像を選んでください',
+                })
+              }
+              onPreparingChange={setIsPreparingScreenshot}
+              error={errors.screenshot}
+              disabled={isPending}
+            />
+          )}
 
           {!isEditMode && (
             <>

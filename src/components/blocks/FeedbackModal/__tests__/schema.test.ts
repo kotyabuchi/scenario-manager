@@ -195,6 +195,90 @@ describe('feedbackFormSchema', () => {
     });
   });
 
+  describe('screenshot', () => {
+    const input = {
+      category: FeedbackCategories.BUG.value,
+      title: '添付のテスト',
+      description: 'テスト内容',
+    };
+
+    it.each([
+      [FeedbackCategories.BUG.value, 'image/png'],
+      [FeedbackCategories.UI_UX.value, 'image/jpeg'],
+      [FeedbackCategories.BUG.value, 'image/webp'],
+    ])('%sで%sのスクリーンショットを受け付ける', (category, type) => {
+      const screenshot = new File(['画像'], 'screenshot', { type });
+
+      expect(
+        feedbackFormSchema.parse({ ...input, category, screenshot }),
+      ).toHaveProperty('screenshot', screenshot);
+    });
+
+    it.each([
+      FeedbackCategories.FEATURE.value,
+      FeedbackCategories.OTHER.value,
+    ])('%sで添付されたスクリーンショットを拒否する', (category) => {
+      const result = feedbackFormSchema.safeParse({
+        ...input,
+        category,
+        screenshot: new File(['画像'], 'screenshot.png', { type: 'image/png' }),
+      });
+
+      expect(result.error?.issues).toMatchObject([
+        {
+          path: ['screenshot'],
+          message:
+            'この種類のフィードバックにはスクリーンショットを添付できません',
+        },
+      ]);
+    });
+
+    it('スクリーンショットにnullを指定できる', () => {
+      expect(
+        feedbackFormSchema.safeParse({
+          ...input,
+          category: FeedbackCategories.FEATURE.value,
+          screenshot: null,
+        }).success,
+      ).toBe(true);
+    });
+
+    it('許可されていない画像形式を拒否する', () => {
+      const screenshot = new File(['画像'], 'screenshot.gif', {
+        type: 'image/gif',
+      });
+
+      expect(
+        feedbackFormSchema.safeParse({ ...input, screenshot }).error?.issues,
+      ).toMatchObject([
+        {
+          path: ['screenshot'],
+          message: 'スクリーンショットはPNG、JPEG、WebP形式にしてください',
+        },
+      ]);
+    });
+
+    it.each([
+      [5 * 1024 * 1024, true],
+      [5 * 1024 * 1024 + 1, false],
+    ])('サイズが%dバイトのとき検証結果が%sになる', (size, success) => {
+      const screenshot = new File([new Uint8Array(size)], 'screenshot.png', {
+        type: 'image/png',
+      });
+      const result = feedbackFormSchema.safeParse({ ...input, screenshot });
+
+      expect(result.success).toBe(success);
+      if (!success) {
+        expect(result.error?.issues).toMatchObject([
+          {
+            path: ['screenshot'],
+            message: 'スクリーンショットは5MB以下にしてください',
+          },
+        ]);
+      }
+    });
+  });
+
   describe('複合バリデーション', () => {
     // T-FB-012: 全項目が正しく入力されていれば有効
     it('全項目が正しく入力されていれば有効', () => {
