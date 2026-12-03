@@ -162,14 +162,6 @@ export const dialog_label = css({
   color: 'text.secondary',
 });
 
-export const dialog_serverError = css({
-  bg: 'error.subtle',
-  color: 'error.text',
-  p: '3',
-  borderRadius: 'lg',
-  fontSize: 'sm',
-});
-
 // 警告ボックス（辞退ダイアログ用、極薄赤背景）
 export const dialog_warningBox = css({
   display: 'flex',

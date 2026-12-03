@@ -23,7 +23,7 @@ const meta = {
     link: baseLink,
     isManager: true,
     onEdit: fn(),
-    onDelete: fn(),
+    onRequestDelete: fn(),
     isPending: false,
   },
 } satisfies Meta<typeof LinkItem>;

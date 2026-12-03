@@ -1,4 +1,4 @@
-import { fn } from '@storybook/test';
+import { fn } from 'storybook/test';
 
 import { LinkFormDialog } from './LinkFormDialog';
 
@@ -43,5 +43,13 @@ export const Edit: Story = {
   name: 'Edit（編集）',
   args: {
     editingLink: existingLink,
+  },
+};
+
+export const SaveFailed: Story = {
+  name: '保存失敗',
+  args: {
+    editingLink: existingLink,
+    serverError: 'リンクを保存できませんでした。',
   },
 };

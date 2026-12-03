@@ -2,13 +2,16 @@
 
 import { useId, useOptimistic, useState, useTransition } from 'react';
 import { Plus } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
 import { deleteLinkAction, upsertLinkAction } from '../../actions';
 import * as pageStyles from '../../styles';
+import { getLinkLabels } from './getLinkLabels';
 import { LinkFormDialog } from './LinkFormDialog';
 import { LinkItem } from './LinkItem';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
+import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
 import { Button } from '@/components/elements/button/button';
 import { underlineLabel } from '@/styles/interaction';
 
@@ -62,6 +65,9 @@ export const ToolsSection = ({
     undefined,
   );
   const [serverError, setServerError] = useState<string | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deletingLink, setDeletingLink] = useState<SessionLink | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   /** 追加ボタン押下 */
   const handleOpenAdd = () => {
@@ -77,8 +83,9 @@ export const ToolsSection = ({
     setDialogOpen(true);
   };
 
-  /** ダイアログ開閉 */
+  /** ダイアログ開閉。保存中は閉じさせず、失敗の文を見えるところに残す */
   const handleOpenChange = (details: { open: boolean }) => {
+    if (!details.open && isPending) return;
     setDialogOpen(details.open);
     if (!details.open) {
       setServerError(null);
@@ -120,18 +127,37 @@ export const ToolsSection = ({
     });
   };
 
-  /** 削除の実行 */
-  const handleDelete = (linkId: string) => {
+  /** ゴミ箱の押下。対象を覚えて削除の確認を開く */
+  const handleRequestDelete = (link: SessionLink) => {
+    setDeletingLink(link);
+    setDeleteError(null);
+    setDeleteDialogOpen(true);
+  };
+
+  /** 確認が閉じ終わってから対象と失敗の文を消す（閉じる途中で見出しが変わらないように） */
+  const handleDeleteExitComplete = () => {
+    setDeletingLink(null);
+    setDeleteError(null);
+  };
+
+  /** 確認されたリンクを削除する。 */
+  const handleConfirmDelete = () => {
+    if (isPending || isNil(deletingLink)) return;
+    const { linkId } = deletingLink;
+    setDeleteError(null);
+
     startTransition(async () => {
       dispatchOptimistic({ type: 'delete', linkId });
 
       const result = await deleteLinkAction(linkId, sessionId);
 
-      if (result.success) markSessionListsDirty();
       if (!result.success) {
-        // ロールバックは useOptimistic が自動で行う
-        setServerError(result.error?.message ?? '削除に失敗しました');
+        setDeleteError(result.error?.message ?? '削除に失敗しました');
+        return;
       }
+
+      markSessionListsDirty();
+      setDeleteDialogOpen(false);
     });
   };
 
@@ -167,7 +193,7 @@ export const ToolsSection = ({
               link={link}
               isManager={isManager}
               onEdit={handleEdit}
-              onDelete={handleDelete}
+              onRequestDelete={handleRequestDelete}
               isPending={isPending}
             />
           ))
@@ -182,6 +208,22 @@ export const ToolsSection = ({
         onSubmit={handleAddOrUpdate}
         isPending={isPending}
         serverError={serverError}
+      />
+      <ConfirmDialog
+        tone="negative"
+        open={deleteDialogOpen}
+        onOpenChange={({ open }) => setDeleteDialogOpen(open)}
+        onExitComplete={handleDeleteExitComplete}
+        title={
+          isNil(deletingLink)
+            ? 'リンクを削除しますか？'
+            : `「${getLinkLabels(deletingLink).displayLabel}」を削除しますか？`
+        }
+        description="このリンクをセッションから外します。"
+        confirmLabel="削除する"
+        onConfirm={handleConfirmDelete}
+        pending={isPending}
+        error={deleteError}
       />
     </section>
   );

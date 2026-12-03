@@ -87,36 +87,7 @@ export const linkItem_actions = css({
 });
 
 // ========================================
-// 削除確認（インライン）
-// ========================================
-export const deleteConfirm = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-  p: '3',
-  bg: 'error.subtle',
-  borderRadius: 'lg',
-  borderWidth: 'hairline',
-  borderStyle: 'solid',
-  borderColor: 'border.error',
-});
-
-export const deleteConfirm_text = css({
-  flex: '1',
-  fontSize: 'xs',
-  color: 'error.text',
-  fontWeight: 'medium',
-});
-
-export const deleteConfirm_actions = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '1',
-  flexShrink: '0',
-});
-
-// ========================================
-// リンクフォーム（Batch 2 用に先行定義）
+// リンクフォーム
 // ========================================
 export const linkForm_field = css({
   display: 'flex',
