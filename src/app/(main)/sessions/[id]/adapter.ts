@@ -4,9 +4,8 @@ import { ulid } from 'ulid';
 import { SchedulePhases, SessionPhases } from '@/db/enum';
 import { getAppLogger } from '@/lib/logger';
 import {
-  compareSessionSchedules,
   formatSessionDateLong,
-  toSessionSchedule,
+  getFirstSessionSchedule,
   withUtcOffsetFallback,
 } from '@/lib/sessionSchedule';
 import { createDbClient } from '@/lib/supabase/server';
@@ -212,14 +211,10 @@ export const buildSessionTimeline = (
     session.schedulePhase === SchedulePhases.CONFIRMED.value &&
     !isNil(session.scheduleConfirmedAt)
   ) {
-    // RPC が保存する開催日時の要約はタイムゾーンなしの UTC。
-    const summary = isNil(session.scheduleDate)
-      ? null
-      : withUtcOffsetFallback(session.scheduleDate);
-    const [schedule] = toSessionSchedule(
+    const schedule = getFirstSessionSchedule(
       session.scheduleTimeBlocks,
-      summary,
-    ).sort(compareSessionSchedules);
+      session.scheduleDate,
+    );
     if (schedule) {
       const dateLabel = formatSessionDateLong(schedule.date);
       const timeLabel = schedule.startTime?.replace(/^0/, '') ?? '';

@@ -211,8 +211,8 @@ describe('募集詳細の参加申請カード', () => {
 
     await user.click(screen.getByRole('button', { name: '申請を取り消す' }));
 
-    const dialog = await screen.findByRole('dialog', {
-      name: '参加申請を取り消す',
+    const dialog = await screen.findByRole('alertdialog', {
+      name: '参加申請を取り消しますか？',
     });
     expect(props.onCancel).not.toHaveBeenCalled();
     await user.click(

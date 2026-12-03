@@ -241,8 +241,8 @@ describe('募集詳細の本文', () => {
     expect(steps[1]).toHaveAttribute('aria-current', 'step');
 
     await user.click(cancel);
-    const dialog = await screen.findByRole('dialog', {
-      name: '参加申請を取り消す',
+    const dialog = await screen.findByRole('alertdialog', {
+      name: '参加申請を取り消しますか？',
     });
     await user.click(
       within(dialog).getByRole('button', { name: '申請を取り消す' }),

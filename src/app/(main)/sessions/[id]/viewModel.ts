@@ -44,7 +44,10 @@ export const toSessionDetailView = (
         minPlaytime: session.scenario.minPlaytime,
         maxPlaytime: session.scenario.maxPlaytime,
         system: session.scenario.system
-          ? { name: session.scenario.system.name }
+          ? {
+              name: session.scenario.system.name,
+              color: session.scenario.system.color,
+            }
           : null,
       }
     : null,

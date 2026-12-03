@@ -125,6 +125,24 @@ export const compareSessionSchedules = (
   return left.startTime.localeCompare(right.startTime);
 };
 
+/**
+ * 確定枠（なければ日程の要約）から、いちばん早い日程を選ぶ。
+ * 要約の日時はタイムゾーンなしの UTC で保存される。日付だけの要約は UTC の印を付けずにそのまま使う。
+ */
+export const getFirstSessionSchedule = (
+  blocks: Pick<Block, 'startAt' | 'endAt'>[],
+  scheduleDate: SummaryDate,
+): SessionScheduleRow | null => {
+  const summary =
+    !isNil(scheduleDate) && scheduleDate.includes(':')
+      ? withUtcOffsetFallback(scheduleDate)
+      : scheduleDate;
+  const [schedule] = toSessionSchedule(blocks, summary).sort(
+    compareSessionSchedules,
+  );
+  return schedule ?? null;
+};
+
 /** JSTの今日以降で最初の確定日程を選び、確定枠のない旧データは日程の要約から補う。 */
 export const getUpcomingSessionSchedule = (
   scheduleDate: SummaryDate,

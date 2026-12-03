@@ -105,7 +105,9 @@ describe('SessionActionCard', () => {
     await user.click(card.getByRole('button', { name: '申請取り消し' }));
 
     const dialog = within(
-      await screen.findByRole('dialog', { name: '参加申請を取り消す' }),
+      await screen.findByRole('alertdialog', {
+        name: '参加申請を取り消しますか？',
+      }),
     );
     expect(cancelApplicationAction).not.toHaveBeenCalled();
     await user.click(dialog.getByRole('button', { name: '申請を取り消す' }));

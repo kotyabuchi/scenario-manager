@@ -34,6 +34,11 @@ import { LinkButton } from '@/components/elements/link-button';
 import { Menu } from '@/components/elements/menu/menu';
 import { ParticipantStatuses, SchedulePhases } from '@/db/enum';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+import {
+  formatSessionDateLong,
+  formatSessionTime,
+  getFirstSessionSchedule,
+} from '@/lib/sessionSchedule';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { Route } from 'next';
@@ -43,11 +48,16 @@ import type { SessionActionDescriptor } from './sessionActionsModel';
 const ACTION_MENU_ICON_SIZE = 18;
 
 /** セッションの日程ラベルを導出する */
-const getScheduleLabel = (session: SessionDetailView): string => {
-  if (!isNil(session.scheduleDate)) {
-    return new Date(session.scheduleDate).toLocaleDateString('ja-JP');
+const getScheduleLabel = ({
+  scheduleDate,
+  schedulePhase,
+  scheduleTimeBlocks,
+}: SessionDetailView): string => {
+  const schedule = getFirstSessionSchedule(scheduleTimeBlocks, scheduleDate);
+  if (!isNil(schedule)) {
+    return `${formatSessionDateLong(schedule.date)}${formatSessionTime(schedule)}`;
   }
-  if (session.schedulePhase === SchedulePhases.ADJUSTING.value) {
+  if (schedulePhase === SchedulePhases.ADJUSTING.value) {
     return '日程調整中';
   }
   return 'メンバー決定後に調整';
@@ -289,15 +299,14 @@ export const SessionActions = ({
 
       <ParticipationRequestDialog
         sessionId={session.gameSessionId}
-        sessionName={session.sessionName}
         scenarioName={session.scenario?.name}
+        system={session.scenario?.system}
         hasKeeper={!isNil(session.keeper)}
         participantCount={
           session.participants.filter(
             (p) => p.participantStatus === ParticipantStatuses.CONFIRMED.value,
           ).length
         }
-        maxParticipantCount={session.maxParticipantCount}
         scheduleLabel={getScheduleLabel(session)}
         open={openDialog === 'participate'}
         onOpenChange={({ open }) => !open && setOpenDialog(null)}

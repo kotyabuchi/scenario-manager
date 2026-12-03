@@ -78,7 +78,7 @@ type SessionDetailView = Pick<
   sessionMemo?: GameSession['sessionMemo'];
   scenario:
     | (Pick<Scenario, 'scenarioId' | 'name' | 'minPlaytime' | 'maxPlaytime'> & {
-        system: Pick<ScenarioSystem, 'name'> | null;
+        system: Pick<ScenarioSystem, 'name' | 'color'> | null;
       })
     | null;
   scheduleTimeBlocks: Pick<GameScheduleTimeBlock, 'startAt' | 'endAt'>[];

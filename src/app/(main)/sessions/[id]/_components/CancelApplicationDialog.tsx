@@ -1,22 +1,12 @@
 'use client';
 
-import { useId, useState, useTransition } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { WarningCircle, XCircle } from '@phosphor-icons/react/ssr';
-import { isNil } from 'ramda';
-
-import {
-  type CancelApplicationValues,
-  cancelApplicationSchema,
-} from '../schema';
-import * as styles from './styles';
+import { useState, useTransition } from 'react';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
-import { Button } from '@/components/elements/button/button';
-import { Modal, ModalDismissButton } from '@/components/elements/modal';
+import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
 
 import type { Result } from '@/types/result';
+import type { CancelApplicationValues } from '../schema';
 
 export type CancelApplicationDialogProps = {
   sessionId: string;
@@ -34,85 +24,38 @@ export const CancelApplicationDialog = ({
   onOpenChange,
   onCancel,
 }: CancelApplicationDialogProps) => {
-  const formId = useId();
   const [isPending, startTransition] = useTransition();
-  const [serverError, setServerError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const { handleSubmit, reset } = useForm<CancelApplicationValues>({
-    resolver: zodResolver(cancelApplicationSchema),
-    defaultValues: {},
-  });
+  const handleConfirm = () => {
+    if (isPending) return;
 
-  const handleClose = () => {
-    onOpenChange({ open: false });
-  };
-
-  const handleExitComplete = () => {
-    reset();
-    setServerError(null);
-  };
-
-  const onSubmit = (data: CancelApplicationValues) => {
-    setServerError(null);
-
+    setError(null);
     startTransition(async () => {
-      const result = await onCancel(sessionId, data);
-
-      if (result.success) markSessionListsDirty();
+      const result = await onCancel(sessionId, {});
       if (!result.success) {
-        setServerError(result.error?.message ?? '申請の取り消しに失敗しました');
-      } else {
-        reset();
-        onOpenChange({ open: false });
+        setError(result.error?.message ?? '申請の取り消しに失敗しました');
+        return;
       }
+
+      markSessionListsDirty();
+      onOpenChange({ open: false });
     });
   };
 
-  const footer = (
-    <>
-      <ModalDismissButton onClick={handleClose} disabled={isPending}>
-        戻る
-      </ModalDismissButton>
-      <Button
-        type="submit"
-        status="danger"
-        disabled={isPending}
-        loading={isPending}
-        loadingText="取り消し中..."
-        form={formId}
-      >
-        <XCircle size={16} />
-        申請を取り消す
-      </Button>
-    </>
-  );
-
   return (
-    <Modal
+    <ConfirmDialog
+      tone="negative"
       open={open}
-      onOpenChange={(details) => {
-        if (!details.open) handleClose();
-      }}
-      onExitComplete={handleExitComplete}
-      title="参加申請を取り消す"
-      footer={footer}
-    >
-      <form
-        id={formId}
-        onSubmit={handleSubmit(onSubmit)}
-        className={styles.dialog_form}
-      >
-        <p className={styles.dialog_message}>
-          このセッションへの参加申請を取り消します。取り消し後、再度申請することができます（セッションが募集中の場合）。
-        </p>
-
-        {!isNil(serverError) && (
-          <div className={styles.dialog_serverError} role="alert">
-            <WarningCircle size={16} weight="fill" aria-hidden="true" />
-            {serverError}
-          </div>
-        )}
-      </form>
-    </Modal>
+      onOpenChange={onOpenChange}
+      onExitComplete={() => setError(null)}
+      title="参加申請を取り消しますか？"
+      description="このセッションへの参加申請を取り消します。セッションが募集中なら、あとでもう一度申請できます。"
+      cancelLabel="戻る"
+      confirmLabel="申請を取り消す"
+      onConfirm={handleConfirm}
+      pending={isPending}
+      error={error}
+    />
   );
 };

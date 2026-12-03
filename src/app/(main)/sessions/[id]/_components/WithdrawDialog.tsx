@@ -1,10 +1,9 @@
 'use client';
 
-import { useState, useTransition } from 'react';
-import { useForm } from 'react-hook-form';
+import { useId, useRef, useState, useTransition } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { BellRinging, SignOut, WarningCircle } from '@phosphor-icons/react/ssr';
-import { isNil } from 'ramda';
+import { Warning } from '@phosphor-icons/react/ssr';
 
 import { withdrawFromSessionAction } from '../actions';
 import { type WithdrawValues, withdrawSchema } from '../schema';
@@ -22,19 +21,27 @@ type WithdrawDialogProps = {
   onOpenChange: (details: { open: boolean }) => void;
 };
 
+const MAX_REASON_LENGTH = withdrawSchema.shape.reason.maxLength ?? 200;
+
+/** セッションの参加者が辞退の理由を入力するダイアログ */
 export const WithdrawDialog = ({
   sessionId,
   open,
   onOpenChange,
 }: WithdrawDialogProps) => {
+  const formId = useId();
+  const reasonId = `${formId}-reason`;
+  const countId = `${reasonId}-count`;
+  const errorId = `${reasonId}-error`;
+  const reasonRef = useRef<HTMLTextAreaElement>(null);
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
 
   const {
+    control,
     register,
     handleSubmit,
     reset,
-    watch,
     formState: { errors },
   } = useForm<WithdrawValues>({
     resolver: zodResolver(withdrawSchema),
@@ -43,10 +50,11 @@ export const WithdrawDialog = ({
     },
   });
 
-  const reasonLength = watch('reason')?.length ?? 0;
+  const { ref: registerReasonRef, ...reasonField } = register('reason');
+  const reasonLength = useWatch({ control, name: 'reason' }).length;
 
   const handleClose = () => {
-    onOpenChange({ open: false });
+    if (!isPending) onOpenChange({ open: false });
   };
 
   const handleExitComplete = () => {
@@ -55,18 +63,20 @@ export const WithdrawDialog = ({
   };
 
   const onSubmit = (data: WithdrawValues) => {
+    if (isPending) return;
     setServerError(null);
 
     startTransition(async () => {
       const result = await withdrawFromSessionAction(sessionId, data);
 
-      if (result.success) markSessionListsDirty();
       if (!result.success) {
         setServerError(result.error?.message ?? '辞退処理に失敗しました');
-      } else {
-        reset();
-        onOpenChange({ open: false });
+        return;
       }
+
+      markSessionListsDirty();
+      reset();
+      onOpenChange({ open: false });
     });
   };
 
@@ -78,13 +88,12 @@ export const WithdrawDialog = ({
       <Button
         type="submit"
         status="danger"
-        disabled={isPending}
+        size="md"
         loading={isPending}
         loadingText="辞退中..."
-        form="withdraw-form"
+        form={formId}
       >
         辞退する
-        <SignOut size={16} />
       </Button>
     </>
   );
@@ -97,59 +106,67 @@ export const WithdrawDialog = ({
       }}
       onExitComplete={handleExitComplete}
       title="セッションから辞退しますか？"
+      size="md"
+      initialFocus={() => reasonRef.current}
+      showCloseButton={!isPending}
+      closeOnEscape={!isPending}
+      alert={serverError}
       footer={footer}
     >
       <form
-        id="withdraw-form"
+        id={formId}
         onSubmit={handleSubmit(onSubmit)}
         className={styles.dialog_form}
+        noValidate
       >
-        {/* 警告ボックス */}
-        <div className={styles.dialog_warningBox}>
-          <BellRinging
-            size={20}
-            weight="fill"
+        <div className={styles.dialog_warningBox} role="note">
+          <Warning
+            size={16}
             className={styles.dialog_warningBox_icon}
-            aria-hidden="true"
+            aria-hidden
           />
           <div className={styles.dialog_warningBox_content}>
-            <p className={styles.dialog_warningBox_title}>
-              GMに参加辞退の連絡を送ります。
-            </p>
+            <strong>GMに参加辞退の連絡を送ります。</strong>
             <p className={styles.dialog_warningBox_description}>
               円滑なセッション運営のため、無断欠席は避けましょう。辞退の理由はGMにのみ通知されます。
             </p>
           </div>
         </div>
 
-        {!isNil(serverError) && (
-          <div className={styles.dialog_serverError} role="alert">
-            <WarningCircle size={16} weight="fill" aria-hidden="true" />
-            {serverError}
-          </div>
-        )}
-
-        {/* 辞退理由 */}
         <div className={styles.dialog_field}>
-          <label htmlFor="withdraw-reason" className={styles.dialog_label}>
+          <label htmlFor={reasonId} className={styles.dialog_label}>
             辞退の理由
-            <span className={styles.dialog_requiredBadge}>必須</span>
+            <span className={styles.dialog_requiredBadge} aria-hidden>
+              必須
+            </span>
           </label>
           <Textarea
-            id="withdraw-reason"
-            {...register('reason')}
+            id={reasonId}
+            {...reasonField}
+            ref={(node) => {
+              reasonRef.current = node;
+              registerReasonRef(node);
+            }}
             placeholder="体調不良のため、参加が難しくなりました..."
             rows={4}
-            maxLength={200}
+            maxLength={MAX_REASON_LENGTH}
+            required
+            aria-invalid={Boolean(errors.reason)}
+            aria-describedby={errors.reason ? `${countId} ${errorId}` : countId}
           />
-          <FieldError error={errors.reason} />
           <p
+            id={countId}
             className={styles.charCount({
-              warning: reasonLength > 200,
+              warning: reasonLength > MAX_REASON_LENGTH,
             })}
           >
-            {reasonLength} / 200文字
+            {reasonLength} / {MAX_REASON_LENGTH}文字
           </p>
+          {errors.reason ? (
+            <div id={errorId}>
+              <FieldError error={errors.reason} />
+            </div>
+          ) : null}
         </div>
       </form>
     </Modal>
