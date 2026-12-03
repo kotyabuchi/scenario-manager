@@ -22,23 +22,23 @@
 
 ## 決定事項
 
-★ は推奨で、まだユーザーの確認待ち（末尾「決めてほしいこと」）。
+☑ は 2026-12-03 にユーザーが選んで確定した項目（末尾「確定した判断」）。
 
 | 項目 | 方針 | 理由 |
 |------|------|------|
-| ★保存先 | 新しい**非公開**の R2 バケット `feedback-screenshots`（バインディング `FEEDBACK_SCREENSHOTS`）を作る。r2.dev の公開アクセスもカスタムドメインも付けない。key は要件どおり `feedback-screenshots/{timestamp}-{uuid}.{ext}` | 公開バケットに置くと「ログイン済みのみ」を守れない。key は anon も読める `feedbacks` に入るため、推測できない key だけでは守れない |
+| ☑保存先 | 新しい**非公開**の R2 バケット `feedback-screenshots`（バインディング `FEEDBACK_SCREENSHOTS`）を作る。r2.dev の公開アクセスもカスタムドメインも付けない。key は要件どおり `feedback-screenshots/{timestamp}-{uuid}.{ext}` | 公開バケットに置くと「ログイン済みのみ」を守れない。key は anon も読める `feedbacks` に入るため、推測できない key だけでは守れない |
 | 閲覧の口 | `GET /api/feedback/screenshots/[...key]` が認証を確かめて R2 の中身を返す。返す条件は ①ログイン済み ②key が `feedback-screenshots/` で始まり形式に合う ③その key を `screenshot_url` に持つフィードバックがある、の3つ。返すときのヘッダーは `Cache-Control: private, max-age=3600` と `X-Content-Type-Options: nosniff`。`Content-Type` は保存時の値（PNG / JPEG / WebP のどれか）を使う | ③があるので、送られなかったファイルや、フィードバックに使われていない key は誰にも見えない。`private` は共有キャッシュに載せないため |
 | DB に入れる値 | `screenshot_url` には URL ではなく **key** を入れる（列名は変えない）。表示用の URL `/api/feedback/screenshots/{key}` は `adapter.ts` の `toFeedbackDetail` で組み立てる | 口のパスやドメインが変わっても DB を直さずに済む。マイグレーションも要らない |
-| ★アップロードの経路 | 画像を **`createFeedbackAction` に FormData で渡し、Action の中で R2 に保存してから insert** する。insert に失敗したら、同じ Action の中で R2 から消す。別のアップロードの口は作らない | key をクライアントから受け取らないので「自分が上げたものか」を確かめる必要がそもそも無い。送らずに閉じたときは何もアップロードされていないので、後始末も要らない。代わりに Server Action の本文の上限（既定 1MB）を `experimental.serverActions.bodySizeLimit: '6mb'` に上げる |
+| ☑アップロードの経路 | 画像を **`createFeedbackAction` に FormData で渡し、Action の中で R2 に保存してから insert** する。insert に失敗したら、同じ Action の中で R2 から消す。別のアップロードの口は作らない | key をクライアントから受け取らないので「自分が上げたものか」を確かめる必要がそもそも無い。送らずに閉じたときは何もアップロードされていないので、後始末も要らない。代わりに Server Action の本文の上限（既定 1MB）を `experimental.serverActions.bodySizeLimit: '6mb'` に上げる |
 | 縮小 | クライアントで、縦横比を保ったまま長辺 1920px 以下に縮め、WebP（品質 0.85）にする。`src/lib/image.ts` に `resizeImageKeepAspect` を足す。既存の `resizeImage`（正方形）は変えない | 文字が読める大きさを保ちつつ、多くの場合 1MB 未満に収まる。サーバー側でも 5MB と形式を検査する |
 | 入力の UI | モックの「スクリーンショットを添付」（カメラのアイコン、ghost ボタン）。種類が**不具合（BUG）・画面・操作性（UI_UX）のときだけ**出す。選んだあとは小さなプレビュー・ファイル名・「外す」ボタンを出す。`FileUpload`（elements）に `variant="button"` を足して使う（Ark の FileUpload の Trigger と HiddenInput を使い、キーボード操作と a11y を保つ） | 汎用部品に寄せ、FeedbackModal の中で Ark を直接組み立てない |
-| ★種類を切り替えたとき | BUG / UI_UX 以外に切り替えたら、選んでいた画像を**外す**（プレビューの Object URL も解放） | 見えていない画像が送られる状態を作らない。Zod でも「BUG / UI_UX 以外で添付あり」は拒否する |
+| ☑種類を切り替えたとき | BUG / UI_UX 以外に切り替えたら、選んでいた画像を**外す**（プレビューの Object URL も解放） | 見えていない画像が送られる状態を作らない。Zod でも「BUG / UI_UX 以外で添付あり」は拒否する |
 | 編集 | 編集のダイアログには添付を出さない（モックの「案内と自動送信の注意は出さない」と `feedback-deferred-items.md` の方針どおり）。`updateFeedback` は `screenshot_url` に触れない | 添付の差し替えは今回の範囲外 |
 | 削除したとき | `deleteFeedback` で DB から消せたあとに、R2 からも消す。R2 の削除に失敗しても削除の操作は成功として返し、`logger.warn` を残す | 利用者から見た結果は DB の削除で決まる。R2 の消し残しは閲覧の口の③で誰にも見えない |
 | 送信失敗の後始末 | Action の中で「R2 に保存 → insert」。insert が失敗、または例外のときは `bucket.delete(key)` を試す。レート制限・認証・検証は**保存より前**に済ませる | 失敗が決まっている送信で R2 に書かない |
 | 消し残しの掃除 | 今回は作らない。万一の消し残し（Action が保存と削除のあいだで落ちた、など）は③で見えないので実害は無い。件数が問題になったら定期の掃除を別の計画で足す | 今回の範囲を小さく保つ |
 | 直接の UPDATE | 投稿者は PostgREST から自分の行の `screenshot_url` を書き換えられる（`0028` は UPDATE を列で絞っていない）。書き換えられるのは「ログイン済みなら誰でも見られる、既にあるスクリーンショットの key」だけなので、見られる範囲は広がらない。今回は列の権限を絞らない | マイグレーションを増やさない。絞るなら `GRANT UPDATE (category, title, description, updated_at, ...)` の形で別途 |
-| ★開発環境 | `next.config.ts` で `initOpenNextCloudflareForDev()` を呼び、`next dev` でも wrangler のローカル R2 を使えるようにする | 開発時にダミーでは、添付の保存と表示を手元で確かめられない。`/api/upload` の開発時のダミー分岐はこの計画では触らない |
+| ☑開発環境 | `next.config.ts` で `initOpenNextCloudflareForDev()` を呼び、`next dev` でも wrangler のローカル R2 を使えるようにする | 開発時にダミーでは、添付の保存と表示を手元で確かめられない。`/api/upload` の開発時のダミー分岐はこの計画では触らない |
 | E2E | 品質ゲートの E2E（`next start`）には R2 のバインディングが無い。E2E では「ボタンが種類によって出る・選ぶ・外す」までを見て、保存と表示は単体テスト（R2 をモック）と Storybook で見る | E2E に R2 のエミュレーターを持ち込まない |
 | #33 への備え | 1件に画像が複数つく前提で、保存・後始末・参照の確かめを「key の一覧」で扱う。詳しくは下の「#33（要素を選んで添付）を後から足すための形」 | #33 で要素の範囲の画像を足すときに、口・保存先・後始末を作り直さずに済む |
 
@@ -74,7 +74,7 @@ R2 の非公開バケットを読み書きする部品と、認証付きで画�
 
 - `wrangler.jsonc`: `r2_buckets` に `{ "binding": "FEEDBACK_SCREENSHOTS", "bucket_name": "feedback-screenshots" }` を足す。
 - バインディングの型は、`/api/upload` と同じく使う側のファイルにローカルの型（`{ FEEDBACK_SCREENSHOTS?: R2Bucket }`）で置く（`cloudflare-env.d.ts` は無い）。
-- `next.config.ts`: `initOpenNextCloudflareForDev()` を呼ぶ（決めてほしいこと 4 で「入れない」なら外す）。`experimental.serverActions.bodySizeLimit: '6mb'` を足す。
+- `next.config.ts`: `initOpenNextCloudflareForDev()` を呼ぶ（確定した判断 4）。`experimental.serverActions.bodySizeLimit: '6mb'` を足す。
 
 ### Step 1-2. スクリーンショットの保存部品
 
@@ -245,9 +245,11 @@ pnpm quality:changed --base <固定した比較元>
 
 ---
 
-## 決めてほしいこと
+## 確定した判断（2026-12-03 ユーザー判断）
 
-1. **保存先**: 新しい非公開バケット `feedback-screenshots` を作る（推奨）か、今の公開バケット `scenario-images` の `feedback-screenshots/` に置くか。後者はバケットを作らずに済むが、key を知っていれば r2.dev から誰でも見られる。key は anon も読める `feedbacks` に入るので、要件の「ログイン済みのみ」は守れない。
-2. **アップロードの経路**: Server Action に画像ごと送る（推奨。Server Action の本文の上限をアプリ全体で 6MB に上げる）か、別のアップロードの口で先に上げて key を Action に渡すか。後者は上限を変えずに済むが、「自分が上げたものか」の確かめ（R2 のメタデータにユーザーを記録して照合する）と、送らずに閉じたときの消し残しへの対策が要る。
-3. **種類を切り替えたとき**: 選んでいた画像を外す（推奨）か、見えないまま覚えておいて、不具合に戻したら出すか。
-4. **開発環境**: `initOpenNextCloudflareForDev` を入れて `pnpm dev` でもローカル R2 を使えるようにする（推奨）か、入れずに開発時は添付を保存しないか。入れると `/api/upload` の開発時のダミー分岐も将来は要らなくなるが、それはこの計画では触らない。
+計画を書いた時点で「決めてほしいこと」として挙げた4つは、ユーザーがすべて推奨案を選んで確定した。
+
+1. **保存先**: 新しい非公開バケット `feedback-screenshots` を作る。今の公開バケット `scenario-images` は使わない（key は未ログインでも読める `feedbacks` に入り、r2.dev から誰でも見られてしまうため）。
+2. **アップロードの経路**: 画像ごと Server Action（`createFeedbackAction`）に送り、Action の中で保存する。Server Action の本文の上限を `experimental.serverActions.bodySizeLimit: '6mb'` に上げる。別のアップロードの口は作らない。
+3. **種類を切り替えたとき**: 不具合・画面操作性以外に切り替えたら、選んでいた画像を外す。
+4. **開発環境**: `next.config.ts` で `initOpenNextCloudflareForDev()` を呼び、`pnpm dev` でもローカル R2 を使う。`/api/upload` の開発時のダミー分岐はこの計画では触らない。
