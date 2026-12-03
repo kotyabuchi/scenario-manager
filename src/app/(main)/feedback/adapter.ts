@@ -51,9 +51,18 @@ const toCommentWithUser = <T extends Record<string, unknown>>(
   row: T,
 ): CommentWithUser => camelCaseKeys(row) as unknown as CommentWithUser;
 
+const toScreenshotUrl = (
+  key: FeedbackTableRow['screenshot_url'],
+): string | null => {
+  if (isNil(key)) return null;
+
+  const encodedKey = key.split('/').map(encodeURIComponent).join('/');
+  return `/api/feedback/screenshots/${encodedKey}`;
+};
+
 /** Supabase行をキャメルケースに変換しFeedbackDetailとして返す */
-const toFeedbackDetail = <T extends Record<string, unknown>>(
-  row: T,
+const toFeedbackDetail = (
+  row: Pick<FeedbackTableRow, 'screenshot_url'> & Record<string, unknown>,
   comments: CommentWithUser[],
   hasVoted: boolean,
   mergedFeedbacks: MergedFeedback[],
@@ -62,6 +71,7 @@ const toFeedbackDetail = <T extends Record<string, unknown>>(
   const camel = camelCaseKeys(row) as Record<string, unknown>;
   return {
     ...camel,
+    screenshotUrl: toScreenshotUrl(row.screenshot_url),
     comments,
     hasVoted,
     mergedFeedbacks,

@@ -58,6 +58,46 @@ test.describe('フィードバック一覧', () => {
     await expect(dialog.getByText('詳細を入力してください')).toBeVisible();
   });
 
+  test('対象の種類でスクリーンショットを選び、プレビューから外せる', async () => {
+    await feedbackPage.openPostDialog();
+
+    const dialog = feedbackPage.postDialog;
+    const categories = dialog.getByRole('radiogroup', { name: '種類' });
+    const attach = dialog.getByRole('button', {
+      name: 'スクリーンショットを添付',
+    });
+
+    await expect(
+      categories.getByRole('radio', { name: '機能要望' }),
+    ).toBeChecked();
+    await expect(attach).toHaveCount(0);
+    await categories.getByText('画面・操作性', { exact: true }).click();
+    await expect(attach).toBeVisible();
+    await categories.getByText('その他', { exact: true }).click();
+    await expect(attach).toHaveCount(0);
+    await categories.getByText('不具合', { exact: true }).click();
+    await expect(attach).toBeVisible();
+
+    await dialog.locator('input[type="file"]').setInputFiles({
+      name: 'screenshot.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC',
+        'base64',
+      ),
+    });
+
+    const preview = dialog.getByRole('img', {
+      name: '添付するスクリーンショット',
+    });
+    await expect(preview).toBeVisible();
+    await dialog
+      .getByRole('button', { name: 'スクリーンショットを外す' })
+      .click();
+    await expect(preview).toHaveCount(0);
+    await expect(attach).toBeVisible();
+  });
+
   test('フィードバック件数が表示される', async () => {
     await expect(feedbackPage.resultCount).toBeVisible();
   });

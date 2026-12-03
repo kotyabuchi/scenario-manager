@@ -107,12 +107,12 @@ R2 の非公開バケットを読み書きする部品と、認証付きで画�
 
 ### Review Checkpoint: Batch 1
 
-- [ ] `pnpm check` 通過
-- [ ] `pnpm vitest src/lib/storage "src/app/api/feedback" "src/app/(main)/feedback" --maxWorkers=2` 通過
-- [ ] `npx tsc --noEmit` 通過
-- [ ] `/review-diff` 実行（約 7 ファイル・約 250 行の見込み）
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] `pnpm check` 通過
+- [x] `pnpm vitest src/lib/storage "src/app/api/feedback" "src/app/(main)/feedback" --maxWorkers=2` 通過
+- [x] `npx tsc --noEmit` 通過
+- [x] `/review-diff` 実行（約 7 ファイル・約 250 行の見込み）
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 2: 送信
 
@@ -159,12 +159,12 @@ R2 の非公開バケットを読み書きする部品と、認証付きで画�
 
 ### Review Checkpoint: Batch 2
 
-- [ ] `pnpm check` 通過
-- [ ] `pnpm vitest src/components/blocks/FeedbackModal src/components/elements/file-upload src/lib --maxWorkers=2` 通過
-- [ ] `npx tsc --noEmit` 通過
-- [ ] `/review-diff` 実行（約 10 ファイル・約 350 行の見込み）
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] `pnpm check` 通過
+- [x] `pnpm vitest src/components/blocks/FeedbackModal src/components/elements/file-upload src/lib --maxWorkers=2` 通過
+- [x] `npx tsc --noEmit` 通過
+- [x] `/review-diff` 実行（約 10 ファイル・約 350 行の見込み）
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 3: 詳細での表示
 
@@ -186,12 +186,12 @@ R2 の非公開バケットを読み書きする部品と、認証付きで画�
 
 ### Review Checkpoint: Batch 3
 
-- [ ] `pnpm check` 通過
-- [ ] `pnpm vitest "src/app/(main)/feedback" --maxWorkers=2` 通過
-- [ ] `npx tsc --noEmit` 通過
-- [ ] `/review-diff` 実行（最終 Batch のため必須）
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] `pnpm check` 通過
+- [x] `pnpm vitest "src/app/(main)/feedback" --maxWorkers=2` 通過
+- [x] `npx tsc --noEmit` 通過
+- [x] `/review-diff` 実行（最終 Batch のため必須）
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ---
 

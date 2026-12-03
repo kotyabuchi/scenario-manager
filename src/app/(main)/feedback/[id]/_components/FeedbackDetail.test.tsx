@@ -44,6 +44,35 @@ const getCurrentStep = () =>
     { current: 'step' },
   );
 
+describe('フィードバック詳細のスクリーンショット', () => {
+  it('添付があれば画像とリンクを表示する', () => {
+    const screenshotUrl =
+      '/api/feedback/screenshots/feedback-screenshots/report.png';
+    render(detail(false, { ...mockFeedbackDetail, screenshotUrl }));
+
+    const link = screen.getByRole('link', {
+      name: 'スクリーンショットを新しいタブで開く',
+    });
+    expect(link).toHaveAttribute('href', screenshotUrl);
+    expect(
+      within(link).getByAltText('添付されたスクリーンショット'),
+    ).toBeVisible();
+  });
+
+  it('添付がなければ画像とリンクを表示しない', () => {
+    render(detail(false, { ...mockFeedbackDetail, screenshotUrl: null }));
+
+    expect(
+      screen.queryByAltText('添付されたスクリーンショット'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', {
+        name: 'スクリーンショットを新しいタブで開く',
+      }),
+    ).not.toBeInTheDocument();
+  });
+});
+
 describe('フィードバック詳細の管理者設定', () => {
   beforeEach(() => {
     vi.mocked(updateStatusAction).mockReset();

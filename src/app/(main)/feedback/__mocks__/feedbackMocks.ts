@@ -43,6 +43,21 @@ export const authorFeedback: FeedbackWithUser = {
   user: { userId: feedbackViewerId, nickname: 'GM太郎', image: null },
 };
 
+export const feedbackWithScreenshot: FeedbackWithUser = {
+  ...exampleFeedback,
+  feedbackId: '01ARZ3NDEKTSV4RRFFQ69G5FAZ',
+  title: 'プロフィールでアバターを変更できない',
+  description: '画像を選んで保存しても、以前の画像のままです。',
+  category: 'BUG',
+  status: 'NEW',
+  createdAt: '2025-11-27T01:00:00Z',
+  voteCount: 3,
+  commentCount: 0,
+  userId: 'user-rin',
+  user: { userId: 'user-rin', nickname: 'りん', image: null },
+  screenshotUrl: '/storybook/scenario-umibe.jpg',
+};
+
 const feedbacks: FeedbackWithUser[] = [
   exampleFeedback,
   {
@@ -74,19 +89,7 @@ const feedbacks: FeedbackWithUser[] = [
     user: { userId: 'user-shiori', nickname: 'しおり', image: null },
   },
   authorFeedback,
-  {
-    ...exampleFeedback,
-    feedbackId: '01ARZ3NDEKTSV4RRFFQ69G5FAZ',
-    title: 'プロフィールでアバターを変更できない',
-    description: '画像を選んで保存しても、以前の画像のままです。',
-    category: 'BUG',
-    status: 'NEW',
-    createdAt: '2025-11-27T01:00:00Z',
-    voteCount: 3,
-    commentCount: 0,
-    userId: 'user-rin',
-    user: { userId: 'user-rin', nickname: 'りん', image: null },
-  },
+  feedbackWithScreenshot,
   {
     ...exampleFeedback,
     feedbackId: '01ARZ3NDEKTSV4RRFFQ69G5FB0',

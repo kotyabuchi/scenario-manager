@@ -118,6 +118,36 @@ describe('Feedback Adapter の単体テスト', () => {
 
   describe('getFeedbackById', () => {
     const feedbackId = 'test-feedback-id';
+
+    it.each([
+      { key: null, url: null },
+      {
+        key: SCREENSHOT_KEY,
+        url: '/api/feedback/screenshots/feedback-screenshots/1735689600000-123e4567-e89b-42d3-a456-426614174000.png',
+      },
+      {
+        key: 'feedback-screenshots/画面 1/結果?#%.png',
+        url: '/api/feedback/screenshots/feedback-screenshots/%E7%94%BB%E9%9D%A2%201/%E7%B5%90%E6%9E%9C%3F%23%25.png',
+      },
+    ])('添付キー $key を詳細の表示用URLに変換する', async ({ key, url }) => {
+      mockDbFetch()
+        .mockResolvedValueOnce(
+          Response.json([
+            {
+              feedback_id: feedbackId,
+              screenshot_url: key,
+              status_history: [],
+            },
+          ]),
+        )
+        .mockImplementation(async () => Response.json([]));
+
+      expect(await getFeedbackById(feedbackId)).toMatchObject({
+        success: true,
+        data: { screenshotUrl: url },
+      });
+    });
+
     const mergedRows = [
       {
         feedback_id: 'first-duplicate',

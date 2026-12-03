@@ -3,6 +3,7 @@
 import { useId, useOptimistic } from 'react';
 import { ArrowLeft } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
+import { isNil } from 'ramda';
 
 import { buildFeedbackIndexHref } from '../../feedbackSearchUrl';
 import { buildStatusProgress } from '../viewModel';
@@ -10,6 +11,7 @@ import { ActionSection } from './ActionSection';
 import { AdminSection } from './AdminSection';
 import { CommentSection } from './CommentSection';
 import { FeedbackDetailHeader } from './FeedbackDetailHeader';
+import { FeedbackScreenshot } from './FeedbackScreenshot';
 import { MergedFeedbacks } from './MergedFeedbacks';
 import { StatusProgress } from './StatusProgress';
 import * as styles from './styles';
@@ -95,6 +97,12 @@ export const FeedbackDetail = ({
               <p key={index}>{paragraph}</p>
             ))}
           </div>
+          {isNil(feedback.screenshotUrl) ? null : (
+            <FeedbackScreenshot
+              key={feedback.screenshotUrl}
+              url={feedback.screenshotUrl}
+            />
+          )}
           <MergedFeedbacks feedback={feedback} listQuery={listQuery} />
           <CommentSection
             feedbackId={feedback.feedbackId}

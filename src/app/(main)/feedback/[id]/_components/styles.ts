@@ -22,6 +22,33 @@ export const detail_description = css({
   overflowWrap: 'anywhere',
 });
 
+export const feedbackScreenshot_link = css({
+  display: 'block',
+  w: 'full',
+  borderRadius: 'control.sm',
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+});
+
+// 読み込み前から高さを確保し、読み込み後に下の内容が押し下げられないようにする
+export const feedbackScreenshot_image = css({
+  display: 'block',
+  w: 'full',
+  aspectRatio: 'wide',
+  objectFit: 'contain',
+  bg: 'bg.subtle',
+  borderRadius: 'control.sm',
+  shadow: 'card.default',
+});
+
+export const feedbackScreenshot_error = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '2',
+  color: 'text.secondary',
+  fontSize: 'sm',
+  '& > svg': { flexShrink: '0' },
+});
+
 export const detail_aside = css({
   display: 'grid',
   gap: '4',
