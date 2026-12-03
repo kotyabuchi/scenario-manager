@@ -14,7 +14,7 @@
 | アップロードの口 | `src/app/api/upload/route.ts`。認証は足した（このブランチのコミット）。保存先は公開バケット `scenario-images` の `scenarios/` に固定 |
 | 保存先と閲覧 | `scenario-images` は r2.dev（`R2_PUBLIC_URL`）で公開されており、key を知っていれば誰でも見られる。しかも `feedbacks` の SELECT は anon にも開いている（`0028` の `feedbacks_select TO anon, authenticated`）ので、ここに置くと key が未ログインの人にも見える |
 | 保存 | `feedbackFormSchema`・`createFeedbackAction` に添付の項目が無い |
-| 表示 | フィードバック詳細（`FeedbackDetailContent.tsx`）に画像の表示が無い |
+| 表示 | フィードバック詳細（`[id]/_components/FeedbackDetail.tsx`）に画像の表示が無い。詳細画面の画像のモックは無い（モックは送るダイアログの「スクリーンショットを添付」だけ） |
 | 後始末 | 送らずに閉じたとき・失敗したとき・削除したときに残るファイルの扱いが無い |
 | 入力 | `FileUpload`（elements）はあるが、ドロップゾーン型のみ。モックはボタン型 |
 | 縮小 | `resizeImage`（`src/lib/image.ts`）は正方形にセンタークロップする。シナリオの表紙向けで、スクリーンショットに使うと端が切れる |
@@ -59,8 +59,11 @@
 
 ## 前提条件
 
-- ダイアログをモックに合わせる計画（`dialogs-mock-redesign.md`）の Batch D3（フィードバックを送る・編集）が `feature/ui-redesign-scenarios` に入っていること。この計画はその上で作業する。
-- **ユーザーの作業**: R2 バケットを作る（`wrangler r2 bucket create feedback-screenshots`）。r2.dev の公開アクセスは**有効にしない**。
+- 土台は `feature/ui-redesign-scenarios`（93bae4d6 以降）。ダイアログの計画の D3（`93bae4d6` FeedbackModal・削除の ConfirmDialog）と Modal の作り直し（`1f531dcb`）の上で作業する。
+- **ダイアログの共通部品は変えない。** 土台のブランチではダイアログの刷新の D4 が進行中のため、`Modal`・`ModalDismissButton`・`ConfirmDialog` などには手を入れない。必要になったら、変える前に実装ハーネスのセッションへ知らせる。`FileUpload`（elements）はダイアログの部品ではないので変えてよい。
+- 済み: R2 バケット `feedback-screenshots` はユーザーが作成した（2026-12-03）。r2.dev の公開アクセスは有効にしない。
+- 土台のブランチには、main 側の E2E 台帳と `pnpm quality:changed` がまだ無い。各 Batch の確認は `pnpm check`・`npx tsc --noEmit`・`pnpm vitest <対象> --maxWorkers=2` と、関係する E2E の個別実行で行う。台帳の更新は main への取り込みのときに行う。
+- 新しい worktree では、型チェックの前に `npx next typegen` でルートの型（`typedRoutes`）を生成する。生成していないと `Link<T>` などで型のエラーが出て、コミットのフックも止まる。
 - `0028_enable_rls_on_public_tables.sql` が入っていること（`screenshot_url` の INSERT 権限）。DB の変更は無い。
 - `/api/upload` の認証（`fix(api): 画像アップロードの口に認証を足す`）が入っていること。
 
@@ -106,7 +109,7 @@ R2 の非公開バケットを読み書きする部品と、認証付きで画�
 
 - [ ] `pnpm check` 通過
 - [ ] `pnpm vitest src/lib/storage "src/app/api/feedback" "src/app/(main)/feedback" --maxWorkers=2` 通過
-- [ ] `pnpm quality:changed --base <固定した比較元>` 通過
+- [ ] `npx tsc --noEmit` 通過
 - [ ] `/review-diff` 実行（約 7 ファイル・約 250 行の見込み）
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成
@@ -142,19 +145,23 @@ R2 の非公開バケットを読み書きする部品と、認証付きで画�
 ### Step 2-5. ダイアログ
 
 - `src/components/blocks/FeedbackModal/FeedbackModal.tsx`・`styles.ts`:
-  - 種類が `SCREENSHOT_CATEGORIES` のときだけ、詳細の下に `FileUpload variant="button"`（`Camera` アイコン、「スクリーンショットを添付」）を出す。
+  - 種類が `SCREENSHOT_CATEGORIES` のときだけ、「詳細」の `FormField` のすぐ下、公開の注記（`publicationNoticeId`）の上に `FileUpload variant="button"`（`Camera` アイコン、「スクリーンショットを添付」）を出す。モックの順（詳細 → 添付 → 似た声の案内 → 自動送信の注記）に合わせる。公開の注記は今の位置のまま（ダイアログの計画の判断 3）。
+  - 既定の種類は機能要望（`DEFAULT_VALUES.category = FEATURE`）なので、開いた直後はボタンが出ない。
   - 選んだら `resizeImageKeepAspect` → `setValue('screenshot', file)`。プレビュー（サムネイル・ファイル名・「外す」）を出す。Object URL は `useImageUpload` と同じ要領で解放する（必要なら `useImageUpload` にリサイズ関数を渡せるようにして使い回す）。
   - 種類を切り替えて対象外になったら外す。
-  - 送信は FormData を組んで `createFeedbackAction` に渡す。
-  - 編集のときは出さない。
+  - 送信は FormData を組んで `createFeedbackAction` に渡す（`pageUrl`・`browserInfo` も FormData に入れる）。
+  - 編集のとき（`isEditMode`）と、送信済み・上限の表示（`showStatus`）のときは出さない。
+  - `handleExitComplete` で、`reset()` と一緒にプレビューの Object URL を解放する（閉じてから開き直したときに前の画像が残らないように）。
+  - Modal には props を足さない（`initialFocus`・`alert` などは今のまま使う）。
+- `__mocks__/actions.ts`（Storybook の `sb.mock`）: `createFeedbackAction` の型を FormData の引数に合わせる。振る舞い（一定時間待って成功）は変えない。
 - `FeedbackModal.stories.tsx`: 不具合で添付を選んだ状態、機能要望（ボタンが無い）、添付ありで送信中。
-- `FeedbackModal.test.tsx`: 種類でボタンが出る・消える、選ぶとプレビュー、外す、切り替えで外れる、編集では出ない。ダイアログの計画で残した「スクリーンショット添付が無い」のテストは、この Step で書き換える。
+- `FeedbackModal.test.tsx`: 種類でボタンが出る・消える、選ぶとプレビュー、外す、切り替えで外れる、編集では出ない。今ある「公開の注記を表示し、どの種類にもスクリーンショット添付操作がない」（`FeedbackModal.test.tsx` 123行目）は、「不具合・画面操作性のときだけ添付操作がある」に書き換える。
 
 ### Review Checkpoint: Batch 2
 
 - [ ] `pnpm check` 通過
 - [ ] `pnpm vitest src/components/blocks/FeedbackModal src/components/elements/file-upload src/lib --maxWorkers=2` 通過
-- [ ] `pnpm quality:changed --base <固定した比較元>` 通過
+- [ ] `npx tsc --noEmit` 通過
 - [ ] `/review-diff` 実行（約 10 ファイル・約 350 行の見込み）
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成
@@ -168,20 +175,20 @@ R2 の非公開バケットを読み書きする部品と、認証付きで画�
 
 ### Step 3-2. 表示
 
-- `src/app/(main)/feedback/[id]/_components/FeedbackDetailContent.tsx`・`styles.ts`: 詳細の本文の下に、添付があれば画像を出す。`<a href={url} target="_blank" rel="noopener">` で囲んだ `<img>`（`alt="添付されたスクリーンショット"`、`loading="lazy"`、幅は本文幅まで、角丸と影は既存のトークン）。`next/image` は使わない（認証付きの口を最適化サーバーから取りに行けないため）。Biome が `<img>` を指摘する場合は、その理由を書いて該当行だけ抑止する。
+- `src/app/(main)/feedback/[id]/_components/FeedbackDetail.tsx`・`styles.ts`: 本文（`styles.detail_description`）の下、`MergedFeedbacks` の上に、添付があれば画像を出す。画像の部分は `_components/FeedbackScreenshot.tsx`（新規）に分ける。`<a href={url} target="_blank" rel="noopener">` で囲んだ `<img>`（`alt="添付されたスクリーンショット"`、`loading="lazy"`、幅は本文幅まで、角丸と影は既存のトークン）。`next/image` は使わない（認証付きの口を最適化サーバーから取りに行けないため）。Biome が `<img>` を指摘する場合は、その理由を書いて該当行だけ抑止する。
 - 読み込みに失敗したら「スクリーンショットを表示できませんでした」に置き換える（`onError`）。
-- `FeedbackDetailContent.stories.tsx`・`FeedbackDetailPage.stories.tsx` に添付ありの Story を足す（画像は Storybook の静的ファイル）。
+- `FeedbackScreenshot.stories.tsx`（新規）と `FeedbackDetailPage.stories.tsx` に添付ありの Story を足す（画像は Storybook の静的ファイル）。`FeedbackDetail.test.tsx` に「添付があれば画像とリンクが出る・無ければ出ない」を足す。
 
 ### Step 3-3. E2E
 
 - `e2e/auth/feedback.spec.ts`: 種類が不具合・画面操作性のときだけ「スクリーンショットを添付」が出る。ファイルを選ぶとプレビューが出て、「外す」で消える。送信はしない（R2 が無いため）。
-- 台帳（`e2e/ledger`）は `pnpm e2e:ledger:update` で更新し、新しい route と Action の required を登録する。
+- 実行は `pnpm test:e2e e2e/auth/feedback.spec.ts e2e/auth/feedback-detail.spec.ts` に絞る（全体はマージ後に1回）。
 
 ### Review Checkpoint: Batch 3
 
 - [ ] `pnpm check` 通過
 - [ ] `pnpm vitest "src/app/(main)/feedback" --maxWorkers=2` 通過
-- [ ] `pnpm quality:changed --base <固定した比較元>` 通過
+- [ ] `npx tsc --noEmit` 通過
 - [ ] `/review-diff` 実行（最終 Batch のため必須）
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成
@@ -211,8 +218,9 @@ R2 の非公開バケットを読み書きする部品と、認証付きで画�
 | `src/components/blocks/FeedbackModal/{schema,actions,FeedbackModal,styles}.ts(x)`（＋テスト・Story） | 添付の入力と保存 |
 | `src/app/(main)/feedback/adapter.ts`（＋テスト） | 削除時に R2 も消す |
 | `src/app/(main)/feedback/{adapter,interface}.ts`・`_components/_mocks.ts` | 表示用 URL の組み立て |
-| `src/app/(main)/feedback/[id]/_components/FeedbackDetailContent.tsx`・`styles.ts`（＋Story） | 画像の表示 |
-| `e2e/auth/feedback.spec.ts`・`e2e/ledger/*` | 添付の UI の E2E と台帳 |
+| `src/app/(main)/feedback/[id]/_components/FeedbackDetail.tsx`・`styles.ts`・`FeedbackScreenshot.tsx`（新規、＋Story・テスト） | 画像の表示 |
+| `src/components/blocks/FeedbackModal/__mocks__/actions.ts` | Storybook のモックの引数を FormData に |
+| `e2e/auth/feedback.spec.ts` | 添付の UI の E2E |
 
 見込み: 約 20 ファイル、500〜650 行（テストと Story を含む）。
 
@@ -222,7 +230,8 @@ R2 の非公開バケットを読み書きする部品と、認証付きで画�
 
 ```bash
 pnpm vitest src/lib/storage "src/app/api/feedback" "src/app/(main)/feedback" src/components/blocks/FeedbackModal src/components/elements/file-upload --maxWorkers=2
-pnpm quality:changed --base <固定した比較元>
+npx tsc --noEmit
+pnpm test:e2e e2e/auth/feedback.spec.ts e2e/auth/feedback-detail.spec.ts
 ```
 
 ### 手動テスト（`pnpm dev`、ローカル R2）
