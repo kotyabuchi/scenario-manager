@@ -5,8 +5,9 @@ pre-commit:
       run: npx @biomejs/biome check --write --no-errors-on-unmatched --files-ignore-unknown=true --colors=off {staged_files}
       stage_fixed: true
       
+    # typedRoutes の型（.next/types）は gitignore されているので、型チェックの前に作り直す
     - name: type-check
-      run: npx tsc --noEmit
+      run: pnpm typecheck
       fail_text: "TypeScriptの型チェックに失敗しました"
 
     - name: agents-md-sync

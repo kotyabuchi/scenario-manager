@@ -17,6 +17,7 @@
     "lint": "biome lint --write",
     "format": "biome format --write",
     "check": "biome check --write",
+    "typecheck": "next typegen && tsc --noEmit",
     "storybook": "storybook dev -p 6006 --no-open --exact-port",
     "build-storybook": "storybook build",
     "test:storybook": "playwright test --config .storybook/playwright.config.ts",
