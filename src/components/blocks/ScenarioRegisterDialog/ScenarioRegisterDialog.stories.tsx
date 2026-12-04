@@ -41,7 +41,7 @@ export const Trigger: Story = {
       dialog.getByRole('link', { name: '手動で入力' }),
     ).toHaveAttribute('href', '/scenarios/new');
     await expect(
-      dialog.getByRole('link', { name: 'URLからインポート' }),
+      dialog.getByRole('link', { name: 'URLから読み込む' }),
     ).toHaveAttribute('href', '/scenarios/import');
   },
 };

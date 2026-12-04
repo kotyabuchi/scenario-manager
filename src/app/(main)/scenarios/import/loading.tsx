@@ -9,7 +9,7 @@ import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
 export default function ScenarioImportLoading() {
   return (
     <SkeletonStatus
-      label="シナリオインポートを読み込み中"
+      label="配布ページからの読み込みを準備中"
       className={creationLayout.creationShell}
     >
       <div className={creationLayout.creationGrid}>

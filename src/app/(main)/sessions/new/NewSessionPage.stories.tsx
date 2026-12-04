@@ -1,4 +1,4 @@
-import { expect, mocked } from 'storybook/test';
+import { expect, mocked, waitFor } from 'storybook/test';
 
 import {
   PageStoryFrame,
@@ -95,7 +95,9 @@ export const Failed: Story = {
     await userEvent.click(
       canvas.getByRole('button', { name: 'セッションを作成' }),
     );
-    await expect(await canvas.findByText('作成に失敗しました')).toBeVisible();
+    const message = await canvas.findByText('作成に失敗しました');
+    // メッセージは滑り込んで表示されるので、見えるまで待つ
+    await waitFor(() => expect(message).toBeVisible());
     await expect(
       canvas.getByRole('textbox', { name: 'セッション名' }),
     ).toHaveValue(filledSessionValues.sessionName);

@@ -6,8 +6,6 @@ import {
 } from '../../../../../.storybook/components/PageStoryFrame';
 import { MainLayoutContent } from './MainLayoutContent';
 
-import { PageHeader } from '@/components/blocks/PageHeader';
-
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
@@ -20,7 +18,7 @@ const meta = {
   args: {
     isAuthenticated: true,
     onLogout: async () => {},
-    children: <PageHeader title="セッション" backHref="/home" />,
+    children: <h1>セッション</h1>,
   },
   render: (args) => (
     <PageStoryFrame user={args.isAuthenticated ? pageStoryUser : null}>

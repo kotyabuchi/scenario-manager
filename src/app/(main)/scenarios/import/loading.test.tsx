@@ -10,7 +10,7 @@ describe('ScenarioImportLoading', () => {
     render(<ScenarioImportLoading />);
 
     const status = screen.getByRole('status', {
-      name: 'シナリオインポートを読み込み中',
+      name: '配布ページからの読み込みを準備中',
     });
     expect(screen.getAllByRole('status', { hidden: true })).toEqual([status]);
   });

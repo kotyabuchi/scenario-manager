@@ -56,7 +56,7 @@ export const ScenarioRegisterDialog = ({
           onNavigate={handleNavigate}
         >
           <Link size={20} className={styles.navIcon} aria-hidden />
-          <span>URLからインポート</span>
+          <span>URLから読み込む</span>
           <ArrowRight size={16} className={styles.navArrow} aria-hidden />
         </NextLink>
       </nav>

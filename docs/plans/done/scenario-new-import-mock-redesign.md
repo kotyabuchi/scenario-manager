@@ -457,13 +457,13 @@ J12 が A の場合。セッション作成の見た目は変えず、スタイ�
 
 ### Review Checkpoint: Batch 11
 
-- [ ] biome・`pnpm typecheck` 通過
-- [ ] `pnpm vitest --maxWorkers=2` 全体が通過
-- [ ] 2画面とセッション作成の全 Story の play がヘッドレスで通過
-- [ ] `pnpm test:e2e` 通過
-- [ ] `/review-diff` 実行（最終 Batch のため必須）
-- [ ] 指摘修正
-- [ ] コミット: `chore(ui): 使わなくなったページ見出しの部品を消し、登録の入口の言葉をそろえる`
+- [x] biome・`pnpm typecheck` 通過
+- [x] `pnpm vitest --maxWorkers=2` 全体が通過
+- [x] 2画面とセッション作成の全 Story の play がヘッドレスで通過
+- [x] `pnpm test:e2e` 通過
+- [x] `/review-diff` 実行（最終 Batch のため必須）
+- [x] 指摘修正
+- [x] コミット: `chore(ui): 使わなくなったページ見出しの部品を消し、登録の入口の言葉をそろえる`
 
 ---
 

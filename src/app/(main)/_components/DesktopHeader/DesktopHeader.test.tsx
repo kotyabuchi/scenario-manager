@@ -129,7 +129,7 @@ describe('DesktopHeader', () => {
       '/scenarios/new',
     );
     expect(
-      dialog.getByRole('link', { name: 'URLからインポート' }),
+      dialog.getByRole('link', { name: 'URLから読み込む' }),
     ).toHaveAttribute('href', '/scenarios/import');
   });
 
