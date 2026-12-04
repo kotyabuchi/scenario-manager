@@ -87,7 +87,7 @@ a{color:#303d34;text-decoration:none}a:hover{color:#151e18}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 button:disabled{cursor:not-allowed}
-:focus-visible{outline:2px solid #151f18;outline-offset:2px}
+:focus-visible{outline:2px solid #26593b;outline-offset:2px}
 
 /* 面の明度差: パネル(暗め) < カード(明るめ) */
 .panel{background:rgba(255,255,255,.2);box-shadow:0 0 0 1px rgba(255,255,255,.5) inset}
@@ -106,14 +106,14 @@ button:disabled{cursor:not-allowed}
 /* 入力欄: 枠線なし・地を一段暗く。フォーカスで縁取り */
 .field{box-sizing:border-box;width:100%;border:1px solid transparent;background:#f0f3f1;border-radius:14px;color:#151e18;transition:border-color 140ms ease,background-color 140ms ease}
 .field:hover{background:#ebefec}
-.field:focus{outline:none;border-color:#151f18;background:#ffffff}
+.field:focus{outline:none;border-color:#26593b;background:#ffffff}
 .field::placeholder{color:#6b756e}
-.field[aria-invalid="true"]{border-color:#8a2f3c;background:#fbf4f5}
+.field[aria-invalid="true"]{border-color:#812a37;background:#fbf4f5}
 
 /* 選択肢 */
 .opt{border:1px solid transparent;background:#f0f3f1;transition:background-color 140ms ease,border-color 140ms ease}
 .opt:hover{background:#e8ece9}
-.opt[aria-pressed="true"],.opt[aria-checked="true"]{background:#ffffff;border-color:#151f18}
+.opt[aria-pressed="true"],.opt[aria-checked="true"]{background:#ffffff;border-color:#26593b}
 
 /* 補助ボタン */
 .ghost{background:#f3f6f4;border:1px solid transparent;transition:background-color 140ms ease,border-color 140ms ease}
@@ -126,7 +126,7 @@ button:disabled{cursor:not-allowed}
 .iconbtn:hover{background:#f0f3f1}
 
 /* 危ない操作のボタン（拒否・削除・中止）。確認のダイアログで使う */
-.danger{background:#8a2f3c;color:#ffffff;border:1px solid transparent}
+.danger{background:#812a37;color:#ffffff;border:1px solid transparent}
 
 .toc a{display:block;padding:8px 12px;border-radius:12px;font-size:14px;color:#3f4942;transition:background-color 140ms ease}
 .toc a:hover{background:rgba(255,255,255,.5)}
@@ -134,7 +134,7 @@ button:disabled{cursor:not-allowed}
 /* 一覧のカード（ホーム・セッション一覧・募集一覧と同じ） */
 .card{background:#fafbfa;border:1px solid transparent;transition:background-color 140ms ease,border-color 140ms ease}
 .card:hover{background:#ffffff}
-.card:focus-within{border-color:#151f18}
+.card:focus-within{border-color:#26593b}
 
 /* 並べ替え・表示の切り替え（シナリオ・募集・フィードバック一覧と同じ） */
 .seg{border:0;background:transparent;transition:background-color 140ms ease}
@@ -162,7 +162,7 @@ ${nav}
 ${section('BODY')}
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#151f18","options":["#151f18","#29362d","#3a2f52"]},"$preview":{"width":1920,"height":${h}}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#26593b","options":["#26593b","#344e70","#313851"]},"$preview":{"width":1920,"height":${h}}}'>
 ${section('SCRIPT')}
 </script>
 </body>
