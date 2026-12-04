@@ -7,7 +7,7 @@
  * 設計: 全ファミリーで同一の L/C ランプを共有し、色相(H)だけ変える同一トーン。
  * 詳細・ランプ値は colors.ts のヘッダコメントを参照。
  */
-import { accentColorValues, mistColorValues } from './tone';
+import { accentColorValues, dangerColorValues, mistColorValues } from './tone';
 
 export const colorValues = {
   white: { value: 'oklch(1 0 0)' },
@@ -19,6 +19,10 @@ export const colorValues = {
   // Accent（深緑。主ボタン・選択中・チェック・スライダー。semantic の primary が参照）
   // 値は `./tone.ts` の TONE.accent から生成する
   accent: accentColorValues,
+
+  // Danger（エラー・削除の赤。主色と同じ明るさ。semantic の error が参照）
+  // 値は `./tone.ts` の DANGER から生成する
+  danger: dangerColorValues,
 
   // Light green surface（ほぼ白の極淡グリーン。モックのボックス内側相当。
   // 通常の green スケール=primary.50 より淡く、ボックス背景/枠に使う）
@@ -72,9 +76,6 @@ export const colorValues = {
     100: { value: 'oklch(0.935 0.032 20)' },
     200: { value: 'oklch(0.875 0.055 20)' },
     500: { value: 'oklch(0.674 0.103 20)' },
-    600: { value: 'oklch(0.585 0.097 20)' },
-    700: { value: 'oklch(0.490 0.082 20)' },
-    800: { value: 'oklch(0.400 0.064 20)' },
   },
 
   // Orange（H=62）

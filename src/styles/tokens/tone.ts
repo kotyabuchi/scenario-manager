@@ -6,15 +6,37 @@
  * （`colorValues.ts` の `mist` / `accent` と、それを参照する semantic トークンに自動で反映される）。
  *
  * - `hue`          : ニュートラルの色相。155 = 淡い緑。240 前後にすると青灰になる
+ * - `lineHue` / `textHue`: 境界線（段階 200〜450）と文字（600〜900）だけ色相を変えるときの値。省くと `hue`
  * - `chromaScale`  : ニュートラルの彩度の倍率。緑は青より色を強く感じるため 0.5 に下げている
  * - `lightLift`    : 明るい色（明度 `liftFrom` 以上）を白へ寄せる割合。0.2 = 白との差を2割詰める
  * - `liftFrom`     : `lightLift` を効かせる明度の下限。文字色（暗い色）の明度は変えない
  * - `accent`       : 主ボタン・選択中・チェック・スライダーの色。彩度倍率の影響は受けない
  * - `scrollbarThumb`: スクロールバーのつまみの色（base トークンへの参照）
  *
- * `green` が既定のトーン。`blue` は最初のモック（青灰＋濃紺）の値で、
- * `<html data-panda-theme="blue">` のときだけ切り替える（`toneThemes`）。
+ * `green` が既定のトーン。既定以外は `<html data-panda-theme="<名前>">` のときだけ切り替える
+ * （`toneThemes`）。利用者はヘッダーの配色の切り替えで選ぶ。
  */
+type Lightness = { default: number; hover: number; active: number };
+
+type ToneConfig = {
+  label: string;
+  hue: number;
+  lineHue?: number;
+  textHue?: number;
+  chromaScale: number;
+  lightLift: number;
+  liftFrom: number;
+  accent: { hue: number; chroma: number; lightness: Lightness };
+  scrollbarThumb: string;
+};
+
+/**
+ * 主ボタンなど塗りの色の明度（通常・ホバー・押下）
+ *
+ * 緑と青の主色と、エラー・削除の赤（`danger`）で同じ明るさにそろえる。
+ */
+const FILL_LIGHTNESS: Lightness = { default: 0.42, hover: 0.37, active: 0.33 };
+
 export const TONES = {
   green: {
     label: '緑',
@@ -22,12 +44,7 @@ export const TONES = {
     chromaScale: 0.5,
     lightLift: 0.2,
     liftFrom: 0.7,
-    accent: {
-      hue: 155,
-      chroma: 0.055,
-      /** 通常・ホバー・押下の明度 */
-      lightness: { default: 0.38, hover: 0.33, active: 0.29 },
-    },
+    accent: { hue: 155, chroma: 0.075, lightness: FILL_LIGHTNESS },
     scrollbarThumb: '{colors.green.500}',
   },
   blue: {
@@ -36,18 +53,32 @@ export const TONES = {
     chromaScale: 1,
     lightLift: 0,
     liftFrom: 0.7,
-    accent: {
-      hue: 260,
-      chroma: 0.0462,
-      // モックの濃紺（#2c3a52）とそのホバー（#24324a）
-      lightness: { default: 0.347, hover: 0.316, active: 0.29 },
-    },
+    accent: { hue: 255, chroma: 0.065, lightness: FILL_LIGHTNESS },
     // 緑の green.500 と同じ明度・彩度で、色相だけ青にしたもの
     scrollbarThumb: '{colors.blue.500}',
   },
-} as const;
+  // 面はクリーム（#f6f3ed）、境界線は青灰（#c2cbd3）、文字と主色は紺（#313851）
+  creamNavy: {
+    label: 'クリーム＋紺',
+    hue: 85,
+    lineHue: 245,
+    textHue: 272,
+    chromaScale: 1,
+    lightLift: 0,
+    liftFrom: 0.7,
+    accent: {
+      hue: 272,
+      chroma: 0.0449,
+      lightness: { default: 0.346, hover: 0.3, active: 0.27 },
+    },
+    scrollbarThumb: '{colors.blue.500}',
+  },
+} as const satisfies Record<string, ToneConfig>;
 
-type Tone = (typeof TONES)[keyof typeof TONES];
+/** エラー・削除の赤（全トーン共通）。色相と彩度はモックのエラーの色（#8a2f3c）に合わせる */
+const DANGER = { hue: 15, chroma: 0.12, lightness: FILL_LIGHTNESS } as const;
+
+type Tone = ToneConfig;
 type ToneName = keyof typeof TONES;
 
 /** 既定のトーン（data-tone が無いときの色） */
@@ -83,6 +114,14 @@ const toOklch = (lightness: number, chroma: number, hue: number) =>
 type MistStep = keyof typeof MIST_BASE;
 type AccentStep = 500 | 600 | 700;
 
+/** 段階に応じた色相（境界線・文字だけ色相を変えるトーンのため） */
+const hueOfStep = (tone: Tone, step: string) => {
+  const value = Number(step);
+  if (value >= 600) return tone.textHue ?? tone.hue;
+  if (value >= 200) return tone.lineHue ?? tone.hue;
+  return tone.hue;
+};
+
 /** トーンからニュートラルランプの色（段階 → OKLCH 文字列）を求める */
 const buildMist = (tone: Tone) =>
   Object.fromEntries(
@@ -91,13 +130,19 @@ const buildMist = (tone: Tone) =>
         lightness < tone.liftFrom
           ? lightness
           : lightness + (1 - lightness) * tone.lightLift;
-      return [step, toOklch(lifted, chroma * tone.chromaScale, tone.hue)];
+      return [
+        step,
+        toOklch(lifted, chroma * tone.chromaScale, hueOfStep(tone, step)),
+      ];
     }),
   ) as Record<`${MistStep}`, string>;
 
-/** トーンからアクセント色（通常・ホバー・押下）を求める */
-const buildAccent = (tone: Tone): Record<AccentStep, string> => {
-  const { hue, chroma, lightness } = tone.accent;
+/** 色相・彩度・明度から塗りの色（通常・ホバー・押下）を求める */
+const buildFill = ({
+  hue,
+  chroma,
+  lightness,
+}: ToneConfig['accent']): Record<AccentStep, string> => {
   return {
     500: toOklch(lightness.default, chroma, hue),
     600: toOklch(lightness.hover, chroma, hue),
@@ -114,13 +159,18 @@ const toTokens = <K extends string | number>(values: Record<K, string>) =>
 export const mistColorValues = toTokens(buildMist(TONES[DEFAULT_TONE]));
 
 /** 既定トーンのアクセント色（PandaCSS の token 形式） */
-export const accentColorValues = toTokens(buildAccent(TONES[DEFAULT_TONE]));
+export const accentColorValues = toTokens(
+  buildFill(TONES[DEFAULT_TONE].accent),
+);
+
+/** エラー・削除の赤（PandaCSS の token 形式） */
+export const dangerColorValues = toTokens(buildFill(DANGER));
 
 /**
  * 既定以外のトーン（PandaCSS の `themes` 用）
  *
  * semantic トークンは `var(--colors-mist-*)` / `var(--colors-accent-*)` を参照しているため、
- * `<html data-panda-theme="blue">` で base の mist / accent を差し替えるだけで画面全体の色が切り替わる。
+ * `<html data-panda-theme="<名前>">` で base の mist / accent を差し替えるだけで画面全体の色が切り替わる。
  * mist / accent から作っていない色（スクロールバー）は semantic トークンを直接差し替える。
  */
 export const toneThemes = Object.fromEntries(
@@ -132,7 +182,7 @@ export const toneThemes = Object.fromEntries(
         tokens: {
           colors: {
             mist: toTokens(buildMist(TONES[name])),
-            accent: toTokens(buildAccent(TONES[name])),
+            accent: toTokens(buildFill(TONES[name].accent)),
           },
         },
         semanticTokens: {

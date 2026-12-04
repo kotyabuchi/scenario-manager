@@ -81,7 +81,7 @@ export const semanticTokens = {
       // 白テキスト（濃い背景上）
       white: { value: '{colors.white}' },
       // エラーテキスト
-      error: { value: '{colors.red.500}' },
+      error: { value: '{colors.danger.500}' },
       // 成功テキスト
       success: { value: '{colors.green.800}' },
     },
@@ -113,13 +113,12 @@ export const semanticTokens = {
     // エラー（赤）
     // ========================================
     error: {
-      default: { value: '{colors.red.500}' },
-      hover: { value: '{colors.red.600}' },
+      default: { value: '{colors.danger.500}' },
+      hover: { value: '{colors.danger.600}' },
       subtle: { value: '{colors.red.100}' },
       subtleHover: { value: '{colors.red.50}' },
-      text: { value: '{colors.red.600}' },
-      textDark: { value: '{colors.red.800}' },
-      textOnError: { value: '{colors.white}' },
+      text: { value: '{colors.danger.500}' },
+      textDark: { value: '{colors.danger.500}' },
     },
 
     // ========================================
@@ -181,7 +180,7 @@ export const semanticTokens = {
       primary: { value: '{colors.accent.500}' },
       primaryHover: { value: '{colors.accent.600}' },
       focus: { value: '{colors.accent.500}' },
-      error: { value: '{colors.red.500}' },
+      error: { value: '{colors.danger.500}' },
     },
 
     // ========================================
@@ -218,8 +217,8 @@ export const semanticTokens = {
       // Subtle Button
       subtleText: { value: '{colors.mist.800}' },
       // Destructive Button
-      destructiveBg: { value: '{colors.red.700}' },
-      destructiveBgHover: { value: '{colors.red.800}' },
+      destructiveBg: { value: '{colors.danger.500}' },
+      destructiveBgHover: { value: '{colors.danger.600}' },
       destructiveText: { value: '{colors.white}' },
       // Disabled Button
       disabledBg: { value: '{colors.gray.200}' },
