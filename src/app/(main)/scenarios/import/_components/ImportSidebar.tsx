@@ -2,6 +2,7 @@ import { ArrowLeft } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 
 import { ImportSteps } from './ImportSteps';
+import { importSites } from './importSites';
 import * as styles from './styles';
 
 import { browseCompactBackLink } from '@/components/blocks/BrowsePanel/styles';
@@ -9,19 +10,6 @@ import { creationLayout } from '@/components/blocks/CreationLayout';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { ImportStepsProps } from './ImportSteps';
-
-const sites = [
-  {
-    name: 'BOOTH',
-    mark: 'B',
-    description: 'booth.pm の商品ページ',
-  },
-  {
-    name: 'TALTO',
-    mark: 'T',
-    description: 'talto.cc のシナリオページ',
-  },
-];
 
 export const ImportSidebar = ({ step }: ImportStepsProps) => (
   <aside className={creationLayout.creationSidebar} aria-label="取り込みの案内">
@@ -44,17 +32,17 @@ export const ImportSidebar = ({ step }: ImportStepsProps) => (
         読み込めるサイト
       </h2>
       <ul className={styles.importSidebar_sites}>
-        {sites.map(({ name, mark, description }) => (
+        {Object.values(importSites).map(({ name, mark, description }) => (
           <li key={name} className={styles.importSidebar_site}>
             <span
               aria-hidden="true"
-              className={styles.importSidebar_mark}
+              className={styles.importSite_mark}
               data-site={name}
             >
               {mark}
             </span>
             <span className={styles.importSidebar_siteDetails}>
-              <strong className={styles.importSidebar_siteName}>{name}</strong>
+              <strong className={styles.importSite_name}>{name}</strong>
               <span>{description}</span>
             </span>
           </li>

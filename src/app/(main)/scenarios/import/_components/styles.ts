@@ -80,7 +80,7 @@ export const importSidebar_site = css({
   gap: '2.5',
 });
 
-export const importSidebar_mark = css({
+export const importSite_mark = css({
   display: 'grid',
   placeItems: 'center',
   flexShrink: '0',
@@ -105,7 +105,7 @@ export const importSidebar_siteDetails = css({
   fontSize: 'xs',
 });
 
-export const importSidebar_siteName = css({
+export const importSite_name = css({
   color: 'text.title',
   fontSize: 'sm',
   fontWeight: 'semibold',
@@ -139,6 +139,8 @@ export const urlStep_intro = css({
 });
 
 export const urlStep_title = css({
+  // 段階を切り替えたときにフォーカスを受ける
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
   fontSize: { base: 'xl', md: '2xl-plus' },
   fontWeight: 'bold',
   color: 'text.title',
@@ -222,237 +224,7 @@ export const urlStep_spinner = css({
   animation: 'spin',
 });
 
-// フォームカード（手動登録に統一: maxW 800px, レスポンシブ）
-export const form_card = css({
-  bg: 'white',
-  borderRadius: 'square',
-  // biome-ignore lint/plugin: 影を解除する none が Panda の shadows トークンにない
-  shadow: '[none]',
-  w: 'full',
-  maxW: 'contentWidth.standard',
-  overflow: 'hidden',
-  lg: {
-    borderRadius: '2xl',
-    shadow: 'card.default',
-  },
-});
-
-// カード内部のコンテンツエリア
-export const form_body = css({
-  p: '8',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '10',
-});
-
-// ソース情報バナー
-export const form_sourceBanner = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  bg: 'primary.50',
-  px: '4',
-  py: '3',
-  borderRadius: 'lg',
-  fontSize: 'sm',
-});
-
-export const form_sourceLabel = css({
-  color: 'primary.text',
-  fontWeight: 'medium',
-});
-
-export const form_sourceLink = css({
-  color: 'primary.700',
-  fontSize: 'xs',
-  textDecoration: 'underline',
-  display: 'flex',
-  alignItems: 'center',
-  gap: '1',
-  _hover: {
-    color: 'primary.800',
-  },
-});
-
-// フッター区切り線
-export const form_divider = css({
-  borderStyle: 'none',
-  borderTopStyle: 'solid',
-  borderTopWidth: 'hairline',
-  borderTopColor: 'gray.200',
-  m: '0',
-});
-
-// セクション見出し
-export const form_sectionTitle = css({
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  color: 'text.title',
-});
-
-// インポート済み情報セクション
-export const form_infoSection = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '4',
-});
-
-// 手動入力セクション
-export const form_manualSection = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '6',
-});
-
-// フィールド行（2カラム）
-export const form_fieldRow = css({
-  display: 'flex',
-  gap: '6',
-  flexDirection: 'column',
-  sm: {
-    flexDirection: 'row',
-  },
-  '& > *': {
-    flex: '1',
-    minW: '0',
-  },
-});
-
-// readOnly フィールドの視覚的区別
-export const form_readonlyField = css({
-  position: 'relative',
-});
-
-export const form_readonlyIcon = css({
-  position: 'absolute',
-  right: '3',
-  top: '[50%]',
-  transform: '[translateY(-50%)]',
-  color: 'text.placeholder',
-});
-
-// トップ行（画像 + 右フィールド群）
-export const form_topRow = css({
-  display: 'flex',
-  gap: '8',
-  flexDirection: 'column',
-  lg: {
-    flexDirection: 'row',
-  },
-});
-
-// 画像セクション
-export const form_imageSection = css({
-  flexShrink: '0',
-  alignSelf: 'center',
-  lg: {
-    alignSelf: 'flex-start',
-  },
-});
-
-// 画像アップロードラッパー
-export const form_imageUploadWrapper = css({
-  w: '70',
-});
-
-// 画像プレビュー
-export const form_imagePreview = css({
-  position: 'relative',
-  w: '70',
-  h: '70',
-  borderRadius: 'xl',
-  overflow: 'hidden',
-  shadow: 'sm',
-});
-
-// プレビュー画像
-export const form_previewImage = css({
-  w: 'full',
-  h: 'full',
-  objectFit: 'cover',
-});
-
-// 画像削除ボタン
-export const form_imageRemove = css({
-  position: 'absolute',
-  bottom: '2',
-  right: '2',
-});
-
-// 右側フィールド群
-export const form_rightFields = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '5',
-  flex: '1',
-  minW: '0',
-});
-
-// ラジオボタン横並び
-export const form_radioRow = css({
-  flexDirection: 'row',
-  alignItems: 'center',
-  h: '11',
-});
-
-// チップ群
-export const form_chips = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: '2',
-});
-
-// スライダーグリッド（プレイ人数 + プレイ時間の2カラム）
-export const form_sliderGrid = css({
-  display: 'grid',
-  gridTemplateColumns: '1fr',
-  gap: '6',
-  sm: {
-    gridTemplateColumns: '1fr 1fr',
-  },
-});
-
-// フィールドコンテナ
-export const form_field = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '2',
-  flex: '1',
-  minW: '0',
-});
-
-// ラベル
-export const form_label = css({
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  color: 'gray.700',
-});
-
-// スライダーコントロール群
-export const form_sliderControls = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '3',
-});
-
-// スライダーの現在値表示
-export const form_sliderValue = css({
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  color: 'primary.700',
-  textAlign: 'center',
-});
-
-// スライダーの最小/最大値表示
-export const form_sliderMinMax = css({
-  display: 'flex',
-  justifyContent: 'space-between',
-  fontSize: 'xs',
-  color: 'gray.400',
-});
-
-// 著作権注意メッセージ
-export const form_notice = css({
+export const optionalSection_notice = css({
   display: 'flex',
   alignItems: 'flex-start',
   gap: '2',
@@ -461,7 +233,7 @@ export const form_notice = css({
   lineHeight: 'relaxed',
 });
 
-export const form_noticeIcon = css({
+export const optionalSection_noticeIcon = css({
   flexShrink: '0',
   mt: '0.5',
   color: 'text.placeholder',
@@ -497,12 +269,51 @@ export const reviewSection_ranges = css({
   lg: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
 });
 
-// フッター（キャンセル + 登録を右寄せ）
-export const form_footer = css({
+export const reviewForm_status = css({
+  // 段階を切り替えたときにフォーカスを受ける
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
   display: 'flex',
-  justifyContent: 'flex-end',
-  alignItems: 'center',
-  gap: '4',
-  px: '8',
-  py: '6',
+  flexWrap: 'wrap',
+  columnGap: '2',
+  rowGap: '1',
+  px: '4',
+  py: '3',
+  borderRadius: 'xl',
+  bg: 'info.subtle',
+  color: 'info.text',
+  fontSize: 'sm',
 });
+
+export const sourceAside_card = css({
+  display: 'grid',
+  gap: '3',
+  p: '4',
+  minW: '0',
+  bg: 'bg.card',
+  borderWidth: 'hairline',
+  borderStyle: 'solid',
+  borderColor: 'border.paper',
+  borderRadius: '3xl-plus',
+  shadow: 'card.default',
+});
+
+export const sourceAside_site = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '2',
+  fontSize: 'sm',
+});
+
+export const sourceAside_title = css({
+  color: 'text.title',
+  fontWeight: 'semibold',
+  overflowWrap: 'anywhere',
+});
+
+export const sourceAside_url = css({
+  color: 'text.secondary',
+  fontSize: 'xs',
+  wordBreak: 'break-all',
+});
+
+export const sourceAside_newTabLabel = css({ srOnly: true });

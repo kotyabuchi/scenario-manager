@@ -98,8 +98,12 @@ export const ImportOptionalSection = ({
         )}
       />
 
-      <p className={styles.form_notice}>
-        <Info size={16} aria-hidden="true" className={styles.form_noticeIcon} />
+      <p className={styles.optionalSection_notice}>
+        <Info
+          size={16}
+          aria-hidden="true"
+          className={styles.optionalSection_noticeIcon}
+        />
         <span>
           タイトル・作者名・プレイ人数・時間は事実情報として自動取得しています。概要文や画像は著作権保護のため手動入力としています。掲載内容に問題がある場合はお知らせください。
         </span>

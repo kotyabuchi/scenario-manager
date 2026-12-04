@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { parseScenarioUrlAction } from '../actions';
-import { ImportScenarioForm } from './ImportScenarioForm';
+import { IMPORT_REVIEW_STATUS_ID, ImportReviewForm } from './ImportReviewForm';
 import { ImportSidebar } from './ImportSidebar';
 import { steps } from './ImportSteps';
 import * as styles from './styles';
-import { UrlInputStep } from './UrlInputStep';
+import { IMPORT_URL_TITLE_ID, UrlInputStep } from './UrlInputStep';
 
 import { creationLayout } from '@/components/blocks/CreationLayout';
 import { ScrollArea } from '@/components/elements/scroll-area';
@@ -27,6 +27,7 @@ export const ImportPageContent = ({
   initialUrl,
 }: ImportPageContentProps) => {
   const [parsedData, setParsedData] = useState<ParsedScenario | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isAutoParsing, setIsAutoParsing] = useState(false);
   const [autoParseError, setAutoParseError] = useState<string | null>(null);
   const errorRef = useRef<HTMLDivElement>(null);
@@ -63,16 +64,31 @@ export const ImportPageContent = ({
     };
   }, [initialUrl]);
 
+  // 段階が変わったら、新しい段階の先頭へフォーカスを移す（前の段階の要素が消えて body に落ちるため）。
+  // 最初の表示ではフォーカスを動かさない。
+  const isReviewing = parsedData !== null;
+  const previousIsReviewing = useRef(isReviewing);
+  useEffect(() => {
+    if (previousIsReviewing.current === isReviewing) return;
+    previousIsReviewing.current = isReviewing;
+    const targetId = isReviewing
+      ? IMPORT_REVIEW_STATUS_ID
+      : IMPORT_URL_TITLE_ID;
+    document.getElementById(targetId)?.focus();
+  }, [isReviewing]);
+
   const handleParsed = (data: ParsedScenario) => {
     setParsedData(data);
   };
 
   const handleBack = () => {
     setParsedData(null);
+    setIsSubmitting(false);
     setAutoParseError(null);
   };
 
-  const step = parsedData ? 'review' : 'url';
+  const reviewStep = isSubmitting ? 'submitting' : 'review';
+  const step = isReviewing ? reviewStep : 'url';
   const currentStepLabel = steps.find(({ id }) => id === step)?.label;
 
   return (
@@ -87,20 +103,20 @@ export const ImportPageContent = ({
           >
             手順：{currentStepLabel}
           </div>
-          <ScrollArea
-            key={step}
-            className={styles.importWorkspace_scrollArea}
-            scrollbar="hidden"
-          >
-            <div className={styles.importWorkspace_body}>
-              {parsedData ? (
-                <ImportScenarioForm
-                  parsedData={parsedData}
-                  systems={systems}
-                  tags={tags}
-                  onBack={handleBack}
-                />
-              ) : (
+          {parsedData ? (
+            <ImportReviewForm
+              parsed={parsedData}
+              systems={systems}
+              tags={tags}
+              onBack={handleBack}
+              onSubmittingChange={setIsSubmitting}
+            />
+          ) : (
+            <ScrollArea
+              className={styles.importWorkspace_scrollArea}
+              scrollbar="hidden"
+            >
+              <div className={styles.importWorkspace_body}>
                 <UrlInputStep
                   onParsed={handleParsed}
                   initialUrl={initialUrl}
@@ -108,9 +124,9 @@ export const ImportPageContent = ({
                   autoParseError={autoParseError}
                   errorRef={errorRef}
                 />
-              )}
-            </div>
-          </ScrollArea>
+              </div>
+            </ScrollArea>
+          )}
         </div>
       </div>
     </div>

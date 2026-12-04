@@ -6,6 +6,7 @@ import Link from 'next/link';
 
 import * as styles from './styles';
 
+import { CreationSubmitNote } from '@/components/blocks/CreationLayout';
 import { Button } from '@/components/elements/button/button';
 
 type ScenarioSubmitBarProps = {
@@ -24,25 +25,24 @@ export const ScenarioSubmitBar = ({
 
   return (
     <div className={styles.submitBar}>
-      <output
-        id={noteId}
-        className={styles.submitNote}
-        aria-live={isSubmitted ? 'polite' : 'off'}
-        data-invalid={isSubmitted && hasMissingFields ? true : undefined}
-      >
-        {hasMissingFields
-          ? `${missingFields.join('・')}を入力してください`
-          : '必須項目はすべて入力済みです'}
-      </output>
       <Button asChild size="md" variant="ghost" status="secondary">
         <Link href="/scenarios">キャンセル</Link>
       </Button>
+      <CreationSubmitNote
+        id={noteId}
+        message={
+          hasMissingFields
+            ? `${missingFields.join('・')}を入力してください`
+            : '必須項目はすべて入力済みです'
+        }
+        isInvalid={isSubmitted && hasMissingFields}
+      />
       <Button
         type="submit"
         size="md"
         status="primary"
         aria-disabled={hasMissingFields || undefined}
-        aria-describedby={hasMissingFields ? noteId : undefined}
+        aria-describedby={noteId}
         disabled={isSubmitting}
         loading={isSubmitting}
         loadingText="登録中..."

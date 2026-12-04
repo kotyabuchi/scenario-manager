@@ -20,6 +20,8 @@ import { Input } from '@/components/elements/input';
 
 import type { ParsedScenario } from '@/lib/scenario-fetcher';
 
+/** URL の段階に戻ったときにフォーカスを移す先 */
+export const IMPORT_URL_TITLE_ID = 'import-url-title';
 const urlHintId = 'import-url-hint';
 const urlErrorId = 'import-url-error';
 
@@ -67,9 +69,16 @@ export const UrlInputStep = ({
   };
 
   return (
-    <section className={styles.urlStep_card} aria-labelledby="import-url-title">
+    <section
+      className={styles.urlStep_card}
+      aria-labelledby={IMPORT_URL_TITLE_ID}
+    >
       <div className={styles.urlStep_intro}>
-        <h2 id="import-url-title" className={styles.urlStep_title}>
+        <h2
+          id={IMPORT_URL_TITLE_ID}
+          tabIndex={-1}
+          className={styles.urlStep_title}
+        >
           配布ページの URL を貼ってください
         </h2>
         <p className={styles.urlStep_description}>

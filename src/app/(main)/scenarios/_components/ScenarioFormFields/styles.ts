@@ -18,8 +18,9 @@ export const rangeInputs = cva({
   variants: {
     boundLabels: {
       true: {
-        alignItems: 'end',
+        alignItems: 'stretch',
         '& > span': {
+          alignSelf: 'end',
           h: 'formField',
           display: 'grid',
           alignItems: 'center',
@@ -31,6 +32,7 @@ export const rangeInputs = cva({
 
 export const rangeBound = css({
   display: 'grid',
+  gridTemplateRows: '1fr auto',
   gap: '1',
   minW: '0',
 });
@@ -40,6 +42,7 @@ export const rangeBoundLabel = css({
   flexWrap: 'wrap',
   alignItems: 'center',
   gap: '1',
+  minH: 'control.xs',
   color: 'text.body',
   fontWeight: 'medium',
 });

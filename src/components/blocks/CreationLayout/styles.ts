@@ -143,11 +143,27 @@ export const creationSubmitBar = css({
 });
 
 export const creationSubmitNote = css({
+  display: 'flex',
+  alignItems: 'flex-start',
+  justifyContent: 'flex-end',
   flexGrow: '1',
+  gap: '1',
+  minW: '0',
   fontSize: 'sm',
   color: 'text.secondary',
-  smDown: { flexBasis: 'full' },
+  textAlign: 'right',
+  smDown: {
+    order: '-1',
+    flexBasis: 'full',
+    justifyContent: 'flex-start',
+    textAlign: 'left',
+  },
+  '&[data-invalid]': { color: 'error.textDark' },
 });
+
+export const creationSubmitNoteIcon = css({ flexShrink: '0' });
+
+export const creationSubmitAnnouncement = css({ srOnly: true });
 
 export const creationSection = css({
   display: 'flex',

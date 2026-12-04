@@ -43,12 +43,16 @@ export class ImportPage extends BasePage {
     this.loadingIndicator = page.getByText('URLを解析中...');
 
     // Step 2: フォームステップ
-    this.sourceBanner = page.getByText(/インポート元:/);
+    this.sourceBanner = page.getByRole('complementary', {
+      name: '読み込んだページ',
+    });
     this.nameInput = page.locator('#name');
     this.authorInput = page.locator('#author');
     this.descriptionTextarea = page.locator('#description');
-    this.backButton = page.getByRole('button', { name: '戻る' });
-    this.registerButton = page.getByRole('button', { name: '登録する' });
+    this.backButton = page.getByRole('button', { name: 'URLを入れ直す' });
+    this.registerButton = page.getByRole('button', {
+      name: 'この内容で登録',
+    });
   }
 
   /** インポートページに遷移 */

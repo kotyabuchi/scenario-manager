@@ -113,7 +113,7 @@ test.describe('インポートページ - Tier 2: URL解析フロー', () => {
     await importPage.submitUrl(boothUrl);
     await importPage.waitForFormStep();
 
-    await expect(importPage.sourceBanner).toContainText('Booth');
+    await expect(importPage.sourceBanner).toContainText('BOOTH');
     await expect(importPage.nameInput).not.toHaveValue('');
   });
 
@@ -142,7 +142,7 @@ test.describe('インポートページ - Tier 2: URL解析フロー', () => {
     await expect(page.getByText('プレイ時間').first()).toBeVisible();
   });
 
-  test('戻るボタンでURL入力ステップに戻れる', async () => {
+  test('戻るボタンでURL入力ステップに戻れる', async ({ page }) => {
     test.skip(!boothUrl && !taltoUrl, 'テスト用URL環境変数が未設定');
     const testUrl = boothUrl ?? taltoUrl;
     if (!testUrl) return;
@@ -153,18 +153,10 @@ test.describe('インポートページ - Tier 2: URL解析フロー', () => {
 
     await importPage.backButton.click();
     await expect(importPage.urlInput).toBeVisible();
-  });
-
-  test('高信頼度フィールドにreadOnly属性が付与されている', async () => {
-    test.skip(!boothUrl, 'E2E_TEST_BOOTH_URL が未設定');
-    if (!boothUrl) return;
-    test.slow();
-
-    await importPage.submitUrl(boothUrl);
-    await importPage.waitForFormStep();
-
-    // Booth パーサーはタイトルを high confidence で返すため readOnly が付与される
-    await expect(importPage.nameInput).toHaveAttribute('readonly', '');
+    // 段階が変わったら、URL の段階の見出しへフォーカスが移る
+    await expect(
+      page.getByRole('heading', { name: '配布ページの URL を貼ってください' }),
+    ).toBeFocused();
   });
 });
 
@@ -197,7 +189,7 @@ test.describe('インポートページ - Tier 3: URLクエリパラメータ自
     // ローディング表示 or 直接フォーム（速い場合）
     await importPage.waitForFormStep();
 
-    await expect(importPage.sourceBanner).toContainText('Booth');
+    await expect(importPage.sourceBanner).toContainText('BOOTH');
     await expect(importPage.nameInput).not.toHaveValue('');
   });
 

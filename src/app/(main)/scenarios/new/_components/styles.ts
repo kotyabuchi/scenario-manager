@@ -55,11 +55,6 @@ export const submitBar = cx(
   css({ order: 1 }),
 );
 
-export const submitNote = cx(
-  creationLayout.creationSubmitNote,
-  css({ '&[data-invalid]': { color: 'error.textDark' } }),
-);
-
 export const skeletonHandoutOptions = css({
   display: 'grid',
   gap: '2',

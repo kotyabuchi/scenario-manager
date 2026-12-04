@@ -54,9 +54,8 @@ describe('ScenarioForm', () => {
       );
     });
     expect(status).toHaveTextContent(
-      'シナリオ名・ゲームシステム・ハンドアウト形式を入力してください',
+      '登録できません。シナリオ名・ゲームシステム・ハンドアウト形式を入力してください',
     );
-    expect(status).toHaveAttribute('aria-live', 'polite');
     expect(createScenarioAction).not.toHaveBeenCalled();
 
     await user.type(name, '深海より還る声');
@@ -67,7 +66,8 @@ describe('ScenarioForm', () => {
     await user.click(within(handout).getByRole('radio', { name: '秘匿' }));
 
     expect(submit).not.toHaveAttribute('aria-disabled');
-    expect(status).toHaveTextContent('必須項目はすべて入力済みです');
+    expect(status).toBeEmptyDOMElement();
+    expect(submit).toHaveAccessibleDescription('必須項目はすべて入力済みです');
     expect(toc.getByRole('link', { name: '完了基本必須' })).toBeInTheDocument();
   });
 

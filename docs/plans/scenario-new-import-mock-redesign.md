@@ -382,12 +382,12 @@ J12 が A の場合。セッション作成の見た目は変えず、スタイ�
 
 ### Review Checkpoint: Batch 8
 
-- [ ] biome・`pnpm typecheck` 通過
-- [ ] `pnpm vitest --maxWorkers=2 "src/app/(main)/scenarios" src/components/elements` 通過
-- [ ] dev で `?url=` の自動解析と、手で URL を入れたときの流れを確認（外部サイトにアクセスする。Storybook のモックで代えてもよい）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] コミット: `feat(scenarios): 取り込みで確かめる段階をモックに合わせ、使わなくなった部品を消す`
+- [x] biome・`pnpm typecheck` 通過
+- [x] `pnpm vitest --maxWorkers=2 "src/app/(main)/scenarios" src/components/elements` 通過
+- [x] dev で `?url=` の自動解析と、手で URL を入れたときの流れを確認（外部サイトにアクセスする。Storybook のモックで代えてもよい）→ 部品の Story で確認。段階をまたぐ流れとフォーカスの移動は Batch 9 のページ Story の play で確かめる
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] コミット: `feat(scenarios): 取り込みで確かめる段階をモックに合わせ、使わなくなった部品を消す`
 
 ## Batch 9: 取り込みの Story
 
