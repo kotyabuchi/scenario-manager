@@ -4,8 +4,8 @@ import { useFormContext, useWatch } from 'react-hook-form';
 import { isNil } from 'ramda';
 
 import { toRecruitmentPreview } from '../recruitmentPreview';
-import * as styles from '../styles';
 
+import { creationLayout } from '@/components/blocks/CreationLayout';
 import { RecruitmentSessionCard } from '@/components/blocks/RecruitmentSessionCard';
 import { SessionVisibilities } from '@/db/enum';
 
@@ -73,17 +73,17 @@ export const SessionRecruitmentPreview = ({
 
   return (
     <aside
-      className={styles.creationPreview}
+      className={creationLayout.creationPreview}
       aria-labelledby="recruitment-preview-title"
     >
       <h2
         id="recruitment-preview-title"
-        className={styles.creationPreviewTitle}
+        className={creationLayout.creationPreviewTitle}
       >
         募集での見え方
       </h2>
       <RecruitmentSessionCard session={session} heading="h3" layout="stacked" />
-      <p className={styles.creationPreviewNote}>
+      <p className={creationLayout.creationPreviewNote}>
         {isNil(scenario)
           ? 'シナリオを設定すると募集一覧に表示されます。'
           : visibilityNote}

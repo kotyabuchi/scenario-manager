@@ -4,11 +4,11 @@ import { useId } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/ssr';
 
-import { section, sectionHeading } from '../styles';
 import { ScenarioSearchModal } from './ScenarioSearchModal';
 import { ScenarioSelectedCard } from './ScenarioSelectedCard';
 import * as styles from './styles';
 
+import { creationLayout } from '@/components/blocks/CreationLayout';
 import { Button } from '@/components/elements/button/button';
 import { useToggleState } from '@/hooks/use-toggle-state';
 
@@ -44,10 +44,10 @@ export const ScenarioSelectSection = ({
       id={id}
       tabIndex={-1}
       aria-labelledby={headingId}
-      className={section}
+      className={creationLayout.creationSection}
     >
       <div className={styles.scenarioSectionHeader}>
-        <h2 id={headingId} className={sectionHeading}>
+        <h2 id={headingId} className={creationLayout.creationSectionHeading}>
           シナリオ
         </h2>
         <p className={styles.scenarioSectionNote}>未定でも作成できます</p>

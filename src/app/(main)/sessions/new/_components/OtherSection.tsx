@@ -12,6 +12,7 @@ import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
+import { creationLayout } from '@/components/blocks/CreationLayout';
 import { SessionVisibilitySwitch } from '@/components/blocks/SessionVisibilitySwitch';
 import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
@@ -79,9 +80,9 @@ export const OtherSection = ({ id }: OtherSectionProps) => {
       id={id}
       tabIndex={-1}
       aria-labelledby={headingId}
-      className={styles.section}
+      className={creationLayout.creationSection}
     >
-      <h2 id={headingId} className={styles.sectionHeading}>
+      <h2 id={headingId} className={creationLayout.creationSectionHeading}>
         日程と募集の設定
       </h2>
 

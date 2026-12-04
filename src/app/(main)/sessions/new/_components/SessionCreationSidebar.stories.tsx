@@ -2,9 +2,10 @@ import { useRef } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 
 import { filledSessionValues } from '../__mocks__/sessionFormMocks';
-import * as styles from '../styles';
 import { scenarioFixture } from './ScenarioSelectSection/fixtures';
 import { SessionCreationSidebar } from './SessionCreationSidebar';
+
+import { creationLayout } from '@/components/blocks/CreationLayout';
 
 import type { Meta, StoryObj } from '@storybook/react';
 import type { SessionFormInput } from '../schema';
@@ -24,8 +25,8 @@ const meta = {
     const scrollViewportRef = useRef<HTMLDivElement>(null);
     return (
       <FormProvider {...methods}>
-        <div className={styles.creationShell}>
-          <div className={styles.creationGrid}>
+        <div className={creationLayout.creationShell}>
+          <div className={creationLayout.creationGrid}>
             <SessionCreationSidebar scrollViewportRef={scrollViewportRef} />
           </div>
         </div>

@@ -4,11 +4,11 @@ import { useId, useState } from 'react';
 import { Controller, useFieldArray, useFormContext } from 'react-hook-form';
 import { isNil } from 'ramda';
 
-import { section, sectionHeading } from '../styles';
 import { MemberListItem } from './MemberListItem';
 import { MemberSearchInput } from './MemberSearchInput';
 import * as styles from './styles';
 
+import { creationLayout } from '@/components/blocks/CreationLayout';
 import { FormField } from '@/components/elements/form-field';
 import {
   RadioGroup,
@@ -73,9 +73,9 @@ export const ParticipantsSection = ({ id }: ParticipantsSectionProps) => {
       id={id}
       tabIndex={-1}
       aria-labelledby={headingId}
-      className={section}
+      className={creationLayout.creationSection}
     >
-      <h2 id={headingId} className={sectionHeading}>
+      <h2 id={headingId} className={creationLayout.creationSectionHeading}>
         参加者
       </h2>
 

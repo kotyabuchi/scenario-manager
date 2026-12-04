@@ -1,7 +1,7 @@
-import * as sectionStyles from './_components/styles';
 import { creationSections } from './creationSections';
-import * as styles from './styles';
+import { creationSkeletonRoles } from './styles';
 
+import { creationLayout } from '@/components/blocks/CreationLayout';
 import { SessionCardSkeleton } from '@/components/blocks/SessionCard';
 import { ScrollArea } from '@/components/elements/scroll-area';
 import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
@@ -10,48 +10,48 @@ export default function NewSessionLoading() {
   return (
     <SkeletonStatus
       label="セッション作成を読み込み中"
-      className={styles.creationShell}
+      className={creationLayout.creationShell}
     >
-      <div className={styles.creationGrid}>
-        <div className={styles.creationSidebar}>
+      <div className={creationLayout.creationGrid}>
+        <div className={creationLayout.creationSidebar}>
           <Skeleton width={100} height={20} withA11y={false} />
           <Skeleton width={152} height={24} withA11y={false} />
-          <div className={styles.creationToc}>
-            <div className={styles.creationSections}>
+          <div className={creationLayout.creationToc}>
+            <div className={creationLayout.creationSections}>
               {Object.values(creationSections).map(({ id }) => (
                 <Skeleton key={id} width="85%" height={20} withA11y={false} />
               ))}
             </div>
           </div>
-          <div className={styles.creationHint}>
+          <div className={creationLayout.creationHint}>
             <Skeleton width="85%" height={20} withA11y={false} />
             <Skeleton lines={3} withA11y={false} />
           </div>
         </div>
 
-        <div className={styles.creationWorkspaceSurface}>
-          <div className={styles.creationWorkspace}>
+        <div className={creationLayout.creationWorkspaceSurface}>
+          <div className={creationLayout.creationWorkspace}>
             <ScrollArea
-              className={styles.creationScrollArea}
-              viewportClassName={styles.creationScrollViewport}
+              className={creationLayout.creationScrollArea}
+              viewportClassName={creationLayout.creationScrollViewport}
               scrollbar="hidden"
             >
-              <div className={styles.creationSections}>
-                <div className={sectionStyles.section}>
+              <div className={creationLayout.creationSections}>
+                <div className={creationLayout.creationSection}>
                   <Skeleton width={72} height={20} withA11y={false} />
                   <Skeleton width={92} withA11y={false} />
                   <Skeleton variant="rectangle" height={48} withA11y={false} />
                   <Skeleton width={64} withA11y={false} />
                   <Skeleton variant="rectangle" height={112} withA11y={false} />
                 </div>
-                <div className={sectionStyles.section}>
+                <div className={creationLayout.creationSection}>
                   <Skeleton width={72} height={20} withA11y={false} />
                   <Skeleton variant="rectangle" height={72} withA11y={false} />
                 </div>
-                <div className={sectionStyles.section}>
+                <div className={creationLayout.creationSection}>
                   <Skeleton width={56} height={20} withA11y={false} />
                   <Skeleton width={124} withA11y={false} />
-                  <div className={styles.creationSkeletonRoles}>
+                  <div className={creationSkeletonRoles}>
                     {['keeper', 'player', 'spectator'].map((role) => (
                       <Skeleton
                         key={role}
@@ -64,7 +64,7 @@ export default function NewSessionLoading() {
                   <Skeleton width={108} withA11y={false} />
                   <Skeleton variant="rectangle" height={48} withA11y={false} />
                 </div>
-                <div className={sectionStyles.section}>
+                <div className={creationLayout.creationSection}>
                   <Skeleton width={160} height={20} withA11y={false} />
                   <Skeleton variant="rectangle" height={64} withA11y={false} />
                   <Skeleton variant="rectangle" height={48} withA11y={false} />
@@ -73,8 +73,8 @@ export default function NewSessionLoading() {
                 </div>
               </div>
             </ScrollArea>
-            <div className={styles.creationSubmitBar}>
-              <div className={styles.creationSubmitNote}>
+            <div className={creationLayout.creationSubmitBar}>
+              <div className={creationLayout.creationSubmitNote}>
                 <Skeleton width="64%" withA11y={false} />
               </div>
               <Skeleton
@@ -90,7 +90,7 @@ export default function NewSessionLoading() {
                 withA11y={false}
               />
             </div>
-            <div className={styles.creationPreview}>
+            <div className={creationLayout.creationPreview}>
               <Skeleton width={120} height={20} withA11y={false} />
               <SessionCardSkeleton layout="stacked" hasDescription />
               <Skeleton width="72%" withA11y={false} />

@@ -4,8 +4,7 @@ import { useFormContext, useWatch } from 'react-hook-form';
 import { Plus } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 
-import * as styles from '../styles';
-
+import { creationLayout } from '@/components/blocks/CreationLayout';
 import { Button } from '@/components/elements/button/button';
 import { ParticipantTypes } from '@/db/enum';
 
@@ -21,8 +20,8 @@ export const SessionSubmitBar = ({ isSubmitting }: SessionSubmitBarProps) => {
   const { label } = ParticipantTypes[participation ?? 'KEEPER'];
 
   return (
-    <div className={styles.creationSubmitBar}>
-      <p className={styles.creationSubmitNote}>
+    <div className={creationLayout.creationSubmitBar}>
+      <p className={creationLayout.creationSubmitNote}>
         作成すると、あなたは{label}として参加します
       </p>
       <Button asChild size="md" variant="ghost" status="secondary">

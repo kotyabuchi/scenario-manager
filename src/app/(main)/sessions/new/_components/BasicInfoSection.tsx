@@ -4,8 +4,8 @@ import { useId } from 'react';
 import { type FieldErrors, useFormContext, useWatch } from 'react-hook-form';
 
 import { SESSION_DESCRIPTION_MAX_LENGTH } from '../schema';
-import * as styles from './styles';
 
+import { creationLayout } from '@/components/blocks/CreationLayout';
 import { FormField } from '@/components/elements/form-field';
 import { Input } from '@/components/elements/input';
 import { Textarea } from '@/components/elements/textarea';
@@ -29,9 +29,9 @@ export const BasicInfoSection = ({ id, errors }: BasicInfoSectionProps) => {
       id={id}
       tabIndex={-1}
       aria-labelledby={headingId}
-      className={styles.section}
+      className={creationLayout.creationSection}
     >
-      <h2 id={headingId} className={styles.sectionHeading}>
+      <h2 id={headingId} className={creationLayout.creationSectionHeading}>
         基本情報
       </h2>
 
@@ -76,7 +76,7 @@ export const BasicInfoSection = ({ id, errors }: BasicInfoSectionProps) => {
             rows={4}
           />
         </FormField>
-        <p id={countId} className={styles.descriptionCount}>
+        <p id={countId} className={creationLayout.creationFieldCount}>
           {`${count} / ${SESSION_DESCRIPTION_MAX_LENGTH}`}
         </p>
       </div>

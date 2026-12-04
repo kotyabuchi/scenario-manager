@@ -1,41 +1,5 @@
 import { css } from '@/styled-system/css';
 
-export const section = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '4',
-  minW: '0',
-  scrollMarginTop: '8',
-  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
-  borderBottomWidth: 'hairline',
-  borderBottomStyle: 'solid',
-  borderBottomColor: 'border.paper',
-  pb: '5',
-  md: {
-    bg: 'bg.card',
-    borderWidth: 'hairline',
-    borderStyle: 'solid',
-    borderColor: 'border.paper',
-    borderRadius: '3xl-plus',
-    px: '6',
-    pt: '7',
-    pb: '6',
-  },
-});
-
-export const sectionHeading = css({
-  fontSize: 'md',
-  fontWeight: 'semibold',
-  color: 'text.title',
-});
-
-export const descriptionCount = css({
-  mt: '1',
-  textAlign: 'right',
-  fontSize: 'xs',
-  color: 'text.secondary',
-});
-
 export const settingSurface = css({
   display: 'flex',
   flexDirection: 'column',

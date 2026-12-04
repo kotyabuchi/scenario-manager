@@ -15,7 +15,6 @@ import {
   type SessionFormValues,
   sessionFormSchema,
 } from '../schema';
-import * as styles from '../styles';
 import { BasicInfoSection } from './BasicInfoSection';
 import { OtherSection } from './OtherSection';
 import { ParticipantsSection } from './ParticipantsSection';
@@ -24,6 +23,7 @@ import { SessionCreationSidebar } from './SessionCreationSidebar';
 import { SessionRecruitmentPreview } from './SessionRecruitmentPreview';
 import { SessionSubmitBar } from './SessionSubmitBar';
 
+import { creationLayout } from '@/components/blocks/CreationLayout';
 import { ScrollArea } from '@/components/elements/scroll-area';
 
 import type { ScenarioSummary, SystemSummary } from '../interface';
@@ -140,22 +140,22 @@ export const SessionForm = ({
 
   return (
     <FormProvider {...formMethod}>
-      <div className={styles.creationShell}>
-        <div className={styles.creationGrid}>
+      <div className={creationLayout.creationShell}>
+        <div className={creationLayout.creationGrid}>
           <SessionCreationSidebar scrollViewportRef={scrollViewportRef} />
-          <div className={styles.creationWorkspaceSurface}>
+          <div className={creationLayout.creationWorkspaceSurface}>
             <form
-              className={styles.creationWorkspace}
+              className={creationLayout.creationWorkspace}
               aria-labelledby="create-session-title"
               onSubmit={handleSubmit(onFormSubmit)}
             >
               <ScrollArea
-                className={styles.creationScrollArea}
-                viewportClassName={styles.creationScrollViewport}
+                className={creationLayout.creationScrollArea}
+                viewportClassName={creationLayout.creationScrollViewport}
                 viewportRef={scrollViewportRef}
                 scrollbar="hidden"
               >
-                <div className={styles.creationSections}>
+                <div className={creationLayout.creationSections}>
                   {/* サーバー側エラーを優先し、なければクライアント側の検証結果を表示する。 */}
                   <BasicInfoSection
                     id={creationSections.basic.id}

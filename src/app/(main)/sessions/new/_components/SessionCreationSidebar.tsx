@@ -5,9 +5,9 @@ import { ArrowLeft } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 
 import { creationSections } from '../creationSections';
-import * as styles from '../styles';
 
 import { browseCompactBackLink } from '@/components/blocks/BrowsePanel/styles';
+import { creationLayout } from '@/components/blocks/CreationLayout';
 import { SectionToc } from '@/components/blocks/SectionToc';
 import { underlineLabel } from '@/styles/interaction';
 
@@ -31,17 +31,17 @@ export const SessionCreationSidebar = ({
 
   return (
     <aside
-      className={styles.creationSidebar}
+      className={creationLayout.creationSidebar}
       aria-labelledby="create-session-title"
     >
       <Link href="/sessions" className={browseCompactBackLink}>
         <ArrowLeft size={16} aria-hidden="true" />
         <span className={underlineLabel}>一覧に戻る</span>
       </Link>
-      <h1 id="create-session-title" className={styles.creationTitle}>
+      <h1 id="create-session-title" className={creationLayout.creationTitle}>
         セッションを作成
       </h1>
-      <div className={styles.creationToc}>
+      <div className={creationLayout.creationToc}>
         <SectionToc
           sections={sections}
           appearance="progress"
@@ -61,13 +61,16 @@ export const SessionCreationSidebar = ({
         />
       </div>
       <section
-        className={styles.creationHint}
+        className={creationLayout.creationHint}
         aria-labelledby="creation-hint-title"
       >
-        <h2 id="creation-hint-title" className={styles.creationHintTitle}>
+        <h2
+          id="creation-hint-title"
+          className={creationLayout.creationHintTitle}
+        >
           必須はセッション名と募集文だけ
         </h2>
-        <p className={styles.creationHintDescription}>
+        <p className={creationLayout.creationHintDescription}>
           シナリオ・日程・人数は未定のままでも作れます。日程は、参加者のスケジュールを集めてから確定できます。
         </p>
       </section>
