@@ -269,13 +269,13 @@ J12 が A の場合。セッション作成の見た目は変えず、スタイ�
 
 ### Review Checkpoint: Batch 4
 
-- [ ] biome・`pnpm typecheck` 通過
-- [ ] `pnpm vitest --maxWorkers=2 "src/app/(main)/scenarios/new"` 通過
-- [ ] `pnpm test:e2e e2e/auth/fixed-routes.spec.ts e2e/redirect.spec.ts` 通過
-- [ ] dev で 1920 と 390 を確認
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] コミット: `feat(scenarios): シナリオの登録画面をモックに合わせる`
+- [x] biome・`pnpm typecheck` 通過
+- [x] `pnpm vitest --maxWorkers=2 "src/app/(main)/scenarios/new"` 通過
+- [x] `pnpm test:e2e e2e/auth/fixed-routes.spec.ts e2e/redirect.spec.ts` 通過
+- [x] dev で 1920 と 390 を確認
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] コミット: `feat(scenarios): シナリオの登録画面をモックに合わせる`
 
 ## Batch 5: 登録画面の Story・テスト・E2E
 
