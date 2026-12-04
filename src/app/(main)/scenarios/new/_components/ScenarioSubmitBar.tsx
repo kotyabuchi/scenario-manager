@@ -25,9 +25,6 @@ export const ScenarioSubmitBar = ({
 
   return (
     <div className={styles.submitBar}>
-      <Button asChild size="md" variant="ghost" status="secondary">
-        <Link href="/scenarios">キャンセル</Link>
-      </Button>
       <CreationSubmitNote
         id={noteId}
         message={
@@ -37,6 +34,9 @@ export const ScenarioSubmitBar = ({
         }
         isInvalid={isSubmitted && hasMissingFields}
       />
+      <Button asChild size="md" variant="ghost" status="secondary">
+        <Link href="/scenarios">キャンセル</Link>
+      </Button>
       <Button
         type="submit"
         size="md"
