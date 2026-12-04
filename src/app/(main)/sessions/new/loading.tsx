@@ -74,9 +74,6 @@ export default function NewSessionLoading() {
               </div>
             </ScrollArea>
             <div className={creationLayout.creationSubmitBar}>
-              <div className={creationLayout.creationSubmitNote}>
-                <Skeleton width="64%" withA11y={false} />
-              </div>
               <Skeleton
                 variant="rectangle"
                 width={88}

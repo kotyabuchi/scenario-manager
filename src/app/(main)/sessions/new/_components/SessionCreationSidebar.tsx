@@ -9,6 +9,7 @@ import { creationSections } from '../creationSections';
 import { browseCompactBackLink } from '@/components/blocks/BrowsePanel/styles';
 import { creationLayout } from '@/components/blocks/CreationLayout';
 import { SectionToc } from '@/components/blocks/SectionToc';
+import { ParticipantTypes } from '@/db/enum';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { RefObject } from 'react';
@@ -24,10 +25,17 @@ export const SessionCreationSidebar = ({
   scrollViewportRef,
 }: SessionCreationSidebarProps) => {
   const { control } = useFormContext<SessionFormInput>();
-  const [name, description, scenarioId] = useWatch({
+  const [name, description, scenarioId, participation] = useWatch({
     control,
-    name: ['sessionName', 'sessionDescription', 'scenarioId'],
+    name: [
+      'sessionName',
+      'sessionDescription',
+      'scenarioId',
+      'creatorParticipantType',
+    ],
   });
+  const { label: participationLabel } =
+    ParticipantTypes[participation ?? 'KEEPER'];
 
   return (
     <aside
@@ -72,6 +80,9 @@ export const SessionCreationSidebar = ({
         </h2>
         <p className={creationLayout.creationHintDescription}>
           シナリオ・日程・人数は未定のままでも作れます。日程は、参加者のスケジュールを集めてから確定できます。
+        </p>
+        <p className={creationLayout.creationHintDescription}>
+          作成すると、あなたは{participationLabel}として参加します。
         </p>
       </section>
     </aside>

@@ -120,9 +120,6 @@ export default function ScenarioNewLoading() {
             </ScrollArea>
 
             <div className={styles.submitBar}>
-              <div className={creationLayout.creationSubmitNote}>
-                <Skeleton width="64%" withA11y={false} />
-              </div>
               <Skeleton
                 variant="rectangle"
                 width={88}

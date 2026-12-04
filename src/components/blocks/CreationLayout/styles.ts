@@ -136,34 +136,15 @@ export const creationSubmitBar = css({
   '@container two-pane-shell (min-width: 1072px)': {
     gridColumn: '1 / -1',
     gridRow: '2',
+    // 右端を節のカードの右端にそろえ、右の列の下を右下の丸いボタンに空ける
+    pr: '[calc(token(sizes.sidePanelWidth) + token(spacing.2) + token(spacing.4))]',
     borderTopWidth: 'hairline',
     borderTopStyle: 'solid',
     borderTopColor: 'border.paper',
   },
 });
 
-export const creationSubmitNote = css({
-  display: 'flex',
-  alignItems: 'flex-start',
-  justifyContent: 'flex-end',
-  flexGrow: '1',
-  gap: '1',
-  minW: '0',
-  fontSize: 'sm',
-  color: 'text.secondary',
-  textAlign: 'right',
-  smDown: {
-    order: '-1',
-    flexBasis: 'full',
-    justifyContent: 'flex-start',
-    textAlign: 'left',
-  },
-  '&[data-invalid]': { color: 'error.textDark' },
-});
-
-export const creationSubmitNoteIcon = css({ flexShrink: '0' });
-
-export const creationSubmitAnnouncement = css({ srOnly: true });
+export const creationSubmitHidden = css({ srOnly: true });
 
 export const creationSection = css({
   display: 'flex',

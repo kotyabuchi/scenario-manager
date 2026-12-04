@@ -53,9 +53,6 @@ describe('ImportSubmitBar', () => {
     expect(screen.getByText(message)).toBe(note);
     expect(submit).toHaveAttribute('aria-describedby', note.id);
     expect(submit).toHaveAccessibleDescription(message);
-    expect(
-      note.closest('[data-invalid]')?.querySelector('svg'),
-    ).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('必須項目を選択すると登録できる', () => {

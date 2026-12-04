@@ -335,7 +335,7 @@ describe('SessionForm', () => {
     );
   });
 
-  it('参加種別を矢印キーで選ぶと送信バーの文言と送信値が変わる', async () => {
+  it('参加種別を矢印キーで選ぶと左の案内の文言と送信値が変わる', async () => {
     const user = userEvent.setup();
     const handleSubmit = vi.fn();
     render(<Filled onSubmit={handleSubmit} />);
@@ -351,20 +351,20 @@ describe('SessionForm', () => {
     expect(player).toHaveAccessibleDescription('PLとして遊ぶ');
     expect(spectator).toHaveAccessibleDescription('見るだけ');
     expect(
-      screen.getByText('作成すると、あなたはキーパーとして参加します'),
+      screen.getByText('作成すると、あなたはキーパーとして参加します。'),
     ).toBeInTheDocument();
 
     keeper.focus();
     await user.keyboard('{ArrowRight}');
     expect(player).toBeChecked();
     expect(
-      screen.getByText('作成すると、あなたはプレイヤーとして参加します'),
+      screen.getByText('作成すると、あなたはプレイヤーとして参加します。'),
     ).toBeInTheDocument();
 
     await user.keyboard('{ArrowRight}');
     expect(spectator).toBeChecked();
     expect(
-      screen.getByText('作成すると、あなたは観戦者として参加します'),
+      screen.getByText('作成すると、あなたは観戦者として参加します。'),
     ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'セッションを作成' }));
 
