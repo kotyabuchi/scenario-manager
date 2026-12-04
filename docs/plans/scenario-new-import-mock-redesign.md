@@ -428,13 +428,13 @@ J12 が A の場合。セッション作成の見た目は変えず、スタイ�
 
 ### Review Checkpoint: Batch 10
 
-- [ ] biome・`pnpm typecheck` 通過
-- [ ] `pnpm vitest --maxWorkers=2 "src/app/(main)/scenarios/import"` 通過
-- [ ] `pnpm test:e2e e2e/auth/import.spec.ts e2e/auth/fixed-routes.spec.ts e2e/scenarios/import-redirect.spec.ts e2e/redirect.spec.ts` 通過
-- [ ] （任意）`E2E_LIVE_IMPORT=1` と URL の環境変数を付けて Tier2 を流す
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] コミット: `test(scenarios): 取り込みのテストを足し、E2E のロケーターを新しい画面に合わせる`
+- [x] biome・`pnpm typecheck` 通過
+- [x] `pnpm vitest --maxWorkers=2 "src/app/(main)/scenarios/import"` 通過
+- [x] `pnpm test:e2e e2e/auth/import.spec.ts e2e/auth/fixed-routes.spec.ts e2e/scenarios/import-redirect.spec.ts e2e/redirect.spec.ts` 通過
+- [x] （任意）`E2E_LIVE_IMPORT=1` と URL の環境変数を付けて Tier2 を流す
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] コミット: `test(scenarios): 取り込みのテストを足し、E2E のロケーターを新しい画面に合わせる`
 
 ## Batch 11: 片付けと全体の確認
 

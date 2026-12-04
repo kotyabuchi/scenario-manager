@@ -83,6 +83,12 @@ for (const viewport of [
       null,
       null,
     ],
+    [
+      `pages-scenarios-インポート--${viewport.width > 1000 ? 'default' : 'mobile'}`,
+      '配布ページから読み込む',
+      null,
+      null,
+    ],
     ['pages-recruitments-一覧--default', '募集', '26px', '600'],
     [
       'pages-sessions-詳細--default',
