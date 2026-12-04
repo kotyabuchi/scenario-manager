@@ -149,7 +149,7 @@ const cardSystemLabelTextBase = css({
 /** システム名ラベルの文字。サムネイルの地と同じ系統の濃い色 */
 export const cardSystemLabelText = cx(cardSystemLabelTextBase, systemText);
 
-// お気に入りボタン - Pencilデザイン準拠
+// お気に入りの印（シナリオ詳細のお気に入りと同じハート）
 export const cardFavoriteButton = css({
   position: 'absolute',
   top: '2.5',

@@ -1,4 +1,4 @@
-import { Clock, ImageSquare, Star, Users } from '@phosphor-icons/react/ssr';
+import { Clock, Heart, ImageSquare, Users } from '@phosphor-icons/react/ssr';
 import Image from 'next/image';
 import Link from 'next/link';
 import { isNil } from 'ramda';
@@ -77,7 +77,7 @@ export const ScenarioCardAlt = ({
 
         {/* お気に入り */}
         <div className={styles.cardFavoriteButton}>
-          <Star className={styles.cardFavoriteIcon} />
+          <Heart className={styles.cardFavoriteIcon} />
         </div>
       </div>
 
