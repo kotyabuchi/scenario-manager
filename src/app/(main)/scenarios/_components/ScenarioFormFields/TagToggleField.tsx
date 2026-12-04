@@ -1,5 +1,7 @@
 'use client';
 
+import { useId } from 'react';
+
 import * as styles from './styles';
 
 import { Chip } from '@/components/elements/Chip';
@@ -21,27 +23,36 @@ export const TagToggleField = ({
   value,
   onChange,
   error,
-}: TagToggleFieldProps) => (
-  <FormField label="タグ" error={error}>
-    <div className={styles.tagOptions}>
-      {tags.map(({ tagId, name }) => {
-        const isSelected = value.includes(tagId);
+}: TagToggleFieldProps) => {
+  const errorId = useId();
 
-        return (
-          <Chip
-            key={tagId}
-            label={name}
-            selected={isSelected}
-            onClick={() =>
-              onChange(
-                isSelected
-                  ? value.filter((id) => id !== tagId)
-                  : [...value, tagId],
-              )
-            }
-          />
-        );
-      })}
-    </div>
-  </FormField>
-);
+  return (
+    <FormField
+      label="タグ"
+      error={error}
+      errorId={errorId}
+      aria-describedby={error?.message ? errorId : undefined}
+    >
+      <div className={styles.tagOptions}>
+        {tags.map(({ tagId, name }) => {
+          const isSelected = value.includes(tagId);
+
+          return (
+            <Chip
+              key={tagId}
+              label={name}
+              selected={isSelected}
+              onClick={() =>
+                onChange(
+                  isSelected
+                    ? value.filter((id) => id !== tagId)
+                    : [...value, tagId],
+                )
+              }
+            />
+          );
+        })}
+      </div>
+    </FormField>
+  );
+};

@@ -1,4 +1,4 @@
-import { css, cx } from '@/styled-system/css';
+import { css, cva, cx } from '@/styled-system/css';
 import { systemText, systemTint } from '@/styles/systemColor';
 
 /**
@@ -8,28 +8,37 @@ import { systemText, systemTint } from '@/styles/systemColor';
 // ScenarioCard スタイル（グリーントーンのモック準拠）
 // 影も境界線も使わず、カード面（bg.card）とパネルの明るさの差で分ける。
 // ホバーでは動かさず、面を白に寄せるだけ。
-export const scenarioCard = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '2.5',
-  bg: 'bg.card',
-  borderRadius: '3xl',
-  p: '2',
-  pb: '3.5',
-  cursor: 'pointer',
-  color: 'text.body',
-  textDecoration: 'none',
-  transitionProperty: '[background-color]',
-  transitionDuration: 'fast',
-  transitionTimingFunction: 'default',
-  _hover: {
-    bg: 'bg.cardHover',
+export const scenarioCard = cva({
+  base: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '2.5',
+    bg: 'bg.card',
+    borderRadius: '3xl',
+    p: '2',
+    pb: '3.5',
+    color: 'text.body',
   },
-  _focusVisible: {
-    outline: 'focusRing',
-    outlineOffset: '0.5',
+  variants: {
+    variant: {
+      link: {
+        cursor: 'pointer',
+        textDecoration: 'none',
+        transitionProperty: 'background',
+        transitionDuration: 'fast',
+        transitionTimingFunction: 'default',
+        _hover: { bg: 'bg.cardHover' },
+        _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+      },
+      preview: {
+        shadow: 'card.default',
+      },
+    },
   },
+  defaultVariants: { variant: 'link' },
 });
+
+export const scenarioCardLink = cx('group', scenarioCard());
 
 export const cardThumbnail = css({
   position: 'relative',

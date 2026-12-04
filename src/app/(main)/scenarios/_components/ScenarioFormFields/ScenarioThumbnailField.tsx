@@ -1,6 +1,6 @@
 'use client';
 
-import { type ComponentProps, useRef, useState } from 'react';
+import { type ComponentProps, useId, useRef, useState } from 'react';
 import { ImageSquare } from '@phosphor-icons/react/ssr';
 import Image from 'next/image';
 import { isNil } from 'ramda';
@@ -42,6 +42,9 @@ export const ScenarioThumbnailField = ({
 }: ScenarioThumbnailFieldProps) => {
   const [wasRejected, setWasRejected] = useState(false);
   const shouldRestoreFocus = useRef(false);
+  const errorId = useId();
+  const fieldError = wasRejected ? IMAGE_REJECTION : error;
+  const errorDescription = fieldError?.message ? errorId : undefined;
 
   const handleRemove = () => {
     shouldRestoreFocus.current = true;
@@ -54,13 +57,15 @@ export const ScenarioThumbnailField = ({
       <FormField
         label="サムネイル画像"
         hint={IMAGE_HINT}
-        error={wasRejected ? IMAGE_REJECTION : error}
+        error={fieldError}
+        errorId={errorId}
       >
         {isNil(value) ? (
           <FileUpload
             variant="thumbnail"
             triggerLabel="画像を選ぶ"
             triggerIcon={<ImageSquare size={28} aria-hidden />}
+            aria-describedby={errorDescription}
             triggerRef={(trigger) => {
               if (!isNil(trigger) && shouldRestoreFocus.current) {
                 shouldRestoreFocus.current = false;
@@ -92,6 +97,7 @@ export const ScenarioThumbnailField = ({
               className={styles.thumbnailRemove}
               onClick={handleRemove}
               aria-label="サムネイル画像を外す"
+              aria-describedby={errorDescription}
             >
               外す
             </Button>

@@ -244,11 +244,11 @@ J12 が A の場合。セッション作成の見た目は変えず、スタイ�
 
 ### Review Checkpoint: Batch 3
 
-- [ ] biome・`pnpm typecheck` 通過
-- [ ] `pnpm vitest --maxWorkers=2 "src/app/(main)/scenarios/_components"` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] コミット: `feat(scenarios): 登録画面の節と一覧での見え方を作る`
+- [x] biome・`pnpm typecheck` 通過
+- [x] `pnpm vitest --maxWorkers=2 "src/app/(main)/scenarios/_components"` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] コミット: `feat(scenarios): 登録画面の節と一覧での見え方を作る`
 
 ## Batch 4: 登録画面を組み立てる
 

@@ -63,6 +63,10 @@ export const PlayRangeField = ({
     return isPlaytime ? hoursToMinutes(roundedValue) : roundedValue;
   };
 
+  // 空欄はフォーカスアウト後も未設定として扱う。
+  const minInputValue = formatValue(minValue);
+  const maxInputValue = formatValue(maxValue);
+
   return (
     <FormField label={label}>
       <div className={styles.rangeInputs}>
@@ -74,8 +78,9 @@ export const PlayRangeField = ({
           min={min}
           max={max}
           invalid={Boolean(minError?.message)}
-          aria-describedby={isNil(minError) ? undefined : minErrorId}
-          value={formatValue(minValue)}
+          aria-describedby={minError?.message ? minErrorId : undefined}
+          value={minInputValue}
+          clampValueOnBlur={minInputValue !== ''}
           onValueChange={({ value, valueAsNumber }) =>
             onMinChange(parseValue(value, valueAsNumber))
           }
@@ -89,8 +94,9 @@ export const PlayRangeField = ({
           min={min}
           max={max}
           invalid={Boolean(maxError?.message)}
-          aria-describedby={isNil(maxError) ? undefined : maxErrorId}
-          value={formatValue(maxValue)}
+          aria-describedby={maxError?.message ? maxErrorId : undefined}
+          value={maxInputValue}
+          clampValueOnBlur={maxInputValue !== ''}
           onValueChange={({ value, valueAsNumber }) =>
             onMaxChange(parseValue(value, valueAsNumber))
           }

@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import { isNil } from 'ramda';
 
 import { FormField } from '@/components/elements/form-field';
@@ -29,20 +30,31 @@ export const HandoutTypeField = ({
   value,
   onChange,
   error,
-}: HandoutTypeFieldProps) => (
-  <FormField label={LABEL} required requiredText="必須" error={error}>
-    <RadioGroup
-      aria-label={LABEL}
-      aria-invalid={Boolean(error?.message)}
-      variant="card"
-      orientation="horizontal"
+}: HandoutTypeFieldProps) => {
+  const errorId = useId();
+
+  return (
+    <FormField
+      label={LABEL}
       required
-      items={OPTIONS}
-      value={value ?? ''}
-      onValueChange={({ value: nextValue }) => {
-        const option = OPTIONS.find(({ value }) => value === nextValue);
-        if (!isNil(option)) onChange(option.value);
-      }}
-    />
-  </FormField>
-);
+      requiredText="必須"
+      error={error}
+      errorId={errorId}
+    >
+      <RadioGroup
+        aria-label={LABEL}
+        aria-invalid={Boolean(error?.message)}
+        aria-describedby={error?.message ? errorId : undefined}
+        variant="card"
+        orientation="horizontal"
+        required
+        items={OPTIONS}
+        value={value ?? ''}
+        onValueChange={({ value: nextValue }) => {
+          const option = OPTIONS.find(({ value }) => value === nextValue);
+          if (!isNil(option)) onChange(option.value);
+        }}
+      />
+    </FormField>
+  );
+};

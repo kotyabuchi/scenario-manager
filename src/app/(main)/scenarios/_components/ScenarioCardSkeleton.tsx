@@ -7,7 +7,7 @@ import { Skeleton } from '@/components/elements/skeleton';
  * 検索中のプレースホルダーとして使用
  */
 export const ScenarioCardSkeleton = () => (
-  <div className={styles.scenarioCard} aria-hidden="true">
+  <div className={styles.scenarioCard()} aria-hidden="true">
     {/* サムネイル */}
     <div className={styles.cardThumbnail}>
       <Skeleton variant="rectangle" height="100%" withA11y={false} />

@@ -23,6 +23,8 @@ type FileUploadProps = {
   triggerIcon?: ReactNode;
   /** ボタン型・サムネイル型のトリガー要素（フォーカスを戻す先など） */
   triggerRef?: Ref<HTMLButtonElement>;
+  /** ファイル選択ボタンに結び付ける説明やエラーの ID */
+  'aria-describedby'?: string | undefined;
   /** ファイル変更時のコールバック */
   onFileChange?: (details: FileUploadFileChangeDetails) => void;
   /** ファイル受け入れ時のコールバック */
@@ -84,6 +86,7 @@ export const FileUpload = ({
   triggerLabel = 'ファイルを選択',
   triggerIcon,
   triggerRef,
+  'aria-describedby': ariaDescribedBy,
   acceptedFiles,
   onFileChange,
   onFileAccept,
@@ -133,6 +136,7 @@ export const FileUpload = ({
       {variant !== 'dropzone' ? (
         <ArkFileUpload.Trigger
           ref={triggerRef}
+          aria-describedby={ariaDescribedBy}
           className={
             variant === 'thumbnail'
               ? styles.fileUpload_thumbnailTrigger
@@ -159,7 +163,10 @@ export const FileUpload = ({
             {!isNil(hint) && (
               <div className={styles.fileUpload_hint}>{hint}</div>
             )}
-            <ArkFileUpload.Trigger className={styles.fileUpload_trigger}>
+            <ArkFileUpload.Trigger
+              className={styles.fileUpload_trigger}
+              aria-describedby={ariaDescribedBy}
+            >
               ファイルを選択
             </ArkFileUpload.Trigger>
           </ArkFileUpload.Dropzone>

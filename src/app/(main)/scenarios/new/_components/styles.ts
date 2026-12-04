@@ -6,6 +6,54 @@ import { css, cx } from '@/styled-system/css';
  * モック準拠: docs/designs/mocks/scenario_create_pc/screen.png
  */
 
+export const basicMain = css({
+  display: 'grid',
+  gap: '6',
+  alignItems: 'start',
+  md: { gridTemplateColumns: 'auto minmax(0, 1fr)' },
+});
+
+export const basicFields = css({
+  display: 'grid',
+  gap: '4',
+  minW: '0',
+});
+
+export const basicDetails = css({
+  display: 'grid',
+  gap: '4',
+  md: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
+});
+
+export const playConditions = css({
+  display: 'grid',
+  gap: '6',
+  md: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
+});
+
+export const distributionLiveRegion = css({
+  '&:not(:empty)': { mt: '4' },
+});
+
+export const distributionHintContent = css({
+  display: 'flex',
+  gap: '2',
+  alignItems: 'flex-start',
+});
+
+export const distributionHintIcon = css({
+  color: 'text.secondary',
+  flexShrink: '0',
+});
+
+export const distributionHintLink = css({
+  justifySelf: 'start',
+});
+
+export const previewStoryFrame = css({
+  md: { maxW: 'sidePanelWidth', mx: 'auto' },
+});
+
 // フォームカード（maxW: 800px, overflow hidden でフッターの hr がカード端まで伸びる）
 export const form_card = css({
   bg: 'white',

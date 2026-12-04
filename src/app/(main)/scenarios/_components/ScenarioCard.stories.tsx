@@ -22,6 +22,7 @@ const baseScenario = {
     { tagId: 't3', name: '青春', color: 'oklch(0.674 0.103 312)' },
   ],
 } as unknown as ScenarioWithRelations;
+const { scenarioId: _scenarioId, ...previewScenario } = baseScenario;
 
 const meta = {
   title: 'Pages/Scenarios/一覧/Components/ScenarioCard',
@@ -56,6 +57,11 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   name: '既定',
   args: { scenario: baseScenario },
+};
+
+export const Preview: Story = {
+  name: 'プレビュー',
+  args: { scenario: previewScenario, titleLevel: 'h3' },
 };
 
 export const Loading: Story = {

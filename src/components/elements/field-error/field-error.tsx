@@ -2,7 +2,7 @@ import * as styles from './styles';
 
 type Props = {
   /** 入力欄の aria-describedby から参照する id */
-  id?: string;
+  id?: string | undefined;
   error:
     | {
         message?: string;

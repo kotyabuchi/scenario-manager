@@ -18,6 +18,10 @@ type FormFieldProps = {
   hideLegend?: boolean;
   /** エラーオブジェクト（React Hook Form互換） */
   error?: { message?: string } | undefined;
+  /** 入力欄から参照するエラーメッセージの ID */
+  errorId?: string;
+  /** フィールドグループの説明を参照する ID */
+  'aria-describedby'?: string | undefined;
   /** ヒントテキスト */
   hint?: string;
   /** 入力要素 */
@@ -49,6 +53,8 @@ export const FormField = ({
   requiredText = '*',
   hideLegend = false,
   error,
+  errorId,
+  'aria-describedby': groupDescription,
   hint,
   children,
 }: FormFieldProps) => {
@@ -64,14 +70,17 @@ export const FormField = ({
         </label>
         {children}
         {!isNil(hint) && <p className={styles.formField_hint}>{hint}</p>}
-        <FieldError error={error} />
+        <FieldError id={errorId} error={error} />
       </div>
     );
   }
 
   // idがない場合はfieldset/legendを使用（複数入力グループ用）
   return (
-    <fieldset className={styles.formField_fieldset}>
+    <fieldset
+      className={styles.formField_fieldset}
+      aria-describedby={groupDescription}
+    >
       <legend
         className={
           hideLegend ? styles.formField_hiddenLegend : styles.formField_label
@@ -84,7 +93,7 @@ export const FormField = ({
       </legend>
       {children}
       {!isNil(hint) && <p className={styles.formField_hint}>{hint}</p>}
-      <FieldError error={error} />
+      <FieldError id={errorId} error={error} />
     </fieldset>
   );
 };

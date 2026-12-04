@@ -91,6 +91,8 @@ type SelectProps = {
   prefix?: React.ReactNode;
   /** トリガーボタンのアクセシブル名 */
   'aria-label'?: string;
+  /** トリガーボタンに結び付ける説明やエラーの ID */
+  'aria-describedby'?: string | undefined;
 } & Omit<
   SelectRootProps<SelectItem>,
   // prefix はHTML標準属性(string)と衝突するため除外して独自定義を優先する
@@ -128,6 +130,7 @@ export const Select = ({
   focusStyle,
   prefix,
   'aria-label': ariaLabel,
+  'aria-describedby': ariaDescribedBy,
   ...rest
 }: SelectProps) => {
   const collection = createListCollection({ items });
@@ -148,7 +151,11 @@ export const Select = ({
       {/* フォーム送信用の隠しネイティブ<select>にもラベルを付与（axe select-name違反対策） */}
       <ArkSelect.HiddenSelect aria-label={ariaLabel} />
       <ArkSelect.Control>
-        <Trigger aria-label={ariaLabel} data-multiple={multiple || undefined}>
+        <Trigger
+          aria-label={ariaLabel}
+          aria-describedby={ariaDescribedBy}
+          data-multiple={multiple || undefined}
+        >
           {prefix && (
             <span data-prefix aria-hidden="true">
               {prefix}
