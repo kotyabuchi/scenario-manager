@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
+import { observeOverlayScrollbar } from './observeOverlayScrollbar';
 import { observeScrollEdges } from './observeScrollEdges';
 import * as styles from './styles';
 
@@ -36,7 +37,8 @@ export type ScrollAreaProps = {
  * 外枠で CSS 変数 `--scroll-area-overflow-y` を `visible` にする（既定は `auto`）。
  *
  * スクロールバーと同じ幅の空きを左右両方に取る（scrollbar-gutter: stable both-edges）ので、
- * 中身の左右の余白はスクロールバーの有無で偏らない。
+ * 中身の左右の余白はスクロールバーの有無で偏らない。スクロールバーを中身に重ねて表示する環境
+ * （スマホ・タブレット・macOS の既定）では空きが 0 になるので、同じ幅の余白を中身の側で補う。
  * 角丸の面の中に置くときは、外枠に余白（上下 12px 程度）を取ってスクロール領域を角から離す。
  * そうしないとスクロールバーの矢印が角丸で欠ける。左右の余白は、つまみ自体に透明な余白
  * （sizes.scrollbarThumbInset）があるので、その分を差し引いて見た目の距離を決める。
@@ -55,8 +57,15 @@ export const ScrollArea = ({
     const viewport = viewportElementRef.current;
     const content = contentRef.current;
     if (!viewport || !content) return;
-    return observeScrollEdges(viewport, content);
-  }, []);
+    const stopEdges = observeScrollEdges(viewport, content);
+    // バーを隠すときは空きを取らない設計なので、余白を補わない
+    const stopOverlay =
+      scrollbar === 'hidden' ? undefined : observeOverlayScrollbar(viewport);
+    return () => {
+      stopEdges();
+      stopOverlay?.();
+    };
+  }, [scrollbar]);
 
   // 内部の監視用と、呼び出し側（スクロール位置の保存・復元）の両方に要素を渡す
   const setViewport = (element: HTMLDivElement | null) => {
@@ -74,7 +83,9 @@ export const ScrollArea = ({
         ref={setViewport}
         className={`${styles.viewport} ${scrollbar === 'hidden' ? styles.viewportWithoutScrollbar : ''} ${viewportClassName ?? ''}`}
       >
-        <div ref={contentRef}>{children}</div>
+        <div ref={contentRef} className={styles.content}>
+          {children}
+        </div>
       </div>
     </div>
   );

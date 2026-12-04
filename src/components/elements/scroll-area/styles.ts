@@ -56,6 +56,14 @@ export const viewport = css({
   },
 });
 
+// スクロールバーが中身に重なる環境（observeOverlayScrollbar が判定）では scrollbar-gutter の空きが 0 になる。
+// 左右の余白が変わらないよう、空きと同じ幅を中身の側で取る
+export const content = css({
+  '[data-overlay-scrollbar="true"] > &': {
+    paddingInline: '[calc(token(sizes.scrollbar))]',
+  },
+});
+
 export const viewportWithoutScrollbar = css({
   // biome-ignore lint/plugin: 非表示時に使う none は Panda の scrollbarWidth のトークンにない
   scrollbarWidth: '[none]',
