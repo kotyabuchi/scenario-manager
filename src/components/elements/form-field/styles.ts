@@ -24,6 +24,13 @@ export const formField_fieldset = css({
   },
 });
 
+export const formField_labelRow = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: '2',
+});
+
 // ラベル共通スタイル
 export const formField_label = css({
   fontSize: 'sm',

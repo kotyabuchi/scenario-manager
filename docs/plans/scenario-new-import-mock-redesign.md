@@ -358,11 +358,11 @@ J12 が A の場合。セッション作成の見た目は変えず、スタイ�
 
 ### Review Checkpoint: Batch 7
 
-- [ ] biome・`pnpm typecheck` 通過
-- [ ] `pnpm vitest --maxWorkers=2 "src/app/(main)/scenarios/import"` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] コミット: `feat(scenarios): 取り込みで確かめる項目の節を作る`
+- [x] biome・`pnpm typecheck` 通過
+- [x] `pnpm vitest --maxWorkers=2 "src/app/(main)/scenarios/import"` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] コミット: `feat(scenarios): 取り込みで確かめる項目の節を作る`
 
 ## Batch 8: 取り込みの確かめる段階を組み立て、旧部品を消す
 

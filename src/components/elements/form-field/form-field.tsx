@@ -8,6 +8,8 @@ import type { ReactNode } from 'react';
 type FormFieldProps = {
   /** ラベルテキスト */
   label: string;
+  /** 単一入力のラベルの横に置く補足や操作。 */
+  labelAside?: ReactNode;
   /** 入力要素のID（指定時はlabel要素を使用、未指定時はfieldset/legendを使用） */
   id?: string;
   /** 必須マーク表示 */
@@ -50,6 +52,7 @@ type FormFieldProps = {
  */
 export const FormField = ({
   label,
+  labelAside,
   id,
   required = false,
   requiredText = '*',
@@ -69,14 +72,25 @@ export const FormField = ({
 
   // idが指定されている場合はlabel要素を使用
   if (!isNil(id)) {
+    const fieldLabel = (
+      <label htmlFor={id} className={styles.formField_label}>
+        {label}
+        {required && (
+          <span className={styles.formField_required}>{requiredText}</span>
+        )}
+      </label>
+    );
+
     return (
       <div className={styles.formField_container}>
-        <label htmlFor={id} className={styles.formField_label}>
-          {label}
-          {required && (
-            <span className={styles.formField_required}>{requiredText}</span>
-          )}
-        </label>
+        {isNil(labelAside) ? (
+          fieldLabel
+        ) : (
+          <div className={styles.formField_labelRow}>
+            {fieldLabel}
+            {labelAside}
+          </div>
+        )}
         {children}
         {hintText}
         <FieldError id={errorId} error={error} />

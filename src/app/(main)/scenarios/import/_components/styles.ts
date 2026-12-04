@@ -467,6 +467,36 @@ export const form_noticeIcon = css({
   color: 'text.placeholder',
 });
 
+export const reviewSection_headingRow = css({
+  display: 'flex',
+  alignItems: 'center',
+  flexWrap: 'wrap',
+  gap: '2',
+});
+
+export const reviewSection_intro = css({
+  display: 'grid',
+  gap: '1',
+});
+
+export const reviewSection_hint = css({
+  color: 'text.secondary',
+  fontSize: 'sm',
+});
+
+export const reviewSection_fieldState = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '1',
+  flexWrap: 'wrap',
+});
+
+export const reviewSection_ranges = css({
+  display: 'grid',
+  gap: '6',
+  lg: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
+});
+
 // フッター（キャンセル + 登録を右寄せ）
 export const form_footer = css({
   display: 'flex',

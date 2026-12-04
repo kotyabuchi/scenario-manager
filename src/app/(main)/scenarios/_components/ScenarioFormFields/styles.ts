@@ -1,4 +1,4 @@
-import { css } from '@/styled-system/css';
+import { css, cva } from '@/styled-system/css';
 
 export const tagOptions = css({
   display: 'flex',
@@ -6,13 +6,42 @@ export const tagOptions = css({
   gap: '2',
 });
 
-export const rangeInputs = css({
+export const rangeInputs = cva({
+  base: {
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr) auto',
+    alignItems: 'center',
+    gap: '2',
+    color: 'text.secondary',
+    fontSize: 'sm',
+  },
+  variants: {
+    boundLabels: {
+      true: {
+        alignItems: 'end',
+        '& > span': {
+          h: 'formField',
+          display: 'grid',
+          alignItems: 'center',
+        },
+      },
+    },
+  },
+});
+
+export const rangeBound = css({
   display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr) auto',
+  gap: '1',
+  minW: '0',
+});
+
+export const rangeBoundLabel = css({
+  display: 'flex',
+  flexWrap: 'wrap',
   alignItems: 'center',
-  gap: '2',
-  color: 'text.secondary',
-  fontSize: 'sm',
+  gap: '1',
+  color: 'text.body',
+  fontWeight: 'medium',
 });
 
 export const thumbnailField = css({
