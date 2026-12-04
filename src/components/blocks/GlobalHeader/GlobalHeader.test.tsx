@@ -65,9 +65,7 @@ describe('GlobalHeader', () => {
       expect(
         screen.getByRole('link', { name: 'セッション' }),
       ).toBeInTheDocument();
-      expect(
-        screen.getByRole('link', { name: 'スケジュール' }),
-      ).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'スケジュール' })).toBeNull();
       expect(screen.queryByRole('link', { name: 'ユーザー' })).toBeNull();
     });
 
@@ -102,9 +100,6 @@ describe('GlobalHeader', () => {
         'href',
         '/sessions',
       );
-      expect(
-        screen.getByRole('link', { name: 'スケジュール' }),
-      ).toHaveAttribute('href', '/schedules');
     });
   });
 

@@ -85,7 +85,6 @@ describe('DesktopHeader', () => {
     ['/recruitments', '募集'],
     ['/feedback', 'フィードバック'],
     ['/feedback/example', 'フィードバック'],
-    ['/schedules', 'スケジュール'],
     ['/users/u_1', 'ユーザー'],
     ['/about', 'サービスについて'],
     ['/profile', '設定'],

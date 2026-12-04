@@ -188,7 +188,6 @@ describe('SideMenu', () => {
 
     it.each([
       '/users/another-user',
-      '/schedules',
       '/about',
     ])('%s ではメニュー項目を現在地にしない', (pathname) => {
       mockUseAuth.mockReturnValue(loggedInAuth);
