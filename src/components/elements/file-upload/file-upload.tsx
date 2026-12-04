@@ -16,12 +16,12 @@ import type { ReactNode, Ref } from 'react';
 
 type FileUploadProps = {
   /** ファイル選択操作の表示形式 */
-  variant?: 'dropzone' | 'button';
-  /** ボタン型のラベル */
+  variant?: 'dropzone' | 'button' | 'thumbnail';
+  /** ボタン型・サムネイル型のラベル */
   triggerLabel?: string;
-  /** ボタン型でラベルの前に表示するアイコン */
+  /** ボタン型・サムネイル型でラベルの前に表示するアイコン */
   triggerIcon?: ReactNode;
-  /** ボタン型のトリガー要素（フォーカスを戻す先など） */
+  /** ボタン型・サムネイル型のトリガー要素（フォーカスを戻す先など） */
   triggerRef?: Ref<HTMLButtonElement>;
   /** ファイル変更時のコールバック */
   onFileChange?: (details: FileUploadFileChangeDetails) => void;
@@ -130,10 +130,14 @@ export const FileUpload = ({
           {label}
         </ArkFileUpload.Label>
       )}
-      {variant === 'button' ? (
+      {variant !== 'dropzone' ? (
         <ArkFileUpload.Trigger
           ref={triggerRef}
-          className={styles.fileUpload_buttonTrigger}
+          className={
+            variant === 'thumbnail'
+              ? styles.fileUpload_thumbnailTrigger
+              : styles.fileUpload_buttonTrigger
+          }
         >
           {triggerIcon}
           {triggerLabel}
@@ -204,7 +208,7 @@ export const FileUpload = ({
       )}
 
       <ArkFileUpload.HiddenInput
-        aria-hidden={variant === 'button' || undefined}
+        aria-hidden={variant !== 'dropzone' || undefined}
       />
     </ArkFileUpload.Root>
   );

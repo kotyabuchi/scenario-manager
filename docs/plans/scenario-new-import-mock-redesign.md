@@ -183,13 +183,13 @@ J12 が A の場合。セッション作成の見た目は変えず、スタイ�
 
 ### Review Checkpoint: Batch 1
 
-- [ ] biome・`pnpm typecheck` 通過
-- [ ] `pnpm vitest --maxWorkers=2 "src/app/(main)/sessions/new"` 通過
-- [ ] セッション作成の Story（`pages-sessions-作成--*`）の play がヘッドレスで通過し、入力欄の高さ・目次・プレビューの見た目が変わっていない
-- [ ] `pnpm test:e2e e2e/auth/session-create.spec.ts` 通過
-- [ ] `/review-diff` 実行（ファイル数 > 5）
-- [ ] 指摘修正
-- [ ] コミット: `refactor(ui): 作成画面の外枠と節のスタイルを共通の置き場に移す`
+- [x] biome・`pnpm typecheck` 通過
+- [x] `pnpm vitest --maxWorkers=2 "src/app/(main)/sessions/new"` 通過
+- [x] セッション作成の Story（`pages-sessions-作成--*`）の play がヘッドレスで通過し、入力欄の高さ・目次・プレビューの見た目が変わっていない
+- [x] `pnpm test:e2e e2e/auth/session-create.spec.ts` 通過
+- [x] `/review-diff` 実行（ファイル数 > 5）
+- [x] 指摘修正
+- [x] コミット: `refactor(ui): 作成画面の外枠と節のスタイルを共通の置き場に移す`
 
 ## Batch 2: 登録と取り込みで共有する入力部品
 
@@ -214,12 +214,12 @@ J12 が A の場合。セッション作成の見た目は変えず、スタイ�
 
 ### Review Checkpoint: Batch 2
 
-- [ ] biome・`pnpm typecheck` 通過
-- [ ] `pnpm vitest --maxWorkers=2 "src/app/(main)/scenarios/_components/ScenarioFormFields" "src/app/(main)/scenarios/__tests__"` 通過
-- [ ] 4部品の Story を PC とスマホで確認（ヘッドレスの play と見た目）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] コミット: `feat(scenarios): 登録と取り込みで使う入力欄の部品を作る`
+- [x] biome・`pnpm typecheck` 通過
+- [x] `pnpm vitest --maxWorkers=2 "src/app/(main)/scenarios/_components/ScenarioFormFields" "src/app/(main)/scenarios/__tests__"` 通過
+- [x] 4部品の Story を PC とスマホで確認（ヘッドレスの play と見た目）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] コミット: `feat(scenarios): 登録と取り込みで使う入力欄の部品を作る`
 
 ## Batch 3: 登録画面の節とプレビュー
 

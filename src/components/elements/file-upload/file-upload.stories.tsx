@@ -1,4 +1,4 @@
-import { Camera } from '@phosphor-icons/react/ssr';
+import { Camera, ImageSquare } from '@phosphor-icons/react/ssr';
 
 import { FileUpload } from './file-upload';
 
@@ -51,6 +51,17 @@ export const Button: Story = {
     variant: 'button',
     triggerLabel: '画像を添付',
     triggerIcon: <Camera aria-hidden />,
+    accept: 'image/*',
+  },
+};
+
+/** サムネイル型（画像を選ぶ箱） */
+export const Thumbnail: Story = {
+  name: 'サムネイル型',
+  args: {
+    variant: 'thumbnail',
+    triggerLabel: '画像を選ぶ',
+    triggerIcon: <ImageSquare size={28} aria-hidden />,
     accept: 'image/*',
   },
 };

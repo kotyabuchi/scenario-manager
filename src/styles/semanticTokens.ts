@@ -274,6 +274,10 @@ export const semanticTokens = {
     },
     formField: { value: '{sizes.12}' },
     multilineField: { value: '7.5rem' },
+    thumbnail: {
+      width: { value: '220px' },
+      height: { value: '150px' },
+    },
     contentWidth: {
       compact: { value: '560px' },
       standard: { value: '800px' },

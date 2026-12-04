@@ -1,10 +1,43 @@
-import { css, cx } from '@/styled-system/css';
+import { css, cva, cx } from '@/styled-system/css';
 import { button } from '@/styled-system/recipes';
+
+const selectTrigger = cva({
+  variants: {
+    variant: {
+      button: { alignSelf: 'flex-start' },
+      thumbnail: {
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '2',
+        w: 'thumbnail.width',
+        maxW: 'full',
+        h: 'thumbnail.height',
+        borderRadius: '3xl',
+        borderStyle: 'dashed',
+        borderWidth: 'hairline',
+        borderColor: 'border.default',
+        bg: 'bg.subtle',
+        color: 'text.body',
+        fontSize: 'sm',
+        cursor: 'pointer',
+        _hover: { borderColor: 'border.strong' },
+        _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+        _disabled: { opacity: 'disabled', cursor: 'not-allowed' },
+      },
+    },
+  },
+});
 
 export const fileUpload_buttonTrigger = cx(
   button({ variant: 'ghost', status: 'secondary', size: 'sm' }),
-  css({ alignSelf: 'flex-start' }),
+  selectTrigger({ variant: 'button' }),
 );
+
+export const fileUpload_thumbnailTrigger = selectTrigger({
+  variant: 'thumbnail',
+});
 
 /**
  * FileUpload スタイル定義 - 画面設計準拠

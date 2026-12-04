@@ -1,0 +1,104 @@
+'use client';
+
+import { useId } from 'react';
+import { isNil } from 'ramda';
+
+import {
+  hoursToMinutes,
+  MAX_PLAYTIME_HOURS,
+  MIN_PLAYTIME_HOURS,
+  minutesToHours,
+} from '../../playtimeUnits';
+import * as styles from './styles';
+
+import { FieldError } from '@/components/elements/field-error/field-error';
+import { FormField } from '@/components/elements/form-field';
+import { NumberInput } from '@/components/elements/number-input';
+
+import type { ComponentProps } from 'react';
+
+const MIN_PLAYERS = 1;
+const MAX_PLAYERS = 20;
+
+type RangeError = ComponentProps<typeof FieldError>['error'];
+
+type PlayRangeFieldProps = {
+  label: string;
+  unit: '人' | '時間';
+  minValue?: number | null | undefined;
+  maxValue?: number | null | undefined;
+  onMinChange: (value: number | null) => void;
+  onMaxChange: (value: number | null) => void;
+  minError?: RangeError;
+  maxError?: RangeError;
+};
+
+/** 人数または時間の範囲を入力する。時間の値は分単位で受け渡す。 */
+export const PlayRangeField = ({
+  label,
+  unit,
+  minValue,
+  maxValue,
+  onMinChange,
+  onMaxChange,
+  minError,
+  maxError,
+}: PlayRangeFieldProps) => {
+  const errorId = useId();
+  const minErrorId = `${errorId}-min`;
+  const maxErrorId = `${errorId}-max`;
+  const isPlaytime = unit === '時間';
+  const inputLabel = isPlaytime ? `${label}（時間）` : label;
+  const min = isPlaytime ? MIN_PLAYTIME_HOURS : MIN_PLAYERS;
+  const max = isPlaytime ? MAX_PLAYTIME_HOURS : MAX_PLAYERS;
+
+  const formatValue = (value: number | null | undefined) => {
+    const displayedValue = isPlaytime ? minutesToHours(value) : value;
+    return isNil(displayedValue) ? '' : String(displayedValue);
+  };
+
+  const parseValue = (value: string, valueAsNumber: number) => {
+    if (value === '' || !Number.isFinite(valueAsNumber)) return null;
+    const roundedValue = Math.round(valueAsNumber);
+    return isPlaytime ? hoursToMinutes(roundedValue) : roundedValue;
+  };
+
+  return (
+    <FormField label={label}>
+      <div className={styles.rangeInputs}>
+        <NumberInput
+          aria-label={`最小${inputLabel}`}
+          size="form"
+          focusStyle="field"
+          inputMode="numeric"
+          min={min}
+          max={max}
+          invalid={Boolean(minError?.message)}
+          aria-describedby={isNil(minError) ? undefined : minErrorId}
+          value={formatValue(minValue)}
+          onValueChange={({ value, valueAsNumber }) =>
+            onMinChange(parseValue(value, valueAsNumber))
+          }
+        />
+        <span aria-hidden="true">〜</span>
+        <NumberInput
+          aria-label={`最大${inputLabel}`}
+          size="form"
+          focusStyle="field"
+          inputMode="numeric"
+          min={min}
+          max={max}
+          invalid={Boolean(maxError?.message)}
+          aria-describedby={isNil(maxError) ? undefined : maxErrorId}
+          value={formatValue(maxValue)}
+          onValueChange={({ value, valueAsNumber }) =>
+            onMaxChange(parseValue(value, valueAsNumber))
+          }
+        />
+        <span aria-hidden="true">{unit}</span>
+      </div>
+      <FieldError id={minErrorId} error={minError} />
+      <FieldError id={maxErrorId} error={maxError} />
+    </FormField>
+  );
+};

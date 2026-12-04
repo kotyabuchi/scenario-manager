@@ -90,6 +90,8 @@ type NumberInputProps = {
   focusStyle?: FieldFocusStyle;
   /** 入力要素のアクセシブル名（可視ラベルが無い場合に指定） */
   'aria-label'?: string;
+  /** 入力要素に結び付ける説明やエラーの id */
+  'aria-describedby'?: string | undefined;
 } & Omit<NumberInputRootProps, 'value' | 'onValueChange'>;
 
 /**
@@ -120,6 +122,7 @@ export const NumberInput = ({
   focusStyle,
   translations,
   'aria-label': ariaLabel,
+  'aria-describedby': ariaDescribedBy,
   ...rest
 }: NumberInputProps) => {
   const isStepper = layout === 'stepper';
@@ -127,6 +130,7 @@ export const NumberInput = ({
   const input = (
     <ArkNumberInput.Input
       aria-label={ariaLabel}
+      aria-describedby={ariaDescribedBy}
       placeholder={placeholder}
       className={isStepper ? classes.stepperInput : classes.input}
     />
