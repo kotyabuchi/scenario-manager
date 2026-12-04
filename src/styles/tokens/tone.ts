@@ -78,6 +78,24 @@ export const TONES = {
 /** エラー・削除の赤（全トーン共通）。色相と彩度はモックのエラーの色（#8a2f3c）に合わせる */
 const DANGER = { hue: 15, chroma: 0.12, lightness: FILL_LIGHTNESS } as const;
 
+/**
+ * 状態のチップの色（全トーン共通）
+ *
+ * 地は明度 0.92、文字は塗りの色と同じ明度（`FILL_LIGHTNESS`）にそろえ、色相と彩度だけを変える。
+ * 色相と彩度はモックの状態の色に合わせる。
+ * - `recruiting`: 募集中 / `preparing`: 準備中・対応中 / `active`: 進行中・完了
+ * - `pending`: 検討中・注意 / `cancelled`: 中止
+ */
+const STATUS = {
+  recruiting: { hue: 355, bgChroma: 0.027, textChroma: 0.12 },
+  preparing: { hue: 240, bgChroma: 0.016, textChroma: 0.052 },
+  active: { hue: 158, bgChroma: 0.023, textChroma: 0.064 },
+  pending: { hue: 80, bgChroma: 0.03, textChroma: 0.076 },
+  cancelled: { hue: 20, bgChroma: 0.013, textChroma: 0.07 },
+} as const;
+
+const STATUS_BG_LIGHTNESS = 0.92;
+
 type Tone = ToneConfig;
 type ToneName = keyof typeof TONES;
 
@@ -165,6 +183,21 @@ export const accentColorValues = toTokens(
 
 /** エラー・削除の赤（PandaCSS の token 形式） */
 export const dangerColorValues = toTokens(buildFill(DANGER));
+
+/** 状態のチップの地・文字・文字のホバー（PandaCSS の token 形式） */
+export const statusColorValues = Object.fromEntries(
+  Object.entries(STATUS).map(([name, { hue, bgChroma, textChroma }]) => [
+    name,
+    toTokens({
+      bg: toOklch(STATUS_BG_LIGHTNESS, bgChroma, hue),
+      text: toOklch(FILL_LIGHTNESS.default, textChroma, hue),
+      textHover: toOklch(FILL_LIGHTNESS.hover, textChroma, hue),
+    }),
+  ]),
+) as Record<
+  keyof typeof STATUS,
+  Record<'bg' | 'text' | 'textHover', { value: string }>
+>;
 
 /**
  * 既定以外のトーン（PandaCSS の `themes` 用）

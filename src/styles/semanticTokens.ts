@@ -47,7 +47,7 @@ export const semanticTokens = {
       // 成功/選択状態背景
       success: { value: '{colors.green.50}' },
       // 警告背景
-      warning: { value: '{colors.yellow.100}' },
+      warning: { value: '{colors.status.pending.bg}' },
     },
 
     // ========================================
@@ -83,7 +83,7 @@ export const semanticTokens = {
       // エラーテキスト
       error: { value: '{colors.danger.500}' },
       // 成功テキスト
-      success: { value: '{colors.green.800}' },
+      success: { value: '{colors.status.active.text}' },
     },
 
     // ========================================
@@ -125,25 +125,36 @@ export const semanticTokens = {
     // 警告（イエロー）
     // ========================================
     warning: {
-      default: { value: '{colors.yellow.500}' },
-      hover: { value: '{colors.yellow.600}' },
-      subtle: { value: '{colors.yellow.100}' },
-      text: { value: '{colors.yellow.800}' },
+      default: { value: '{colors.status.pending.text}' },
+      hover: { value: '{colors.status.pending.textHover}' },
+      subtle: { value: '{colors.status.pending.bg}' },
+      text: { value: '{colors.status.pending.text}' },
     },
 
     // ========================================
     // 情報（青）
     // ========================================
     info: {
-      default: { value: '{colors.info.500}' },
-      subtle: { value: '{colors.info.100}' },
-      text: { value: '{colors.info.800}' },
+      default: { value: '{colors.status.preparing.text}' },
+      subtle: { value: '{colors.status.preparing.bg}' },
+      text: { value: '{colors.status.preparing.text}' },
     },
 
     // 募集など、参加や対応を歓迎している状態
     invitation: {
-      subtle: { value: '{colors.pink.100}' },
-      text: { value: '{colors.pink.700}' },
+      subtle: { value: '{colors.status.recruiting.bg}' },
+      text: { value: '{colors.status.recruiting.text}' },
+    },
+
+    // 進行中・完了など、うまく進んでいる状態
+    success: {
+      subtle: { value: '{colors.status.active.bg}' },
+    },
+
+    // 中止など、取りやめた状態（エラーの赤より落ち着いた赤）
+    cancelled: {
+      subtle: { value: '{colors.status.cancelled.bg}' },
+      text: { value: '{colors.status.cancelled.text}' },
     },
 
     // ========================================
