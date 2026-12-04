@@ -18,7 +18,7 @@ export const resultHeader = css({
 
 export const resultHeader_count = css({
   fontSize: 'sm',
-  color: 'gray.500',
+  color: 'text.secondary',
 });
 
 export const resultHeader_sortArea = css({
@@ -30,7 +30,7 @@ export const resultHeader_sortArea = css({
 
 export const resultHeader_sortLabel = css({
   fontSize: 'sm',
-  color: 'gray.500',
+  color: 'text.secondary',
   whiteSpace: 'nowrap',
   flexShrink: 0,
 });

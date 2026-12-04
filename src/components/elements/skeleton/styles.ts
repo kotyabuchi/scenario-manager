@@ -6,9 +6,9 @@ export const skeletonStatus_label = css({ srOnly: true });
  * Skeletonのベーススタイル（アニメーションあり）
  */
 export const skeleton_baseAnimated = css({
-  bg: 'gray.200',
+  bg: 'bg.track',
   backgroundImage:
-    '[linear-gradient(90deg, token(colors.gray.200) 0%, token(colors.gray.100) 50%, token(colors.gray.200) 100%)]',
+    '[linear-gradient(90deg, token(colors.bg.track) 0%, token(colors.bg.muted) 50%, token(colors.bg.track) 100%)]',
   backgroundSize: '[200% 100%]',
   animationName: 'shimmer',
   animationDuration: 'loading',
@@ -19,7 +19,7 @@ export const skeleton_baseAnimated = css({
  * Skeletonのベーススタイル（アニメーションなし）
  */
 export const skeleton_baseStatic = css({
-  bg: 'gray.200',
+  bg: 'bg.track',
   backgroundImage: 'none',
   // biome-ignore lint/plugin: 静止状態に切り替える none が Panda の animations トークンにない
   animation: '[none]',

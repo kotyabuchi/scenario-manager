@@ -14,7 +14,7 @@ export const slider_root = css({
 export const slider_label = css({
   fontSize: 'sm',
   fontWeight: 'medium',
-  color: 'gray.700',
+  color: 'text.body',
 });
 
 export const slider_labelHidden = css({
@@ -30,7 +30,7 @@ export const slider_rangeLabels = css({
 export const slider_rangeLabel = css({
   fontSize: 'xs',
   fontWeight: 'normal',
-  color: 'gray.500',
+  color: 'text.secondary',
 });
 
 export const slider_valueContainer = css({

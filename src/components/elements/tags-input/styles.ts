@@ -19,14 +19,14 @@ export const tagsInputLabel = css({
   gap: '1',
   fontSize: 'sm',
   fontWeight: 'medium',
-  color: 'gray.700',
+  color: 'text.body',
 });
 
 /**
  * 必須マーク
  */
 export const tagsInputRequired = css({
-  color: 'red.500',
+  color: 'text.error',
 });
 
 /**
@@ -38,7 +38,7 @@ export const tagsInputList = css({
   alignItems: 'center',
   gap: '1.5',
   padding: '2',
-  bg: 'gray.100',
+  bg: 'bg.input',
   borderRadius: 'md',
   position: 'relative',
 });
@@ -52,7 +52,7 @@ export const tagsInputListError = css({
   alignItems: 'center',
   gap: '1.5',
   padding: '2',
-  bg: 'red.50',
+  bg: 'bg.error',
   borderRadius: 'md',
   borderWidth: 'hairline',
   borderStyle: 'solid',
@@ -69,7 +69,7 @@ export const tagsInputListDisabled = css({
   alignItems: 'center',
   gap: '1.5',
   padding: '2',
-  bg: 'gray.200',
+  bg: 'bg.disabled',
   borderRadius: 'md',
   position: 'relative',
 });
@@ -87,7 +87,7 @@ export const tagsInputItem = css({
   borderRadius: 'xs',
   boxShadow: 'sm',
   fontSize: 'sm',
-  color: 'gray.700',
+  color: 'text.body',
 });
 
 /**
@@ -101,8 +101,8 @@ export const tagsInputRemoveButton = css({
   bg: 'transparent',
   border: 'none',
   cursor: 'pointer',
-  color: 'gray.400',
-  _hover: { color: 'gray.500' },
+  color: 'icon.muted',
+  _hover: { color: 'icon.default' },
 });
 
 /**
@@ -115,8 +115,8 @@ export const tagsInputField = css({
   border: 'none',
   outline: 'none',
   fontSize: 'sm',
-  color: 'gray.800',
-  _placeholder: { color: 'gray.400' },
+  color: 'text.body',
+  _placeholder: { color: 'text.placeholder' },
   _disabled: { cursor: 'not-allowed' },
 });
 
@@ -151,10 +151,10 @@ export const tagsInputSuggestionItem = css({
   border: 'none',
   borderRadius: 'sm',
   fontSize: 'sm',
-  color: 'gray.700',
+  color: 'text.onRaised',
   cursor: 'pointer',
   textAlign: 'left',
-  _hover: { bg: 'green.50', color: 'primary.500' },
+  _hover: { bg: 'primary.subtleHover', color: 'primary.500' },
 });
 
 /**
@@ -162,7 +162,7 @@ export const tagsInputSuggestionItem = css({
  */
 export const tagsInputError = css({
   fontSize: 'xs',
-  color: 'red.500',
+  color: 'text.error',
 });
 
 /**

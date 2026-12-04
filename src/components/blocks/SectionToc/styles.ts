@@ -173,9 +173,9 @@ export const surfaceNav = css({
   p: '2.5',
   borderWidth: 'hairline',
   borderStyle: 'solid',
-  borderColor: 'lightGreen.border',
+  borderColor: 'border.paper',
   borderRadius: 'lg',
-  bg: 'lightGreen.bg',
+  bg: 'primary.subtleHover',
 });
 export const surfaceItem = cva({
   base: {

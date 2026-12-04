@@ -40,8 +40,8 @@ const cardIcon = {
 
 export const card_iconApplication = css({
   ...cardIcon,
-  bg: 'pink.100',
-  color: 'pink.700',
+  bg: 'invitation.subtle',
+  color: 'invitation.text',
 });
 
 export const card_iconAvailability = css({

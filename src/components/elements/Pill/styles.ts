@@ -21,19 +21,19 @@ export const pill = cva({
   },
   variants: {
     tone: {
-      gray: { bg: 'gray.100', color: 'gray.700' },
+      gray: { bg: 'bg.neutral', color: 'text.neutral' },
       green: { bg: 'success.subtle', color: 'text.success' },
       pink: { bg: 'invitation.subtle', color: 'invitation.text' },
       orange: { bg: 'warning.subtle', color: 'warning.text' },
       red: { bg: 'cancelled.subtle', color: 'cancelled.text' },
       blue: { bg: 'info.subtle', color: 'info.text' },
-      purple: { bg: 'purple.100', color: 'purple.800' },
+      purple: { bg: 'purple.subtle', color: 'purple.text' },
       muted: { bg: 'bg.muted', color: 'text.title' },
       neutralSubtle: { bg: 'bg.subtle', color: 'text.body' },
       // データ駆動の動的色（CSS変数で注入。Tag コンポーネントが使用）
       custom: {
-        bg: '[var(--pill-bg, token(colors.gray.100))]',
-        color: '[var(--pill-text, token(colors.gray.700))]',
+        bg: '[var(--pill-bg, token(colors.bg.muted))]',
+        color: '[var(--pill-text, token(colors.text.neutral))]',
       },
     },
     size: {
@@ -78,18 +78,18 @@ export const pillDot = cva({
   },
   variants: {
     tone: {
-      gray: { backgroundColor: 'gray.500' },
+      gray: { backgroundColor: 'icon.default' },
       green: { backgroundColor: 'text.success' },
       pink: { backgroundColor: 'invitation.text' },
       orange: { backgroundColor: 'warning.default' },
       red: { backgroundColor: 'cancelled.text' },
       blue: { backgroundColor: 'info.default' },
-      purple: { backgroundColor: 'purple.500' },
+      purple: { backgroundColor: 'purple.default' },
       muted: { backgroundColor: 'text.title' },
       neutralSubtle: { backgroundColor: 'text.body' },
       custom: {
         backgroundColor:
-          '[var(--pill-dot, var(--pill-text, token(colors.gray.500)))]',
+          '[var(--pill-dot, var(--pill-text, token(colors.icon.default)))]',
       },
     },
   },

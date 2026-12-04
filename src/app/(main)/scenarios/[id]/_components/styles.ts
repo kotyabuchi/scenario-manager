@@ -171,7 +171,7 @@ export const videoRow_placeholder = css({
   justifyContent: 'center',
   width: 'full',
   height: 'full',
-  bg: 'gray.700',
+  bg: 'neutral.solid',
   color: 'overlay.light',
 });
 

@@ -53,7 +53,7 @@ export const checkboxControl = cva({
     },
     disabled: {
       true: {
-        backgroundColor: 'gray.200',
+        backgroundColor: 'bg.disabled',
         opacity: 'disabled',
       },
     },
@@ -75,7 +75,7 @@ export const checkboxLabel = cva({
   variants: {
     disabled: {
       true: {
-        color: 'gray.400',
+        color: 'icon.muted',
       },
       false: {
         color: 'text.body',

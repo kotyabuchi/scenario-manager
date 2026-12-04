@@ -128,7 +128,7 @@ export const calendarDayNumber = cva({
         color: 'text.body',
       },
       false: {
-        color: 'gray.400',
+        color: 'text.placeholder',
       },
     },
     isToday: {
@@ -177,7 +177,7 @@ export const calendarUnscheduledSection = css({
 export const calendarUnscheduledTitle = css({
   fontSize: 'sm',
   fontWeight: 'medium',
-  color: 'gray.500',
+  color: 'text.secondary',
   mb: '3',
 });
 
@@ -191,8 +191,8 @@ export const calendarUnscheduledItem = css({
   px: '3',
   py: '1.5',
   fontSize: 'sm',
-  bg: 'orange.100',
-  color: 'orange.600',
+  bg: 'warning.subtle',
+  color: 'warning.text',
   borderRadius: 'md',
   cursor: 'pointer',
   transitionProperty: 'common',

@@ -24,7 +24,7 @@ export const toggleGroup = defineSlotRecipe({
       border: 'none',
       _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
       _disabled: {
-        color: 'gray.300',
+        color: 'button.disabledText',
         cursor: 'not-allowed',
       },
     },
@@ -41,22 +41,22 @@ export const toggleGroup = defineSlotRecipe({
         root: {
           display: 'flex',
           minWidth: 'min',
-          bg: 'gray.100',
+          bg: 'bg.muted',
         },
         item: {
           flexGrow: '1',
           flexShrink: '0',
           flexBasis: '0',
           minW: '10',
-          color: 'gray.400',
+          color: 'text.secondary',
           '&[data-state=on]': {
             bg: 'white',
             boxShadow: 'sm',
-            color: 'gray.800',
+            color: 'text.onRaised',
           },
           '&:hover&:not([data-state=on])': {
-            color: 'gray.500',
-            bg: 'gray.200',
+            color: 'text.body',
+            bg: 'bg.highlighted',
           },
         },
       },

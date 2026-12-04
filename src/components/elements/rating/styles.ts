@@ -47,5 +47,5 @@ export const ratingIcon = cva({
  */
 export const colors = {
   filled: 'orange.400',
-  empty: 'gray.200',
+  empty: 'var(--colors-icon-muted)',
 } as const;

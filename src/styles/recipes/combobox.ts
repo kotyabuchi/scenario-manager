@@ -150,7 +150,7 @@ export const combobox = defineSlotRecipe({
         control: {
           bg: 'bg.subtle',
           _hover: {
-            bg: 'gray.200',
+            bg: 'bg.muted',
           },
         },
       },
@@ -159,7 +159,7 @@ export const combobox = defineSlotRecipe({
           bg: 'white',
           boxShadow: 'sm',
           _hover: {
-            bg: 'gray.50',
+            bg: 'bg.highlighted',
           },
         },
       },

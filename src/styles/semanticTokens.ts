@@ -29,19 +29,19 @@ export const semanticTokens = {
       // 行・項目のホバー（下地に白を重ねる。要素は動かさない）
       hover: { value: '{colors.whiteA.45}' },
       // 入力フィールド背景
-      input: { value: '{colors.gray.100}' },
+      input: { value: '{colors.mist.100}' },
       // 操作する部分の白い面（選択前のチェックや、つまみなど）
       control: { value: '{colors.white}' },
       // 値の範囲を示す軌道の下地
       track: { value: '{colors.mist.200}' },
       // 無効状態を示す地
-      disabled: { value: '{colors.gray.200}' },
+      disabled: { value: '{colors.mist.200}' },
       // 読み取り専用の地
-      readOnly: { value: '{colors.gray.50}' },
+      readOnly: { value: '{colors.mist.50}' },
       // ホバーやキーボード操作で強調している項目の地
-      highlighted: { value: '{colors.gray.50}' },
+      highlighted: { value: '{colors.mist.50}' },
       // 中立の状態を示す淡いグレーの地
-      neutral: { value: '{colors.gray.100}' },
+      neutral: { value: '{colors.mist.100}' },
       // エラー入力背景
       error: { value: '{colors.red.50}' },
       // 成功/選択状態背景
@@ -73,11 +73,11 @@ export const semanticTokens = {
       // サブテキスト・補足
       secondary: { value: '{colors.mist.600}' },
       // 入力欄や中立の状態を示すラベルの文字
-      neutral: { value: '{colors.gray.700}' },
+      neutral: { value: '{colors.mist.600}' },
       // 手前に浮く面の見出し・本文・項目の前景
-      onRaised: { value: '{colors.gray.800}' },
+      onRaised: { value: '{colors.mist.800}' },
       // プレースホルダー・無効テキスト
-      placeholder: { value: '{colors.gray.500}' },
+      placeholder: { value: '{colors.mist.500}' },
       // 白テキスト（濃い背景上）
       white: { value: '{colors.white}' },
       // エラーテキスト
@@ -163,6 +163,7 @@ export const semanticTokens = {
     purple: {
       default: { value: '{colors.purple.500}' },
       subtle: { value: '{colors.purple.100}' },
+      text: { value: '{colors.purple.800}' },
     },
 
     // ========================================
@@ -170,10 +171,10 @@ export const semanticTokens = {
     // ========================================
     border: {
       strong: { value: '{colors.mist.900}' },
-      default: { value: '{colors.gray.300}' },
+      default: { value: '{colors.mist.300}' },
       // パネル面の内側のヘアライン
       panel: { value: '{colors.whiteA.50}' },
-      subtle: { value: '{colors.gray.200}' },
+      subtle: { value: '{colors.mist.200}' },
       // 面（カード・条件カード・検索欄）の 1px 境界線
       paper: { value: '{colors.mist.200}' },
       // 面のホバー時・強調時の境界線
@@ -207,10 +208,10 @@ export const semanticTokens = {
     // アイコン
     // ========================================
     icon: {
-      default: { value: '{colors.gray.500}' },
-      muted: { value: '{colors.gray.400}' },
+      default: { value: '{colors.mist.500}' },
+      muted: { value: '{colors.mist.450}' },
       white: { value: '{colors.white}' },
-      primary: { value: '{colors.green.500}' },
+      primary: { value: '{colors.accent.500}' },
     },
 
     // ========================================
@@ -232,8 +233,8 @@ export const semanticTokens = {
       destructiveBgHover: { value: '{colors.danger.600}' },
       destructiveText: { value: '{colors.white}' },
       // Disabled Button
-      disabledBg: { value: '{colors.gray.200}' },
-      disabledText: { value: '{colors.gray.400}' },
+      disabledBg: { value: '{colors.mist.300}' },
+      disabledText: { value: '{colors.mist.450}' },
       // Ghost Button
       ghostText: { value: '{colors.mist.600}' },
       ghostTextHover: { value: '{colors.mist.800}' },
@@ -325,8 +326,8 @@ export const semanticTokens = {
 
   borders: {
     focusRing: { value: '{borderWidths.thin} solid {colors.accent.500}' },
-    soft: { value: '{borderWidths.hairline} solid {colors.gray.100}' },
-    pending: { value: '{borderWidths.hairline} dashed {colors.gray.200}' },
+    soft: { value: '{borderWidths.hairline} solid {colors.mist.100}' },
+    pending: { value: '{borderWidths.hairline} dashed {colors.mist.400}' },
   },
 
   shadows: {

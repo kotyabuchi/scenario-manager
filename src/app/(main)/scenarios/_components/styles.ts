@@ -160,13 +160,13 @@ export const cardFavoriteButton = css({
   w: '7',
   h: '7',
   borderRadius: 'xl-plus',
-  // 画像上のスクリム（生rgba→overlayトークン。値は同値: 0.25 / 0.40）
-  bg: 'overlay.25',
+  // 画像上のスクリム。通常時は 0.25 から 0.20 に変更し、ホバー時は 0.40。
+  bg: 'overlay.backdrop',
   transitionProperty: 'common',
   transitionDuration: 'fast',
   zIndex: 'raised',
   _hover: {
-    bg: 'overlay.40',
+    bg: 'overlay.dark',
   },
 });
 

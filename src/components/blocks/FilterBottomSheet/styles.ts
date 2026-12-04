@@ -80,7 +80,7 @@ export const handle = css({
 export const handleBar = css({
   width: '10', // 40px
   height: '1', // 4px
-  bg: 'gray.300',
+  bg: 'border.default',
   borderRadius: 'full',
 });
 
@@ -93,14 +93,14 @@ export const header = css({
   paddingBottom: '4',
   borderBottomWidth: 'hairline',
   borderBottomStyle: 'solid',
-  borderBottomColor: 'gray.100',
+  borderBottomColor: 'border.subtle',
   flexShrink: '0',
 });
 
 export const title = css({
   fontSize: 'lg',
   fontWeight: 'semibold',
-  color: 'gray.800',
+  color: 'text.onRaised',
 });
 
 // コンテンツエリア
@@ -121,7 +121,7 @@ export const footer = css({
   paddingBottom: '6',
   borderTopWidth: 'hairline',
   borderTopStyle: 'solid',
-  borderTopColor: 'gray.100',
+  borderTopColor: 'border.subtle',
   flexShrink: '0',
 });
 

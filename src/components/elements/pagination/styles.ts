@@ -18,6 +18,6 @@ export const paginationEllipsis = css({
   justifyContent: 'center',
   w: 'control.xs',
   h: 'control.xs',
-  color: 'gray.500',
+  color: 'text.secondary',
   fontSize: 'sm',
 });

@@ -435,7 +435,7 @@ export const sessionActions_menuContent = css({
   borderRadius: 'xl',
   borderWidth: 'hairline',
   borderStyle: 'solid',
-  borderColor: 'gray.100',
+  borderColor: 'border.subtle',
   boxShadow: 'card.default',
   p: '2',
   minW: '45',
@@ -456,7 +456,7 @@ export const sessionActions_menuItem = cva({
     transitionProperty: 'common',
     transitionDuration: 'fast',
     _hover: {
-      bg: 'gray.100',
+      bg: 'bg.highlighted',
       color: 'text.title',
     },
     '& svg': {
@@ -515,7 +515,7 @@ export const detailBar = cva({
     color: 'text.secondary',
     borderBottomWidth: 'hairline',
     borderBottomStyle: 'solid',
-    borderColor: 'lightGreen.border',
+    borderColor: 'border.paper',
   },
   variants: {
     narrowOnly: {

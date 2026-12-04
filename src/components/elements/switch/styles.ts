@@ -22,7 +22,7 @@ export const switchControl = css({
   w: '11',
   h: '6',
   borderRadius: 'full',
-  bg: 'gray.200',
+  bg: 'bg.track',
   transitionProperty: 'common',
   transitionDuration: 'fast',
   _checked: {
@@ -59,6 +59,6 @@ export const switchLabel = css({
   color: 'text.neutral',
   letterSpacing: 'slightlyLoose',
   _disabled: {
-    color: 'gray.400',
+    color: 'icon.muted',
   },
 });

@@ -18,7 +18,7 @@ export const tabs = defineSlotRecipe({
       cursor: 'pointer',
       transitionProperty: 'common',
       transitionDuration: 'fast',
-      color: 'gray.500',
+      color: 'text.secondary',
       bg: 'transparent',
       border: 'none',
       position: 'relative',
@@ -33,7 +33,7 @@ export const tabs = defineSlotRecipe({
     variant: {
       default: {
         list: {
-          bg: 'gray.100',
+          bg: 'bg.muted',
           borderRadius: 'md',
         },
         trigger: {
@@ -42,7 +42,7 @@ export const tabs = defineSlotRecipe({
           height: '9',
           borderRadius: 'sm',
           _selected: {
-            color: 'gray.800',
+            color: 'text.onRaised',
             bg: 'white',
             boxShadow: 'sm',
           },

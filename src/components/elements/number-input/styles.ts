@@ -21,7 +21,7 @@ export const numberInput_root = css({
 export const numberInput_label = css({
   fontSize: 'sm',
   fontWeight: 'medium',
-  color: 'gray.700',
+  color: 'text.body',
   letterSpacing: 'slightlyLoose',
 });
 
@@ -45,21 +45,21 @@ export const numberInput_button = css({
   flex: '1',
   w: '8',
   border: 'none',
-  bg: 'gray.50',
-  color: 'gray.500',
+  bg: 'bg.sunken',
+  color: 'icon.default',
   cursor: 'pointer',
   transitionProperty: 'common',
   transitionDuration: 'fast',
   transitionTimingFunction: 'ease-out',
   _hover: {
-    bg: 'gray.100',
-    color: 'gray.700',
+    bg: 'bg.muted',
+    color: 'text.body',
   },
   _disabled: {
     opacity: 'muted',
     cursor: 'not-allowed',
     _hover: {
-      bg: 'gray.50',
+      bg: 'bg.sunken',
     },
   },
 });

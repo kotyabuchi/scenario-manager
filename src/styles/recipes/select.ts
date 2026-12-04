@@ -166,7 +166,7 @@ export const select = defineSlotRecipe({
         trigger: {
           bg: 'bg.subtle',
           _hover: {
-            bg: 'gray.200',
+            bg: 'bg.muted',
           },
           _disabled: {
             bg: 'bg.disabled',
@@ -178,10 +178,10 @@ export const select = defineSlotRecipe({
           bg: 'white',
           boxShadow: 'sm',
           _hover: {
-            bg: 'gray.50',
+            bg: 'bg.highlighted',
           },
           _disabled: {
-            bg: 'gray.100',
+            bg: 'bg.disabled',
           },
         },
       },

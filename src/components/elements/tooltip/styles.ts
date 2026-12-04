@@ -4,7 +4,7 @@ import { css } from '@/styled-system/css';
  * Tooltipコンテンツスタイル
  */
 export const tooltipContent = css({
-  bg: 'gray.800',
+  bg: 'neutral.solid',
   color: 'white',
   py: '1.5',
   px: '2.5',
@@ -20,5 +20,5 @@ export const tooltipContent = css({
  */
 export const tooltipArrowTip = css({
   '--arrow-size': 'var(--spacing-2)',
-  '--arrow-background': 'gray.800',
+  '--arrow-background': 'token(colors.neutral.solid)',
 });

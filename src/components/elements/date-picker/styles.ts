@@ -107,7 +107,7 @@ export const datePicker_navButton = css({
   transitionDuration: 'fast',
   transitionTimingFunction: 'ease-out',
   _hover: {
-    bg: 'gray.100',
+    bg: 'bg.highlighted',
   },
   _disabled: {
     opacity: 'muted',
@@ -132,7 +132,7 @@ export const datePicker_viewTrigger = css({
   transitionDuration: 'fast',
   transitionTimingFunction: 'ease-out',
   _hover: {
-    bg: 'gray.100',
+    bg: 'bg.highlighted',
   },
 });
 
@@ -178,7 +178,7 @@ export const datePicker_day = css({
   transitionTimingFunction: 'ease-out',
   position: 'relative',
   _hover: {
-    bg: 'gray.100',
+    bg: 'bg.muted',
   },
   _selected: {
     bg: 'primary.default',
@@ -240,7 +240,7 @@ export const datePicker_monthYearCell = css({
   transitionDuration: 'fast',
   transitionTimingFunction: 'ease-out',
   _hover: {
-    bg: 'gray.100',
+    bg: 'bg.muted',
   },
   _selected: {
     bg: 'primary.default',

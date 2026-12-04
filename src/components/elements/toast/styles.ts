@@ -28,7 +28,7 @@ export const toastContent = css({
 export const toastTitle = css({
   fontSize: 'sm',
   fontWeight: 'medium',
-  color: 'gray.800',
+  color: 'text.onRaised',
 });
 
 /**
@@ -36,7 +36,7 @@ export const toastTitle = css({
  */
 export const toastDescription = css({
   fontSize: 'sm',
-  color: 'gray.500',
+  color: 'text.secondary',
   mt: '0.5',
 });
 
@@ -51,9 +51,9 @@ export const toastCloseButton = css({
   bg: 'transparent',
   border: 'none',
   cursor: 'pointer',
-  color: 'gray.400',
+  color: 'icon.muted',
   flexShrink: '0',
-  _hover: { color: 'gray.500' },
+  _hover: { color: 'icon.default' },
 });
 
 /**
@@ -82,8 +82,8 @@ export const toastIconContainerError = css({
   height: '6',
   borderRadius: 'lg',
   flexShrink: '0',
-  backgroundColor: 'red.100',
-  color: 'red.500',
+  backgroundColor: 'error.subtle',
+  color: 'error.text',
 });
 
 /**
@@ -97,8 +97,8 @@ export const toastIconContainerInfo = css({
   height: '6',
   borderRadius: 'lg',
   flexShrink: '0',
-  backgroundColor: 'info.100',
-  color: 'info.500',
+  backgroundColor: 'info.subtle',
+  color: 'info.text',
 });
 
 /**
@@ -112,6 +112,6 @@ export const toastIconContainerWarning = css({
   height: '6',
   borderRadius: 'lg',
   flexShrink: '0',
-  backgroundColor: 'orange.100',
-  color: 'orange.500',
+  backgroundColor: 'warning.subtle',
+  color: 'warning.text',
 });

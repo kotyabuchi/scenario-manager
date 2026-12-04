@@ -33,23 +33,10 @@ export const colorValues = {
   // 値は `./tone.ts` の STATUS から生成する
   status: statusColorValues,
 
-  // Light green surface（ほぼ白の極淡グリーン。モックのボックス内側相当。
-  // 通常の green スケール=primary.50 より淡く、ボックス背景/枠に使う）
-  lightGreen: {
-    bg: { value: 'oklch(0.985 0.010 148)' },
-    border: { value: 'oklch(0.930 0.022 148)' },
-  },
-
   // Gray（H=265・極小彩度の青みグレー）
   gray: {
-    50: { value: 'oklch(0.965 0.003 265)' },
     100: { value: 'oklch(0.935 0.006 265)' },
-    200: { value: 'oklch(0.875 0.010 265)' },
-    300: { value: 'oklch(0.805 0.014 265)' },
-    400: { value: 'oklch(0.740 0.017 265)' },
     500: { value: 'oklch(0.674 0.019 265)' },
-    700: { value: 'oklch(0.490 0.015 265)' },
-    800: { value: 'oklch(0.400 0.012 265)' },
   },
 
   // Green: ブランドグリーン（基準。500=#68A872 相当・H=148）。semantic の primary が参照
@@ -77,7 +64,6 @@ export const colorValues = {
     200: { value: 'oklch(0.875 0.055 62)' },
     400: { value: 'oklch(0.740 0.092 62)' },
     500: { value: 'oklch(0.674 0.103 62)' },
-    600: { value: 'oklch(0.585 0.097 62)' },
   },
 
   // Blue（H=245）
@@ -88,7 +74,6 @@ export const colorValues = {
 
   // Info（H=255）
   info: {
-    100: { value: 'oklch(0.935 0.032 255)' },
     500: { value: 'oklch(0.674 0.103 255)' },
   },
 
@@ -97,12 +82,6 @@ export const colorValues = {
     100: { value: 'oklch(0.935 0.032 312)' },
     500: { value: 'oklch(0.674 0.103 312)' },
     800: { value: 'oklch(0.400 0.064 312)' },
-  },
-
-  // Pink（H=352）
-  pink: {
-    100: { value: 'oklch(0.935 0.032 352)' },
-    700: { value: 'oklch(0.490 0.082 352)' },
   },
 
   // Overlay（黒のアルファ）

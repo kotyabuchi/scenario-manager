@@ -22,7 +22,7 @@ export const progressLabel = css({
  */
 export const progressLabelText = css({
   fontSize: 'sm',
-  color: 'gray.700',
+  color: 'text.body',
 });
 
 /**
@@ -40,7 +40,7 @@ export const progressValueText = css({
 export const progressTrack = css({
   w: 'full',
   h: '2',
-  bg: 'gray.200',
+  bg: 'bg.track',
   borderRadius: 'xs',
   overflow: 'hidden',
 });
@@ -85,7 +85,7 @@ export const progressCircleBg = css({
   position: 'absolute',
   boxSize: 'var(--progress-circle-size)',
   borderRadius: 'full',
-  bg: 'gray.200',
+  bg: 'bg.track',
 });
 
 /**
