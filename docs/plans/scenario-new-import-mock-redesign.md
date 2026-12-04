@@ -403,11 +403,11 @@ J12 が A の場合。セッション作成の見た目は変えず、スタイ�
 
 ### Review Checkpoint: Batch 9
 
-- [ ] biome・`pnpm typecheck` 通過
-- [ ] 全 Story の play がヘッドレスで通過し、PC とスマホで見た目を確認、axe（`color-contrast` を除く）でダイアログ外を含め違反が無い
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] コミット: `docs(storybook): 取り込みの画面と部品の Story を足す`
+- [x] biome・`pnpm typecheck` 通過
+- [x] 全 Story の play がヘッドレスで通過し、PC とスマホで見た目を確認、axe（`color-contrast` を除く）でダイアログ外を含め違反が無い
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] コミット: `docs(storybook): 取り込みの画面と部品の Story を足す`
 
 ## Batch 10: 取り込みのテストと E2E
 

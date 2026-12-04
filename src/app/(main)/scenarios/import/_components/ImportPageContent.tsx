@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { isNil } from 'ramda';
 
 import { parseScenarioUrlAction } from '../actions';
 import { IMPORT_REVIEW_STATUS_ID, ImportReviewForm } from './ImportReviewForm';
@@ -52,8 +53,6 @@ export const ImportPageContent = ({
         setParsedData(result.data);
       } else {
         setAutoParseError(result.error.message);
-        // エラーバナーにフォーカス（レンダリング完了後）
-        requestAnimationFrame(() => errorRef.current?.focus());
       }
     };
 
@@ -63,6 +62,12 @@ export const ImportPageContent = ({
       controller.abort();
     };
   }, [initialUrl]);
+
+  // 自動解析に失敗したら、描画されたエラーの帯へフォーカスを移す
+  useEffect(() => {
+    if (isNil(autoParseError)) return;
+    errorRef.current?.focus();
+  }, [autoParseError]);
 
   // 段階が変わったら、新しい段階の先頭へフォーカスを移す（前の段階の要素が消えて body に落ちるため）。
   // 最初の表示ではフォーカスを動かさない。
