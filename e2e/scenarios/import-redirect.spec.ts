@@ -19,7 +19,7 @@ test.describe('インポート画面の認証案内', () => {
 
     await expect(
       page
-        .getByRole('region', { name: 'シナリオをインポート' })
+        .getByRole('region', { name: '配布ページから読み込む' })
         .getByRole('button', { name: 'ログイン / 新規登録' }),
     ).toBeVisible();
   });

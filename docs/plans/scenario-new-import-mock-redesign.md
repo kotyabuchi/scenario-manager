@@ -329,12 +329,12 @@ J12 が A の場合。セッション作成の見た目は変えず、スタイ�
 
 ### Review Checkpoint: Batch 6
 
-- [ ] biome・`pnpm typecheck` 通過
-- [ ] `pnpm vitest --maxWorkers=2 "src/app/(main)/scenarios/import"` 通過
-- [ ] `pnpm test:e2e e2e/scenarios/import-redirect.spec.ts` 通過（J1 で題名を変えた場合は、ここで直す）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] コミット: `feat(scenarios): 取り込みの外枠と URL の入力をモックに合わせる`
+- [x] biome・`pnpm typecheck` 通過
+- [x] `pnpm vitest --maxWorkers=2 "src/app/(main)/scenarios/import"` 通過
+- [x] `pnpm test:e2e e2e/scenarios/import-redirect.spec.ts` 通過（J1 で題名を変えた場合は、ここで直す）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] コミット: `feat(scenarios): 取り込みの外枠と URL の入力をモックに合わせる`
 
 ## Batch 7: 取り込みの確かめる段階（節と計算）
 

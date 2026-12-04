@@ -4,7 +4,13 @@ import { useEffect, useRef, useState } from 'react';
 
 import { parseScenarioUrlAction } from '../actions';
 import { ImportScenarioForm } from './ImportScenarioForm';
+import { ImportSidebar } from './ImportSidebar';
+import { steps } from './ImportSteps';
+import * as styles from './styles';
 import { UrlInputStep } from './UrlInputStep';
+
+import { creationLayout } from '@/components/blocks/CreationLayout';
+import { ScrollArea } from '@/components/elements/scroll-area';
 
 import type { ParsedScenario } from '@/lib/scenario-fetcher';
 import type { ScenarioSystem, Tag } from '../../interface';
@@ -66,24 +72,47 @@ export const ImportPageContent = ({
     setAutoParseError(null);
   };
 
-  if (parsedData) {
-    return (
-      <ImportScenarioForm
-        parsedData={parsedData}
-        systems={systems}
-        tags={tags}
-        onBack={handleBack}
-      />
-    );
-  }
+  const step = parsedData ? 'review' : 'url';
+  const currentStepLabel = steps.find(({ id }) => id === step)?.label;
 
   return (
-    <UrlInputStep
-      onParsed={handleParsed}
-      initialUrl={initialUrl}
-      isAutoParsing={isAutoParsing}
-      autoParseError={autoParseError}
-      errorRef={errorRef}
-    />
+    <div className={creationLayout.creationShell}>
+      <div className={creationLayout.creationGrid}>
+        <ImportSidebar step={step} />
+        <div className={creationLayout.creationWorkspaceSurface}>
+          <div
+            className={styles.importWorkspace_stepAnnouncement}
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            手順：{currentStepLabel}
+          </div>
+          <ScrollArea
+            key={step}
+            className={styles.importWorkspace_scrollArea}
+            scrollbar="hidden"
+          >
+            <div className={styles.importWorkspace_body}>
+              {parsedData ? (
+                <ImportScenarioForm
+                  parsedData={parsedData}
+                  systems={systems}
+                  tags={tags}
+                  onBack={handleBack}
+                />
+              ) : (
+                <UrlInputStep
+                  onParsed={handleParsed}
+                  initialUrl={initialUrl}
+                  isAutoParsing={isAutoParsing}
+                  autoParseError={autoParseError}
+                  errorRef={errorRef}
+                />
+              )}
+            </div>
+          </ScrollArea>
+        </div>
+      </div>
+    </div>
   );
 };

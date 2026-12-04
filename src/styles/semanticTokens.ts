@@ -280,6 +280,7 @@ export const semanticTokens = {
     },
     contentWidth: {
       compact: { value: '560px' },
+      form: { value: '720px' },
       standard: { value: '800px' },
       wide: { value: '1120px' },
     },

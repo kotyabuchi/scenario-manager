@@ -15,12 +15,15 @@ test.describe('インポートページ - Tier 1: ページ構造・バリデー
   });
 
   test('ページタイトルが正しい', async ({ page }) => {
-    await expect(page).toHaveTitle(/シナリオをインポート/);
+    await expect(page).toHaveTitle(/配布ページから読み込む/);
   });
 
   test('ページヘッダーが表示される', async ({ page }) => {
     await expect(
-      page.getByRole('heading', { name: /URLからシナリオをインポート/ }),
+      page.getByRole('heading', {
+        level: 1,
+        name: '配布ページから読み込む',
+      }),
     ).toBeVisible();
   });
 
@@ -28,12 +31,13 @@ test.describe('インポートページ - Tier 1: ページ構造・バリデー
     await expect(importPage.urlInput).toBeVisible();
   });
 
-  test('取り込むボタンが表示される', async () => {
+  test('読み込むボタンが表示される', async () => {
     await expect(importPage.submitButton).toBeVisible();
   });
 
   test('対応サイト情報が表示される', async () => {
-    await expect(importPage.supportedSitesText).toBeVisible();
+    await expect(importPage.supportedSites).toContainText('BOOTH');
+    await expect(importPage.supportedSites).toContainText('TALTO');
   });
 
   test('手動入力リンクが表示される', async () => {
