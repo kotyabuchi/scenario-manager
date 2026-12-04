@@ -92,6 +92,7 @@ Codex に渡すプロンプトのテンプレート（Codex は `AGENTS.md` を�
 - <例: Result型・isNil / 楽観的更新 / styles.ts分離 / @phosphor-icons/react/ssr / LogTape / トークンは semantic 参照>
 
 ## 制約
+- テスト・型チェック・biome・vitest を自分で実行しない（ゲートはドライバーが実行する）
 - コミットはしない（差分は未コミットのまま残す）
 - 生成物（styled-system 等）は編集しない。トークン変更時は pnpm prepare
 - `.env*` を読まない。DB（psql・Supabase CLI・REST）や外部のサービスに接続しない。DB の確認が必要なら作業を止めて報告する
