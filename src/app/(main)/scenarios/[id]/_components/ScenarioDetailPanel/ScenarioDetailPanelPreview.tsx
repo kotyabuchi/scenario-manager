@@ -58,7 +58,7 @@ export const detailStoryArgs = {
   isLoggedIn: true,
   isFavorite: false,
   isPlayed: false,
-  onToggleFavorite: async () => {},
+  onSetFavorite: async () => {},
   onTogglePlayed: async () => {},
 } satisfies ScenarioDetailPanelProps;
 
@@ -103,9 +103,9 @@ export const ScenarioDetailPanelPreview = (args: ScenarioDetailPanelProps) => {
       isFavorite={isFavorite}
       isPlayed={isPlayed}
       playedCount={playedCount}
-      onToggleFavorite={async () => {
-        await args.onToggleFavorite();
-        setFavoriteOverride(!isFavorite);
+      onSetFavorite={async (nextValue) => {
+        await args.onSetFavorite(nextValue);
+        setFavoriteOverride(nextValue);
       }}
       onTogglePlayed={async () => {
         await args.onTogglePlayed();

@@ -10,7 +10,7 @@ import {
 
 import type {
   ScenarioCategoryCounts,
-  ScenarioWithRelations,
+  ScenarioListItem,
   SortOption,
 } from '../../interface';
 
@@ -26,7 +26,7 @@ const CATEGORY_COUNTS: ScenarioCategoryCounts = {
 
 /** Storybook内だけで検索・並び替え・ページ追加を再現する。APIの代用にはしない。 */
 export const useScenarioListFixture = (
-  items: ScenarioWithRelations[],
+  items: ScenarioListItem[],
   paginated = false,
 ) => {
   const draftState = useFilterDraft();

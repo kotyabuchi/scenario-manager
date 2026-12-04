@@ -10,6 +10,7 @@ import { systemText, systemTint } from '@/styles/systemColor';
 // ホバーでは動かさず、面を白に寄せるだけ。
 export const scenarioCard = cva({
   base: {
+    position: 'relative',
     display: 'flex',
     flexDirection: 'column',
     gap: '2.5',
@@ -22,13 +23,15 @@ export const scenarioCard = cva({
   variants: {
     variant: {
       link: {
-        cursor: 'pointer',
-        textDecoration: 'none',
+        isolation: 'isolate',
         transitionProperty: 'background',
         transitionDuration: 'fast',
         transitionTimingFunction: 'default',
         _hover: { bg: 'bg.cardHover' },
-        _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+        '&:has(a:focus-visible)': {
+          outline: 'focusRing',
+          outlineOffset: '0.5',
+        },
       },
       preview: {
         shadow: 'card.default',
@@ -38,7 +41,21 @@ export const scenarioCard = cva({
   defaultVariants: { variant: 'link' },
 });
 
-export const scenarioCardLink = cx('group', scenarioCard());
+export const scenarioCardInteractive = cx('group', scenarioCard());
+
+export const scenarioCardLink = css({
+  color: 'text.title',
+  cursor: 'pointer',
+  textDecoration: 'none',
+  _after: {
+    content: '""',
+    position: 'absolute',
+    inset: '0',
+    borderRadius: '3xl',
+    zIndex: 'raised',
+  },
+  _focusVisible: { outline: 'none' },
+});
 
 export const cardThumbnail = css({
   position: 'relative',
@@ -149,33 +166,6 @@ const cardSystemLabelTextBase = css({
 /** システム名ラベルの文字。サムネイルの地と同じ系統の濃い色 */
 export const cardSystemLabelText = cx(cardSystemLabelTextBase, systemText);
 
-// お気に入りの印（シナリオ詳細のお気に入りと同じハート）
-export const cardFavoriteButton = css({
-  position: 'absolute',
-  top: '2.5',
-  right: '2.5',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  w: '7',
-  h: '7',
-  borderRadius: 'xl-plus',
-  // 画像上のスクリム。通常時は 0.25 から 0.20 に変更し、ホバー時は 0.40。
-  bg: 'overlay.backdrop',
-  transitionProperty: 'common',
-  transitionDuration: 'fast',
-  zIndex: 'raised',
-  _hover: {
-    bg: 'overlay.dark',
-  },
-});
-
-export const cardFavoriteIcon = css({
-  w: '3.5',
-  h: '3.5',
-  color: 'icon.white',
-});
-
 export const cardContent = css({
   display: 'flex',
   flexDirection: 'column',
@@ -224,89 +214,6 @@ export const cardDescription = css({
   color: 'text.secondary',
   lineClamp: 3,
   lineHeight: 'relaxed',
-});
-
-// ===== ScenarioCardAlt（モック準拠の比較用バリアント） =====
-// ノッチ無し / 左上バッジ / 画像フルブリード / 概要なし
-export const cardAlt = css({
-  display: 'flex',
-  flexDirection: 'column',
-  // ScenarioCard と同じ面の表現（影・境界線なし、ホバーで白へ）
-  bg: 'bg.card',
-  borderRadius: '3xl',
-  overflow: 'hidden',
-  cursor: 'pointer',
-  transitionProperty: '[background-color]',
-  transitionDuration: 'fast',
-  transitionTimingFunction: 'default',
-  _hover: {
-    bg: 'bg.cardHover',
-  },
-  _focusVisible: {
-    outline: 'focusRing',
-    outlineOffset: '0.5',
-  },
-});
-
-export const cardAlt_thumb = css({
-  position: 'relative',
-  width: 'full',
-  // biome-ignore lint/plugin: カード画像の 3:2 を保つトークンがない
-  aspectRatio: '[3/2]',
-  bg: 'bg.subtle',
-  overflow: 'hidden',
-});
-
-export const cardAlt_image = css({
-  objectFit: 'cover',
-  transitionProperty: '[filter]',
-  transitionDuration: 'fast',
-  transitionTimingFunction: 'default',
-  _groupHover: {
-    filter: '[brightness(1.04)]',
-  },
-});
-
-export const cardAlt_badge = css({
-  position: 'absolute',
-  top: '2',
-  left: '2',
-  zIndex: 'raised',
-});
-
-export const cardAlt_content = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '2',
-  p: '2.5',
-});
-
-export const cardAlt_title = css({
-  fontSize: 'sm',
-  fontWeight: 'bold',
-  color: 'text.title',
-  lineHeight: 'tight',
-  lineClamp: 2,
-  textWrap: 'balance',
-});
-
-export const cardAlt_system = css({
-  fontSize: 'xs',
-  color: 'text.secondary',
-});
-
-export const cardAlt_tags = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: '1.5',
-});
-
-export const cardAlt_meta = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '3.5',
-  fontSize: 'xs',
-  color: 'text.secondary',
 });
 
 // ScenarioList スタイル

@@ -61,6 +61,7 @@ export const ScenarioListPreview = ({
       <ScenarioCard
         titleLevel="h3"
         scenario={{
+          isFavorite: false,
           name: name?.trim() ? name : 'シナリオ名',
           system: system ?? { name: 'ゲームシステム', color: '' },
           description: null,

@@ -1,11 +1,11 @@
+import { pageStoryUser } from '../../../../../.storybook/components/PageStoryFrame';
 import { SCENARIO_LIST_PATH } from '../routePaths';
-import { ScenarioCardAlt } from './ScenarioCardAlt';
 import { ScenarioList } from './ScenarioList';
-import * as styles from './styles';
+
+import { AuthProvider } from '@/context';
 
 import type { Meta, StoryObj } from '@storybook/react';
-import type { BadgeVariant } from '@/components/elements/badge';
-import type { ScenarioWithRelations } from '../interface';
+import type { ScenarioListItem } from '../interface';
 
 const tag = (id: string, name: string, hue: number) => ({
   tagId: id,
@@ -16,6 +16,7 @@ const tag = (id: string, name: string, hue: number) => ({
 const mk = (
   over: Partial<{
     scenarioId: string;
+    isFavorite: ScenarioListItem['isFavorite'];
     name: string;
     system: { systemId: string; name: string };
     tags: { tagId: string; name: string; color: string | null }[];
@@ -24,9 +25,10 @@ const mk = (
     minPlaytime: number;
     maxPlaytime: number;
   }>,
-): ScenarioWithRelations =>
+): ScenarioListItem =>
   ({
     scenarioId: 's',
+    isFavorite: false,
     name: 'シナリオ',
     description: '夏の海辺の町を舞台にした、探索とRPを中心としたシナリオです。',
     minPlayer: 3,
@@ -37,9 +39,9 @@ const mk = (
     system: { systemId: 'coc6', name: 'CoC 6版' },
     tags: [],
     ...over,
-  }) as unknown as ScenarioWithRelations;
+  }) as unknown as ScenarioListItem;
 
-const scenarios: ScenarioWithRelations[] = [
+const scenarios: ScenarioListItem[] = [
   mk({
     scenarioId: '1',
     name: '海辺のあいまいな約束',
@@ -51,6 +53,7 @@ const scenarios: ScenarioWithRelations[] = [
   }),
   mk({
     scenarioId: '2',
+    isFavorite: true,
     name: '黄昏の街で、きみに問う',
     system: { systemId: 'coc7', name: 'クトゥルフ神話TRPG' },
     tags: [tag('d', 'クローズド', 20), tag('e', '探索', 90)],
@@ -83,15 +86,6 @@ const scenarios: ScenarioWithRelations[] = [
   }),
 ];
 
-const badges: ({ label: string; variant: BadgeVariant } | undefined)[] = [
-  { label: '人気', variant: 'recruiting' },
-  { label: '新着', variant: 'neutral' },
-  { label: 'おすすめ', variant: 'warning' },
-  undefined,
-  { label: '人気', variant: 'recruiting' },
-  undefined,
-];
-
 const meta = {
   title: 'Pages/Scenarios/一覧/Components/ScenarioList',
   parameters: {
@@ -103,7 +97,9 @@ const meta = {
       // ScenarioDetailPanel のストーリー背景に合わせる
       // （モック画像の背景実測値。現行 canvas トークンより緑みが強い）
       <div style={{ background: '#f5f9f1', padding: 24 }}>
-        <Story />
+        <AuthProvider initialUser={pageStoryUser}>
+          <Story />
+        </AuthProvider>
       </div>
     ),
   ],
@@ -113,61 +109,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * 現行カードの一覧
+ * カードの一覧
  */
 export const Current: Story = {
-  name: '現行',
+  name: '既定',
   render: () => (
     <ScenarioList scenarios={scenarios} listHref={SCENARIO_LIST_PATH} />
-  ),
-};
-
-/**
- * Alt カードの一覧
- */
-export const Alt: Story = {
-  name: '別案',
-  render: () => (
-    <div className={styles.scenarioListContainer}>
-      {scenarios.map((scenario, i) => (
-        <ScenarioCardAlt
-          key={scenario.scenarioId}
-          scenario={scenario}
-          {...(badges[i] ? { badge: badges[i] } : {})}
-        />
-      ))}
-    </div>
-  ),
-};
-
-/**
- * 現行 vs Alt を縦に並べて比較
- */
-export const Comparison: Story = {
-  name: '比較',
-  render: () => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 40 }}>
-      <section>
-        <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 12 }}>
-          現行 ScenarioCard
-        </h3>
-        <ScenarioList scenarios={scenarios} listHref={SCENARIO_LIST_PATH} />
-      </section>
-      <hr style={{ border: 'none', borderTop: '1px solid rgba(0,0,0,0.1)' }} />
-      <section>
-        <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 12 }}>
-          Alt（ノッチ無し/バッジ/フルブリード/概要なし）
-        </h3>
-        <div className={styles.scenarioListContainer}>
-          {scenarios.map((scenario, i) => (
-            <ScenarioCardAlt
-              key={scenario.scenarioId}
-              scenario={scenario}
-              {...(badges[i] ? { badge: badges[i] } : {})}
-            />
-          ))}
-        </div>
-      </section>
-    </div>
   ),
 };

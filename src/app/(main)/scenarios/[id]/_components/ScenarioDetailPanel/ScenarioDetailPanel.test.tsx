@@ -29,12 +29,25 @@ import {
   createTestQueryClient,
 } from '@/__tests__/helpers/queryClient';
 import { AuthPromptContext } from '@/components/blocks/AuthPrompt/authPromptContext';
+import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { TwoPaneStateContext } from '@/components/blocks/TwoPaneLayout';
+import { JotaiProvider } from '@/components/providers/JotaiProvider';
 
-const render = (ui: Parameters<typeof renderComponent>[0]) =>
-  renderComponent(ui, {
-    wrapper: createQueryTestWrapper({ queryClient: createTestQueryClient() }),
+const render = (ui: Parameters<typeof renderComponent>[0]) => {
+  const QueryWrapper = createQueryTestWrapper({
+    queryClient: createTestQueryClient(),
   });
+  return renderComponent(ui, {
+    wrapper: ({ children }) => (
+      <QueryWrapper>
+        <JotaiProvider>
+          <SystemMessage />
+          {children}
+        </JotaiProvider>
+      </QueryWrapper>
+    ),
+  });
+};
 
 const defaultProps: ScenarioDetailPanelProps = {
   scenario: scenarioFixture,
@@ -44,7 +57,7 @@ const defaultProps: ScenarioDetailPanelProps = {
   isFavorite: false,
   isPlayed: false,
   now: '2026-12-01T00:00:00.000Z',
-  onToggleFavorite: async () => {},
+  onSetFavorite: async () => {},
   onTogglePlayed: async () => {},
   sessions: [],
   videos: [],
@@ -140,7 +153,7 @@ describe('ScenarioDetailPanel', () => {
   });
 
   it('未ログイン時はログイン案内を開き、お気に入り更新は実行しない', async () => {
-    const onToggleFavorite = vi.fn(async () => {});
+    const onSetFavorite = vi.fn(async () => {});
     const openAuthPrompt = vi.fn();
     const user = userEvent.setup();
     render(
@@ -148,7 +161,7 @@ describe('ScenarioDetailPanel', () => {
         <ScenarioDetailPanel
           {...defaultProps}
           isLoggedIn={false}
-          onToggleFavorite={onToggleFavorite}
+          onSetFavorite={onSetFavorite}
         />
       </AuthPromptContext>,
     );
@@ -158,7 +171,7 @@ describe('ScenarioDetailPanel', () => {
     expect(openAuthPrompt).toHaveBeenCalledWith({
       message: 'お気に入りに追加するにはログインが必要です。',
     });
-    expect(onToggleFavorite).not.toHaveBeenCalled();
+    expect(onSetFavorite).not.toHaveBeenCalled();
   });
 
   it('未ログイン時のセッション作成導線はシナリオ指定を保持して認証案内を開く', async () => {
@@ -231,11 +244,11 @@ describe('ScenarioDetailPanel', () => {
     true,
   ])('初期お気に入り=%sから即座に表示を切り替え、処理中の重複操作を防ぐ', async (initialFavorite) => {
     const request = Promise.withResolvers<void>();
-    const onToggleFavorite = vi.fn(() => request.promise);
+    const onSetFavorite = vi.fn(() => request.promise);
     const props = {
       ...defaultProps,
       isFavorite: initialFavorite,
-      onToggleFavorite,
+      onSetFavorite,
     };
     const { rerender } = render(<ScenarioDetailPanel {...props} />);
     const user = userEvent.setup();
@@ -246,7 +259,7 @@ describe('ScenarioDetailPanel', () => {
     expect(button).toHaveAttribute('aria-disabled', 'true');
     expect(button).toHaveAttribute('aria-busy', 'true');
     await user.click(button);
-    expect(onToggleFavorite).toHaveBeenCalledTimes(1);
+    expect(onSetFavorite).toHaveBeenCalledExactlyOnceWith(!initialFavorite);
 
     await act(async () => {
       // サーバーの再検証で確定値がpropsへ返る契約を再現する。
@@ -266,15 +279,15 @@ describe('ScenarioDetailPanel', () => {
     true,
   ])('お気に入り=%sで失敗した場合は表示を戻し、再試行できる', async (initialFavorite) => {
     const request = Promise.withResolvers<void>();
-    const onToggleFavorite = vi
-      .fn<() => Promise<void>>()
+    const onSetFavorite = vi
+      .fn<(isFavorite: boolean) => Promise<void>>()
       .mockReturnValueOnce(request.promise)
       .mockResolvedValue(undefined);
     render(
       <ScenarioDetailPanel
         {...defaultProps}
         isFavorite={initialFavorite}
-        onToggleFavorite={onToggleFavorite}
+        onSetFavorite={onSetFavorite}
       />,
     );
     const user = userEvent.setup();
@@ -283,16 +296,17 @@ describe('ScenarioDetailPanel', () => {
     expect(button).toHaveAttribute('aria-pressed', String(!initialFavorite));
 
     await act(async () => request.reject(new Error('Network unavailable')));
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'お気に入りの更新に失敗しました。もう一度お試しください。',
-    );
+    expect(
+      await screen.findByText('お気に入りを保存できませんでした'),
+    ).toBeVisible();
     expect(button).toHaveAttribute('aria-pressed', String(initialFavorite));
     expect(button).toHaveAttribute('aria-disabled', 'false');
     await user.click(button);
     await waitFor(() =>
-      expect(screen.queryByRole('alert')).not.toBeInTheDocument(),
+      expect(button).toHaveAttribute('aria-disabled', 'false'),
     );
-    expect(onToggleFavorite).toHaveBeenCalledTimes(2);
+    expect(onSetFavorite).toHaveBeenCalledTimes(2);
+    expect(onSetFavorite).toHaveBeenLastCalledWith(!initialFavorite);
   });
 
   it('関連データがない場合は各セクションの空状態を表示する', () => {

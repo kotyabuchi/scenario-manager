@@ -4,7 +4,8 @@ import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
 
 type PreferenceToggleOptions = {
   value: boolean;
-  onToggle: () => Promise<void>;
+  onToggle: (nextValue: boolean) => Promise<void>;
+  onSaveError?: () => void;
   isLoggedIn: boolean;
   loginMessage: string;
 };
@@ -13,6 +14,7 @@ type PreferenceToggleOptions = {
 export const usePreferenceToggle = ({
   value,
   onToggle,
+  onSaveError,
   isLoggedIn,
   loginMessage,
 }: PreferenceToggleOptions) => {
@@ -28,13 +30,15 @@ export const usePreferenceToggle = ({
     }
     if (isPending) return;
 
+    const nextValue = !pressed;
     setHasError(false);
     startTransition(async () => {
-      setPressed(!pressed);
+      setPressed(nextValue);
       try {
-        await onToggle();
+        await onToggle(nextValue);
       } catch {
         setHasError(true);
+        onSaveError?.();
       }
     });
   };

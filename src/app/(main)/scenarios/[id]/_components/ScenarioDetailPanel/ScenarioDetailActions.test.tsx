@@ -11,14 +11,24 @@ import {
   createTestQueryClient,
 } from '@/__tests__/helpers/queryClient';
 import { AuthPromptContext } from '@/components/blocks/AuthPrompt/authPromptContext';
+import { SystemMessage } from '@/components/blocks/SystemMessage';
+import { JotaiProvider } from '@/components/providers/JotaiProvider';
 
 const listKey = scenarioListKeys.list('viewer', DEFAULT_FILTER, 'newest');
 const render = (ui: Parameters<typeof renderComponent>[0]) => {
   const queryClient = createTestQueryClient();
   queryClient.setQueryData(listKey, { pages: [], pageParams: [] });
+  const QueryWrapper = createQueryTestWrapper({ queryClient });
   return {
     ...renderComponent(ui, {
-      wrapper: createQueryTestWrapper({ queryClient }),
+      wrapper: ({ children }) => (
+        <QueryWrapper>
+          <JotaiProvider>
+            <SystemMessage />
+            {children}
+          </JotaiProvider>
+        </QueryWrapper>
+      ),
     }),
     queryClient,
   };
@@ -29,7 +39,7 @@ const defaultProps = {
   isLoggedIn: true,
   isFavorite: false,
   isPlayed: false,
-  onToggleFavorite: async () => {},
+  onSetFavorite: async () => {},
   onTogglePlayed: async () => {},
 };
 
@@ -37,9 +47,9 @@ const preferences = [
   {
     name: 'お気に入り',
     valueProp: 'isFavorite',
-    toggleProp: 'onToggleFavorite',
+    toggleProp: 'onSetFavorite',
     loginMessage: 'お気に入りに追加するにはログインが必要です。',
-    errorMessage: 'お気に入りの更新に失敗しました。もう一度お試しください。',
+    errorMessage: 'お気に入りを保存できませんでした',
   },
   {
     name: 'プレイ済み',
@@ -116,7 +126,7 @@ describe('ScenarioDetailActions', () => {
       'aria-disabled',
       'false',
     );
-    expect(screen.getByRole('alert')).toHaveTextContent(errorMessage);
+    expect(screen.getByText(errorMessage)).toBeVisible();
     expect(queryClient.getQueryState(listKey)?.isInvalidated).toBe(false);
   });
 

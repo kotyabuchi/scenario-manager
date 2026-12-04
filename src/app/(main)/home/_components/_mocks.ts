@@ -143,6 +143,7 @@ export const mockActivities: ActivityItem[] = [
 
 const baseScenario = {
   description: null,
+  isFavorite: false,
   maxPlayer: 5,
   maxPlaytime: 240,
   minPlayer: 3,
@@ -162,6 +163,7 @@ export const mockNewScenarios: ScenarioCardData[] = [
   {
     ...baseScenario,
     scenarioId: 'scenario-new-1',
+    isFavorite: true,
     scenarioImageUrl: '/storybook/scenario-umibe.jpg',
     name: '蒼い回廊の果てに',
     description:

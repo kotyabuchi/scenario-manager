@@ -10,7 +10,7 @@ import {
   getScenarioVideoLinks,
   getUserByAuthUserId,
   getUserScenarioPreference,
-  toggleFavorite,
+  setFavorite,
   togglePlayed,
   updateReview,
 } from '../adapter';
@@ -542,10 +542,10 @@ describe('Scenario Detail Adapter', () => {
     });
   });
 
-  describe('toggleFavorite', () => {
+  describe('setFavorite', () => {
     // T-TF-001: 存在しない組み合わせで新規作成される
     it('存在しない組み合わせで新規作成される', async () => {
-      const result = await toggleFavorite(scenarioId, otherUserId);
+      const result = await setFavorite(scenarioId, otherUserId, true);
 
       expect(result.success).toBe(true);
       if (result.success) {
@@ -558,20 +558,19 @@ describe('Scenario Detail Adapter', () => {
       }
     });
 
-    // T-TF-002: 既存のお気に入りがトグルされる
-    it('既存のお気に入りがトグルされる', async () => {
-      // 1回目のトグル
-      const result1 = await toggleFavorite(scenarioId, mainUserId);
-      expect(result1.success).toBe(true);
-      const firstValue = result1.success ? result1.data : null;
-
-      // 2回目のトグル
-      const result2 = await toggleFavorite(scenarioId, mainUserId);
-      expect(result2.success).toBe(true);
-
-      if (result2.success && firstValue !== null) {
-        // 値が反転していることを確認
-        expect(result2.data).toBe(!firstValue);
+    // T-TF-002: 同じ値を繰り返し保存しても反転しない
+    it('指定値を繰り返し保存でき、プレイ済み状態を保持する', async () => {
+      for (const isFavorite of [true, true, false]) {
+        expect(await setFavorite(scenarioId, mainUserId, isFavorite)).toEqual({
+          success: true,
+          data: isFavorite,
+        });
+        expect(
+          await getUserScenarioPreference(scenarioId, mainUserId),
+        ).toMatchObject({
+          success: true,
+          data: { isLike: isFavorite, isPlayed: true },
+        });
       }
     });
 
@@ -580,9 +579,10 @@ describe('Scenario Detail Adapter', () => {
       const nonExistentScenarioId = 'non-existent-scenario-id-12345';
       const nonExistentUserId = 'non-existent-user-id-12345';
 
-      const result = await toggleFavorite(
+      const result = await setFavorite(
         nonExistentScenarioId,
         nonExistentUserId,
+        true,
       );
 
       expect(result.success).toBe(false);
@@ -593,7 +593,7 @@ describe('Scenario Detail Adapter', () => {
     // T-TP-001: 存在しない組み合わせで新規作成される
     it('存在しない組み合わせで新規作成される', async () => {
       // otherUserで既にpreference作られているのでmainUserの別トグル機能をテスト
-      // togglePlayedはtoggleFavoriteと同じpreferenceレコードを使う
+      // プレイ済みとお気に入りは同じ設定レコードを使う
       const result = await togglePlayed(scenarioId, otherUserId);
 
       expect(result.success).toBe(true);

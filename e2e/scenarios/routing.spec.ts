@@ -284,10 +284,7 @@ test.describe('シナリオ一覧と詳細のルーティング', () => {
     const detail = new ScenarioDetailPage(page);
     const getSearchRequestCount = countScenarioSearchRequests(page);
     await list.goto();
-    const nextTitle = await list.scenarioCards
-      .nth(1)
-      .getByRole('heading', { level: 2 })
-      .innerText();
+    const nextTitle = await list.scenarioCards.nth(1).innerText();
     await list.clickScenarioCard();
     await expect(detail.title).toBeFocused();
     await expect(list.scenarioCards.first()).toHaveAttribute(

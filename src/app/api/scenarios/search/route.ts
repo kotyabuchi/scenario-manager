@@ -6,6 +6,7 @@ import {
   getUserByAuthUserId,
   searchScenarios,
   UNKNOWN_CATEGORY_COUNTS,
+  withScenarioFavorites,
 } from '@/app/(main)/scenarios/adapter';
 import {
   loadSearchParams,
@@ -13,6 +14,8 @@ import {
 } from '@/app/(main)/scenarios/searchParams';
 import { getAppLogger } from '@/lib/logger';
 import { createClient } from '@/lib/supabase/server';
+
+import type { SearchResult } from '@/app/(main)/scenarios/interface';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,15 +47,18 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: result.error.message }, { status: 500 });
   }
 
-  // 件数は補助的な表示なので、取得に失敗しても検索結果は返す
-  const categoryCountsResult = await getScenarioCategoryCounts(userId);
+  // 補助情報の取得に失敗しても検索結果は返す。
+  const [categoryCountsResult, scenarios] = await Promise.all([
+    getScenarioCategoryCounts(userId),
+    withScenarioFavorites(result.data.scenarios, userId),
+  ]);
   if (!categoryCountsResult.success) {
     getAppLogger(['app', 'scenarios'])
       .error`Category counts fetch error: ${categoryCountsResult.error}`;
   }
-
-  return NextResponse.json({
+  return NextResponse.json<SearchResult>({
     ...result.data,
+    scenarios,
     categoryCounts: categoryCountsResult.success
       ? categoryCountsResult.data
       : UNKNOWN_CATEGORY_COUNTS,

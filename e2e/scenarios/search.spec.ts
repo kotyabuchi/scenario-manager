@@ -18,8 +18,16 @@ test.describe('シナリオ検索', () => {
     await expect(page).toHaveTitle(/シナリオ検索/);
   });
 
-  test('シナリオカードが表示される', async () => {
-    await expect(scenariosPage.scenarioCards.first()).toBeVisible();
+  test('シナリオカードの詳細リンクとお気に入りボタンが表示される', async ({
+    page,
+  }) => {
+    const scenarioLink = scenariosPage.scenarioCards.first();
+    await expect(scenarioLink).toBeVisible();
+    const name = (await scenarioLink.innerText()).trim();
+    const favorite = page
+      .getByRole('button', { name: `「${name}」をお気に入り`, exact: true })
+      .first();
+    await expect(favorite).toBeVisible();
   });
 
   test('検索結果の件数が表示される', async () => {
@@ -31,10 +39,7 @@ test.describe('シナリオ検索', () => {
 
     // 表示済みのカード名を使い、特定のシードデータ名に依存しない。
     const searchKeyword = (
-      await scenariosPage.scenarioCards
-        .first()
-        .getByRole('heading', { level: 2 })
-        .textContent()
+      await scenariosPage.scenarioCards.first().textContent()
     )?.trim();
     expect(searchKeyword).toBeTruthy();
 

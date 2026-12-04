@@ -10,7 +10,9 @@ import {
 
 import { AuthPromptDialog } from '@/components/blocks/AuthPrompt';
 import { AuthPromptContext } from '@/components/blocks/AuthPrompt/authPromptContext';
+import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { TwoPaneStateContext } from '@/components/blocks/TwoPaneLayout';
+import { JotaiProvider } from '@/components/providers/JotaiProvider';
 
 import type { Meta, StoryObj } from '@storybook/react';
 import type { AuthPromptRequest } from '@/components/blocks/AuthPrompt/authPromptContext';
@@ -33,7 +35,10 @@ const meta = {
           openedInApp: parameters.openedInApp === true,
         }}
       >
-        <Story />
+        <JotaiProvider>
+          <SystemMessage />
+          <Story />
+        </JotaiProvider>
       </TwoPaneStateContext>
     ),
   ],
@@ -121,7 +126,7 @@ export const Favorite: Story = {
 export const FavoritePending: Story = {
   name: 'お気に入りの保存中',
   args: {
-    onToggleFavorite: async () => {
+    onSetFavorite: async () => {
       const responseDelayMs = 3000;
       await new Promise((resolve) => setTimeout(resolve, responseDelayMs));
     },
@@ -139,7 +144,7 @@ export const FavoritePending: Story = {
 export const FavoriteFailure: Story = {
   name: 'お気に入りの保存失敗',
   args: {
-    onToggleFavorite: async () => {
+    onSetFavorite: async () => {
       const responseDelayMs = 500;
       await new Promise((resolve) => setTimeout(resolve, responseDelayMs));
       throw new Error('Storybook: お気に入り更新の失敗');

@@ -9,23 +9,33 @@ import {
   AuthPromptContext,
   type AuthPromptRequest,
 } from '@/components/blocks/AuthPrompt/authPromptContext';
+import { SystemMessage } from '@/components/blocks/SystemMessage';
+import { JotaiProvider } from '@/components/providers/JotaiProvider';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
   title: 'Pages/Scenarios/詳細/Components/ScenarioDetailActions',
   component: ScenarioDetailActions,
+  decorators: [
+    (Story) => (
+      <JotaiProvider>
+        <SystemMessage />
+        <Story />
+      </JotaiProvider>
+    ),
+  ],
   args: {
     scenarioId: scenarioFixture.scenarioId,
     distributeUrl: scenarioFixture.distributeUrl,
     isLoggedIn: true,
     isFavorite: false,
     isPlayed: false,
-    onToggleFavorite: fn(async () => {}),
+    onSetFavorite: fn(async () => {}),
     onTogglePlayed: fn(async () => {}),
   },
   render: function InteractiveActions(args) {
-    const [favoriteToggled, setFavoriteToggled] = useState(false);
+    const [favoriteOverride, setFavoriteOverride] = useState<boolean>();
     const [playedToggled, setPlayedToggled] = useState(false);
     const [request, setRequest] = useState<AuthPromptRequest | null>(null);
     const closePrompt = () => setRequest(null);
@@ -34,11 +44,11 @@ const meta = {
       <AuthPromptContext value={setRequest}>
         <ScenarioDetailActions
           {...args}
-          isFavorite={args.isFavorite !== favoriteToggled}
+          isFavorite={favoriteOverride ?? args.isFavorite}
           isPlayed={args.isPlayed !== playedToggled}
-          onToggleFavorite={async () => {
-            await args.onToggleFavorite();
-            setFavoriteToggled((toggled) => !toggled);
+          onSetFavorite={async (nextValue) => {
+            await args.onSetFavorite(nextValue);
+            setFavoriteOverride(nextValue);
           }}
           onTogglePlayed={async () => {
             await args.onTogglePlayed();
@@ -75,7 +85,7 @@ export const Played: Story = {
 export const Pending: Story = {
   name: '処理中',
   args: {
-    onToggleFavorite: fn(async () => {
+    onSetFavorite: fn(async () => {
       const responseDelayMs = 3000;
       await new Promise((resolve) => setTimeout(resolve, responseDelayMs));
     }),
@@ -92,7 +102,7 @@ export const Pending: Story = {
 export const Failure: Story = {
   name: '失敗',
   args: {
-    onToggleFavorite: fn(async () => {
+    onSetFavorite: fn(async () => {
       throw new Error('お気に入りの保存に失敗');
     }),
     onTogglePlayed: fn(async () => {
@@ -103,6 +113,9 @@ export const Failure: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: 'お気に入り' }));
     await userEvent.click(canvas.getByRole('button', { name: 'プレイ済み' }));
+    await expect(
+      await canvas.findByText('お気に入りを保存できませんでした'),
+    ).toBeVisible();
   },
 };
 

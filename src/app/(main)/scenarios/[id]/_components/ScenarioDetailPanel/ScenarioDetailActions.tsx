@@ -9,14 +9,15 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 
-import { scenarioListKeys } from '../../../listQuery';
+import { useScenarioFavorite } from '../../../_components/useScenarioFavorite';
+import { invalidateScenarioLists } from '../../../listQuery';
 import * as styles from './styles';
-import { usePreferenceToggle } from './usePreferenceToggle';
 
 import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
 import { Alert } from '@/components/elements/alert/alert';
 import { Button } from '@/components/elements/button/button';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
+import { usePreferenceToggle } from '@/hooks/usePreferenceToggle';
 import { underlineLabel, underlineLabelOnDark } from '@/styles/interaction';
 
 import type { MouseEvent } from 'react';
@@ -27,7 +28,7 @@ type ScenarioDetailActionsProps = {
   isFavorite: boolean;
   isPlayed: boolean;
   distributeUrl?: string | null;
-  onToggleFavorite: () => Promise<void>;
+  onSetFavorite: (isFavorite: boolean) => Promise<void>;
   onTogglePlayed: () => Promise<void>;
 };
 
@@ -40,31 +41,22 @@ export const ScenarioDetailActions = ({
   isFavorite,
   isPlayed,
   distributeUrl,
-  onToggleFavorite,
+  onSetFavorite,
   onTogglePlayed,
 }: ScenarioDetailActionsProps) => {
   const openAuthPrompt = useAuthPrompt();
   const queryClient = useQueryClient();
-  const invalidateLists = async () => {
-    const filters = { queryKey: scenarioListKeys.all };
-    // 保存前に始まった取得で、無効化したキャッシュが埋まるのを防ぐ。
-    await queryClient.cancelQueries(filters);
-    void queryClient.invalidateQueries(filters);
-  };
-  const favorite = usePreferenceToggle({
-    value: isFavorite,
-    onToggle: async () => {
-      await onToggleFavorite();
-      await invalidateLists();
-    },
+  const favorite = useScenarioFavorite({
+    scenarioId,
+    isFavorite,
     isLoggedIn,
-    loginMessage: 'お気に入りに追加するにはログインが必要です。',
+    onSetFavorite,
   });
   const played = usePreferenceToggle({
     value: isPlayed,
     onToggle: async () => {
       await onTogglePlayed();
-      await invalidateLists();
+      void invalidateScenarioLists(queryClient);
     },
     isLoggedIn,
     loginMessage: 'プレイ済みにするにはログインが必要です。',
@@ -143,12 +135,6 @@ export const ScenarioDetailActions = ({
           </IconButton>
         )}
       </div>
-      {favorite.hasError && (
-        <Alert
-          status="danger"
-          description="お気に入りの更新に失敗しました。もう一度お試しください。"
-        />
-      )}
       {played.hasError && (
         <Alert
           status="danger"

@@ -25,7 +25,7 @@ import type { ScenarioDetailViewModel } from '../../viewModel';
 
 type ScenarioDetailPanelProps = ScenarioDetailViewModel & {
   sections: ReturnType<typeof getScenarioDetailSections>;
-  onToggleFavorite: () => Promise<void>;
+  onSetFavorite: (isFavorite: boolean) => Promise<void>;
   onTogglePlayed: () => Promise<void>;
 };
 
@@ -43,7 +43,7 @@ export const ScenarioDetailPanel = ({
   isFavorite,
   isPlayed,
   isLoggedIn,
-  onToggleFavorite,
+  onSetFavorite,
   onTogglePlayed,
   now,
 }: ScenarioDetailPanelProps) => {
@@ -94,7 +94,7 @@ export const ScenarioDetailPanel = ({
               distributeUrl={
                 getDistributionSource(scenario.distributeUrl)?.url ?? null
               }
-              onToggleFavorite={onToggleFavorite}
+              onSetFavorite={onSetFavorite}
               onTogglePlayed={onTogglePlayed}
             />
           }

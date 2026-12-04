@@ -9,13 +9,13 @@ import { useScenarioListFixture } from './_components/ScenarioListPanel/useScena
 import { ScenarioShell } from './_components/ScenarioShell';
 
 import type { Meta, StoryObj } from '@storybook/react';
-import type { ScenarioWithRelations } from './interface';
+import type { ScenarioListItem } from './interface';
 
 const ScenariosPagePreview = ({
   items = scenarios,
   isLoading = false,
 }: {
-  items?: ScenarioWithRelations[];
+  items?: ScenarioListItem[];
   isLoading?: boolean;
 }) => {
   // 実際の画面は20件ずつ読み込むので、続きがある状態（「もっと見る」あり）で見せる

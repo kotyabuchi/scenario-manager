@@ -1,8 +1,12 @@
 import { infiniteQueryOptions } from '@tanstack/react-query';
+import { isNil } from 'ramda';
 
 import { serializeSearchParams } from './searchParams';
 
-import type { SearchResult, SortOption } from './interface';
+import { getAppLogger, setupLogger } from '@/lib/logger';
+
+import type { InfiniteData, QueryClient } from '@tanstack/react-query';
+import type { ScenarioListItem, SearchResult, SortOption } from './interface';
 import type { FilterParams } from './searchParams';
 
 export const SCENARIO_LIST_PAGE_SIZE = 20;
@@ -36,6 +40,51 @@ export const scenarioListKeys = {
   all: scenarioLists,
   list: (viewerId: string | null, filter: FilterParams, sort: SortOption) =>
     [...scenarioLists, viewerId, serializeListSearch(filter, sort)] as const,
+};
+
+/** 取得済みの一覧すべてに、保存したお気に入り状態を反映する。 */
+export const updateScenarioFavoriteInLists = (
+  queryClient: QueryClient,
+  scenarioId: ScenarioListItem['scenarioId'],
+  isFavorite: ScenarioListItem['isFavorite'],
+) => {
+  queryClient.setQueriesData<InfiniteData<SearchResult, number>>(
+    { queryKey: scenarioListKeys.all },
+    (data) => {
+      if (isNil(data)) return undefined;
+
+      const needsUpdate = (scenario: ScenarioListItem) =>
+        scenario.scenarioId === scenarioId &&
+        scenario.isFavorite !== isFavorite;
+      const pages = data.pages.map((page) =>
+        page.scenarios.some(needsUpdate)
+          ? {
+              ...page,
+              scenarios: page.scenarios.map((scenario) =>
+                needsUpdate(scenario) ? { ...scenario, isFavorite } : scenario,
+              ),
+            }
+          : page,
+      );
+
+      return pages.some((page, index) => page !== data.pages[index])
+        ? { ...data, pages }
+        : undefined;
+    },
+  );
+};
+
+/** 設定の保存前に始まった取得を取り消し、一覧を最新の状態にする。 */
+export const invalidateScenarioLists = async (queryClient: QueryClient) => {
+  const filters = { queryKey: scenarioListKeys.all };
+  try {
+    await queryClient.cancelQueries(filters);
+    await queryClient.invalidateQueries(filters, { throwOnError: true });
+  } catch (error) {
+    await setupLogger().catch(() => undefined);
+    getAppLogger(['app', 'scenarios'])
+      .warn`シナリオ一覧の再取得に失敗しました ${error}`;
+  }
 };
 
 /** 確定条件と取得範囲から検索 API の URL を組み立てる。 */

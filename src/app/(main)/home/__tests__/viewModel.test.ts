@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { withScenarioFavorites } from '../../scenarios/adapter';
+import { mockNewScenarios } from '../_components/_mocks';
 import {
   getDashboardUser,
   getHomeTodos,
@@ -30,6 +32,9 @@ vi.mock('../adapter', () => ({
   getRecentActivity: vi.fn(),
   getNewScenarios: vi.fn(),
   getSessionDatesForRange: vi.fn(),
+}));
+vi.mock('../../scenarios/adapter', () => ({
+  withScenarioFavorites: vi.fn(),
 }));
 
 const session = {
@@ -104,6 +109,12 @@ describe('getHomeViewModel', () => {
     logError.mockClear();
     const error = new Error('読み込みに失敗');
     const empty = { sessions: [], totalCount: 0, hasMore: false };
+    const scenariosWithFavorites = mockNewScenarios.map((scenario) => ({
+      ...scenario,
+      isFavorite: scenario.scenarioId === 'scenario-new-2',
+    }));
+    vi.mocked(withScenarioFavorites).mockReset();
+    vi.mocked(withScenarioFavorites).mockResolvedValue(scenariosWithFavorites);
     vi.mocked(getDashboardUser).mockResolvedValueOnce(
       ok({ nickname: 'テスト', image: null, userId: 'viewer' }),
     );
@@ -114,7 +125,7 @@ describe('getHomeViewModel', () => {
       section === 'upcoming' ? err(error) : ok(empty),
     );
     vi.mocked(getNewScenarios).mockResolvedValueOnce(
-      section === 'scenarios' ? err(error) : ok([]),
+      section === 'scenarios' ? err(error) : ok(mockNewScenarios),
     );
     vi.mocked(getRecentActivity).mockResolvedValueOnce(
       section === 'activities' ? err(error) : ok([]),
@@ -128,12 +139,20 @@ describe('getHomeViewModel', () => {
       data: {
         todos: section === 'todos' ? null : [],
         upcoming: section === 'upcoming' ? null : empty,
-        scenarios: section === 'scenarios' ? null : [],
+        scenarios: section === 'scenarios' ? null : scenariosWithFavorites,
         activities: section === 'activities' ? null : [],
         calendarDates: section === 'calendar' ? null : [],
       },
     });
     expect(getHomeTodos).toHaveBeenLastCalledWith('viewer');
+    if (section !== 'scenarios') {
+      expect(withScenarioFavorites).toHaveBeenCalledExactlyOnceWith(
+        mockNewScenarios,
+        'viewer',
+      );
+    } else {
+      expect(withScenarioFavorites).not.toHaveBeenCalled();
+    }
     expect(logError).toHaveBeenCalledTimes(1);
     expect(logError).toHaveBeenCalledWith(expect.any(Array), error);
   });

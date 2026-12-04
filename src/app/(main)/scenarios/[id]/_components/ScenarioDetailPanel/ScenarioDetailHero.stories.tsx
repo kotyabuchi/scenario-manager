@@ -25,7 +25,7 @@ const meta = {
         isLoggedIn
         isFavorite
         isPlayed={false}
-        onToggleFavorite={fn(async () => {})}
+        onSetFavorite={fn(async () => {})}
         onTogglePlayed={fn(async () => {})}
       />
     ),

@@ -1,8 +1,13 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { pageStoryUser } from '../../../../../.storybook/components/PageStoryFrame';
 import { mockNewScenarios } from './_mocks';
 import { NewScenarios } from './NewScenarios';
+
+import { createTestQueryClient } from '@/__tests__/helpers/queryClient';
+import { AuthProvider } from '@/context';
 
 describe('NewScenarios', () => {
   it('取得失敗時は空表示と区別して再試行を案内する', () => {
@@ -14,7 +19,13 @@ describe('NewScenarios', () => {
   });
 
   it('新着おすすめシナリオ4件と一覧へのリンクを表示する', () => {
-    render(<NewScenarios scenarios={mockNewScenarios} />);
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <AuthProvider initialUser={pageStoryUser}>
+          <NewScenarios scenarios={mockNewScenarios} />
+        </AuthProvider>
+      </QueryClientProvider>,
+    );
 
     const section = screen.getByRole('region', {
       name: '新着おすすめシナリオ',
@@ -34,7 +45,7 @@ describe('NewScenarios', () => {
         within(section).getByRole('heading', { level: 3, name: scenario.name }),
       ).toBeVisible();
       expect(
-        within(section).getByRole('link', { name: new RegExp(scenario.name) }),
+        within(section).getByRole('link', { name: scenario.name }),
       ).toHaveAttribute('href', `/scenarios/${scenario.scenarioId}`);
     }
   });

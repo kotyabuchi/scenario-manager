@@ -6,10 +6,10 @@ import { useSearchQueryText } from '../useSearchQueryText';
 import { ScenarioCompactPane } from './ScenarioCompactPane';
 
 import type { Meta, StoryObj } from '@storybook/react';
-import type { ScenarioWithRelations } from '../../interface';
+import type { ScenarioListItem } from '../../interface';
 
 type PreviewProps = {
-  items?: ScenarioWithRelations[];
+  items?: ScenarioListItem[];
   selectedIndex?: number;
   isLoading?: boolean;
   defaultFilterOpen?: boolean;

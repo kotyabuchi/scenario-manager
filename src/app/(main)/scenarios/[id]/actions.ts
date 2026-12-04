@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
 
-import { getUserByAuthUserId, toggleFavorite, togglePlayed } from './adapter';
+import { getUserByAuthUserId, setFavorite, togglePlayed } from './adapter';
 
 import { createClient } from '@/lib/supabase/server';
 
@@ -23,16 +23,18 @@ const getCurrentUserId = async (): Promise<string> => {
 };
 
 /**
- * 操作時点の認証情報でお気に入りを切り替える。
+ * 操作時点の認証情報で、指定されたお気に入り状態を保存する。
  */
-export const toggleFavoriteForCurrentUserAction = async (
+export const setFavoriteForCurrentUserAction = async (
   scenarioId: string,
+  isFavorite: boolean,
 ): Promise<void> => {
   const userId = await getCurrentUserId();
-  const result = await toggleFavorite(scenarioId, userId);
+  const result = await setFavorite(scenarioId, userId, isFavorite);
   if (!result.success) throw result.error;
 
   revalidatePath(`/scenarios/${scenarioId}`);
+  revalidatePath('/home');
 };
 
 /**

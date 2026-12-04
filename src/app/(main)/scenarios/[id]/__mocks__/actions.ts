@@ -3,8 +3,8 @@ import { fn } from 'storybook/test';
 
 import type * as Actions from '../actions';
 
-export const toggleFavoriteForCurrentUserAction = fn<
-  typeof Actions.toggleFavoriteForCurrentUserAction
+export const setFavoriteForCurrentUserAction = fn<
+  typeof Actions.setFavoriteForCurrentUserAction
 >(async () => {
   await waitForMockAction();
 });

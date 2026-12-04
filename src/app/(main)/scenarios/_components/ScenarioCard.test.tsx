@@ -14,14 +14,32 @@ it('一覧のシナリオ名は既定でレベル2の見出しになる', () => 
   ).toBeVisible();
 });
 
-it('プレビューは記事として表示され、リンクを持たない', () => {
+it('タイトルから詳細へリンクし、お気に入りボタンはリンクの外にある', () => {
+  render(<Default listHref="/scenarios?q=海辺" />);
+
+  const card = within(screen.getByRole('article'));
+  expect(
+    card.getByRole('link', { name: '海辺のあいまいな約束' }),
+  ).toHaveAttribute(
+    'href',
+    `/scenarios/s1?${new URLSearchParams({ q: '海辺' })}`,
+  );
+  expect(
+    card
+      .getByRole('button', { name: '「海辺のあいまいな約束」をお気に入り' })
+      .closest('a'),
+  ).toBeNull();
+});
+
+it('プレビューは記事として表示され、リンクもボタンも持たない', () => {
   render(<Preview />);
 
   const card = within(screen.getByRole('article'));
   expect(
     card.getByRole('heading', { name: '海辺のあいまいな約束', level: 3 }),
   ).toBeVisible();
-  expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  expect(card.queryByRole('link')).not.toBeInTheDocument();
+  expect(card.queryByRole('button')).not.toBeInTheDocument();
 });
 
 it('画像付きのカードでも見出しのシナリオ名を一度だけ読み上げる', () => {
@@ -29,6 +47,7 @@ it('画像付きのカードでも見出しのシナリオ名を一度だけ読�
     <Default
       scenario={{
         scenarioId: 's1',
+        isFavorite: false,
         name: '海辺のあいまいな約束',
         scenarioImageUrl: '/scenario-cover.png',
         system: { name: 'CoC 6版', color: '' },
@@ -41,7 +60,5 @@ it('画像付きのカードでも見出しのシナリオ名を一度だけ読�
     />,
   );
   expect(screen.getByAltText('')).toBeInTheDocument();
-  expect(screen.getByRole('link')).not.toHaveAccessibleName(
-    /海辺のあいまいな約束.*海辺のあいまいな約束/,
-  );
+  expect(screen.getByRole('link')).toHaveAccessibleName('海辺のあいまいな約束');
 });

@@ -1,9 +1,9 @@
 import { composeStories } from '@storybook/react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { NuqsTestingAdapter, type UrlUpdateEvent } from 'nuqs/adapters/testing';
 import { describe, expect, it, vi } from 'vitest';
 
+import { pageStoryUser } from '../../../../../../.storybook/components/PageStoryFrame';
 import { SCENARIO_LIST_PATH } from '../../routePaths';
 import { createScenario, scenarios, systems, tags } from './fixtures';
 import {
@@ -13,17 +13,24 @@ import {
 import * as stories from './ScenarioListPanel.stories';
 
 import {
+  createQueryTestWrapper,
+  createTestQueryClient,
+} from '@/__tests__/helpers/queryClient';
+import {
   useFilterDraft,
   useFilterState,
 } from '@/components/blocks/FilterPanel';
+import { AuthProvider } from '@/context';
+
+import type { UrlUpdateEvent } from 'nuqs/adapters/testing';
 
 const { Default, WithLoadMore, Empty } = composeStories(stories);
 
-// 絞り込みパネルの見出しも h2 なので、カード（詳細へのリンク）内の見出しだけを数える
+// 絞り込みパネルの見出しも h2 なので、詳細へのリンクを持つ見出しだけを数える。
 const getCardTitles = () =>
   screen
     .getAllByRole('heading', { level: 2 })
-    .filter((heading) => heading.closest('a[data-scenario-id]'));
+    .filter((heading) => heading.querySelector('a[data-scenario-id]'));
 
 type PanelProps = Partial<
   Omit<ScenarioListPanelProps, 'draftState' | 'filterState'>
@@ -47,15 +54,17 @@ const Panel = (props: PanelProps) => (
 const setup = (props: PanelProps = {}, searchParams = '') => {
   const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
   const view = (nextProps: PanelProps) => (
-    <NuqsTestingAdapter
-      hasMemory
-      searchParams={searchParams}
-      onUrlUpdate={onUrlUpdate}
-    >
+    <AuthProvider initialUser={pageStoryUser}>
       <Panel {...nextProps} />
-    </NuqsTestingAdapter>
+    </AuthProvider>
   );
-  const { rerender } = render(view(props));
+  const { rerender } = render(view(props), {
+    wrapper: createQueryTestWrapper({
+      queryClient: createTestQueryClient(),
+      searchParams,
+      onUrlUpdate,
+    }),
+  });
   return {
     user: userEvent.setup(),
     onUrlUpdate,

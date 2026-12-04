@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
+import { getAppLogger } from '@/lib/logger';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
@@ -8,16 +9,22 @@ import { err, ok, type Result } from '@/types/result';
 import type { Database } from '@/db/types';
 import type {
   CreateScenarioInput,
+  ScenarioCardData,
   ScenarioCategoryCounts,
   ScenarioSystem,
   ScenarioWithRelations,
   SearchParams,
-  SearchResult,
   SortOption,
   Tag,
 } from './interface';
 
-type SearchScenariosResult = Omit<SearchResult, 'categoryCounts'>;
+type SearchScenariosResult = {
+  scenarios: ScenarioWithRelations[];
+  totalCount: number;
+};
+
+type PreferenceUserId =
+  Database['public']['Tables']['user_scenario_preferences']['Row']['user_id'];
 
 const SEARCH_SCENARIOS_RPC = 'search_scenarios';
 const MINUTES_PER_HOUR = 60;
@@ -25,6 +32,7 @@ const MINUTES_PER_HOUR = 60;
 const PREFERENCE_COLUMNS = {
   userId: 'user_id',
   isLike: 'is_like',
+  scenarioId: 'scenario_id',
   isPlayed: 'is_played',
 } as const;
 
@@ -191,6 +199,58 @@ export const getScenarioCategoryCounts = async (
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }
+};
+
+/** 指定したシナリオのうち、ユーザーがお気に入りに登録した ID を取得する。 */
+const getFavoriteScenarioIds = async (
+  userId: PreferenceUserId,
+  scenarioIds: ScenarioCardData['scenarioId'][],
+): Promise<Result<ScenarioCardData['scenarioId'][]>> => {
+  if (scenarioIds.length === 0) return ok([]);
+
+  try {
+    const supabase = await createDbClient();
+    const { data, error } = await supabase
+      .from('user_scenario_preferences')
+      .select(PREFERENCE_COLUMNS.scenarioId)
+      .eq(PREFERENCE_COLUMNS.userId, userId)
+      .eq(PREFERENCE_COLUMNS.isLike, true)
+      .in(PREFERENCE_COLUMNS.scenarioId, scenarioIds);
+
+    if (!isNil(error)) return err(new Error(error.message));
+
+    return ok((data ?? []).map((row) => row.scenario_id));
+  } catch (error) {
+    return err(error instanceof Error ? error : new Error('Unknown error'));
+  }
+};
+
+/** シナリオに閲覧者のお気に入り状態を付与し、取得エラー時は未登録として表示する。 */
+export const withScenarioFavorites = async <
+  T extends Pick<ScenarioCardData, 'scenarioId'>,
+>(
+  scenarios: readonly T[],
+  userId: PreferenceUserId | null,
+): Promise<
+  (Omit<T, 'isFavorite'> & Pick<ScenarioCardData, 'isFavorite'>)[]
+> => {
+  const favorites = isNil(userId)
+    ? ok([])
+    : await getFavoriteScenarioIds(
+        userId,
+        scenarios.map(({ scenarioId }) => scenarioId),
+      );
+
+  if (!favorites.success) {
+    getAppLogger(['app', 'scenarios'])
+      .error`お気に入りの取得に失敗しました ${favorites.error}`;
+  }
+
+  const favoriteIds = new Set(favorites.success ? favorites.data : []);
+  return scenarios.map((scenario) => ({
+    ...scenario,
+    isFavorite: favoriteIds.has(scenario.scenarioId),
+  }));
 };
 
 /**

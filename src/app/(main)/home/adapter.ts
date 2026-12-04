@@ -210,7 +210,7 @@ export const getHomeTodos = async (
  * 新着シナリオを取得（最大4件）
  */
 export const getNewScenarios = async (): Promise<
-  Result<ScenarioCardData[]>
+  Result<Omit<ScenarioCardData, 'isFavorite'>[]>
 > => {
   try {
     const supabase = await createDbClient();

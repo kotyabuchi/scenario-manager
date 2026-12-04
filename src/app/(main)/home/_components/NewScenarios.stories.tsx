@@ -1,8 +1,10 @@
+import { pageStoryUser } from '../../../../../.storybook/components/PageStoryFrame';
 import * as styles from '../styles';
 import { mockNewScenarios } from './_mocks';
 import { NewScenarios } from './NewScenarios';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
+import { AuthProvider } from '@/context';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -15,7 +17,9 @@ const meta = {
     (Story) => (
       <BrowsePanel layout="list">
         <div className={styles.mainColumn}>
-          <Story />
+          <AuthProvider initialUser={pageStoryUser}>
+            <Story />
+          </AuthProvider>
         </div>
       </BrowsePanel>
     ),

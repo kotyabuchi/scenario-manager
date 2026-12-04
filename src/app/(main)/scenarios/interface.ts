@@ -43,9 +43,12 @@ type ScenarioCategoryCounts = {
   unplayed: number | null;
 };
 
+type ScenarioListItem = ScenarioWithRelations &
+  Pick<ScenarioCardData, 'isFavorite'>;
+
 // 検索結果
 type SearchResult = {
-  scenarios: ScenarioWithRelations[];
+  scenarios: ScenarioListItem[];
   totalCount: number;
   categoryCounts: ScenarioCategoryCounts;
 };
@@ -82,6 +85,7 @@ type ScenarioCardData = Pick<
   | 'minPlaytime'
   | 'maxPlaytime'
 > & {
+  isFavorite: boolean;
   system: Pick<ScenarioSystem, 'name' | 'color'>;
   tags?: CardTag[];
   scenarioTags?: { tag: CardTag }[];
@@ -89,13 +93,14 @@ type ScenarioCardData = Pick<
 
 // Props型
 type ScenarioCardProps = {
-  scenario: ScenarioCardData;
+  scenario: Omit<ScenarioCardData, 'scenarioId'> &
+    Partial<Pick<ScenarioCardData, 'scenarioId'>>;
   listHref?: string;
   titleLevel?: 'h2' | 'h3';
 };
 
 type ScenarioListProps = {
-  scenarios: ScenarioWithRelations[];
+  scenarios: ScenarioListItem[];
   isLoading?: boolean;
   listHref: string;
 };
@@ -105,6 +110,7 @@ export type {
   ScenarioSystem,
   Tag,
   ScenarioWithRelations,
+  ScenarioListItem,
   SearchParams,
   SortOption,
   ScenarioCategoryCounts,

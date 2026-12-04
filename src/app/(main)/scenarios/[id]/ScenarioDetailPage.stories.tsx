@@ -25,7 +25,10 @@ const ScenarioDetailPagePreview = ({
   isLoading,
   ...args
 }: ScenarioDetailPagePreviewProps) => {
-  const items = [args.scenario, ...scenarios.slice(1)];
+  const items = [
+    { ...args.scenario, isFavorite: args.isFavorite },
+    ...scenarios.slice(1),
+  ];
   const listProps = useScenarioListFixture(items);
 
   return (

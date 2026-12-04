@@ -336,51 +336,43 @@ export const getUserByAuthUserId = async (
 };
 
 /**
- * お気に入り状態をトグルする
+ * 指定されたお気に入り状態を保存する。
  */
-export const toggleFavorite = async (
+export const setFavorite = async (
   scenarioId: string,
   userId: string,
+  isFavorite: boolean,
 ): Promise<Result<boolean>> => {
   try {
     const supabase = await createDbClient();
 
-    const { data: existing, error: readError } = await supabase
+    const { data: inserted, error: insertError } = await supabase
       .from('user_scenario_preferences')
-      .select('is_like')
-      .eq('scenario_id', scenarioId)
-      .eq('user_id', userId)
-      .maybeSingle();
-
-    if (readError) {
-      return err(new Error(readError.message));
-    }
-
-    if (isNil(existing)) {
-      // 新規作成（お気に入りのみtrue）
-      const { error } = await supabase
-        .from('user_scenario_preferences')
-        .insert({
+      .upsert(
+        {
           scenario_id: scenarioId,
           user_id: userId,
-          is_like: true,
+          is_like: isFavorite,
           is_played: false,
           is_watched: false,
           can_keeper: false,
           had_scenario: false,
-        });
-      return error ? err(new Error(error.message)) : ok(true);
-    }
+        },
+        { onConflict: 'scenario_id,user_id', ignoreDuplicates: true },
+      )
+      .select('scenario_id');
 
-    // トグル
-    const newValue = !existing.is_like;
+    if (insertError) return err(new Error(insertError.message));
+    if (inserted?.length) return ok(isFavorite);
+
+    // 既存レコードでは他の設定を保持するため、お気に入りだけを更新する。
     const { error } = await supabase
       .from('user_scenario_preferences')
-      .update({ is_like: newValue })
+      .update({ is_like: isFavorite })
       .eq('scenario_id', scenarioId)
       .eq('user_id', userId);
 
-    return error ? err(new Error(error.message)) : ok(newValue);
+    return error ? err(new Error(error.message)) : ok(isFavorite);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }

@@ -33,7 +33,7 @@ import type {
 } from '@/components/blocks/FilterPanel';
 import type {
   ScenarioCategoryCounts,
-  ScenarioWithRelations,
+  ScenarioListItem,
   SortOption,
 } from '../../interface';
 
@@ -52,7 +52,7 @@ export type ScenarioListPanelProps = {
   draftState: UseFilterDraftReturn;
   /** grid 時の絞り込み（即時適用。useFilterState） */
   filterState: FilterStateBase;
-  scenarios: ScenarioWithRelations[];
+  scenarios: ScenarioListItem[];
   totalCount: number;
   categoryCounts?: ScenarioCategoryCounts | undefined;
   sort: SortOption;

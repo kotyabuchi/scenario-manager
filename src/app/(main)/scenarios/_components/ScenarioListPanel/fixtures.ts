@@ -1,4 +1,4 @@
-import type { ScenarioWithRelations } from '../../interface';
+import type { ScenarioListItem } from '../../interface';
 
 const timestamp = '2026-07-01T00:00:00.000Z';
 
@@ -62,9 +62,10 @@ export const tags = [
 }));
 
 export const createScenario = (
-  overrides: Partial<ScenarioWithRelations> = {},
-): ScenarioWithRelations => ({
+  overrides: Partial<ScenarioListItem> = {},
+): ScenarioListItem => ({
   scenarioId: 'scenario-seaside',
+  isFavorite: false,
   name: '海辺のあいまいな約束',
   description: '夏の海辺の町を舞台にした、探索とRPを中心としたシナリオです。',
   author: '海の作者',
@@ -99,6 +100,7 @@ export const scenarios = [
   createScenario(),
   createScenario({
     scenarioId: 'scenario-twilight',
+    isFavorite: true,
     name: '黄昏の街で、きみに問う',
     scenarioSystemId: 'coc7',
     system: {

@@ -1,12 +1,15 @@
+import { pageStoryUser } from '../../../../../.storybook/components/PageStoryFrame';
 import { ScenarioCard } from './ScenarioCard';
 import { ScenarioCardSkeleton } from './ScenarioCardSkeleton';
 
-import type { Meta, StoryObj } from '@storybook/react';
-import type { ScenarioWithRelations } from '../interface';
+import { AuthProvider } from '@/context';
 
-// モックデータ（型の全フィールドは持たないため Story 用にキャスト）
-const baseScenario = {
+import type { Meta, StoryObj } from '@storybook/react';
+import type { ScenarioCardData } from '../interface';
+
+const baseScenario: ScenarioCardData = {
   scenarioId: 's1',
+  isFavorite: false,
   name: '海辺のあいまいな約束',
   description:
     '夏の海辺の町を舞台にした、探索とRPを中心としたシナリオです。とある約束にまつわる、些細で大切な物語。',
@@ -15,13 +18,13 @@ const baseScenario = {
   minPlaytime: 180,
   maxPlaytime: 300,
   scenarioImageUrl: null,
-  system: { systemId: 'coc6', name: 'CoC 6版' },
+  system: { name: 'CoC 6版', color: '' },
   tags: [
     { tagId: 't1', name: 'クローズド', color: 'oklch(0.674 0.103 20)' },
     { tagId: 't2', name: '現代日本', color: 'oklch(0.674 0.103 245)' },
     { tagId: 't3', name: '青春', color: 'oklch(0.674 0.103 312)' },
   ],
-} as unknown as ScenarioWithRelations;
+};
 const { scenarioId: _scenarioId, ...previewScenario } = baseScenario;
 
 const meta = {
@@ -42,7 +45,9 @@ const meta = {
           background: 'var(--colors-bg-page)',
         }}
       >
-        <Story />
+        <AuthProvider initialUser={pageStoryUser}>
+          <Story />
+        </AuthProvider>
       </div>
     ),
   ],
@@ -57,6 +62,11 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   name: '既定',
   args: { scenario: baseScenario },
+};
+
+export const Favorited: Story = {
+  name: 'お気に入り済み',
+  args: { scenario: { ...baseScenario, isFavorite: true } },
 };
 
 export const Preview: Story = {
@@ -82,7 +92,7 @@ export const TagsWithoutColor: Story = {
         { tagId: 't1', name: 'クローズド', color: null },
         { tagId: 't2', name: '未分類', color: null },
       ],
-    } as unknown as ScenarioWithRelations,
+    },
   },
 };
 
@@ -102,7 +112,7 @@ export const LongTitleManyTags: Story = {
         { tagId: 't4', name: '感動', color: 'oklch(0.674 0.103 90)' },
         { tagId: 't5', name: '切ない', color: 'oklch(0.674 0.103 282)' },
       ],
-    } as unknown as ScenarioWithRelations,
+    },
   },
 };
 
@@ -116,7 +126,7 @@ export const Minimal: Story = {
       ...baseScenario,
       description: null,
       tags: [],
-    } as unknown as ScenarioWithRelations,
+    },
   },
 };
 
@@ -128,7 +138,7 @@ export const Hover: Story = {
   name: 'ホバー',
   args: { scenario: baseScenario },
   play: ({ canvasElement }) => {
-    canvasElement.querySelector('a')?.setAttribute('data-hover', '');
+    canvasElement.querySelector('article')?.setAttribute('data-hover', '');
   },
 };
 

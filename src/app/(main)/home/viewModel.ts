@@ -1,3 +1,4 @@
+import { withScenarioFavorites } from '../scenarios/adapter';
 import {
   getDashboardUser,
   getHomeTodos,
@@ -11,11 +12,20 @@ import { getHomeCalendarRange } from './date';
 import { getAppLogger } from '@/lib/logger';
 import { formatSessionDateLong, getTokyoDate } from '@/lib/sessionSchedule';
 import { createClient } from '@/lib/supabase/server';
+import { ok } from '@/types/result';
 
+import type { UserRow } from '@/db/helpers';
 import type { UpcomingSession } from './interface';
 
 const millisecondsPerDay = 24 * 60 * 60 * 1000;
 const logger = getAppLogger(['app', 'home']);
+
+const getNewScenariosWithFavorites = async (userId: UserRow['userId']) => {
+  const scenarios = await getNewScenarios();
+  if (!scenarios.success) return scenarios;
+
+  return ok(await withScenarioFavorites(scenarios.data, userId));
+};
 
 /** 先頭の予定を、左の面のカウントダウン用に組み立てる。 */
 export const getNextSessionView = (
@@ -54,7 +64,7 @@ export const getHomeViewModel = async () => {
   const [todos, upcoming, scenarios, activity, calendar] = await Promise.all([
     getHomeTodos(userId),
     getUpcomingSessions(userId, today),
-    getNewScenarios(),
+    getNewScenariosWithFavorites(userId),
     getRecentActivity(userId),
     getSessionDatesForRange(userId, startDate, endDateExclusive),
   ]);

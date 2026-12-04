@@ -1,21 +1,23 @@
 import { expect, userEvent, within } from '@storybook/test';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 
+import { pageStoryUser } from '../../../../../../.storybook/components/PageStoryFrame';
 import { createScenario, scenarios, systems, tags } from './fixtures';
 import { ScenarioListPanel } from './ScenarioListPanel';
 import { useScenarioListFixture } from './useScenarioListFixture';
 
+import { AuthProvider } from '@/context';
 import { SEARCH_QUERY_TOO_LONG_MESSAGE } from '@/lib/searchQueryLength';
 
 import type { Meta, StoryObj } from '@storybook/react';
-import type { ScenarioWithRelations } from '../../interface';
+import type { ScenarioListItem } from '../../interface';
 
 type PreviewProps = {
   paginated?: boolean;
   isLoading?: boolean;
   isLoadingMore?: boolean;
   onRetry?: () => void;
-  items?: ScenarioWithRelations[];
+  items?: ScenarioListItem[];
   variant?: 'grid' | 'compact';
   width?: number | string;
 };
@@ -61,7 +63,9 @@ const meta = {
         searchParams={parameters.searchParams ?? ''}
       >
         <div style={{ background: 'var(--colors-bg-page)', padding: 24 }}>
-          <Story />
+          <AuthProvider initialUser={pageStoryUser}>
+            <Story />
+          </AuthProvider>
         </div>
       </NuqsTestingAdapter>
     ),
