@@ -282,8 +282,8 @@ export const features_meta = css({
 
 const tint = {
   blue: css({ bg: 'info.subtle' }),
-  blueDeep: css({ bg: 'blue.200' }),
-  sand: css({ bg: 'orange.100' }),
+  blueDeep: css({ bg: 'info.subtleStrong' }),
+  sand: css({ bg: 'warning.subtleStrong' }),
   pink: css({ bg: 'invitation.subtle' }),
   green: css({ bg: 'primary.subtle' }),
   purple: css({ bg: 'purple.subtle' }),

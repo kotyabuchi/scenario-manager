@@ -128,6 +128,8 @@ export const semanticTokens = {
       default: { value: '{colors.status.pending.text}' },
       hover: { value: '{colors.status.pending.textHover}' },
       subtle: { value: '{colors.status.pending.bg}' },
+      // subtle より一段濃い地（subtle の上のホバー、subtle と並べて見分ける面）
+      subtleStrong: { value: '{colors.orange.200}' },
       text: { value: '{colors.status.pending.text}' },
     },
 
@@ -137,6 +139,8 @@ export const semanticTokens = {
     info: {
       default: { value: '{colors.status.preparing.text}' },
       subtle: { value: '{colors.status.preparing.bg}' },
+      // subtle より一段濃い地（subtle と並べて見分ける面）
+      subtleStrong: { value: '{colors.blue.200}' },
       text: { value: '{colors.status.preparing.text}' },
     },
 
@@ -212,6 +216,8 @@ export const semanticTokens = {
       muted: { value: '{colors.mist.450}' },
       white: { value: '{colors.white}' },
       primary: { value: '{colors.accent.500}' },
+      // 評価済みの星
+      rating: { value: '{colors.orange.400}' },
     },
 
     // ========================================

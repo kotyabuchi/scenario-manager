@@ -108,9 +108,8 @@ export const Rating = ({
             className={styles.ratingButton}
           >
             <Star
-              className={styles.ratingIcon({ size })}
+              className={styles.ratingIcon({ size, filled: isFilled })}
               weight={isFilled ? 'fill' : 'regular'}
-              color={isFilled ? styles.colors.filled : styles.colors.empty}
             />
           </button>
         );

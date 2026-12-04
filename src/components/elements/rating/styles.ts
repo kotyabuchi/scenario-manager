@@ -30,22 +30,18 @@ export const ratingButton = css({
 });
 
 /**
- * 星アイコンのサイズ
+ * 星アイコンの大きさと色（色はアイコンの currentColor で塗る）
  */
 export const ratingIcon = cva({
   variants: {
     size: {
-      sm: { boxSize: 'var(--spacing-4)' },
-      md: { boxSize: 'var(--spacing-5)' },
-      lg: { boxSize: 'var(--spacing-6)' },
+      sm: { boxSize: '4' },
+      md: { boxSize: '5' },
+      lg: { boxSize: '6' },
+    },
+    filled: {
+      true: { color: 'icon.rating' },
+      false: { color: 'icon.muted' },
     },
   },
 });
-
-/**
- * アイコンカラー
- */
-export const colors = {
-  filled: 'orange.400',
-  empty: 'var(--colors-icon-muted)',
-} as const;

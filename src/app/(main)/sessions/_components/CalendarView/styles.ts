@@ -198,7 +198,7 @@ export const calendarUnscheduledItem = css({
   transitionProperty: 'common',
   transitionDuration: 'normal',
   _hover: {
-    bg: 'orange.200',
+    bg: 'warning.subtleStrong',
   },
 });
 

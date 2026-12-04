@@ -60,7 +60,6 @@ export const colorValues = {
 
   // Orange（H=62）
   orange: {
-    100: { value: 'oklch(0.935 0.032 62)' },
     200: { value: 'oklch(0.875 0.055 62)' },
     400: { value: 'oklch(0.740 0.092 62)' },
     500: { value: 'oklch(0.674 0.103 62)' },
