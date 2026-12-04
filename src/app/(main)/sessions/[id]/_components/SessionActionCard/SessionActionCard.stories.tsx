@@ -1,7 +1,9 @@
+import { pageStoryUser } from '../../../../../../../.storybook/components/PageStoryFrame';
 import { mockSession } from '../../__mocks__/detailMocks';
 import { SessionActionCard } from './SessionActionCard';
 
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
+import { AuthProvider } from '@/context';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -11,10 +13,18 @@ const meta = {
   title: 'Pages/Sessions/詳細/Components/SessionActionCard',
   component: SessionActionCard,
   decorators: [
-    (Story) => (
-      <AuthPromptProvider>
-        <Story />
-      </AuthPromptProvider>
+    (Story, { args }) => (
+      <AuthProvider
+        initialUser={
+          args.currentUserId
+            ? { ...pageStoryUser, userId: args.currentUserId }
+            : null
+        }
+      >
+        <AuthPromptProvider>
+          <Story />
+        </AuthPromptProvider>
+      </AuthProvider>
     ),
   ],
   parameters: {

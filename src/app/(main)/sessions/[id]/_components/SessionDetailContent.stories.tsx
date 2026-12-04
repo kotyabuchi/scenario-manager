@@ -1,3 +1,4 @@
+import { pageStoryUser } from '../../../../../../.storybook/components/PageStoryFrame';
 import { createScenarioSystem } from '../../__mocks__/sessionMocks';
 import {
   cancelledSession,
@@ -11,6 +12,7 @@ import {
 import { SessionDetailContent } from './SessionDetailContent';
 
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
+import { AuthProvider } from '@/context';
 
 import type { Meta, StoryObj } from '@storybook/react';
 import type { TimelineEvent } from '../../interface';
@@ -37,10 +39,18 @@ const meta = {
     ],
   },
   decorators: [
-    (Story) => (
-      <AuthPromptProvider>
-        <Story />
-      </AuthPromptProvider>
+    (Story, { args }) => (
+      <AuthProvider
+        initialUser={
+          args.currentUserId
+            ? { ...pageStoryUser, userId: args.currentUserId }
+            : null
+        }
+      >
+        <AuthPromptProvider>
+          <Story />
+        </AuthPromptProvider>
+      </AuthProvider>
     ),
   ],
   tags: ['autodocs'],
