@@ -136,10 +136,10 @@ type ConfirmDialogProps = ConfirmDialogBaseProps & (
 
 ### Review Checkpoint: Batch D1
 
-- [ ] `pnpm check` / 関連 vitest（`elements/modal`、`blocks/FilterSheet`、`ScenarioListPanel`、`ScenarioKeywordSearch`）
-- [ ] E2E: `.storybook/tests/recruitment-detail.spec.ts`（絞り込みのシート）、`.storybook/tests/scenario-panels.spec.ts`、`.storybook/tests/pages.spec.ts`（フィードバックのダイアログを Escape で閉じたあと、フォーカスがボタンに戻る）
-- [ ] `/review-diff`
-- [ ] コミット（`refactor(ui): ダイアログの共通の形をモックに合わせ、危ない操作のボタンの色を濃くする`）
+- [x] `pnpm check` / 関連 vitest（`elements/modal`、`blocks/FilterSheet`、`ScenarioListPanel`、`ScenarioKeywordSearch`）
+- [x] E2E: `.storybook/tests/recruitment-detail.spec.ts`（絞り込みのシート）、`.storybook/tests/scenario-panels.spec.ts`、`.storybook/tests/pages.spec.ts`（フィードバックのダイアログを Escape で閉じたあと、フォーカスがボタンに戻る）
+- [x] `/review-diff`
+- [x] コミット（`refactor(ui): ダイアログの共通の形をモックに合わせ、危ない操作のボタンの色を濃くする`）
 
 ## Batch D2: 確認の汎用部品と申請の拒否
 
@@ -162,10 +162,10 @@ type ConfirmDialogProps = ConfirmDialogBaseProps & (
 
 ### Review Checkpoint: Batch D2
 
-- [ ] `pnpm check` / vitest（`blocks/ConfirmDialog`、`sessions/[id]/applications`）
-- [ ] E2E: 申請管理を通る spec（`e2e/auth/session-subpages.spec.ts`）
-- [ ] `/review-diff`
-- [ ] コミット（`feat(ui): 確認の汎用ダイアログを作り、申請の拒否に使う`）
+- [x] `pnpm check` / vitest（`blocks/ConfirmDialog`、`sessions/[id]/applications`）
+- [x] E2E: 申請管理を通る spec（`e2e/auth/session-subpages.spec.ts`）
+- [x] `/review-diff`
+- [x] コミット（`feat(ui): 確認の汎用ダイアログを作り、申請の拒否に使う`）
 
 ## Batch D3: フィードバック
 
@@ -198,10 +198,10 @@ type ConfirmDialogProps = ConfirmDialogBaseProps & (
 
 ### Review Checkpoint: Batch D3
 
-- [ ] `pnpm check` / vitest（`blocks/FeedbackModal`、`feedback/[id]`）
-- [ ] E2E: `e2e/auth/feedback.spec.ts`、`e2e/auth/feedback-detail.spec.ts`、`.storybook/tests/pages.spec.ts` のフィードバック
-- [ ] `/review-diff`
-- [ ] コミット（`feat(feedback): 送る・編集・削除のダイアログをモックに合わせる`）
+- [x] `pnpm check` / vitest（`blocks/FeedbackModal`、`feedback/[id]`）
+- [x] E2E: `e2e/auth/feedback.spec.ts`、`e2e/auth/feedback-detail.spec.ts`、`.storybook/tests/pages.spec.ts` のフィードバック
+- [x] `/review-diff`
+- [x] コミット（`feat(feedback): 送る・編集・削除のダイアログをモックに合わせる`）
 
 ## Batch D4: シナリオ
 
@@ -224,10 +224,10 @@ type ConfirmDialogProps = ConfirmDialogBaseProps & (
 
 ### Review Checkpoint: Batch D4
 
-- [ ] `pnpm check` / vitest（`ScenarioSelectSection`、`ScenarioListPanel`、`ScenarioKeywordSearch`、`sessions/new`）
-- [ ] E2E: `e2e/auth/fixed-routes.spec.ts`（dialog「シナリオを登録」）、`e2e/auth/session-create.spec.ts`
-- [ ] `/review-diff`
-- [ ] コミット（`feat(ui): シナリオを選ぶ・登録・検索の書き方のダイアログをモックに合わせる`）
+- [x] `pnpm check` / vitest（`ScenarioSelectSection`、`ScenarioListPanel`、`ScenarioKeywordSearch`、`sessions/new`）
+- [x] E2E: `e2e/auth/fixed-routes.spec.ts`（dialog「シナリオを登録」）、`e2e/auth/session-create.spec.ts`
+- [x] `/review-diff`
+- [x] コミット（`feat(ui): シナリオを選ぶ・登録・検索の書き方のダイアログをモックに合わせる`）
 
 ## Batch D5: セッション（参加する側）
 
@@ -260,10 +260,10 @@ type ConfirmDialogProps = ConfirmDialogBaseProps & (
 
 ### Review Checkpoint: Batch D5
 
-- [ ] `pnpm check` / vitest（`sessions/[id]`、`recruitments/[id]`）
-- [ ] E2E: `e2e/sessions/public.spec.ts`、`e2e/auth/session-flow.spec.ts`。`e2e/pages/session-detail-page.ts` の `participationDialog`（/参加申請/）と `withdrawDialog`（/辞退/）は `dialog` のままで通る
-- [ ] `/review-diff`
-- [ ] コミット（`feat(sessions): 参加申請・辞退・申請の取り消しのダイアログをモックに合わせる`）
+- [x] `pnpm check` / vitest（`sessions/[id]`、`recruitments/[id]`）
+- [x] E2E: `e2e/sessions/public.spec.ts`、`e2e/auth/session-flow.spec.ts`。`e2e/pages/session-detail-page.ts` の `participationDialog`（/参加申請/）と `withdrawDialog`（/辞退/）は `dialog` のままで通る
+- [x] `/review-diff`
+- [x] コミット（`feat(sessions): 参加申請・辞退・申請の取り消しのダイアログをモックに合わせる`）
 
 ## Batch D6: セッション（GM 側）
 
@@ -293,10 +293,10 @@ type ConfirmDialogProps = ConfirmDialogBaseProps & (
 
 ### Review Checkpoint: Batch D6
 
-- [ ] `pnpm check` / vitest（`sessions/[id]`）
-- [ ] E2E: `e2e/auth/session-flow.spec.ts`、`e2e/auth/session-lifecycle.spec.ts`
-- [ ] `/review-diff`
-- [ ] コミット（`feat(sessions): 完了と取り消しのダイアログをモックに合わせ、取り消しに確認の言葉を足す`）
+- [x] `pnpm check` / vitest（`sessions/[id]`）
+- [x] E2E: `e2e/auth/session-flow.spec.ts`、`e2e/auth/session-lifecycle.spec.ts`
+- [x] `/review-diff`
+- [x] コミット（`feat(sessions): 完了と取り消しのダイアログをモックに合わせ、取り消しに確認の言葉を足す`）
 
 ## Batch D7: リンク
 
@@ -319,9 +319,9 @@ type ConfirmDialogProps = ConfirmDialogBaseProps & (
 
 ### Review Checkpoint: Batch D7
 
-- [ ] `pnpm check` / vitest（`ToolsSection`）
-- [ ] `/review-diff`
-- [ ] コミット（`feat(sessions): リンクの削除を確認のダイアログにし、追加・編集をモックに合わせる`）
+- [x] `pnpm check` / vitest（`ToolsSection`）
+- [x] `/review-diff`
+- [x] コミット（`feat(sessions): リンクの削除を確認のダイアログにし、追加・編集をモックに合わせる`）
 
 ## Batch D8: アカウント（ログインの案内・プロフィール設定）
 
@@ -344,12 +344,14 @@ type ConfirmDialogProps = ConfirmDialogBaseProps & (
 
 ### Review Checkpoint: Batch D8
 
-- [ ] `pnpm check` / vitest（`blocks/AuthPrompt`、`blocks/SignupModal`）
-- [ ] E2E: `e2e/guest-prompt.spec.ts`、`e2e/redirect.spec.ts`、`e2e/scenarios/import-redirect.spec.ts`、`e2e/scenarios/filter.spec.ts`（dialog「ログイン / 新規登録」・「あとで」は変わらない）、`.storybook/tests/recruitment-detail.spec.ts`
-- [ ] `/review-diff`
-- [ ] コミット（`feat(ui): ログインの案内とプロフィール設定のダイアログをモックに合わせる`）
+- [x] `pnpm check` / vitest（`blocks/AuthPrompt`、`blocks/SignupModal`）
+- [x] E2E: `e2e/guest-prompt.spec.ts`、`e2e/redirect.spec.ts`、`e2e/scenarios/import-redirect.spec.ts`、`e2e/scenarios/filter.spec.ts`（dialog「ログイン / 新規登録」・「あとで」は変わらない）、`.storybook/tests/recruitment-detail.spec.ts`
+- [x] `/review-diff`
+- [x] コミット（`feat(ui): ログインの案内とプロフィール設定のダイアログをモックに合わせる`）
 
 ## Batch D9: フィードバックのスクリーンショット添付（入れると決めた場合だけ。推奨は別の計画）
+
+> **行わない**（「決まったこと」2）。添付は別の計画 `feedback-screenshot-attachment.md` で実装した。
 
 調べた結果、つなぐには次のものが要る。DB のマイグレーションは要らない。`feedbacks.screenshot_url` は `0001` からあり、`0028` で authenticated に INSERT の列として許可されている。型（`FeedbackWithUser.screenshotUrl`）にも出ている。
 
@@ -449,11 +451,12 @@ pnpm exec playwright test -c .storybook/playwright.config.ts
 
 ### 手動テスト（Storybook と dev、PC 1920 とスマホ 390）
 
-- [ ] 確認の3種: 閉じるボタンが無い、幕では閉じず Escape で閉じる、取り消しのボタン（critical は入力欄）にフォーカスがある、閉じると開いたボタンへ戻る
-- [ ] critical: 言葉を入れるまで実行ボタンが押せず、読み上げで「押せない」と理由が伝わる
-- [ ] 入力のダイアログ: 最初の入力欄にフォーカスがある、幕で閉じない、失敗の帯が下のボタンのすぐ上に出る
-- [ ] 説明のダイアログ（検索の書き方）: 閉じるにフォーカスがある、幕で閉じる、本文だけスクロールする
-- [ ] 長い中身（シナリオを選ぶ・参加申請）で、見出しと下のボタンが動かない
-- [ ] 危ない操作のボタンが濃い赤の地に白い文字で、フィードバック詳細の「削除」の見た目も崩れていない
-- [ ] スマホで、FeedbackModal・セッションの取り消し・絞り込みが今までどおり下からのシートで開く
-- [ ] axe（`color-contrast` を除く）で違反が無い
+- [x] 確認の3種: 閉じるボタンが無い、幕では閉じず Escape で閉じる、取り消しのボタン（critical は入力欄）にフォーカスがある、閉じると開いたボタンへ戻る
+- [x] critical: 言葉を入れるまで実行ボタンが押せず、読み上げで「押せない」と理由が伝わる
+- [x] 入力のダイアログ: 最初の入力欄にフォーカスがある、幕で閉じない、失敗の帯が下のボタンのすぐ上に出る
+- [x] 説明のダイアログ（検索の書き方）: 閉じるにフォーカスがある、幕で閉じる、本文だけスクロールする
+- [x] 長い中身（シナリオを選ぶ・参加申請）で、見出しと下のボタンが動かない
+- [x] 危ない操作のボタンが濃い赤の地に白い文字で、フィードバック詳細の「削除」の見た目も崩れていない
+- [x] スマホで、FeedbackModal・セッションの取り消し・絞り込みが今までどおり下からのシートで開く
+- [x] axe（`color-contrast` を除く）で違反が無い
+  - 2026-12-04 に Storybook で確認。ダイアログの中に違反は無い。ダイアログの外に押せるボタンがある Story（ConfirmDialog・ToolsSection・FilterSheet）では `aria-hidden-focus` が出る。開いている間、Ark UI が外側に `aria-hidden` を付けるが、外のボタンはフォーカスできるまま残るため。フォーカスはダイアログの中に閉じ込められるので、キーボードでは外に出られない。この計画で入った違反ではない（Ark UI の Dialog の既定の動き）
