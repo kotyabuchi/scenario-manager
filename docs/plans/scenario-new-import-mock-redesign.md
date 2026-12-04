@@ -298,13 +298,13 @@ J12 が A の場合。セッション作成の見た目は変えず、スタイ�
 
 ### Review Checkpoint: Batch 5
 
-- [ ] biome・`pnpm typecheck` 通過
-- [ ] `pnpm vitest --maxWorkers=2 "src/app/(main)/scenarios"` 通過
-- [ ] 登録画面の全 Story の play がヘッドレスで通過
-- [ ] `pnpm test:e2e e2e/auth/scenario-new-banner.spec.ts e2e/auth/fixed-routes.spec.ts e2e/redirect.spec.ts` 通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] コミット: `test(scenarios): 登録画面の Story とテストを足し、E2E の文言を合わせる`
+- [x] biome・`pnpm typecheck` 通過
+- [x] `pnpm vitest --maxWorkers=2 "src/app/(main)/scenarios"` 通過
+- [x] 登録画面の全 Story の play がヘッドレスで通過
+- [x] `pnpm test:e2e e2e/auth/scenario-new-banner.spec.ts e2e/auth/fixed-routes.spec.ts e2e/redirect.spec.ts` 通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] コミット: `test(scenarios): 登録画面の Story とテストを足し、E2E の文言を合わせる`
 
 ## Batch 6: 取り込みの外枠と URL の入力
 

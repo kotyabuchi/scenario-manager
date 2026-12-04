@@ -27,9 +27,14 @@ import type { ScenarioFormInput, ScenarioFormValues } from './schema';
 type ScenarioFormProps = {
   systems: ScenarioSystem[];
   tags: Tag[];
+  defaultValues?: Partial<ScenarioFormInput>;
 };
 
-export const ScenarioForm = ({ systems, tags }: ScenarioFormProps) => {
+export const ScenarioForm = ({
+  systems,
+  tags,
+  defaultValues,
+}: ScenarioFormProps) => {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const { addMessage } = useSystemMessageActions();
@@ -51,6 +56,7 @@ export const ScenarioForm = ({ systems, tags }: ScenarioFormProps) => {
       scenarioImageUrl: '',
       distributeUrl: '',
       tagIds: [],
+      ...defaultValues,
     },
   });
   const { control, handleSubmit, setValue, formState } = formMethod;

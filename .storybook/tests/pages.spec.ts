@@ -77,6 +77,12 @@ for (const viewport of [
       '26px',
       '600',
     ],
+    [
+      `pages-scenarios-作成--${viewport.width > 1000 ? 'default' : 'mobile'}`,
+      'シナリオを登録',
+      null,
+      null,
+    ],
     ['pages-recruitments-一覧--default', '募集', '26px', '600'],
     [
       'pages-sessions-詳細--default',

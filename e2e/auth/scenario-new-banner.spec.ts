@@ -15,33 +15,34 @@ test.describe('シナリオ新規登録 - インポート誘導バナー', () =>
   test('BOOTH URLを入力するとインポート誘導バナーが表示される', async ({
     page,
   }) => {
-    const urlInput = page.locator('#distributeUrl');
+    const urlInput = page.getByRole('textbox', { name: '配布URL' });
     await urlInput.fill('https://booth.pm/ja/items/12345');
 
     // デバウンス300ms + レンダリング余裕
     const banner = page.getByRole('note');
     await expect(banner).toBeVisible({ timeout: 5_000 });
-    await expect(banner).toContainText('インポートから登録してください');
+    await expect(banner).toContainText(
+      'この配布ページからシナリオ情報を読み込めます。',
+    );
   });
 
   test('TALTO URLを入力するとインポート誘導バナーが表示される', async ({
     page,
   }) => {
-    const urlInput = page.locator('#distributeUrl');
+    const urlInput = page.getByRole('textbox', { name: '配布URL' });
     await urlInput.fill('https://talto.cc/projects/abc123');
 
     const banner = page.getByRole('note');
     await expect(banner).toBeVisible({ timeout: 5_000 });
   });
 
-  test('非対応URLを入力してもバナーは表示されない', async ({ page }) => {
-    const urlInput = page.locator('#distributeUrl');
-    await urlInput.fill('https://example.com/some-page');
-
-    // デバウンス完了を待ってからチェック
-    await page.waitForTimeout(500);
-
+  test('非対応URLに変更するとバナーが消える', async ({ page }) => {
+    const urlInput = page.getByRole('textbox', { name: '配布URL' });
     const banner = page.getByRole('note');
+    await urlInput.fill('https://booth.pm/ja/items/12345');
+    await expect(banner).toBeVisible();
+
+    await urlInput.fill('https://example.com/some-page');
     await expect(banner).not.toBeVisible();
   });
 
@@ -50,17 +51,17 @@ test.describe('シナリオ新規登録 - インポート誘導バナー', () =>
     await expect(banner).not.toBeVisible();
   });
 
-  test('バナーの「インポートへ移動」リンクが正しいURLに遷移する', async ({
+  test('バナーの「URLから読み込む」リンクが正しいURLに遷移する', async ({
     page,
   }) => {
     const boothUrl = 'https://booth.pm/ja/items/12345';
-    const urlInput = page.locator('#distributeUrl');
+    const urlInput = page.getByRole('textbox', { name: '配布URL' });
     await urlInput.fill(boothUrl);
 
     const banner = page.getByRole('note');
     await expect(banner).toBeVisible({ timeout: 5_000 });
 
-    const importLink = banner.getByRole('link', { name: 'インポートへ移動' });
+    const importLink = banner.getByRole('link', { name: 'URLから読み込む' });
     await expect(importLink).toBeVisible();
     await importLink.click();
 
@@ -70,7 +71,7 @@ test.describe('シナリオ新規登録 - インポート誘導バナー', () =>
   });
 
   test('BOOTH URLを入力後に削除するとバナーが消える', async ({ page }) => {
-    const urlInput = page.locator('#distributeUrl');
+    const urlInput = page.getByRole('textbox', { name: '配布URL' });
     await urlInput.fill('https://booth.pm/ja/items/12345');
 
     const banner = page.getByRole('note');
@@ -79,8 +80,6 @@ test.describe('シナリオ新規登録 - インポート誘導バナー', () =>
     // URLをクリアする
     await urlInput.clear();
 
-    // デバウンス完了を待つ
-    await page.waitForTimeout(500);
     await expect(banner).not.toBeVisible();
   });
 });
