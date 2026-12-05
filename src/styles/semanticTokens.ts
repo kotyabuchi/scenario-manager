@@ -293,6 +293,8 @@ export const semanticTokens = {
     },
     // PC で一覧の横に常設するサイドパネル（絞り込みなど）の幅（312px）
     sidePanelWidth: { value: '19.5rem' },
+    // 月間カレンダーの横に置くセッション一覧の幅（340px）
+    calendarSessionsWidth: { value: '21.25rem' },
     // ホームなど、一覧の横に置く補助の面の幅（380px）
     asideColumnWidth: { value: '23.75rem' },
     // スクロールバーの幅（globals.css の ::-webkit-scrollbar と ScrollArea のマスク除外幅で共有）

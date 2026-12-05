@@ -1,5 +1,22 @@
 import { css, cva } from '@/styled-system/css';
 
+export const calendar_layout = css({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  alignItems: 'start',
+  gap: '6',
+  xl: {
+    gridTemplateColumns: 'minmax(0, 1fr) token(sizes.calendarSessionsWidth)',
+  },
+});
+
+export const monthSessions_aside = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2.5',
+  minW: '0',
+});
+
 export const calendar_section = css({
   display: 'flex',
   flexDirection: 'column',

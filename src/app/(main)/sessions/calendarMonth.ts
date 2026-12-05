@@ -187,4 +187,28 @@ export const getCalendarMarkedDates = (
   range: CalendarRange,
 ) => [...getCalendarSessionEntries(sessions, range).keys()].sort();
 
+/** 当月に日程があるセッションを、月内で最初の日に1件ずつ並べる。 */
+export const getCalendarMonthSessions = (
+  sessions: readonly CalendarSession[],
+  sessionEntries: ReadonlyMap<string, readonly CalendarSessionEntry[]>,
+  monthKey: string,
+) => {
+  const remainingSessions = new Map(
+    sessions.map((session) => [session.gameSessionId, session]),
+  );
+  const monthSessions: { session: CalendarSession; date: string }[] = [];
+  const dates = [...sessionEntries.keys()].sort();
+
+  for (const date of dates) {
+    if (!date.startsWith(monthKey)) continue;
+    for (const { gameSessionId } of sessionEntries.get(date) ?? []) {
+      const session = remainingSessions.get(gameSessionId);
+      if (isNil(session)) continue;
+      monthSessions.push({ session, date });
+      remainingSessions.delete(gameSessionId);
+    }
+  }
+  return monthSessions;
+};
+
 export type { CalendarAvailabilityEntry, CalendarDay, CalendarSessionEntry };

@@ -1,4 +1,8 @@
-import { createUpcomingSession } from '../../__mocks__/sessionMocks';
+import {
+  createMySession,
+  createUpcomingSession,
+  toCalendarSession,
+} from '../../__mocks__/sessionMocks';
 import { SessionCompactRow } from './SessionCompactRow';
 
 import type { Meta, StoryObj } from '@storybook/react';
@@ -26,5 +30,20 @@ export const Pending: Story = {
   name: '承認待ち',
   args: {
     session: createUpcomingSession({ isHost: true, isOrganizer: true }),
+  },
+};
+
+export const CalendarRow: Story = {
+  name: 'カレンダーの行',
+  args: {
+    session: toCalendarSession(
+      createMySession({
+        scheduleDate: '2026-11-08T13:00:00',
+        schedulePhase: 'CONFIRMED',
+        sessionPhase: 'PREPARATION',
+        myRole: 'PLAYER',
+      }),
+    ),
+    listQuery: '?view=calendar&month=2026-11',
   },
 };

@@ -12,6 +12,8 @@ import {
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { createUpcomingSession } from '../../__mocks__/sessionMocks';
+import { buildUpcomingListUrl } from '../../listQueries';
 import { CalendarView } from '../CalendarView/CalendarView';
 
 import {
@@ -25,15 +27,19 @@ import type {
   CalendarAvailabilityData,
   CalendarData,
   CalendarSession,
+  UpcomingSessionPage,
 } from '../../interface';
 
 const TODAY = '2026-12-05';
 const DECEMBER = '2026年12月';
 const DECEMBER_QUERY = '?view=calendar&month=2026-12';
+const SCHEDULED_QUERY = `${DECEMBER_QUERY}&group=scheduled`;
 const CALENDAR_URL = '/api/sessions/calendar?year=2026&month=12';
 const AVAILABILITY_URL =
   '/api/sessions/calendar/availability?year=2026&month=12';
 const OVERLAY_LABEL = '出したスケジュールを重ねる';
+const MONTH_SESSIONS_LABEL = 'この月のセッション';
+const EMPTY_MONTH_MESSAGE = 'この月に日程が決まったセッションはありません';
 
 const makeSession = (
   overrides: Partial<CalendarSession> = {},
@@ -65,6 +71,15 @@ const calendarResponse = (...sessions: CalendarSession[]) =>
 
 const availabilityResponse = (...blocks: CalendarAvailabilityData['blocks']) =>
   Response.json({ blocks } satisfies CalendarAvailabilityData);
+
+const upcomingResponse = (...sessions: UpcomingSessionPage['sessions']) =>
+  Response.json({
+    sessions,
+    totalCount: sessions.length,
+  } satisfies UpcomingSessionPage);
+
+const getMonthSessions = () =>
+  within(screen.getByRole('complementary', { name: MONTH_SESSIONS_LABEL }));
 
 const createCalendarWrapper = (searchParams: string) =>
   createQueryTestWrapper({
@@ -100,7 +115,9 @@ describe('CalendarView', () => {
       .fn<typeof fetch>()
       .mockResolvedValueOnce(calendarResponse());
     render(<CalendarView today={TODAY} fetcher={fetcher} />, {
-      wrapper: createCalendarWrapper(`?view=calendar&month=${month}`),
+      wrapper: createCalendarWrapper(
+        `?view=calendar&month=${month}&group=scheduled`,
+      ),
     });
 
     expect(
@@ -136,8 +153,11 @@ describe('CalendarView', () => {
       firstWeek,
     );
     expect(
-      await screen.findByText('この月に日程が決まったセッションはありません'),
+      await within(screen.getByRole('region', { name: heading })).findByText(
+        EMPTY_MONTH_MESSAGE,
+      ),
     ).toBeVisible();
+    expect(getMonthSessions().getByText(EMPTY_MONTH_MESSAGE)).toBeVisible();
   });
 
   it('今日を示し、日程リンクに日付・時刻と一覧の条件を含める', async () => {
@@ -162,11 +182,11 @@ describe('CalendarView', () => {
         scheduleDate: '2026-12-07',
       }),
     ];
-    const fetcher = vi.fn<typeof fetch>(async (input) =>
-      input === AVAILABILITY_URL
-        ? availabilityResponse()
-        : calendarResponse(...sessions),
-    );
+    const fetcher = vi.fn<typeof fetch>(async (input) => {
+      if (input === AVAILABILITY_URL) return availabilityResponse();
+      if (input === CALENDAR_URL) return calendarResponse(...sessions);
+      return upcomingResponse();
+    });
     render(<CalendarView today={TODAY} fetcher={fetcher} />, {
       wrapper: createCalendarWrapper(
         `${DECEMBER_QUERY}&availability=true&group=adjusting`,
@@ -196,6 +216,116 @@ describe('CalendarView', () => {
     expect(table.queryByRole('button')).not.toBeInTheDocument();
   });
 
+  it('月の一覧に両方の組と最初の日付の行を表示し、詳細リンクに一覧の条件を引き継ぐ', async () => {
+    const late = makeSession({ gameSessionId: 'late', sessionName: '後の卓' });
+    const overnight = makeSession({
+      gameSessionId: 'overnight',
+      sessionName: '前月から続く卓',
+      sessionPhase: 'PREPARATION',
+      scheduleDate: null,
+      scheduleTimeBlocks: [
+        { startAt: '2026-11-30T13:00:00Z', endAt: '2026-11-30T17:00:00Z' },
+      ],
+    });
+    const unscheduled = createUpcomingSession({
+      sessionName: '日程調整中の卓',
+    });
+    const fetcher = vi.fn<typeof fetch>(async (input) =>
+      input === CALENDAR_URL
+        ? calendarResponse(late, overnight)
+        : upcomingResponse(unscheduled),
+    );
+    render(<CalendarView today={TODAY} fetcher={fetcher} />, {
+      wrapper: createCalendarWrapper(
+        `${DECEMBER_QUERY}&upcomingSort=created_desc`,
+      ),
+    });
+
+    const aside = getMonthSessions();
+    expect(
+      aside.getByRole('heading', { level: 2, name: MONTH_SESSIONS_LABEL }),
+    ).toBeVisible();
+    const scheduled = within(aside.getByRole('region', { name: '参加予定' }));
+    const adjusting = within(
+      aside.getByRole('region', { name: '日程調整・募集中' }),
+    );
+    expect(
+      scheduled.getByRole('heading', { level: 3, name: '参加予定' }),
+    ).toBeVisible();
+    expect(
+      adjusting.getByRole('heading', { level: 3, name: '日程調整・募集中' }),
+    ).toBeVisible();
+
+    const link = await scheduled.findByRole('link', {
+      name: overnight.sessionName,
+    });
+    expect(scheduled.getAllByRole('link')).toEqual([
+      link,
+      scheduled.getByRole('link', { name: late.sessionName }),
+    ]);
+    expect(link).toHaveAccessibleDescription(/12月1日（火）.*準備中/);
+    const adjustingLink = await adjusting.findByRole('link', {
+      name: unscheduled.sessionName,
+    });
+    for (const [row, id] of [
+      [link, overnight.gameSessionId],
+      [adjustingLink, unscheduled.gameSessionId],
+    ] as const) {
+      const url = new URL(row.getAttribute('href') ?? '', 'http://test.local');
+      expect(url.pathname).toBe(`/sessions/${id}`);
+      expect(url.searchParams.get('view')).toBe('calendar');
+      expect(url.searchParams.get('month')).toBe('2026-12');
+      expect(url.searchParams.get('upcomingSort')).toBe('created_desc');
+    }
+    expect(fetcher).toHaveBeenCalledWith(
+      buildUpcomingListUrl('created_desc', 'unscheduled', 0),
+      expect.anything(),
+    );
+  });
+
+  it.each([
+    { group: 'scheduled', title: '参加予定', hiddenTitle: '日程調整・募集中' },
+    { group: 'adjusting', title: '日程調整・募集中', hiddenTitle: '参加予定' },
+    { group: 'recruiting', title: '日程調整・募集中', hiddenTitle: '参加予定' },
+  ] as const)('group=$group は月の一覧の組だけを切り替える', async ({
+    group,
+    title,
+    hiddenTitle,
+  }) => {
+    const fetcher = vi.fn<typeof fetch>(async (input) =>
+      input === CALENDAR_URL
+        ? calendarResponse(makeSession())
+        : upcomingResponse(),
+    );
+    render(<CalendarView today={TODAY} fetcher={fetcher} />, {
+      wrapper: createCalendarWrapper(`${DECEMBER_QUERY}&group=${group}`),
+    });
+
+    const aside = getMonthSessions();
+    expect(aside.getByRole('region', { name: title })).toBeVisible();
+    expect(
+      aside.queryByRole('region', { name: hiddenTitle }),
+    ).not.toBeInTheDocument();
+    const table = within(screen.getByRole('table', { name: DECEMBER }));
+    expect(
+      await table.findByRole('link', { name: /廃線ラストトレイン卓/ }),
+    ).toBeVisible();
+    if (group === 'scheduled') {
+      expect(fetcher).toHaveBeenCalledExactlyOnceWith(
+        CALENDAR_URL,
+        expect.anything(),
+      );
+    } else {
+      expect(
+        await aside.findByText('該当するセッションはありません'),
+      ).toBeVisible();
+      expect(fetcher).toHaveBeenCalledWith(
+        buildUpcomingListUrl('date_asc', group, 0),
+        expect.anything(),
+      );
+    }
+  });
+
   it('集中した日程をすべて表示し、前後の月のマスには数字だけを表示する', async () => {
     const sessions = Array.from({ length: 6 }, (_, index) =>
       makeSession({
@@ -219,7 +349,7 @@ describe('CalendarView', () => {
       ),
     );
     render(<CalendarView today={TODAY} fetcher={fetcher} />, {
-      wrapper: createCalendarWrapper(DECEMBER_QUERY),
+      wrapper: createCalendarWrapper(SCHEDULED_QUERY),
     });
 
     const table = within(screen.getByRole('table', { name: DECEMBER }));
@@ -253,7 +383,7 @@ describe('CalendarView', () => {
     render(<CalendarView today={TODAY} fetcher={fetcher} />, {
       wrapper: createQueryTestWrapper({
         queryClient: createTestQueryClient(),
-        searchParams: DECEMBER_QUERY,
+        searchParams: SCHEDULED_QUERY,
         onUrlUpdate,
       }),
     });
@@ -302,15 +432,16 @@ describe('CalendarView', () => {
         : calendarResponse(makeSession()),
     );
     render(<CalendarView today={TODAY} fetcher={fetcher} />, {
-      wrapper: createCalendarWrapper(`${DECEMBER_QUERY}&availability=true`),
+      wrapper: createCalendarWrapper(`${SCHEDULED_QUERY}&availability=true`),
     });
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent(
       '出したスケジュールを取得できませんでした。',
     );
+    const table = within(screen.getByRole('table', { name: DECEMBER }));
     expect(
-      await screen.findByRole('link', { name: /廃線ラストトレイン卓/ }),
+      await table.findByRole('link', { name: /廃線ラストトレイン卓/ }),
     ).toBeVisible();
     const toggle = screen.getByRole('switch', { name: OVERLAY_LABEL });
     expect(toggle).toBeChecked();
@@ -325,12 +456,16 @@ describe('CalendarView', () => {
     expect(toggle).toBeChecked();
   });
 
-  it('一覧が非表示の間はどちらも取得せず、一覧が見えると取得する', async () => {
-    const fetcher = vi.fn<typeof fetch>(async (input) =>
-      input === AVAILABILITY_URL
-        ? availabilityResponse(makeAvailabilityBlock('調整中の卓'))
-        : calendarResponse(makeSession()),
-    );
+  it('一覧が非表示の間は取得せず、一覧が見えると日程・重ねるスケジュール・調整中の卓を取得する', async () => {
+    const fetcher = vi.fn<typeof fetch>(async (input) => {
+      if (input === AVAILABILITY_URL) {
+        return availabilityResponse(makeAvailabilityBlock('調整中の卓'));
+      }
+      if (input === CALENDAR_URL) return calendarResponse(makeSession());
+      return upcomingResponse(
+        createUpcomingSession({ sessionName: '日程未定の卓' }),
+      );
+    });
     const view = (isListVisible: boolean) => (
       <TwoPaneStateContext.Provider
         value={{ isDetailOpen: true, isListVisible, openedInApp: false }}
@@ -345,13 +480,17 @@ describe('CalendarView', () => {
 
     rerender(view(true));
 
+    const table = within(screen.getByRole('table', { name: DECEMBER }));
     expect(
-      await screen.findByRole('link', { name: /廃線ラストトレイン卓/ }),
+      await table.findByRole('link', { name: /廃線ラストトレイン卓/ }),
     ).toBeVisible();
     expect(
       await screen.findByText('出したスケジュール（調整中の卓）'),
     ).toBeVisible();
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(
+      await getMonthSessions().findByRole('link', { name: '日程未定の卓' }),
+    ).toBeVisible();
+    expect(fetcher).toHaveBeenCalledTimes(3);
     expect(fetcher).toHaveBeenCalledWith(CALENDAR_URL, expect.anything());
     expect(fetcher).toHaveBeenCalledWith(AVAILABILITY_URL, expect.anything());
   });
@@ -368,7 +507,7 @@ describe('CalendarView', () => {
       </TwoPaneStateContext.Provider>
     );
     const { rerender } = render(view(false), {
-      wrapper: createCalendarWrapper(`${DECEMBER_QUERY}&day=${TODAY}`),
+      wrapper: createCalendarWrapper(`${SCHEDULED_QUERY}&day=${TODAY}`),
     });
     const table = within(screen.getByRole('table', { name: DECEMBER }));
     const cell = table.getByRole('cell', { name: '5' });
@@ -381,7 +520,9 @@ describe('CalendarView', () => {
     expect(cell).toHaveAttribute('data-highlighted', 'true');
     expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
     expect(
-      await screen.findByText('この月に日程が決まったセッションはありません'),
+      await within(screen.getByRole('region', { name: DECEMBER })).findByText(
+        EMPTY_MONTH_MESSAGE,
+      ),
     ).toBeVisible();
   });
 
@@ -415,18 +556,29 @@ describe('CalendarView', () => {
       {
         wrapper: createQueryTestWrapper({
           queryClient: createTestQueryClient(),
-          searchParams: '?view=calendar&month=2026-11',
+          searchParams: '?view=calendar&month=2026-11&group=scheduled',
           onUrlUpdate,
         }),
       },
     );
-    expect(await screen.findByRole('link', { name: /旧予定/ })).toBeVisible();
+    const novemberTable = within(
+      screen.getByRole('table', { name: '2026年11月' }),
+    );
+    expect(
+      await novemberTable.findByRole('link', { name: /旧予定/ }),
+    ).toBeVisible();
+    const aside = getMonthSessions();
+    expect(aside.getByRole('link', { name: '旧予定' })).toBeVisible();
 
     fireEvent.click(screen.getByRole('button', { name: '次の月' }));
 
     await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
     const table = screen.getByRole('table', { name: DECEMBER });
     expect(within(table).queryByRole('link')).not.toBeInTheDocument();
+    expect(aside.queryByRole('link')).not.toBeInTheDocument();
+    expect(
+      aside.getByRole('status', { name: 'セッションを読み込み中' }),
+    ).toBeVisible();
     expect(table).toHaveAttribute('aria-busy', 'true');
     expect(
       screen.getByRole('status', { name: 'カレンダーを読み込み中' }),
@@ -440,7 +592,9 @@ describe('CalendarView', () => {
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('カレンダーを取得できませんでした。');
     fireEvent.click(within(alert).getByRole('button', { name: '再試行' }));
-    expect(await screen.findByRole('link', { name: /再取得/ })).toBeVisible();
+    expect(
+      await within(table).findByRole('link', { name: /再取得/ }),
+    ).toBeVisible();
     expect(table).not.toHaveAttribute('aria-busy', 'true');
 
     view.rerender(
@@ -448,7 +602,9 @@ describe('CalendarView', () => {
     );
     expect(within(table).queryByRole('link')).not.toBeInTheDocument();
     account.resolve(calendarResponse(makeSession({ sessionName: '新予定' })));
-    expect(await screen.findByRole('link', { name: /新予定/ })).toBeVisible();
+    expect(
+      await within(table).findByRole('link', { name: /新予定/ }),
+    ).toBeVisible();
   });
 
   it('中断を無視する古い応答が新しい閲覧者の予定を上書きしない', async () => {
@@ -461,7 +617,7 @@ describe('CalendarView', () => {
       );
     const view = render(
       <CalendarView today={TODAY} viewerId="one" fetcher={fetcher} />,
-      { wrapper: createCalendarWrapper(DECEMBER_QUERY) },
+      { wrapper: createCalendarWrapper(SCHEDULED_QUERY) },
     );
 
     view.rerender(
@@ -469,7 +625,8 @@ describe('CalendarView', () => {
     );
 
     expect(fetcher.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
-    expect(await screen.findByRole('link', { name: /新予定/ })).toBeVisible();
+    const table = within(screen.getByRole('table', { name: DECEMBER }));
+    expect(await table.findByRole('link', { name: /新予定/ })).toBeVisible();
     await act(async () =>
       oldRequest.resolve(
         calendarResponse(makeSession({ sessionName: '旧予定' })),
@@ -478,6 +635,6 @@ describe('CalendarView', () => {
     expect(
       screen.queryByRole('link', { name: /旧予定/ }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /新予定/ })).toBeVisible();
+    expect(table.getByRole('link', { name: /新予定/ })).toBeVisible();
   });
 });

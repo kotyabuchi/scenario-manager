@@ -135,6 +135,20 @@ type UpcomingSession = MySessionWithRole & {
   actionLabel: '詳細を見る' | '申請を確認' | 'スケジュールを提出' | '承認待ち';
 };
 
+/** コンパクト行とラベルの表示に必要なセッション情報。 */
+type SessionCompactRowSession = Pick<
+  UpcomingSession,
+  | 'gameSessionId'
+  | 'sessionName'
+  | 'sessionPhase'
+  | 'scheduleDate'
+  | 'scheduleTimeBlocks'
+  | 'myRole'
+  | 'isOrganizer'
+> &
+  Pick<CalendarSession, 'scenario'> &
+  Partial<Pick<UpcomingSession, 'actionLabel'>>;
+
 // 公開セッション（ネタバレ保護）
 type PublicSession = RecruitmentCardSession & {
   gameSessionId: string;
@@ -237,6 +251,7 @@ export type {
   MySessionWithRole,
   NextUpcomingSession,
   UpcomingSession,
+  SessionCompactRowSession,
   UpcomingSessionPage,
   PublicSession,
   TabType,

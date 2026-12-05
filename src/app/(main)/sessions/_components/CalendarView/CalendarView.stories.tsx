@@ -2,6 +2,7 @@ import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 
 import {
   createMySession,
+  createUpcomingSession,
   toCalendarSession,
 } from '../../__mocks__/sessionMocks';
 import { CalendarView } from './CalendarView';
@@ -10,6 +11,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import type {
   CalendarAvailabilityBlock,
   CalendarSession,
+  UpcomingSession,
 } from '../../interface';
 
 const STORY_MONTH = '2026-12';
@@ -52,11 +54,18 @@ const scheduledSessions = [
   ),
 ];
 
+const unscheduledSession = createUpcomingSession({
+  gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAW',
+  sessionName: '夜明けのない図書館 タイマン',
+  sessionPhase: 'PREPARATION',
+  myRole: 'PLAYER',
+});
+
 const availabilityBlocks: CalendarAvailabilityBlock[] = [
   2, 3, 4, 9, 10, 11, 16, 17, 18, 23, 24, 25,
 ].map((day) => ({
-  gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAW',
-  sessionName: '夜明けのない図書館 タイマン',
+  gameSessionId: unscheduledSession.gameSessionId,
+  sessionName: unscheduledSession.sessionName,
   startAt: `${STORY_MONTH}-${String(day).padStart(2, '0')}T20:00:00+09:00`,
   endAt: `${STORY_MONTH}-${String(day + 1).padStart(2, '0')}T00:00:00+09:00`,
 }));
@@ -64,10 +73,12 @@ const availabilityBlocks: CalendarAvailabilityBlock[] = [
 const createFetcher =
   ({
     sessions = scheduledSessions,
+    unscheduledSessions = [unscheduledSession],
     failure,
   }: {
     sessions?: CalendarSession[];
-    failure?: 'calendar' | 'availability';
+    unscheduledSessions?: UpcomingSession[];
+    failure?: 'calendar' | 'availability' | 'upcoming';
   } = {}): typeof fetch =>
   async (input) => {
     const { pathname, searchParams } = new URL(
@@ -85,6 +96,15 @@ const createFetcher =
       if (failure === 'availability')
         return new Response(null, { status: 500 });
       return Response.json({ blocks: isStoryMonth ? availabilityBlocks : [] });
+    }
+    if (pathname === '/api/sessions/upcoming') {
+      if (failure === 'upcoming') return new Response(null, { status: 500 });
+      const offset = Number(searchParams.get('offset'));
+      const limit = Number(searchParams.get('limit'));
+      return Response.json({
+        sessions: unscheduledSessions.slice(offset, offset + limit),
+        totalCount: unscheduledSessions.length,
+      });
     }
     return new Response(null, { status: 404 });
   };
@@ -169,7 +189,7 @@ export const Overnight: Story = {
 
 export const Empty: Story = {
   name: '空',
-  args: { fetcher: createFetcher({ sessions: [] }) },
+  args: { fetcher: createFetcher({ sessions: [], unscheduledSessions: [] }) },
 };
 
 export const Loading: Story = {
@@ -186,4 +206,27 @@ export const AvailabilityFailed: Story = {
   name: '出したスケジュールの取得失敗',
   args: { fetcher: createFetcher({ failure: 'availability' }) },
   parameters: { showAvailability: true },
+};
+
+export const ManyUnscheduled: Story = {
+  name: '日程調整・募集中が多い',
+  args: {
+    fetcher: createFetcher({
+      unscheduledSessions: Array.from({ length: 24 }, (_, index) =>
+        createUpcomingSession({
+          gameSessionId: `01ARZ3NDEKTSV4RRFFQ69G4F${String(index).padStart(2, '0')}`,
+          sessionName: `夜明けのない図書館 第${index + 1}卓`,
+          sessionPhase: 'PREPARATION',
+          actionLabel: 'スケジュールを提出',
+          myRole: 'PLAYER',
+          hasAvailabilitySubmission: false,
+        }),
+      ),
+    }),
+  },
+};
+
+export const UnscheduledFailed: Story = {
+  name: '日程調整・募集中の取得失敗',
+  args: { fetcher: createFetcher({ failure: 'upcoming' }) },
 };

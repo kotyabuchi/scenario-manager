@@ -11,7 +11,11 @@ import {
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createMySession } from '../../__mocks__/sessionMocks';
+import {
+  createMySession,
+  createUpcomingSession,
+  toCalendarSession,
+} from '../../__mocks__/sessionMocks';
 import {
   buildUpcomingListUrl,
   upcomingListQueryOptions,
@@ -81,6 +85,43 @@ describe('UpcomingTab', () => {
     expect(urls).toContain(
       buildUpcomingListUrl('created_desc', 'unscheduled', 0),
     );
+  });
+
+  it('カレンダー表示では月の一覧だけに日程調整中の卓を表示する', async () => {
+    const session = createUpcomingSession(unscheduledSession);
+    const fetcher = vi.fn<typeof fetch>(async (input) => {
+      const { pathname } = new URL(String(input), 'http://test.local');
+      if (pathname === '/api/sessions/calendar') {
+        return Response.json({
+          sessions: [toCalendarSession(scheduledSession)],
+        });
+      }
+      return Response.json({ sessions: [session], totalCount: 1 });
+    });
+
+    render(<UpcomingTab today={TODAY} viewerId="viewer" fetcher={fetcher} />, {
+      wrapper: createQueryTestWrapper({
+        queryClient: createTestQueryClient(),
+        searchParams: '?view=calendar',
+      }),
+    });
+
+    expect(screen.getByRole('table', { name: '2026年11月' })).toBeVisible();
+    const aside = screen.getByRole('complementary', {
+      name: 'この月のセッション',
+    });
+    const group = within(aside).getByRole('region', {
+      name: '日程調整・募集中',
+    });
+    const link = await within(group).findByRole('link', {
+      name: session.sessionName,
+    });
+    expect(screen.getAllByRole('region', { name: '日程調整・募集中' })).toEqual(
+      [group],
+    );
+    expect(screen.getAllByRole('link', { name: session.sessionName })).toEqual([
+      link,
+    ]);
   });
 
   it('最初の取得中は空状態を表示せず、0件と分かってから表示する', async () => {

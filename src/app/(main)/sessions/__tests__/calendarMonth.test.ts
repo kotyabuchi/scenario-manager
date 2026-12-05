@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   getCalendarAvailabilityEntries,
   getCalendarMarkedDates,
+  getCalendarMonthSessions,
   getCalendarSessionEntries,
   getCalendarWeeks,
 } from '../calendarMonth';
@@ -231,6 +232,40 @@ describe('getCalendarSessionEntries', () => {
     expect(
       entries.get('2026-11-10')?.map(({ timeLabel }) => timeLabel),
     ).toEqual(['09:00', '10:00', '12:00', null]);
+  });
+});
+
+describe('getCalendarMonthSessions', () => {
+  it('前後の月を除いて、各セッションを当月の最初の日付順に並べる', () => {
+    const dateOnly = createCalendarSession('日付だけ', {
+      scheduleDate: '2026-11-10',
+    });
+    const multipleDates = createCalendarSession('複数の日程', {
+      scheduleTimeBlocks: [
+        { startAt: '2026-11-12T03:00:00Z', endAt: '2026-11-12T06:00:00Z' },
+        { startAt: '2026-11-05T03:00:00Z', endAt: '2026-11-05T06:00:00Z' },
+      ],
+    });
+    const crossesMonth = createCalendarSession('前月から続く日程', {
+      scheduleTimeBlocks: [
+        { startAt: '2026-10-31T13:00:00Z', endAt: '2026-10-31T17:00:00Z' },
+      ],
+    });
+    const sessions = [
+      dateOnly,
+      multipleDates,
+      createCalendarSession('前月のみ', { scheduleDate: '2026-10-31' }),
+      crossesMonth,
+      createCalendarSession('翌月のみ', { scheduleDate: '2026-12-01' }),
+      createCalendarSession('日程未定'),
+    ];
+    const entries = getCalendarSessionEntries(sessions, novemberRange);
+
+    expect(getCalendarMonthSessions(sessions, entries, '2026-11')).toEqual([
+      { session: crossesMonth, date: '2026-11-01' },
+      { session: multipleDates, date: '2026-11-05' },
+      { session: dateOnly, date: '2026-11-10' },
+    ]);
   });
 });
 

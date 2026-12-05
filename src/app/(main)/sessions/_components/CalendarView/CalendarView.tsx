@@ -2,11 +2,13 @@
 
 import { useId, useMemo } from 'react';
 import { CaretLeft, CaretRight } from '@phosphor-icons/react/ssr';
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useQueryStates } from 'nuqs';
+import { isNil } from 'ramda';
 
 import {
   getCalendarAvailabilityEntries,
+  getCalendarMonthSessions,
   getCalendarSessionEntries,
   getCalendarWeeks,
 } from '../../calendarMonth';
@@ -18,13 +20,16 @@ import {
 import {
   calendarAvailabilityQueryOptions,
   calendarQueryOptions,
+  upcomingListQueryOptions,
 } from '../../listQueries';
 import { toListQuery } from '../../routeState';
 import {
   serializeUpcomingSearchParams,
   upcomingSearchParamsParsers,
 } from '../../searchParams';
+import { getUpcomingGroupVisibility } from '../../upcomingGroups';
 import { CalendarLegend } from './CalendarLegend';
+import { CalendarMonthSessions } from './CalendarMonthSessions';
 import { CalendarMonthTable } from './CalendarMonthTable';
 import * as styles from './styles';
 
@@ -41,7 +46,7 @@ type CalendarViewProps = {
   today: string;
 };
 
-/** URL と月ごとの問い合わせを月間表につなぐ。 */
+/** URL と問い合わせを月間表とセッション一覧につなぐ。 */
 export const CalendarView = ({
   fetcher,
   viewerId = null,
@@ -54,7 +59,8 @@ export const CalendarView = ({
     scroll: false,
     shallow: true,
   });
-  const { availability, day } = params;
+  const { availability, day, group, upcomingSort } = params;
+  const { showScheduled, unscheduledGroup } = getUpcomingGroupVisibility(group);
   const { year, month } = parseCalendarMonth(params.month) ?? {
     year: Number(today.slice(0, 4)),
     month: Number(today.slice(5, 7)),
@@ -77,6 +83,15 @@ export const CalendarView = ({
     ...calendarAvailabilityQueryOptions(viewerId, year, month, fetcher),
     enabled: isListVisible && availability,
   });
+  const unscheduled = useInfiniteQuery({
+    ...upcomingListQueryOptions(
+      viewerId,
+      upcomingSort,
+      unscheduledGroup ?? 'unscheduled',
+      fetcher,
+    ),
+    enabled: isListVisible && !isNil(unscheduledGroup),
+  });
   // 月の移動中は、前の月と日付が重なるマスにも古いデータを入れない。
   const sessions = calendar.isPlaceholderData
     ? undefined
@@ -98,8 +113,9 @@ export const CalendarView = ({
     () => getCalendarAvailabilityEntries(blocks ?? [], range),
     [blocks, range],
   );
-  const hasSessions = [...sessionEntries.keys()].some((dateKey) =>
-    dateKey.startsWith(monthKey),
+  const monthSessions = useMemo(
+    () => getCalendarMonthSessions(sessions ?? [], sessionEntries, monthKey),
+    [sessions, sessionEntries, monthKey],
   );
   const availabilityTitles = new Map<string, string>();
   for (const [dateKey, entries] of availabilityEntries) {
@@ -124,111 +140,136 @@ export const CalendarView = ({
     availability &&
     overlay.isFetching &&
     (overlay.isPending || overlay.isPlaceholderData);
+  const isScheduledEmpty =
+    calendar.isSuccess &&
+    !calendar.isFetching &&
+    !calendar.isPlaceholderData &&
+    monthSessions.length === 0;
 
   return (
-    <section className={styles.calendar_section} aria-labelledby={headingId}>
-      <div className={styles.calendar_header}>
-        <h2 id={headingId} aria-live="polite" className={styles.calendar_title}>
-          {`${year}年${month}月`}
-        </h2>
-        <div className={styles.calendar_switch}>
-          <LabeledSwitch
-            label="出したスケジュールを重ねる"
-            description="日程を調整中の卓に出した空き時間"
-            checked={availability}
-            onCheckedChange={({ checked }) =>
-              void setParams({ availability: checked })
-            }
-          />
+    <div className={styles.calendar_layout}>
+      <section className={styles.calendar_section} aria-labelledby={headingId}>
+        <div className={styles.calendar_header}>
+          <h2
+            id={headingId}
+            aria-live="polite"
+            className={styles.calendar_title}
+          >
+            {`${year}年${month}月`}
+          </h2>
+          <div className={styles.calendar_switch}>
+            <LabeledSwitch
+              label="出したスケジュールを重ねる"
+              description="日程を調整中の卓に出した空き時間"
+              checked={availability}
+              onCheckedChange={({ checked }) =>
+                void setParams({ availability: checked })
+              }
+            />
+          </div>
+          <hr className={styles.calendar_divider} />
+          <IconButton
+            type="button"
+            variant="subtle"
+            status="secondary"
+            size="sm"
+            aria-label="前の月"
+            aria-disabled={!canGoBack}
+            onClick={canGoBack ? () => handleMonthChange(-1) : undefined}
+          >
+            <CaretLeft aria-hidden="true" />
+          </IconButton>
+          <IconButton
+            type="button"
+            variant="subtle"
+            status="secondary"
+            size="sm"
+            aria-label="次の月"
+            aria-disabled={!canGoForward}
+            onClick={canGoForward ? () => handleMonthChange(1) : undefined}
+          >
+            <CaretRight aria-hidden="true" />
+          </IconButton>
         </div>
-        <hr className={styles.calendar_divider} />
-        <IconButton
-          type="button"
-          variant="subtle"
-          status="secondary"
-          size="sm"
-          aria-label="前の月"
-          aria-disabled={!canGoBack}
-          onClick={canGoBack ? () => handleMonthChange(-1) : undefined}
-        >
-          <CaretLeft aria-hidden="true" />
-        </IconButton>
-        <IconButton
-          type="button"
-          variant="subtle"
-          status="secondary"
-          size="sm"
-          aria-label="次の月"
-          aria-disabled={!canGoForward}
-          onClick={canGoForward ? () => handleMonthChange(1) : undefined}
-        >
-          <CaretRight aria-hidden="true" />
-        </IconButton>
-      </div>
-      <CalendarLegend
-        isAvailabilityShown={availability}
-        availabilityTitles={[...availabilityTitles.values()]}
-      />
-      {calendar.isError && !calendar.isFetching ? (
-        <p role="alert" className={styles.calendar_message}>
-          カレンダーを取得できませんでした。
-          <Button
-            type="button"
-            variant="ghost"
-            status="secondary"
-            size="sm"
-            onClick={() => void calendar.refetch({ cancelRefetch: false })}
-          >
-            再試行
-          </Button>
-        </p>
-      ) : null}
-      {availability && overlay.isError && !overlay.isFetching ? (
-        <p role="alert" className={styles.calendar_message}>
-          出したスケジュールを取得できませんでした。
-          <Button
-            type="button"
-            variant="ghost"
-            status="secondary"
-            size="sm"
-            onClick={() => void overlay.refetch({ cancelRefetch: false })}
-          >
-            再試行
-          </Button>
-        </p>
-      ) : null}
-      {calendar.isSuccess &&
-      !calendar.isFetching &&
-      !calendar.isPlaceholderData &&
-      !hasSessions ? (
-        <p className={styles.calendar_message}>
-          この月に日程が決まったセッションはありません
-        </p>
-      ) : null}
-      {availability &&
-      overlay.isSuccess &&
-      !overlay.isFetching &&
-      !overlay.isPlaceholderData &&
-      availabilityTitles.size === 0 ? (
-        <p className={styles.calendar_message}>
-          この月に出したスケジュールはありません
-        </p>
-      ) : null}
-      {isCalendarLoading ? (
-        <SkeletonStatus label="カレンダーを読み込み中" />
-      ) : null}
-      {isOverlayLoading ? (
-        <SkeletonStatus label="出したスケジュールを読み込み中" />
-      ) : null}
-      <CalendarMonthTable
-        headingId={headingId}
-        weeks={weeks}
-        sessionEntries={sessionEntries}
-        availabilityEntries={availabilityEntries}
+        <CalendarLegend
+          isAvailabilityShown={availability}
+          availabilityTitles={[...availabilityTitles.values()]}
+        />
+        {calendar.isError && !calendar.isFetching ? (
+          <p role="alert" className={styles.calendar_message}>
+            カレンダーを取得できませんでした。
+            <Button
+              type="button"
+              variant="ghost"
+              status="secondary"
+              size="sm"
+              onClick={() => void calendar.refetch({ cancelRefetch: false })}
+            >
+              再試行
+            </Button>
+          </p>
+        ) : null}
+        {availability && overlay.isError && !overlay.isFetching ? (
+          <p role="alert" className={styles.calendar_message}>
+            出したスケジュールを取得できませんでした。
+            <Button
+              type="button"
+              variant="ghost"
+              status="secondary"
+              size="sm"
+              onClick={() => void overlay.refetch({ cancelRefetch: false })}
+            >
+              再試行
+            </Button>
+          </p>
+        ) : null}
+        {isScheduledEmpty ? (
+          <p className={styles.calendar_message}>
+            この月に日程が決まったセッションはありません
+          </p>
+        ) : null}
+        {availability &&
+        overlay.isSuccess &&
+        !overlay.isFetching &&
+        !overlay.isPlaceholderData &&
+        availabilityTitles.size === 0 ? (
+          <p className={styles.calendar_message}>
+            この月に出したスケジュールはありません
+          </p>
+        ) : null}
+        {isCalendarLoading ? (
+          <SkeletonStatus label="カレンダーを読み込み中" />
+        ) : null}
+        {isOverlayLoading ? (
+          <SkeletonStatus label="出したスケジュールを読み込み中" />
+        ) : null}
+        <CalendarMonthTable
+          headingId={headingId}
+          weeks={weeks}
+          sessionEntries={sessionEntries}
+          availabilityEntries={availabilityEntries}
+          listQuery={listQuery}
+          highlightedDate={isListVisible ? day : null}
+          isBusy={isCalendarLoading || isOverlayLoading}
+        />
+      </section>
+      <CalendarMonthSessions
         listQuery={listQuery}
-        highlightedDate={isListVisible ? day : null}
-        isBusy={isCalendarLoading || isOverlayLoading}
+        scheduled={
+          showScheduled
+            ? {
+                rows: monthSessions,
+                isLoading: isCalendarLoading,
+                isEmpty: isScheduledEmpty,
+              }
+            : undefined
+        }
+        unscheduled={
+          isNil(unscheduledGroup)
+            ? undefined
+            : { group: unscheduledGroup, query: unscheduled }
+        }
       />
-    </section>
+    </div>
   );
 };

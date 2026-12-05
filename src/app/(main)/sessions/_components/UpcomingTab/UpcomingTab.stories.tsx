@@ -22,8 +22,8 @@ const meta = {
   title: 'Pages/Sessions/一覧/Components/UpcomingTab',
   component: UpcomingTab,
   decorators: [
-    (Story) => (
-      <NuqsTestingAdapter hasMemory>
+    (Story, { parameters }) => (
+      <NuqsTestingAdapter hasMemory searchParams={parameters.listQuery ?? ''}>
         <Story />
       </NuqsTestingAdapter>
     ),
@@ -53,6 +53,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default: Story = { name: '既定' };
+export const Calendar: Story = {
+  name: 'カレンダー表示',
+  parameters: { listQuery: '?view=calendar&month=2026-11' },
+  globals: { viewport: { value: 'desktop1920', isRotated: false } },
+};
 export const Empty: Story = {
   name: '空',
   args: { fetcher: async () => Response.json(empty) },

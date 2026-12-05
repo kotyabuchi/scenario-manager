@@ -18,11 +18,12 @@ import { toSessionSchedule } from '@/lib/sessionSchedule';
 
 import type { Route } from 'next';
 import type { Ref } from 'react';
-import type { UpcomingSession } from '../../interface';
+import type { SessionCompactRowSession } from '../../interface';
 
 type SessionCompactRowProps = {
-  session: UpcomingSession;
+  session: SessionCompactRowSession;
   listQuery: string;
+  date?: string;
   isSelected?: boolean;
   ref?: Ref<HTMLAnchorElement>;
 };
@@ -32,11 +33,15 @@ const compactActionLabels = {
   申請を確認: '申請を確認',
   スケジュールを提出: 'スケジュール未提出',
   承認待ち: '申請中',
-} satisfies Record<UpcomingSession['actionLabel'], string | null>;
+} satisfies Record<
+  NonNullable<SessionCompactRowSession['actionLabel']>,
+  string | null
+>;
 
 export const SessionCompactRow = ({
   session,
   listQuery,
+  date,
   isSelected = false,
   ref,
 }: SessionCompactRowProps) => {
@@ -48,12 +53,16 @@ export const SessionCompactRow = ({
     session.scheduleTimeBlocks,
     session.scheduleDate,
   );
-  const status = isNil(schedule)
-    ? (compactActionLabels[session.actionLabel] ??
-      SessionPhases[session.sessionPhase].label)
-    : schedule.startTime
-      ? `${schedule.startTime}〜`
-      : '';
+  const phaseLabel = SessionPhases[session.sessionPhase].label;
+  const { actionLabel } = session;
+  let status: string = phaseLabel;
+  if (!isNil(actionLabel)) {
+    status = isNil(schedule)
+      ? (compactActionLabels[actionLabel] ?? phaseLabel)
+      : schedule.startTime
+        ? `${schedule.startTime}〜`
+        : '';
+  }
   const roles = getSessionCardRoles(session);
   const systemName = session.scenario?.system?.name || 'システム未設定';
   const hasDetails = Boolean(status) || roles.length > 0;
@@ -75,7 +84,7 @@ export const SessionCompactRow = ({
         leading={
           <DateBlock
             id={dateId}
-            date={schedule?.date}
+            date={date ?? schedule?.date}
             size="small"
             isHighlighted={isSelected}
           />

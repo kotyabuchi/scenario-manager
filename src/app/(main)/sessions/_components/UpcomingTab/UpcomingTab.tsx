@@ -120,26 +120,30 @@ export const UpcomingTab = ({
             today={today}
             {...(fetcher ? { fetcher } : {})}
           />
-        ) : showScheduled ? (
-          <UpcomingSessionGroup
-            group="scheduled"
-            viewerId={viewerId}
-            sort={upcomingSort}
-            fetcher={fetcher}
-            listQuery={listQuery}
-            nextSession={nextSession}
-          />
-        ) : null}
-        {isNil(unscheduledGroup) ? null : (
-          <UpcomingSessionGroup
-            key={unscheduledGroup}
-            group={unscheduledGroup}
-            viewerId={viewerId}
-            sort={upcomingSort}
-            fetcher={fetcher}
-            listQuery={listQuery}
-            nextSession={nextSession}
-          />
+        ) : (
+          <>
+            {showScheduled ? (
+              <UpcomingSessionGroup
+                group="scheduled"
+                viewerId={viewerId}
+                sort={upcomingSort}
+                fetcher={fetcher}
+                listQuery={listQuery}
+                nextSession={nextSession}
+              />
+            ) : null}
+            {isNil(unscheduledGroup) ? null : (
+              <UpcomingSessionGroup
+                key={unscheduledGroup}
+                group={unscheduledGroup}
+                viewerId={viewerId}
+                sort={upcomingSort}
+                fetcher={fetcher}
+                listQuery={listQuery}
+                nextSession={nextSession}
+              />
+            )}
+          </>
         )}
       </div>
     </SessionPagePanel>
