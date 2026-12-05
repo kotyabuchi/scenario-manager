@@ -168,9 +168,11 @@ export const headingRow = cva({
   variants: {
     layout: {
       filter: {},
-      list: {},
+      // 見出しの箱は字面の高さに切り詰めるので、行の高さは並べる操作の高さで決める。
+      // 操作の有無で行の高さ（＝下の中身の位置）が画面ごとに変わらないようにする。
+      list: { minH: 'control.md' },
       // 列が狭いときは見出しを折らず、「絞り込み」を次の行に回す
-      compact: { gap: '2' },
+      compact: { gap: '2', minH: 'control.sm' },
       detail: {},
     },
   },
