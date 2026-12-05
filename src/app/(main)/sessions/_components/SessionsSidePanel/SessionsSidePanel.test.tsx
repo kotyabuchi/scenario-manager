@@ -98,12 +98,15 @@ describe('SessionsSidePanel', () => {
     expect(screen.getByRole('radio', { name: /^すべて/ })).toBeChecked();
   });
 
-  it('開催日と月送りを表示し、日付から一覧のカレンダー表示へ移れる', async () => {
+  it.each([
+    'adjusting',
+    'recruiting',
+  ])('group=%s を引き継いで日付から一覧のカレンダー表示へ移れる', async (group) => {
     const user = userEvent.setup();
     const onPreviousMonth = vi.fn();
     const onNextMonth = vi.fn();
     render(
-      <NuqsTestingAdapter hasMemory searchParams="?group=adjusting">
+      <NuqsTestingAdapter hasMemory searchParams={`?group=${group}`}>
         <SessionsSidePanel
           {...panelProps}
           onPreviousMonth={onPreviousMonth}
@@ -123,7 +126,7 @@ describe('SessionsSidePanel', () => {
     expect(url.searchParams.get('view')).toBe('calendar');
     expect(url.searchParams.get('month')).toBe('2026-11');
     expect(url.searchParams.get('day')).toBe('2026-11-08');
-    expect(url.searchParams.get('group')).toBe('scheduled');
+    expect(url.searchParams.get('group')).toBe(group);
 
     await user.click(calendar.getByRole('button', { name: '前の月' }));
     await user.click(calendar.getByRole('button', { name: '次の月' }));

@@ -304,6 +304,7 @@ test('一覧の取得失敗を全画面で確認できる', async ({ page }) => 
 });
 
 test('カレンダー切り替えもStoryのモックで完結する', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
   const apiRequests: string[] = [];
   page.on('request', (request) => {
     if (request.url().includes('/api/sessions/'))
@@ -311,13 +312,24 @@ test('カレンダー切り替えもStoryのモックで完結する', async ({ 
   });
   await openPageStory(page, 'pages-sessions-一覧--default');
   await page.getByRole('radio', { name: 'カレンダー表示' }).click();
-  await expect(page.getByRole('button', { name: '次月' })).toBeVisible();
+  const calendar = page.getByRole('region', {
+    name: '2026年11月',
+    exact: true,
+  });
+  await expect(calendar.getByRole('button', { name: '次の月' })).toBeVisible();
+  const table = calendar.getByRole('table', { name: '2026年11月' });
   await expect(
-    page.getByRole('region', { name: 'カレンダー', exact: true }),
-  ).not.toHaveAttribute('aria-busy');
-  await expect(page.getByText('カレンダーを取得できませんでした')).toHaveCount(
-    0,
-  );
+    table.getByRole('link', { name: /11月1日.*20:00/ }),
+  ).toBeVisible();
+
+  const overlaySwitch = calendar.getByRole('switch', {
+    name: '出したスケジュールを重ねる',
+  });
+  await overlaySwitch.press('Space');
+  await expect(overlaySwitch).toBeChecked();
+  await expect(
+    table.getByText('忘れられた図書館 22:00〜24:00', { exact: false }),
+  ).toBeVisible();
   expect(apiRequests).toEqual([]);
 });
 

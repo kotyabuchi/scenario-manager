@@ -150,6 +150,9 @@ const meta = {
       <SessionBrowseStoryFrame
         basePath="/sessions"
         user={context.parameters.isGuest === true ? null : pageStoryUser}
+        searchParams={new URLSearchParams(
+          context.parameters.nextjs?.navigation?.searchParams,
+        ).toString()}
         list={
           context.parameters.isGuest === true ? (
             <LoginPrompt message="参加予定を確認するにはログインが必要です" />
@@ -221,6 +224,9 @@ export const Empty: Story = {
       if (pathname === '/api/sessions/calendar') {
         return Response.json({ sessions: [] });
       }
+      if (pathname === '/api/sessions/calendar/availability') {
+        return Response.json({ blocks: [] });
+      }
       if (searchParams.get('mode') === 'next') return Response.json(null);
       return Response.json({ sessions: [], totalCount: 0, recruitingCount: 0 });
     },
@@ -271,5 +277,96 @@ export const MobileFailed: Story = {
 export const MobileGuest: Story = {
   name: '未ログイン（スマホ）',
   ...Guest,
+  globals: mobile,
+};
+
+const calendarSearchParams = { view: 'calendar' };
+const calendarParameters = {
+  nextjs: { navigation: { searchParams: calendarSearchParams } },
+};
+
+export const Calendar: Story = {
+  name: 'カレンダー表示',
+  parameters: calendarParameters,
+};
+
+export const MobileCalendar: Story = {
+  ...Calendar,
+  name: 'カレンダー表示（スマホ）',
+  globals: mobile,
+};
+
+export const CalendarWithAvailability: Story = {
+  name: '出したスケジュールを重ねた状態',
+  parameters: {
+    nextjs: {
+      navigation: {
+        searchParams: { ...calendarSearchParams, availability: 'true' },
+      },
+    },
+  },
+};
+
+export const MobileCalendarWithAvailability: Story = {
+  ...CalendarWithAvailability,
+  name: '出したスケジュールを重ねた状態（スマホ）',
+  globals: mobile,
+};
+
+export const CalendarEmpty: Story = {
+  ...Empty,
+  name: 'カレンダーが空',
+  parameters: calendarParameters,
+};
+
+export const MobileCalendarEmpty: Story = {
+  ...CalendarEmpty,
+  name: 'カレンダーが空（スマホ）',
+  globals: mobile,
+};
+
+export const CalendarLoading: Story = {
+  name: 'カレンダーの読み込み中',
+  parameters: calendarParameters,
+  args: {
+    fetcher: (input) => {
+      const { pathname } = new URL(String(input), 'http://storybook.local');
+      return pathname === '/api/sessions/calendar'
+        ? new Promise<Response>(() => {})
+        : meta.args.fetcher(input);
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const calendar = within(
+      within(canvasElement).getByRole('region', { name: '2026年11月' }),
+    );
+    await expect(
+      calendar.getByRole('status', { name: 'カレンダーを読み込み中' }),
+    ).toBeVisible();
+  },
+};
+
+export const MobileCalendarLoading: Story = {
+  ...CalendarLoading,
+  name: 'カレンダーの読み込み中（スマホ）',
+  globals: mobile,
+};
+
+export const CalendarFailed: Story = {
+  name: 'カレンダーの取得失敗',
+  parameters: calendarParameters,
+  args: {
+    fetcher: async (input) => {
+      const { pathname } = new URL(String(input), 'http://storybook.local');
+      return pathname === '/api/sessions/calendar'
+        ? new Response(null, { status: 500 })
+        : meta.args.fetcher(input);
+    },
+  },
+};
+
+export const MobileCalendarFailed: Story = {
+  ...CalendarFailed,
+  name: 'カレンダーの取得失敗（スマホ）',
   globals: mobile,
 };

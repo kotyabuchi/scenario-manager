@@ -28,6 +28,7 @@ import {
   upcomingSearchParamsParsers,
 } from '../../searchParams';
 import { getUpcomingGroupVisibility } from '../../upcomingGroups';
+import { CalendarAgenda } from './CalendarAgenda';
 import { CalendarLegend } from './CalendarLegend';
 import { CalendarMonthSessions } from './CalendarMonthSessions';
 import { CalendarMonthTable } from './CalendarMonthTable';
@@ -46,7 +47,12 @@ type CalendarViewProps = {
   today: string;
 };
 
-/** URL と問い合わせを月間表とセッション一覧につなぐ。 */
+const scrollToDay = (element: HTMLElement | null) => {
+  // CSS で非表示のマス・行にはレイアウト上のボックスがなく、スクロールしない。
+  element?.scrollIntoView?.({ block: 'nearest' });
+};
+
+/** URL と問い合わせをカレンダーとセッション一覧につなぐ。 */
 export const CalendarView = ({
   fetcher,
   viewerId = null,
@@ -145,6 +151,15 @@ export const CalendarView = ({
     !calendar.isFetching &&
     !calendar.isPlaceholderData &&
     monthSessions.length === 0;
+  const calendarDays = {
+    weeks,
+    sessionEntries,
+    availabilityEntries,
+    listQuery,
+    highlightedDate: isListVisible ? day : null,
+    scrollToDay,
+    isBusy: isCalendarLoading || isOverlayLoading,
+  };
 
   return (
     <div className={styles.calendar_layout}>
@@ -243,15 +258,8 @@ export const CalendarView = ({
         {isOverlayLoading ? (
           <SkeletonStatus label="出したスケジュールを読み込み中" />
         ) : null}
-        <CalendarMonthTable
-          headingId={headingId}
-          weeks={weeks}
-          sessionEntries={sessionEntries}
-          availabilityEntries={availabilityEntries}
-          listQuery={listQuery}
-          highlightedDate={isListVisible ? day : null}
-          isBusy={isCalendarLoading || isOverlayLoading}
-        />
+        <CalendarMonthTable headingId={headingId} {...calendarDays} />
+        <CalendarAgenda {...calendarDays} />
       </section>
       <CalendarMonthSessions
         listQuery={listQuery}

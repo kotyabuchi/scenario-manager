@@ -161,10 +161,6 @@ export const SessionsSidePanel = ({
             search: serializeUpcomingSearchParams({
               ...query,
               view: 'calendar',
-              group:
-                query.group === 'adjusting' || query.group === 'recruiting'
-                  ? 'scheduled'
-                  : query.group,
               month: day.slice(0, 7),
               day,
             }),

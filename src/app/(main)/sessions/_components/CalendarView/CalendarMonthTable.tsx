@@ -1,8 +1,7 @@
-import { useCallback } from 'react';
-
 import { CalendarDayCell } from './CalendarDayCell';
 import * as styles from './styles';
 
+import type { RefCallback } from 'react';
 import type {
   CalendarAvailabilityEntry,
   CalendarDay,
@@ -22,6 +21,7 @@ type CalendarMonthTableProps = {
   >;
   listQuery: ReturnType<typeof toListQuery>;
   highlightedDate: string | null;
+  scrollToDay: RefCallback<HTMLElement>;
   isBusy: boolean;
 };
 
@@ -32,12 +32,9 @@ export const CalendarMonthTable = ({
   availabilityEntries,
   listQuery,
   highlightedDate,
+  scrollToDay,
   isBusy,
 }: CalendarMonthTableProps) => {
-  const scrollToCell = useCallback((cell: HTMLTableCellElement | null) => {
-    cell?.scrollIntoView?.({ block: 'nearest' });
-  }, []);
-
   return (
     <table
       className={styles.monthTable_surface}
@@ -80,7 +77,7 @@ export const CalendarMonthTable = ({
                       : undefined
                   }
                   listQuery={listQuery}
-                  highlightedRef={isHighlighted ? scrollToCell : undefined}
+                  highlightedRef={isHighlighted ? scrollToDay : undefined}
                 />
               );
             })}

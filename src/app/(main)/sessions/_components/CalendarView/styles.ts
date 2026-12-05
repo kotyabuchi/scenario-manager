@@ -17,6 +17,8 @@ export const monthSessions_aside = css({
   minW: '0',
 });
 
+export const monthSessions_desktopOnly = css({ hideBelow: 'md' });
+
 export const calendar_section = css({
   display: 'flex',
   flexDirection: 'column',
@@ -62,6 +64,7 @@ export const calendar_message = css({
 });
 
 export const monthTable_surface = css({
+  hideBelow: 'md',
   w: 'full',
   tableLayout: 'fixed',
   borderCollapse: 'separate',
@@ -98,6 +101,7 @@ export const dayCell_surface = css({
   transitionProperty: 'colors',
   transitionDuration: 'fast',
   '&[data-has-entries]': { bg: 'bg.raised' },
+  '& > ul': { mt: '1' },
   '&[data-outside-month]': {
     bg: 'transparent',
     color: 'text.placeholder',
@@ -114,15 +118,41 @@ export const dayCell_number = css({
   fontWeight: 'semibold',
 });
 
-export const dayCell_entries = css({
+export const agenda_list = css({
+  hideFrom: 'md',
   display: 'flex',
   flexDirection: 'column',
-  gap: '1',
-  mt: '1',
+  gap: '1.5',
+  p: '2',
+  borderRadius: '3xl',
+  bg: 'bg.panel',
   listStyle: 'none',
 });
 
-const dayCell_chip = {
+export const agenda_day = css({
+  display: 'flex',
+  alignItems: 'start',
+  gap: '3',
+  p: '2',
+  borderWidth: 'hairline',
+  borderStyle: 'solid',
+  borderColor: 'transparent',
+  borderRadius: 'xl-plus',
+  bg: 'bg.raised',
+  '&[data-past]': { opacity: 'disabled' },
+  '&[data-highlighted]': { borderColor: 'border.primary' },
+});
+
+export const dayEntries_list = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '1',
+  flex: '1',
+  minW: '0',
+  listStyle: 'none',
+});
+
+const dayEntries_chip = {
   display: 'block',
   px: '1.5',
   borderRadius: 'md',
@@ -133,7 +163,7 @@ const dayCell_chip = {
   textOverflow: 'ellipsis',
 } as const;
 
-export const dayCell_session = css(dayCell_chip, {
+export const dayEntries_session = css(dayEntries_chip, {
   py: '0.5',
   bg: 'primary.default',
   color: 'primary.textOnPrimary',
@@ -144,7 +174,7 @@ export const dayCell_session = css(dayCell_chip, {
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
-export const dayCell_availability = css(dayCell_chip, {
+export const dayEntries_availability = css(dayEntries_chip, {
   // 枠線の分だけ上下の余白を減らし、塗りのチップと同じ高さにする
   py: '[calc(token(spacing.0.5) - token(borderWidths.soft))]',
   borderWidth: 'soft',

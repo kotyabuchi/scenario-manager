@@ -32,16 +32,19 @@ export const CalendarMonthSessions = ({
 }: CalendarMonthSessionsProps) => {
   const headingId = useId();
   const scheduledTitle = getUpcomingSectionTitle('scheduled');
+  const asideClassName = unscheduled
+    ? styles.monthSessions_aside
+    : `${styles.monthSessions_aside} ${styles.monthSessions_desktopOnly}`;
 
   return (
-    <aside aria-labelledby={headingId} className={styles.monthSessions_aside}>
+    <aside aria-labelledby={headingId} className={asideClassName}>
       <h2 id={headingId} className={styles.calendar_title}>
         この月のセッション
       </h2>
       {scheduled ? (
         <section
           aria-label={scheduledTitle}
-          className={compactStyles.compactGroup_section}
+          className={`${compactStyles.compactGroup_section} ${styles.monthSessions_desktopOnly}`}
         >
           <h3 className={compactStyles.compactGroup_heading}>
             {scheduledTitle}

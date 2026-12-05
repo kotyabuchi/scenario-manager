@@ -230,3 +230,65 @@ export const UnscheduledFailed: Story = {
   name: '日程調整・募集中の取得失敗',
   args: { fetcher: createFetcher({ failure: 'upcoming' }) },
 };
+
+const mobile = { viewport: { value: 'smartphone390', isRotated: false } };
+
+export const MobileDefault: Story = {
+  ...Default,
+  name: '既定（スマホ）',
+  globals: mobile,
+};
+
+export const MobileWithAvailability: Story = {
+  ...WithAvailability,
+  name: '出したスケジュールを重ねた状態（スマホ）',
+  globals: mobile,
+};
+
+export const MobileBusyDay: Story = {
+  ...BusyDay,
+  name: '件数が多い日（スマホ）',
+  globals: mobile,
+};
+
+export const MobileOvernight: Story = {
+  ...Overnight,
+  name: '日をまたぐ日程（スマホ）',
+  globals: mobile,
+};
+
+export const MobileEmpty: Story = {
+  ...Empty,
+  name: '空（スマホ）',
+  globals: mobile,
+};
+
+export const MobileLoading: Story = {
+  ...Loading,
+  name: '読み込み中（スマホ）',
+  globals: mobile,
+};
+
+export const MobileFailed: Story = {
+  ...Failed,
+  name: '取得失敗（スマホ）',
+  globals: mobile,
+};
+
+export const MobileAvailabilityFailed: Story = {
+  ...AvailabilityFailed,
+  name: '出したスケジュールの取得失敗（スマホ）',
+  globals: mobile,
+};
+
+export const MobileManyUnscheduled: Story = {
+  ...ManyUnscheduled,
+  name: '日程調整・募集中が多い（スマホ）',
+  globals: mobile,
+};
+
+export const MobileUnscheduledFailed: Story = {
+  ...UnscheduledFailed,
+  name: '日程調整・募集中の取得失敗（スマホ）',
+  globals: mobile,
+};

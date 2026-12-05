@@ -13,7 +13,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createUpcomingSession } from '../../__mocks__/sessionMocks';
-import { buildUpcomingListUrl } from '../../listQueries';
+import { buildUpcomingListUrl, sessionListKeys } from '../../listQueries';
 import { CalendarView } from '../CalendarView/CalendarView';
 
 import {
@@ -38,6 +38,7 @@ const CALENDAR_URL = '/api/sessions/calendar?year=2026&month=12';
 const AVAILABILITY_URL =
   '/api/sessions/calendar/availability?year=2026&month=12';
 const OVERLAY_LABEL = '出したスケジュールを重ねる';
+const AGENDA_LABEL = '日ごとの予定';
 const MONTH_SESSIONS_LABEL = 'この月のセッション';
 const EMPTY_MONTH_MESSAGE = 'この月に日程が決まったセッションはありません';
 
@@ -158,6 +159,9 @@ describe('CalendarView', () => {
       ),
     ).toBeVisible();
     expect(getMonthSessions().getByText(EMPTY_MONTH_MESSAGE)).toBeVisible();
+    expect(
+      screen.queryByRole('list', { name: AGENDA_LABEL }),
+    ).not.toBeInTheDocument();
   });
 
   it('今日を示し、日程リンクに日付・時刻と一覧の条件を含める', async () => {
@@ -214,6 +218,60 @@ describe('CalendarView', () => {
       await screen.findByText('この月に出したスケジュールはありません'),
     ).toBeVisible();
     expect(table.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('スマホの一覧は当月の日程と出したスケジュールがある日だけを日付順に並べる', async () => {
+    const fetcher = vi.fn<typeof fetch>(async (input) => {
+      if (input === AVAILABILITY_URL) {
+        return availabilityResponse({
+          ...makeAvailabilityBlock('調整中の卓'),
+          startAt: '2026-12-03T13:00:00Z',
+          endAt: '2026-12-03T17:00:00Z',
+        });
+      }
+      return calendarResponse(
+        makeSession({ scheduleDate: '2026-12-05T13:00:00' }),
+        makeSession({
+          gameSessionId: 'previous',
+          sessionName: '前月の日程',
+          scheduleDate: '2026-11-30',
+        }),
+      );
+    });
+    render(<CalendarView today={TODAY} fetcher={fetcher} />, {
+      wrapper: createCalendarWrapper(`${SCHEDULED_QUERY}&availability=true`),
+    });
+
+    const agenda = within(
+      await screen.findByRole('list', { name: AGENDA_LABEL }),
+    );
+    const linkName = '12月5日（土） 13:00 廃線ラストトレイン卓';
+    const link = await agenda.findByRole('link', { name: linkName });
+    expect(await agenda.findByText('調整中の卓 00:00〜02:00')).toBeVisible();
+    const dates = agenda.getAllByText(/12月[345]日（.+）/, {
+      selector: 'time span',
+    });
+    expect(dates.map((date) => date.textContent)).toEqual([
+      '12月3日（木）',
+      '12月4日（金）',
+      '12月5日（土）',
+    ]);
+    expect(agenda.getAllByRole('list')).toHaveLength(dates.length);
+    expect(agenda.getByText('調整中の卓 22:00〜24:00')).toHaveTextContent(
+      '出したスケジュール',
+    );
+    expect(agenda.getAllByRole('link')).toEqual([link]);
+    const table = within(screen.getByRole('table', { name: DECEMBER }));
+    const tableLink = table.getByRole('link', { name: linkName });
+    expect(link).toHaveAttribute('href', tableLink.getAttribute('href'));
+    expect(link).toHaveAttribute(
+      'data-list-return-source',
+      'calendar-agenda-2026-12-05-2026-12-05T13:00',
+    );
+    expect(tableLink).toHaveAttribute(
+      'data-list-return-source',
+      'calendar-table-2026-12-05-2026-12-05T13:00',
+    );
   });
 
   it('月の一覧に両方の組と最初の日付の行を表示し、詳細リンクに一覧の条件を引き継ぐ', async () => {
@@ -495,10 +553,16 @@ describe('CalendarView', () => {
     expect(fetcher).toHaveBeenCalledWith(AVAILABILITY_URL, expect.anything());
   });
 
-  it('day に対応する日を強調し、一覧が表示されたときにスクロールする', async () => {
+  it('day に対応するマスとスマホの行を強調し、一覧が表示されたときにスクロールする', () => {
+    const session = makeSession();
+    const queryClient = createTestQueryClient();
+    queryClient.setQueryData<CalendarData>(
+      sessionListKeys.calendar(null, 2026, 12),
+      { sessions: [session] },
+    );
     const fetcher = vi
       .fn<typeof fetch>()
-      .mockResolvedValueOnce(calendarResponse());
+      .mockResolvedValue(calendarResponse(session));
     const view = (isListVisible: boolean) => (
       <TwoPaneStateContext.Provider
         value={{ isDetailOpen: true, isListVisible, openedInApp: false }}
@@ -507,23 +571,33 @@ describe('CalendarView', () => {
       </TwoPaneStateContext.Provider>
     );
     const { rerender } = render(view(false), {
-      wrapper: createCalendarWrapper(`${SCHEDULED_QUERY}&day=${TODAY}`),
+      wrapper: createQueryTestWrapper({
+        queryClient,
+        searchParams: `${SCHEDULED_QUERY}&day=${TODAY}`,
+      }),
     });
     const table = within(screen.getByRole('table', { name: DECEMBER }));
-    const cell = table.getByRole('cell', { name: '5' });
-    const scrollIntoView = vi.fn();
-    cell.scrollIntoView = scrollIntoView;
+    const cell = table.getByRole('cell', { name: /廃線ラストトレイン卓/ });
+    const agenda = within(screen.getByRole('list', { name: AGENDA_LABEL }));
+    const row = agenda
+      .getByRole('link', { name: /廃線ラストトレイン卓/ })
+      .closest('ol > li');
+    if (!(row instanceof HTMLLIElement)) {
+      throw new Error('日ごとの一覧に選択日の行が見つかりません');
+    }
+    const scrollCell = vi.fn();
+    const scrollRow = vi.fn();
+    cell.scrollIntoView = scrollCell;
+    row.scrollIntoView = scrollRow;
     expect(cell).not.toHaveAttribute('data-highlighted');
+    expect(row).not.toHaveAttribute('data-highlighted');
 
     rerender(view(true));
 
     expect(cell).toHaveAttribute('data-highlighted', 'true');
-    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
-    expect(
-      await within(screen.getByRole('region', { name: DECEMBER })).findByText(
-        EMPTY_MONTH_MESSAGE,
-      ),
-    ).toBeVisible();
+    expect(row).toHaveAttribute('data-highlighted', 'true');
+    expect(scrollCell).toHaveBeenCalledExactlyOnceWith({ block: 'nearest' });
+    expect(scrollRow).toHaveBeenCalledExactlyOnceWith({ block: 'nearest' });
   });
 
   it('月変更とアカウント変更の間は旧結果を表示せず、日程の取得失敗後に再試行できる', async () => {
@@ -556,7 +630,8 @@ describe('CalendarView', () => {
       {
         wrapper: createQueryTestWrapper({
           queryClient: createTestQueryClient(),
-          searchParams: '?view=calendar&month=2026-11&group=scheduled',
+          searchParams:
+            '?view=calendar&month=2026-11&day=2026-11-30&group=scheduled',
           onUrlUpdate,
         }),
       },
@@ -586,6 +661,7 @@ describe('CalendarView', () => {
     await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledOnce());
     const update = onUrlUpdate.mock.lastCall?.[0];
     expect(update?.searchParams.get('month')).toBe('2026-12');
+    expect(update?.searchParams.has('day')).toBe(false);
     expect(update?.options.history).toBe('replace');
 
     month.reject(new Error('offline'));
