@@ -38,7 +38,7 @@ export const tagsInputList = css({
   alignItems: 'center',
   gap: '1.5',
   padding: '2',
-  bg: 'bg.input',
+  bg: 'bg.muted',
   borderRadius: 'md',
   position: 'relative',
 });

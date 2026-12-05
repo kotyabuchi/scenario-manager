@@ -21,7 +21,7 @@ export const pill = cva({
   },
   variants: {
     tone: {
-      gray: { bg: 'bg.neutral', color: 'text.neutral' },
+      gray: { bg: 'bg.muted', color: 'text.secondary' },
       green: { bg: 'success.subtle', color: 'text.success' },
       pink: { bg: 'invitation.subtle', color: 'invitation.text' },
       orange: { bg: 'warning.subtle', color: 'warning.text' },
@@ -33,7 +33,7 @@ export const pill = cva({
       // データ駆動の動的色（CSS変数で注入。Tag コンポーネントが使用）
       custom: {
         bg: '[var(--pill-bg, token(colors.bg.muted))]',
-        color: '[var(--pill-text, token(colors.text.neutral))]',
+        color: '[var(--pill-text, token(colors.text.secondary))]',
       },
     },
     size: {

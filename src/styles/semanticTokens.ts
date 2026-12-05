@@ -16,7 +16,7 @@ export const semanticTokens = {
       panel: { value: '{colors.whiteA.45}' },
       // メイン領域の外枠を構成する明るい面
       frame: { value: '{colors.mist.25}' },
-      // 手前に浮く白い面
+      // 手前に浮く白い面（メニュー・ポップオーバー・チェックやつまみの白い地）
       raised: { value: '{colors.white}' },
       // 白より一段沈んだ面（補助ボタン・情報タイル・field 型入力欄の地・読み取り専用の欄・一覧項目のホバー/キーボード強調）
       sunken: { value: '{colors.mist.50}' },
@@ -24,22 +24,14 @@ export const semanticTokens = {
       subtle: { value: '{colors.mist.75}' },
       // 濃い塗りで強調する選択中の面
       selectedStrong: { value: '{colors.mist.900}' },
-      // 小さなラベルや選択中の項目など、面より一段濃い地
+      // 面より一段濃い地（小さなラベル・中立の状態のピル・選択中の項目・入力欄のホバー）
       muted: { value: '{colors.mist.100}' },
       // 行・項目のホバー（下地に白を重ねる。要素は動かさない）
       hover: { value: '{colors.whiteA.45}' },
-      // 入力フィールド背景
-      input: { value: '{colors.mist.100}' },
-      // 操作する部分の白い面（選択前のチェックや、つまみなど）
-      control: { value: '{colors.white}' },
       // 値の範囲を示す軌道の下地
       track: { value: '{colors.mist.200}' },
-      // 無効状態を示す地
+      // 操作できない入力欄・操作部の地。opacity.disabled と組み合わせ、ホバーでは変えない
       disabled: { value: '{colors.mist.200}' },
-      // 読み取り専用の地
-      readOnly: { value: '{colors.mist.50}' },
-      // 中立の状態を示す淡いグレーの地
-      neutral: { value: '{colors.mist.100}' },
       // エラー入力背景
       error: { value: '{colors.red.50}' },
       // 成功/選択状態背景

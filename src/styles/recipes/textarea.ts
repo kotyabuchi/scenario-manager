@@ -22,7 +22,10 @@ export const textarea = defineRecipe({
     transitionDuration: 'fast',
     transitionTimingFunction: 'ease-out',
     _hover: {
-      bg: 'bg.muted',
+      '&:where(:not(:read-only, [data-read-only], [aria-readonly=true], [data-invalid], [aria-invalid=true]))':
+        {
+          bg: 'bg.muted',
+        },
     },
     _focusVisible: {
       outline: 'focusRing',
@@ -30,10 +33,12 @@ export const textarea = defineRecipe({
     _placeholder: {
       color: 'text.secondary',
     },
+    _readOnly: { bg: 'bg.sunken' },
     _disabled: {
       opacity: 'disabled',
       cursor: 'not-allowed',
       bg: 'bg.disabled',
+      _readOnly: { bg: 'bg.disabled' },
       _hover: {
         bg: 'bg.disabled',
       },

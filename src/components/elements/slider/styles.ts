@@ -79,7 +79,7 @@ export const slider_thumb = css({
   h: '5',
   borderRadius: 'full',
   // グリーントーン: 影なし・白地に深緑の枠。ホバーでは動かさない
-  bg: 'bg.control',
+  bg: 'bg.raised',
   borderWidth: 'thin',
   borderStyle: 'solid',
   borderColor: 'primary.default',

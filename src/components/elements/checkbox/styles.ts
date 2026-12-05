@@ -47,7 +47,7 @@ export const checkboxControl = cva({
         color: 'primary.textOnPrimary',
       },
       false: {
-        backgroundColor: 'bg.control',
+        backgroundColor: 'bg.raised',
         borderColor: 'border.control',
       },
     },

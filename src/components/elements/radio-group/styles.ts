@@ -75,7 +75,7 @@ export const radioGroup_item = cva({
         px: '3',
         py: '2',
         borderRadius: 'lg',
-        bg: 'bg.control',
+        bg: 'bg.raised',
         boxShadow: 'input.default',
         _hover: {
           bg: 'primary.subtleHover',
@@ -88,7 +88,7 @@ export const radioGroup_item = cva({
         },
         _disabled: {
           _hover: {
-            bg: 'bg.control',
+            bg: 'bg.raised',
             transform: 'none',
           },
         },

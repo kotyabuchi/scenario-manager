@@ -73,7 +73,7 @@ export const reviewCard_spoiler = css({
   gap: '3',
   py: '3.5',
   px: '4',
-  bg: 'bg.input',
+  bg: 'bg.muted',
   borderRadius: '2xl',
 });
 

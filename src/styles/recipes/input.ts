@@ -46,11 +46,18 @@ export const input = defineRecipe({
     _placeholder: {
       color: 'text.secondary',
     },
-    _readOnly: { bg: 'bg.readOnly' },
+    _hover: {
+      '&:where(:not(:read-only, [data-read-only], [aria-readonly=true], [data-invalid], [aria-invalid=true]))':
+        {
+          bg: 'bg.muted',
+        },
+    },
+    _readOnly: { bg: 'bg.sunken' },
     _disabled: {
       opacity: 'disabled',
       cursor: 'not-allowed',
       bg: 'bg.disabled',
+      _readOnly: { bg: 'bg.disabled' },
       _hover: {
         bg: 'bg.disabled',
       },
@@ -80,7 +87,7 @@ export const inputGroup = defineSlotRecipe({
       '&:has(input:focus-visible)': {
         outline: 'focusRing',
       },
-      '&:has(input[readonly])': { bg: 'bg.readOnly' },
+      '&:has(input[readonly])': { bg: 'bg.sunken' },
       '&:has(input:disabled)': {
         opacity: 'disabled',
         cursor: 'not-allowed',

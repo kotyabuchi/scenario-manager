@@ -152,8 +152,9 @@ export const combobox = defineSlotRecipe({
         control: {
           bg: 'bg.subtle',
           _hover: {
-            bg: 'bg.muted',
+            '&:where(:not([data-disabled]))': { bg: 'bg.muted' },
           },
+          _disabled: { bg: 'bg.disabled' },
         },
       },
       minimal: {
@@ -161,8 +162,9 @@ export const combobox = defineSlotRecipe({
           bg: 'white',
           boxShadow: 'sm',
           _hover: {
-            bg: 'bg.sunken',
+            '&:where(:not([data-disabled]))': { bg: 'bg.sunken' },
           },
+          _disabled: { bg: 'bg.disabled' },
         },
       },
     },
@@ -171,7 +173,9 @@ export const combobox = defineSlotRecipe({
       field: {
         control: {
           ...fieldSurface,
-          _hover: { bg: 'bg.muted' },
+          _hover: {
+            '&:where(:not([data-disabled]))': { bg: 'bg.muted' },
+          },
           _focusWithin: fieldFocus,
         },
       },
