@@ -144,7 +144,7 @@ export const alert = css({
   flexShrink: '0',
   borderRadius: '2xl',
   bg: 'bg.error',
-  color: 'error.textDark',
+  color: 'error.text',
   fontSize: 'sm',
 });
 

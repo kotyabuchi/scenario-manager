@@ -194,11 +194,11 @@ export const button = defineRecipe({
       variant: 'subtle',
       status: 'primary',
       css: {
-        bg: 'primary.50',
+        bg: 'primary.subtleHover',
         color: 'primary.default',
         _hover: {
           '&:not([disabled],[aria-disabled=true])': {
-            bg: 'primary.100',
+            bg: 'primary.subtle',
           },
         },
       },
@@ -285,7 +285,7 @@ export const button = defineRecipe({
         borderColor: 'border.primary',
         _hover: {
           '&:not([disabled],[aria-disabled=true])': {
-            bg: 'primary.50',
+            bg: 'primary.subtleHover',
             borderColor: 'border.primaryHover',
           },
         },

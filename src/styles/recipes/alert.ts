@@ -162,7 +162,7 @@ export const alert = defineSlotRecipe({
       status: 'warning',
       css: {
         root: {
-          bg: 'bg.warning',
+          bg: 'warning.subtle',
           color: 'warning.text',
         },
         icon: {
@@ -227,7 +227,7 @@ export const alert = defineSlotRecipe({
       status: 'warning',
       css: {
         root: {
-          bg: 'bg.warning',
+          bg: 'warning.subtle',
           borderLeftWidth: 'medium',
           borderLeftStyle: 'solid',
           borderColor: 'warning.default',

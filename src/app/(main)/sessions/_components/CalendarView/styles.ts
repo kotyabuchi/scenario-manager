@@ -49,7 +49,7 @@ export const calendarWeek = css({
   gap: '0.5',
   borderTopWidth: 'hairline',
   borderTopStyle: 'solid',
-  borderTopColor: 'primary.100',
+  borderTopColor: 'primary.subtle',
   pt: '0.5',
 });
 

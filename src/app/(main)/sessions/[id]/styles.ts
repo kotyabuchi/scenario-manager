@@ -93,7 +93,7 @@ export const phaseOverview_stepLabel = css({
 export const phaseOverview_cancelNote = css({
   mt: '3',
   fontSize: 'xs',
-  color: 'error.textDark',
+  color: 'error.text',
   bg: 'error.subtle',
   borderRadius: 'md',
   px: '3',
@@ -191,7 +191,7 @@ export const participants_count = css({
 export const participants_sheetStatus = cva({
   base: { color: 'text.secondary' },
   variants: {
-    missing: { true: { color: 'error.textDark' } },
+    missing: { true: { color: 'error.text' } },
   },
 });
 
@@ -472,7 +472,7 @@ export const sessionActions_menuItem = cva({
         color: 'error.text',
         _hover: {
           bg: 'error.subtle',
-          color: 'error.textDark',
+          color: 'error.text',
         },
         '& svg': {
           color: 'error.default',

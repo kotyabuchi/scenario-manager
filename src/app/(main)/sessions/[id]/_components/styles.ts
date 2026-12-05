@@ -171,7 +171,7 @@ export const dialog_warningBox = css({
   py: '3',
   borderRadius: '2xl',
   bg: 'bg.error',
-  color: 'error.textDark',
+  color: 'error.text',
   fontSize: 'sm',
   lineHeight: 'relaxed',
 });
@@ -193,7 +193,7 @@ export const dialog_warningBox_description = css({
 
 export const dialog_requiredBadge = css({
   fontSize: 'xs',
-  color: 'error.textDark',
+  color: 'error.text',
   fontWeight: 'medium',
   ml: '2',
 });

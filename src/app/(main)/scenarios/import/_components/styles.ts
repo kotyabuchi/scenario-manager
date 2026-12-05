@@ -198,7 +198,7 @@ export const urlStep_autoParseError = css({
   alignItems: 'flex-start',
   gap: '2',
   bg: 'bg.error',
-  color: 'error.textDark',
+  color: 'error.text',
   py: '3',
   px: '4',
   borderRadius: 'lg',

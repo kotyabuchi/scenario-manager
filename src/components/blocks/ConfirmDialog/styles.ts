@@ -8,7 +8,7 @@ export const confirmDialog_warning = css({
   py: '3',
   borderRadius: '2xl',
   bg: 'bg.error',
-  color: 'error.textDark',
+  color: 'error.text',
   fontSize: 'sm',
   lineHeight: 'relaxed',
 });

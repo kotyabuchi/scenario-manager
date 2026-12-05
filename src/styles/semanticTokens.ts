@@ -36,8 +36,6 @@ export const semanticTokens = {
       error: { value: '{colors.red.50}' },
       // 成功/選択状態背景
       success: { value: '{colors.green.50}' },
-      // 警告背景
-      warning: { value: '{colors.status.pending.bg}' },
     },
 
     // ========================================
@@ -78,13 +76,8 @@ export const semanticTokens = {
     // primary.default/hover/... は役割。コンポーネントは primary.* を参照する。
     // ========================================
     primary: {
-      50: { value: '{colors.green.50}' },
-      100: { value: '{colors.green.100}' },
       300: { value: '{colors.green.300}' },
       500: { value: '{colors.green.500}' },
-      600: { value: '{colors.green.600}' },
-      700: { value: '{colors.green.700}' },
-      800: { value: '{colors.green.800}' },
       // 塗りの主役割（主ボタン・選択中・チェック）は深緑のアクセント。淡い地(50-200)は従来の緑
       default: { value: '{colors.accent.500}' },
       hover: { value: '{colors.accent.600}' },
@@ -105,7 +98,6 @@ export const semanticTokens = {
       subtle: { value: '{colors.red.100}' },
       subtleHover: { value: '{colors.red.50}' },
       text: { value: '{colors.danger.500}' },
-      textDark: { value: '{colors.danger.500}' },
     },
 
     // ========================================

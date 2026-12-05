@@ -21,7 +21,7 @@ export const feedbackStatusTone = cva({
       PLANNED: { bg: 'purple.subtle', color: 'text.title' },
       IN_PROGRESS: { bg: 'info.subtle', color: 'info.text' },
       DONE: { bg: 'primary.subtle', color: 'text.success' },
-      WONT_FIX: { bg: 'error.subtle', color: 'error.textDark' },
+      WONT_FIX: { bg: 'error.subtle', color: 'error.text' },
       DUPLICATE: { bg: 'bg.muted', color: 'text.secondary' },
     },
   },

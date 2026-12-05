@@ -67,7 +67,7 @@ export const toastIconContainerSuccess = css({
   height: '6',
   borderRadius: 'lg',
   flexShrink: '0',
-  backgroundColor: 'primary.100',
+  backgroundColor: 'primary.subtle',
   color: 'primary.500',
 });
 
