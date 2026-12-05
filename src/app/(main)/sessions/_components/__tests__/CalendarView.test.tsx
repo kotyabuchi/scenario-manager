@@ -7,7 +7,9 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CalendarView } from '../CalendarView/CalendarView';
@@ -18,43 +20,95 @@ import {
 } from '@/__tests__/helpers/queryClient';
 import { TwoPaneStateContext } from '@/components/blocks/TwoPaneLayout';
 
-import type { CalendarData, CalendarSession } from '../../interface';
+import type { UrlUpdateEvent } from 'nuqs/adapters/testing';
+import type {
+  CalendarAvailabilityData,
+  CalendarData,
+  CalendarSession,
+} from '../../interface';
 
-const calendarResponse = (
-  name: string,
-  date: CalendarSession['scheduleDate'],
-  scheduleTimeBlocks: CalendarSession['scheduleTimeBlocks'] = [],
-) =>
-  Response.json({
-    sessions: [
-      {
-        gameSessionId: 'id',
-        sessionName: name,
-        sessionPhase: 'RECRUITING',
-        schedulePhase: 'CONFIRMED',
-        scheduleDate: date,
-        scenario: null,
-        scheduleTimeBlocks,
-        myRole: 'PLAYER',
-        isOrganizer: false,
-        isHost: false,
-      },
-    ],
-  } satisfies CalendarData);
+const TODAY = '2026-12-05';
+const DECEMBER = '2026年12月';
+const DECEMBER_QUERY = '?view=calendar&month=2026-12';
+const CALENDAR_URL = '/api/sessions/calendar?year=2026&month=12';
+const AVAILABILITY_URL =
+  '/api/sessions/calendar/availability?year=2026&month=12';
+const OVERLAY_LABEL = '出したスケジュールを重ねる';
+
+const makeSession = (
+  overrides: Partial<CalendarSession> = {},
+): CalendarSession => ({
+  gameSessionId: 'id',
+  sessionName: '廃線ラストトレイン卓',
+  sessionPhase: 'RECRUITING',
+  schedulePhase: 'CONFIRMED',
+  scheduleDate: TODAY,
+  scenario: null,
+  scheduleTimeBlocks: [],
+  myRole: 'PLAYER',
+  isOrganizer: false,
+  isHost: false,
+  ...overrides,
+});
+
+const makeAvailabilityBlock = (
+  sessionName: string,
+): CalendarAvailabilityData['blocks'][number] => ({
+  gameSessionId: sessionName,
+  sessionName,
+  startAt: '2026-12-05T11:00:00Z',
+  endAt: '2026-12-05T15:00:00Z',
+});
+
+const calendarResponse = (...sessions: CalendarSession[]) =>
+  Response.json({ sessions } satisfies CalendarData);
+
+const availabilityResponse = (...blocks: CalendarAvailabilityData['blocks']) =>
+  Response.json({ blocks } satisfies CalendarAvailabilityData);
+
+const createCalendarWrapper = (searchParams: string) =>
+  createQueryTestWrapper({
+    queryClient: createTestQueryClient(),
+    searchParams,
+  });
+
 afterEach(() => {
   cleanup();
 });
-describe('月表示の取得', () => {
-  it('月曜始まりの曜日見出しと日付を表示する', () => {
-    render(<CalendarView sessions={[]} />, {
-      wrapper: createQueryTestWrapper({
-        queryClient: createTestQueryClient(),
-        searchParams: '?month=2026-11',
-      }),
+
+describe('CalendarView', () => {
+  it.each([
+    {
+      month: '2026-12',
+      heading: DECEMBER,
+      weeks: 5,
+      firstWeek: ['30', '1', '2', '3', '4', '5', '6'],
+    },
+    {
+      month: '2026-11',
+      heading: '2026年11月',
+      weeks: 6,
+      firstWeek: ['26', '27', '28', '29', '30', '31', '1'],
+    },
+  ])('$month の曜日を月曜始まりで表示し、週を $weeks 行にする', async ({
+    month,
+    heading,
+    weeks,
+    firstWeek,
+  }) => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(calendarResponse());
+    render(<CalendarView today={TODAY} fetcher={fetcher} />, {
+      wrapper: createCalendarWrapper(`?view=calendar&month=${month}`),
     });
 
-    const weekdays = screen.getAllByText(/^[月火水木金土日]$/);
-    expect(weekdays.map((weekday) => weekday.textContent)).toEqual([
+    expect(
+      screen.getByRole('heading', { level: 2, name: heading }),
+    ).toBeVisible();
+    const table = within(screen.getByRole('table', { name: heading }));
+    const headers = table.getAllByRole('columnheader');
+    expect(headers.map((header) => header.textContent)).toEqual([
       '月',
       '火',
       '水',
@@ -63,133 +117,367 @@ describe('月表示の取得', () => {
       '土',
       '日',
     ]);
-
-    const days = screen.getAllByRole('button', { name: /^\d+$/ });
-    expect(days).toHaveLength(42);
-    expect(days.slice(0, 7).map((day) => day.textContent)).toEqual([
-      '26',
-      '27',
-      '28',
-      '29',
-      '30',
-      '31',
-      '1',
+    expect(headers.map((header) => header.getAttribute('abbr'))).toEqual([
+      '月曜日',
+      '火曜日',
+      '水曜日',
+      '木曜日',
+      '金曜日',
+      '土曜日',
+      '日曜日',
     ]);
+    for (const header of headers) {
+      expect(header).toHaveAttribute('scope', 'col');
+    }
+    expect(table.getAllByRole('row')).toHaveLength(weeks + 1);
+    const cells = table.getAllByRole('cell');
+    expect(cells).toHaveLength(weeks * 7);
+    expect(cells.slice(0, 7).map((cell) => cell.textContent)).toEqual(
+      firstWeek,
+    );
+    expect(
+      await screen.findByText('この月に日程が決まったセッションはありません'),
+    ).toBeVisible();
   });
 
-  it('詳細ルートで一覧が非表示の間は取得せず、一覧が見えると月の予定を取得する', async () => {
+  it('今日を示し、日程リンクに日付・時刻と一覧の条件を含める', async () => {
+    const sessions = [
+      makeSession({
+        scheduleDate: null,
+        scheduleTimeBlocks: [
+          { startAt: '2026-12-05T04:00:00Z', endAt: '2026-12-05T07:00:00Z' },
+        ],
+      }),
+      makeSession({
+        gameSessionId: 'overnight',
+        sessionName: '夜をまたぐ卓',
+        scheduleDate: null,
+        scheduleTimeBlocks: [
+          { startAt: '2026-12-05T13:00:00Z', endAt: '2026-12-05T17:00:00Z' },
+        ],
+      }),
+      makeSession({
+        gameSessionId: 'date-only',
+        sessionName: '時刻未定の卓',
+        scheduleDate: '2026-12-07',
+      }),
+    ];
+    const fetcher = vi.fn<typeof fetch>(async (input) =>
+      input === AVAILABILITY_URL
+        ? availabilityResponse()
+        : calendarResponse(...sessions),
+    );
+    render(<CalendarView today={TODAY} fetcher={fetcher} />, {
+      wrapper: createCalendarWrapper(
+        `${DECEMBER_QUERY}&availability=true&group=adjusting`,
+      ),
+    });
+
+    const table = within(screen.getByRole('table', { name: DECEMBER }));
+    expect(
+      table.getByText('5', { selector: '[aria-current="date"]' }),
+    ).toBeVisible();
+    const link = await table.findByRole('link', {
+      name: '12月5日（土） 13:00 廃線ラストトレイン卓',
+    });
+    expect(link).toHaveAttribute(
+      'href',
+      '/sessions/id?view=calendar&month=2026-12&availability=true&group=adjusting',
+    );
+    expect(table.getAllByRole('link')).toEqual([
+      link,
+      table.getByRole('link', { name: '12月5日（土） 22:00 夜をまたぐ卓' }),
+      table.getByRole('link', { name: '12月6日（日） 〜02:00 夜をまたぐ卓' }),
+      table.getByRole('link', { name: '12月7日（月） 時刻未定の卓' }),
+    ]);
+    expect(
+      await screen.findByText('この月に出したスケジュールはありません'),
+    ).toBeVisible();
+    expect(table.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('集中した日程をすべて表示し、前後の月のマスには数字だけを表示する', async () => {
+    const sessions = Array.from({ length: 6 }, (_, index) =>
+      makeSession({
+        gameSessionId: `session-${index}`,
+        sessionName: `日程${index + 1}`,
+      }),
+    );
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(
+      calendarResponse(
+        ...sessions,
+        makeSession({
+          gameSessionId: 'previous',
+          sessionName: '前月の日程',
+          scheduleDate: '2026-11-30',
+        }),
+        makeSession({
+          gameSessionId: 'next',
+          sessionName: '翌月の日程',
+          scheduleDate: '2027-01-03',
+        }),
+      ),
+    );
+    render(<CalendarView today={TODAY} fetcher={fetcher} />, {
+      wrapper: createCalendarWrapper(DECEMBER_QUERY),
+    });
+
+    const table = within(screen.getByRole('table', { name: DECEMBER }));
+    expect(await table.findAllByRole('link')).toHaveLength(sessions.length);
+    for (const { sessionName } of sessions) {
+      expect(
+        table.getByRole('link', { name: `12月5日（土） ${sessionName}` }),
+      ).toBeVisible();
+    }
+    const cells = table.getAllByRole('cell');
+    expect(cells.at(0)).toHaveTextContent(/^30$/);
+    expect(cells.at(-1)).toHaveTextContent(/^3$/);
+  });
+
+  it('スイッチで重ねる取得を始め、URL と4卓以上の凡例に反映する', async () => {
+    const user = userEvent.setup();
+    const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
     const fetcher = vi
       .fn<typeof fetch>()
-      .mockResolvedValueOnce(calendarResponse('月末予定', '2026-11-30'));
+      .mockResolvedValueOnce(calendarResponse(makeSession()))
+      .mockResolvedValueOnce(
+        availabilityResponse(
+          ...['A', 'B', 'C', 'D', 'E'].map(makeAvailabilityBlock),
+          {
+            ...makeAvailabilityBlock('A'),
+            startAt: '2026-12-06T11:00:00Z',
+            endAt: '2026-12-06T15:00:00Z',
+          },
+        ),
+      );
+    render(<CalendarView today={TODAY} fetcher={fetcher} />, {
+      wrapper: createQueryTestWrapper({
+        queryClient: createTestQueryClient(),
+        searchParams: DECEMBER_QUERY,
+        onUrlUpdate,
+      }),
+    });
+
+    const toggle = screen.getByRole('switch', { name: OVERLAY_LABEL });
+    const table = within(screen.getByRole('table', { name: DECEMBER }));
+    expect(toggle).toHaveAccessibleDescription(
+      '日程を調整中の卓に出した空き時間',
+    );
+    expect(toggle).not.toBeChecked();
+    expect(await table.findByRole('link')).toBeVisible();
+    expect(fetcher).toHaveBeenCalledExactlyOnceWith(
+      CALENDAR_URL,
+      expect.anything(),
+    );
+
+    await user.click(toggle);
+
+    expect(toggle).toBeChecked();
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledOnce());
+    const update = onUrlUpdate.mock.lastCall?.[0];
+    expect(update?.searchParams.get('availability')).toBe('true');
+    expect(update?.options.history).toBe('replace');
+    expect(fetcher).toHaveBeenCalledWith(AVAILABILITY_URL, expect.anything());
+    expect(
+      await screen.findByText('出したスケジュール（A、B、C ほか 2卓）'),
+    ).toBeVisible();
+    expect(
+      table.getAllByRole('listitem').map((item) => item.textContent),
+    ).toContainEqual(
+      expect.stringMatching(/出したスケジュール\s*A 20:00〜24:00/),
+    );
+    expect(table.getAllByRole('link')).toHaveLength(1);
+  });
+
+  it('重ねる取得に失敗しても日程とスイッチを表示し、再試行できる', async () => {
+    const availabilityFetcher = vi
+      .fn<typeof fetch>()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(
+        availabilityResponse(makeAvailabilityBlock('調整中の卓')),
+      );
+    const fetcher = vi.fn<typeof fetch>(async (input, init) =>
+      input === AVAILABILITY_URL
+        ? availabilityFetcher(input, init)
+        : calendarResponse(makeSession()),
+    );
+    render(<CalendarView today={TODAY} fetcher={fetcher} />, {
+      wrapper: createCalendarWrapper(`${DECEMBER_QUERY}&availability=true`),
+    });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(
+      '出したスケジュールを取得できませんでした。',
+    );
+    expect(
+      await screen.findByRole('link', { name: /廃線ラストトレイン卓/ }),
+    ).toBeVisible();
+    const toggle = screen.getByRole('switch', { name: OVERLAY_LABEL });
+    expect(toggle).toBeChecked();
+
+    fireEvent.click(within(alert).getByRole('button', { name: '再試行' }));
+
+    expect(
+      await screen.findByText('出したスケジュール（調整中の卓）'),
+    ).toBeVisible();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(availabilityFetcher).toHaveBeenCalledTimes(2);
+    expect(toggle).toBeChecked();
+  });
+
+  it('一覧が非表示の間はどちらも取得せず、一覧が見えると取得する', async () => {
+    const fetcher = vi.fn<typeof fetch>(async (input) =>
+      input === AVAILABILITY_URL
+        ? availabilityResponse(makeAvailabilityBlock('調整中の卓'))
+        : calendarResponse(makeSession()),
+    );
     const view = (isListVisible: boolean) => (
       <TwoPaneStateContext.Provider
         value={{ isDetailOpen: true, isListVisible, openedInApp: false }}
       >
-        <CalendarView sessions={[]} remote fetcher={fetcher} />
+        <CalendarView today={TODAY} fetcher={fetcher} />
       </TwoPaneStateContext.Provider>
     );
-
     const { rerender } = render(view(false), {
-      wrapper: createQueryTestWrapper({
-        queryClient: createTestQueryClient(),
-        searchParams: '?month=2026-11',
-      }),
+      wrapper: createCalendarWrapper(`${DECEMBER_QUERY}&availability=true`),
     });
     expect(fetcher).not.toHaveBeenCalled();
 
     rerender(view(true));
-    expect(await screen.findByText('月末予定')).toBeTruthy();
-    expect(fetcher).toHaveBeenCalledTimes(1);
+
+    expect(
+      await screen.findByRole('link', { name: /廃線ラストトレイン卓/ }),
+    ).toBeVisible();
+    expect(
+      await screen.findByText('出したスケジュール（調整中の卓）'),
+    ).toBeVisible();
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher).toHaveBeenCalledWith(CALENDAR_URL, expect.anything());
+    expect(fetcher).toHaveBeenCalledWith(AVAILABILITY_URL, expect.anything());
   });
 
-  it('選択した日とカレンダーの条件を詳細リンクに載せる', async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
-      calendarResponse('月末予定', null, [
-        {
-          startAt: '2026-11-30T14:00:00Z',
-          endAt: '2026-11-30T17:00:00Z',
-        },
-      ]),
-    );
-    render(<CalendarView sessions={[]} remote fetcher={fetcher} />, {
-      wrapper: createQueryTestWrapper({
-        queryClient: createTestQueryClient(),
-        searchParams: '?upcomingSort=created_desc&view=calendar&month=2026-11',
-      }),
-    });
-    fireEvent.click(
-      await screen.findByRole('button', { name: /30.*月末予定/ }),
-    );
-
-    const link = screen.getByRole('link', { name: '月末予定' });
-    expect(link.getAttribute('href')).toBe(
-      '/sessions/id?upcomingSort=created_desc&view=calendar&month=2026-11&day=2026-11-30',
-    );
-  });
-
-  it('月変更とアカウント変更の間、旧結果を表示せず失敗後に再取得する', async () => {
-    const month = Promise.withResolvers<Response>();
-    const account = Promise.withResolvers<Response>();
+  it('day に対応する日を強調し、一覧が表示されたときにスクロールする', async () => {
     const fetcher = vi
       .fn<typeof fetch>()
-      .mockResolvedValueOnce(calendarResponse('旧予定', '2026-11-30'))
+      .mockResolvedValueOnce(calendarResponse());
+    const view = (isListVisible: boolean) => (
+      <TwoPaneStateContext.Provider
+        value={{ isDetailOpen: true, isListVisible, openedInApp: false }}
+      >
+        <CalendarView today={TODAY} fetcher={fetcher} />
+      </TwoPaneStateContext.Provider>
+    );
+    const { rerender } = render(view(false), {
+      wrapper: createCalendarWrapper(`${DECEMBER_QUERY}&day=${TODAY}`),
+    });
+    const table = within(screen.getByRole('table', { name: DECEMBER }));
+    const cell = table.getByRole('cell', { name: '5' });
+    const scrollIntoView = vi.fn();
+    cell.scrollIntoView = scrollIntoView;
+    expect(cell).not.toHaveAttribute('data-highlighted');
+
+    rerender(view(true));
+
+    expect(cell).toHaveAttribute('data-highlighted', 'true');
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
+    expect(
+      await screen.findByText('この月に日程が決まったセッションはありません'),
+    ).toBeVisible();
+  });
+
+  it('月変更とアカウント変更の間は旧結果を表示せず、日程の取得失敗後に再試行できる', async () => {
+    const month = Promise.withResolvers<Response>();
+    const account = Promise.withResolvers<Response>();
+    const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        calendarResponse(
+          makeSession({
+            sessionName: '旧予定',
+            scheduleDate: null,
+            scheduleTimeBlocks: [
+              {
+                startAt: '2026-11-30T14:00:00Z',
+                endAt: '2026-11-30T17:00:00Z',
+              },
+            ],
+          }),
+        ),
+      )
       .mockReturnValueOnce(month.promise)
-      .mockResolvedValueOnce(calendarResponse('再取得', '2026-12-03'))
+      .mockResolvedValueOnce(
+        calendarResponse(makeSession({ sessionName: '再取得' })),
+      )
       .mockReturnValueOnce(account.promise);
     const view = render(
-      <CalendarView sessions={[]} remote viewerId="one" fetcher={fetcher} />,
+      <CalendarView today={TODAY} viewerId="one" fetcher={fetcher} />,
       {
         wrapper: createQueryTestWrapper({
           queryClient: createTestQueryClient(),
-          searchParams: '?month=2026-11',
+          searchParams: '?view=calendar&month=2026-11',
+          onUrlUpdate,
         }),
       },
     );
-    expect(await screen.findByText('旧予定')).toBeTruthy();
-    const calendar = screen.getByRole('region', { name: 'カレンダー' });
-    expect(calendar).not.toHaveAttribute('aria-busy');
-    fireEvent.click(screen.getByRole('button', { name: '次月' }));
-    await waitFor(() => expect(screen.queryByText('旧予定')).toBeNull());
-    await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
-    expect(calendar).toHaveAttribute('aria-busy', 'true');
-    month.reject(new Error('offline'));
-    expect(await screen.findByRole('alert')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: '再試行' }));
-    expect(await screen.findByText('再取得')).toBeTruthy();
-    expect(calendar).not.toHaveAttribute('aria-busy');
-    view.rerender(
-      <CalendarView sessions={[]} remote viewerId="two" fetcher={fetcher} />,
-    );
-    expect(screen.queryByText('旧予定')).toBeNull();
-    expect(screen.queryByText('再取得')).toBeNull();
-    account.resolve(calendarResponse('新予定', '2026-12-03'));
-    expect(await screen.findByText('新予定')).toBeTruthy();
-  });
-});
+    expect(await screen.findByRole('link', { name: /旧予定/ })).toBeVisible();
 
-it('中断を無視する古い応答が新しい閲覧者の予定を上書きしない', async () => {
-  const oldRequest = Promise.withResolvers<Response>();
-  const fetcher = vi
-    .fn<typeof fetch>()
-    .mockReturnValueOnce(oldRequest.promise)
-    .mockResolvedValueOnce(calendarResponse('新予定', '2026-11-03'));
-  const view = render(
-    <CalendarView sessions={[]} remote viewerId="one" fetcher={fetcher} />,
-    {
-      wrapper: createQueryTestWrapper({
-        queryClient: createTestQueryClient(),
-        searchParams: '?month=2026-11',
-      }),
-    },
-  );
-  view.rerender(
-    <CalendarView sessions={[]} remote viewerId="two" fetcher={fetcher} />,
-  );
-  expect(fetcher.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
-  expect(await screen.findByText('新予定')).toBeTruthy();
-  await act(async () =>
-    oldRequest.resolve(calendarResponse('旧予定', '2026-11-02')),
-  );
-  expect(screen.queryByText('旧予定')).toBeNull();
-  expect(screen.getByText('新予定')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '次の月' }));
+
+    await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+    const table = screen.getByRole('table', { name: DECEMBER });
+    expect(within(table).queryByRole('link')).not.toBeInTheDocument();
+    expect(table).toHaveAttribute('aria-busy', 'true');
+    expect(
+      screen.getByRole('status', { name: 'カレンダーを読み込み中' }),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledOnce());
+    const update = onUrlUpdate.mock.lastCall?.[0];
+    expect(update?.searchParams.get('month')).toBe('2026-12');
+    expect(update?.options.history).toBe('replace');
+
+    month.reject(new Error('offline'));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('カレンダーを取得できませんでした。');
+    fireEvent.click(within(alert).getByRole('button', { name: '再試行' }));
+    expect(await screen.findByRole('link', { name: /再取得/ })).toBeVisible();
+    expect(table).not.toHaveAttribute('aria-busy', 'true');
+
+    view.rerender(
+      <CalendarView today={TODAY} viewerId="two" fetcher={fetcher} />,
+    );
+    expect(within(table).queryByRole('link')).not.toBeInTheDocument();
+    account.resolve(calendarResponse(makeSession({ sessionName: '新予定' })));
+    expect(await screen.findByRole('link', { name: /新予定/ })).toBeVisible();
+  });
+
+  it('中断を無視する古い応答が新しい閲覧者の予定を上書きしない', async () => {
+    const oldRequest = Promise.withResolvers<Response>();
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockReturnValueOnce(oldRequest.promise)
+      .mockResolvedValueOnce(
+        calendarResponse(makeSession({ sessionName: '新予定' })),
+      );
+    const view = render(
+      <CalendarView today={TODAY} viewerId="one" fetcher={fetcher} />,
+      { wrapper: createCalendarWrapper(DECEMBER_QUERY) },
+    );
+
+    view.rerender(
+      <CalendarView today={TODAY} viewerId="two" fetcher={fetcher} />,
+    );
+
+    expect(fetcher.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
+    expect(await screen.findByRole('link', { name: /新予定/ })).toBeVisible();
+    await act(async () =>
+      oldRequest.resolve(
+        calendarResponse(makeSession({ sessionName: '旧予定' })),
+      ),
+    );
+    expect(
+      screen.queryByRole('link', { name: /旧予定/ }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /新予定/ })).toBeVisible();
+  });
 });

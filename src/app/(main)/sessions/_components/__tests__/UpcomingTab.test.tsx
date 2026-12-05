@@ -24,6 +24,8 @@ import {
 } from '@/__tests__/helpers/queryClient';
 import { TwoPaneStateContext } from '@/components/blocks/TwoPaneLayout';
 
+const TODAY = '2026-11-01';
+
 const scheduledSession = createMySession({
   gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
   sessionName: '開催日が決まった卓',
@@ -60,7 +62,7 @@ describe('UpcomingTab', () => {
   it('初期結果がない場合に URL の条件で各グループの最初のページを1回だけ取得する', async () => {
     const fetcher = vi.fn(fetchUpcoming);
 
-    render(<UpcomingTab viewerId="viewer" fetcher={fetcher} />, {
+    render(<UpcomingTab today={TODAY} viewerId="viewer" fetcher={fetcher} />, {
       wrapper: createQueryTestWrapper({
         queryClient: createTestQueryClient(),
         searchParams: '?upcomingSort=created_desc',
@@ -88,7 +90,7 @@ describe('UpcomingTab', () => {
       return Response.json({ sessions: [], totalCount: 0 });
     });
 
-    render(<UpcomingTab viewerId="viewer" fetcher={fetcher} />, {
+    render(<UpcomingTab today={TODAY} viewerId="viewer" fetcher={fetcher} />, {
       wrapper: createQueryTestWrapper({ queryClient: createTestQueryClient() }),
     });
 
@@ -127,7 +129,7 @@ describe('UpcomingTab', () => {
       .mockImplementationOnce(fetchUpcoming)
       .mockImplementationOnce(() => request.promise);
 
-    render(<UpcomingTab viewerId="viewer" fetcher={fetcher} />, {
+    render(<UpcomingTab today={TODAY} viewerId="viewer" fetcher={fetcher} />, {
       wrapper: createQueryTestWrapper({
         queryClient,
         searchParams: '?group=scheduled',
@@ -166,9 +168,14 @@ describe('UpcomingTab', () => {
   });
 
   it('件数を表示し、見出しのボタンをキー操作で開閉できる', async () => {
-    render(<UpcomingTab viewerId="viewer" fetcher={fetchUpcoming} />, {
-      wrapper: createQueryTestWrapper({ queryClient: createTestQueryClient() }),
-    });
+    render(
+      <UpcomingTab today={TODAY} viewerId="viewer" fetcher={fetchUpcoming} />,
+      {
+        wrapper: createQueryTestWrapper({
+          queryClient: createTestQueryClient(),
+        }),
+      },
+    );
     const user = userEvent.setup();
     const region = screen.getByRole('region', { name: '参加予定' });
     const button = within(region).getByRole('button', { name: '参加予定' });
@@ -214,7 +221,7 @@ describe('UpcomingTab', () => {
       });
     });
 
-    render(<UpcomingTab viewerId="viewer" fetcher={fetcher} />, {
+    render(<UpcomingTab today={TODAY} viewerId="viewer" fetcher={fetcher} />, {
       wrapper: createQueryTestWrapper({
         queryClient: createTestQueryClient(),
         searchParams: `?group=${group}`,
@@ -250,7 +257,7 @@ describe('UpcomingTab', () => {
       <TwoPaneStateContext.Provider
         value={{ isDetailOpen: true, isListVisible, openedInApp: false }}
       >
-        <UpcomingTab viewerId="viewer" fetcher={fetcher} />
+        <UpcomingTab today={TODAY} viewerId="viewer" fetcher={fetcher} />
       </TwoPaneStateContext.Provider>
     );
 

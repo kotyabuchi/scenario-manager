@@ -1,194 +1,175 @@
-import { css, cva, cx } from '@/styled-system/css';
-import { panelSectionSurface } from '@/styles/sectionSurface';
+import { css, cva } from '@/styled-system/css';
 
-export const calendarContainer = cx(
-  panelSectionSurface,
-  css({
-    overflow: 'hidden',
-  }),
-);
-
-export const calendarHeader = css({
-  display: 'grid',
-  gridTemplateColumns: '1fr auto 1fr',
-  alignItems: 'center',
-  justifyItems: 'start',
-  py: '4',
-  px: '6',
-  borderBottomWidth: 'hairline',
-  borderBottomStyle: 'solid',
-  borderBottomColor: 'border.subtle',
+export const calendar_section = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '3',
+  minW: '0',
 });
 
-export const calendarTitle = css({
-  fontSize: 'lg',
+export const calendar_header = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: '2.5',
+});
+
+export const calendar_title = css({
+  flexGrow: 1,
+  fontSize: 'xl',
   fontWeight: 'semibold',
   color: 'text.title',
 });
 
-export const calendarNextMonth = css({
-  justifySelf: 'end',
+export const calendar_switch = css({
+  textAlign: 'end',
 });
 
-export const calendarGrid = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '0.5',
-  p: '2',
+export const calendar_divider = css({
+  w: '0',
+  h: '7',
+  mx: '1.5',
+  borderInlineStartWidth: 'hairline',
+  borderInlineStartStyle: 'solid',
+  borderInlineStartColor: 'border.subtle',
 });
 
-export const calendarWeekHeader = css({
-  display: 'grid',
-  gridTemplateColumns: '[repeat(7, minmax(0, 1fr))]',
-  gap: '0.5',
-});
-
-export const calendarWeek = css({
-  display: 'grid',
-  gridTemplateColumns: '[repeat(7, minmax(0, 1fr))]',
-  gap: '0.5',
-  borderTopWidth: 'hairline',
-  borderTopStyle: 'solid',
-  borderTopColor: 'primary.subtle',
-  pt: '0.5',
-});
-
-export const calendarWeekDay = css({
-  py: '3',
-  textAlign: 'center',
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  color: 'text.secondary',
-});
-
-export const calendarDay = cva({
-  base: {
-    position: 'relative',
-    minH: { base: '15', md: '20' },
-    p: '2',
-    border: 'none',
-    borderRadius: 'sm',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    textAlign: 'center',
-    cursor: 'pointer',
-    '&[data-join-next=true]': {
-      borderTopRightRadius: 'square',
-      borderBottomRightRadius: 'square',
-      _after: {
-        content: '""',
-        position: 'absolute',
-        top: '0',
-        bottom: '0',
-        right: '-0.5',
-        w: '0.5',
-        bg: 'bg.page',
-      },
-    },
-    '&[data-join-prev=true]': {
-      borderTopLeftRadius: 'square',
-      borderBottomLeftRadius: 'square',
-    },
-  },
-  variants: {
-    isCurrentMonth: {
-      true: {
-        bg: 'bg.card',
-      },
-      false: {
-        bg: 'bg.page',
-      },
-    },
-    isToday: {
-      true: {
-        bg: 'primary.subtleHover',
-      },
-    },
-    isSelected: {
-      true: {
-        outlineWidth: 'thin',
-        outlineStyle: 'solid',
-        outlineColor: 'border.focus',
-        outlineOffset: '-0.5',
-      },
-    },
-  },
-});
-
-export const calendarDayNumber = cva({
-  base: {
-    fontSize: 'sm',
-    fontWeight: 'medium',
-    mb: '1',
-  },
-  variants: {
-    isCurrentMonth: {
-      true: {
-        color: 'text.body',
-      },
-      false: {
-        color: 'text.placeholder',
-      },
-    },
-    isToday: {
-      true: {
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        w: '6',
-        h: '6',
-        borderRadius: 'full',
-        bg: 'primary.default',
-        color: 'primary.textOnPrimary',
-      },
-    },
-  },
-});
-
-export const calendarSessionDot = css({
+export const calendar_message = css({
   display: 'flex',
   alignItems: 'center',
-  gap: '0.5',
+  flexWrap: 'wrap',
+  gap: '2',
+  px: '1',
+  fontSize: 'sm',
+  color: 'text.secondary',
+});
+
+export const monthTable_surface = css({
+  w: 'full',
+  tableLayout: 'fixed',
+  borderCollapse: 'separate',
+  borderSpacing: '1.5',
+  // border-spacing が表の外周にも入るため、マスまでの余白は計 14px。
+  p: '2',
+  borderRadius: '3xl',
+  bg: 'bg.panel',
+});
+
+export const monthTable_weekday = css({
+  pt: '0.5',
+  pb: '1.5',
+  textAlign: 'center',
+  fontSize: 'xs',
+  fontWeight: 'semibold',
+  color: 'text.secondary',
+});
+
+export const monthTable_week = css({
+  // 表の行の height は下限として扱われ、内容に合わせて伸びる。
+  h: 'tileMinHeight',
+});
+
+export const dayCell_surface = css({
+  verticalAlign: 'top',
+  px: '2',
+  py: '2',
+  borderWidth: 'hairline',
+  borderStyle: 'solid',
+  borderColor: 'transparent',
+  borderRadius: 'xl-plus',
+  bg: 'bg.sunken',
+  transitionProperty: 'colors',
+  transitionDuration: 'fast',
+  '&[data-has-entries]': { bg: 'bg.raised' },
+  '&[data-outside-month]': {
+    bg: 'transparent',
+    color: 'text.placeholder',
+    opacity: 'disabled',
+  },
+  '&[data-past]': { opacity: 'disabled' },
+  '&:not([data-highlighted]):hover': { borderColor: 'border.default' },
+  '&[data-highlighted]': { borderColor: 'border.primary' },
+});
+
+export const dayCell_number = css({
+  display: 'block',
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+});
+
+export const dayCell_entries = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '1',
+  mt: '1',
+  listStyle: 'none',
+});
+
+const dayCell_chip = {
+  display: 'block',
   px: '1.5',
-  py: '0.5',
-  fontSize: 'labelSmall',
-  bg: 'primary.subtle',
-  color: 'primary.text',
-  borderRadius: 'sm',
+  borderRadius: 'md',
+  fontSize: 'chipLabel',
+  fontWeight: 'semibold',
   overflow: 'hidden',
-  textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
-  cursor: 'pointer',
-  mb: '0.5',
+  textOverflow: 'ellipsis',
+} as const;
+
+export const dayCell_session = css(dayCell_chip, {
+  py: '0.5',
+  bg: 'primary.default',
+  color: 'primary.textOnPrimary',
   _hover: {
-    bg: 'primary.subtleHover',
+    textDecoration: 'underline',
+    textDecorationColor: 'border.underlineOnDark',
+  },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+});
+
+export const dayCell_availability = css(dayCell_chip, {
+  // 枠線の分だけ上下の余白を減らし、塗りのチップと同じ高さにする
+  py: '[calc(token(spacing.0.5) - token(borderWidths.soft))]',
+  borderWidth: 'soft',
+  borderStyle: 'solid',
+  borderColor: 'border.outline',
+  color: 'text.body',
+});
+
+export const legend_list = css({
+  display: 'flex',
+  alignItems: 'center',
+  flexWrap: 'wrap',
+  gap: '4',
+  px: '1',
+  fontSize: 'xs',
+  color: 'text.secondary',
+});
+
+export const legend_item = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '1.5',
+  overflowWrap: 'anywhere',
+});
+
+export const legend_swatch = cva({
+  base: {
+    flexShrink: 0,
+    w: '2.5',
+    h: '2.5',
+    borderRadius: 'sm',
+  },
+  variants: {
+    outlined: {
+      false: { bg: 'primary.default' },
+      true: {
+        borderWidth: 'soft',
+        borderStyle: 'solid',
+        borderColor: 'border.outline',
+      },
+    },
   },
 });
 
-export const calendarUnscheduledSection = css({
-  px: '6',
-  py: '4',
-  borderTopWidth: 'hairline',
-  borderTopStyle: 'solid',
-  borderTopColor: 'border.subtle',
-});
-
-export const calendarUnscheduledTitle = css({
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  color: 'text.secondary',
-  mb: '3',
-});
-
-export const calendarUnscheduledList = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: '2',
-});
-
-export const calendar_sessionDots = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: '0.5',
-});
+export const srOnly = css({ srOnly: true });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  getCalendarAvailabilityEntries,
   getCalendarMarkedDates,
   getCalendarSessionEntries,
   getCalendarWeeks,
@@ -256,6 +257,59 @@ describe('getCalendarMarkedDates', () => {
     expect(getCalendarMarkedDates(sessions, novemberRange)).toEqual([
       '2026-11-05',
       '2026-11-06',
+    ]);
+  });
+});
+
+describe('getCalendarAvailabilityEntries', () => {
+  it('日をまたぐ枠を、JSTの日ごとの時間帯に分ける', () => {
+    const blocks = [
+      {
+        gameSessionId: 'night',
+        sessionName: '夜の卓',
+        startAt: '2026-11-05T11:00:00Z',
+        endAt: '2026-11-05T17:00:00Z',
+      },
+      {
+        gameSessionId: 'midnight',
+        sessionName: '深夜までの卓',
+        startAt: '2026-11-07T20:00:00+09:00',
+        endAt: '2026-11-08T00:00:00+09:00',
+      },
+    ];
+    const entries = getCalendarAvailabilityEntries(blocks, novemberRange);
+
+    expect([...entries.keys()]).toEqual([
+      '2026-11-05',
+      '2026-11-06',
+      '2026-11-07',
+    ]);
+    expect(entries.get('2026-11-05')).toMatchObject([
+      { title: '夜の卓', timeLabel: '20:00〜24:00' },
+    ]);
+    expect(entries.get('2026-11-06')).toMatchObject([
+      { title: '夜の卓', timeLabel: '00:00〜02:00' },
+    ]);
+    expect(entries.get('2026-11-07')).toMatchObject([
+      { title: '深夜までの卓', timeLabel: '20:00〜24:00' },
+    ]);
+  });
+
+  it('表示範囲に重なる部分だけを振り分ける', () => {
+    const block = {
+      gameSessionId: 'edge',
+      sessionName: '範囲境界の卓',
+      startAt: '2026-10-25T11:00:00Z',
+      endAt: '2026-10-25T17:00:00Z',
+    };
+    const entries = getCalendarAvailabilityEntries(
+      [block, { ...block, endAt: novemberRange.instantStart }],
+      novemberRange,
+    );
+
+    expect([...entries.keys()]).toEqual(['2026-10-26']);
+    expect(entries.get('2026-10-26')).toMatchObject([
+      { gameSessionId: 'edge', timeLabel: '00:00〜02:00' },
     ]);
   });
 });

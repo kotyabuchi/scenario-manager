@@ -160,6 +160,8 @@ export const semanticTokens = {
       subtle: { value: '{colors.mist.200}' },
       // 未選択の操作部の輪郭
       control: { value: '{colors.mist.400}' },
+      // 塗りのないチップなど、輪郭で種類を示すための線
+      outline: { value: '{colors.mist.800}' },
       // ホバー時に出す下線の色（text-decoration-color）
       underline: { value: '{colors.mist.450}' },
       // 濃い地（主ボタン等）の上のホバー下線
@@ -234,6 +236,8 @@ export const semanticTokens = {
   fontSizes: {
     // 省スペースのラベルに使う文字サイズ
     labelSmall: { value: '{sizes.2.5}' },
+    // 日程のチップなど、狭い枠に収める短いラベル
+    chipLabel: { value: '{fontSizes.xs-minus}' },
     bodyCompact: { value: '{fontSizes.sm-plus}' },
     supporting: { value: '{fontSizes.xs-plus}' },
   },
@@ -266,6 +270,7 @@ export const semanticTokens = {
     },
     formField: { value: '{sizes.12}' },
     multilineField: { value: '7.5rem' },
+    tileMinHeight: { value: '7.375rem' },
     thumbnail: {
       width: { value: '220px' },
       height: { value: '150px' },

@@ -5,6 +5,7 @@ import { defineTokens } from '@pandacss/dev';
  * 既定の段の間にある文字サイズを定義する。
  */
 export const fontSizes = defineTokens.fontSizes({
+  'xs-minus': { value: '0.6875rem' },
   'xs-plus': { value: '0.8125rem' },
   'sm-plus': { value: '0.9375rem' },
   '2xl-plus': { value: '1.625rem' },

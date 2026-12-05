@@ -8,7 +8,7 @@ import {
 
 import { toSessionSchedule } from '@/lib/sessionSchedule';
 
-import type { CalendarSession } from './interface';
+import type { CalendarAvailabilityBlock, CalendarSession } from './interface';
 
 type CalendarDay = {
   dateKey: string;
@@ -26,6 +26,14 @@ type CalendarSessionEntry = Pick<CalendarSession, 'gameSessionId'> & {
 };
 
 type CalendarRange = ReturnType<typeof getCalendarRange>;
+
+type CalendarAvailabilityEntry = Pick<
+  CalendarAvailabilityBlock,
+  'gameSessionId' | 'startAt' | 'endAt'
+> & {
+  title: CalendarAvailabilityBlock['sessionName'];
+  timeLabel: string;
+};
 
 /** 月曜始まりで、当月の日を含む週を返す。month は 1〜12。 */
 export const getCalendarWeeks = (
@@ -133,8 +141,50 @@ export const getCalendarSessionEntries = (
   return entries;
 };
 
+/** 提出した枠をJSTの日ごとに分け、各日に含まれる時間帯を表示する。 */
+export const getCalendarAvailabilityEntries = (
+  blocks: readonly CalendarAvailabilityBlock[],
+  { instantStart, instantEnd }: CalendarRange,
+) => {
+  const entries = new Map<string, CalendarAvailabilityEntry[]>();
+  for (const block of blocks) {
+    const { gameSessionId, sessionName: title, startAt, endAt } = block;
+    const [schedule] = toSessionSchedule([block], null);
+    if (
+      isNil(schedule) ||
+      isNil(schedule.startTime) ||
+      isNil(schedule.endTime)
+    ) {
+      continue;
+    }
+
+    const { date, startTime, endTime, endDate } = schedule;
+    for (const dateKey of getCalendarBlockDays(
+      startAt,
+      endAt,
+      instantStart,
+      instantEnd,
+    )) {
+      const start = dateKey === date ? startTime : '00:00';
+      const end = dateKey === (endDate ?? date) ? endTime : '24:00';
+      const dayEntries = entries.get(dateKey) ?? [];
+      dayEntries.push({
+        gameSessionId,
+        title,
+        startAt,
+        endAt,
+        timeLabel: `${start}〜${end}`,
+      });
+      entries.set(dateKey, dayEntries);
+    }
+  }
+  return entries;
+};
+
 /** 本体と同じ振り分けで、ミニカレンダーに印を付けるJST日を返す。 */
 export const getCalendarMarkedDates = (
   sessions: readonly CalendarSession[],
   range: CalendarRange,
 ) => [...getCalendarSessionEntries(sessions, range).keys()].sort();
+
+export type { CalendarAvailabilityEntry, CalendarDay, CalendarSessionEntry };

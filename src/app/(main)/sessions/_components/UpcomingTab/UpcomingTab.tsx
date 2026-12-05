@@ -26,7 +26,7 @@ import type { NextUpcomingSession } from '../../interface';
 type UpcomingTabProps = {
   viewerId?: string | null;
   fetcher?: typeof fetch;
-  today?: string;
+  today: string;
   nextSession?: NextUpcomingSession | null | undefined;
   /** 見出しの横に出す、選んでいるグループの件数（読み込み中は出さない） */
   totalCount?: number | undefined;
@@ -116,10 +116,8 @@ export const UpcomingTab = ({
       <div className={styles.contentArea_upcoming}>
         {view === 'calendar' ? (
           <CalendarView
-            sessions={[]}
-            remote={showScheduled}
             viewerId={viewerId}
-            {...(today ? { today } : {})}
+            today={today}
             {...(fetcher ? { fetcher } : {})}
           />
         ) : showScheduled ? (

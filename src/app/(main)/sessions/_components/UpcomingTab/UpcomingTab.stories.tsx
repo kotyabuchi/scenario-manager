@@ -30,6 +30,7 @@ const meta = {
   ],
   args: {
     viewerId: 'story',
+    today: '2026-11-01',
     fetcher: async (input) => {
       const { pathname, searchParams } = new URL(
         String(input),
