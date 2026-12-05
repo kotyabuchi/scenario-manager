@@ -86,7 +86,7 @@ describe('Button', () => {
         expanded: true,
       });
       expect(control).toHaveClass(
-        'bg_bg.sunken',
+        'bg_bg.muted',
         'expanded:bd-c_border.primary',
       );
       expect(buttonRecipe.compoundVariants).toContainEqual(

@@ -20,6 +20,8 @@ export const monthSessions_aside = css({
 export const monthSessions_desktopOnly = css({ hideBelow: 'md' });
 
 export const calendar_section = css({
+  containerType: 'inline-size',
+  containerName: 'calendar-section',
   display: 'flex',
   flexDirection: 'column',
   gap: '3',
@@ -40,11 +42,24 @@ export const calendar_title = css({
   color: 'text.title',
 });
 
+// 見出し・スイッチ・月の送りが1行に収まる幅。狭いときは月の送りを見出しの横に置き、
+// スイッチを次の行に左寄せで出す（月の送りだけが離れた行に落ちないように）。
 export const calendar_switch = css({
   textAlign: 'end',
+  '@container calendar-section (max-width: 559px)': {
+    order: 1,
+    flexBasis: 'full',
+    textAlign: 'start',
+  },
+});
+
+export const calendar_monthNav = css({
+  display: 'flex',
+  gap: '1',
 });
 
 export const calendar_divider = css({
+  '@container calendar-section (max-width: 559px)': { display: 'none' },
   w: '0',
   h: '7',
   mx: '1.5',

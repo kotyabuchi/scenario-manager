@@ -183,28 +183,30 @@ export const CalendarView = ({
             />
           </div>
           <hr className={styles.calendar_divider} />
-          <IconButton
-            type="button"
-            variant="subtle"
-            status="secondary"
-            size="sm"
-            aria-label="前の月"
-            aria-disabled={!canGoBack}
-            onClick={canGoBack ? () => handleMonthChange(-1) : undefined}
-          >
-            <CaretLeft aria-hidden="true" />
-          </IconButton>
-          <IconButton
-            type="button"
-            variant="subtle"
-            status="secondary"
-            size="sm"
-            aria-label="次の月"
-            aria-disabled={!canGoForward}
-            onClick={canGoForward ? () => handleMonthChange(1) : undefined}
-          >
-            <CaretRight aria-hidden="true" />
-          </IconButton>
+          <div className={styles.calendar_monthNav}>
+            <IconButton
+              type="button"
+              variant="subtle"
+              status="secondary"
+              size="sm"
+              aria-label="前の月"
+              aria-disabled={!canGoBack}
+              onClick={canGoBack ? () => handleMonthChange(-1) : undefined}
+            >
+              <CaretLeft aria-hidden="true" />
+            </IconButton>
+            <IconButton
+              type="button"
+              variant="subtle"
+              status="secondary"
+              size="sm"
+              aria-label="次の月"
+              aria-disabled={!canGoForward}
+              onClick={canGoForward ? () => handleMonthChange(1) : undefined}
+            >
+              <CaretRight aria-hidden="true" />
+            </IconButton>
+          </div>
         </div>
         <CalendarLegend
           isAvailabilityShown={availability}
