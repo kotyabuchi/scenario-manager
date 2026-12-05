@@ -18,21 +18,29 @@ import {
 } from '@/__tests__/helpers/queryClient';
 import { TwoPaneStateContext } from '@/components/blocks/TwoPaneLayout';
 
-const calendarResponse = (name: string, date: string) =>
-  new Response(
-    JSON.stringify({
-      sessions: [
-        {
-          gameSessionId: 'id',
-          sessionName: name,
-          sessionPhase: 'RECRUITING',
-          scheduleDate: date,
-        },
-      ],
-      unscheduledSessions: [],
-    }),
-    { status: 200 },
-  );
+import type { CalendarData, CalendarSession } from '../../interface';
+
+const calendarResponse = (
+  name: string,
+  date: CalendarSession['scheduleDate'],
+  scheduleTimeBlocks: CalendarSession['scheduleTimeBlocks'] = [],
+) =>
+  Response.json({
+    sessions: [
+      {
+        gameSessionId: 'id',
+        sessionName: name,
+        sessionPhase: 'RECRUITING',
+        schedulePhase: 'CONFIRMED',
+        scheduleDate: date,
+        scenario: null,
+        scheduleTimeBlocks,
+        myRole: 'PLAYER',
+        isOrganizer: false,
+        isHost: false,
+      },
+    ],
+  } satisfies CalendarData);
 afterEach(() => {
   cleanup();
 });
@@ -95,9 +103,14 @@ describe('月表示の取得', () => {
   });
 
   it('選択した日とカレンダーの条件を詳細リンクに載せる', async () => {
-    const fetcher = vi
-      .fn<typeof fetch>()
-      .mockResolvedValue(calendarResponse('月末予定', '2026-11-30'));
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      calendarResponse('月末予定', null, [
+        {
+          startAt: '2026-11-30T14:00:00Z',
+          endAt: '2026-11-30T17:00:00Z',
+        },
+      ]),
+    );
     render(<CalendarView sessions={[]} remote fetcher={fetcher} />, {
       wrapper: createQueryTestWrapper({
         queryClient: createTestQueryClient(),

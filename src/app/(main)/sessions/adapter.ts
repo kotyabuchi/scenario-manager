@@ -1,10 +1,6 @@
 import { isNil } from 'ramda';
 
-import {
-  getCalendarBlockDays,
-  getCalendarRange,
-  isCalendarMonthInRange,
-} from './calendarRange';
+import { getCalendarRange, isCalendarMonthInRange } from './calendarRange';
 import { countConfirmedParticipants } from './participantCount';
 import { PUBLIC_SEARCH_PHASES } from './publicSearchPhases';
 import { getSessionCardActionLabel } from './sessionCardAction';
@@ -21,7 +17,6 @@ import { getSessionActionData } from '@/lib/getSessionActionData';
 import {
   compareSessionSchedules,
   getUpcomingSessionSchedule,
-  toSessionSchedule,
 } from '@/lib/sessionSchedule';
 import { createClient, createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
@@ -843,7 +838,7 @@ export const getCalendarSessions = async (
         ...participants.map((p) => p.session_id),
       ]),
     ];
-    if (ids.length === 0) return ok({ sessions: [], unscheduledSessions: [] });
+    if (ids.length === 0) return ok({ sessions: [] });
 
     const { wallStart, wallEnd, instantStart, instantEnd } = getCalendarRange(
       year,
@@ -879,8 +874,7 @@ export const getCalendarSessions = async (
         if (data.length < SCOPE_PAGE_SIZE) break;
       }
     }
-    if (candidateIds.size === 0)
-      return ok({ sessions: [], unscheduledSessions: [] });
+    if (candidateIds.size === 0) return ok({ sessions: [] });
 
     const rows = [];
     const candidates = [...candidateIds];
@@ -889,7 +883,7 @@ export const getCalendarSessions = async (
         const { data, error } = await supabase
           .from('game_sessions')
           .select(
-            'game_session_id, session_name, session_phase, schedule_date, scenario:scenarios(name)',
+            'game_session_id, session_name, session_phase, schedule_phase, schedule_date, scenario:scenarios(name, system:scenario_systems(name))',
           )
           .in('game_session_id', chunk)
           .in('session_phase', upcomingSessionPhases)
@@ -908,35 +902,36 @@ export const getCalendarSessions = async (
     const roleMap = new Map(
       participants.map((p) => [p.session_id, p.participant_type]),
     );
-    const sessions: CalendarData['sessions'] = [];
-    for (const row of rows) {
-      const days = new Set<string>();
-      const blocks = blockResult.data.get(row.game_session_id) ?? [];
-      for (const block of blocks) {
-        for (const day of getCalendarBlockDays(
-          block.startAt,
-          block.endAt,
-          instantStart,
-          instantEnd,
-        ))
-          days.add(day);
-      }
-      if (blocks.length === 0 && row.schedule_date) {
-        const day = toSessionSchedule([], row.schedule_date)[0]?.date;
-        if (day && day >= wallStart && day < wallEnd) days.add(day);
-      }
-      for (const day of days)
-        sessions.push({
-          gameSessionId: row.game_session_id,
+    const rangeStart = Date.parse(instantStart);
+    const rangeEnd = Date.parse(instantEnd);
+    const sessions: CalendarData['sessions'] = rows.flatMap((row) => {
+      const gameSessionId = row.game_session_id;
+      const management = managedRoles.get(gameSessionId);
+      const blocks = blockResult.data.get(gameSessionId) ?? [];
+      const scheduleTimeBlocks = blocks.filter(
+        ({ startAt, endAt }) =>
+          Date.parse(startAt) < rangeEnd && Date.parse(endAt) > rangeStart,
+      );
+      // 確定枠がすべて範囲外なら、日程の要約で補わない。
+      if (blocks.length > 0 && scheduleTimeBlocks.length === 0) return [];
+      return [
+        {
+          gameSessionId,
           sessionName: row.session_name,
           sessionPhase: row.session_phase,
-          scenarioName: row.scenario?.name ?? '',
-          scheduleDate: day,
-          myRole: roleMap.get(row.game_session_id) ?? null,
-          isHost: managedRoles.has(row.game_session_id),
-        });
-    }
-    return ok({ sessions, unscheduledSessions: [] });
+          schedulePhase: row.schedule_phase,
+          scheduleDate: row.schedule_date,
+          scenario: row.scenario,
+          scheduleTimeBlocks,
+          myRole: management?.isKeeper
+            ? ParticipantTypes.KEEPER.value
+            : (roleMap.get(gameSessionId) ?? null),
+          isOrganizer: management?.isOrganizer ?? false,
+          isHost: managedRoles.has(gameSessionId),
+        },
+      ];
+    });
+    return ok({ sessions });
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }

@@ -1,4 +1,7 @@
+import { isNil } from 'ramda';
+
 import type {
+  CalendarSession,
   MySessionWithRole,
   ParticipantWithUser,
   PublicSession,
@@ -117,6 +120,35 @@ const createUpcomingSession = (
   ...overrides,
 });
 
+const toCalendarSession = ({
+  gameSessionId,
+  sessionName,
+  sessionPhase,
+  schedulePhase,
+  scheduleDate,
+  scenario,
+  scheduleTimeBlocks,
+  myRole,
+  isOrganizer,
+  isHost,
+}: MySessionWithRole): CalendarSession => ({
+  gameSessionId,
+  sessionName,
+  sessionPhase,
+  schedulePhase,
+  scheduleDate,
+  scenario: isNil(scenario)
+    ? null
+    : {
+        name: scenario.name,
+        system: isNil(scenario.system) ? null : { name: scenario.system.name },
+      },
+  scheduleTimeBlocks,
+  myRole,
+  isOrganizer,
+  isHost,
+});
+
 export {
   createUser,
   createPublicSession,
@@ -124,4 +156,5 @@ export {
   createUpcomingSession,
   createScenarioSystem,
   createParticipant,
+  toCalendarSession,
 };

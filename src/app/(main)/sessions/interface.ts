@@ -96,32 +96,37 @@ type SessionParticipantView = Pick<
   user: Pick<User, 'userId' | 'userName' | 'nickname' | 'image'>;
 };
 
-// 自分のセッション（役割付き）
-type MySessionWithRole = Pick<
-  GameSession,
-  | 'gameSessionId'
-  | 'sessionName'
-  | 'sessionPhase'
-  | 'schedulePhase'
-  | 'scheduleDate'
-  | 'scenarioId'
-  | 'createdAt'
-  | 'maxParticipantCount'
-> & {
-  scenario:
-    | (Pick<Scenario, 'name' | 'minPlaytime' | 'maxPlaytime'> & {
-        system: Pick<ScenarioSystem, 'name' | 'color'> | null;
-      })
-    | null;
-  scheduleTimeBlocks: Pick<GameScheduleTimeBlock, 'startAt' | 'endAt'>[];
-  confirmedCount: number;
-  myRole: SessionParticipant['participantType'] | null;
-  isHost: boolean;
-  isOrganizer: boolean;
-  myParticipantStatus: SessionParticipant['participantStatus'] | null;
-  isReviewed?: boolean;
-  hasVideo?: boolean;
+type CalendarScenario = Pick<Scenario, 'name'> & {
+  system: Pick<ScenarioSystem, 'name'> | null;
 };
+
+type ListScenario = Pick<Scenario, 'name' | 'minPlaytime' | 'maxPlaytime'> & {
+  system: Pick<ScenarioSystem, 'name' | 'color'> | null;
+};
+
+// 自分のセッション（役割付き）
+type MySessionWithRole<TScenario extends CalendarScenario = ListScenario> =
+  Pick<
+    GameSession,
+    | 'gameSessionId'
+    | 'sessionName'
+    | 'sessionPhase'
+    | 'schedulePhase'
+    | 'scheduleDate'
+    | 'scenarioId'
+    | 'createdAt'
+    | 'maxParticipantCount'
+  > & {
+    scenario: TScenario | null;
+    scheduleTimeBlocks: Pick<GameScheduleTimeBlock, 'startAt' | 'endAt'>[];
+    confirmedCount: number;
+    myRole: SessionParticipant['participantType'] | null;
+    isHost: boolean;
+    isOrganizer: boolean;
+    myParticipantStatus: SessionParticipant['participantStatus'] | null;
+    isReviewed?: boolean;
+    hasVideo?: boolean;
+  };
 
 type UpcomingSession = MySessionWithRole & {
   pendingApplicationCount: number;
@@ -187,19 +192,22 @@ type UpcomingSessionPage = SearchResult<UpcomingSession> & {
 type PublicSearchResult = SearchResult<PublicSession>;
 
 // カレンダー用データ
-type CalendarSession = {
-  gameSessionId: string;
-  sessionName: string;
-  sessionPhase: string;
-  scenarioName: string;
-  scheduleDate: string | null;
-  myRole: 'KEEPER' | 'PLAYER' | 'SPECTATOR' | null;
-  isHost?: boolean;
-};
+type CalendarSession = Pick<
+  MySessionWithRole<CalendarScenario>,
+  | 'gameSessionId'
+  | 'sessionName'
+  | 'sessionPhase'
+  | 'schedulePhase'
+  | 'scheduleDate'
+  | 'scenario'
+  | 'scheduleTimeBlocks'
+  | 'myRole'
+  | 'isOrganizer'
+  | 'isHost'
+>;
 
 type CalendarData = {
   sessions: CalendarSession[];
-  unscheduledSessions: CalendarSession[];
 };
 
 export type {

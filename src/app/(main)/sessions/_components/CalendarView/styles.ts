@@ -187,21 +187,6 @@ export const calendarUnscheduledList = css({
   gap: '2',
 });
 
-export const calendarUnscheduledItem = css({
-  px: '3',
-  py: '1.5',
-  fontSize: 'sm',
-  bg: 'warning.subtle',
-  color: 'warning.text',
-  borderRadius: 'md',
-  cursor: 'pointer',
-  transitionProperty: 'common',
-  transitionDuration: 'normal',
-  _hover: {
-    bg: 'warning.subtleStrong',
-  },
-});
-
 export const calendar_sessionDots = css({
   display: 'flex',
   flexWrap: 'wrap',

@@ -1,7 +1,10 @@
 import { expect, within } from '@storybook/test';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 
-import { createUpcomingSession } from '../../__mocks__/sessionMocks';
+import {
+  createUpcomingSession,
+  toCalendarSession,
+} from '../../__mocks__/sessionMocks';
 import { UpcomingTab } from './UpcomingTab';
 
 import type { Meta, StoryObj } from '@storybook/react';
@@ -33,7 +36,7 @@ const meta = {
         'http://storybook.local',
       );
       if (pathname === '/api/sessions/calendar') {
-        return Response.json({ sessions: scheduled, unscheduledSessions: [] });
+        return Response.json({ sessions: scheduled.map(toCalendarSession) });
       }
       if (searchParams.get('group') !== 'scheduled') {
         return Response.json(empty);

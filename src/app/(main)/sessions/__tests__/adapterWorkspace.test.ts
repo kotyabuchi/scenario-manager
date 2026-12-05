@@ -741,12 +741,22 @@ describe('セッション一覧の取得契約', () => {
     ).toMatchObject({ isHost: true, myRole: null });
   });
 
-  it('範囲外の最初の日程を持つセッションも後日のブロックで拾い、summary候補と重複させない', async () => {
+  it('確定枠と日程の要約から候補を拾い、範囲内の枠と閲覧者の役割をセッションごとに返す', async () => {
     data.game_sessions = [
-      session('later', 'RECRUITING', '2026-10-01', true),
-      session('both', 'RECRUITING', '2026-11-30', true),
-      session('fallback', 'RECRUITING', '2026-12-01T20:00:00', true),
+      session('later', 'RECRUITING', '2026-10-01'),
+      {
+        ...session('both', 'RECRUITING', '2026-11-30'),
+        keeper_id: 'viewer',
+        schedule_phase: 'CONFIRMED',
+        scenario: { name: 'Scenario', system: { name: 'System' } },
+      },
+      {
+        ...session('fallback', 'RECRUITING', '2026-12-01T20:00:00', true),
+        scenario: null,
+      },
+      session('outside', 'RECRUITING', '2026-12-06T16:00:00', true),
     ];
+    data.session_participants = [participant('both'), participant('later')];
     data.game_schedule_time_blocks = [
       {
         game_schedule_time_block_id: '1',
@@ -766,20 +776,58 @@ describe('セッション一覧の取得契約', () => {
         start_at: '2026-11-30T12:00:00.000Z',
         end_at: '2026-12-01T16:00:00.000Z',
       },
+      {
+        game_schedule_time_block_id: '4',
+        session_id: 'both',
+        start_at: '2026-12-06T15:00:00.000Z',
+        end_at: '2026-12-06T16:00:00.000Z',
+      },
+      {
+        game_schedule_time_block_id: '5',
+        session_id: 'outside',
+        start_at: '2026-12-06T16:00:00.000Z',
+        end_at: '2026-12-06T17:00:00.000Z',
+      },
     ];
     const result = await getCalendarSessions('viewer', 2026, 11);
-    expect(
-      result.success &&
-        result.data.sessions.map((row) => [
-          row.gameSessionId,
-          row.scheduleDate,
-        ]),
-    ).toEqual([
-      ['both', '2026-11-30'],
-      ['both', '2026-12-01'],
-      ['both', '2026-12-02'],
-      ['fallback', '2026-12-01'],
-      ['later', '2026-11-30'],
+    expect(result.success && result.data.sessions).toMatchObject([
+      {
+        gameSessionId: 'both',
+        schedulePhase: 'CONFIRMED',
+        scheduleDate: '2026-11-30',
+        scenario: { name: 'Scenario', system: { name: 'System' } },
+        scheduleTimeBlocks: [
+          {
+            startAt: '2026-11-30T12:00:00.000Z',
+            endAt: '2026-12-01T16:00:00.000Z',
+          },
+        ],
+        myRole: 'KEEPER',
+        isOrganizer: false,
+        isHost: true,
+      },
+      {
+        gameSessionId: 'fallback',
+        scheduleDate: '2026-12-01T20:00:00',
+        scenario: null,
+        scheduleTimeBlocks: [],
+        myRole: null,
+        isOrganizer: true,
+        isHost: true,
+      },
+      {
+        gameSessionId: 'later',
+        scheduleDate: '2026-10-01',
+        scheduleTimeBlocks: [
+          {
+            startAt: '2026-11-30T14:00:00.000Z',
+            endAt: '2026-11-30T15:00:00.000Z',
+          },
+        ],
+        myRole: 'PLAYER',
+        isOrganizer: false,
+        isHost: false,
+      },
     ]);
     const overlap = calls.find(
       (call) =>

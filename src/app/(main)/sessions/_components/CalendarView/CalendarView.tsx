@@ -5,11 +5,14 @@ import { CaretLeft, CaretRight } from '@phosphor-icons/react/ssr';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useQueryStates } from 'nuqs';
+import { isNil, uniqBy } from 'ramda';
 
+import { getCalendarSessionEntries } from '../../calendarMonth';
 import {
   CALENDAR_CELL_COUNT,
   DAYS_PER_WEEK,
   getCalendarLeadingDays,
+  getCalendarRange,
 } from '../../calendarRange';
 import { calendarQueryOptions } from '../../listQueries';
 import { toListQuery } from '../../routeState';
@@ -27,12 +30,8 @@ import { getTokyoDate } from '@/lib/sessionSchedule';
 import type { Route } from 'next';
 import type { CalendarSession } from '../../interface';
 
-type CalendarItem = Pick<
-  CalendarSession,
-  'gameSessionId' | 'sessionName' | 'sessionPhase' | 'scheduleDate'
->;
 type CalendarViewProps = {
-  sessions: CalendarItem[];
+  sessions: CalendarSession[];
   remote?: boolean;
   fetcher?: typeof fetch;
   viewerId?: string | null;
@@ -83,25 +82,20 @@ export const CalendarView = ({
   const remoteSessions = isPlaceholderData ? undefined : data?.sessions;
   const visibleSessions = remote ? remoteSessions : sessions;
 
-  // セッションを日付ごとにグループ化
-  const { scheduledSessions, unscheduledSessions } = useMemo(() => {
-    const scheduled: Map<string, CalendarItem[]> = new Map();
-    const unscheduled: CalendarItem[] = [];
-
-    for (const session of visibleSessions ?? []) {
-      const scheduleDate = session.scheduleDate;
-      if (scheduleDate) {
-        const dateKey = scheduleDate.slice(0, 10);
-        const existing = scheduled.get(dateKey) ?? [];
-        existing.push(session);
-        scheduled.set(dateKey, existing);
-      } else {
-        unscheduled.push(session);
-      }
+  const scheduledSessions = useMemo(() => {
+    const entries = getCalendarSessionEntries(
+      visibleSessions ?? [],
+      getCalendarRange(currentYear, currentMonth + 1),
+    );
+    // 同じ日に確定枠が複数あっても、現在の表示はセッションごとにまとめる。
+    for (const [dateKey, dayEntries] of entries) {
+      entries.set(
+        dateKey,
+        uniqBy(({ gameSessionId }) => gameSessionId, dayEntries),
+      );
     }
-
-    return { scheduledSessions: scheduled, unscheduledSessions: unscheduled };
-  }, [visibleSessions]);
+    return entries;
+  }, [visibleSessions, currentYear, currentMonth]);
 
   // カレンダーの日付を生成
   const calendarDays = useMemo(() => {
@@ -196,9 +190,11 @@ export const CalendarView = ({
             </Button>
           </p>
         )}
-        {remote && !isFetching && !isError && visibleSessions?.length === 0 && (
-          <p>この期間に予定はありません</p>
-        )}
+        {remote &&
+          !isFetching &&
+          !isError &&
+          !isNil(remoteSessions) &&
+          scheduledSessions.size === 0 && <p>この期間に予定はありません</p>}
         <div className={styles.calendarHeader}>
           <IconButton
             type="button"
@@ -280,7 +276,7 @@ export const CalendarView = ({
                             key={session.gameSessionId}
                             className={styles.calendarSessionDot}
                           >
-                            {session.sessionName.slice(0, 4)}
+                            {session.title.slice(0, 4)}
                           </span>
                         ))}
                         {daySessions.length > 2 && (
@@ -312,31 +308,7 @@ export const CalendarView = ({
                   }
                   className={styles.calendarSessionDot}
                 >
-                  {session.sessionName}
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* 日程未確定セッション */}
-        {unscheduledSessions.length > 0 && (
-          <div className={styles.calendarUnscheduledSection}>
-            <h3 className={styles.calendarUnscheduledTitle}>
-              日程未確定のセッション: {unscheduledSessions.length}件
-            </h3>
-            <div className={styles.calendarUnscheduledList}>
-              {unscheduledSessions.map((session) => (
-                <Link
-                  key={session.gameSessionId}
-                  href={
-                    `/sessions/${session.gameSessionId}${listQuery}` as Route
-                  }
-                  className={styles.calendarUnscheduledItem}
-                >
-                  {session.sessionName}（
-                  {session.sessionPhase === 'RECRUITING' ? '募集中' : '準備中'}
-                  ）
+                  {session.title}
                 </Link>
               ))}
             </div>

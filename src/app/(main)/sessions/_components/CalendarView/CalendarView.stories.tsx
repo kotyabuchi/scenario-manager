@@ -1,6 +1,9 @@
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 
-import { createMySession } from '../../__mocks__/sessionMocks';
+import {
+  createMySession,
+  toCalendarSession,
+} from '../../__mocks__/sessionMocks';
 import { CalendarView } from './CalendarView';
 
 import type { Meta, StoryObj } from '@storybook/react';
@@ -36,22 +39,15 @@ const mockSessions = [
     scheduleDate: '2026-03-25T14:00:00Z',
   }),
   createMySession({
-    gameSessionId: '01HSESSION0000000000000003',
-    sessionName: '霧の彼方',
-    myRole: 'PLAYER',
-    scheduleDate: null,
-    sessionPhase: 'RECRUITING',
-  }),
-  createMySession({
     gameSessionId: '01HSESSION0000000000000004',
     sessionName: '闇の儀式',
     myRole: 'KEEPER',
     scheduleDate: '2026-03-20T18:00:00Z',
   }),
-];
+].map(toCalendarSession);
 
 /**
- * 複数セッション（scheduleDate あり/なし混在）
+ * 複数の日程がある状態
  */
 export const Default: Story = {
   name: '既定',

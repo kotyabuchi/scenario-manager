@@ -1,8 +1,14 @@
+import { useCallback } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useQueryStates } from 'nuqs';
 import { isNil } from 'ramda';
 
-import { canShiftCalendarMonth, parseCalendarMonth } from '../../calendarRange';
+import { getCalendarMarkedDates } from '../../calendarMonth';
+import {
+  canShiftCalendarMonth,
+  getCalendarRange,
+  parseCalendarMonth,
+} from '../../calendarRange';
 import {
   calendarQueryOptions,
   nextUpcomingSessionQueryOptions,
@@ -19,14 +25,6 @@ const selectCounts = ({ pages }: InfiniteData<UpcomingSessionPage>) => {
     ? { totalCount: page.totalCount, recruitingCount: page.recruitingCount }
     : undefined;
 };
-
-const selectMarkedDates = (data: CalendarData) => [
-  ...new Set(
-    data.sessions.flatMap(({ scheduleDate }) =>
-      isNil(scheduleDate) ? [] : [scheduleDate.slice(0, 10)],
-    ),
-  ),
-];
 
 /** 左の列の件数・直近の日程・月の開催日を一覧と同じキャッシュから読む。 */
 export const useSessionsSidePanel = (
@@ -84,10 +82,15 @@ export const useSessionsSidePanel = (
     : (params.month ?? today.slice(0, 7));
   const year = Number(month.slice(0, 4));
   const monthNumber = Number(month.slice(5, 7));
+  const selectCalendarDates = useCallback(
+    ({ sessions }: CalendarData) =>
+      getCalendarMarkedDates(sessions, getCalendarRange(year, monthNumber)),
+    [year, monthNumber],
+  );
   const calendar = useQuery({
     ...calendarQueryOptions(viewerId, year, monthNumber, fetcher),
     enabled: showSidebar,
-    select: selectMarkedDates,
+    select: selectCalendarDates,
   });
 
   const changeMonth = (delta: number) => {

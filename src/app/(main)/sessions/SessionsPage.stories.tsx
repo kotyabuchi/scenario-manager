@@ -2,7 +2,10 @@ import { expect, within } from '@storybook/test';
 
 import { pageStoryUser } from '../../../../.storybook/components/PageStoryFrame';
 import { SessionBrowseStoryFrame } from './__mocks__/SessionBrowseStoryFrame';
-import { createUpcomingSession } from './__mocks__/sessionMocks';
+import {
+  createUpcomingSession,
+  toCalendarSession,
+} from './__mocks__/sessionMocks';
 import { LoginPrompt } from './_components/LoginPrompt';
 import { SessionsBrowse } from './_components/SessionsBrowse';
 import { SessionDetailContent } from './[id]/_components/SessionDetailContent';
@@ -82,12 +85,13 @@ const meta = {
       );
       if (pathname === '/api/sessions/calendar') {
         return Response.json({
-          sessions: scheduled.filter(({ scheduleDate }) =>
-            scheduleDate?.startsWith(
-              `${searchParams.get('year')}-${searchParams.get('month')?.padStart(2, '0')}`,
-            ),
-          ),
-          unscheduledSessions: [],
+          sessions: scheduled
+            .filter(({ scheduleDate }) =>
+              scheduleDate?.startsWith(
+                `${searchParams.get('year')}-${searchParams.get('month')?.padStart(2, '0')}`,
+              ),
+            )
+            .map(toCalendarSession),
         });
       }
       if (searchParams.get('mode') === 'next') {
@@ -197,7 +201,7 @@ export const Empty: Story = {
         'http://storybook.local',
       );
       if (pathname === '/api/sessions/calendar') {
-        return Response.json({ sessions: [], unscheduledSessions: [] });
+        return Response.json({ sessions: [] });
       }
       if (searchParams.get('mode') === 'next') return Response.json(null);
       return Response.json({ sessions: [], totalCount: 0, recruitingCount: 0 });
