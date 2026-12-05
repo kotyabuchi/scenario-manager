@@ -51,7 +51,7 @@ export const dateBlock = defineSlotRecipe({
       monthGrouped: compact,
     },
     tone: {
-      default: { root: { bg: 'bg.muted', color: 'text.body' } },
+      default: { root: { bg: 'bg.strong', color: 'text.body' } },
       accent: { root: accent },
       pending: {
         root: { ...pendingFrame, color: 'text.secondary' },

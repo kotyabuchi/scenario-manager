@@ -1,11 +1,15 @@
 import { useId } from 'react';
+import { isNil } from 'ramda';
 
 import { getUpcomingSectionTitle } from '../../upcomingGroups';
 import { SessionCompactGroup } from '../SessionCompactList/SessionCompactGroup';
+import { SessionCompactGroupHeading } from '../SessionCompactList/SessionCompactGroupHeading';
 import { SessionCompactRow } from '../SessionCompactList/SessionCompactRow';
 import { SessionCompactRowsSkeleton } from '../SessionCompactList/SessionCompactRowsSkeleton';
 import * as compactStyles from '../SessionCompactList/styles';
 import * as styles from './styles';
+
+import { Button } from '@/components/elements/button/button';
 
 import type { ComponentProps } from 'react';
 import type { getCalendarMonthSessions } from '../../calendarMonth';
@@ -17,6 +21,8 @@ type CalendarMonthSessionsProps = {
         rows: ReturnType<typeof getCalendarMonthSessions>;
         isLoading: boolean;
         isEmpty: boolean;
+        isError: boolean;
+        onRetry: () => void;
       }
     | undefined;
   unscheduled:
@@ -32,6 +38,13 @@ export const CalendarMonthSessions = ({
 }: CalendarMonthSessionsProps) => {
   const headingId = useId();
   const scheduledTitle = getUpcomingSectionTitle('scheduled');
+  // 空の月は表の上の文で伝えるので、ほかの組があれば「参加予定」の組を出さない
+  const visibleScheduled =
+    scheduled?.isEmpty && !isNil(unscheduled) ? undefined : scheduled;
+  const scheduledCount =
+    visibleScheduled?.isLoading || visibleScheduled?.isError
+      ? undefined
+      : visibleScheduled?.rows.length;
   const asideClassName = unscheduled
     ? styles.monthSessions_aside
     : `${styles.monthSessions_aside} ${styles.monthSessions_desktopOnly}`;
@@ -41,18 +54,19 @@ export const CalendarMonthSessions = ({
       <h2 id={headingId} className={styles.calendar_title}>
         この月のセッション
       </h2>
-      {scheduled ? (
+      {visibleScheduled ? (
         <section
           aria-label={scheduledTitle}
           className={`${compactStyles.compactGroup_section} ${styles.monthSessions_desktopOnly}`}
         >
-          <h3 className={compactStyles.compactGroup_heading}>
-            {scheduledTitle}
-          </h3>
-          {scheduled.isLoading ? <SessionCompactRowsSkeleton /> : null}
-          {scheduled.rows.length > 0 ? (
+          <SessionCompactGroupHeading
+            title={scheduledTitle}
+            count={scheduledCount}
+          />
+          {visibleScheduled.isLoading ? <SessionCompactRowsSkeleton /> : null}
+          {visibleScheduled.rows.length > 0 ? (
             <ul className={compactStyles.compactList_rows}>
-              {scheduled.rows.map(({ session, date }) => (
+              {visibleScheduled.rows.map(({ session, date }) => (
                 <li key={session.gameSessionId}>
                   <SessionCompactRow
                     session={session}
@@ -63,7 +77,19 @@ export const CalendarMonthSessions = ({
               ))}
             </ul>
           ) : null}
-          {scheduled.isEmpty ? (
+          {visibleScheduled.isError ? (
+            <div className={compactStyles.compactList_notice}>
+              <p>この月のセッションを取得できませんでした。</p>
+              <Button
+                type="button"
+                size="sm"
+                onClick={visibleScheduled.onRetry}
+              >
+                再試行
+              </Button>
+            </div>
+          ) : null}
+          {visibleScheduled.isEmpty ? (
             <p className={compactStyles.compactList_notice}>
               この月に日程が決まったセッションはありません
             </p>
@@ -76,6 +102,7 @@ export const CalendarMonthSessions = ({
           group={unscheduled.group}
           query={unscheduled.query}
           listQuery={listQuery}
+          showCount
         />
       ) : null}
     </aside>

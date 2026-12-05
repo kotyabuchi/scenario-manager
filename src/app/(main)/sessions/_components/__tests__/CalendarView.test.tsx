@@ -341,6 +341,80 @@ describe('CalendarView', () => {
     );
   });
 
+  it('組の見出しに件数を添え、空の月はほかの組があれば「参加予定」を出さない', async () => {
+    const unscheduled = createUpcomingSession({
+      sessionName: '日程調整中の卓',
+    });
+    const fetcher = vi.fn<typeof fetch>(async (input) =>
+      input === CALENDAR_URL
+        ? calendarResponse(makeSession(), makeSession({ gameSessionId: 'b' }))
+        : upcomingResponse(unscheduled),
+    );
+    const view = render(<CalendarView today={TODAY} fetcher={fetcher} />, {
+      wrapper: createCalendarWrapper(DECEMBER_QUERY),
+    });
+
+    const aside = getMonthSessions();
+    expect(
+      await aside.findByRole('heading', { level: 3, name: '参加予定2件' }),
+    ).toBeVisible();
+    expect(
+      await aside.findByRole('heading', {
+        level: 3,
+        name: '日程調整・募集中1件',
+      }),
+    ).toBeVisible();
+    view.unmount();
+
+    const emptyFetcher = vi.fn<typeof fetch>(async (input) =>
+      input === CALENDAR_URL
+        ? calendarResponse()
+        : upcomingResponse(unscheduled),
+    );
+    render(<CalendarView today={TODAY} fetcher={emptyFetcher} />, {
+      wrapper: createCalendarWrapper(DECEMBER_QUERY),
+    });
+
+    expect(
+      await within(screen.getByRole('region', { name: DECEMBER })).findByText(
+        EMPTY_MONTH_MESSAGE,
+      ),
+    ).toBeVisible();
+    const emptyAside = getMonthSessions();
+    expect(
+      emptyAside.queryByRole('region', { name: '参加予定' }),
+    ).not.toBeInTheDocument();
+    expect(
+      emptyAside.getByRole('region', { name: '日程調整・募集中' }),
+    ).toBeVisible();
+  });
+
+  it('日程の取得に失敗したら右の列にも伝え、件数を出さずに再試行できる', async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(calendarResponse(makeSession()));
+    render(<CalendarView today={TODAY} fetcher={fetcher} />, {
+      wrapper: createCalendarWrapper(SCHEDULED_QUERY),
+    });
+
+    const aside = getMonthSessions();
+    expect(
+      await aside.findByText('この月のセッションを取得できませんでした。'),
+    ).toBeVisible();
+    expect(
+      aside.getByRole('heading', { level: 3, name: '参加予定' }),
+    ).toBeVisible();
+    // 読み上げの通知は表の上の1か所だけにする
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+
+    fireEvent.click(aside.getByRole('button', { name: '再試行' }));
+    expect(
+      await aside.findByRole('heading', { level: 3, name: '参加予定1件' }),
+    ).toBeVisible();
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
   it.each([
     { group: 'scheduled', title: '参加予定', hiddenTitle: '日程調整・募集中' },
     { group: 'adjusting', title: '日程調整・募集中', hiddenTitle: '参加予定' },

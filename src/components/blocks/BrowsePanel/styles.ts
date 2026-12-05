@@ -151,6 +151,13 @@ const detailLayout = cva({
 export const detailContent = (options?: Parameters<typeof detailLayout>[0]) =>
   cx(detailPadding, detailLayout(options));
 
+export const headingGroup = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '2.5',
+  minW: '0',
+});
+
 export const headingRow = cva({
   base: {
     display: 'flex',

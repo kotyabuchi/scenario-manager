@@ -178,7 +178,6 @@ export const select = defineSlotRecipe({
       minimal: {
         trigger: {
           bg: 'white',
-          boxShadow: 'sm',
           _hover: {
             bg: 'bg.sunken',
           },

@@ -11,6 +11,8 @@ export const labeledSwitch_text = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '1',
+  cursor: 'pointer',
+  _disabled: { cursor: 'not-allowed' },
 });
 
 export const labeledSwitch_label = cva({

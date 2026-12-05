@@ -51,6 +51,28 @@ describe('LabeledSwitch', () => {
     );
   });
 
+  it.each([
+    LABEL,
+    DESCRIPTION,
+  ])('「%s」を押しても切り替え先の状態を通知する', async (text) => {
+    const user = userEvent.setup();
+    const handleCheckedChange = vi.fn();
+    render(
+      <LabeledSwitch
+        label={LABEL}
+        description={DESCRIPTION}
+        checked={false}
+        onCheckedChange={handleCheckedChange}
+      />,
+    );
+
+    await user.click(screen.getByText(text));
+
+    expect(handleCheckedChange).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ checked: true }),
+    );
+  });
+
   it('無効時はクリックしても切り替えを通知しない', async () => {
     const user = userEvent.setup();
     const handleCheckedChange = vi.fn();

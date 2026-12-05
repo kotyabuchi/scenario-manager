@@ -269,6 +269,8 @@ export const CalendarView = ({
                 rows: monthSessions,
                 isLoading: isCalendarLoading,
                 isEmpty: isScheduledEmpty,
+                isError: calendar.isError && !calendar.isFetching,
+                onRetry: () => void calendar.refetch({ cancelRefetch: false }),
               }
             : undefined
         }

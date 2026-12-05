@@ -160,7 +160,6 @@ export const combobox = defineSlotRecipe({
       minimal: {
         control: {
           bg: 'white',
-          boxShadow: 'sm',
           _hover: {
             '&:where(:not([data-disabled]))': { bg: 'bg.sunken' },
           },

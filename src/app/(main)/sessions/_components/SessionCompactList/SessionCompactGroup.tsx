@@ -3,6 +3,7 @@ import { isNil } from 'ramda';
 
 import { getUpcomingSectionTitle } from '../../upcomingGroups';
 import { SessionLoadMore } from '../SessionLoadMore/SessionLoadMore';
+import { SessionCompactGroupHeading } from './SessionCompactGroupHeading';
 import { SessionCompactRow } from './SessionCompactRow';
 import { SessionCompactRowsSkeleton } from './SessionCompactRowsSkeleton';
 import * as styles from './styles';
@@ -21,6 +22,8 @@ type SessionCompactGroupProps = {
   query: UseInfiniteQueryResult<InfiniteData<UpcomingSessionPage>>;
   listQuery: string;
   selectedSessionId?: string | undefined;
+  /** 見出しの横に件数バッジを出す（セッション一覧のカレンダーの右の列） */
+  showCount?: boolean;
 };
 
 export const SessionCompactGroup = ({
@@ -28,6 +31,7 @@ export const SessionCompactGroup = ({
   query,
   listQuery,
   selectedSessionId,
+  showCount = false,
 }: SessionCompactGroupProps) => {
   const title = getUpcomingSectionTitle(group);
   const sessions = query.data?.pages.flatMap(({ sessions }) => sessions) ?? [];
@@ -37,6 +41,8 @@ export const SessionCompactGroup = ({
   )?.gameSessionId;
   const isInitialLoading = isNil(query.data) && query.isFetching;
   const hasError = query.isError && !query.isFetching;
+  const count =
+    showCount && !hasError ? query.data?.pages[0]?.totalCount : undefined;
 
   useEffect(() => {
     if (isNil(visibleSelectedId)) return;
@@ -45,7 +51,7 @@ export const SessionCompactGroup = ({
 
   return (
     <section aria-label={title} className={styles.compactGroup_section}>
-      <h3 className={styles.compactGroup_heading}>{title}</h3>
+      <SessionCompactGroupHeading title={title} count={count} />
       {isInitialLoading ? (
         <SessionCompactRowsSkeleton />
       ) : sessions.length > 0 || query.isFetching ? (

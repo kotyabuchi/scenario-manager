@@ -57,6 +57,9 @@ export type SwitchProps = {
 
   /** オン・オフのスイッチとして読み上げる場合に指定する。 */
   role?: 'switch';
+
+  /** 外に置いた `<label htmlFor>` から切り替えられるよう、入力欄に付ける id（画面の中で一意にする。`useId` から作る） */
+  inputId?: string;
 };
 
 /**
@@ -86,6 +89,7 @@ export const Switch = ({
   ariaLabelledBy,
   ariaDescribedBy,
   role,
+  inputId,
 }: SwitchProps) => {
   return (
     <ArkSwitch.Root
@@ -94,6 +98,7 @@ export const Switch = ({
       onCheckedChange={onCheckedChange}
       disabled={disabled}
       name={name}
+      {...(inputId ? { ids: { hiddenInput: inputId } } : {})}
       className={`${styles.switchRoot} ${className ?? ''}`}
     >
       <ArkSwitch.Control className={styles.switchControl}>

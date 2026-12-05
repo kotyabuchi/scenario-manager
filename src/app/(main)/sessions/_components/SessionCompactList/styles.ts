@@ -17,6 +17,9 @@ export const compactGroup_section = css({
 });
 
 export const compactGroup_heading = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '2',
   fontSize: 'xs',
   fontWeight: 'semibold',
   color: 'text.secondary',

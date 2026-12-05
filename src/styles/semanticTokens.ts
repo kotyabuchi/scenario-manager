@@ -24,6 +24,8 @@ export const semanticTokens = {
       selectedStrong: { value: '{colors.mist.900}' },
       // 面より一段濃い地（小さなラベル・中立の状態のピル・選択中の項目・入力欄のホバー）
       muted: { value: '{colors.mist.100}' },
+      // muted より一段濃い地。半透明のパネルの上に置いても輪郭が分かる、小さな塊の地（日付ブロックなど）
+      strong: { value: '{colors.mist.200}' },
       // 行・項目のホバー（下地に白を重ねる。要素は動かさない）
       hover: { value: '{colors.whiteA.45}' },
       // 値の範囲を示す軌道の下地

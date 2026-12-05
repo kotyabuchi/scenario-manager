@@ -31,18 +31,24 @@ export const BrowsePanelHeader = ({
   summary,
 }: BrowsePanelHeaderProps) => {
   const rowClassName = styles.headingRow({ layout });
-  const heading = (
-    <>
-      <Heading
-        id={id}
-        ref={headingRef}
-        tabIndex={headingRef ? -1 : tabIndex}
-        className={styles.heading({ layout })}
-      >
-        {title}
-      </Heading>
+  const headingElement = (
+    <Heading
+      id={id}
+      ref={headingRef}
+      tabIndex={headingRef ? -1 : tabIndex}
+      className={styles.heading({ layout })}
+    >
+      {title}
+    </Heading>
+  );
+  // 行を上端でそろえる list でも、件数などは見出しの文字の高さの中央に置く
+  const heading = titleAddon ? (
+    <div className={styles.headingGroup}>
+      {headingElement}
       {titleAddon}
-    </>
+    </div>
+  ) : (
+    headingElement
   );
 
   if (layout === 'compact') {

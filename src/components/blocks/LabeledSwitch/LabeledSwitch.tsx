@@ -28,13 +28,19 @@ export const LabeledSwitch = ({
   appearance = 'default',
 }: LabeledSwitchProps) => {
   const labelId = useId();
+  const inputId = `${labelId}-input`;
   const descriptionId = isNil(description)
     ? undefined
     : `${labelId}-description`;
 
   return (
     <div className={styles.labeledSwitch_row}>
-      <div className={styles.labeledSwitch_text}>
+      {/* 名前と補足を押しても切り替わるよう、入力欄の label にする */}
+      <label
+        htmlFor={inputId}
+        className={styles.labeledSwitch_text}
+        data-disabled={disabled || undefined}
+      >
         <span
           id={labelId}
           className={styles.labeledSwitch_label({ appearance })}
@@ -42,19 +48,20 @@ export const LabeledSwitch = ({
           {label}
         </span>
         {descriptionId ? (
-          <p
+          <span
             id={descriptionId}
             className={styles.labeledSwitch_description({ appearance })}
           >
             {description}
-          </p>
+          </span>
         ) : null}
-      </div>
+      </label>
       <Switch
         checked={checked}
         onCheckedChange={onCheckedChange}
         disabled={disabled}
         ariaLabelledBy={labelId}
+        inputId={inputId}
         role="switch"
         {...(descriptionId ? { ariaDescribedBy: descriptionId } : {})}
       />
