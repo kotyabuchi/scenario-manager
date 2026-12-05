@@ -103,12 +103,11 @@ const setup = (
   sessionSummary = summary,
 ) => {
   const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
+  // hasMemory を付けない。テスト用アダプターは URL を待たずに書き込むため、1文字目の URL が
+  // 2文字目の入力のあとに届くと nuqs が state をその古い値に戻し、検索欄の文字が欠ける。
+  // 画面の状態は nuqs のフックが持つので、URL への反映は onUrlUpdate で確かめる。
   render(
-    <NuqsTestingAdapter
-      hasMemory
-      searchParams={searchParams}
-      onUrlUpdate={onUrlUpdate}
-    >
+    <NuqsTestingAdapter searchParams={searchParams} onUrlUpdate={onUrlUpdate}>
       <ApplicationApprovalContent
         sessionId={SESSION_ID}
         summary={sessionSummary}
@@ -163,11 +162,10 @@ describe('ApplicationApprovalContent', () => {
     'ALI',
   ])('「%s」で申請者名を部分一致検索できる', async (query) => {
     const { user } = setup();
-    await user.type(
-      screen.getByRole('searchbox', { name: '申請者名で検索' }),
-      query,
-    );
+    const searchbox = screen.getByRole('searchbox', { name: '申請者名で検索' });
+    await user.type(searchbox, query);
 
+    expect(searchbox).toHaveValue(query);
     expect(screen.getAllByRole('listitem')).toHaveLength(1);
     expect(screen.getByText('アリス')).toBeVisible();
     expect(screen.queryByText('ボブ')).not.toBeInTheDocument();
