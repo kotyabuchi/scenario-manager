@@ -159,7 +159,7 @@ export const calendarLevel = cva({
       0: { bg: 'bg.cardHover' },
       1: { bg: 'bg.subtle' },
       2: { bg: 'primary.subtle' },
-      3: { bg: 'primary.200' },
+      3: { bg: 'primary.subtleStrong' },
     },
   },
 });

@@ -26,7 +26,7 @@ export const dropdownTrigger = css({
   transitionDuration: 'fast',
   transitionTimingFunction: 'ease-out',
   _hover: {
-    bg: 'bg.highlighted',
+    bg: 'bg.sunken',
   },
   _focusVisible: {
     outlineWidth: 'thin',
@@ -71,16 +71,23 @@ export const dropdownItem = cva({
     transitionDuration: 'fast',
     transitionTimingFunction: 'ease-out',
     _hover: {
-      bg: 'bg.highlighted',
+      bg: 'bg.sunken',
+    },
+    _focusVisible: {
+      bg: 'bg.sunken',
     },
   },
   variants: {
     selected: {
       true: {
-        bg: 'bg.success',
-        color: 'primary.500',
+        bg: 'primary.subtle',
+        color: 'primary.text',
+        fontWeight: 'medium',
         _hover: {
-          bg: 'primary.subtleHover',
+          bg: 'primary.subtleStrong',
+        },
+        _focusVisible: {
+          bg: 'primary.subtleStrong',
         },
       },
       false: {

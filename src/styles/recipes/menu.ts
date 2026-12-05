@@ -71,10 +71,10 @@ export const menu = defineSlotRecipe({
       transitionProperty: 'background, color',
       transitionTimingFunction: 'ease-out',
       _hover: {
-        bg: 'bg.highlighted',
+        bg: 'bg.sunken',
       },
       _highlighted: {
-        bg: 'bg.highlighted',
+        bg: 'bg.sunken',
       },
       _disabled: {
         color: 'text.placeholder',

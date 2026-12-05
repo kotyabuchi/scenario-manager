@@ -104,15 +104,17 @@ export const combobox = defineSlotRecipe({
       cursor: 'pointer',
       transition: 'background-color {durations.faster} {easings.standardOut}',
       _hover: {
-        bg: 'bg.highlighted',
+        bg: 'bg.sunken',
       },
       _highlighted: {
-        bg: 'bg.highlighted',
+        bg: 'bg.sunken',
       },
       _selected: {
-        bg: 'primary.50',
-        color: 'primary.500',
+        bg: 'primary.subtle',
+        color: 'primary.text',
         fontWeight: 'medium',
+        _hover: { bg: 'primary.subtleStrong' },
+        _highlighted: { bg: 'primary.subtleStrong' },
       },
       _disabled: {
         opacity: 'disabled',
@@ -159,7 +161,7 @@ export const combobox = defineSlotRecipe({
           bg: 'white',
           boxShadow: 'sm',
           _hover: {
-            bg: 'bg.highlighted',
+            bg: 'bg.sunken',
           },
         },
       },

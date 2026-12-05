@@ -56,7 +56,7 @@ export const toggleGroup = defineSlotRecipe({
           },
           '&:hover&:not([data-state=on])': {
             color: 'text.body',
-            bg: 'bg.highlighted',
+            bg: 'bg.sunken',
           },
         },
       },
@@ -77,7 +77,7 @@ export const toggleGroup = defineSlotRecipe({
             color: 'text.title',
           },
           '&:hover:not([data-state=on]):not(:disabled)': {
-            bg: 'bg.input',
+            bg: 'bg.sunken',
           },
         },
       },

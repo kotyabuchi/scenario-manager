@@ -18,7 +18,7 @@ export const semanticTokens = {
       frame: { value: '{colors.mist.25}' },
       // 手前に浮く白い面
       raised: { value: '{colors.white}' },
-      // 一段沈んだ面（補助ボタン・情報タイル）
+      // 白より一段沈んだ面（補助ボタン・情報タイル・field 型入力欄の地・読み取り専用の欄・一覧項目のホバー/キーボード強調）
       sunken: { value: '{colors.mist.50}' },
       // 控えめな面（タグ・入力欄・項目のホバー）
       subtle: { value: '{colors.mist.75}' },
@@ -38,8 +38,6 @@ export const semanticTokens = {
       disabled: { value: '{colors.mist.200}' },
       // 読み取り専用の地
       readOnly: { value: '{colors.mist.50}' },
-      // ホバーやキーボード操作で強調している項目の地
-      highlighted: { value: '{colors.mist.50}' },
       // 中立の状態を示す淡いグレーの地
       neutral: { value: '{colors.mist.100}' },
       // エラー入力背景
@@ -94,7 +92,6 @@ export const semanticTokens = {
     primary: {
       50: { value: '{colors.green.50}' },
       100: { value: '{colors.green.100}' },
-      200: { value: '{colors.green.200}' },
       300: { value: '{colors.green.300}' },
       500: { value: '{colors.green.500}' },
       600: { value: '{colors.green.600}' },
@@ -104,6 +101,8 @@ export const semanticTokens = {
       default: { value: '{colors.accent.500}' },
       hover: { value: '{colors.accent.600}' },
       subtle: { value: '{colors.green.100}' },
+      // subtle より一段濃い地（選択中の項目の強調など）
+      subtleStrong: { value: '{colors.green.200}' },
       subtleHover: { value: '{colors.green.50}' },
       text: { value: '{colors.green.800}' },
       textOnPrimary: { value: '{colors.white}' },

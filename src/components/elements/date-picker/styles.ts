@@ -107,7 +107,7 @@ export const datePicker_navButton = css({
   transitionDuration: 'fast',
   transitionTimingFunction: 'ease-out',
   _hover: {
-    bg: 'bg.highlighted',
+    bg: 'bg.sunken',
   },
   _disabled: {
     opacity: 'muted',
@@ -132,7 +132,7 @@ export const datePicker_viewTrigger = css({
   transitionDuration: 'fast',
   transitionTimingFunction: 'ease-out',
   _hover: {
-    bg: 'bg.highlighted',
+    bg: 'bg.sunken',
   },
 });
 

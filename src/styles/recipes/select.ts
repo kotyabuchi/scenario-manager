@@ -96,15 +96,17 @@ export const select = defineSlotRecipe({
       borderRadius: 'sm',
       transition: 'background-color {durations.faster} {easings.standardOut}',
       _hover: {
-        bg: 'primary.subtleHover',
+        bg: 'bg.sunken',
       },
       _highlighted: {
-        bg: 'primary.subtleHover',
+        bg: 'bg.sunken',
       },
       _selected: {
         bg: 'primary.subtle',
         color: 'primary.text',
         fontWeight: 'medium',
+        _hover: { bg: 'primary.subtleStrong' },
+        _highlighted: { bg: 'primary.subtleStrong' },
       },
       _disabled: {
         opacity: 'disabled',
@@ -178,7 +180,7 @@ export const select = defineSlotRecipe({
           bg: 'white',
           boxShadow: 'sm',
           _hover: {
-            bg: 'bg.highlighted',
+            bg: 'bg.sunken',
           },
           _disabled: {
             bg: 'bg.disabled',

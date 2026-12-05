@@ -169,7 +169,7 @@ export const option = css({
   color: 'text.body',
   cursor: 'pointer',
   _hover: { bg: 'bg.sunken' },
-  _selected: { bg: 'bg.subtle' },
+  _selected: { bg: 'bg.sunken' },
 });
 
 export const optionLabel = css({

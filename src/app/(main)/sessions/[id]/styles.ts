@@ -456,7 +456,7 @@ export const sessionActions_menuItem = cva({
     transitionProperty: 'common',
     transitionDuration: 'fast',
     _hover: {
-      bg: 'bg.highlighted',
+      bg: 'bg.sunken',
       color: 'text.title',
     },
     '& svg': {

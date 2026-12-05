@@ -46,10 +46,10 @@ export const memberSearch_item = css({
   border: 'none',
   textAlign: 'left',
   _hover: {
-    bg: 'bg.highlighted',
+    bg: 'bg.sunken',
   },
   '&[data-active=true]': {
-    bg: 'primary.subtle',
+    bg: 'bg.sunken',
   },
 });
 
