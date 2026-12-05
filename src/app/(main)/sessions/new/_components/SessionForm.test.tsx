@@ -179,7 +179,7 @@ describe('SessionForm', () => {
       const user = userEvent.setup();
       render(<Default />);
 
-      const followersSwitch = screen.getByRole('checkbox', {
+      const followersSwitch = screen.getByRole('switch', {
         name: /フォロワー限定公開/i,
       });
       expect(followersSwitch).not.toBeChecked();

@@ -1,19 +1,19 @@
 import { css, cva } from '@/styled-system/css';
 
-export const visibility_row = css({
+export const labeledSwitch_row = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: '4',
 });
 
-export const visibility_text = css({
+export const labeledSwitch_text = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '1',
 });
 
-export const visibility_label = cva({
+export const labeledSwitch_label = cva({
   base: { color: 'text.title' },
   variants: {
     appearance: {
@@ -23,7 +23,7 @@ export const visibility_label = cva({
   },
 });
 
-export const visibility_description = cva({
+export const labeledSwitch_description = cva({
   base: { color: 'text.secondary' },
   variants: {
     appearance: {

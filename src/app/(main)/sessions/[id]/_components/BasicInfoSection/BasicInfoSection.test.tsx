@@ -82,7 +82,7 @@ describe('基本情報の公開範囲', () => {
     );
 
     await user.click(screen.getByRole('button', { name: '基本情報を編集' }));
-    const visibility = screen.getByRole('checkbox', {
+    const visibility = screen.getByRole('switch', {
       name: 'フォロワー限定公開',
     });
     expect(visibility).toHaveProperty('checked', initiallyChecked);
@@ -110,7 +110,7 @@ describe('基本情報の公開範囲', () => {
     render(<BasicInfoSection session={mockSession} showEditButton />);
 
     await user.click(screen.getByRole('button', { name: '基本情報を編集' }));
-    const visibility = screen.getByRole('checkbox', {
+    const visibility = screen.getByRole('switch', {
       name: 'フォロワー限定公開',
     });
     await user.click(visibility);
