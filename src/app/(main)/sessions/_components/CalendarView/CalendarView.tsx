@@ -33,6 +33,7 @@ import { CalendarLegend } from './CalendarLegend';
 import { CalendarMonthSessions } from './CalendarMonthSessions';
 import { CalendarMonthTable } from './CalendarMonthTable';
 import * as styles from './styles';
+import { useMonthGesture } from './useMonthGesture';
 
 import { LabeledSwitch } from '@/components/blocks/LabeledSwitch';
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
@@ -137,6 +138,9 @@ export const CalendarView = ({
     const target = new Date(Date.UTC(year, month - 1 + delta, 1));
     void setParams({ month: target.toISOString().slice(0, 7), day: null });
   };
+  const gestureRef = useMonthGesture((delta) => {
+    if (canShiftCalendarMonth(year, month, delta)) handleMonthChange(delta);
+  });
   const isCalendarLoading =
     isListVisible &&
     calendar.isFetching &&
@@ -260,8 +264,10 @@ export const CalendarView = ({
         {isOverlayLoading ? (
           <SkeletonStatus label="出したスケジュールを読み込み中" />
         ) : null}
-        <CalendarMonthTable headingId={headingId} {...calendarDays} />
-        <CalendarAgenda {...calendarDays} />
+        <div ref={gestureRef} className={styles.calendar_gestureArea}>
+          <CalendarMonthTable headingId={headingId} {...calendarDays} />
+          <CalendarAgenda {...calendarDays} />
+        </div>
       </section>
       <CalendarMonthSessions
         listQuery={listQuery}

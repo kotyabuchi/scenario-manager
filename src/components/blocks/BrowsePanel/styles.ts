@@ -168,8 +168,7 @@ export const headingRow = cva({
   variants: {
     layout: {
       filter: {},
-      // 背の高い並び替えや作成ボタンがあっても、見出しの上端を面から 28px にそろえる。
-      list: { alignItems: 'start' },
+      list: {},
       // 列が狭いときは見出しを折らず、「絞り込み」を次の行に回す
       compact: { gap: '2' },
       detail: {},

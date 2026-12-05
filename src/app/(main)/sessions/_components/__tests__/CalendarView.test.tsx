@@ -757,6 +757,93 @@ describe('CalendarView', () => {
     ).toBeVisible();
   });
 
+  it.each([
+    {
+      name: '右への横ホイールで次の月',
+      act: (table: HTMLElement) =>
+        fireEvent.wheel(table, { deltaX: 80, deltaY: 4 }),
+      month: '2026-12',
+    },
+    {
+      name: '行単位の左への横ホイールで前の月',
+      act: (table: HTMLElement) =>
+        fireEvent.wheel(table, { deltaX: -4, deltaMode: 1 }),
+      month: '2026-10',
+    },
+    {
+      name: '指の左へのスワイプで次の月',
+      act: (table: HTMLElement) => {
+        const touch = { pointerId: 1, pointerType: 'touch', isPrimary: true };
+        fireEvent.pointerDown(table, { ...touch, clientX: 200, clientY: 100 });
+        fireEvent.pointerUp(table, { ...touch, clientX: 120, clientY: 110 });
+      },
+      month: '2026-12',
+    },
+  ])('$name に移る', async ({ act: gesture, month }) => {
+    const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(calendarResponse());
+    render(<CalendarView today={TODAY} fetcher={fetcher} />, {
+      wrapper: createQueryTestWrapper({
+        queryClient: createTestQueryClient(),
+        searchParams: '?view=calendar&month=2026-11&group=scheduled',
+        onUrlUpdate,
+      }),
+    });
+
+    gesture(screen.getByRole('table', { name: '2026年11月' }));
+
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledOnce());
+    expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('month')).toBe(
+      month,
+    );
+  });
+
+  it.each([
+    {
+      name: '縦のホイール',
+      act: (table: HTMLElement) =>
+        fireEvent.wheel(table, { deltaX: 30, deltaY: 120 }),
+    },
+    {
+      name: '短い横のホイール',
+      act: (table: HTMLElement) => fireEvent.wheel(table, { deltaX: 20 }),
+    },
+    {
+      name: '斜めのスワイプ',
+      act: (table: HTMLElement) => {
+        const touch = { pointerId: 1, pointerType: 'touch', isPrimary: true };
+        fireEvent.pointerDown(table, { ...touch, clientX: 200, clientY: 100 });
+        fireEvent.pointerUp(table, { ...touch, clientX: 120, clientY: 160 });
+      },
+    },
+    {
+      name: 'マウスのドラッグ',
+      act: (table: HTMLElement) => {
+        const mouse = { pointerId: 1, pointerType: 'mouse', isPrimary: true };
+        fireEvent.pointerDown(table, { ...mouse, clientX: 200, clientY: 100 });
+        fireEvent.pointerUp(table, { ...mouse, clientX: 100, clientY: 100 });
+      },
+    },
+  ])('$name では月を送らない', async ({ act: gesture }) => {
+    const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(calendarResponse());
+    render(<CalendarView today={TODAY} fetcher={fetcher} />, {
+      wrapper: createQueryTestWrapper({
+        queryClient: createTestQueryClient(),
+        searchParams: '?view=calendar&month=2026-11&group=scheduled',
+        onUrlUpdate,
+      }),
+    });
+
+    gesture(screen.getByRole('table', { name: '2026年11月' }));
+
+    await waitFor(() => expect(fetcher).toHaveBeenCalled());
+    expect(onUrlUpdate).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole('heading', { level: 2, name: '2026年11月' }),
+    ).toBeVisible();
+  });
+
   it('中断を無視する古い応答が新しい閲覧者の予定を上書きしない', async () => {
     const oldRequest = Promise.withResolvers<Response>();
     const fetcher = vi

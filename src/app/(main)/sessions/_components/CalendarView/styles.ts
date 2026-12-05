@@ -78,8 +78,14 @@ export const calendar_message = css({
   color: 'text.secondary',
 });
 
+// 表とスマホの一覧はどちらか一方だけを出すので、包む要素は箱を作らず、
+// 月送りのジェスチャーを受けるだけにする（空の箱で section の gap を増やさない）。
+export const calendar_gestureArea = css({ display: 'contents' });
+
 export const monthTable_surface = css({
   hideBelow: 'md',
+  // 縦のスクロールはブラウザに任せ、横のスワイプは月送りに使う。
+  touchAction: 'pan-y',
   w: 'full',
   tableLayout: 'fixed',
   borderCollapse: 'separate',
@@ -135,6 +141,7 @@ export const dayCell_number = css({
 
 export const agenda_list = css({
   hideFrom: 'md',
+  touchAction: 'pan-y',
   display: 'flex',
   flexDirection: 'column',
   gap: '1.5',
