@@ -1,5 +1,3 @@
-import { DEFAULT_TONE, TONES } from './tokens/tone';
-
 export const semanticTokens = {
   colors: {
     // ========================================
@@ -228,8 +226,8 @@ export const semanticTokens = {
     // ========================================
     scrollbar: {
       track: { value: '{colors.transparent}' },
-      // 配色ごとの値は tone.ts の TONES が持つ（青の配色では themes で差し替える）
-      thumb: { value: TONES[DEFAULT_TONE].scrollbarThumb },
+      // つまみは主色（primary.default と同じ accent）。配色を変えると accent ごと切り替わる
+      thumb: { value: '{colors.accent.500}' },
     },
   },
 
@@ -293,7 +291,7 @@ export const semanticTokens = {
     // ホームなど、一覧の横に置く補助の面の幅（380px）
     asideColumnWidth: { value: '23.75rem' },
     // スクロールバーの幅（globals.css の ::-webkit-scrollbar と ScrollArea のマスク除外幅で共有）
-    scrollbar: { value: '16px' },
+    scrollbar: { value: '12px' },
     // つまみをトラックの端から離す透明な余白（globals.css の thumb の border）。
     // 見た目の位置を揃えるとき（例: 面の端からつまみまで 6px）はこの分を差し引く
     scrollbarThumbInset: { value: '3px' },

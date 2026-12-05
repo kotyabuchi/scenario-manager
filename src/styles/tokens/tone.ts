@@ -11,7 +11,6 @@
  * - `lightLift`    : 明るい色（明度 `liftFrom` 以上）を白へ寄せる割合。0.2 = 白との差を2割詰める
  * - `liftFrom`     : `lightLift` を効かせる明度の下限。文字色（暗い色）の明度は変えない
  * - `accent`       : 主ボタン・選択中・チェック・スライダーの色。彩度倍率の影響は受けない
- * - `scrollbarThumb`: スクロールバーのつまみの色（base トークンへの参照）
  *
  * `green` が既定のトーン。既定以外は `<html data-panda-theme="<名前>">` のときだけ切り替える
  * （`toneThemes`）。利用者はヘッダーの配色の切り替えで選ぶ。
@@ -27,7 +26,6 @@ type ToneConfig = {
   lightLift: number;
   liftFrom: number;
   accent: { hue: number; chroma: number; lightness: Lightness };
-  scrollbarThumb: string;
 };
 
 /**
@@ -45,7 +43,6 @@ export const TONES = {
     lightLift: 0.2,
     liftFrom: 0.7,
     accent: { hue: 155, chroma: 0.075, lightness: FILL_LIGHTNESS },
-    scrollbarThumb: '{colors.green.500}',
   },
   blue: {
     label: '青',
@@ -54,8 +51,6 @@ export const TONES = {
     lightLift: 0,
     liftFrom: 0.7,
     accent: { hue: 255, chroma: 0.065, lightness: FILL_LIGHTNESS },
-    // 緑の green.500 と同じ明度・彩度で、色相だけ青にしたもの
-    scrollbarThumb: '{colors.blue.500}',
   },
   // 面はクリーム（#f6f3ed）、境界線は青灰（#c2cbd3）、文字と主色は紺（#313851）
   creamNavy: {
@@ -71,7 +66,6 @@ export const TONES = {
       chroma: 0.0449,
       lightness: { default: 0.346, hover: 0.3, active: 0.27 },
     },
-    scrollbarThumb: '{colors.blue.500}',
   },
 } as const satisfies Record<string, ToneConfig>;
 
@@ -205,7 +199,6 @@ export const statusColorValues = Object.fromEntries(
  *
  * semantic トークンは `var(--colors-mist-*)` / `var(--colors-accent-*)` を参照しているため、
  * `<html data-panda-theme="<名前>">` で base の mist / accent を差し替えるだけで画面全体の色が切り替わる。
- * mist / accent から作っていない色（スクロールバー）は semantic トークンを直接差し替える。
  */
 export const toneThemes = Object.fromEntries(
   (Object.keys(TONES) as ToneName[])
@@ -217,11 +210,6 @@ export const toneThemes = Object.fromEntries(
           colors: {
             mist: toTokens(buildMist(TONES[name])),
             accent: toTokens(buildFill(TONES[name].accent)),
-          },
-        },
-        semanticTokens: {
-          colors: {
-            scrollbar: { thumb: { value: TONES[name].scrollbarThumb } },
           },
         },
       },
