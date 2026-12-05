@@ -193,8 +193,15 @@ export const heading = cva({
   variants: {
     layout: {
       filter: {},
-      list: { fontSize: '2xl-plus', letterSpacing: 'slightlyTight' },
+      // 大きい見出しは書体の上下の余白の差で字面が箱の中心より下がり、横の件数が浮いて見える。
+      // 字面の高さに箱を合わせ、件数や操作と字面の中心でそろえる。
+      list: {
+        fontSize: '2xl-plus',
+        letterSpacing: 'slightlyTight',
+        textTrim: true,
+      },
       compact: {
+        textTrim: true,
         fontSize: '2xl',
         letterSpacing: 'slightlyTight',
         whiteSpace: 'nowrap',
