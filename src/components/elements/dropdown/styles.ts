@@ -98,7 +98,7 @@ export const dropdownItem = cva({
     disabled: {
       true: {
         cursor: 'not-allowed',
-        color: 'icon.muted',
+        color: 'text.placeholder',
         opacity: 'disabled',
         _hover: {
           bg: 'transparent',

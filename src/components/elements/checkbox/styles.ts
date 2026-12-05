@@ -75,7 +75,7 @@ export const checkboxLabel = cva({
   variants: {
     disabled: {
       true: {
-        color: 'icon.muted',
+        color: 'text.placeholder',
       },
       false: {
         color: 'text.body',

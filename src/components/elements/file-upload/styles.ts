@@ -64,7 +64,7 @@ export const fileUpload_dropzoneSquare = css({
 export const fileUpload_label = css({
   fontSize: 'sm',
   fontWeight: 'medium',
-  color: 'text.neutral',
+  color: 'text.secondary',
   letterSpacing: 'slightlyLoose',
 });
 

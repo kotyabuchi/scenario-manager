@@ -60,11 +60,9 @@ export const semanticTokens = {
       title: { value: '{colors.mist.900}' },
       // 本文・ラベルと、同じ色で表示するアイコン（タイトルより一段淡く）。手前に浮く面（メニュー・モーダル）の本文・項目にも使う
       body: { value: '{colors.mist.800}' },
-      // サブテキスト・補足
+      // サブテキスト・補足。入力欄や中立の状態を示すラベルの文字にも使う
       secondary: { value: '{colors.mist.600}' },
-      // 入力欄や中立の状態を示すラベルの文字
-      neutral: { value: '{colors.mist.600}' },
-      // プレースホルダー・無効テキスト
+      // プレースホルダー・無効の文字
       placeholder: { value: '{colors.mist.500}' },
       // 白テキスト（濃い背景上）
       white: { value: '{colors.white}' },

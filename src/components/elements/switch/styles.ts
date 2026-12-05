@@ -56,9 +56,9 @@ export const switchThumb = css({
 export const switchLabel = css({
   fontSize: 'sm',
   fontWeight: 'medium',
-  color: 'text.neutral',
+  color: 'text.secondary',
   letterSpacing: 'slightlyLoose',
   _disabled: {
-    color: 'icon.muted',
+    color: 'text.placeholder',
   },
 });

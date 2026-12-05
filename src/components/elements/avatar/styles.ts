@@ -88,7 +88,7 @@ export const avatarFallback = cva({
   },
   variants: {
     tone: {
-      primary: { bg: 'primary.subtle', color: 'icon.primary' },
+      primary: { bg: 'primary.subtle', color: 'primary.text' },
       neutral: { bg: 'bg.muted', color: 'text.secondary' },
     },
   },

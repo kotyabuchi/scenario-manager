@@ -42,7 +42,7 @@ export const fieldLabel = css({
   minW: '0',
   gap: '1',
   fontSize: 'xs',
-  color: 'text.neutral',
+  color: 'text.secondary',
   fontWeight: 'medium',
 });
 
