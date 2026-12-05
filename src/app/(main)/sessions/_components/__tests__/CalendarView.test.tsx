@@ -247,7 +247,7 @@ describe('CalendarView', () => {
     );
     const linkName = '12月5日（土） 13:00 廃線ラストトレイン卓';
     const link = await agenda.findByRole('link', { name: linkName });
-    expect(await agenda.findByText('調整中の卓 00:00〜02:00')).toBeVisible();
+    expect(await agenda.findByText('00:00〜02:00 調整中の卓')).toBeVisible();
     const dates = agenda.getAllByText(/12月[345]日（.+）/, {
       selector: 'time span',
     });
@@ -257,7 +257,7 @@ describe('CalendarView', () => {
       '12月5日（土）',
     ]);
     expect(agenda.getAllByRole('list')).toHaveLength(dates.length);
-    expect(agenda.getByText('調整中の卓 22:00〜24:00')).toHaveTextContent(
+    expect(agenda.getByText('22:00〜24:00 調整中の卓')).toHaveTextContent(
       '出したスケジュール',
     );
     expect(agenda.getAllByRole('link')).toEqual([link]);
@@ -472,7 +472,7 @@ describe('CalendarView', () => {
     expect(
       table.getAllByRole('listitem').map((item) => item.textContent),
     ).toContainEqual(
-      expect.stringMatching(/出したスケジュール\s*A 20:00〜24:00/),
+      expect.stringMatching(/出したスケジュール\s*20:00〜24:00 A/),
     );
     expect(table.getAllByRole('link')).toHaveLength(1);
   });

@@ -64,7 +64,7 @@ export const CalendarDayEntries = ({
           <li key={`${gameSessionId}-${startAt}-${endAt}`}>
             <span className={styles.dayEntries_availability}>
               <span className={styles.srOnly}>{'出したスケジュール '}</span>
-              {`${title} ${timeLabel}`}
+              {`${timeLabel} ${title}`}
             </span>
           </li>
         ),

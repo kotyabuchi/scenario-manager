@@ -328,7 +328,7 @@ test('カレンダー切り替えもStoryのモックで完結する', async ({ 
   await overlaySwitch.press('Space');
   await expect(overlaySwitch).toBeChecked();
   await expect(
-    table.getByText('忘れられた図書館 22:00〜24:00', { exact: false }),
+    table.getByText('22:00〜24:00 忘れられた図書館', { exact: false }),
   ).toBeVisible();
   expect(apiRequests).toEqual([]);
 });
