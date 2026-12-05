@@ -92,7 +92,7 @@ export const dropdownItem = cva({
       },
       false: {
         bg: 'transparent',
-        color: 'text.onRaised',
+        color: 'text.body',
       },
     },
     disabled: {

@@ -100,7 +100,7 @@ export const combobox = defineSlotRecipe({
       px: '3',
       py: '2',
       fontSize: 'sm',
-      color: 'text.onRaised',
+      color: 'text.body',
       cursor: 'pointer',
       transition: 'background-color {durations.faster} {easings.standardOut}',
       _hover: {

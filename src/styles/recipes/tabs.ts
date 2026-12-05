@@ -42,7 +42,7 @@ export const tabs = defineSlotRecipe({
           height: '9',
           borderRadius: 'sm',
           _selected: {
-            color: 'text.onRaised',
+            color: 'text.body',
             bg: 'white',
             boxShadow: 'sm',
           },

@@ -91,7 +91,7 @@ export const select = defineSlotRecipe({
       py: '2',
       gap: '2',
       fontSize: 'sm',
-      color: 'text.onRaised',
+      color: 'text.body',
       cursor: 'pointer',
       borderRadius: 'sm',
       transition: 'background-color {durations.faster} {easings.standardOut}',
@@ -118,7 +118,7 @@ export const select = defineSlotRecipe({
       // マルチセレクト: チェックアイコン表示切替
       '& [data-icon=unchecked]': {
         display: 'inline-flex',
-        color: 'text.onRaised',
+        color: 'text.body',
       },
       '& [data-icon=checked]': {
         display: 'none',

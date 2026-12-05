@@ -28,7 +28,7 @@ export const toastContent = css({
 export const toastTitle = css({
   fontSize: 'sm',
   fontWeight: 'medium',
-  color: 'text.onRaised',
+  color: 'text.body',
 });
 
 /**

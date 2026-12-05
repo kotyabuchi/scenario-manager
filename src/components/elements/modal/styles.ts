@@ -96,7 +96,7 @@ export const header = css({
 export const title = css({
   fontSize: 'xl',
   fontWeight: 'semibold',
-  color: 'text.onRaised',
+  color: 'text.body',
 });
 
 export const closeButton = css({
@@ -114,7 +114,7 @@ export const body = css({
   // フォーカスリングをスクロール領域の端で切らない。
   py: '1',
   my: '-1',
-  color: 'text.onRaised',
+  color: 'text.body',
   overflowY: 'auto',
   minH: '0',
   flex: '1',

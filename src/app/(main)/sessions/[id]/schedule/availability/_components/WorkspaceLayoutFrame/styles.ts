@@ -147,5 +147,5 @@ export const mobileDrawerTitleHidden = css({ srOnly: true });
 export const mobileDrawerTitle = css({
   fontSize: 'sm',
   fontWeight: 'semibold',
-  color: 'text.onRaised',
+  color: 'text.body',
 });

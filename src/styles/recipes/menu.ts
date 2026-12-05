@@ -66,7 +66,7 @@ export const menu = defineSlotRecipe({
       px: '3',
       py: '2',
       fontSize: 'sm',
-      color: 'text.onRaised',
+      color: 'text.body',
       transitionDuration: 'faster',
       transitionProperty: 'background, color',
       transitionTimingFunction: 'ease-out',

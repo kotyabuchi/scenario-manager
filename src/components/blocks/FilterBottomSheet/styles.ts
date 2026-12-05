@@ -100,7 +100,7 @@ export const header = css({
 export const title = css({
   fontSize: 'lg',
   fontWeight: 'semibold',
-  color: 'text.onRaised',
+  color: 'text.body',
 });
 
 // コンテンツエリア

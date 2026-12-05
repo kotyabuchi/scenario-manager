@@ -151,7 +151,7 @@ export const tagsInputSuggestionItem = css({
   border: 'none',
   borderRadius: 'sm',
   fontSize: 'sm',
-  color: 'text.onRaised',
+  color: 'text.body',
   cursor: 'pointer',
   textAlign: 'left',
   _hover: { bg: 'primary.subtleHover', color: 'primary.500' },
