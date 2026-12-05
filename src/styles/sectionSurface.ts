@@ -11,7 +11,7 @@ export const panelSectionSurface = css({
   mdDown: {
     borderBottomWidth: 'hairline',
     borderBottomStyle: 'solid',
-    borderBottomColor: 'border.paper',
+    borderBottomColor: 'border.subtle',
     pb: '5',
   },
 });

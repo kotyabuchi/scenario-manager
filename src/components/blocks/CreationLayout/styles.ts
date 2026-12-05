@@ -140,7 +140,7 @@ export const creationSubmitBar = css({
     pr: '[calc(token(sizes.sidePanelWidth) + token(spacing.2) + token(spacing.4))]',
     borderTopWidth: 'hairline',
     borderTopStyle: 'solid',
-    borderTopColor: 'border.paper',
+    borderTopColor: 'border.subtle',
   },
 });
 
@@ -155,13 +155,13 @@ export const creationSection = css({
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
   borderBottomWidth: 'hairline',
   borderBottomStyle: 'solid',
-  borderBottomColor: 'border.paper',
+  borderBottomColor: 'border.subtle',
   pb: '5',
   md: {
     bg: 'bg.card',
     borderWidth: 'hairline',
     borderStyle: 'solid',
-    borderColor: 'border.paper',
+    borderColor: 'border.subtle',
     borderRadius: '3xl-plus',
     px: '6',
     pt: '7',

@@ -184,7 +184,7 @@ export const filterChip = css({
   color: 'text.body',
   borderWidth: 'hairline',
   borderStyle: 'solid',
-  borderColor: 'border.paper',
+  borderColor: 'border.subtle',
   cursor: 'pointer',
   _hover: {
     bg: 'bg.subtle',
@@ -230,7 +230,7 @@ export const scenarioList_item = css({
   rounded: '2xl-plus',
   borderWidth: 'hairline',
   borderStyle: 'solid',
-  borderColor: 'border.paper',
+  borderColor: 'border.subtle',
   bg: 'bg.sunken',
   textAlign: 'left',
   cursor: 'pointer',

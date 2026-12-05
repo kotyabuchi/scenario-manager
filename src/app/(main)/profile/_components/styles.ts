@@ -4,7 +4,7 @@ const surface = {
   bg: 'bg.card',
   borderWidth: 'hairline',
   borderStyle: 'solid',
-  borderColor: 'border.paper',
+  borderColor: 'border.subtle',
   borderRadius: '3xl-plus',
   boxShadow: 'card.default',
 } as const;
@@ -142,7 +142,7 @@ export const account_row = css({
   '&:not(:last-child)': {
     borderBottomWidth: 'hairline',
     borderBottomStyle: 'solid',
-    borderBottomColor: 'border.paper',
+    borderBottomColor: 'border.subtle',
   },
   '& > dt': { color: 'text.secondary' },
 });
@@ -190,7 +190,7 @@ export const footer = css({
     borderRadius: '2xl',
     borderWidth: 'hairline',
     borderStyle: 'solid',
-    borderColor: 'border.paper',
+    borderColor: 'border.subtle',
     bg: 'bg.card',
     boxShadow: 'card.default',
   },

@@ -32,7 +32,7 @@ export const nav = css({
   borderTopRightRadius: '2xl',
   borderTopWidth: 'hairline',
   borderTopStyle: 'solid',
-  borderColor: 'border.paper',
+  borderColor: 'border.subtle',
   boxShadow: 'card.default',
 });
 
@@ -176,7 +176,7 @@ export const speedDial_menu = cva({
     bg: 'bg.card',
     borderWidth: 'hairline',
     borderStyle: 'solid',
-    borderColor: 'border.paper',
+    borderColor: 'border.subtle',
     borderRadius: 'xl',
     boxShadow: 'card.default',
     // biome-ignore lint/plugin: 下部ナビにメニューを格納するときは下方向への移動と同時にフェードアウトする。

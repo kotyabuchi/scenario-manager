@@ -68,7 +68,7 @@ export const button = defineRecipe({
       outline: {
         borderWidth: 'hairline',
         borderStyle: 'solid',
-        borderColor: 'border.paper',
+        borderColor: 'border.subtle',
       },
     },
     /** カラーステータス */
@@ -213,7 +213,7 @@ export const button = defineRecipe({
         _hover: {
           '&:not([disabled],[aria-disabled=true])': {
             bg: 'bg.card',
-            borderColor: 'border.paper',
+            borderColor: 'border.subtle',
             _expanded: { borderColor: 'border.primary' },
           },
         },

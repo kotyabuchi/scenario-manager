@@ -44,7 +44,7 @@ describe('Select', () => {
     expect(selectRecipe.variants?.variant?.subtle?.trigger).toMatchObject({
       bg: 'bg.sunken',
       _hover: {
-        '&:not([disabled])': { bg: 'bg.card', borderColor: 'border.paper' },
+        '&:not([disabled])': { bg: 'bg.card', borderColor: 'border.subtle' },
       },
     });
   });

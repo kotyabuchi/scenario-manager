@@ -45,7 +45,7 @@ export const chip = defineSlotRecipe({
         root: {
           '&:not([data-disabled]):hover': {
             bg: 'bg.card',
-            borderColor: 'border.paper',
+            borderColor: 'border.subtle',
           },
         },
       },

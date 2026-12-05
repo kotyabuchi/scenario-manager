@@ -116,7 +116,7 @@ const illustrationSurface = {
   bg: 'bg.card',
   borderWidth: 'hairline',
   borderStyle: 'solid',
-  borderColor: 'border.paper',
+  borderColor: 'border.subtle',
   boxShadow: 'card.hover',
 } as const;
 

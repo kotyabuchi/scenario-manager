@@ -154,14 +154,12 @@ export const semanticTokens = {
     // ========================================
     border: {
       strong: { value: '{colors.mist.900}' },
+      // 面のホバー時・強調時の境界線、入力欄などの標準の線
       default: { value: '{colors.mist.300}' },
       // パネル面の内側のヘアライン
       panel: { value: '{colors.whiteA.50}' },
+      // 面（カード・条件カード・検索欄）の 1px 境界線、区切り
       subtle: { value: '{colors.mist.200}' },
-      // 面（カード・条件カード・検索欄）の 1px 境界線
-      paper: { value: '{colors.mist.200}' },
-      // 面のホバー時・強調時の境界線
-      paperStrong: { value: '{colors.mist.300}' },
       // 未選択の操作部の輪郭
       control: { value: '{colors.mist.400}' },
       // ホバー時に出す下線の色（text-decoration-color）
@@ -275,10 +273,8 @@ export const semanticTokens = {
       height: { value: '150px' },
     },
     contentWidth: {
-      compact: { value: '560px' },
       form: { value: '720px' },
       standard: { value: '800px' },
-      wide: { value: '1120px' },
     },
     dialogWidth: {
       sm: { value: '27.5rem' },
@@ -325,13 +321,6 @@ export const semanticTokens = {
     md: {
       value: '0 1px 3px {colors.overlay.10}',
     },
-    xl: {
-      value: '0 8px 16px {colors.overlay.15}',
-    },
-    selectedHalo: {
-      value:
-        '0 0 0 3px color-mix(in oklch, {colors.green.500} 8%, transparent)',
-    },
 
     // ========================================
     // コンポーネント別シャドウ
@@ -349,10 +338,6 @@ export const semanticTokens = {
     // ヘッダー
     header: {
       default: { value: '0 2px 8px {colors.overlay.5}' },
-    },
-    // サブヘッダー（グローバルヘッダー直下のパネル用、下方向のみの影）
-    subHeader: {
-      default: { value: '0 4px 8px -4px {colors.overlay.8}' },
     },
     // ドロップダウン/メニュー
     menu: {

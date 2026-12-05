@@ -123,7 +123,7 @@ export const urlStep_card = css({
   bg: 'bg.card',
   borderWidth: 'hairline',
   borderStyle: 'solid',
-  borderColor: 'border.paper',
+  borderColor: 'border.subtle',
   borderRadius: '3xl-plus',
   shadow: 'card.default',
   '@container two-pane-shell (min-width: 1072px)': {
@@ -178,7 +178,7 @@ export const urlStep_submit = css({
 });
 
 export const urlStep_divider = css({
-  borderColor: 'border.paper',
+  borderColor: 'border.subtle',
 });
 
 export const urlStep_manual = css({
@@ -292,7 +292,7 @@ export const sourceAside_card = css({
   bg: 'bg.card',
   borderWidth: 'hairline',
   borderStyle: 'solid',
-  borderColor: 'border.paper',
+  borderColor: 'border.subtle',
   borderRadius: '3xl-plus',
   shadow: 'card.default',
 });

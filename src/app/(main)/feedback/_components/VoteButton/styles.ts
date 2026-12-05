@@ -11,7 +11,7 @@ export const voteButton = cva({
     gap: '0.5',
     borderWidth: 'hairline',
     borderStyle: 'solid',
-    borderColor: 'border.paper',
+    borderColor: 'border.subtle',
     borderRadius: '2xl',
     bg: 'bg.sunken',
     color: 'text.title',
@@ -22,7 +22,7 @@ export const voteButton = cva({
     cursor: 'pointer',
     transitionProperty: 'colors',
     transitionDuration: 'fast',
-    _hover: { bg: 'bg.cardHover', borderColor: 'border.paperStrong' },
+    _hover: { bg: 'bg.cardHover', borderColor: 'border.default' },
     _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
     _disabled: { cursor: 'wait' },
     '&[aria-pressed="true"]': {

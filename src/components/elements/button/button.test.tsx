@@ -97,7 +97,7 @@ describe('Button', () => {
             _hover: {
               '&:not([disabled],[aria-disabled=true])': {
                 bg: 'bg.card',
-                borderColor: 'border.paper',
+                borderColor: 'border.subtle',
                 _expanded: { borderColor: 'border.primary' },
               },
             },

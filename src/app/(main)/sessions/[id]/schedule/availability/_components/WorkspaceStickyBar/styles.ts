@@ -24,7 +24,7 @@ export const stickyBarInner = css({
   borderRadius: '2xl',
   borderWidth: 'hairline',
   borderStyle: 'solid',
-  borderColor: 'border.paper',
+  borderColor: 'border.subtle',
   bg: 'bg.card',
   boxShadow: 'card.default',
   p: '3',

@@ -195,7 +195,7 @@ export const select = defineSlotRecipe({
           _hover: {
             '&:not([disabled])': {
               bg: 'bg.card',
-              borderColor: 'border.paper',
+              borderColor: 'border.subtle',
             },
           },
         },

@@ -173,7 +173,7 @@ export const surfaceNav = css({
   p: '2.5',
   borderWidth: 'hairline',
   borderStyle: 'solid',
-  borderColor: 'border.paper',
+  borderColor: 'border.subtle',
   borderRadius: 'lg',
   bg: 'primary.subtleHover',
 });

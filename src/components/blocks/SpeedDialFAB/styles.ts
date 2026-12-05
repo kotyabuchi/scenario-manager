@@ -74,7 +74,7 @@ export const speedDialFAB_menu = cva({
     bg: 'bg.card',
     borderWidth: 'hairline',
     borderStyle: 'solid',
-    borderColor: 'border.paper',
+    borderColor: 'border.subtle',
     borderRadius: 'xl',
     boxShadow: 'card.default',
     px: '2',
@@ -169,7 +169,7 @@ export const speedDialFAB_menuIcon = css({
 export const speedDialFAB_divider = css({
   borderTopWidth: 'hairline',
   borderTopStyle: 'solid',
-  borderTopColor: 'border.paper',
+  borderTopColor: 'border.subtle',
   mx: '2',
   my: '0.5',
 });

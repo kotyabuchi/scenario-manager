@@ -6,7 +6,7 @@ const surface = {
   borderRadius: '3xl',
   borderWidth: 'hairline',
   borderStyle: 'solid',
-  borderColor: 'border.paper',
+  borderColor: 'border.subtle',
 } as const;
 
 export const about_panel = css({
@@ -102,7 +102,7 @@ export const featureCard_link = cx(
     px: { base: '4', md: '5' },
     py: '4.5',
     textDecoration: 'none',
-    _hover: { bg: 'bg.cardHover', borderColor: 'border.paperStrong' },
+    _hover: { bg: 'bg.cardHover', borderColor: 'border.default' },
     _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
   }),
 );

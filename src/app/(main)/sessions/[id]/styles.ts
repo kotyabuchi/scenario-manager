@@ -515,7 +515,7 @@ export const detailBar = cva({
     color: 'text.secondary',
     borderBottomWidth: 'hairline',
     borderBottomStyle: 'solid',
-    borderColor: 'border.paper',
+    borderColor: 'border.subtle',
   },
   variants: {
     narrowOnly: {

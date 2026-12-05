@@ -99,7 +99,7 @@ export const detailHeader_metadata = css({
 export const mergedFeedbacks = css({
   borderBlockWidth: 'hairline',
   borderBlockStyle: 'solid',
-  borderBlockColor: 'border.paper',
+  borderBlockColor: 'border.subtle',
   py: '3',
   fontSize: 'sm',
   overflowWrap: 'anywhere',

@@ -3,7 +3,7 @@ import { css, cva } from '@/styled-system/css';
 const dashedBorder = {
   borderWidth: 'soft',
   borderStyle: 'dashed',
-  borderColor: 'border.paperStrong',
+  borderColor: 'border.default',
 } as const;
 
 const surface = {

@@ -13,7 +13,7 @@ export const tabContainer = css({
   bg: 'bg.raised',
   borderWidth: 'hairline',
   borderStyle: 'solid',
-  borderColor: 'border.paper',
+  borderColor: 'border.subtle',
   borderRadius: 'md',
   p: '1',
   shadow: 'input.default',

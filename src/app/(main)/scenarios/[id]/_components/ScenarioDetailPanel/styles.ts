@@ -42,7 +42,7 @@ export const tagList = css({
 export const divider = css({
   borderTopWidth: 'hairline',
   borderTopStyle: 'solid',
-  borderTopColor: 'border.paper',
+  borderTopColor: 'border.subtle',
   m: '0',
 });
 

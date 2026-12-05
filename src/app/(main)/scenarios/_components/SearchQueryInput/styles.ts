@@ -207,7 +207,7 @@ export const divider = css({
   mt: '1',
   border: 'none',
   borderBlockStartWidth: 'hairline',
-  borderColor: 'border.paper',
+  borderColor: 'border.subtle',
 });
 
 export const help = css({
