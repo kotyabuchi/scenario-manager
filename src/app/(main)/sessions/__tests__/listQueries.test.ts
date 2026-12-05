@@ -1,13 +1,16 @@
+import { QueryObserver } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
 
 import { createPublicSession } from '../__mocks__/sessionMocks';
 import {
   buildApiQueryString,
+  buildCalendarAvailabilityUrl,
   buildCalendarUrl,
   buildHistoryApiQueryString,
   buildHistoryListUrl,
   buildPublicListUrl,
   buildUpcomingListUrl,
+  calendarAvailabilityQueryOptions,
   calendarQueryOptions,
   historyListQueryOptions,
   nextUpcomingSessionQueryOptions,
@@ -46,6 +49,13 @@ describe('sessionListKeys', () => {
     expect(sessionListKeys.calendar('viewer', 2026, 11)).toEqual([
       'sessions',
       'calendar',
+      'viewer',
+      2026,
+      11,
+    ]);
+    expect(sessionListKeys.calendarAvailability('viewer', 2026, 11)).toEqual([
+      ...sessionListKeys.all,
+      'calendarAvailability',
       'viewer',
       2026,
       11,
@@ -125,6 +135,9 @@ describe('一覧 API の URL', () => {
     expect(buildCalendarUrl(2027, 1)).toBe(
       '/api/sessions/calendar?year=2027&month=1',
     );
+    expect(buildCalendarAvailabilityUrl(2027, 1)).toBe(
+      '/api/sessions/calendar/availability?year=2027&month=1',
+    );
   });
 });
 
@@ -162,6 +175,71 @@ describe('一覧のクエリ設定', () => {
     expect(calendarQueryOptions('viewer', 2026, 11).queryKey).toEqual(
       sessionListKeys.calendar('viewer', 2026, 11),
     );
+  });
+
+  it('出したスケジュールを閲覧者と月で取得し、一覧の無効化対象に含める', async () => {
+    const queryClient = createTestQueryClient();
+    const data = { blocks: [] };
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockImplementation(async () => Response.json(data));
+    const options = calendarAvailabilityQueryOptions(
+      'viewer',
+      2026,
+      11,
+      fetcher,
+    );
+
+    expect(options.queryKey).toEqual(
+      sessionListKeys.calendarAvailability('viewer', 2026, 11),
+    );
+    expect(await queryClient.fetchQuery(options)).toEqual(data);
+    expect(fetcher).toHaveBeenCalledExactlyOnceWith(
+      '/api/sessions/calendar/availability?year=2026&month=11',
+      { signal: expect.any(AbortSignal), cache: 'no-store' },
+    );
+    await queryClient.invalidateQueries({ queryKey: sessionListKeys.all });
+    expect(queryClient.getQueryState(options.queryKey)?.isInvalidated).toBe(
+      true,
+    );
+  });
+
+  it('月を移すときは同じ閲覧者が出したスケジュールだけを引き継ぐ', () => {
+    const queryClient = createTestQueryClient();
+    const data = {
+      blocks: [
+        {
+          gameSessionId: 'session',
+          sessionName: '日程調整中の卓',
+          startAt: '2026-11-14T22:00:00+09:00',
+          endAt: '2026-11-15T02:00:00+09:00',
+        },
+      ],
+    };
+    const previousOptions = calendarAvailabilityQueryOptions(
+      'viewer',
+      2026,
+      11,
+    );
+    queryClient.setQueryData(previousOptions.queryKey, data);
+    const observer = new QueryObserver(queryClient, {
+      ...previousOptions,
+      enabled: false,
+    });
+
+    observer.setOptions({
+      ...calendarAvailabilityQueryOptions('viewer', 2026, 12),
+      enabled: false,
+    });
+    expect(observer.getCurrentResult().data).toEqual(data);
+    expect(observer.getCurrentResult().isPlaceholderData).toBe(true);
+
+    observer.setOptions({
+      ...calendarAvailabilityQueryOptions('other-viewer', 2026, 12),
+      enabled: false,
+    });
+    expect(observer.getCurrentResult().data).toBeUndefined();
+    expect(observer.getCurrentResult().isPlaceholderData).toBe(false);
   });
 
   it('最新の総件数に達するまで次のオフセットを返す', () => {

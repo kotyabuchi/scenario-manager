@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  getCalendarAvailability,
   getCalendarSessions,
   getHistorySessions,
   getUpcomingSessions,
@@ -109,7 +110,28 @@ class Query {
           child.session_id === row.game_session_id &&
           child[column.split('.')[1] ?? ''] === value,
       );
-    let rows = (data[this.call.table] ?? []).filter((row) =>
+    let rows = data[this.call.table] ?? [];
+    if (
+      this.call.table === 'session_availability_time_blocks' &&
+      this.call.selection.includes('session:game_sessions!inner(')
+    ) {
+      rows = rows.flatMap((row) => {
+        const session = data.game_sessions?.find(
+          ({ game_session_id }) => game_session_id === row.session_id,
+        );
+        return session
+          ? [
+              {
+                ...row,
+                session,
+                'session.schedule_phase': session.schedule_phase,
+                'session.session_phase': session.session_phase,
+              },
+            ]
+          : [];
+      });
+    }
+    rows = rows.filter((row) =>
       this.call.filters.every(([op, column, value]) => {
         const current = row[column];
         if (op === 'or')
@@ -121,7 +143,11 @@ class Query {
                 row.keeper_id === 'viewer'))
           );
         if (op === 'limit') return true;
-        if (op === 'eq' && column.includes('.'))
+        if (
+          op === 'eq' &&
+          column.includes('.') &&
+          !column.startsWith('session.')
+        )
           return matchingChildren(row, column, value).length > 0;
         if (op === 'eq' || op === 'is') return current === value;
         if (op === 'neq' || op === 'not') return current !== value;
@@ -863,5 +889,148 @@ describe('セッション一覧の取得契約', () => {
     )?.selection;
     expect(selection).not.toContain('gm_memo');
     expect(selection).toContain('created_by_id');
+  });
+});
+
+describe('getCalendarAvailability', () => {
+  const startAt = '2026-11-14T13:00:00.000Z';
+  const endAt = '2026-11-14T17:00:00.000Z';
+  const block = (id: string, sessionId: string) => ({
+    availability_time_block_id: id,
+    session_id: sessionId,
+    user_id: 'viewer',
+    start_at: startAt,
+    end_at: endAt,
+  });
+
+  it('閲覧範囲のうち調整中で開催前の卓に自分が出した、範囲と重なるスケジュールを返す', async () => {
+    data.game_sessions = [
+      session('hosting', 'PREPARATION', null, true),
+      session('participating', 'RECRUITING', null),
+      {
+        ...session('confirmed', 'PREPARATION', null, true),
+        schedule_phase: 'CONFIRMED',
+      },
+      session('completed', 'COMPLETED', null, true),
+      session('outside-scope', 'PREPARATION', null),
+    ];
+    data.session_participants = [
+      participant('participating'),
+      participant('outside-scope', 'PLAYER', 'WITHDRAWN'),
+    ];
+    const rangeStart = '2026-10-25T15:00:00.000Z';
+    const rangeEnd = '2026-12-06T15:00:00.000Z';
+    const previousDay = '2026-10-25T14:00:00.000Z';
+    const overlapsStart = '2026-10-25T16:00:00.000Z';
+    data.session_availability_time_blocks = [
+      block('03', 'hosting'),
+      block('02', 'participating'),
+      {
+        ...block('01', 'participating'),
+        start_at: previousDay,
+        end_at: overlapsStart,
+      },
+      { ...block('04', 'hosting'), user_id: 'other' },
+      block('05', 'confirmed'),
+      block('06', 'completed'),
+      block('07', 'outside-scope'),
+      {
+        ...block('08', 'hosting'),
+        start_at: previousDay,
+        end_at: rangeStart,
+      },
+      {
+        ...block('09', 'hosting'),
+        start_at: rangeEnd,
+        end_at: '2026-12-06T16:00:00.000Z',
+      },
+    ];
+
+    expect(await getCalendarAvailability('viewer', 2026, 11)).toEqual({
+      success: true,
+      data: {
+        blocks: [
+          {
+            gameSessionId: 'participating',
+            sessionName: 'participating',
+            startAt: previousDay,
+            endAt: overlapsStart,
+          },
+          {
+            gameSessionId: 'participating',
+            sessionName: 'participating',
+            startAt,
+            endAt,
+          },
+          { gameSessionId: 'hosting', sessionName: 'hosting', startAt, endAt },
+        ],
+      },
+    });
+  });
+
+  it('ID の分割とページ送りをまたいで開始時刻とブロック ID の順に返す', async () => {
+    data.game_sessions = Array.from({ length: 101 }, (_, index) =>
+      session(String(index).padStart(3, '0'), 'PREPARATION', null, true),
+    );
+    data.session_availability_time_blocks = [
+      ...Array.from({ length: 1001 }, (_, index) =>
+        block(String(index + 1).padStart(4, '0'), '000'),
+      ),
+      block('0000', '100'),
+    ];
+
+    const result = await getCalendarAvailability('viewer', 2026, 11);
+    expect(result.success && result.data.blocks).toHaveLength(1002);
+    expect(result.success && result.data.blocks[0]?.gameSessionId).toBe('100');
+    expect(
+      calls
+        .filter(({ table }) => table === 'session_availability_time_blocks')
+        .map(({ range }) => range),
+    ).toEqual([
+      [0, 999],
+      [1000, 1999],
+      [0, 999],
+    ]);
+  });
+
+  it('範囲内にスケジュールがなければ空配列を返す', async () => {
+    data.game_sessions = [session('hosting', 'PREPARATION', null, true)];
+    data.session_availability_time_blocks = [block('01', 'hosting')];
+
+    expect(await getCalendarAvailability('viewer', 2026, 9)).toEqual({
+      success: true,
+      data: { blocks: [] },
+    });
+  });
+
+  it('閲覧範囲が空ならスケジュールを問い合わせない', async () => {
+    expect(await getCalendarAvailability('viewer', 2026, 11)).toEqual({
+      success: true,
+      data: { blocks: [] },
+    });
+    expect(calls.map(({ table }) => table)).not.toContain(
+      'session_availability_time_blocks',
+    );
+  });
+
+  it('表示月が不正なら問い合わせ前にエラーを返す', async () => {
+    expect(await getCalendarAvailability('viewer', 2026, 13)).toEqual({
+      success: false,
+      error: new Error('表示月が不正です'),
+    });
+    expect(calls).toEqual([]);
+  });
+
+  it.each([
+    'session_participants',
+    'session_availability_time_blocks',
+  ])('%s のクエリ失敗をエラーとして返す', async (table) => {
+    data.game_sessions = [session('hosting', 'PREPARATION', null, true)];
+    failTable = table;
+
+    expect(await getCalendarAvailability('viewer', 2026, 11)).toEqual({
+      success: false,
+      error: new Error('query failed'),
+    });
   });
 });

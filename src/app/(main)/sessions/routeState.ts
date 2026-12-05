@@ -11,7 +11,14 @@ const PARAMS = {
     'q',
     'publicSort',
   ],
-  '/sessions': ['upcomingSort', 'view', 'month', 'day', 'group'],
+  '/sessions': [
+    'upcomingSort',
+    'view',
+    'month',
+    'day',
+    'availability',
+    'group',
+  ],
   '/sessions/history': ['roles', 'statuses', 'historySystems', 'historySort'],
 } as const;
 

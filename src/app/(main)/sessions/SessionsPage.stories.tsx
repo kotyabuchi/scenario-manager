@@ -12,6 +12,7 @@ import { SessionDetailContent } from './[id]/_components/SessionDetailContent';
 import { Default as DetailContent } from './[id]/_components/SessionDetailContent.stories';
 
 import type { Meta, StoryObj } from '@storybook/react';
+import type { CalendarAvailabilityBlock } from './interface';
 
 const selectedId = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
 const today = '2026-11-01';
@@ -49,15 +50,17 @@ const scheduled = [
   }),
 ];
 const scheduledFirstPage = scheduled.slice(0, 2);
+const librarySession = createUpcomingSession({
+  gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAY',
+  sessionName: '忘れられた図書館',
+  isHost: true,
+  isOrganizer: true,
+  pendingApplicationCount: 2,
+  actionLabel: '申請を確認',
+});
+
 const unscheduled = [
-  createUpcomingSession({
-    gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAY',
-    sessionName: '忘れられた図書館',
-    isHost: true,
-    isOrganizer: true,
-    pendingApplicationCount: 2,
-    actionLabel: '申請を確認',
-  }),
+  librarySession,
   createUpcomingSession({
     gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAZ',
     sessionName: '雨音のアトリエ',
@@ -67,6 +70,13 @@ const unscheduled = [
     actionLabel: 'スケジュールを提出',
   }),
 ];
+
+const calendarAvailabilityBlock: CalendarAvailabilityBlock = {
+  gameSessionId: librarySession.gameSessionId,
+  sessionName: librarySession.sessionName,
+  startAt: '2026-11-14T22:00:00+09:00',
+  endAt: '2026-11-15T02:00:00+09:00',
+};
 
 const meta = {
   title: 'Pages/Sessions/一覧',
@@ -92,6 +102,14 @@ const meta = {
               ),
             )
             .map(toCalendarSession),
+        });
+      }
+      if (pathname === '/api/sessions/calendar/availability') {
+        const isFixtureMonth =
+          searchParams.get('year') === '2026' &&
+          searchParams.get('month') === '11';
+        return Response.json({
+          blocks: isFixtureMonth ? [calendarAvailabilityBlock] : [],
         });
       }
       if (searchParams.get('mode') === 'next') {

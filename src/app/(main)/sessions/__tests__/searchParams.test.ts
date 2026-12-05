@@ -5,7 +5,20 @@ import {
   publicSearchParamsParsers,
   serializePublicSearchParams,
   toPublicSearchParams,
+  upcomingSearchParamsParsers,
 } from '../searchParams';
+
+describe('出したスケジュールの URL パラメータ', () => {
+  const availability = upcomingSearchParamsParsers.availability;
+
+  it.each([
+    [undefined, false],
+    ['true', true],
+    ['false', false],
+  ] as const)('availability=%s を %s として扱う', (value, expected) => {
+    expect(availability.parseServerSide(value)).toBe(expected);
+  });
+});
 
 describe('募集一覧の状態 URL パラメータ', () => {
   const phases = publicSearchParamsParsers.phases;

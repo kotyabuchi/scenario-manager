@@ -14,6 +14,7 @@ import {
 } from '@/db/enum';
 import { resolveCurrentAppUserIdByAuthUid } from '@/db/helpers';
 import { getSessionActionData } from '@/lib/getSessionActionData';
+import { getAppLogger } from '@/lib/logger';
 import {
   compareSessionSchedules,
   getUpcomingSessionSchedule,
@@ -26,6 +27,7 @@ import type { QueryData } from '@supabase/supabase-js';
 import type { Database } from '@/db/types';
 import type { SessionScheduleRow } from '@/lib/sessionSchedule';
 import type {
+  CalendarAvailabilityData,
   CalendarData,
   GameScheduleTimeBlock,
   HistorySortOption,
@@ -43,6 +45,8 @@ import type {
   UpcomingSortOption,
 } from './interface';
 import type { UpcomingListGroup } from './upcomingGroups';
+
+const logger = getAppLogger(['app', 'sessions']);
 
 /**
  * 現在のユーザーIDを取得
@@ -317,7 +321,13 @@ const getSessionScope = async (
     }
     if (data.length < SCOPE_PAGE_SIZE) break;
   }
-  return ok({ participants, managedRoles });
+  const sessionIds = [
+    ...new Set([
+      ...managedRoles.keys(),
+      ...participants.map(({ session_id }) => session_id),
+    ]),
+  ];
+  return ok({ participants, managedRoles, sessionIds });
 };
 
 /** 表示対象の確定日程をRLSの範囲で一括取得する。 */
@@ -579,13 +589,7 @@ export const getUpcomingSessions = async (
 
     const scope = await getSessionScope(supabase, userId);
     if (!scope.success) return scope;
-    const { participants: userSessions, managedRoles } = scope.data;
-    const sessionIds = [
-      ...new Set([
-        ...managedRoles.keys(),
-        ...userSessions.map((s) => s.session_id),
-      ]),
-    ];
+    const { participants: userSessions, managedRoles, sessionIds } = scope.data;
     if (sessionIds.length === 0)
       return ok({
         sessions: [],
@@ -831,14 +835,8 @@ export const getCalendarSessions = async (
     const supabase = await createDbClient();
     const scope = await getSessionScope(supabase, userId);
     if (!scope.success) return scope;
-    const { participants, managedRoles } = scope.data;
-    const ids = [
-      ...new Set([
-        ...managedRoles.keys(),
-        ...participants.map((p) => p.session_id),
-      ]),
-    ];
-    if (ids.length === 0) return ok({ sessions: [] });
+    const { participants, managedRoles, sessionIds } = scope.data;
+    if (sessionIds.length === 0) return ok({ sessions: [] });
 
     const { wallStart, wallEnd, instantStart, instantEnd } = getCalendarRange(
       year,
@@ -846,7 +844,7 @@ export const getCalendarSessions = async (
     );
     const candidateIds = new Set<string>();
 
-    for (const chunk of chunkIds(ids)) {
+    for (const chunk of chunkIds(sessionIds)) {
       for (let offset = 0; ; offset += SCOPE_PAGE_SIZE) {
         const { data, error } = await supabase
           .from('game_schedule_time_blocks')
@@ -934,6 +932,72 @@ export const getCalendarSessions = async (
     return ok({ sessions });
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
+};
+
+/** 調整中のセッションに閲覧者が出したスケジュールをカレンダーの範囲で取得する。 */
+export const getCalendarAvailability = async (
+  userId: string,
+  year: number,
+  month: number,
+): Promise<Result<CalendarAvailabilityData>> => {
+  try {
+    if (!isCalendarMonthInRange(year, month)) {
+      return err(new Error('表示月が不正です'));
+    }
+    const supabase = await createDbClient();
+    const scope = await getSessionScope(supabase, userId);
+    if (!scope.success) throw scope.error;
+    const { sessionIds } = scope.data;
+    if (sessionIds.length === 0) return ok({ blocks: [] });
+
+    const { instantStart, instantEnd } = getCalendarRange(year, month);
+    const rows = [];
+    for (const chunk of chunkIds(sessionIds)) {
+      for (let offset = 0; ; offset += SCOPE_PAGE_SIZE) {
+        const { data, error } = await supabase
+          .from('session_availability_time_blocks')
+          .select(
+            'availability_time_block_id, session_id, start_at, end_at, session:game_sessions!inner(session_name, schedule_phase, session_phase)',
+          )
+          .in('session_id', chunk)
+          .eq('user_id', userId)
+          .lt('start_at', instantEnd)
+          .gt('end_at', instantStart)
+          .eq('session.schedule_phase', SchedulePhases.ADJUSTING.value)
+          .in('session.session_phase', upcomingSessionPhases)
+          .order('start_at', { ascending: true })
+          .order('availability_time_block_id', { ascending: true })
+          .range(offset, offset + SCOPE_PAGE_SIZE - 1);
+        if (isNil(data)) {
+          throw new Error(
+            error?.message ?? 'スケジュールを取得できませんでした',
+          );
+        }
+        rows.push(...data);
+        if (data.length < SCOPE_PAGE_SIZE) break;
+      }
+    }
+
+    rows.sort(
+      (a, b) =>
+        Date.parse(a.start_at) - Date.parse(b.start_at) ||
+        a.availability_time_block_id.localeCompare(
+          b.availability_time_block_id,
+        ),
+    );
+    return ok({
+      blocks: rows.map((row) => ({
+        gameSessionId: row.session_id,
+        sessionName: row.session.session_name,
+        startAt: row.start_at,
+        endAt: row.end_at,
+      })),
+    });
+  } catch (e) {
+    const error = e instanceof Error ? e : new Error('Unknown error');
+    logger.error`カレンダー用のスケジュール取得に失敗: ${error}`;
+    return err(error);
   }
 };
 

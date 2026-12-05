@@ -4,6 +4,7 @@ import {
   createSerializer,
   type inferParserType,
   parseAsArrayOf,
+  parseAsBoolean,
   parseAsString,
   parseAsStringLiteral,
 } from 'nuqs/server';
@@ -73,6 +74,9 @@ export const upcomingSearchParamsParsers = {
   view: parseAsStringLiteral(['list', 'calendar'] as const).withDefault('list'),
   month: parseAsString,
   day: parseAsString,
+  availability: parseAsBoolean.withDefault(false).withOptions({
+    history: 'replace',
+  }),
   group: parseAsStringLiteral(UPCOMING_GROUPS).withDefault('all'),
 };
 

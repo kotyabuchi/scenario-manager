@@ -3,6 +3,7 @@ import type {
   GameSessionRow,
   ScenarioRow,
   ScenarioSystemRow,
+  SessionAvailabilityTimeBlockRow,
   SessionLinkRow,
   SessionParticipantRow,
   UserRow,
@@ -210,6 +211,16 @@ type CalendarData = {
   sessions: CalendarSession[];
 };
 
+type CalendarAvailabilityBlock = Pick<
+  CalendarSession,
+  'gameSessionId' | 'sessionName'
+> &
+  Pick<SessionAvailabilityTimeBlockRow, 'startAt' | 'endAt'>;
+
+type CalendarAvailabilityData = {
+  blocks: CalendarAvailabilityBlock[];
+};
+
 export type {
   GameSession,
   GameScheduleTimeBlock,
@@ -241,6 +252,8 @@ export type {
   PublicSearchResult,
   CalendarSession,
   CalendarData,
+  CalendarAvailabilityBlock,
+  CalendarAvailabilityData,
 };
 
 /** ユーザーのセッションにおける役割 */

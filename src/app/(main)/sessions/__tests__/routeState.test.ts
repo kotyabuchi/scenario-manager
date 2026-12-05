@@ -78,6 +78,32 @@ describe('一覧のURL', () => {
 
 describe('操作サブページの復帰先', () => {
   it.each([
+    'true',
+    'false',
+  ])('詳細へのリンクと操作サブページからの復帰先に availability=%s を残す', (availability) => {
+    const pathname = `/sessions/${id}`;
+    const query = `view=calendar&month=2026-11&availability=${availability}`;
+    const listQuery = toListQuery('/sessions', `?${query}&offset=20`);
+    const detailHref = `${pathname}${listQuery}`;
+    expect(detailHref).toBe(`${pathname}?${query}`);
+
+    const href = sessionSubpageHref(
+      'applications',
+      id,
+      pathname,
+      new URLSearchParams(listQuery),
+    );
+    const detailReturnTo = new URL(
+      href,
+      'https://example.test',
+    ).searchParams.get('detailReturnTo');
+    expect(detailReturnTo).toBe(detailHref);
+    expect(resolveSessionDetailReturnTo(detailReturnTo ?? undefined, id)).toBe(
+      detailHref,
+    );
+  });
+
+  it.each([
     ['/sessions', 'upcomingSort=date_desc&view=calendar&group=recruiting'],
     ['/recruitments', 'q=A%26B&publicSort=date_asc'],
     ['/sessions/history', 'roles=player&historySort=date_asc'],

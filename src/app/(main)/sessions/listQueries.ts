@@ -9,6 +9,7 @@ import { getQueryClient } from '@/lib/queryClient';
 
 import type { QueryKey } from '@tanstack/react-query';
 import type {
+  CalendarAvailabilityData,
   CalendarData,
   HistorySortOption,
   MySessionWithRole,
@@ -51,6 +52,12 @@ export const sessionListKeys = {
     [...sessionLists, 'history', viewerId, query] as const,
   calendar: (viewerId: string | null, year: number, month: number) =>
     [...sessionLists, 'calendar', viewerId, year, month] as const,
+  calendarAvailability: (
+    viewerId: string | null,
+    year: number,
+    month: number,
+  ) =>
+    [...sessionLists, 'calendarAvailability', viewerId, year, month] as const,
 };
 
 /** 募集の確定条件を API のパラメータ名でシリアライズする。 */
@@ -114,6 +121,9 @@ export const buildHistoryListUrl = (query: string, offset: number) =>
 /** month は API と同じ 1〜12 を受け取る。 */
 export const buildCalendarUrl = (year: number, month: number) =>
   `/api/sessions/calendar?year=${year}&month=${month}`;
+
+export const buildCalendarAvailabilityUrl = (year: number, month: number) =>
+  `/api/sessions/calendar/availability?year=${year}&month=${month}`;
 
 /** 閲覧者が切り替わったときは前の結果を引き継がない。 */
 const keepPreviousViewerData = <T>(
@@ -243,6 +253,24 @@ export const calendarQueryOptions = (
     queryFn: ({ signal }) =>
       fetchSessionData<CalendarData>(
         buildCalendarUrl(year, month),
+        signal,
+        fetcher,
+      ),
+    placeholderData: (previous, previousQuery) =>
+      keepPreviousViewerData(previous, previousQuery, viewerId),
+  });
+
+export const calendarAvailabilityQueryOptions = (
+  viewerId: string | null,
+  year: number,
+  month: number,
+  fetcher: typeof fetch = fetch,
+) =>
+  queryOptions({
+    queryKey: sessionListKeys.calendarAvailability(viewerId, year, month),
+    queryFn: ({ signal }) =>
+      fetchSessionData<CalendarAvailabilityData>(
+        buildCalendarAvailabilityUrl(year, month),
         signal,
         fetcher,
       ),
