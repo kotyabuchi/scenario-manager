@@ -23,7 +23,9 @@ export const SessionDetailBackLink = ({
   return (
     <header
       className={styles.detailBar({
-        narrowOnly: hideInTwoPane && listPath === '/sessions',
+        narrowOnly:
+          hideInTwoPane &&
+          (listPath === '/sessions' || listPath === '/sessions/history'),
       })}
     >
       <span>

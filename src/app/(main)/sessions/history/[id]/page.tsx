@@ -1,12 +1,14 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 
-import { SessionDetailRoute } from '../../[id]/_components/SessionDetailRoute';
+import { SessionNotFoundError } from '../../[id]/adapter';
 import { getSessionListPath } from '../../routeState';
+import { EndedSessionDetailContent } from './_components/EndedSessionDetailContent';
+import { loadEndedSessionView } from './viewModel';
 
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'セッション詳細',
+  title: '過去のセッション',
 };
 
 export default async function SessionHistoryDetailPage({
@@ -17,5 +19,13 @@ export default async function SessionHistoryDetailPage({
   const { id } = await params;
   if (getSessionListPath(`/sessions/history/${id}`) !== '/sessions/history')
     notFound();
-  return <SessionDetailRoute id={id} />;
+
+  const result = await loadEndedSessionView(id);
+  if (!result.success) {
+    if (result.error instanceof SessionNotFoundError) notFound();
+    throw result.error;
+  }
+  if (result.data.kind === 'redirect') redirect(`/sessions/${id}`);
+
+  return <EndedSessionDetailContent view={result.data.view} />;
 }

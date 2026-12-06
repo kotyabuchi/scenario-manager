@@ -99,15 +99,11 @@ export const toSessionDetailView = (
   },
 });
 
-export const loadSessionDetailView = async (id: string) => {
-  const currentUserId = await getCurrentUserId();
-  const [detail, systems] = await Promise.all([
-    getSessionDetail(id, currentUserId !== null),
-    getAllSystems(),
-  ]);
-  if (!detail.success) return err(detail.error);
-  if (!systems.success) return err(systems.error);
-  const session = detail.data;
+/** 閲覧者の役割を判定し、フォロワー限定セッションの公開範囲を適用する。 */
+export const resolveSessionViewer = (
+  session: SessionDetail,
+  currentUserId: string | null,
+) => {
   const isManager =
     currentUserId !== null &&
     (session.keeper?.userId === currentUserId ||
@@ -127,6 +123,21 @@ export const loadSessionDetailView = async (id: string) => {
     userRole === 'guest'
   )
     return err(new SessionNotFoundError());
+  return ok({ userRole, participant });
+};
+
+export const loadSessionDetailView = async (id: string) => {
+  const currentUserId = await getCurrentUserId();
+  const [detail, systems] = await Promise.all([
+    getSessionDetail(id, currentUserId !== null),
+    getAllSystems(),
+  ]);
+  if (!detail.success) return err(detail.error);
+  if (!systems.success) return err(systems.error);
+  const session = detail.data;
+  const viewer = resolveSessionViewer(session, currentUserId);
+  if (!viewer.success) return viewer;
+  const { userRole, participant } = viewer.data;
   const availability = currentUserId
     ? await hasUserAvailabilitySubmission(id, currentUserId)
     : ok(false);

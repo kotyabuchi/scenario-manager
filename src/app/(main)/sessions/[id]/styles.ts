@@ -562,18 +562,27 @@ export const detailSectionStack = css({
   '& > [id]': { scrollMarginTop: '20' },
 });
 
-export const detailAside = css({
-  display: 'none',
-  '&:has(> [data-session-action-card])': { display: 'grid' },
-  gap: '5',
-  minW: '0',
-  '@container browse-panel-detail (min-width: 920px)': {
-    display: 'grid',
-    gridColumn: '2',
-    gridRow: '1 / span 2',
-    position: 'sticky',
-    top: '8',
-    alignSelf: 'start',
+export const detailAside = cva({
+  base: {
+    gap: '5',
+    minW: '0',
+    '@container browse-panel-detail (min-width: 920px)': {
+      display: 'grid',
+      gridColumn: '2',
+      gridRow: '1 / span 2',
+      position: 'sticky',
+      top: '8',
+      alignSelf: 'start',
+    },
+  },
+  variants: {
+    showOnNarrow: {
+      true: { display: 'grid' },
+      false: {
+        display: 'none',
+        '&:has(> [data-session-action-card])': { display: 'grid' },
+      },
+    },
   },
 });
 

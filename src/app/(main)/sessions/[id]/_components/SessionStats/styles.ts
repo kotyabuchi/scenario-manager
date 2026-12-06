@@ -26,6 +26,13 @@ export const value = css({
   overflowWrap: 'anywhere',
 });
 
+export const note = css({
+  mt: '1',
+  fontSize: 'sm',
+  fontWeight: 'normal',
+  color: 'text.secondary',
+});
+
 export const fullSchedule = css({
   mt: '3',
   p: '4',

@@ -19,6 +19,31 @@ import type {
 } from './interface';
 import type { CreateReviewInput, UpdateReviewInput } from './schema';
 
+/** シナリオのレビュー件数と平均評価を取得する。 */
+export const getScenarioReviewStats = async (
+  scenarioId: string,
+): Promise<Result<{ reviewCount: number; avgRating: number | null }>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data, error } = await supabase
+      .from('user_reviews')
+      .select('rating')
+      .eq('scenario_id', scenarioId);
+
+    if (error) return err(new Error(error.message));
+    const reviews = data ?? [];
+    const reviewCount = reviews.length;
+    const avgRating =
+      reviewCount > 0
+        ? reviews.reduce((sum, review) => sum + (review.rating ?? 0), 0) /
+          reviewCount
+        : null;
+    return ok({ reviewCount, avgRating });
+  } catch (e) {
+    return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
+};
+
 /**
  * シナリオ詳細を取得する
  */
@@ -45,18 +70,10 @@ export const getScenarioDetail = async (
       return ok(null);
     }
 
-    // 評価情報を集計（RPCの代わりにクライアントサイドで計算）
-    const { data: reviews } = await supabase
-      .from('user_reviews')
-      .select('rating')
-      .eq('scenario_id', id);
-
-    const reviewCount = reviews?.length ?? 0;
-    const avgRating =
-      reviewCount > 0
-        ? (reviews ?? []).reduce((sum, r) => sum + (r.rating ?? 0), 0) /
-          reviewCount
-        : null;
+    const stats = await getScenarioReviewStats(id);
+    const { reviewCount, avgRating } = stats.success
+      ? stats.data
+      : { reviewCount: 0, avgRating: null };
 
     const s = camelCaseKeys(scenario as Record<string, unknown>);
 

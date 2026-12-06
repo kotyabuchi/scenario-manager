@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { detailBar } from '../styles';
 import { SessionDetailBackLink } from './SessionDetailBackLink';
 
 const navigation = vi.hoisted(() => ({ pathname: '', search: '' }));
@@ -48,6 +49,17 @@ describe('SessionDetailBackLink', () => {
     expect(screen.getByRole('link', { name: '一覧に戻る' })).toHaveAttribute(
       'href',
       href,
+    );
+  });
+
+  it('履歴では2ペインのときに戻るバーを隠す設定を適用する', () => {
+    navigation.pathname = `/sessions/history/${id}`;
+    navigation.search = '';
+    render(<SessionDetailBackLink hideInTwoPane />);
+
+    expect(screen.getByRole('banner')).toHaveAttribute(
+      'class',
+      detailBar({ narrowOnly: true }),
     );
   });
 

@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 
 import { formatSessionDetailTime } from '../../formatSessionDetailTime';
+import { StatTiles } from './StatTiles';
 import * as styles from './styles';
 
 import { SessionSchedule } from '@/components/blocks/SessionSchedule';
@@ -54,14 +55,7 @@ export const SessionStats = ({
 
   return (
     <div>
-      <dl className={styles.stats}>
-        {stats.map(({ label, value }) => (
-          <div key={label} className={styles.tile}>
-            <dt className={styles.label}>{label}</dt>
-            <dd className={styles.value}>{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <StatTiles items={stats} />
       {schedules.length > 1 && (
         <details className={styles.fullSchedule}>
           <summary>全{schedules.length}件の開催日程</summary>
