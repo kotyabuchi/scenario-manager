@@ -20,14 +20,14 @@ export const yearSummary_tile = css({
   flexDirection: 'column-reverse',
   justifyContent: 'flex-end',
   gap: '1',
-  px: '4.5',
-  py: '5',
+  px: '5',
+  py: '4',
   bg: 'bg.card',
   borderRadius: '3xl',
 });
 
 export const yearSummary_label = css({
-  fontSize: 'sm',
+  fontSize: 'xs',
   color: 'text.secondary',
   overflowWrap: 'anywhere',
 });
@@ -37,13 +37,13 @@ export const yearSummary_value = css({
   flexWrap: 'wrap',
   alignItems: 'baseline',
   gap: '1',
-  fontSize: 'sm',
+  fontSize: 'xs-plus',
   color: 'text.body',
   overflowWrap: 'anywhere',
 });
 
 export const yearSummary_number = css({
-  fontSize: 'xl',
+  fontSize: '2xl-plus',
   fontWeight: 'semibold',
   color: 'text.title',
 });

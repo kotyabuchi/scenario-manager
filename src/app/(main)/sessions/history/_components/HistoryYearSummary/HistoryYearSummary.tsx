@@ -40,8 +40,8 @@ export const HistoryYearSummary = ({
         >
           {SUMMARY_STATS.map(({ key }) => (
             <div key={key} className={styles.yearSummary_tile}>
-              <Skeleton width="80%" height={20} withA11y={false} />
-              <Skeleton width="45%" height={30} withA11y={false} />
+              <Skeleton width="80%" height={18} withA11y={false} />
+              <Skeleton width="45%" height={39} withA11y={false} />
             </div>
           ))}
         </SkeletonStatus>

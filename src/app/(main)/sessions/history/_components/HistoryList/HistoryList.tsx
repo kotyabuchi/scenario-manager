@@ -121,25 +121,20 @@ export const HistoryList = ({
           )
         }
         actions={
+          // 幅が足りないときは見出しの行が折り返し、「絞り込み」と並び替えが下の段に回る
           <>
-            <div data-history-sort>
-              <ToggleGroup
-                aria-label="並び替え"
-                items={SORT_OPTIONS}
-                value={sort}
-                onValueChange={({ value }) => {
-                  const option = SORT_OPTIONS.find(
-                    (item) => item.value === value,
-                  );
-                  if (!isNil(option)) setSort(option.value);
-                }}
-              />
-            </div>
-            {filterAction ? (
-              <div className={styles.historyList_filterAction}>
-                {filterAction}
-              </div>
-            ) : null}
+            {filterAction}
+            <ToggleGroup
+              aria-label="並び替え"
+              items={SORT_OPTIONS}
+              value={sort}
+              onValueChange={({ value }) => {
+                const option = SORT_OPTIONS.find(
+                  (item) => item.value === value,
+                );
+                if (!isNil(option)) setSort(option.value);
+              }}
+            />
           </>
         }
       >

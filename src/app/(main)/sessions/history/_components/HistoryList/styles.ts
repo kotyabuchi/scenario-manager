@@ -1,17 +1,8 @@
 import { css } from '@/styled-system/css';
 
-export const historyList_panel = css({
-  minW: '0',
-  '& header:has(> [data-history-sort])': {
-    // 見出しの幅を縮め、並び替えをその右に残す。
-    '& > :first-child': { flex: '1' },
-    '& > div:empty': { display: 'none' },
-  },
-});
+export const historyList_panel = css({ minW: '0' });
 
 export const historyList_srOnly = css({ srOnly: true });
-
-export const historyList_filterAction = css({ flexBasis: 'full' });
 
 export const historyList_content = css({
   display: 'flex',

@@ -53,8 +53,8 @@ export const HistoryBrowseSkeleton = () => {
             <div className={summaryStyles.yearSummary_grid}>
               {SUMMARY_TILE_KEYS.map((key) => (
                 <div key={key} className={summaryStyles.yearSummary_tile}>
-                  <Skeleton width="80%" height={20} withA11y={false} />
-                  <Skeleton width="45%" height={30} withA11y={false} />
+                  <Skeleton width="80%" height={18} withA11y={false} />
+                  <Skeleton width="45%" height={39} withA11y={false} />
                 </div>
               ))}
             </div>
