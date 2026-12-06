@@ -1,14 +1,23 @@
 import { expect, fn, within } from '@storybook/test';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 
+import { useUpcomingFilters } from '../useUpcomingFilters';
 import { SessionsSidePanel } from './SessionsSidePanel';
 import * as styles from './styles';
 
 import type { Meta, StoryObj } from '@storybook/react';
+import type { SessionsSidePanelProps } from './SessionsSidePanel';
+
+const SessionsSidePanelStory = (
+  props: Omit<SessionsSidePanelProps, 'upcomingFilters'>,
+) => {
+  const upcomingFilters = useUpcomingFilters();
+  return <SessionsSidePanel {...props} upcomingFilters={upcomingFilters} />;
+};
 
 const meta = {
   title: 'Pages/Sessions/一覧/Components/SessionsSidePanel',
-  component: SessionsSidePanel,
+  component: SessionsSidePanelStory,
   parameters: { layout: 'padded' },
   decorators: [
     (Story) => (
@@ -33,7 +42,7 @@ const meta = {
     onPreviousMonth: fn(),
     onNextMonth: fn(),
   },
-} satisfies Meta<typeof SessionsSidePanel>;
+} satisfies Meta<typeof SessionsSidePanelStory>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

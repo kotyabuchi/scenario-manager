@@ -3,13 +3,9 @@
 import { useId } from 'react';
 import { CaretRight, ClockCounterClockwise } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
-import { useQueryStates } from 'nuqs';
 import { isNil } from 'ramda';
 
-import {
-  serializeUpcomingSearchParams,
-  upcomingSearchParamsParsers,
-} from '../../searchParams';
+import { serializeUpcomingSearchParams } from '../../searchParams';
 import { SessionGroupFilter } from './SessionGroupFilter';
 import * as styles from './styles';
 
@@ -27,11 +23,13 @@ import {
 import { underlineLabel } from '@/styles/interaction';
 
 import type { NextUpcomingSession } from '../../interface';
+import type { UpcomingFiltersState } from '../useUpcomingFilters';
 import type { SessionGroupFilterProps } from './SessionGroupFilter';
 
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
 type SessionsSidePanelProps = {
+  upcomingFilters: UpcomingFiltersState;
   counts: NonNullable<SessionGroupFilterProps['counts']>;
   nextSession: NextUpcomingSession | null | undefined;
   isNextSessionError?: boolean;
@@ -47,6 +45,7 @@ type SessionsSidePanelProps = {
 
 /** 表示の切り替え、履歴、直近の開催、月ごとの日程を一覧のそばに表示する。 */
 export const SessionsSidePanel = ({
+  upcomingFilters,
   counts,
   nextSession,
   isNextSessionError = false,
@@ -61,7 +60,7 @@ export const SessionsSidePanel = ({
 }: SessionsSidePanelProps) => {
   const titleId = useId();
   const nextTitleId = useId();
-  const [query] = useQueryStates(upcomingSearchParamsParsers);
+  const { params, setParams } = upcomingFilters;
   const schedule = isNil(nextSession)
     ? undefined
     : toSessionSchedule([], nextSession.startsAt)[0];
@@ -71,7 +70,11 @@ export const SessionsSidePanel = ({
     <div className={styles.stack}>
       <div className={styles.section}>
         <BrowsePanelHeader id={titleId} title="表示の切り替え" />
-        <SessionGroupFilter counts={counts} />
+        <SessionGroupFilter
+          counts={counts}
+          group={params.group}
+          onGroupChange={(group) => void setParams({ group })}
+        />
       </div>
 
       <Link
@@ -109,7 +112,7 @@ export const SessionsSidePanel = ({
               <Link
                 href={{
                   pathname: `/sessions/${nextSession.gameSessionId}`,
-                  search: serializeUpcomingSearchParams(query),
+                  search: serializeUpcomingSearchParams(params),
                 }}
                 className={styles.sessionLink}
                 data-list-return-source={
@@ -159,7 +162,7 @@ export const SessionsSidePanel = ({
           getDateHref={(day) => ({
             pathname: '/sessions',
             search: serializeUpcomingSearchParams({
-              ...query,
+              ...params,
               view: 'calendar',
               month: day.slice(0, 7),
               day,

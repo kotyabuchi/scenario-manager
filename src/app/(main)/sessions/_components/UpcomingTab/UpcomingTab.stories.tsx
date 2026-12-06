@@ -5,9 +5,11 @@ import {
   createUpcomingSession,
   toCalendarSession,
 } from '../../__mocks__/sessionMocks';
+import { useUpcomingFilters } from '../useUpcomingFilters';
 import { UpcomingTab } from './UpcomingTab';
 
 import type { Meta, StoryObj } from '@storybook/react';
+import type { ComponentProps } from 'react';
 
 const scheduled = [
   createUpcomingSession({ scheduleDate: '2026-11-01T20:00:00' }),
@@ -18,9 +20,17 @@ const scheduled = [
   }),
 ];
 const empty = { sessions: [], totalCount: 0 };
+
+const UpcomingTabStory = (
+  props: Omit<ComponentProps<typeof UpcomingTab>, 'upcomingFilters'>,
+) => {
+  const upcomingFilters = useUpcomingFilters();
+  return <UpcomingTab {...props} upcomingFilters={upcomingFilters} />;
+};
+
 const meta = {
   title: 'Pages/Sessions/一覧/Components/UpcomingTab',
-  component: UpcomingTab,
+  component: UpcomingTabStory,
   decorators: [
     (Story, { parameters }) => (
       <NuqsTestingAdapter hasMemory searchParams={parameters.listQuery ?? ''}>
@@ -49,7 +59,7 @@ const meta = {
       });
     },
   },
-} satisfies Meta<typeof UpcomingTab>;
+} satisfies Meta<typeof UpcomingTabStory>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default: Story = { name: '既定' };

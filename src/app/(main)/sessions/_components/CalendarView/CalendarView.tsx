@@ -3,7 +3,6 @@
 import { useId, useMemo } from 'react';
 import { CaretLeft, CaretRight } from '@phosphor-icons/react/ssr';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { useQueryStates } from 'nuqs';
 import { isNil } from 'ramda';
 
 import {
@@ -23,10 +22,7 @@ import {
   upcomingListQueryOptions,
 } from '../../listQueries';
 import { toListQuery } from '../../routeState';
-import {
-  serializeUpcomingSearchParams,
-  upcomingSearchParamsParsers,
-} from '../../searchParams';
+import { serializeUpcomingSearchParams } from '../../searchParams';
 import { getUpcomingGroupVisibility } from '../../upcomingGroups';
 import { CalendarAgenda } from './CalendarAgenda';
 import { CalendarLegend } from './CalendarLegend';
@@ -41,7 +37,10 @@ import { Button } from '@/components/elements/button/button';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
 import { SkeletonStatus } from '@/components/elements/skeleton';
 
+import type { UpcomingFiltersState } from '../useUpcomingFilters';
+
 type CalendarViewProps = {
+  upcomingFilters: UpcomingFiltersState;
   fetcher?: typeof fetch;
   viewerId?: string | null;
   /** サーバーが決めた日本時間の今日（YYYY-MM-DD）。 */
@@ -55,17 +54,14 @@ const scrollToDay = (element: HTMLElement | null) => {
 
 /** URL と問い合わせをカレンダーとセッション一覧につなぐ。 */
 export const CalendarView = ({
+  upcomingFilters,
   fetcher,
   viewerId = null,
   today,
 }: CalendarViewProps) => {
   const { isListVisible } = useTwoPaneState();
   const headingId = useId();
-  const [params, setParams] = useQueryStates(upcomingSearchParamsParsers, {
-    history: 'replace',
-    scroll: false,
-    shallow: true,
-  });
+  const { params, setParams } = upcomingFilters;
   const { availability, day, group, upcomingSort } = params;
   const { showScheduled, unscheduledGroup } = getUpcomingGroupVisibility(group);
   const { year, month } = parseCalendarMonth(params.month) ?? {
@@ -136,7 +132,10 @@ export const CalendarView = ({
   const canGoForward = canShiftCalendarMonth(year, month, 1);
   const handleMonthChange = (delta: -1 | 1) => {
     const target = new Date(Date.UTC(year, month - 1 + delta, 1));
-    void setParams({ month: target.toISOString().slice(0, 7), day: null });
+    void setParams(
+      { month: target.toISOString().slice(0, 7), day: null },
+      { history: 'replace' },
+    );
   };
   const gestureRef = useMonthGesture((delta) => {
     if (canShiftCalendarMonth(year, month, delta)) handleMonthChange(delta);
@@ -182,7 +181,10 @@ export const CalendarView = ({
               description="日程を調整中の卓に出した空き時間"
               checked={availability}
               onCheckedChange={({ checked }) =>
-                void setParams({ availability: checked })
+                void setParams(
+                  { availability: checked },
+                  { history: 'replace' },
+                )
               }
             />
           </div>

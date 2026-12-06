@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { SessionCompactList } from '../SessionCompactList';
 import { SessionsSidePanel } from '../SessionsSidePanel';
 import { UpcomingTab } from '../UpcomingTab';
+import { useUpcomingFilters } from '../useUpcomingFilters';
 import * as styles from './styles';
 import { useSessionsSidePanel } from './useSessionsSidePanel';
 
@@ -27,7 +28,10 @@ export const SessionsBrowse = ({
   const { isDetailOpen, isListVisible, isWide } = useTwoPaneState();
   const pathname = usePathname();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const { group, ...sidePanel } = useSessionsSidePanel(
+  const upcomingFilters = useUpcomingFilters();
+  const { group } = upcomingFilters.params;
+  const sidePanel = useSessionsSidePanel(
+    upcomingFilters,
     viewerId,
     today,
     !isDetailOpen,
@@ -39,6 +43,7 @@ export const SessionsBrowse = ({
   if (isDetailOpen) {
     return isListVisible ? (
       <SessionCompactList
+        upcomingFilters={upcomingFilters}
         viewerId={viewerId}
         selectedSessionId={pathname?.split('/')[2]}
         fetcher={fetcher}
@@ -50,10 +55,11 @@ export const SessionsBrowse = ({
     <div className={styles.browse_layout}>
       {isWide !== false ? (
         <div className={styles.browse_sideColumn}>
-          <SessionsSidePanel {...sidePanel} />
+          <SessionsSidePanel {...sidePanel} upcomingFilters={upcomingFilters} />
         </div>
       ) : null}
       <UpcomingTab
+        upcomingFilters={upcomingFilters}
         viewerId={viewerId}
         today={sidePanel.today}
         nextSession={sidePanel.nextSession}
@@ -70,6 +76,7 @@ export const SessionsBrowse = ({
               >
                 <SessionsSidePanel
                   {...sidePanel}
+                  upcomingFilters={upcomingFilters}
                   variant="sheet"
                   onNavigate={() => setIsSheetOpen(false)}
                 />

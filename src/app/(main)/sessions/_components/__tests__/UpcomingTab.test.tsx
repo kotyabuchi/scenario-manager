@@ -21,12 +21,15 @@ import {
   upcomingListQueryOptions,
 } from '../../listQueries';
 import { UpcomingTab } from '../UpcomingTab/UpcomingTab';
+import { useUpcomingFilters } from '../useUpcomingFilters';
 
 import {
   createQueryTestWrapper,
   createTestQueryClient,
 } from '@/__tests__/helpers/queryClient';
 import { TwoPaneStateContext } from '@/components/blocks/TwoPaneLayout';
+
+import type { ComponentProps } from 'react';
 
 const TODAY = '2026-11-01';
 
@@ -62,11 +65,18 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const Subject = (
+  props: Omit<ComponentProps<typeof UpcomingTab>, 'upcomingFilters'>,
+) => {
+  const upcomingFilters = useUpcomingFilters();
+  return <UpcomingTab {...props} upcomingFilters={upcomingFilters} />;
+};
+
 describe('UpcomingTab', () => {
   it('初期結果がない場合に URL の条件で各グループの最初のページを1回だけ取得する', async () => {
     const fetcher = vi.fn(fetchUpcoming);
 
-    render(<UpcomingTab today={TODAY} viewerId="viewer" fetcher={fetcher} />, {
+    render(<Subject today={TODAY} viewerId="viewer" fetcher={fetcher} />, {
       wrapper: createQueryTestWrapper({
         queryClient: createTestQueryClient(),
         searchParams: '?upcomingSort=created_desc',
@@ -99,7 +109,7 @@ describe('UpcomingTab', () => {
       return Response.json({ sessions: [session], totalCount: 1 });
     });
 
-    render(<UpcomingTab today={TODAY} viewerId="viewer" fetcher={fetcher} />, {
+    render(<Subject today={TODAY} viewerId="viewer" fetcher={fetcher} />, {
       wrapper: createQueryTestWrapper({
         queryClient: createTestQueryClient(),
         searchParams: '?view=calendar',
@@ -131,7 +141,7 @@ describe('UpcomingTab', () => {
       return Response.json({ sessions: [], totalCount: 0 });
     });
 
-    render(<UpcomingTab today={TODAY} viewerId="viewer" fetcher={fetcher} />, {
+    render(<Subject today={TODAY} viewerId="viewer" fetcher={fetcher} />, {
       wrapper: createQueryTestWrapper({ queryClient: createTestQueryClient() }),
     });
 
@@ -170,7 +180,7 @@ describe('UpcomingTab', () => {
       .mockImplementationOnce(fetchUpcoming)
       .mockImplementationOnce(() => request.promise);
 
-    render(<UpcomingTab today={TODAY} viewerId="viewer" fetcher={fetcher} />, {
+    render(<Subject today={TODAY} viewerId="viewer" fetcher={fetcher} />, {
       wrapper: createQueryTestWrapper({
         queryClient,
         searchParams: '?group=scheduled',
@@ -210,7 +220,7 @@ describe('UpcomingTab', () => {
 
   it('件数を表示し、見出しのボタンをキー操作で開閉できる', async () => {
     render(
-      <UpcomingTab today={TODAY} viewerId="viewer" fetcher={fetchUpcoming} />,
+      <Subject today={TODAY} viewerId="viewer" fetcher={fetchUpcoming} />,
       {
         wrapper: createQueryTestWrapper({
           queryClient: createTestQueryClient(),
@@ -262,7 +272,7 @@ describe('UpcomingTab', () => {
       });
     });
 
-    render(<UpcomingTab today={TODAY} viewerId="viewer" fetcher={fetcher} />, {
+    render(<Subject today={TODAY} viewerId="viewer" fetcher={fetcher} />, {
       wrapper: createQueryTestWrapper({
         queryClient: createTestQueryClient(),
         searchParams: `?group=${group}`,
@@ -298,7 +308,7 @@ describe('UpcomingTab', () => {
       <TwoPaneStateContext.Provider
         value={{ isDetailOpen: true, isListVisible, openedInApp: false }}
       >
-        <UpcomingTab today={TODAY} viewerId="viewer" fetcher={fetcher} />
+        <Subject today={TODAY} viewerId="viewer" fetcher={fetcher} />
       </TwoPaneStateContext.Provider>
     );
 

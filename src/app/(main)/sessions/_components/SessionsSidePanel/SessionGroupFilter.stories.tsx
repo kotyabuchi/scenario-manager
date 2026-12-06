@@ -1,12 +1,27 @@
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 
+import { useUpcomingFilters } from '../useUpcomingFilters';
 import { SessionGroupFilter } from './SessionGroupFilter';
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import type { SessionGroupFilterProps } from './SessionGroupFilter';
+
+const SessionGroupFilterStory = (
+  props: Omit<SessionGroupFilterProps, 'group' | 'onGroupChange'>,
+) => {
+  const { params, setParams } = useUpcomingFilters();
+  return (
+    <SessionGroupFilter
+      {...props}
+      group={params.group}
+      onGroupChange={(group) => void setParams({ group })}
+    />
+  );
+};
 
 const meta = {
   title: 'Pages/Sessions/一覧/Components/SessionGroupFilter',
-  component: SessionGroupFilter,
+  component: SessionGroupFilterStory,
   decorators: [
     (Story) => (
       <NuqsTestingAdapter hasMemory>
@@ -14,7 +29,7 @@ const meta = {
       </NuqsTestingAdapter>
     ),
   ],
-} satisfies Meta<typeof SessionGroupFilter>;
+} satisfies Meta<typeof SessionGroupFilterStory>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

@@ -5,9 +5,11 @@ import {
   createUpcomingSession,
   toCalendarSession,
 } from '../../__mocks__/sessionMocks';
+import { useUpcomingFilters } from '../useUpcomingFilters';
 import { CalendarView } from './CalendarView';
 
 import type { Meta, StoryObj } from '@storybook/react';
+import type { ComponentProps } from 'react';
 import type {
   CalendarAvailabilityBlock,
   CalendarSession,
@@ -109,9 +111,16 @@ const createFetcher =
     return new Response(null, { status: 404 });
   };
 
+const CalendarViewStory = (
+  props: Omit<ComponentProps<typeof CalendarView>, 'upcomingFilters'>,
+) => {
+  const upcomingFilters = useUpcomingFilters();
+  return <CalendarView {...props} upcomingFilters={upcomingFilters} />;
+};
+
 const meta = {
   title: 'Pages/Sessions/一覧/Components/CalendarView',
-  component: CalendarView,
+  component: CalendarViewStory,
   tags: ['autodocs'],
   parameters: { nextjs: { navigation: { pathname: '/sessions' } } },
   globals: { viewport: { value: 'desktop1920', isRotated: false } },
@@ -137,7 +146,7 @@ const meta = {
       );
     },
   ],
-} satisfies Meta<typeof CalendarView>;
+} satisfies Meta<typeof CalendarViewStory>;
 
 export default meta;
 

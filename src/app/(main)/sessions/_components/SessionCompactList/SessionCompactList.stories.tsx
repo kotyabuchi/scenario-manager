@@ -1,10 +1,12 @@
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 
 import { createUpcomingSession } from '../../__mocks__/sessionMocks';
+import { useUpcomingFilters } from '../useUpcomingFilters';
 import { SessionCompactList } from './SessionCompactList';
 import * as styles from './styles';
 
 import type { Meta, StoryObj } from '@storybook/react';
+import type { ComponentProps } from 'react';
 
 const selected = createUpcomingSession({
   sessionName: '星降る夜の約束',
@@ -28,9 +30,16 @@ const recruiting = createUpcomingSession({
   isOrganizer: true,
 });
 
+const SessionCompactListStory = (
+  props: Omit<ComponentProps<typeof SessionCompactList>, 'upcomingFilters'>,
+) => {
+  const upcomingFilters = useUpcomingFilters();
+  return <SessionCompactList {...props} upcomingFilters={upcomingFilters} />;
+};
+
 const meta = {
   title: 'Pages/Sessions/詳細/Components/SessionCompactList',
-  component: SessionCompactList,
+  component: SessionCompactListStory,
   args: {
     viewerId: 'compact-list-story',
     selectedSessionId: selected.gameSessionId,
@@ -58,7 +67,7 @@ const meta = {
       </NuqsTestingAdapter>
     ),
   ],
-} satisfies Meta<typeof SessionCompactList>;
+} satisfies Meta<typeof SessionCompactListStory>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

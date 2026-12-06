@@ -1,6 +1,5 @@
 import { useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useQueryStates } from 'nuqs';
 import { isNil } from 'ramda';
 
 import { getCalendarMarkedDates } from '../../calendarMonth';
@@ -13,23 +12,20 @@ import {
   calendarQueryOptions,
   nextUpcomingSessionQueryOptions,
 } from '../../listQueries';
-import { upcomingSearchParamsParsers } from '../../searchParams';
 import { useUpcomingGroupCounts } from './useUpcomingGroupCounts';
 
 import type { CalendarData } from '../../interface';
+import type { UpcomingFiltersState } from '../useUpcomingFilters';
 
 /** 左の列の件数・直近の日程・月の開催日を一覧と同じキャッシュから読む。 */
 export const useSessionsSidePanel = (
+  upcomingFilters: UpcomingFiltersState,
   viewerId: string,
   serverToday: string,
   showSidebar: boolean,
   fetcher?: typeof fetch,
 ) => {
-  const [params, setParams] = useQueryStates(upcomingSearchParamsParsers, {
-    history: 'push',
-    scroll: false,
-    shallow: true,
-  });
+  const { params, setParams } = upcomingFilters;
   const counts = useUpcomingGroupCounts(
     viewerId,
     params.upcomingSort,
@@ -64,7 +60,6 @@ export const useSessionsSidePanel = (
   };
 
   return {
-    group: params.group,
     counts,
     nextSession: next.data,
     isNextSessionError: next.isError,

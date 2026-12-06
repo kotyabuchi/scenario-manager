@@ -3,7 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { NuqsTestingAdapter, type UrlUpdateEvent } from 'nuqs/adapters/testing';
 import { describe, expect, it, vi } from 'vitest';
 
+import { useUpcomingFilters } from '../useUpcomingFilters';
 import { SessionsSidePanel } from './SessionsSidePanel';
+
+import type { SessionsSidePanelProps } from './SessionsSidePanel';
 
 const panelProps = {
   counts: { all: 6, scheduled: 3, adjusting: 2, recruiting: 1 },
@@ -11,6 +14,11 @@ const panelProps = {
   month: '2026-11',
   today: '2026-11-01',
   markedDates: ['2026-11-08'],
+};
+
+const Subject = (props: Omit<SessionsSidePanelProps, 'upcomingFilters'>) => {
+  const upcomingFilters = useUpcomingFilters();
+  return <SessionsSidePanel {...props} upcomingFilters={upcomingFilters} />;
 };
 
 describe('SessionsSidePanel', () => {
@@ -23,7 +31,7 @@ describe('SessionsSidePanel', () => {
         searchParams="?group=adjusting"
         onUrlUpdate={onUrlUpdate}
       >
-        <SessionsSidePanel {...panelProps} />
+        <Subject {...panelProps} />
       </NuqsTestingAdapter>,
     );
 
@@ -62,7 +70,7 @@ describe('SessionsSidePanel', () => {
     const sessionId = '01JDSGRASDHXV365NFJBGZ4CY3';
     const { container } = render(
       <NuqsTestingAdapter hasMemory searchParams="?group=scheduled">
-        <SessionsSidePanel
+        <Subject
           {...panelProps}
           nextSession={{
             gameSessionId: sessionId,
@@ -85,7 +93,7 @@ describe('SessionsSidePanel', () => {
   it('シートに履歴へのリンクと次の開催予定がない状態を表示する', () => {
     render(
       <NuqsTestingAdapter>
-        <SessionsSidePanel {...panelProps} variant="sheet" />
+        <Subject {...panelProps} variant="sheet" />
       </NuqsTestingAdapter>,
     );
 
@@ -107,7 +115,7 @@ describe('SessionsSidePanel', () => {
     const onNextMonth = vi.fn();
     render(
       <NuqsTestingAdapter hasMemory searchParams={`?group=${group}`}>
-        <SessionsSidePanel
+        <Subject
           {...panelProps}
           onPreviousMonth={onPreviousMonth}
           onNextMonth={onNextMonth}

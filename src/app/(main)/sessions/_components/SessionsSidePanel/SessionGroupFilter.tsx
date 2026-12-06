@@ -1,28 +1,25 @@
 'use client';
 
-import { useQueryState } from 'nuqs';
 import { isNil } from 'ramda';
 
-import { upcomingSearchParamsParsers } from '../../searchParams';
 import { UPCOMING_GROUP_LABELS, UPCOMING_GROUPS } from '../../upcomingGroups';
 
 import { RadioGroup } from '@/components/elements/radio-group';
 
+type SessionGroup = (typeof UPCOMING_GROUPS)[number];
+
 type SessionGroupFilterProps = {
-  counts?: Record<(typeof UPCOMING_GROUPS)[number], number | undefined>;
+  counts?: Record<SessionGroup, number | undefined>;
+  group: SessionGroup;
+  onGroupChange: (group: SessionGroup) => void;
 };
 
-/** 一覧と詳細で同じセッショングループを URL に反映する。 */
-export const SessionGroupFilter = ({ counts }: SessionGroupFilterProps) => {
-  const [group, setGroup] = useQueryState(
-    'group',
-    upcomingSearchParamsParsers.group.withOptions({
-      history: 'push',
-      scroll: false,
-      shallow: true,
-    }),
-  );
-
+/** セッショングループの選択肢と件数を表示する。 */
+export const SessionGroupFilter = ({
+  counts,
+  group,
+  onGroupChange,
+}: SessionGroupFilterProps) => {
   return (
     <RadioGroup
       variant="list"
@@ -39,7 +36,7 @@ export const SessionGroupFilter = ({ counts }: SessionGroupFilterProps) => {
       value={group}
       onValueChange={({ value }) => {
         const next = UPCOMING_GROUPS.find((option) => option === value);
-        if (!isNil(next)) void setGroup(next);
+        if (!isNil(next)) onGroupChange(next);
       }}
     />
   );

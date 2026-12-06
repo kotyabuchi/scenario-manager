@@ -1,14 +1,8 @@
 'use client';
 
 import { Calendar, ListBullets } from '@phosphor-icons/react/ssr';
-import { useQueryStates } from 'nuqs';
 import { isNil } from 'ramda';
 
-import { toListQuery } from '../../routeState';
-import {
-  serializeUpcomingSearchParams,
-  upcomingSearchParamsParsers,
-} from '../../searchParams';
 import { getUpcomingGroupVisibility } from '../../upcomingGroups';
 import { CalendarView } from '../CalendarView';
 import { SessionPagePanel } from '../SessionPagePanel';
@@ -22,8 +16,10 @@ import { ToggleGroup } from '@/components/elements/toggle-group/toggle-group';
 import type { ReactNode } from 'react';
 import type { ToggleItem } from '@/components/elements/toggle-group/toggle-group';
 import type { NextUpcomingSession } from '../../interface';
+import type { UpcomingFiltersState } from '../useUpcomingFilters';
 
 type UpcomingTabProps = {
+  upcomingFilters: UpcomingFiltersState;
   viewerId?: string | null;
   fetcher?: typeof fetch;
   today: string;
@@ -48,6 +44,7 @@ const viewToggleItems: ToggleItem[] = [
 ];
 
 export const UpcomingTab = ({
+  upcomingFilters,
   viewerId = null,
   fetcher,
   today,
@@ -55,16 +52,9 @@ export const UpcomingTab = ({
   totalCount,
   filterAction,
 }: UpcomingTabProps) => {
-  const [queryParams, setQueryParams] = useQueryStates(
-    upcomingSearchParamsParsers,
-    { history: 'push', scroll: false, shallow: true },
-  );
-  const { group, upcomingSort, view } = queryParams;
+  const { params, setParams, listQuery } = upcomingFilters;
+  const { group, upcomingSort, view } = params;
   const { showScheduled, unscheduledGroup } = getUpcomingGroupVisibility(group);
-  const listQuery = toListQuery(
-    '/sessions',
-    serializeUpcomingSearchParams(queryParams),
-  );
   return (
     <SessionPagePanel
       title="セッション"
@@ -90,7 +80,7 @@ export const UpcomingTab = ({
               value={[upcomingSort]}
               onValueChange={({ value: [sort] }) => {
                 if (sort === 'date_asc' || sort === 'created_desc')
-                  void setQueryParams({ upcomingSort: sort });
+                  void setParams({ upcomingSort: sort });
               }}
               variant="minimal"
               aria-label="各グループ内の並び替え"
@@ -104,7 +94,7 @@ export const UpcomingTab = ({
                 value={view}
                 onValueChange={({ value }) => {
                   if (value === 'list' || value === 'calendar')
-                    void setQueryParams({ view: value });
+                    void setParams({ view: value });
                 }}
                 items={viewToggleItems}
               />
@@ -116,6 +106,7 @@ export const UpcomingTab = ({
       <div className={styles.contentArea_upcoming}>
         {view === 'calendar' ? (
           <CalendarView
+            upcomingFilters={upcomingFilters}
             viewerId={viewerId}
             today={today}
             {...(fetcher ? { fetcher } : {})}

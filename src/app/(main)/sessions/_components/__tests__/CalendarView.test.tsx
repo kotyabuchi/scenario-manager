@@ -15,6 +15,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createUpcomingSession } from '../../__mocks__/sessionMocks';
 import { buildUpcomingListUrl, sessionListKeys } from '../../listQueries';
 import { CalendarView } from '../CalendarView/CalendarView';
+import { useUpcomingFilters } from '../useUpcomingFilters';
 
 import {
   createQueryTestWrapper,
@@ -23,6 +24,7 @@ import {
 import { TwoPaneStateContext } from '@/components/blocks/TwoPaneLayout';
 
 import type { UrlUpdateEvent } from 'nuqs/adapters/testing';
+import type { ComponentProps } from 'react';
 import type {
   CalendarAvailabilityData,
   CalendarData,
@@ -92,6 +94,13 @@ afterEach(() => {
   cleanup();
 });
 
+const Subject = (
+  props: Omit<ComponentProps<typeof CalendarView>, 'upcomingFilters'>,
+) => {
+  const upcomingFilters = useUpcomingFilters();
+  return <CalendarView {...props} upcomingFilters={upcomingFilters} />;
+};
+
 describe('CalendarView', () => {
   it.each([
     {
@@ -115,7 +124,7 @@ describe('CalendarView', () => {
     const fetcher = vi
       .fn<typeof fetch>()
       .mockResolvedValueOnce(calendarResponse());
-    render(<CalendarView today={TODAY} fetcher={fetcher} />, {
+    render(<Subject today={TODAY} fetcher={fetcher} />, {
       wrapper: createCalendarWrapper(
         `?view=calendar&month=${month}&group=scheduled`,
       ),
@@ -191,7 +200,7 @@ describe('CalendarView', () => {
       if (input === CALENDAR_URL) return calendarResponse(...sessions);
       return upcomingResponse();
     });
-    render(<CalendarView today={TODAY} fetcher={fetcher} />, {
+    render(<Subject today={TODAY} fetcher={fetcher} />, {
       wrapper: createCalendarWrapper(
         `${DECEMBER_QUERY}&availability=true&group=adjusting`,
       ),
@@ -238,7 +247,7 @@ describe('CalendarView', () => {
         }),
       );
     });
-    render(<CalendarView today={TODAY} fetcher={fetcher} />, {
+    render(<Subject today={TODAY} fetcher={fetcher} />, {
       wrapper: createCalendarWrapper(`${SCHEDULED_QUERY}&availability=true`),
     });
 
@@ -293,7 +302,7 @@ describe('CalendarView', () => {
         ? calendarResponse(late, overnight)
         : upcomingResponse(unscheduled),
     );
-    render(<CalendarView today={TODAY} fetcher={fetcher} />, {
+    render(<Subject today={TODAY} fetcher={fetcher} />, {
       wrapper: createCalendarWrapper(
         `${DECEMBER_QUERY}&upcomingSort=created_desc`,
       ),
@@ -350,7 +359,7 @@ describe('CalendarView', () => {
         ? calendarResponse(makeSession(), makeSession({ gameSessionId: 'b' }))
         : upcomingResponse(unscheduled),
     );
-    const view = render(<CalendarView today={TODAY} fetcher={fetcher} />, {
+    const view = render(<Subject today={TODAY} fetcher={fetcher} />, {
       wrapper: createCalendarWrapper(DECEMBER_QUERY),
     });
 
@@ -371,7 +380,7 @@ describe('CalendarView', () => {
         ? calendarResponse()
         : upcomingResponse(unscheduled),
     );
-    render(<CalendarView today={TODAY} fetcher={emptyFetcher} />, {
+    render(<Subject today={TODAY} fetcher={emptyFetcher} />, {
       wrapper: createCalendarWrapper(DECEMBER_QUERY),
     });
 
@@ -394,7 +403,7 @@ describe('CalendarView', () => {
       .fn<typeof fetch>()
       .mockRejectedValueOnce(new Error('offline'))
       .mockResolvedValueOnce(calendarResponse(makeSession()));
-    render(<CalendarView today={TODAY} fetcher={fetcher} />, {
+    render(<Subject today={TODAY} fetcher={fetcher} />, {
       wrapper: createCalendarWrapper(SCHEDULED_QUERY),
     });
 
@@ -429,7 +438,7 @@ describe('CalendarView', () => {
         ? calendarResponse(makeSession())
         : upcomingResponse(),
     );
-    render(<CalendarView today={TODAY} fetcher={fetcher} />, {
+    render(<Subject today={TODAY} fetcher={fetcher} />, {
       wrapper: createCalendarWrapper(`${DECEMBER_QUERY}&group=${group}`),
     });
 
@@ -480,7 +489,7 @@ describe('CalendarView', () => {
         }),
       ),
     );
-    render(<CalendarView today={TODAY} fetcher={fetcher} />, {
+    render(<Subject today={TODAY} fetcher={fetcher} />, {
       wrapper: createCalendarWrapper(SCHEDULED_QUERY),
     });
 
@@ -512,7 +521,7 @@ describe('CalendarView', () => {
           },
         ),
       );
-    render(<CalendarView today={TODAY} fetcher={fetcher} />, {
+    render(<Subject today={TODAY} fetcher={fetcher} />, {
       wrapper: createQueryTestWrapper({
         queryClient: createTestQueryClient(),
         searchParams: SCHEDULED_QUERY,
@@ -563,7 +572,7 @@ describe('CalendarView', () => {
         ? availabilityFetcher(input, init)
         : calendarResponse(makeSession()),
     );
-    render(<CalendarView today={TODAY} fetcher={fetcher} />, {
+    render(<Subject today={TODAY} fetcher={fetcher} />, {
       wrapper: createCalendarWrapper(`${SCHEDULED_QUERY}&availability=true`),
     });
 
@@ -602,7 +611,7 @@ describe('CalendarView', () => {
       <TwoPaneStateContext.Provider
         value={{ isDetailOpen: true, isListVisible, openedInApp: false }}
       >
-        <CalendarView today={TODAY} fetcher={fetcher} />
+        <Subject today={TODAY} fetcher={fetcher} />
       </TwoPaneStateContext.Provider>
     );
     const { rerender } = render(view(false), {
@@ -641,7 +650,7 @@ describe('CalendarView', () => {
       <TwoPaneStateContext.Provider
         value={{ isDetailOpen: true, isListVisible, openedInApp: false }}
       >
-        <CalendarView today={TODAY} fetcher={fetcher} />
+        <Subject today={TODAY} fetcher={fetcher} />
       </TwoPaneStateContext.Provider>
     );
     const { rerender } = render(view(false), {
@@ -700,7 +709,7 @@ describe('CalendarView', () => {
       )
       .mockReturnValueOnce(account.promise);
     const view = render(
-      <CalendarView today={TODAY} viewerId="one" fetcher={fetcher} />,
+      <Subject today={TODAY} viewerId="one" fetcher={fetcher} />,
       {
         wrapper: createQueryTestWrapper({
           queryClient: createTestQueryClient(),
@@ -747,9 +756,7 @@ describe('CalendarView', () => {
     ).toBeVisible();
     expect(table).not.toHaveAttribute('aria-busy', 'true');
 
-    view.rerender(
-      <CalendarView today={TODAY} viewerId="two" fetcher={fetcher} />,
-    );
+    view.rerender(<Subject today={TODAY} viewerId="two" fetcher={fetcher} />);
     expect(within(table).queryByRole('link')).not.toBeInTheDocument();
     account.resolve(calendarResponse(makeSession({ sessionName: '新予定' })));
     expect(
@@ -782,7 +789,7 @@ describe('CalendarView', () => {
   ])('$name に移る', async ({ act: gesture, month }) => {
     const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(calendarResponse());
-    render(<CalendarView today={TODAY} fetcher={fetcher} />, {
+    render(<Subject today={TODAY} fetcher={fetcher} />, {
       wrapper: createQueryTestWrapper({
         queryClient: createTestQueryClient(),
         searchParams: '?view=calendar&month=2026-11&group=scheduled',
@@ -827,7 +834,7 @@ describe('CalendarView', () => {
   ])('$name では月を送らない', async ({ act: gesture }) => {
     const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(calendarResponse());
-    render(<CalendarView today={TODAY} fetcher={fetcher} />, {
+    render(<Subject today={TODAY} fetcher={fetcher} />, {
       wrapper: createQueryTestWrapper({
         queryClient: createTestQueryClient(),
         searchParams: '?view=calendar&month=2026-11&group=scheduled',
@@ -853,13 +860,11 @@ describe('CalendarView', () => {
         calendarResponse(makeSession({ sessionName: '新予定' })),
       );
     const view = render(
-      <CalendarView today={TODAY} viewerId="one" fetcher={fetcher} />,
+      <Subject today={TODAY} viewerId="one" fetcher={fetcher} />,
       { wrapper: createCalendarWrapper(SCHEDULED_QUERY) },
     );
 
-    view.rerender(
-      <CalendarView today={TODAY} viewerId="two" fetcher={fetcher} />,
-    );
+    view.rerender(<Subject today={TODAY} viewerId="two" fetcher={fetcher} />);
 
     expect(fetcher.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
     const table = within(screen.getByRole('table', { name: DECEMBER }));

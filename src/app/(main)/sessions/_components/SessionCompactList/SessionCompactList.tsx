@@ -4,15 +4,10 @@ import { useId } from 'react';
 import { ArrowLeft } from '@phosphor-icons/react/ssr';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useQueryStates } from 'nuqs';
 import { isNil } from 'ramda';
 
 import { upcomingListQueryOptions } from '../../listQueries';
-import { buildSessionListHref, toListQuery } from '../../routeState';
-import {
-  serializeUpcomingSearchParams,
-  upcomingSearchParamsParsers,
-} from '../../searchParams';
+import { buildSessionListHref } from '../../routeState';
 import {
   getUpcomingGroupVisibility,
   UPCOMING_GROUP_LABELS,
@@ -30,7 +25,10 @@ import { Badge } from '@/components/elements/badge';
 import { Select } from '@/components/elements/select/select';
 import { underlineLabel } from '@/styles/interaction';
 
+import type { UpcomingFiltersState } from '../useUpcomingFilters';
+
 type SessionCompactListProps = {
+  upcomingFilters: UpcomingFiltersState;
   viewerId: string;
   selectedSessionId?: string | undefined;
   fetcher?: typeof fetch | undefined;
@@ -38,22 +36,15 @@ type SessionCompactListProps = {
 
 /** 詳細ペインの横で、現在の一覧条件を保ったままセッションを切り替える。 */
 export const SessionCompactList = ({
+  upcomingFilters,
   viewerId,
   selectedSessionId,
   fetcher,
 }: SessionCompactListProps) => {
   const titleId = useId();
-  const [params, setParams] = useQueryStates(upcomingSearchParamsParsers, {
-    history: 'push',
-    scroll: false,
-    shallow: true,
-  });
+  const { params, setParams, listQuery } = upcomingFilters;
   const { group, upcomingSort } = params;
   const { showScheduled, unscheduledGroup } = getUpcomingGroupVisibility(group);
-  const listQuery = toListQuery(
-    '/sessions',
-    serializeUpcomingSearchParams(params),
-  );
 
   const scheduled = useInfiniteQuery({
     ...upcomingListQueryOptions(viewerId, upcomingSort, 'scheduled', fetcher),

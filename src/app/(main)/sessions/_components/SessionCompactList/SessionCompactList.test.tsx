@@ -16,6 +16,7 @@ import {
   upcomingListQueryOptions,
 } from '../../listQueries';
 import { SessionsBrowse } from '../SessionsBrowse';
+import { useUpcomingFilters } from '../useUpcomingFilters';
 import { SessionCompactList } from './SessionCompactList';
 
 import {
@@ -25,6 +26,7 @@ import {
 import { TwoPaneStateContext } from '@/components/blocks/TwoPaneLayout';
 
 import type { UrlUpdateEvent } from 'nuqs/adapters/testing';
+import type { ComponentProps } from 'react';
 
 const { usePathname } = vi.hoisted(() => ({ usePathname: vi.fn() }));
 vi.mock('next/navigation', async (importOriginal) => ({
@@ -90,10 +92,17 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const Subject = (
+  props: Omit<ComponentProps<typeof SessionCompactList>, 'upcomingFilters'>,
+) => {
+  const upcomingFilters = useUpcomingFilters();
+  return <SessionCompactList {...props} upcomingFilters={upcomingFilters} />;
+};
+
 describe('SessionCompactList', () => {
   it('一覧に戻るリンク・区分名・件数・表示の切り替えと選択中の行を表示する', async () => {
     render(
-      <SessionCompactList
+      <Subject
         viewerId={viewerId}
         selectedSessionId={scheduled.gameSessionId}
         fetcher={fetchUpcoming}
@@ -172,7 +181,7 @@ describe('SessionCompactList', () => {
     const user = userEvent.setup();
     const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
     render(
-      <SessionCompactList
+      <Subject
         viewerId={viewerId}
         selectedSessionId={scheduled.gameSessionId}
         fetcher={fetchUpcoming}
@@ -218,7 +227,7 @@ describe('SessionCompactList', () => {
 
   it('最初の取得時は読み込み状態を名前付きで通知する', () => {
     render(
-      <SessionCompactList
+      <Subject
         viewerId={viewerId}
         fetcher={() => new Promise<Response>(() => {})}
       />,
@@ -251,7 +260,7 @@ describe('SessionCompactList', () => {
       fetcher,
     );
     await queryClient.prefetchInfiniteQuery(queryOptions);
-    render(<SessionCompactList viewerId={viewerId} fetcher={fetcher} />, {
+    render(<Subject viewerId={viewerId} fetcher={fetcher} />, {
       wrapper: createQueryTestWrapper({
         queryClient,
         searchParams: '?group=scheduled',
@@ -332,7 +341,7 @@ describe('SessionCompactList', () => {
       .fn<typeof fetch>()
       .mockResolvedValueOnce(new Response(null, { status: 500 }))
       .mockResolvedValueOnce(Response.json({ sessions: [], totalCount: 0 }));
-    render(<SessionCompactList viewerId={viewerId} fetcher={fetcher} />, {
+    render(<Subject viewerId={viewerId} fetcher={fetcher} />, {
       wrapper: createQueryTestWrapper({
         queryClient: createTestQueryClient(),
         searchParams: '?group=adjusting',
@@ -358,7 +367,7 @@ describe('SessionCompactList', () => {
       .mockResolvedValueOnce(
         Response.json({ sessions: [pending], totalCount: 2 }),
       );
-    render(<SessionCompactList viewerId={viewerId} fetcher={fetcher} />, {
+    render(<Subject viewerId={viewerId} fetcher={fetcher} />, {
       wrapper: createQueryTestWrapper({
         queryClient: createTestQueryClient(),
         searchParams: '?group=recruiting',
