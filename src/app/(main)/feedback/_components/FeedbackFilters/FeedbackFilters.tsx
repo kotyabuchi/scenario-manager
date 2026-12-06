@@ -104,7 +104,7 @@ export const FeedbackFilters = ({
             <Checkbox
               key={status}
               checked={values.statuses.includes(status)}
-              className={styles.choice}
+              variant="list"
               onCheckedChange={({ checked }) =>
                 onChange({
                   statuses: ALL_STATUSES.filter((value) =>

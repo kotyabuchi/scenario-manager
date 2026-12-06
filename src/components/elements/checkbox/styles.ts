@@ -3,15 +3,39 @@ import { css, cva } from '@/styled-system/css';
 /**
  * チェックボックスのルートスタイル
  */
-export const checkboxRoot = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-  cursor: 'pointer',
-  _disabled: {
-    cursor: 'not-allowed',
-    opacity: 'disabled',
+export const checkboxRoot = cva({
+  base: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '2',
+    cursor: 'pointer',
+    _disabled: {
+      cursor: 'not-allowed',
+      opacity: 'disabled',
+    },
   },
+  variants: {
+    variant: {
+      default: {},
+      // 絞り込みの選択肢を幅いっぱいの行で縦に並べる（右に件数を置ける）
+      list: {
+        minH: '10',
+        gap: '3',
+        px: '3.5',
+        py: '1.5',
+        borderRadius: 'xl',
+        transitionProperty: 'background',
+        transitionDuration: 'fast',
+        _hover: { bg: 'bg.hover' },
+        '&:has(input:focus-visible)': {
+          outline: 'focusRing',
+          outlineOffset: '0.5',
+        },
+        '& [data-part=label]': { flex: '1', minW: '0' },
+      },
+    },
+  },
+  defaultVariants: { variant: 'default' },
 });
 
 /**

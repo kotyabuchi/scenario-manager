@@ -100,3 +100,44 @@ export const notice = css({
 });
 
 export const storyFrame = css({ maxW: 'sidePanelWidth', mx: 'auto' });
+
+export const sessionGroupNav_list = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '1',
+  listStyle: 'none',
+  m: '0',
+  p: '0',
+});
+
+export const sessionGroupNav_link = cx(
+  'group',
+  css({
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    width: 'full',
+    minH: '11',
+    gap: '3',
+    px: '3.5',
+    py: '1.5',
+    borderRadius: 'xl-plus',
+    color: 'text.title',
+    fontSize: 'sm',
+    transitionProperty: 'common',
+    transitionDuration: 'fast',
+    transitionTimingFunction: 'ease-out',
+    _hover: { bg: 'bg.hover' },
+    _currentPage: {
+      bg: 'bg.card',
+      _hover: { bg: 'bg.card' },
+    },
+    _focusVisible: {
+      outline: 'focusRing',
+      outlineOffset: '0.5',
+    },
+  }),
+);
+
+export const sessionGroupNav_count = css({ flexShrink: '0' });
+export const sessionGroupNav_srOnly = css({ srOnly: true });
