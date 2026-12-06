@@ -16,6 +16,8 @@ export const spacing = defineTokens.spacing({
     count: { value: '0.5625rem' },
     status: { value: '0.6875rem' },
   },
+  // 線1本ぶんの隙間（区切り線をちょうど収める。線の太さ borderWidths.hairline と同じ値）
+  hairline: { value: '{borderWidths.hairline}' },
   // 基本スケール（4px単位）
   0: { value: '0' },
   0.5: { value: '0.125rem' },

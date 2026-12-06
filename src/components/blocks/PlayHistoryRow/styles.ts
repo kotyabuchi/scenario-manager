@@ -21,10 +21,22 @@ export const history_monthHeading = css({
 
 export const history_list = css({
   display: 'grid',
-  gap: '0.5',
+  gap: 'hairline',
   p: '1.5',
   borderRadius: '3xl',
   bg: 'bg.card',
+  '& > li': { position: 'relative' },
+  // 行の間の区切り線。面の左右の端から 12px 内側（面の余白 6px ＋ 6px）に収め、線と同じ太さの行の間の隙間にぴったり重ねる
+  '& > li + li::before': {
+    content: '""',
+    position: 'absolute',
+    insetInline: '1.5',
+    top: '0',
+    transform: 'translateY(-100%)',
+    borderTopStyle: 'solid',
+    borderTopWidth: 'hairline',
+    borderTopColor: 'border.subtle',
+  },
 });
 
 export const historyRow_link = css({
