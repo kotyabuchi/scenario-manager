@@ -160,6 +160,8 @@ export const semanticTokens = {
       panel: { value: '{colors.whiteA.50}' },
       // 面（カード・条件カード・検索欄）の 1px 境界線、区切り
       subtle: { value: '{colors.mist.200}' },
+      // 1つの面の中に並ぶ行の区切り線（subtle より一段薄い）
+      divider: { value: '{colors.mist.100}' },
       // 未選択の操作部の輪郭
       control: { value: '{colors.mist.400}' },
       // 塗りのないチップなど、輪郭で種類を示すための線

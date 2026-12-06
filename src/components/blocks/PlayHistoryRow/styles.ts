@@ -35,7 +35,7 @@ export const history_list = css({
     transform: 'translateY(-100%)',
     borderTopStyle: 'solid',
     borderTopWidth: 'hairline',
-    borderTopColor: 'border.subtle',
+    borderTopColor: 'border.divider',
   },
 });
 
