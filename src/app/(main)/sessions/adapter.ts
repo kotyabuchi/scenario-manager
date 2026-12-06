@@ -915,39 +915,15 @@ export const getHistorySessions = async (
     if (pageSessions.length === 0) return ok({ sessions: [], totalCount });
 
     const gameSessionIds = pageSessions.map((s) => s.gameSessionId);
-    const scenarioIds = pageSessions
-      .map((s) => s.scenarioId)
-      .filter((id): id is string => !isNil(id));
-    const [participantsResult, blocksResult, reviews, videos] =
-      await Promise.all([
-        getHistoryParticipants(supabase, gameSessionIds),
-        getScheduleBlocks(supabase, gameSessionIds),
-        supabase
-          .from('user_reviews')
-          .select('scenario_id')
-          .eq('user_id', userId)
-          .in(
-            'scenario_id',
-            scenarioIds.length > 0 ? scenarioIds : ['__none__'],
-          ),
-        supabase
-          .from('video_links')
-          .select('session_id')
-          .in('session_id', gameSessionIds),
-      ]);
+    const [participantsResult, blocksResult] = await Promise.all([
+      getHistoryParticipants(supabase, gameSessionIds),
+      getScheduleBlocks(supabase, gameSessionIds),
+    ]);
     if (!participantsResult.success) return participantsResult;
     if (!blocksResult.success) return blocksResult;
-    if (!isNil(reviews.error)) return err(new Error(reviews.error.message));
-    if (!isNil(videos.error)) return err(new Error(videos.error.message));
-    const reviewedScenarioIds = new Set(
-      (reviews.data ?? []).map((r) => r.scenario_id),
-    );
-    const sessionsWithVideo = new Set(
-      (videos.data ?? []).map((v) => v.session_id),
-    );
 
     const sessions = pageSessions.map((session): HistorySession => {
-      const { gameSessionId, scenarioId } = session;
+      const { gameSessionId } = session;
       const entry = entriesById.get(gameSessionId);
       const scheduleTimeBlocks = blocksResult.data.get(gameSessionId) ?? [];
       return {
@@ -957,8 +933,6 @@ export const getHistorySessions = async (
         isHost: entry?.isHost ?? false,
         isOrganizer: entry?.isOrganizer ?? false,
         myParticipantStatus: entry?.myParticipantStatus ?? null,
-        isReviewed: !isNil(scenarioId) && reviewedScenarioIds.has(scenarioId),
-        hasVideo: sessionsWithVideo.has(gameSessionId),
         participants: participantsResult.data.get(gameSessionId) ?? [],
         durationMinutes:
           session.sessionPhase === SessionPhases.COMPLETED.value &&

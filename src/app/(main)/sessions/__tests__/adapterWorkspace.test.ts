@@ -1044,8 +1044,6 @@ describe('セッション一覧の取得契約', () => {
         end_at: '2026-11-02T11:00:00Z',
       },
     ];
-    data.user_reviews = [{ scenario_id: 'scenario', user_id: 'viewer' }];
-    data.video_links = [{ session_id: 'played' }];
 
     const result = await getHistorySessions(
       'viewer',
@@ -1066,8 +1064,6 @@ describe('セッション一覧の取得契約', () => {
             { userId: 'b', nickname: '観戦者', image: null },
           ],
           durationMinutes: 150,
-          isReviewed: true,
-          hasVideo: true,
         },
         { gameSessionId: 'cancelled', participants: [], durationMinutes: null },
         { gameSessionId: 'no-blocks', participants: [], durationMinutes: null },

@@ -199,23 +199,4 @@ describe('SessionList のカード', () => {
     expect(screen.getByText('11/30(月)')).toBeVisible();
     expect(screen.getByText('20:00〜23:00')).toBeVisible();
   });
-
-  it('履歴ではレビュー・動画の情報を表示し、行動ラベルを省く', () => {
-    render(
-      <SessionList
-        sessions={[
-          createUpcomingSession({
-            sessionPhase: 'COMPLETED',
-            isReviewed: true,
-            hasVideo: true,
-          }),
-        ]}
-        showMeta
-      />,
-    );
-
-    expect(screen.getByText('レビュー済み')).toBeVisible();
-    expect(screen.getByText('動画あり')).toBeVisible();
-    expect(screen.queryByText('詳細を見る')).not.toBeInTheDocument();
-  });
 });

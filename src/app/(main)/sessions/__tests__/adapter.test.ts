@@ -526,8 +526,6 @@ describe('Session List Adapter', () => {
               },
             ]),
             durationMinutes: null,
-            isReviewed: false,
-            hasVideo: false,
           },
         ],
       });

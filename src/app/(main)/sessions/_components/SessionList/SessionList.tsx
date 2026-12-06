@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Clock, FilmSlate, Users } from '@phosphor-icons/react/ssr';
+import { Clock, Users } from '@phosphor-icons/react/ssr';
 import { usePathname } from 'next/navigation';
 import { isNil } from 'ramda';
 
@@ -28,7 +28,6 @@ type ListSession = MySessionWithRole &
 
 type SessionListProps = {
   sessions: ListSession[];
-  showMeta?: boolean;
   getHref?: (session: MySessionWithRole) => Route<string>;
   nextSession?: NextUpcomingSession | null | undefined;
 };
@@ -71,7 +70,6 @@ const getCardSchedule = (
 
 export const SessionList = ({
   sessions,
-  showMeta = false,
   getHref,
   nextSession,
 }: SessionListProps) => {
@@ -110,7 +108,7 @@ export const SessionList = ({
               systemName={session.scenario?.system?.name}
               systemColor={session.scenario?.system?.color}
               phase={session.sessionPhase}
-              action={showMeta ? undefined : session.actionLabel}
+              action={session.actionLabel}
               meta={
                 <>
                   {getSessionCardRoles(session).map((role) => (
@@ -121,16 +119,6 @@ export const SessionList = ({
                   </SessionCardMeta>
                   {time ? (
                     <SessionCardMeta icon={<Clock />}>{time}</SessionCardMeta>
-                  ) : null}
-                  {showMeta && session.isReviewed ? (
-                    <SessionCardMeta icon={<Check />}>
-                      レビュー済み
-                    </SessionCardMeta>
-                  ) : null}
-                  {showMeta && session.hasVideo ? (
-                    <SessionCardMeta icon={<FilmSlate />}>
-                      動画あり
-                    </SessionCardMeta>
                   ) : null}
                 </>
               }

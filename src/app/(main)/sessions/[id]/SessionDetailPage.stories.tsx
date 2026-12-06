@@ -3,10 +3,7 @@ import { isNil } from 'ramda';
 
 import { pageStoryUser } from '../../../../../.storybook/components/PageStoryFrame';
 import { SessionBrowseStoryFrame } from '../__mocks__/SessionBrowseStoryFrame';
-import { HistoryTab } from '../_components/HistoryTab';
-import historyMeta from '../_components/HistoryTab/HistoryTab.stories';
 import { LoginPrompt } from '../_components/LoginPrompt';
-import { SessionPagePanel } from '../_components/SessionPagePanel';
 import { SessionsBrowse } from '../_components/SessionsBrowse';
 import ErrorPage from '../error';
 import sessionsMeta from '../SessionsPage.stories';
@@ -27,7 +24,6 @@ import { SessionDetailSkeleton } from './_components/SessionDetailSkeleton';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const SESSION_ID = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
-const HISTORY_QUERY = { roles: 'keeper' };
 
 const meta = {
   title: 'Pages/Sessions/詳細',
@@ -47,31 +43,15 @@ const meta = {
     />
   ),
   decorators: [
-    (Story, { args, parameters }) => {
-      const fromHistory = parameters.fromHistory === true;
+    (Story, { args }) => {
       const userId = args.currentUserId;
       return (
         <SessionBrowseStoryFrame
-          basePath={fromHistory ? '/sessions/history' : '/sessions'}
+          basePath="/sessions"
           user={isNil(userId) ? null : { ...pageStoryUser, userId }}
-          searchParams={
-            fromHistory
-              ? new URLSearchParams(HISTORY_QUERY).toString()
-              : undefined
-          }
           list={
             isNil(userId) ? (
-              <LoginPrompt
-                message={
-                  fromHistory
-                    ? '参加履歴を確認するにはログインが必要です'
-                    : '参加予定を確認するにはログインが必要です'
-                }
-              />
-            ) : fromHistory ? (
-              <SessionPagePanel title="セッション履歴">
-                <HistoryTab {...historyMeta.args} viewerId={userId} />
-              </SessionPagePanel>
+              <LoginPrompt message="参加予定を確認するにはログインが必要です" />
             ) : (
               <SessionsBrowse {...sessionsMeta.args} viewerId={userId} />
             )
@@ -145,19 +125,6 @@ export const MultipleDates: Story = {
 };
 export const InProgress: Story = { ...InProgressContent, name: '開催中' };
 export const Completed: Story = { ...CompletedContent, name: '完了' };
-export const FromHistory: Story = {
-  name: '履歴から開いた状態',
-  ...Completed,
-  parameters: {
-    fromHistory: true,
-    nextjs: {
-      navigation: {
-        pathname: `/sessions/history/${SESSION_ID}`,
-        query: HISTORY_QUERY,
-      },
-    },
-  },
-};
 export const Cancelled: Story = { ...CancelledContent, name: '中止' };
 
 export const MobileParticipant: Story = {

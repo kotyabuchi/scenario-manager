@@ -125,8 +125,6 @@ type MySessionWithRole<TScenario extends CalendarScenario = ListScenario> =
     isHost: boolean;
     isOrganizer: boolean;
     myParticipantStatus: SessionParticipant['participantStatus'] | null;
-    isReviewed?: boolean;
-    hasVideo?: boolean;
   };
 
 type HistorySession = MySessionWithRole & {
