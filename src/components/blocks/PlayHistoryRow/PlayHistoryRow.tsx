@@ -9,24 +9,36 @@ import { Avatar } from '@/components/elements/avatar';
 import { Badge } from '@/components/elements/badge';
 import { SessionPhases } from '@/db/enum';
 import { formatMinutesToHours } from '@/lib/formatters';
-import { toSessionSchedule } from '@/lib/sessionSchedule';
 
-import type { PlayRecord } from '../interface';
+import type { Route } from 'next';
+import type { ComponentProps } from 'react';
 
-type PlayHistoryRowProps = { record: PlayRecord };
+type PlayHistoryRowProps = {
+  href: Route;
+  date?: string | undefined;
+  systemName?: string | null;
+  title: string;
+  participants: {
+    userId: string;
+    nickname: string | null;
+    image: string | null;
+  }[];
+  durationMinutes: number | null;
+  roleLabel: string;
+  sessionPhase: ComponentProps<typeof SessionPhaseBadge>['phase'];
+};
 
 /** 日付と参加時の情報を、セッション詳細へのリンクとして表示する。 */
-export const PlayHistoryRow = ({ record }: PlayHistoryRowProps) => {
-  const {
-    startsAt,
-    scenario,
-    sessionName,
-    participants,
-    durationMinutes,
-    role,
-    sessionPhase,
-  } = record;
-  const [schedule] = toSessionSchedule([], startsAt);
+export const PlayHistoryRow = ({
+  href,
+  date,
+  systemName,
+  title,
+  participants,
+  durationMinutes,
+  roleLabel,
+  sessionPhase,
+}: PlayHistoryRowProps) => {
   const duration =
     sessionPhase === SessionPhases.CANCELLED.value || isNil(durationMinutes)
       ? '—'
@@ -34,23 +46,15 @@ export const PlayHistoryRow = ({ record }: PlayHistoryRowProps) => {
 
   return (
     <li>
-      <Link
-        href={`/sessions/${record.gameSessionId}`}
-        prefetch={false}
-        className={styles.historyRow_link}
-      >
+      <Link href={href} prefetch={false} className={styles.historyRow_link}>
         <PlayHistoryRowContent
-          date={schedule?.date}
+          date={date}
           title={
             <>
-              {scenario?.systemName ? (
-                <span className={styles.historyRow_system}>
-                  {scenario.systemName}
-                </span>
+              {systemName ? (
+                <span className={styles.historyRow_system}>{systemName}</span>
               ) : null}
-              <strong>
-                {sessionName || scenario?.name || '無題のセッション'}
-              </strong>
+              <strong>{title}</strong>
             </>
           }
           metadata={
@@ -74,7 +78,7 @@ export const PlayHistoryRow = ({ record }: PlayHistoryRowProps) => {
               </span>
               <span className={styles.historyRow_duration}>{duration}</span>
               <Badge variant="subtle" size="xs">
-                {role}
+                {roleLabel}
               </Badge>
               <SessionPhaseBadge phase={sessionPhase} />
             </>
@@ -84,3 +88,5 @@ export const PlayHistoryRow = ({ record }: PlayHistoryRowProps) => {
     </li>
   );
 };
+
+export type { PlayHistoryRowProps };

@@ -1,21 +1,22 @@
+import { PlayHistoryList } from './PlayHistoryList';
+import { PlayHistoryMonths } from './PlayHistoryMonths';
 import { PlayHistoryRowSkeleton } from './PlayHistoryRowSkeleton';
-import * as styles from './styles';
 
 import { SkeletonStatus } from '@/components/elements/skeleton';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Pages/Users/詳細/Components/PlayHistoryRowSkeleton',
+  title: 'Blocks/PlayHistoryRowSkeleton',
   component: PlayHistoryRowSkeleton,
   decorators: [
     (Story) => (
       <SkeletonStatus label="セッション履歴を読み込み中">
-        <div className={styles.detail_article}>
-          <ul className={styles.history_list}>
+        <PlayHistoryMonths>
+          <PlayHistoryList>
             <Story />
-          </ul>
-        </div>
+          </PlayHistoryList>
+        </PlayHistoryMonths>
       </SkeletonStatus>
     ),
   ],

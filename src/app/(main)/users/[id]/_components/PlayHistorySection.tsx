@@ -3,13 +3,19 @@
 import { useId, useState } from 'react';
 
 import { userDetailSections } from '../sections';
-import { PlayHistoryRow } from './PlayHistoryRow';
 import * as styles from './styles';
 
 import { browseDetailSectionTitle } from '@/components/blocks/BrowsePanel';
+import {
+  PlayHistoryMonth,
+  PlayHistoryMonths,
+  PlayHistoryRow,
+} from '@/components/blocks/PlayHistoryRow';
 import { ToggleGroup } from '@/components/elements/toggle-group';
 import { ParticipantTypes } from '@/db/enum';
+import { toSessionSchedule } from '@/lib/sessionSchedule';
 
+import type { Route } from 'next';
 import type { UserViewModel } from '../viewModel';
 
 type PlayHistorySectionProps = Pick<UserViewModel, 'playHistory'>;
@@ -39,27 +45,29 @@ export const PlayHistorySection = ({
 
   const history =
     groups.length > 0 ? (
-      <div className={styles.history_groups}>
-        {groups.map(({ heading, records }) => {
-          const monthHeadingId = `${headingId}-${heading}`;
-          return (
-            <section
-              key={heading}
-              aria-labelledby={monthHeadingId}
-              className={styles.history_month}
-            >
-              <h3 id={monthHeadingId} className={styles.history_monthHeading}>
-                {heading}
-              </h3>
-              <ul className={styles.history_list}>
-                {records.map((record) => (
-                  <PlayHistoryRow key={record.gameSessionId} record={record} />
-                ))}
-              </ul>
-            </section>
-          );
-        })}
-      </div>
+      <PlayHistoryMonths>
+        {groups.map(({ heading, records }) => (
+          <PlayHistoryMonth key={heading} heading={heading} headingLevel="h3">
+            {records.map((record) => (
+              <PlayHistoryRow
+                key={record.gameSessionId}
+                href={`/sessions/${record.gameSessionId}` as Route}
+                date={toSessionSchedule([], record.startsAt)[0]?.date}
+                systemName={record.scenario?.systemName ?? null}
+                title={
+                  record.sessionName ||
+                  record.scenario?.name ||
+                  '無題のセッション'
+                }
+                participants={record.participants}
+                durationMinutes={record.durationMinutes}
+                roleLabel={record.role}
+                sessionPhase={record.sessionPhase}
+              />
+            ))}
+          </PlayHistoryMonth>
+        ))}
+      </PlayHistoryMonths>
     ) : (
       <p className={styles.section_empty}>
         この役割で遊んだセッションはまだありません。

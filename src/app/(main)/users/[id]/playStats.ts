@@ -1,12 +1,12 @@
 import { isNil } from 'ramda';
 
 import { ParticipantTypes, SessionPhases } from '@/db/enum';
-import { formatYearMonthJst } from '@/lib/formatters';
+import { groupByJstMonth } from '@/lib/groupByJstMonth';
+import { toSessionSchedule } from '@/lib/sessionSchedule';
 
 import type { PlayRecord } from './interface';
 
 const MAX_FREQUENT_SYSTEMS = 3;
-const UNSCHEDULED_HEADING = '開催日未定';
 
 const getStartTime = (record: PlayRecord) =>
   isNil(record.startsAt)
@@ -45,15 +45,8 @@ export const getPlayStats = (records: readonly PlayRecord[]) => {
 };
 
 /** 開催日時を日本標準時の年月でまとめ、新しい順に返す。 */
-export const groupPlayRecordsByMonth = (records: readonly PlayRecord[]) => {
-  const groups = new Map<string, PlayRecord[]>();
-  for (const record of records.toSorted(comparePlayRecordsByStart)) {
-    const heading = isNil(record.startsAt)
-      ? UNSCHEDULED_HEADING
-      : formatYearMonthJst(record.startsAt);
-    const group = groups.get(heading) ?? [];
-    group.push(record);
-    groups.set(heading, group);
-  }
-  return Array.from(groups, ([heading, records]) => ({ heading, records }));
-};
+export const groupPlayRecordsByMonth = (records: readonly PlayRecord[]) =>
+  groupByJstMonth(
+    records.toSorted(comparePlayRecordsByStart),
+    (record) => toSessionSchedule([], record.startsAt)[0]?.date,
+  ).map(({ heading, items }) => ({ heading, records: items }));

@@ -1,8 +1,12 @@
-import { PlayHistoryRowSkeleton } from './_components/PlayHistoryRowSkeleton';
 import * as panelStyles from './_components/styles';
 import * as styles from './styles';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
+import {
+  PlayHistoryList,
+  PlayHistoryMonths,
+  PlayHistoryRowSkeleton,
+} from '@/components/blocks/PlayHistoryRow';
 import { ReviewCardSkeleton } from '@/components/blocks/ReviewCard';
 import { SessionCardSkeleton } from '@/components/blocks/SessionCard';
 import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
@@ -57,11 +61,13 @@ export default function UserProfileLoading() {
               <div className={panelStyles.section}>
                 <Skeleton width={168} height={24} withA11y={false} />
                 <Skeleton width={96} withA11y={false} />
-                <ul className={panelStyles.history_list}>
-                  {['first', 'second', 'third'].map((row) => (
-                    <PlayHistoryRowSkeleton key={row} />
-                  ))}
-                </ul>
+                <PlayHistoryMonths>
+                  <PlayHistoryList>
+                    {['first', 'second', 'third'].map((row) => (
+                      <PlayHistoryRowSkeleton key={row} />
+                    ))}
+                  </PlayHistoryList>
+                </PlayHistoryMonths>
               </div>
               <div className={panelStyles.section}>
                 <Skeleton width={128} height={24} withA11y={false} />
