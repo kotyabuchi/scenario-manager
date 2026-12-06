@@ -1,3 +1,9 @@
+import {
+  label as statLabel,
+  note as statNote,
+} from '../../../[id]/_components/SessionStats/styles';
+
+import { browseDetailTitle } from '@/components/blocks/BrowsePanel/styles';
 import { css, cx } from '@/styled-system/css';
 import { systemText, systemTint } from '@/styles/systemColor';
 
@@ -112,3 +118,26 @@ export const playedScenario_reviews = css({
   fontSize: 'sm',
   color: 'text.secondary',
 });
+
+export const endedSkeleton_line = css({
+  display: 'flex',
+  alignItems: 'center',
+  // biome-ignore lint/plugin: 読み込み後のテキストと同じ1行分の高さを確保する。
+  minH: '[1lh]',
+});
+
+export const endedSkeleton_title = cx(browseDetailTitle, endedSkeleton_line);
+export const endedSkeleton_scenarioCaption = cx(
+  playedScenario_caption,
+  endedSkeleton_line,
+);
+export const endedSkeleton_scenarioReviews = cx(
+  playedScenario_reviews,
+  endedSkeleton_line,
+);
+export const endedSkeleton_statLabel = cx(statLabel, endedSkeleton_line);
+export const endedSkeleton_statNote = cx(statNote, endedSkeleton_line);
+export const endedSkeleton_companionsTitle = cx(
+  companions_title,
+  endedSkeleton_line,
+);

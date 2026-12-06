@@ -1,1 +1,5 @@
-export { SessionDetailSkeleton as default } from '../../[id]/_components/SessionDetailSkeleton';
+import { EndedSessionDetailSkeleton } from './_components/EndedSessionDetailSkeleton';
+
+export default function Loading() {
+  return <EndedSessionDetailSkeleton />;
+}
