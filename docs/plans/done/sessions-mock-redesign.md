@@ -112,9 +112,9 @@
 
 ### Review Checkpoint: Batch S0a
 
-- [ ] `pnpm check` / 関連 vitest / `/review-diff`
-- [ ] E2E: `e2e/scenarios`、`.storybook/tests/pages.spec.ts` のシナリオ
-- [ ] コミット（`refactor(ui): シナリオの2ペインを TwoPaneShell に載せ替える`）
+- [x] `pnpm check` / 関連 vitest / `/review-diff`
+- [x] E2E: `e2e/scenarios`、`.storybook/tests/pages.spec.ts` のシナリオ
+- [x] コミット（`refactor(ui): シナリオの2ペインを TwoPaneShell に載せ替える`）
 
 ## Batch S0b: セッション・履歴・募集を TwoPaneShell に載せ替える
 
@@ -129,9 +129,9 @@
 
 ### Review Checkpoint: Batch S0b
 
-- [ ] `pnpm check` / 関連 vitest / `/review-diff`
-- [ ] E2E: `e2e/sessions`、`e2e/auth/session-*.spec.ts`、募集
-- [ ] コミット（`refactor(ui): セッション・履歴・募集の2ペインを TwoPaneShell に載せ替える`）
+- [x] `pnpm check` / 関連 vitest / `/review-diff`
+- [x] E2E: `e2e/sessions`、`e2e/auth/session-*.spec.ts`、募集
+- [x] コミット（`refactor(ui): セッション・履歴・募集の2ペインを TwoPaneShell に載せ替える`）
 
 ## Batch S1: 一覧のデータ
 
@@ -145,8 +145,8 @@
 
 ### Review Checkpoint: Batch S1
 
-- [ ] `pnpm check` / 関連 vitest / `/review-diff`
-- [ ] コミット（`feat(sessions): 一覧のカードに人数の上限・所要時間・行動の材料を取る`）
+- [x] `pnpm check` / 関連 vitest / `/review-diff`
+- [x] コミット（`feat(sessions): 一覧のカードに人数の上限・所要時間・行動の材料を取る`）
 
 ## Batch S2: 次の開催と月のカレンダーを共通にする
 
@@ -158,8 +158,8 @@
 
 ### Review Checkpoint: Batch S2
 
-- [ ] `pnpm check` / 関連 vitest / `/review-diff`
-- [ ] コミット（`refactor(ui): 月のカレンダーと次の開催の取得を共通にする`）
+- [x] `pnpm check` / 関連 vitest / `/review-diff`
+- [x] コミット（`refactor(ui): 月のカレンダーと次の開催の取得を共通にする`）
 
 ## Batch S3: 一覧の左の列
 
@@ -169,9 +169,9 @@
 
 ### Review Checkpoint: Batch S3
 
-- [ ] `pnpm check` / 関連 vitest / `/review-diff`
-- [ ] E2E: `e2e/auth/sessions.spec.ts`
-- [ ] コミット（`feat(sessions): セッション一覧に表示の切り替え・次の開催・カレンダーの列を足す`）
+- [x] `pnpm check` / 関連 vitest / `/review-diff`
+- [x] E2E: `e2e/auth/sessions.spec.ts`
+- [x] コミット（`feat(sessions): セッション一覧に表示の切り替え・次の開催・カレンダーの列を足す`）
 
 ## Batch S4: 一覧の本体とカード
 
@@ -185,9 +185,9 @@
 
 ### Review Checkpoint: Batch S4
 
-- [ ] `pnpm check` / 関連 vitest / `/review-diff`
-- [ ] E2E: `e2e/auth/sessions.spec.ts`・`session-routing.spec.ts`
-- [ ] コミット（`feat(sessions): セッション一覧の本体とカードをモックの形にする`）
+- [x] `pnpm check` / 関連 vitest / `/review-diff`
+- [x] E2E: `e2e/auth/sessions.spec.ts`・`session-routing.spec.ts`
+- [x] コミット（`feat(sessions): セッション一覧の本体とカードをモックの形にする`）
 
 ## Batch S5: 詳細の左の縮めた一覧
 
@@ -197,9 +197,9 @@
 
 ### Review Checkpoint: Batch S5
 
-- [ ] `pnpm check` / 関連 vitest / `/review-diff`
-- [ ] E2E: `session-routing.spec.ts`（h2「セッション」・リンク名・`aria-current`・「読み込み中」0件・API の呼び出し回数）
-- [ ] コミット（`feat(sessions): セッション詳細の左に縮めた一覧を出す`）
+- [x] `pnpm check` / 関連 vitest / `/review-diff`
+- [x] E2E: `session-routing.spec.ts`（h2「セッション」・リンク名・`aria-current`・「読み込み中」0件・API の呼び出し回数）
+- [x] コミット（`feat(sessions): セッション詳細の左に縮めた一覧を出す`）
 
 ## Batch S6: 詳細の外枠・見出し・進行・右の列
 
@@ -213,9 +213,9 @@
 
 ### Review Checkpoint: Batch S6
 
-- [ ] `pnpm check` / 関連 vitest / `/review-diff`
-- [ ] E2E: `session-subpages.spec.ts`・`session-lifecycle.spec.ts`・`session-flow.spec.ts`、`.storybook/tests/pages.spec.ts` の詳細
-- [ ] コミット（`feat(sessions): セッション詳細の外枠・進行・右の列をモックの形にする`）
+- [x] `pnpm check` / 関連 vitest / `/review-diff`
+- [x] E2E: `session-subpages.spec.ts`・`session-lifecycle.spec.ts`・`session-flow.spec.ts`、`.storybook/tests/pages.spec.ts` の詳細
+- [x] コミット（`feat(sessions): セッション詳細の外枠・進行・右の列をモックの形にする`）
 
 ## Batch S7: 詳細の各セクションと日程確定の記録
 
@@ -229,9 +229,9 @@
 
 ### Review Checkpoint: Batch S7
 
-- [ ] `pnpm check` / 関連 vitest / `/review-diff`
-- [ ] E2E: `session-flow.spec.ts`・`session-lifecycle.spec.ts`
-- [ ] コミット（`feat(sessions): セッション詳細の各セクションをモックの形にし、日程を確定した日時を記録する`）
+- [x] `pnpm check` / 関連 vitest / `/review-diff`
+- [x] E2E: `session-flow.spec.ts`・`session-lifecycle.spec.ts`
+- [x] コミット（`feat(sessions): セッション詳細の各セクションをモックの形にし、日程を確定した日時を記録する`）
 
 ## Batch S8: 参加者・ゲストの詳細
 
@@ -241,8 +241,8 @@
 
 ### Review Checkpoint: Batch S8
 
-- [ ] `pnpm check` / 関連 vitest / `/review-diff`
-- [ ] コミット（`feat(sessions): 参加者とゲストの操作を詳細の右の列にまとめる`）
+- [x] `pnpm check` / 関連 vitest / `/review-diff`
+- [x] コミット（`feat(sessions): 参加者とゲストの操作を詳細の右の列にまとめる`）
 
 ## Batch S9: 作成の外枠
 
@@ -252,9 +252,9 @@
 
 ### Review Checkpoint: Batch S9
 
-- [ ] `pnpm check` / 関連 vitest / `/review-diff`
-- [ ] E2E: `e2e/auth/sessions.spec.ts`（h1・axe）、`session-new-page.ts` を使う spec
-- [ ] コミット（`feat(sessions): セッション作成を目次とプレビューのある2列にする`）
+- [x] `pnpm check` / 関連 vitest / `/review-diff`
+- [x] E2E: `e2e/auth/sessions.spec.ts`（h1・axe）、`session-new-page.ts` を使う spec
+- [x] コミット（`feat(sessions): セッション作成を目次とプレビューのある2列にする`）
 
 ## Batch S10: 作成の各セクション
 
@@ -264,8 +264,8 @@
 
 ### Review Checkpoint: Batch S10
 
-- [ ] `pnpm check` / 関連 vitest / `/review-diff`
-- [ ] コミット（`feat(sessions): セッション作成の各セクションとプレビューをモックの形にする`）
+- [x] `pnpm check` / 関連 vitest / `/review-diff`
+- [x] コミット（`feat(sessions): セッション作成の各セクションとプレビューをモックの形にする`）
 
 ## Batch S11: 仕上げ
 
