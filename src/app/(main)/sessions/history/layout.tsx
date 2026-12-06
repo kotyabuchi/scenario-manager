@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 
-import { SessionBrowseSkeleton } from '../_components/SessionBrowseSkeleton';
 import { SessionShell } from '../_components/SessionShell';
+import { HistoryBrowseSkeleton } from './_components/HistoryBrowseSkeleton';
 import { SessionHistoryRoute } from './SessionHistoryRoute';
 
 import type { PropsWithChildren } from 'react';
@@ -11,7 +11,7 @@ export default function SessionHistoryLayout({ children }: PropsWithChildren) {
     <SessionShell
       basePath="/sessions/history"
       list={
-        <Suspense fallback={<SessionBrowseSkeleton variant="history" />}>
+        <Suspense fallback={<HistoryBrowseSkeleton />}>
           <SessionHistoryRoute />
         </Suspense>
       }

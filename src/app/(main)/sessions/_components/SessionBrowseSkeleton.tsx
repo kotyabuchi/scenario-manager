@@ -2,7 +2,6 @@
 
 import { useId } from 'react';
 
-import * as filterStyles from './FilterPanel/styles';
 import { SessionCompactRowsSkeleton } from './SessionCompactList';
 import { SessionListSkeleton } from './SessionList';
 import { SessionPagePanel } from './SessionPagePanel';
@@ -15,38 +14,14 @@ import {
   browseCompactBackLink,
 } from '@/components/blocks/BrowsePanel';
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
-import { LinkButton } from '@/components/elements/link-button';
 import { Skeleton } from '@/components/elements/skeleton';
 
 /** 一覧スロットのサーバーデータを待つ間も、各画面の面と列を確保する。 */
-export const SessionBrowseSkeleton = ({
-  variant,
-}: {
-  variant: 'upcoming' | 'history';
-}) => {
+export const SessionBrowseSkeleton = () => {
   const titleId = useId();
   const { isDetailOpen, isListVisible, isWide } = useTwoPaneState();
 
   if (!isListVisible) return null;
-
-  if (variant === 'history') {
-    return (
-      <SessionPagePanel
-        title="セッション履歴"
-        headingAction={
-          // 本物の見出しと同じ並びにして、読み込み後に見出しの行が動かないようにする
-          <LinkButton href="/sessions" variant="ghost" size="sm">
-            セッション一覧に戻る
-          </LinkButton>
-        }
-      >
-        <div className={filterStyles.filterPanel} aria-hidden="true">
-          <Skeleton variant="rectangle" height={60} withA11y={false} />
-        </div>
-        <SessionListSkeleton label="履歴を読み込み中" />
-      </SessionPagePanel>
-    );
-  }
 
   if (isDetailOpen) {
     return (

@@ -5,13 +5,14 @@ import { getCurrentUserId } from '../adapter';
 import {
   buildHistoryApiQueryString,
   buildHistoryListUrl,
+  buildHistoryOverviewUrl,
 } from '../listQueries';
 import { searchParamsCache } from '../searchParams';
 
 import type { SearchParams } from 'nuqs/server';
 import type { RoleFilterValue, StatusFilterValue } from '../interface';
 
-export const metadata = { title: 'セッション履歴' };
+export const metadata = { title: '過去のセッション' };
 
 export default async function SessionHistoryPage({
   searchParams,
@@ -37,6 +38,10 @@ export default async function SessionHistoryPage({
     parsed.historySort,
   );
   preload(buildHistoryListUrl(query, 0), {
+    as: 'fetch',
+    crossOrigin: 'anonymous',
+  });
+  preload(buildHistoryOverviewUrl(), {
     as: 'fetch',
     crossOrigin: 'anonymous',
   });

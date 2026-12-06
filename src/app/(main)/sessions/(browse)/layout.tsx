@@ -11,7 +11,7 @@ export default function SessionsBrowseLayout({ children }: PropsWithChildren) {
     <SessionShell
       basePath="/sessions"
       list={
-        <Suspense fallback={<SessionBrowseSkeleton variant="upcoming" />}>
+        <Suspense fallback={<SessionBrowseSkeleton />}>
           <SessionsBrowseRoute />
         </Suspense>
       }

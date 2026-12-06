@@ -15,42 +15,21 @@ type Story = StoryObj<typeof meta>;
 
 export const Upcoming: Story = {
   name: '予定',
-  args: { variant: 'upcoming' },
   parameters: {
     nextjs: { appDirectory: true, navigation: { pathname: '/sessions' } },
   },
-  render: (args) => (
-    <SessionShell
-      basePath="/sessions"
-      list={<SessionBrowseSkeleton {...args} />}
-    />
+  render: () => (
+    <SessionShell basePath="/sessions" list={<SessionBrowseSkeleton />} />
   ),
 };
 
 export const DetailOpen: Story = {
-  name: '詳細を開いた状態',
   ...Upcoming,
+  name: '詳細を開いた状態',
   parameters: {
     nextjs: {
       appDirectory: true,
       navigation: { pathname: '/sessions/01ARZ3NDEKTSV4RRFFQ69G5FAV' },
     },
   },
-};
-
-export const History: Story = {
-  name: '履歴',
-  args: { variant: 'history' },
-  parameters: {
-    nextjs: {
-      appDirectory: true,
-      navigation: { pathname: '/sessions/history' },
-    },
-  },
-  render: (args) => (
-    <SessionShell
-      basePath="/sessions/history"
-      list={<SessionBrowseSkeleton {...args} />}
-    />
-  ),
 };
