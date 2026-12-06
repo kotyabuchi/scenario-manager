@@ -211,19 +211,18 @@ test.describe('セッション一覧と詳細のルーティング', () => {
       .toBeCloseTo(listTop, 0);
   });
 
-  test('セッション履歴の詳細URLを直接開くと一覧と詳細が表示される', async ({
+  test('終わっていないセッションを履歴の詳細URLで開くと通常の詳細に移る', async ({
     page,
   }) => {
     const sessions = new SessionsPage(page);
-    const detailUrl = `/sessions/history/${firstSession.id}`;
 
-    await page.goto(detailUrl);
-    await expect(page).toHaveURL(detailUrl);
+    await page.goto(`/sessions/history/${firstSession.id}`);
+    await expect(page).toHaveURL(`/sessions/${firstSession.id}`);
     await expectTwoPanes(sessions);
     await expect(
       sessions.listPane.getByRole('heading', {
         level: 2,
-        name: 'セッション履歴',
+        name: 'セッション',
         exact: true,
       }),
     ).toBeVisible();

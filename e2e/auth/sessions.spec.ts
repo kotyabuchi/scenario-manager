@@ -45,9 +45,9 @@ test.describe('セッション認証済み機能', () => {
     await (await sessionsPage.showHistoryLink()).click();
     await expect(page).toHaveURL(/\/sessions\/history$/);
     await expect(
-      page.getByRole('heading', { name: 'セッション履歴', level: 1 }),
+      page.getByRole('heading', { name: '過去のセッション', level: 1 }),
     ).toBeVisible();
-    await page.getByRole('link', { name: 'セッション一覧に戻る' }).click();
+    await (await sessionsPage.upcomingGroupLink('すべて')).click();
     await expect(page).toHaveURL(/\/sessions$/);
   });
 
@@ -70,7 +70,7 @@ test.describe('セッション認証済み機能', () => {
     expect(query.get('historySort')).toBe('date_asc');
     expect(query.has('tab')).toBe(false);
     await expect(
-      page.getByRole('heading', { name: 'セッション履歴', level: 1 }),
+      page.getByRole('heading', { name: '過去のセッション', level: 1 }),
     ).toBeVisible();
   });
 

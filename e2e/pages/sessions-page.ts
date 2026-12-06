@@ -93,6 +93,17 @@ export class SessionsPage extends BasePage {
     return link;
   }
 
+  /** 過去のセッションから予定のグループへ戻るリンク。狭い画面ではシートを開いてから返す */
+  async upcomingGroupLink(label: string) {
+    const link = this.page
+      .getByRole('navigation', { name: '表示の切り替え' })
+      .getByRole('link', { name: new RegExp(`^${label}`) })
+      .filter({ visible: true });
+    await link.or(this.filterButton).first().waitFor({ state: 'visible' });
+    if (await this.filterButton.isVisible()) await this.filterButton.click();
+    return link;
+  }
+
   /** 常設パネルかシートでキーワードを確定する */
   async search(keyword: string) {
     await this.filters.or(this.filterButton).waitFor({ state: 'visible' });

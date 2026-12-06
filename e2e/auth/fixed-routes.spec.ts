@@ -93,7 +93,7 @@ test.describe('セッションの固定ルート', () => {
     await expect(
       page.getByRole('heading', {
         level: 1,
-        name: 'セッション履歴',
+        name: '過去のセッション',
         exact: true,
       }),
     ).toBeVisible();
