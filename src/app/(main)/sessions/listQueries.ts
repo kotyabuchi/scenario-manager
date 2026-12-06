@@ -11,6 +11,7 @@ import type { QueryKey } from '@tanstack/react-query';
 import type {
   CalendarAvailabilityData,
   CalendarData,
+  HistoryOverview,
   HistorySession,
   HistorySortOption,
   NextUpcomingSession,
@@ -50,6 +51,8 @@ export const sessionListKeys = {
     [...sessionLists, 'public', viewerId, query] as const,
   history: (viewerId: string | null, query: string) =>
     [...sessionLists, 'history', viewerId, query] as const,
+  historyOverview: (viewerId: string | null) =>
+    [...sessionLists, 'historyOverview', viewerId] as const,
   calendar: (viewerId: string | null, year: number, month: number) =>
     [...sessionLists, 'calendar', viewerId, year, month] as const,
   calendarAvailability: (
@@ -117,6 +120,9 @@ export const buildPublicListUrl = (query: string, offset: number) =>
 /** 参加履歴 API の URL を組み立てる。 */
 export const buildHistoryListUrl = (query: string, offset: number) =>
   buildPaginatedUrl('/api/sessions/history', query, offset);
+
+/** 履歴集計 API の URL を返す。 */
+export const buildHistoryOverviewUrl = () => '/api/sessions/history/overview';
 
 /** month は API と同じ 1〜12 を受け取る。 */
 export const buildCalendarUrl = (year: number, month: number) =>
@@ -225,6 +231,22 @@ export const historyListQueryOptions = (
     fetcher,
   );
 };
+
+/** 履歴の絞り込み条件に依存しない集計を閲覧者ごとに取得する。 */
+export const historyOverviewQueryOptions = (
+  viewerId: string | null,
+  fetcher: typeof fetch = fetch,
+) =>
+  queryOptions({
+    queryKey: sessionListKeys.historyOverview(viewerId),
+    enabled: !isNil(viewerId),
+    queryFn: ({ signal }) =>
+      fetchSessionData<HistoryOverview>(
+        buildHistoryOverviewUrl(),
+        signal,
+        fetcher,
+      ),
+  });
 
 /** 閲覧者の今日以降の最初の確定日程を取得する。 */
 export const nextUpcomingSessionQueryOptions = (

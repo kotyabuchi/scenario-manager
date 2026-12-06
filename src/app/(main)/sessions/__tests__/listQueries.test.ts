@@ -8,11 +8,14 @@ import {
   buildCalendarUrl,
   buildHistoryApiQueryString,
   buildHistoryListUrl,
+  buildHistoryOverviewUrl,
   buildPublicListUrl,
   buildUpcomingListUrl,
   calendarAvailabilityQueryOptions,
   calendarQueryOptions,
   historyListQueryOptions,
+  historyOverviewQueryOptions,
+  markSessionListsDirty,
   nextUpcomingSessionQueryOptions,
   publicListQueryOptions,
   sessionListKeys,
@@ -20,8 +23,14 @@ import {
 } from '../listQueries';
 
 import { createTestQueryClient } from '@/__tests__/helpers/queryClient';
+import { getQueryClient } from '@/lib/queryClient';
 
-import type { PublicSearchResult } from '../interface';
+import type { HistoryOverview, PublicSearchResult } from '../interface';
+
+vi.mock('@/lib/queryClient', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@/lib/queryClient')>();
+  return { ...original, getQueryClient: vi.fn(original.getQueryClient) };
+});
 
 describe('sessionListKeys', () => {
   it('一覧種別ごとに閲覧者と取得条件をキーに含める', () => {
@@ -46,6 +55,14 @@ describe('sessionListKeys', () => {
       'viewer',
       'sort=date_desc',
     ]);
+    expect(sessionListKeys.historyOverview('viewer')).toEqual([
+      ...sessionListKeys.all,
+      'historyOverview',
+      'viewer',
+    ]);
+    expect(sessionListKeys.historyOverview('other-viewer')).not.toEqual(
+      sessionListKeys.historyOverview('viewer'),
+    );
     expect(sessionListKeys.calendar('viewer', 2026, 11)).toEqual([
       'sessions',
       'calendar',
@@ -131,6 +148,10 @@ describe('一覧 API の URL', () => {
     });
   });
 
+  it('履歴集計の URL に絞り込みやページ指定を付けない', () => {
+    expect(buildHistoryOverviewUrl()).toBe('/api/sessions/history/overview');
+  });
+
   it('カレンダーの年と月を渡す', () => {
     expect(buildCalendarUrl(2027, 1)).toBe(
       '/api/sessions/calendar?year=2027&month=1',
@@ -142,6 +163,42 @@ describe('一覧 API の URL', () => {
 });
 
 describe('一覧のクエリ設定', () => {
+  it('履歴集計を閲覧者ごとに取得し、一覧と一緒に無効化する', async () => {
+    const queryClient = createTestQueryClient();
+    const data = {
+      year: 2026,
+      summary: {
+        sessionCount: 0,
+        keeperCount: 0,
+        playMinutes: 0,
+        companionCount: 0,
+      },
+      facets: {
+        roles: { keeper: 0, player: 0, spectator: 0 },
+        statuses: { completed: 0, cancelled: 0 },
+        systems: [],
+      },
+    } satisfies HistoryOverview;
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockImplementation(async () => Response.json(data));
+    const options = historyOverviewQueryOptions('viewer', fetcher);
+
+    expect(options.queryKey).toEqual(sessionListKeys.historyOverview('viewer'));
+    expect(options.enabled).toBe(true);
+    expect(historyOverviewQueryOptions(null).enabled).toBe(false);
+    expect(await queryClient.fetchQuery(options)).toEqual(data);
+    expect(fetcher).toHaveBeenCalledExactlyOnceWith(
+      '/api/sessions/history/overview',
+      { signal: expect.any(AbortSignal), cache: 'no-store' },
+    );
+    vi.mocked(getQueryClient).mockReturnValueOnce(queryClient);
+    markSessionListsDirty();
+    expect(queryClient.getQueryState(options.queryKey)?.isInvalidated).toBe(
+      true,
+    );
+  });
+
   it('直近1件を指定した閲覧者のキーで取得し、一覧の無効化対象に含める', async () => {
     const queryClient = createTestQueryClient();
     const fetcher = vi

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getCalendarAvailability,
   getCalendarSessions,
+  getHistoryOverview,
   getHistorySessions,
   getUpcomingSessions,
   searchPublicSessions,
@@ -247,6 +248,150 @@ beforeEach(() => {
     from: (table: string) => new Query(table),
     auth: { getUser: async () => ({ data: { user: null } }) },
   } as never);
+});
+
+describe('getHistoryOverview', () => {
+  it('年の前後1日を含む完了・参加済みの卓だけ日程と確定参加者を取得する', async () => {
+    data.game_sessions = [
+      {
+        ...session('lower-bound', 'COMPLETED', '2025-12-31'),
+        keeper_id: 'viewer',
+      },
+      session('upper-bound', 'COMPLETED', '2027-01-01'),
+      {
+        ...session('fallback', 'COMPLETED', '2026-11-01'),
+        created_by_id: 'non-participating-creator',
+      },
+      session('too-old', 'COMPLETED', '2025-12-30'),
+      session('too-new', 'COMPLETED', '2027-01-02'),
+      session('undated', 'COMPLETED', null),
+      session('host', 'COMPLETED', '2026-11-01', true),
+      session('cancelled', 'CANCELLED', '2026-11-01'),
+      session('pending', 'COMPLETED', '2026-11-01'),
+    ];
+    data.session_participants = [
+      participant('upper-bound', 'SPECTATOR'),
+      participant('fallback'),
+      participant('too-old'),
+      participant('too-new'),
+      participant('undated'),
+      participant('cancelled'),
+      participant('pending', 'PLAYER', 'PENDING'),
+      { ...participant('lower-bound', 'SPECTATOR'), user_id: 'spectator' },
+      { ...participant('upper-bound', 'KEEPER'), user_id: 'other' },
+      {
+        ...participant('fallback', 'PLAYER', 'PENDING'),
+        user_id: 'not-confirmed',
+      },
+    ];
+    data.game_schedule_time_blocks = [
+      {
+        game_schedule_time_block_id: '1',
+        session_id: 'lower-bound',
+        start_at: '2025-12-31T15:30:00Z',
+        end_at: '2025-12-31T16:30:00Z',
+      },
+      {
+        game_schedule_time_block_id: '2',
+        session_id: 'upper-bound',
+        start_at: '2026-12-31T14:30:00Z',
+        end_at: '2026-12-31T15:00:00Z',
+      },
+    ];
+
+    const result = await getHistoryOverview('viewer', '2026-12-06');
+
+    expect(result.success && result.data).toMatchObject({
+      year: 2026,
+      summary: {
+        sessionCount: 3,
+        keeperCount: 1,
+        playMinutes: 90,
+        companionCount: 2,
+      },
+      facets: {
+        roles: { keeper: 1, player: 5, spectator: 1 },
+        statuses: { completed: 7, cancelled: 1 },
+      },
+    });
+    const candidateIds = ['fallback', 'lower-bound', 'upper-bound'];
+    const blockQueries = calls.filter(
+      ({ table }) => table === 'game_schedule_time_blocks',
+    );
+    expect(blockQueries).toHaveLength(1);
+    expect(blockQueries[0]?.filters).toContainEqual([
+      'in',
+      'session_id',
+      candidateIds,
+    ]);
+
+    const companionQueries = calls.filter(
+      ({ table, filters }) =>
+        table === 'session_participants' &&
+        filters.some(([op, column]) => op === 'in' && column === 'session_id'),
+    );
+    expect(companionQueries).toMatchObject([
+      {
+        selection: 'session_id, user_id',
+        filters: expect.arrayContaining([
+          ['in', 'session_id', candidateIds],
+          ['eq', 'participant_status', 'CONFIRMED'],
+        ]),
+      },
+    ]);
+  });
+
+  it('対象IDを分割し、各チャンクの確定参加者を最後のページまで数える', async () => {
+    const ids = Array.from(
+      { length: 101 },
+      (_, index) => `session-${String(index).padStart(3, '0')}`,
+    );
+    data.game_sessions = ids.map((id) => ({
+      ...session(id, 'COMPLETED', '2026-11-01'),
+      keeper_id: 'viewer',
+    }));
+    data.session_participants = [
+      ...Array.from({ length: 1001 }, (_, index) => ({
+        ...participant('session-000'),
+        user_id: `companion-${index}`,
+      })),
+      { ...participant('session-100'), user_id: 'last-companion' },
+    ];
+
+    const result = await getHistoryOverview('viewer', '2026-12-06');
+
+    expect(result.success && result.data.summary).toEqual({
+      sessionCount: 101,
+      keeperCount: 101,
+      playMinutes: 0,
+      companionCount: 1002,
+    });
+    const companionQueries = calls.filter(
+      ({ table, selection }) =>
+        table === 'session_participants' && selection === 'session_id, user_id',
+    );
+    expect(companionQueries.map(({ range }) => range)).toEqual([
+      [0, 999],
+      [1000, 1999],
+      [0, 999],
+    ]);
+    expect(companionQueries.map(({ filters }) => filters)).toEqual([
+      expect.arrayContaining([['in', 'session_id', ids.slice(0, 100)]]),
+      expect.arrayContaining([['in', 'session_id', ids.slice(0, 100)]]),
+      expect.arrayContaining([['in', 'session_id', ids.slice(100)]]),
+    ]);
+  });
+
+  it('確定日程を取得できなければエラーを返す', async () => {
+    data.game_sessions = [session('played', 'COMPLETED', '2026-11-01')];
+    data.session_participants = [participant('played')];
+    failTable = 'game_schedule_time_blocks';
+
+    const result = await getHistoryOverview('viewer', '2026-12-06');
+
+    expect(result.success).toBe(false);
+    if (!result.success) expect(result.error.message).toBe('query failed');
+  });
 });
 
 describe('セッション一覧の取得契約', () => {

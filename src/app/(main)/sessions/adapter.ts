@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 
 import { getCalendarRange, isCalendarMonthInRange } from './calendarRange';
+import { aggregateHistoryOverview } from './historyOverview';
 import { countConfirmedParticipants } from './participantCount';
 import { PUBLIC_SEARCH_PHASES } from './publicSearchPhases';
 import { getSessionCardActionLabel } from './sessionCardAction';
@@ -31,7 +32,9 @@ import type {
   CalendarAvailabilityData,
   CalendarData,
   GameScheduleTimeBlock,
-  GameSession,
+  HistoryEntry,
+  HistoryOverview,
+  HistoryOverviewSessionDetails,
   HistorySession,
   HistorySortOption,
   NextUpcomingSession,
@@ -671,18 +674,7 @@ const historyPhaseByStatus = {
 };
 
 const historyPhases = Object.values(historyPhaseByStatus);
-
-type HistoryEntry = Pick<
-  HistorySession,
-  'scheduleDate' | 'isHost' | 'isOrganizer' | 'myParticipantStatus'
-> & {
-  id: GameSession['gameSessionId'];
-  role: NonNullable<HistorySession['myRole']> | 'host';
-  phase: GameSession['sessionPhase'];
-  systemId: ScenarioSystem['systemId'] | null;
-  systemName: ScenarioSystem['name'] | null;
-  keeperId: GameSession['keeperId'];
-};
+const HISTORY_YEAR_PADDING_DAYS = 1;
 
 /** 履歴の対象と、一覧・集計で共通の役割を決める。 */
 const getHistoryEntries = async (
@@ -782,6 +774,93 @@ const getHistoryParticipants = async (
     }
   }
   return ok(bySession);
+};
+
+const getConfirmedHistoryParticipantIds = async (
+  supabase: Awaited<ReturnType<typeof createDbClient>>,
+  sessionIds: string[],
+) => {
+  const bySession = new Map<
+    string,
+    HistoryOverviewSessionDetails['confirmedUserIds']
+  >();
+  for (const ids of chunkIds(sessionIds)) {
+    for (let offset = 0; ; offset += SCOPE_PAGE_SIZE) {
+      const { data, error } = await supabase
+        .from('session_participants')
+        .select('session_id, user_id')
+        .in('session_id', ids)
+        .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
+        .order('session_id', { ascending: true })
+        .order('user_id', { ascending: true })
+        .range(offset, offset + SCOPE_PAGE_SIZE - 1);
+      if (!isNil(error)) return err(new Error(error.message));
+
+      const rows = data ?? [];
+      for (const { session_id, user_id } of rows) {
+        const userIds = bySession.get(session_id) ?? [];
+        userIds.push(user_id);
+        bySession.set(session_id, userIds);
+      }
+      if (rows.length < SCOPE_PAGE_SIZE) break;
+    }
+  }
+  return ok(bySession);
+};
+
+/** 履歴全体の件数と、今年の完了セッションのまとめを取得する。 */
+export const getHistoryOverview = async (
+  userId: string,
+  today: string,
+): Promise<Result<HistoryOverview>> => {
+  try {
+    const supabase = await createDbClient();
+    const entries = await getHistoryEntries(supabase, userId);
+    if (!entries.success) return entries;
+
+    // 年の境目で保存された日付と日本時間の開催日がずれる分を含める。
+    const year = Number(today.split('-')[0]);
+    const from = new Date(Date.UTC(year, 0, 1 - HISTORY_YEAR_PADDING_DAYS))
+      .toISOString()
+      .slice(0, today.length);
+    const before = new Date(
+      Date.UTC(year + 1, 0, 1 + HISTORY_YEAR_PADDING_DAYS),
+    )
+      .toISOString()
+      .slice(0, today.length);
+    const ids = entries.data
+      .filter(({ phase, role, scheduleDate }) => {
+        if (
+          phase !== SessionPhases.COMPLETED.value ||
+          role === 'host' ||
+          isNil(scheduleDate)
+        )
+          return false;
+        const date = scheduleDate.slice(0, today.length);
+        return date >= from && date < before;
+      })
+      .map(({ id }) => id);
+
+    const [blocks, participants] = await Promise.all([
+      getScheduleBlocks(supabase, ids),
+      getConfirmedHistoryParticipantIds(supabase, ids),
+    ]);
+    if (!blocks.success) return blocks;
+    if (!participants.success) return participants;
+
+    const details = new Map<string, HistoryOverviewSessionDetails>(
+      ids.map((id) => [
+        id,
+        {
+          blocks: blocks.data.get(id) ?? [],
+          confirmedUserIds: participants.data.get(id) ?? [],
+        },
+      ]),
+    );
+    return ok(aggregateHistoryOverview(entries.data, details, userId, today));
+  } catch (e) {
+    return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
 };
 
 /** 主催または参加が確定した、完了・中止のセッションを取得する。 */

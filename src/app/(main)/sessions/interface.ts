@@ -134,6 +134,42 @@ type HistorySession = MySessionWithRole & {
   durationMinutes: number | null;
 };
 
+type HistoryEntry = Pick<
+  HistorySession,
+  'scheduleDate' | 'isHost' | 'isOrganizer' | 'myParticipantStatus'
+> & {
+  id: GameSession['gameSessionId'];
+  role: NonNullable<HistorySession['myRole']> | 'host';
+  phase: GameSession['sessionPhase'];
+  systemId: ScenarioSystem['systemId'] | null;
+  systemName: ScenarioSystem['name'] | null;
+  keeperId: GameSession['keeperId'];
+};
+
+type HistoryOverviewSessionDetails = {
+  blocks: Pick<GameScheduleTimeBlock, 'startAt' | 'endAt'>[];
+  confirmedUserIds: SessionParticipant['userId'][];
+};
+
+type HistoryOverview = {
+  year: number;
+  summary: {
+    sessionCount: number;
+    keeperCount: number;
+    playMinutes: number;
+    companionCount: number;
+  };
+  facets: {
+    roles: Record<RoleFilterValue, number>;
+    statuses: Record<StatusFilterValue, number>;
+    systems: {
+      systemId: ScenarioSystem['systemId'];
+      name: ScenarioSystem['name'];
+      count: number;
+    }[];
+  };
+};
+
 type UpcomingSession = MySessionWithRole & {
   pendingApplicationCount: number;
   hasAvailabilitySubmission: boolean;
@@ -255,6 +291,9 @@ export type {
   SessionParticipantView,
   MySessionWithRole,
   HistorySession,
+  HistoryEntry,
+  HistoryOverview,
+  HistoryOverviewSessionDetails,
   NextUpcomingSession,
   UpcomingSession,
   SessionCompactRowSession,
