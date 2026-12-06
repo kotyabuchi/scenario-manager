@@ -8,11 +8,9 @@ export const form = css({
 
 export const categoryGrid = css({
   display: 'grid',
-  gridTemplateColumns: {
-    base: 'repeat(2, minmax(0, 1fr))',
-    sm: 'repeat(4, minmax(0, 1fr))',
-  },
-  gap: '2',
+  // スマホでも4つを1行に並べ、種類の選択が画面を占めすぎないようにする
+  gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+  gap: { base: '1', sm: '2' },
 });
 
 export const categoryTile = css({
@@ -21,16 +19,18 @@ export const categoryTile = css({
   flexDirection: 'column',
   alignItems: 'center',
   justifyContent: 'center',
-  gap: '1.5',
-  minH: '18',
+  gap: { base: '1', sm: '1.5' },
+  minH: { base: '16', sm: '18' },
   py: '2',
+  px: { base: '0', sm: '1' },
   borderRadius: '2xl',
   borderWidth: 'hairline',
   borderStyle: 'solid',
   borderColor: 'transparent',
   bg: 'bg.subtle',
   color: 'text.body',
-  fontSize: 'xs-plus',
+  // 4つ並べたスマホの幅（1つ約 80px）でも「画面・操作性」を1行に収める
+  fontSize: { base: 'xs', sm: 'xs-plus' },
   fontWeight: 'semibold',
   textAlign: 'center',
   cursor: 'pointer',

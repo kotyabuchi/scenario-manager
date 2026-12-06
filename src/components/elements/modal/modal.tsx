@@ -8,6 +8,7 @@ import { isNil } from 'ramda';
 
 import { ModalCloseButton } from './ModalCloseButton';
 import * as styles from './styles';
+import { useVisualViewportBox } from './useVisualViewportBox';
 
 import type { ComponentProps, ReactNode, RefObject } from 'react';
 
@@ -58,6 +59,7 @@ export const Modal = ({
   const contentRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const viewportBox = useVisualViewportBox(open, contentRef);
 
   const getInitialFocus = () => {
     const fallback = closeRef.current ?? contentRef.current;
@@ -90,7 +92,11 @@ export const Modal = ({
       {trigger ? <Dialog.Trigger asChild>{trigger}</Dialog.Trigger> : null}
       <Portal>
         <Dialog.Backdrop className={styles.backdrop} />
-        <Dialog.Positioner className={styles.positioner({ mobileSheet })}>
+        <Dialog.Positioner
+          className={styles.positioner({ mobileSheet })}
+          // biome-ignore lint/plugin: 見えている範囲（キーボードを除く）の位置と高さを CSS 変数で渡す
+          style={viewportBox}
+        >
           <Dialog.Content
             ref={contentRef}
             className={styles.content({ size, mobileSheet })}

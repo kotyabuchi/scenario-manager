@@ -20,8 +20,11 @@ export const backdrop = css({
 
 export const positioner = cva({
   base: {
+    // 見えている範囲（キーボードを除く）に合わせる。値は useVisualViewportBox が渡す
     position: 'fixed',
-    inset: '0',
+    insetInline: '0',
+    top: 'var(--visual-viewport-top, 0px)',
+    h: 'var(--visual-viewport-height, 100dvh)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -40,7 +43,8 @@ export const positioner = cva({
 
 export const content = cva({
   base: {
-    '--dialog-max-height': '90dvh',
+    // 外枠（見えている範囲）に対する割合。キーボードが開くと一緒に縮む
+    '--dialog-max-height': '90%',
     bg: 'bg.card',
     borderTopRadius: '3xl-plus',
     borderBottomRadius: '3xl-plus',
@@ -72,7 +76,7 @@ export const content = cva({
     },
     mobileSheet: {
       true: {
-        '--dialog-max-height': { base: '94dvh', md: '90dvh' },
+        '--dialog-max-height': { base: '94%', md: '90%' },
         borderTopRadius: { base: '3xl', md: '3xl-plus' },
         borderBottomRadius: { base: 'square', md: '3xl-plus' },
         pt: { base: '0', md: '7' },

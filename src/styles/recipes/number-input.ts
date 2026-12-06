@@ -4,6 +4,7 @@ import {
   controlSizes,
   fieldBorder,
   fieldFocusStyles,
+  fieldFontSize,
   fieldGroupFocusStyles,
   fieldSizes,
 } from '../control';
@@ -14,7 +15,7 @@ const numberInputInputBase = {
   px: '3',
   py: '2',
   color: 'text.body',
-  fontSize: 'sm',
+  ...fieldFontSize,
   fontFamily: 'body',
   outline: 'none',
   _placeholder: {

@@ -1,6 +1,6 @@
 import { defineRecipe } from '@pandacss/dev';
 
-import { fieldBorder, fieldFocusStyles } from '../control';
+import { fieldBorder, fieldFocusStyles, fieldFontSize } from '../control';
 
 /** 最小高さを選べる複数行の入力欄。 */
 export const textarea = defineRecipe({
@@ -14,7 +14,7 @@ export const textarea = defineRecipe({
     borderRadius: 'control.md',
     bg: 'bg.subtle',
     color: 'text.body',
-    fontSize: 'sm',
+    ...fieldFontSize,
     fontFamily: 'body',
     outlineStyle: 'none',
     resize: 'vertical',

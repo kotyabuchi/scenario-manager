@@ -5,6 +5,7 @@ import {
   controlSizes,
   fieldBorder,
   fieldFocus,
+  fieldFontSize,
   fieldGroupInvalid,
   fieldSurface,
 } from '../control';
@@ -38,7 +39,7 @@ export const combobox = defineSlotRecipe({
       border: 'none',
       bg: 'transparent',
       color: 'text.body',
-      fontSize: 'sm',
+      ...fieldFontSize,
       fontFamily: 'body',
       outline: 'none',
       _placeholder: {

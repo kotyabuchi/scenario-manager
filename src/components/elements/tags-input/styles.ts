@@ -113,7 +113,9 @@ export const tagsInputField = css({
   bg: 'transparent',
   border: 'none',
   outline: 'none',
+  // iPhone の Safari がフォーカス時に拡大しないよう、タッチ操作の端末だけ 16px（control.ts の fieldFontSize と同じ）
   fontSize: 'sm',
+  '@media (pointer: coarse)': { fontSize: 'md' },
   color: 'text.body',
   _placeholder: { color: 'text.placeholder' },
   _disabled: { cursor: 'not-allowed' },

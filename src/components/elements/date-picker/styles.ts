@@ -19,7 +19,9 @@ export const datePicker_input = css({
   border: 'none',
   bg: 'transparent',
   color: 'text.body',
+  // iPhone の Safari がフォーカス時に拡大しないよう、タッチ操作の端末だけ 16px（control.ts の fieldFontSize と同じ）
   fontSize: 'sm',
+  '@media (pointer: coarse)': { fontSize: 'md' },
   fontFamily: 'body',
   outline: 'none',
   _placeholder: {

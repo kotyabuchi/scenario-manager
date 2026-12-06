@@ -4,6 +4,7 @@ import {
   controlSizes,
   fieldBorder,
   fieldFocusStyles,
+  fieldFontSize,
   fieldGroupFocusStyles,
   fieldSizes,
 } from '../control';
@@ -19,7 +20,7 @@ const sharedBase = {
   ...fieldBorder,
   bg: 'bg.subtle',
   color: 'text.body',
-  fontSize: 'sm',
+  ...fieldFontSize,
   fontFamily: 'body',
   transitionProperty: 'common',
   transitionDuration: 'fast',

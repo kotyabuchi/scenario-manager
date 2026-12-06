@@ -25,6 +25,12 @@ export const fieldBorder = {
   borderColor: 'transparent',
 } as const;
 
+// 入力欄の文字。iPhone の Safari は 16px 未満の欄にフォーカスすると画面を拡大するので、タッチ操作の端末だけ 16px にする
+export const fieldFontSize = {
+  fontSize: 'sm',
+  '@media (pointer: coarse)': { fontSize: 'md' },
+} as const;
+
 export const fieldSurface = { ...fieldBorder, bg: 'bg.sunken' } as const;
 
 // 線は変えずにリングだけで示す（濃い線とリングを重ねると 2色の 3px の帯になり太く見える）
