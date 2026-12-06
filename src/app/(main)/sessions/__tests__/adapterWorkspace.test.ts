@@ -425,7 +425,23 @@ describe('セッション一覧の取得契約', () => {
     ).toBe(false);
   });
 
-  it('履歴にも確定人数・上限0・未設定の所要時間が載る', async () => {
+  it('履歴にも確定人数・上限0・未設定のシナリオ所要時間が載る', async () => {
+    const historyParticipants = [
+      {
+        ...participant('history'),
+        user: { nickname: 'PL', image: null },
+      },
+      {
+        ...participant('history', 'SPECTATOR'),
+        user_id: 'spectator',
+        user: { nickname: '観戦者', image: null },
+      },
+      {
+        ...participant('history', 'PLAYER', 'WITHDRAWN'),
+        user_id: 'withdrawn',
+      },
+    ];
+    data.session_participants = historyParticipants;
     data.game_sessions = [
       {
         ...session('history', 'COMPLETED', null, true),
@@ -436,11 +452,7 @@ describe('セッション一覧の取得契約', () => {
           min_playtime: null,
           max_playtime: null,
         },
-        participants: [
-          participant('history'),
-          participant('history', 'SPECTATOR'),
-          participant('history', 'PLAYER', 'WITHDRAWN'),
-        ],
+        participants: historyParticipants,
       },
     ];
 
@@ -453,6 +465,11 @@ describe('セッション一覧の取得契約', () => {
           confirmedCount: 1,
           maxParticipantCount: 0,
           scenario: { minPlaytime: null, maxPlaytime: null },
+          participants: [
+            { userId: 'spectator', nickname: '観戦者', image: null },
+            { userId: 'viewer', nickname: 'PL', image: null },
+          ],
+          durationMinutes: null,
         },
       ],
     });
@@ -737,34 +754,190 @@ describe('セッション一覧の取得契約', () => {
     ).toBe(true);
   });
 
-  it('履歴の主催とPLAYERをORで絞り、主催のみの完了と中止を含める', async () => {
+  it('履歴は主催と確定参加を対象にし、表示と同じ役割で絞る', async () => {
     data.game_sessions = [
       session('host', 'COMPLETED', null, true),
       session('both', 'CANCELLED', null, true),
+      session('host-pending', 'COMPLETED', null, true),
+      {
+        ...session('keeper-id', 'COMPLETED', null),
+        keeper_id: 'viewer',
+      },
+      session('keeper-member', 'COMPLETED', null),
       session('player', 'COMPLETED', null),
+      session('spectator', 'COMPLETED', null),
+      session('pending', 'COMPLETED', null),
       session('withdrawn', 'COMPLETED', null),
+      session('upcoming', 'RECRUITING', null),
     ];
     data.session_participants = [
       participant('both'),
+      participant('host-pending', 'KEEPER', 'PENDING'),
+      participant('keeper-id'),
+      participant('keeper-member', 'KEEPER'),
       participant('player'),
+      participant('spectator', 'SPECTATOR'),
+      participant('pending', 'PLAYER', 'PENDING'),
       participant('withdrawn', 'PLAYER', 'WITHDRAWN'),
+      participant('upcoming'),
     ];
     const all = await getHistorySessions('viewer');
     const keeper = await getHistorySessions('viewer', ['keeper']);
     const player = await getHistorySessions('viewer', ['player']);
+    const spectator = await getHistorySessions('viewer', ['spectator']);
     const both = await getHistorySessions('viewer', ['keeper', 'player']);
     const ids = (result: typeof all) =>
       result.success
         ? result.data.sessions.map((row) => row.gameSessionId)
         : [];
-    expect(ids(all)).toEqual(['both', 'host', 'player']);
-    expect(ids(keeper)).toEqual(['both', 'host']);
+    expect(ids(all)).toEqual([
+      'both',
+      'host',
+      'host-pending',
+      'keeper-id',
+      'keeper-member',
+      'player',
+      'spectator',
+    ]);
+    expect(ids(keeper)).toEqual(['keeper-id', 'keeper-member']);
     expect(ids(player)).toEqual(['both', 'player']);
-    expect(ids(both)).toEqual(['both', 'host', 'player']);
+    expect(ids(spectator)).toEqual(['spectator']);
+    expect(ids(both)).toEqual(['both', 'keeper-id', 'keeper-member', 'player']);
+    expect(keeper.success && keeper.data.sessions).toMatchObject([
+      { myRole: 'KEEPER', isHost: true, isOrganizer: false },
+      { myRole: 'KEEPER', isHost: false, isOrganizer: false },
+    ]);
     expect(
       all.success &&
         all.data.sessions.find((row) => row.gameSessionId === 'host'),
-    ).toMatchObject({ isHost: true, myRole: null });
+    ).toMatchObject({
+      isHost: true,
+      isOrganizer: true,
+      myRole: null,
+      myParticipantStatus: null,
+    });
+    expect(
+      all.success &&
+        all.data.sessions.find((row) => row.gameSessionId === 'host-pending'),
+    ).toMatchObject({
+      isHost: true,
+      myRole: null,
+      myParticipantStatus: 'PENDING',
+    });
+  });
+
+  it('履歴のシステムと状態を組み合わせてページング前に絞る', async () => {
+    const systemSession = (id: string, phase: string, systemId: string) => {
+      const row = session(id, phase, null, true);
+      return {
+        ...row,
+        scenario: { ...row.scenario, scenario_system_id: systemId },
+      };
+    };
+    data.game_sessions = [
+      systemSession('system-a-completed', 'COMPLETED', 'system-a'),
+      systemSession('system-a-cancelled', 'CANCELLED', 'system-a'),
+      systemSession('system-b-cancelled', 'CANCELLED', 'system-b'),
+      { ...session('no-system', 'CANCELLED', null, true), scenario: null },
+    ];
+
+    const result = await getHistorySessions(
+      'viewer',
+      [],
+      ['cancelled'],
+      ['system-a'],
+      'date_desc',
+      1,
+    );
+
+    expect(result.success && result.data).toMatchObject({
+      totalCount: 1,
+      sessions: [{ gameSessionId: 'system-a-cancelled' }],
+    });
+    expect(calls.some(({ table }) => table === 'scenarios')).toBe(false);
+  });
+
+  it('ページの確定参加者の顔と、完了セッションの確定日程の合計分を返す', async () => {
+    data.game_sessions = [
+      session('played', 'COMPLETED', '2026-11-03', true),
+      session('cancelled', 'CANCELLED', '2026-11-02', true),
+      session('no-blocks', 'COMPLETED', '2026-11-01', true),
+      session('next-page', 'COMPLETED', null, true),
+    ];
+    data.session_participants = [
+      {
+        ...participant('played', 'SPECTATOR'),
+        user_id: 'b',
+        user: { nickname: '観戦者', image: null },
+      },
+      {
+        ...participant('played', 'KEEPER'),
+        user_id: 'a',
+        user: { nickname: 'GM', image: '/gm.png' },
+      },
+      participant('played', 'PLAYER', 'PENDING'),
+      { ...participant('played', 'PLAYER', 'WITHDRAWN'), user_id: 'c' },
+      { ...participant('next-page'), user_id: 'd' },
+    ];
+    data.game_schedule_time_blocks = [
+      {
+        game_schedule_time_block_id: '1',
+        session_id: 'played',
+        start_at: '2026-11-03T10:00:00Z',
+        end_at: '2026-11-03T11:00:00Z',
+      },
+      {
+        game_schedule_time_block_id: '2',
+        session_id: 'played',
+        start_at: '2026-11-03T12:00:00Z',
+        end_at: '2026-11-03T13:30:00Z',
+      },
+      {
+        game_schedule_time_block_id: '3',
+        session_id: 'cancelled',
+        start_at: '2026-11-02T10:00:00Z',
+        end_at: '2026-11-02T11:00:00Z',
+      },
+    ];
+    data.user_reviews = [{ scenario_id: 'scenario', user_id: 'viewer' }];
+    data.video_links = [{ session_id: 'played' }];
+
+    const result = await getHistorySessions(
+      'viewer',
+      [],
+      [],
+      [],
+      'date_desc',
+      3,
+    );
+
+    expect(result.success && result.data).toMatchObject({
+      totalCount: 4,
+      sessions: [
+        {
+          gameSessionId: 'played',
+          participants: [
+            { userId: 'a', nickname: 'GM', image: '/gm.png' },
+            { userId: 'b', nickname: '観戦者', image: null },
+          ],
+          durationMinutes: 150,
+          isReviewed: true,
+          hasVideo: true,
+        },
+        { gameSessionId: 'cancelled', participants: [], durationMinutes: null },
+        { gameSessionId: 'no-blocks', participants: [], durationMinutes: null },
+      ],
+    });
+    const participantQueries = calls.filter(
+      ({ table, selection }) =>
+        table === 'session_participants' && selection.includes('user:'),
+    );
+    expect(participantQueries.map(({ filters }) => filters)).toEqual([
+      [
+        ['in', 'session_id', ['played', 'cancelled', 'no-blocks']],
+        ['eq', 'participant_status', 'CONFIRMED'],
+      ],
+    ]);
   });
 
   it('確定枠と日程の要約から候補を拾い、範囲内の枠と閲覧者の役割をセッションごとに返す', async () => {

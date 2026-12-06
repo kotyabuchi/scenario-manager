@@ -180,6 +180,7 @@ describe('募集一覧の取得クエリ', () => {
 describe('Session List Adapter', () => {
   let userId: string;
   let player1Id: string;
+  let player1Nickname: string;
   let systemId: string;
   let scenarioId: string;
   let recruitingSessionId: string;
@@ -228,6 +229,7 @@ describe('Session List Adapter', () => {
     // RECRUITING セッションに PLAYER 参加者を追加（CONFIRMED）
     const player1 = await createTestUser();
     player1Id = player1.user_id;
+    player1Nickname = player1.nickname;
     await addParticipant({
       sessionId: recruitingSessionId,
       userId: player1Id,
@@ -241,6 +243,12 @@ describe('Session List Adapter', () => {
       userId: player1Id,
       type: 'PLAYER',
       status: 'CONFIRMED',
+    });
+    await addParticipant({
+      sessionId: cancelledSessionId,
+      userId: player1Id,
+      type: 'PLAYER',
+      status: 'PENDING',
     });
 
     // schedule_date を設定（scheduledセッション用）
@@ -498,34 +506,58 @@ describe('Session List Adapter', () => {
       }
     });
 
-    // T-HS-002: 存在するユーザーで履歴を取得できる
-    it('存在するユーザーで履歴を取得できる', async () => {
-      const result = await getHistorySessions(userId);
+    // T-HS-002: 確定参加のセッションだけを取得する
+    it('確定参加の完了セッションを返し、申請だけの中止セッションを除く', async () => {
+      const result = await getHistorySessions(player1Id);
 
-      expect(result.success).toBe(true);
-      if (result.success && result.data.sessions.length > 0) {
-        const session = result.data.sessions[0];
-        expect(session).toHaveProperty('gameSessionId');
-        expect(session).toHaveProperty('myRole');
-        expect(session).toHaveProperty('isReviewed');
-        expect(session).toHaveProperty('hasVideo');
-      }
+      expect(result.success && result.data).toMatchObject({
+        totalCount: 1,
+        sessions: [
+          {
+            gameSessionId: completedSessionId,
+            myRole: 'PLAYER',
+            myParticipantStatus: 'CONFIRMED',
+            participants: expect.arrayContaining([
+              { userId, nickname: expect.any(String), image: null },
+              {
+                userId: player1Id,
+                nickname: player1Nickname,
+                image: null,
+              },
+            ]),
+            durationMinutes: null,
+            isReviewed: false,
+            hasVideo: false,
+          },
+        ],
+      });
     });
 
     // T-HS-003: 役割でフィルタできる
-    it('役割でフィルタできる', async () => {
-      // KEEPERのみ
-      const keeperResult = await getHistorySessions(userId, ['keeper']);
-      expect(keeperResult.success).toBe(true);
+    it('GMで絞ると、作成しただけのセッションを除く', async () => {
+      const hostOnly = await createTestSession({
+        keeperUserId: player1Id,
+        created_by_id: userId,
+        phase: 'COMPLETED',
+        scenario_id: scenarioId,
+      });
+      try {
+        const all = await getHistorySessions(userId);
+        expect(
+          all.success &&
+            all.data.sessions.find(
+              (session) => session.gameSessionId === hostOnly.game_session_id,
+            ),
+        ).toMatchObject({ isHost: true, isOrganizer: true, myRole: null });
 
-      // PLAYERのみ
-      const playerResult = await getHistorySessions(userId, ['player']);
-      expect(playerResult.success).toBe(true);
-
-      if (keeperResult.success && keeperResult.data.sessions.length > 0) {
-        for (const session of keeperResult.data.sessions) {
-          expect(session.myRole).toBe('KEEPER');
-        }
+        const keepers = await getHistorySessions(userId, ['keeper']);
+        expect(keepers.success && keepers.data.totalCount).toBe(2);
+        expect(keepers.success && keepers.data.sessions).toMatchObject([
+          { myRole: 'KEEPER' },
+          { myRole: 'KEEPER' },
+        ]);
+      } finally {
+        await cleanupSessions([hostOnly.game_session_id]);
       }
     });
 
@@ -537,7 +569,10 @@ describe('Session List Adapter', () => {
         [],
         ['completed'],
       );
-      expect(completedResult.success).toBe(true);
+      expect(completedResult.success && completedResult.data).toMatchObject({
+        totalCount: 1,
+        sessions: [{ gameSessionId: completedSessionId }],
+      });
 
       // キャンセルのみ
       const cancelledResult = await getHistorySessions(
@@ -545,14 +580,17 @@ describe('Session List Adapter', () => {
         [],
         ['cancelled'],
       );
-      expect(cancelledResult.success).toBe(true);
+      expect(cancelledResult.success && cancelledResult.data).toMatchObject({
+        totalCount: 1,
+        sessions: [{ gameSessionId: cancelledSessionId }],
+      });
     });
 
     // T-HS-005: システムでフィルタできる
     it('システムでフィルタできる', async () => {
       const result = await getHistorySessions(userId, [], [], [systemId]);
 
-      expect(result.success).toBe(true);
+      expect(result.success && result.data.totalCount).toBe(2);
     });
 
     // T-HS-006: ソートオプションが適用される

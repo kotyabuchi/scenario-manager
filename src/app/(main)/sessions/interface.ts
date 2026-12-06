@@ -129,6 +129,11 @@ type MySessionWithRole<TScenario extends CalendarScenario = ListScenario> =
     hasVideo?: boolean;
   };
 
+type HistorySession = MySessionWithRole & {
+  participants: Pick<User, 'userId' | 'nickname' | 'image'>[];
+  durationMinutes: number | null;
+};
+
 type UpcomingSession = MySessionWithRole & {
   pendingApplicationCount: number;
   hasAvailabilitySubmission: boolean;
@@ -249,6 +254,7 @@ export type {
   SessionDetailView,
   SessionParticipantView,
   MySessionWithRole,
+  HistorySession,
   NextUpcomingSession,
   UpcomingSession,
   SessionCompactRowSession,

@@ -11,8 +11,8 @@ import type { QueryKey } from '@tanstack/react-query';
 import type {
   CalendarAvailabilityData,
   CalendarData,
+  HistorySession,
   HistorySortOption,
-  MySessionWithRole,
   NextUpcomingSession,
   PublicSession,
   PublicSortOption,
@@ -219,10 +219,11 @@ export const historyListQueryOptions = (
   fetcher: typeof fetch = fetch,
 ) => {
   const queryKey = sessionListKeys.history(viewerId, query);
-  return sessionListQueryOptions<
-    SearchResult<MySessionWithRole>,
-    typeof queryKey
-  >(queryKey, (offset) => buildHistoryListUrl(query, offset), fetcher);
+  return sessionListQueryOptions<SearchResult<HistorySession>, typeof queryKey>(
+    queryKey,
+    (offset) => buildHistoryListUrl(query, offset),
+    fetcher,
+  );
 };
 
 /** 閲覧者の今日以降の最初の確定日程を取得する。 */

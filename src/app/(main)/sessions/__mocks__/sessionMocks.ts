@@ -2,6 +2,7 @@ import { isNil } from 'ramda';
 
 import type {
   CalendarSession,
+  HistorySession,
   MySessionWithRole,
   ParticipantWithUser,
   PublicSession,
@@ -85,8 +86,8 @@ const createParticipant = (
 });
 
 const createMySession = (
-  overrides?: Partial<MySessionWithRole>,
-): MySessionWithRole => ({
+  overrides?: Partial<HistorySession>,
+): HistorySession => ({
   gameSessionId: '01HSESSION0000000000000001',
   sessionName: '深淵の呼び声 - 第1回セッション',
   sessionPhase: 'RECRUITING',
@@ -107,6 +108,8 @@ const createMySession = (
   isHost: false,
   isOrganizer: false,
   myParticipantStatus: 'CONFIRMED',
+  participants: [],
+  durationMinutes: null,
   ...overrides,
 });
 
