@@ -27,9 +27,9 @@ export const fieldBorder = {
 
 export const fieldSurface = { ...fieldBorder, bg: 'bg.sunken' } as const;
 
+// 線は変えずにリングだけで示す（濃い線とリングを重ねると 2色の 3px の帯になり太く見える）
 export const fieldFocus = {
   bg: 'bg.cardHover',
-  borderColor: 'border.strong',
   outline: 'focusRing',
   _invalid: { borderColor: 'border.error' },
 } as const;

@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Check, Circle, GitMerge, X } from '@phosphor-icons/react/ssr';
+import { Check, GitMerge, X } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 import { isNil } from 'ramda';
 
@@ -17,9 +17,10 @@ type StatusProgressProps = {
   listQuery?: string;
 };
 
+// 到達済みだけにチェックを入れる。現在の段階は塗りの丸だけで示す
 const stepMarkers = {
   reached: <Check weight="bold" />,
-  current: <Circle weight="fill" />,
+  current: null,
   upcoming: null,
 };
 
@@ -43,6 +44,7 @@ export const StatusProgress = ({
               <li
                 key={status}
                 aria-current={state === 'current' ? 'step' : undefined}
+                data-state={state}
                 className={styles.progress_step}
               >
                 <span aria-hidden="true" className={styles.progress_track}>
@@ -50,7 +52,7 @@ export const StatusProgress = ({
                     className={
                       state === 'upcoming'
                         ? styles.progress_upcomingMarker
-                        : styles.progress_statusMarker(status)
+                        : styles.progress_reachedMarker
                     }
                   >
                     {stepMarkers[state]}

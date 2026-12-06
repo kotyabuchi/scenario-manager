@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Input } from './input';
 import * as stories from './input.stories';
 
+import { fieldFocus } from '@/styles/control';
 import {
   inputGroup as inputGroupRecipe,
   input as inputRecipe,
@@ -15,7 +16,7 @@ import {
 const { Default, Sizes, Types, Disabled, WithValue } = composeStories(stories);
 
 describe('Input', () => {
-  it('アイコン付きの field で線と地を変え、フォーカスリングも表示する', () => {
+  it('アイコン付きの field でフォーカス時に地を変え、線は変えずにフォーカスリングを表示する', () => {
     render(
       <Input
         size="lg"
@@ -32,10 +33,10 @@ describe('Input', () => {
       bg: 'bg.sunken',
       _focusWithin: {
         bg: 'bg.cardHover',
-        borderColor: 'border.strong',
         outline: 'focusRing',
       },
     });
+    expect(fieldFocus).not.toHaveProperty('borderColor');
   });
 
   it.each([

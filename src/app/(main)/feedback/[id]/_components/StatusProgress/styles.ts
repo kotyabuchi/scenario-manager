@@ -34,12 +34,16 @@ export const progress_track = css({
     w: '0.5',
     bg: 'border.subtle',
   },
+  // 到達済みの段階から次へ伸びる線は、マークと同じ主色にする
+  '&:is(li[data-state="reached"]:not(:last-child) > *)::after': {
+    bg: 'primary.default',
+  },
 });
 
 const progress_marker = css({
   display: 'grid',
   placeItems: 'center',
-  boxSize: '5',
+  boxSize: '5.5',
   flexShrink: 0,
   borderRadius: 'full',
   fontSize: 'xs',
@@ -48,10 +52,17 @@ const progress_marker = css({
 export const progress_upcomingMarker = cx(
   progress_marker,
   css({
-    borderWidth: 'hairline',
+    borderWidth: 'thin',
     borderStyle: 'solid',
     borderColor: 'border.default',
+    bg: 'bg.card',
   }),
+);
+
+// 到達済みと現在の段階。状態ごとの色ではなく主色でそろえ、流れの進み具合として見せる
+export const progress_reachedMarker = cx(
+  progress_marker,
+  css({ bg: 'primary.default', color: 'primary.textOnPrimary' }),
 );
 
 export const progress_statusMarker = (status: FeedbackDetail['status']) =>

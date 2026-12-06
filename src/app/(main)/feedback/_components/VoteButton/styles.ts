@@ -29,6 +29,8 @@ export const voteButton = cva({
       bg: 'neutral.solid',
       borderColor: 'neutral.solid',
       color: 'text.white',
+      // 投票前のホバー（白い面）を打ち消し、濃い面のまま一段濃くする
+      _hover: { bg: 'bg.selectedStrong', borderColor: 'bg.selectedStrong' },
     },
   },
   variants: {
