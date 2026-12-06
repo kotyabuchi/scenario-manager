@@ -26,6 +26,10 @@ export const semanticTokens = {
       muted: { value: '{colors.mist.100}' },
       // muted より一段濃い地。半透明のパネルの上に置いても輪郭が分かる、小さな塊の地（日付ブロックなど）
       strong: { value: '{colors.mist.200}' },
+      // 下地に本文色を薄く重ねる半透明の地。パネル・カード・ページのどの上でも一段濃く見える小さな塊（ラベル・件数・状態のピル・補助ボタン）
+      tint: {
+        value: 'color-mix(in oklch, {colors.mist.800} 6%, transparent)',
+      },
       // 行・項目のホバー（下地に白を重ねる。要素は動かさない）
       hover: { value: '{colors.whiteA.45}' },
       // 値の範囲を示す軌道の下地

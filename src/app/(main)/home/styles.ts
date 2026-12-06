@@ -264,7 +264,7 @@ export const activity_iconCirclePink = css({
 
 export const activity_iconCircleDefault = css({
   ...activityIconCircle,
-  bg: 'bg.muted',
+  bg: 'bg.tint',
   color: 'text.secondary',
 });
 

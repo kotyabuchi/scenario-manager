@@ -86,7 +86,7 @@ export const searchHelpTriggerLabel = underlineLabel;
 const helpCode = {
   px: '1',
   borderRadius: 'sm',
-  bg: 'bg.muted',
+  bg: 'bg.tint',
   color: 'text.title',
   fontFamily: 'mono',
   fontSize: 'xs',

@@ -27,7 +27,7 @@ export const votes = css({
   h: '12',
   px: '1',
   borderRadius: 'xl',
-  bg: 'bg.subtle',
+  bg: 'bg.tint',
   fontSize: 'sm',
   fontVariantNumeric: 'tabular-nums',
   lineHeight: 'tight',

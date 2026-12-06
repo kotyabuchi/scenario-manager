@@ -72,7 +72,7 @@ export const detailHeader_badges = css({
 });
 
 export const detailHeader_category = css({
-  bg: 'bg.muted',
+  bg: 'bg.tint',
   color: 'text.body',
   display: 'inline-flex',
   alignItems: 'center',

@@ -87,7 +87,7 @@ const keycapStyle = {
   borderRadius: 'md',
   fontFamily: 'body',
   fontWeight: 'medium',
-  bg: 'bg.muted',
+  bg: 'bg.tint',
   color: 'text.body',
 } as const;
 

@@ -208,8 +208,8 @@ export const button = defineRecipe({
       variant: 'subtle',
       status: 'secondary',
       css: {
-        // 半透明のパネルの上でも面と見分けられるよう、面より一段濃い地にする。
-        bg: 'bg.muted',
+        // 半透明のパネルの上でも面と見分けられるよう、下地より一段濃く見える半透明の地にする。
+        bg: 'bg.tint',
         color: 'button.subtleText',
         _hover: {
           '&:not([disabled],[aria-disabled=true])': {

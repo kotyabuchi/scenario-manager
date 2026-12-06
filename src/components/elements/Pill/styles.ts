@@ -21,14 +21,14 @@ export const pill = cva({
   },
   variants: {
     tone: {
-      gray: { bg: 'bg.muted', color: 'text.secondary' },
+      gray: { bg: 'bg.tint', color: 'text.secondary' },
       green: { bg: 'success.subtle', color: 'text.success' },
       pink: { bg: 'invitation.subtle', color: 'invitation.text' },
       orange: { bg: 'warning.subtle', color: 'warning.text' },
       red: { bg: 'cancelled.subtle', color: 'cancelled.text' },
       blue: { bg: 'info.subtle', color: 'info.text' },
       purple: { bg: 'purple.subtle', color: 'purple.text' },
-      muted: { bg: 'bg.muted', color: 'text.title' },
+      muted: { bg: 'bg.tint', color: 'text.title' },
       neutralSubtle: { bg: 'bg.subtle', color: 'text.body' },
       // データ駆動の動的色（CSS変数で注入。Tag コンポーネントが使用）
       custom: {
