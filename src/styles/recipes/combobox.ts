@@ -5,6 +5,7 @@ import {
   controlSizes,
   fieldBorder,
   fieldFocus,
+  fieldGroupInvalid,
   fieldSurface,
 } from '../control';
 
@@ -168,10 +169,11 @@ export const combobox = defineSlotRecipe({
       },
     },
     focusStyle: {
-      ring: {},
+      ring: { control: fieldGroupInvalid },
       field: {
         control: {
           ...fieldSurface,
+          ...fieldGroupInvalid,
           _hover: {
             '&:where(:not([data-disabled]))': { bg: 'bg.muted' },
           },

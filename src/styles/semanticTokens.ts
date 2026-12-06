@@ -320,6 +320,8 @@ export const semanticTokens = {
 
   borders: {
     focusRing: { value: '{borderWidths.thin} solid {colors.accent.500}' },
+    // エラーの入力欄のリング（太さは focusRing と同じ）
+    errorRing: { value: '{borderWidths.thin} solid {colors.danger.500}' },
     soft: { value: '{borderWidths.hairline} solid {colors.mist.100}' },
     pending: { value: '{borderWidths.hairline} dashed {colors.mist.400}' },
   },

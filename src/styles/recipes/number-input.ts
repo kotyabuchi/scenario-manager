@@ -65,7 +65,10 @@ export const numberInput = defineSlotRecipe({
       },
     },
     focusStyle: {
-      ring: { wrapper: { boxShadow: 'md' } },
+      ring: {
+        wrapper: { boxShadow: 'md', ...fieldGroupFocusStyles.ring },
+        stepperInput: fieldFocusStyles.ring,
+      },
       field: {
         wrapper: fieldGroupFocusStyles.field,
         stepperInput: fieldFocusStyles.field,

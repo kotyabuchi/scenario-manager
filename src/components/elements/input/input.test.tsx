@@ -42,7 +42,7 @@ describe('Input', () => {
   it.each([
     [false, '_focus'],
     [true, '_focusWithin'],
-  ] as const)('エラー時はフォーカス中もエラー色の境界線を使う（アイコン付き %s）', (hasPrefix, focusCondition) => {
+  ] as const)('エラー時は赤い地と赤いリングにし、フォーカス中もリングを赤のまま残す（アイコン付き %s）', (hasPrefix, focusCondition) => {
     render(
       <Input
         focusStyle="field"
@@ -57,8 +57,15 @@ describe('Input', () => {
     const fieldStyles = hasPrefix
       ? inputGroupRecipe.variants?.focusStyle?.field?.root
       : inputRecipe.variants?.focusStyle?.field;
-    expect(fieldStyles).toMatchObject({
-      [focusCondition]: { _invalid: { borderColor: 'border.error' } },
+    const invalidEntry = Object.entries(fieldStyles ?? {}).find(([selector]) =>
+      selector.includes('[data-invalid]'),
+    );
+    // ネイティブの :invalid（required の空欄）では赤くしない
+    expect(invalidEntry?.[0]).not.toContain(':invalid');
+    expect(invalidEntry?.[1]).toMatchObject({
+      bg: 'bg.error',
+      outline: 'errorRing',
+      [focusCondition]: { outline: 'errorRing' },
     });
   });
 

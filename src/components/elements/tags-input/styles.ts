@@ -54,9 +54,8 @@ export const tagsInputListError = css({
   padding: '2',
   bg: 'bg.error',
   borderRadius: 'md',
-  borderWidth: 'hairline',
-  borderStyle: 'solid',
-  borderColor: 'border.error',
+  // ほかの入力欄のエラーと同じく、赤い地と赤いリングで示す
+  outline: 'errorRing',
   position: 'relative',
 });
 

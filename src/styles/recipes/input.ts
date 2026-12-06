@@ -27,10 +27,6 @@ const sharedBase = {
   _hover: {
     bg: 'bg.muted',
   },
-  '&[data-invalid]': {
-    bg: 'bg.error',
-    borderColor: 'border.error',
-  },
 } as const;
 
 /** 単一のテキスト入力欄。 */
@@ -127,7 +123,7 @@ export const inputGroup = defineSlotRecipe({
       form: { root: fieldSizes.form },
     },
     focusStyle: {
-      ring: {},
+      ring: { root: fieldGroupFocusStyles.ring },
       field: { root: fieldGroupFocusStyles.field },
     },
   },

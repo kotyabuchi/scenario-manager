@@ -51,8 +51,8 @@ export const textarea = defineRecipe({
     hasError: {
       true: {
         bg: 'bg.error',
-        borderColor: 'border.error',
-        _focus: { borderColor: 'border.error' },
+        outline: 'errorRing',
+        _focus: { bg: 'bg.cardHover', outline: 'errorRing' },
       },
     },
     /** 最小高さと余白の段。角丸は全サイズで共通。 */

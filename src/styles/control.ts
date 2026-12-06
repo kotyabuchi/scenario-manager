@@ -31,15 +31,40 @@ export const fieldSurface = { ...fieldBorder, bg: 'bg.sunken' } as const;
 export const fieldFocus = {
   bg: 'bg.cardHover',
   outline: 'focusRing',
-  _invalid: { borderColor: 'border.error' },
 } as const;
 
+// エラーの欄。ネイティブの :invalid は含めない（required の空欄が入力前から赤くなるため）。
+// 操作できない欄はエラーを示さない。:not で詳細度を1段上げ、variants のホバーの地より優先させる
+const invalidSelector =
+  '&:is([data-invalid], [aria-invalid=true]):not([data-disabled], :disabled)';
+// 外枠と入力欄が分かれた部品は、中の入力欄がエラーでも外枠を赤くする
+const groupInvalidSelector =
+  '&:is([data-invalid], [aria-invalid=true], :has([data-invalid], [aria-invalid=true])):not([data-disabled])';
+
+// 赤い地と赤いリングで示す。フォーカス中は地を白に戻し、リングは赤のまま残す（地の変化でフォーカスを示す）
+const invalidLook = { bg: 'bg.error', outline: 'errorRing' } as const;
+
+export const fieldInvalid = {
+  [invalidSelector]: {
+    ...invalidLook,
+    _focus: { bg: 'bg.cardHover', outline: 'errorRing' },
+  },
+} as const;
+
+export const fieldGroupInvalid = {
+  [groupInvalidSelector]: {
+    ...invalidLook,
+    _focusWithin: { bg: 'bg.cardHover', outline: 'errorRing' },
+  },
+} as const;
+
+// エラーの見た目は variants に置く（recipe の base は variants より下の層に出るので、base に置くとフォーカスのリングに負ける）
 export const fieldFocusStyles = {
-  ring: {},
-  field: { ...fieldSurface, _focus: fieldFocus },
+  ring: fieldInvalid,
+  field: { ...fieldSurface, _focus: fieldFocus, ...fieldInvalid },
 } as const;
 
 export const fieldGroupFocusStyles = {
-  ring: {},
-  field: { ...fieldSurface, _focusWithin: fieldFocus },
+  ring: fieldGroupInvalid,
+  field: { ...fieldSurface, _focusWithin: fieldFocus, ...fieldGroupInvalid },
 } as const;

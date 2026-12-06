@@ -5,6 +5,7 @@ import {
   controlSizes,
   fieldBorder,
   fieldFocus,
+  fieldInvalid,
   fieldSurface,
 } from '../control';
 
@@ -201,12 +202,13 @@ export const select = defineSlotRecipe({
       },
     },
     focusStyle: {
-      ring: {},
+      ring: { trigger: fieldInvalid },
       field: {
         trigger: {
           ...fieldSurface,
           _hover: { bg: 'bg.muted' },
           _focus: fieldFocus,
+          ...fieldInvalid,
         },
       },
     },
