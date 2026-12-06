@@ -22,6 +22,12 @@ import { TwoPaneStateContext } from '@/components/blocks/TwoPaneLayout';
 import type { UrlUpdateEvent } from 'nuqs/adapters/testing';
 import type { HistoryOverview } from '../../../interface';
 
+const { usePathname } = vi.hoisted(() => ({ usePathname: vi.fn() }));
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  usePathname,
+}));
+
 const overview = {
   year: 2026,
   summary: {
@@ -37,7 +43,10 @@ const overview = {
   },
 } satisfies HistoryOverview;
 
-const setup = (isWide: boolean) => {
+const setup = (isWide: boolean, isDetailOpen = false, isListVisible = true) => {
+  usePathname.mockReturnValue(
+    isDetailOpen ? '/sessions/history/harbor' : '/sessions/history',
+  );
   const fetcher = vi.fn<typeof fetch>(async (input) => {
     const { pathname, searchParams } = new URL(
       String(input),
@@ -69,8 +78,8 @@ const setup = (isWide: boolean) => {
   render(
     <TwoPaneStateContext.Provider
       value={{
-        isDetailOpen: false,
-        isListVisible: true,
+        isDetailOpen,
+        isListVisible,
         openedInApp: false,
         isWide,
       }}
@@ -90,6 +99,38 @@ const setup = (isWide: boolean) => {
 afterEach(cleanup);
 
 describe('HistoryBrowse', { timeout: 15_000 }, () => {
+  it('詳細を開いているときは日付で区切った縮めた一覧と絞り込みを表示する', async () => {
+    const user = userEvent.setup();
+    setup(true, true);
+
+    const nav = screen.getByRole('navigation', { name: '過去のセッション' });
+    expect(
+      await within(nav).findByRole('link', { name: /港町のセッション/ }),
+    ).toHaveAttribute('aria-current', 'page');
+    expect(
+      within(nav).getByRole('heading', { level: 3, name: '開催日未定' }),
+    ).toBeVisible();
+    expect(screen.queryByText('今年遊んだセッション')).not.toBeInTheDocument();
+
+    await user.click(within(nav).getByRole('button', { name: '絞り込み' }));
+    const dialog = await screen.findByRole('dialog', { name: '絞り込み' });
+    expect(
+      await within(dialog).findByRole('checkbox', { name: /^GM\s*1件$/ }),
+    ).toBeVisible();
+    expect(
+      within(dialog).getByRole('button', { name: '2件を表示' }),
+    ).toBeVisible();
+  });
+
+  it('詳細で一覧が隠れているときは縮めた一覧を表示せず、データも取得しない', () => {
+    const { fetcher } = setup(false, true, false);
+
+    expect(
+      screen.queryByRole('navigation', { name: '過去のセッション' }),
+    ).not.toBeInTheDocument();
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
   it('広い画面では左の列に件数つきの条件を表示する', async () => {
     const { fetcher } = setup(true);
 

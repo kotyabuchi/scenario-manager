@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { usePathname } from 'next/navigation';
 import { isNil } from 'ramda';
 
 import { useUpcomingGroupCounts } from '../../../_components/SessionsBrowse/useUpcomingGroupCounts';
@@ -9,6 +10,7 @@ import {
   historyListQueryOptions,
   historyOverviewQueryOptions,
 } from '../../../listQueries';
+import { HistoryCompactList } from '../HistoryCompactList';
 import { HistoryList } from '../HistoryList';
 import { HistorySidePanel } from '../HistorySidePanel';
 import { useHistoryFilters } from '../useHistoryFilters';
@@ -32,20 +34,20 @@ const selectTotalCount = (data: InfiniteData<SearchResult<HistorySession>>) =>
 /** 履歴の一覧と、幅に応じた絞り込みを表示する。 */
 export const HistoryBrowse = ({ viewerId, fetcher }: HistoryBrowseProps) => {
   const { isDetailOpen, isListVisible, isWide } = useTwoPaneState();
+  const pathname = usePathname();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const historyFilters = useHistoryFilters(viewerId, fetcher);
   const { filters, query, setFilters, queryLengthErrorId } = historyFilters;
-  const isBrowseVisible = isListVisible && !isDetailOpen;
-  const canUseSheet = isBrowseVisible && isWide !== true;
+  const canUseSheet = isListVisible && !isDetailOpen && isWide !== true;
   const overview = useQuery({
     ...historyOverviewQueryOptions(viewerId, fetcher),
-    enabled: isBrowseVisible,
+    enabled: isListVisible,
   });
   const groupCounts = useUpcomingGroupCounts(
     viewerId,
     'date_asc',
     'all',
-    isBrowseVisible,
+    isListVisible,
     fetcher,
   );
   // シートは一覧が取得した結果から件数だけを購読する。
@@ -56,9 +58,22 @@ export const HistoryBrowse = ({ viewerId, fetcher }: HistoryBrowseProps) => {
   });
 
   if (!canUseSheet && isSheetOpen) setIsSheetOpen(false);
-  if (!isBrowseVisible) return null;
+  if (!isListVisible) return null;
 
   const facets = overview.data?.facets;
+  if (isDetailOpen) {
+    return (
+      <HistoryCompactList
+        viewerId={viewerId}
+        selectedSessionId={pathname?.split('/')[3]}
+        historyFilters={historyFilters}
+        groupCounts={groupCounts}
+        {...(isNil(facets) ? {} : { facets })}
+        {...(isNil(fetcher) ? {} : { fetcher })}
+      />
+    );
+  }
+
   const sidePanel = {
     groupCounts,
     filters,

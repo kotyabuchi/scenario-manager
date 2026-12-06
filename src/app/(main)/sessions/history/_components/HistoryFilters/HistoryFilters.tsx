@@ -2,6 +2,7 @@
 
 import { isNil } from 'ramda';
 
+import { ROLE_OPTIONS, STATUS_OPTIONS } from './constants';
 import * as styles from './styles';
 
 import { BrowseFilterClearButton } from '@/components/blocks/BrowsePanel';
@@ -25,17 +26,6 @@ type HistoryFiltersProps = {
   onChange: (next: HistoryFiltersValue) => void;
   variant?: 'panel' | 'sheet';
 };
-
-const ROLE_OPTIONS = [
-  { value: 'keeper', label: 'GM' },
-  { value: 'player', label: 'PL' },
-  { value: 'spectator', label: '観戦' },
-] as const satisfies readonly { value: RoleFilterValue; label: string }[];
-
-const STATUS_OPTIONS = [
-  { value: 'completed', label: '完了' },
-  { value: 'cancelled', label: '中止' },
-] as const satisfies readonly { value: StatusFilterValue; label: string }[];
 
 const getFilterChoices = <Value extends string>(
   options: readonly {
