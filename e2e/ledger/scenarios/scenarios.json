@@ -172,6 +172,16 @@
             "target": "function:src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx#SearchQueryInput",
             "aspect": "render",
             "layer": "browser"
+          },
+          {
+            "target": "surface:0c0b7e66e3e8b8ee96ffe5b33eb0c5e044a2e693d060845c508370adcf4d328b",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:a362740276f290578fe586c2a518b00d68d6e14cdf3e3b167098f315d93fafc2",
+            "aspect": "render",
+            "layer": "browser"
           }
         ],
         "executions": [
@@ -234,6 +244,174 @@
             "project": "mobile-chrome",
             "runtime": "next-production",
             "variant": "responsive",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  },
+  {
+    "scenarioId": "scenario-detail-read",
+    "title": "公開シナリオ詳細の表示",
+    "cases": [
+      {
+        "caseId": "legacy-scenario-detail-read",
+        "title": "一覧から開いた詳細に基本情報と各セクションを表示する",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-guest-seed",
+        "roles": ["visitor"],
+        "checks": [
+          {
+            "target": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailPanel.tsx#ScenarioDetailPanel",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "open-detail",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "open-detail",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "basic-info",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "basic-info",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "play-time",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "play-time",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "related-sessions",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "related-sessions",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "videos",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "videos",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "reviews",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "reviews",
             "actorBindings": [
               {
                 "role": "visitor",

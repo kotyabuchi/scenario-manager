@@ -45,6 +45,11 @@
             "target": "layout:src/app/(main)/scenarios/(browse)/layout.tsx",
             "aspect": "render",
             "layer": "browser"
+          },
+          {
+            "target": "surface:56102f91109de20ef91b2db8aa8e96b2963caa7ed1658dff32e92ff9f9cab167",
+            "aspect": "render",
+            "layer": "browser"
           }
         ],
         "executions": [

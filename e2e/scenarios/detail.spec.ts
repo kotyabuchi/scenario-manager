@@ -21,32 +21,116 @@ test.describe('シナリオ詳細', () => {
     await scenariosPage.clickScenarioCard(0);
   });
 
-  test('一覧からシナリオ詳細に遷移して情報が表示される', async ({ page }) => {
-    await expect(page).toHaveURL(/\/scenarios\/[A-Za-z0-9]+(?:\?.*)?$/);
-    await expect(detailPage.title).toBeVisible();
-  });
+  test(
+    '一覧からシナリオ詳細に遷移して情報が表示される',
+    {
+      tag: [
+        '@case:legacy-scenario-detail-read',
+        '@variant:open-detail',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await expect(page).toHaveURL(/\/scenarios\/[A-Za-z0-9]+(?:\?.*)?$/);
+      await expect(detailPage.title).toBeVisible();
+    },
+  );
 
-  test('シナリオの基本情報が表示される', async () => {
-    await expect(detailPage.title).not.toBeEmpty();
-    await expect(detailPage.basicInfoHeading).toBeVisible();
-    await expect(detailPage.playerCount).toBeVisible();
-  });
+  test(
+    'シナリオの基本情報が表示される',
+    {
+      tag: [
+        '@case:legacy-scenario-detail-read',
+        '@variant:basic-info',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      await expect(detailPage.title).not.toBeEmpty();
+      await expect(detailPage.basicInfoHeading).toBeVisible();
+      await expect(detailPage.playerCount).toBeVisible();
+      const { legacyContextFromEnvironment } = await import(
+        '../fixtures/legacyContext'
+      );
+      const ownerTag = legacyContextFromEnvironment()?.context.ownerTag;
+      if (ownerTag) {
+        await expect(detailPage.title).toHaveText(
+          new RegExp(`^legacy-${ownerTag} scenario \\d{2}$`),
+        );
+      }
+      await expect(detailPage.playerCount).toHaveText(
+        ownerTag ? '1〜4人' : /\d+人/,
+      );
+    },
+  );
 
-  test('プレイ時間が表示される', async () => {
-    await expect(detailPage.playTime).toBeVisible();
-  });
+  test(
+    'プレイ時間が表示される',
+    {
+      tag: [
+        '@case:legacy-scenario-detail-read',
+        '@variant:play-time',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      await expect(detailPage.playTime).toBeVisible();
+      const { legacyContextFromEnvironment } = await import(
+        '../fixtures/legacyContext'
+      );
+      const ownerTag = legacyContextFromEnvironment()?.context.ownerTag;
+      if (ownerTag) {
+        await expect(detailPage.title).toHaveText(
+          new RegExp(`^legacy-${ownerTag} scenario \\d{2}$`),
+        );
+      }
+      await expect(detailPage.playTime).toHaveText(
+        ownerTag ? '2〜4時間' : /\d+.*(?:時間|分)/,
+      );
+    },
+  );
 
-  test('関連セッションセクションが表示される', async () => {
-    await expect(detailPage.sessionHeading).toBeVisible();
-  });
+  test(
+    '関連セッションセクションが表示される',
+    {
+      tag: [
+        '@case:legacy-scenario-detail-read',
+        '@variant:related-sessions',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      await expect(detailPage.sessionHeading).toBeVisible();
+    },
+  );
 
-  test('プレイ動画セクションが表示される', async () => {
-    await expect(detailPage.videoHeading).toBeVisible();
-  });
+  test(
+    'プレイ動画セクションが表示される',
+    {
+      tag: [
+        '@case:legacy-scenario-detail-read',
+        '@variant:videos',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      await expect(detailPage.videoHeading).toBeVisible();
+    },
+  );
 
-  test('レビューセクションが表示される', async () => {
-    await expect(detailPage.reviewHeading).toBeVisible();
-  });
+  test(
+    'レビューセクションが表示される',
+    {
+      tag: [
+        '@case:legacy-scenario-detail-read',
+        '@variant:reviews',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      await expect(detailPage.reviewHeading).toBeVisible();
+    },
+  );
 
   test('配布URLがあるときに基本情報に出典名を表示する', async () => {
     await expect(detailPage.basicInfoHeading).toBeVisible();

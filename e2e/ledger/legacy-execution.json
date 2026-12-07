@@ -54,27 +54,135 @@
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"シナリオの基本情報が表示される\"],0]",
       "fingerprint": "0b110a66fdf61c01d90a560d97b6aabad6eee15e14cc83eb3781bd2be997685d",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "従来の基本情報と数字で表示する人数をPC・モバイルの公開ゲストで確認する。隔離データでは対象シナリオの1〜4人を照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/detail.spec.ts",
+          "titlePath": ["シナリオ詳細", "シナリオの基本情報が表示される"],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"シナリオの基本情報が表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "0b110a66fdf61c01d90a560d97b6aabad6eee15e14cc83eb3781bd2be997685d",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-detail-read",
+        "variant": "basic-info",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"プレイ動画セクションが表示される\"],0]",
       "fingerprint": "1cb9242915b7a1ae8b91610382606354fcdd63da8250c159f3bbfb6807aef38c",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "公開詳細のプレイ動画見出しが表示される旧来の検査をPC・モバイルで維持する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/detail.spec.ts",
+          "titlePath": ["シナリオ詳細", "プレイ動画セクションが表示される"],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"プレイ動画セクションが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "1cb9242915b7a1ae8b91610382606354fcdd63da8250c159f3bbfb6807aef38c",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-detail-read",
+        "variant": "videos",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"プレイ時間が表示される\"],0]",
       "fingerprint": "5b1b56f4399444e25518c3367d9418052763cf5de80980ad9a3fe4f812c45400",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "従来の想定時間の数字表示を両プロジェクトで維持する。隔離データでは対象シナリオの2〜4時間を照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/detail.spec.ts",
+          "titlePath": ["シナリオ詳細", "プレイ時間が表示される"],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"プレイ時間が表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "5b1b56f4399444e25518c3367d9418052763cf5de80980ad9a3fe4f812c45400",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-detail-read",
+        "variant": "play-time",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"レビューセクションが表示される\"],0]",
       "fingerprint": "7f45d4a08eb9f5285fd24397550a5d2440a12432c2004c2e8f727d4cec126540",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "旧見出し『コメント』と刷新版の『レビュー』は同じレビュー欄を表示する。セクション見出しの可視性を公開ゲストのPC・モバイルで確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/detail.spec.ts",
+          "titlePath": ["シナリオ詳細", "レビューセクションが表示される"],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"レビューセクションが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "7f45d4a08eb9f5285fd24397550a5d2440a12432c2004c2e8f727d4cec126540",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-detail-read",
+        "variant": "reviews",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"一覧からシナリオ詳細に遷移して情報が表示される\"],0]",
       "fingerprint": "98236b1953d23a793f747da1a26dd17f00c1939ae8067a629c6d834ebf8fe7ca",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "公開ゲストが一覧の実カードをクリックし、従来と同じシナリオの詳細URLと見出しをPC・モバイルで照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/detail.spec.ts",
+          "titlePath": [
+            "シナリオ詳細",
+            "一覧からシナリオ詳細に遷移して情報が表示される"
+          ],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"一覧からシナリオ詳細に遷移して情報が表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "98236b1953d23a793f747da1a26dd17f00c1939ae8067a629c6d834ebf8fe7ca",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-detail-read",
+        "variant": "open-detail",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"目次は単独ページだけに表示する\"],0]",
@@ -89,7 +197,48 @@
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"関連セッションセクションが表示される\"],0]",
       "fingerprint": "8ef3df4656769a7522ed058898652dadb0e8180f366fedbc463979839cf22e85",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "公開詳細の関連セッション見出しが表示される旧来の検査をPC・モバイルで維持する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/detail.spec.ts",
+          "titlePath": ["シナリオ詳細", "関連セッションセクションが表示される"],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"関連セッションセクションが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "8ef3df4656769a7522ed058898652dadb0e8180f366fedbc463979839cf22e85",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-detail-read",
+        "variant": "related-sessions",
+        "binding": "main"
+      }
+    },
+    {
+      "key": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"is:fav をEnterで確定した直後は補完候補を開かない\"],0]",
+      "fingerprint": "5cbdbdd20b1ff2222de59c8fc02d22fbdee896b5042ae7d7d2ee93ae53246ae5",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "scenario-filter-fav-completion",
+        "variant": "fav-completion",
+        "binding": "main"
+      }
+    },
+    {
+      "key": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"システムをチェックした時点でURLへ反映する\"],0]",
+      "fingerprint": "66e1f398a2cbf99873cf8e3efc5e72c06072599a8cfcc29d683bc4c4b9090cb1",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "scenario-filter-system-cycle",
+        "variant": "system-cycle",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"タグのキーと名前を補完して検索すると左のチェックに反映する\"],0]",
@@ -131,12 +280,32 @@
       }
     },
     {
+      "key": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"存在しないタグ名は0件と見つからないメッセージを表示する\"],0]",
+      "fingerprint": "e59007a1c35ec4b01e76ebe965543259f75d35836b701b223c5094be0d1dc88b",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "scenario-filter-missing-tag",
+        "variant": "missing-tag",
+        "binding": "main"
+      }
+    },
+    {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"左でタグを2回押すと検索欄と結果に除外を反映する\"],0]",
       "fingerprint": "c57d60469532a18425f48f9b74bf51a228cda1b89c06fdfcc1e9c14e40db29c6",
       "disposition": "registered",
       "registration": {
         "caseId": "scenario-filter-tag-ui-exclusion",
         "variant": "ui-exclusion",
+        "binding": "main"
+      }
+    },
+    {
+      "key": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"未ログインでお気に入りを選ぶとログインを促す\"],0]",
+      "fingerprint": "f348247224244d30377d8c855905e81692f504f3667869366497fcd82db7cbf1",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "scenario-filter-guest-favorite",
+        "variant": "guest-favorite",
         "binding": "main"
       }
     },
@@ -184,6 +353,16 @@
       "registration": {
         "caseId": "scenario-filter-tag-query-sync",
         "variant": "query-sync",
+        "binding": "main"
+      }
+    },
+    {
+      "key": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"見つからない除外タグは通知し、検索結果を表示する\"],0]",
+      "fingerprint": "dc7463b1d2e6c118665267c32121a49d02a48c99f53c4fddfe4480ded5578764",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "scenario-filter-missing-excluded-tag",
+        "variant": "missing-excluded-tag",
         "binding": "main"
       }
     },
@@ -522,7 +701,28 @@
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"URLパラメータの復元\",\"ソートパラメータが復元される\"],0]",
       "fingerprint": "e3500b3fdfedf6a4cf82c2055918e846ed04cf677f29a2aff85a7d491b1daf82",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "公開ゲストのPC・モバイルでURLの並び替えを指定して一覧を開き、従来の選択状態の復元を確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/search.spec.ts",
+          "titlePath": ["URLパラメータの復元", "ソートパラメータが復元される"],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"URLパラメータの復元\",\"ソートパラメータが復元される\"],0]",
+          "profile": "app",
+          "fingerprint": "e3500b3fdfedf6a4cf82c2055918e846ed04cf677f29a2aff85a7d491b1daf82",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-sort-restore",
+        "variant": "sort-restore",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"URLパラメータの復元\",\"検索キーワードが復元される\"],0]",
@@ -532,22 +732,113 @@
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"もっと見るボタンで追加のシナリオが読み込まれる\"],0]",
       "fingerprint": "5da52b48e9c230bb612290509eed182e72dbd8059993d7c5fda59fcd3469a572",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "公開ゲストの追加読込を隔離seedで再現し、最初の20件に実検索APIから1件が追加されること、すべて表示した後にボタンが消えることをPC・モバイルで必須とする。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/search.spec.ts",
+          "titlePath": [
+            "シナリオ検索",
+            "もっと見るボタンで追加のシナリオが読み込まれる"
+          ],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"もっと見るボタンで追加のシナリオが読み込まれる\"],0]",
+          "profile": "app",
+          "fingerprint": "5da52b48e9c230bb612290509eed182e72dbd8059993d7c5fda59fcd3469a572",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-load-more",
+        "variant": "load-more",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオカードが表示される\"],0]",
       "fingerprint": "f7a74bc32cdf3d03feb487ebc223618ce12c1d81b6cd29ec6999e1711be813d4",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "刷新版の詳細リンクでも旧検査の先頭カードの可視性を維持し、そのリンク内のシナリオ名で識別できる独立したお気に入りボタンの可視性も検査する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/search.spec.ts",
+          "titlePath": ["シナリオ検索", "シナリオカードが表示される"],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオカードが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "f7a74bc32cdf3d03feb487ebc223618ce12c1d81b6cd29ec6999e1711be813d4",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-card-display",
+        "variant": "card-display",
+        "binding": "main",
+        "targetKey": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオカードの詳細リンクとお気に入りボタンが表示される\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオカードをクリックすると詳細ページに遷移する\"],0]",
       "fingerprint": "b769971098f92e6ba6b01c21c6b1b106b41b4148a1f77c15a6c5ea5909cd2b4d",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "両プロジェクトの公開ゲストが一覧のカードをクリックし、従来どおりシナリオの詳細ページへ遷移する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/search.spec.ts",
+          "titlePath": [
+            "シナリオ検索",
+            "シナリオカードをクリックすると詳細ページに遷移する"
+          ],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオカードをクリックすると詳細ページに遷移する\"],0]",
+          "profile": "app",
+          "fingerprint": "b769971098f92e6ba6b01c21c6b1b106b41b4148a1f77c15a6c5ea5909cd2b4d",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-card-navigation",
+        "variant": "card-navigation",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオ一覧ページが表示される\"],0]",
       "fingerprint": "ef75d34a1cf7211517ef351068ca9affbd895b261d4bf20d18f3a64d095af0c2",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "公開ゲストのPC・モバイルでシナリオ一覧を開き、従来と同じ文書タイトルを照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/search.spec.ts",
+          "titlePath": ["シナリオ検索", "シナリオ一覧ページが表示される"],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオ一覧ページが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "ef75d34a1cf7211517ef351068ca9affbd895b261d4bf20d18f3a64d095af0c2",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-list-page",
+        "variant": "list-page",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオ名で検索できる\"],0]",
@@ -578,17 +869,83 @@
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"ソートを変更するとURLに反映される\"],0]",
       "fingerprint": "eb7efd9c23830420cd703afb5033eae064fba41ed7ffab747a3e946c9ba62db9",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "両プロジェクトの公開一覧で並び替え操作とURLの状態を確認する従来の条件を維持する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/search.spec.ts",
+          "titlePath": ["シナリオ検索", "ソートを変更するとURLに反映される"],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"ソートを変更するとURLに反映される\"],0]",
+          "profile": "app",
+          "fingerprint": "eb7efd9c23830420cd703afb5033eae064fba41ed7ffab747a3e946c9ba62db9",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-sort-url",
+        "variant": "sort-url",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"検索結果が0件の場合、空メッセージが表示される\"],0]",
       "fingerprint": "79eff36385a6cecaeeed483dc226fc8188ced4b150f807fe86e2233e7db16188",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "従来と同じ該当しない検索条件からゼロ件の案内を確認する。公開ゲストのPC・モバイルの義務を維持する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/search.spec.ts",
+          "titlePath": [
+            "シナリオ検索",
+            "検索結果が0件の場合、空メッセージが表示される"
+          ],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"検索結果が0件の場合、空メッセージが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "79eff36385a6cecaeeed483dc226fc8188ced4b150f807fe86e2233e7db16188",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-search-empty",
+        "variant": "search-empty",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"検索結果の件数が表示される\"],0]",
       "fingerprint": "4f3f99e4f4c9b679d4bf4d25ede6fdcbe1b6acc8bbb485a59abc2e06fccb3119",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "公開ゲストの一覧に検索結果の件数が表示される従来の検査を両プロジェクトで継続する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/search.spec.ts",
+          "titlePath": ["シナリオ検索", "検索結果の件数が表示される"],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"検索結果の件数が表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "4f3f99e4f4c9b679d4bf4d25ede6fdcbe1b6acc8bbb485a59abc2e06fccb3119",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-result-count",
+        "variant": "result-count",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"セッションカードまたは空メッセージが表示される\"],0]",
@@ -2022,27 +2379,135 @@
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"シナリオの基本情報が表示される\"],0]",
       "fingerprint": "0b110a66fdf61c01d90a560d97b6aabad6eee15e14cc83eb3781bd2be997685d",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "従来の基本情報と数字で表示する人数をPC・モバイルの公開ゲストで確認する。隔離データでは対象シナリオの1〜4人を照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/detail.spec.ts",
+          "titlePath": ["シナリオ詳細", "シナリオの基本情報が表示される"],
+          "project": "mobile-chrome",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"シナリオの基本情報が表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "0b110a66fdf61c01d90a560d97b6aabad6eee15e14cc83eb3781bd2be997685d",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-detail-read",
+        "variant": "basic-info",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"プレイ動画セクションが表示される\"],0]",
       "fingerprint": "1cb9242915b7a1ae8b91610382606354fcdd63da8250c159f3bbfb6807aef38c",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "公開詳細のプレイ動画見出しが表示される旧来の検査をPC・モバイルで維持する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/detail.spec.ts",
+          "titlePath": ["シナリオ詳細", "プレイ動画セクションが表示される"],
+          "project": "mobile-chrome",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"プレイ動画セクションが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "1cb9242915b7a1ae8b91610382606354fcdd63da8250c159f3bbfb6807aef38c",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-detail-read",
+        "variant": "videos",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"プレイ時間が表示される\"],0]",
       "fingerprint": "5b1b56f4399444e25518c3367d9418052763cf5de80980ad9a3fe4f812c45400",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "従来の想定時間の数字表示を両プロジェクトで維持する。隔離データでは対象シナリオの2〜4時間を照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/detail.spec.ts",
+          "titlePath": ["シナリオ詳細", "プレイ時間が表示される"],
+          "project": "mobile-chrome",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"プレイ時間が表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "5b1b56f4399444e25518c3367d9418052763cf5de80980ad9a3fe4f812c45400",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-detail-read",
+        "variant": "play-time",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"レビューセクションが表示される\"],0]",
       "fingerprint": "7f45d4a08eb9f5285fd24397550a5d2440a12432c2004c2e8f727d4cec126540",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "旧見出し『コメント』と刷新版の『レビュー』は同じレビュー欄を表示する。セクション見出しの可視性を公開ゲストのPC・モバイルで確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/detail.spec.ts",
+          "titlePath": ["シナリオ詳細", "レビューセクションが表示される"],
+          "project": "mobile-chrome",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"レビューセクションが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "7f45d4a08eb9f5285fd24397550a5d2440a12432c2004c2e8f727d4cec126540",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-detail-read",
+        "variant": "reviews",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"一覧からシナリオ詳細に遷移して情報が表示される\"],0]",
       "fingerprint": "98236b1953d23a793f747da1a26dd17f00c1939ae8067a629c6d834ebf8fe7ca",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "公開ゲストが一覧の実カードをクリックし、従来と同じシナリオの詳細URLと見出しをPC・モバイルで照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/detail.spec.ts",
+          "titlePath": [
+            "シナリオ詳細",
+            "一覧からシナリオ詳細に遷移して情報が表示される"
+          ],
+          "project": "mobile-chrome",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"一覧からシナリオ詳細に遷移して情報が表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "98236b1953d23a793f747da1a26dd17f00c1939ae8067a629c6d834ebf8fe7ca",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-detail-read",
+        "variant": "open-detail",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"目次は単独ページだけに表示する\"],0]",
@@ -2057,7 +2522,48 @@
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"関連セッションセクションが表示される\"],0]",
       "fingerprint": "8ef3df4656769a7522ed058898652dadb0e8180f366fedbc463979839cf22e85",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "公開詳細の関連セッション見出しが表示される旧来の検査をPC・モバイルで維持する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/detail.spec.ts",
+          "titlePath": ["シナリオ詳細", "関連セッションセクションが表示される"],
+          "project": "mobile-chrome",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"関連セッションセクションが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "8ef3df4656769a7522ed058898652dadb0e8180f366fedbc463979839cf22e85",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-detail-read",
+        "variant": "related-sessions",
+        "binding": "main"
+      }
+    },
+    {
+      "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"is:fav をEnterで確定した直後は補完候補を開かない\"],0]",
+      "fingerprint": "5cbdbdd20b1ff2222de59c8fc02d22fbdee896b5042ae7d7d2ee93ae53246ae5",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "scenario-filter-fav-completion",
+        "variant": "fav-completion",
+        "binding": "main"
+      }
+    },
+    {
+      "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"システムをチェックした時点でURLへ反映する\"],0]",
+      "fingerprint": "66e1f398a2cbf99873cf8e3efc5e72c06072599a8cfcc29d683bc4c4b9090cb1",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "scenario-filter-system-cycle",
+        "variant": "system-cycle",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"タグのキーと名前を補完して検索すると左のチェックに反映する\"],0]",
@@ -2099,12 +2605,32 @@
       }
     },
     {
+      "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"存在しないタグ名は0件と見つからないメッセージを表示する\"],0]",
+      "fingerprint": "e59007a1c35ec4b01e76ebe965543259f75d35836b701b223c5094be0d1dc88b",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "scenario-filter-missing-tag",
+        "variant": "missing-tag",
+        "binding": "main"
+      }
+    },
+    {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"左でタグを2回押すと検索欄と結果に除外を反映する\"],0]",
       "fingerprint": "c57d60469532a18425f48f9b74bf51a228cda1b89c06fdfcc1e9c14e40db29c6",
       "disposition": "registered",
       "registration": {
         "caseId": "scenario-filter-tag-ui-exclusion",
         "variant": "ui-exclusion",
+        "binding": "main"
+      }
+    },
+    {
+      "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"未ログインでお気に入りを選ぶとログインを促す\"],0]",
+      "fingerprint": "f348247224244d30377d8c855905e81692f504f3667869366497fcd82db7cbf1",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "scenario-filter-guest-favorite",
+        "variant": "guest-favorite",
         "binding": "main"
       }
     },
@@ -2152,6 +2678,16 @@
       "registration": {
         "caseId": "scenario-filter-tag-query-sync",
         "variant": "query-sync",
+        "binding": "main"
+      }
+    },
+    {
+      "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"見つからない除外タグは通知し、検索結果を表示する\"],0]",
+      "fingerprint": "dc7463b1d2e6c118665267c32121a49d02a48c99f53c4fddfe4480ded5578764",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "scenario-filter-missing-excluded-tag",
+        "variant": "missing-excluded-tag",
         "binding": "main"
       }
     },
@@ -2280,7 +2816,28 @@
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"URLパラメータの復元\",\"ソートパラメータが復元される\"],0]",
       "fingerprint": "e3500b3fdfedf6a4cf82c2055918e846ed04cf677f29a2aff85a7d491b1daf82",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "公開ゲストのPC・モバイルでURLの並び替えを指定して一覧を開き、従来の選択状態の復元を確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/search.spec.ts",
+          "titlePath": ["URLパラメータの復元", "ソートパラメータが復元される"],
+          "project": "mobile-chrome",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"URLパラメータの復元\",\"ソートパラメータが復元される\"],0]",
+          "profile": "app",
+          "fingerprint": "e3500b3fdfedf6a4cf82c2055918e846ed04cf677f29a2aff85a7d491b1daf82",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-sort-restore",
+        "variant": "sort-restore",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"URLパラメータの復元\",\"検索キーワードが復元される\"],0]",
@@ -2290,22 +2847,113 @@
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"もっと見るボタンで追加のシナリオが読み込まれる\"],0]",
       "fingerprint": "5da52b48e9c230bb612290509eed182e72dbd8059993d7c5fda59fcd3469a572",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "公開ゲストの追加読込を隔離seedで再現し、最初の20件に実検索APIから1件が追加されること、すべて表示した後にボタンが消えることをPC・モバイルで必須とする。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/search.spec.ts",
+          "titlePath": [
+            "シナリオ検索",
+            "もっと見るボタンで追加のシナリオが読み込まれる"
+          ],
+          "project": "mobile-chrome",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"もっと見るボタンで追加のシナリオが読み込まれる\"],0]",
+          "profile": "app",
+          "fingerprint": "5da52b48e9c230bb612290509eed182e72dbd8059993d7c5fda59fcd3469a572",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-load-more",
+        "variant": "load-more",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオカードが表示される\"],0]",
       "fingerprint": "f7a74bc32cdf3d03feb487ebc223618ce12c1d81b6cd29ec6999e1711be813d4",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "刷新版の詳細リンクでも旧検査の先頭カードの可視性を維持し、そのリンク内のシナリオ名で識別できる独立したお気に入りボタンの可視性も検査する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/search.spec.ts",
+          "titlePath": ["シナリオ検索", "シナリオカードが表示される"],
+          "project": "mobile-chrome",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオカードが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "f7a74bc32cdf3d03feb487ebc223618ce12c1d81b6cd29ec6999e1711be813d4",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-card-display",
+        "variant": "card-display",
+        "binding": "main",
+        "targetKey": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオカードの詳細リンクとお気に入りボタンが表示される\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオカードをクリックすると詳細ページに遷移する\"],0]",
       "fingerprint": "b769971098f92e6ba6b01c21c6b1b106b41b4148a1f77c15a6c5ea5909cd2b4d",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "両プロジェクトの公開ゲストが一覧のカードをクリックし、従来どおりシナリオの詳細ページへ遷移する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/search.spec.ts",
+          "titlePath": [
+            "シナリオ検索",
+            "シナリオカードをクリックすると詳細ページに遷移する"
+          ],
+          "project": "mobile-chrome",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオカードをクリックすると詳細ページに遷移する\"],0]",
+          "profile": "app",
+          "fingerprint": "b769971098f92e6ba6b01c21c6b1b106b41b4148a1f77c15a6c5ea5909cd2b4d",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-card-navigation",
+        "variant": "card-navigation",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオ一覧ページが表示される\"],0]",
       "fingerprint": "ef75d34a1cf7211517ef351068ca9affbd895b261d4bf20d18f3a64d095af0c2",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "公開ゲストのPC・モバイルでシナリオ一覧を開き、従来と同じ文書タイトルを照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/search.spec.ts",
+          "titlePath": ["シナリオ検索", "シナリオ一覧ページが表示される"],
+          "project": "mobile-chrome",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオ一覧ページが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "ef75d34a1cf7211517ef351068ca9affbd895b261d4bf20d18f3a64d095af0c2",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-list-page",
+        "variant": "list-page",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオ名で検索できる\"],0]",
@@ -2336,17 +2984,83 @@
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"ソートを変更するとURLに反映される\"],0]",
       "fingerprint": "eb7efd9c23830420cd703afb5033eae064fba41ed7ffab747a3e946c9ba62db9",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "両プロジェクトの公開一覧で並び替え操作とURLの状態を確認する従来の条件を維持する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/search.spec.ts",
+          "titlePath": ["シナリオ検索", "ソートを変更するとURLに反映される"],
+          "project": "mobile-chrome",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"ソートを変更するとURLに反映される\"],0]",
+          "profile": "app",
+          "fingerprint": "eb7efd9c23830420cd703afb5033eae064fba41ed7ffab747a3e946c9ba62db9",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-sort-url",
+        "variant": "sort-url",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"検索結果が0件の場合、空メッセージが表示される\"],0]",
       "fingerprint": "79eff36385a6cecaeeed483dc226fc8188ced4b150f807fe86e2233e7db16188",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "従来と同じ該当しない検索条件からゼロ件の案内を確認する。公開ゲストのPC・モバイルの義務を維持する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/search.spec.ts",
+          "titlePath": [
+            "シナリオ検索",
+            "検索結果が0件の場合、空メッセージが表示される"
+          ],
+          "project": "mobile-chrome",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"検索結果が0件の場合、空メッセージが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "79eff36385a6cecaeeed483dc226fc8188ced4b150f807fe86e2233e7db16188",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-search-empty",
+        "variant": "search-empty",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"検索結果の件数が表示される\"],0]",
       "fingerprint": "4f3f99e4f4c9b679d4bf4d25ede6fdcbe1b6acc8bbb485a59abc2e06fccb3119",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "公開ゲストの一覧に検索結果の件数が表示される従来の検査を両プロジェクトで継続する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/search.spec.ts",
+          "titlePath": ["シナリオ検索", "検索結果の件数が表示される"],
+          "project": "mobile-chrome",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"検索結果の件数が表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "4f3f99e4f4c9b679d4bf4d25ede6fdcbe1b6acc8bbb485a59abc2e06fccb3119",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-result-count",
+        "variant": "result-count",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"セッションカードまたは空メッセージが表示される\"],0]",

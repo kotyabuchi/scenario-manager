@@ -80,6 +80,16 @@
           "deltaId": "e1abefdc5d1d48e3869014454bdaeb921b32340e6f4c6831f821ebee3718444c",
           "reason": "同じURLのセッション詳細が一覧用ルートグループに移った。保存側と別参加者が確定枠の全件・日時・順序を各プロジェクトで確認する。",
           "reference": "e2e/ledger/contracts/schedule.json"
+        },
+        {
+          "deltaId": "d13b106abc2a4ad00d41eb5f21fa300c38958497aad3bbb0ecf663fa29c773d1",
+          "reason": "既存の合成データを使うStorybookの表示検査を保持し、同じ一覧で公開ゲストのPC・モバイルのフィルター表示、件数、並び替え、追加読込、ログイン案内の実ブラウザー検査を追加する。",
+          "reference": "e2e/ledger/contracts/scenarios.json#ScenarioListPanel"
+        },
+        {
+          "deltaId": "dd8eadebea147e74c81a32766d973852b8ee19aea3761c4c446e613cdfccaffb",
+          "reason": "既存Storybookの画面幅・表示検査を保持し、公開ゲストが一覧から詳細へ進んで、タイトル、基本情報、人数と時間、各セクションの実表示をPC・モバイルで照合する。",
+          "reference": "e2e/ledger/contracts/scenarios.json#ScenarioDetailPanel"
         }
       ],
       "legacy": [
@@ -177,6 +187,16 @@
           "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加予定」タブでソートが変更可能\"],0]",
           "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"個人一覧のソートを変更するとURLに反映される\"],0]",
           "reason": "旧来の参加予定の並び替えを同じ認証済みPC・モバイルで検査する。刷新版ではセッション一覧の各グループ内の並び替えとして、登録日順を選びURLへ設定が反映されることを確認する。"
+        },
+        {
+          "from": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオカードが表示される\"],0]",
+          "to": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオカードの詳細リンクとお気に入りボタンが表示される\"],0]",
+          "reason": "刷新版の詳細リンクでも旧検査の先頭カードの可視性を維持し、そのリンク内のシナリオ名で識別できる独立したお気に入りボタンの可視性も検査する。"
+        },
+        {
+          "from": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオカードが表示される\"],0]",
+          "to": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオカードの詳細リンクとお気に入りボタンが表示される\"],0]",
+          "reason": "刷新版の詳細リンクでも旧検査の先頭カードの可視性を維持し、そのリンク内のシナリオ名で識別できる独立したお気に入りボタンの可視性も検査する。"
         }
       ]
     }
