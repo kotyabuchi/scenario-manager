@@ -202,6 +202,26 @@
           "from": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオカードが表示される\"],0]",
           "to": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオカードの詳細リンクとお気に入りボタンが表示される\"],0]",
           "reason": "刷新版の詳細リンクでも旧検査の先頭カードの可視性を維持し、そのリンク内のシナリオ名で識別できる独立したお気に入りボタンの可視性も検査する。"
+        },
+        {
+          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「募集を締める」ボタンが表示される\"],0]",
+          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「募集を締め切る」ボタンが表示される\"],0]",
+          "reason": "募集中の所有セッションで募集を終えるボタンが見えることを従来どおり照合する。刷新後のボタン名へ更新し、両認証プロジェクトの同じ直列手順を維持する。"
+        },
+        {
+          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「募集を締める」ボタンが表示される\"],0]",
+          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「募集を締め切る」ボタンが表示される\"],0]",
+          "reason": "募集中の所有セッションで募集を終えるボタンが見えることを従来どおり照合する。刷新後のボタン名へ更新し、両認証プロジェクトの同じ直列手順を維持する。"
+        },
+        {
+          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「キャンセル」がメニュー内に表示される\"],0]",
+          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「セッションを取り消す」がメニュー内に表示される\"],0]",
+          "reason": "募集中の所有セッションで操作メニューを開き、セッションを取り消す項目が表示されることを刷新後の表記で同じPC・モバイルの直列手順から確認する。"
+        },
+        {
+          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「キャンセル」がメニュー内に表示される\"],0]",
+          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「セッションを取り消す」がメニュー内に表示される\"],0]",
+          "reason": "募集中の所有セッションで操作メニューを開き、セッションを取り消す項目が表示されることを刷新後の表記で同じPC・モバイルの直列手順から確認する。"
         }
       ]
     }

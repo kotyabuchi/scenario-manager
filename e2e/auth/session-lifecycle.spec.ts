@@ -62,11 +62,21 @@ test.describe('セッションライフサイクル', () => {
       ).toHaveText('1募集中');
     });
 
-    test('「募集を締め切る」ボタンが表示される', async ({ page }) => {
-      await expect(
-        page.getByRole('button', { name: '募集を締め切る' }),
-      ).toBeVisible();
-    });
+    test(
+      '「募集を締め切る」ボタンが表示される',
+      {
+        tag: [
+          '@case:legacy-session-recruit-close-control',
+          '@variant:visible',
+          '@binding:main',
+        ],
+      },
+      async ({ page }) => {
+        await expect(
+          page.getByRole('button', { name: '募集を締め切る' }),
+        ).toBeVisible();
+      },
+    );
 
     test('「申請管理」「スケジュールを提出」が利用可能', async ({ page }) => {
       await expect(page.getByRole('link', { name: '申請管理' })).toBeVisible();
@@ -77,17 +87,25 @@ test.describe('セッションライフサイクル', () => {
       await page.keyboard.press('Escape');
     });
 
-    test('「セッションを取り消す」がメニュー内に表示される', async ({
-      page,
-    }) => {
-      await sessionDetailPage.clickMoreActionsMenu();
-      await expect(
-        page.getByRole('menuitem', {
-          name: 'セッションを取り消す',
-          exact: true,
-        }),
-      ).toBeVisible();
-    });
+    test(
+      '「セッションを取り消す」がメニュー内に表示される',
+      {
+        tag: [
+          '@case:legacy-session-cancel-menu-control',
+          '@variant:visible',
+          '@binding:main',
+        ],
+      },
+      async ({ page }) => {
+        await sessionDetailPage.clickMoreActionsMenu();
+        await expect(
+          page.getByRole('menuitem', {
+            name: 'セッションを取り消す',
+            exact: true,
+          }),
+        ).toBeVisible();
+      },
+    );
   });
 
   test.describe('スケジュール提出', () => {
@@ -125,22 +143,42 @@ test.describe('セッションライフサイクル', () => {
   });
 
   test.describe('日程確定（PREPARATION フェーズ）', () => {
-    test('日程確定ページにアクセスできる', async ({ page }) => {
-      scheduleConfirmPage = new ScheduleConfirmPage(page);
-      await scheduleConfirmPage.goto(sessionId);
-      await expect(scheduleConfirmPage.pageTitle).toBeVisible();
-      await expect(scheduleConfirmPage.backLink).toHaveAttribute(
-        'href',
-        `/sessions/${sessionId}`,
-      );
-    });
+    test(
+      '日程確定ページにアクセスできる',
+      {
+        tag: [
+          '@case:legacy-session-preparation-confirm-page',
+          '@variant:access',
+          '@binding:main',
+        ],
+      },
+      async ({ page }) => {
+        scheduleConfirmPage = new ScheduleConfirmPage(page);
+        await scheduleConfirmPage.goto(sessionId);
+        await expect(scheduleConfirmPage.pageTitle).toBeVisible();
+        await expect(scheduleConfirmPage.backLink).toHaveAttribute(
+          'href',
+          `/sessions/${sessionId}`,
+        );
+      },
+    );
 
-    test('日程確定ページの構造が正しい', async ({ page }) => {
-      scheduleConfirmPage = new ScheduleConfirmPage(page);
-      await scheduleConfirmPage.goto(sessionId);
-      // カレンダータイトルが表示されること
-      await expect(scheduleConfirmPage.calendarTitle).toBeVisible();
-    });
+    test(
+      '日程確定ページの構造が正しい',
+      {
+        tag: [
+          '@case:legacy-session-preparation-confirm-page',
+          '@variant:calendar',
+          '@binding:main',
+        ],
+      },
+      async ({ page }) => {
+        scheduleConfirmPage = new ScheduleConfirmPage(page);
+        await scheduleConfirmPage.goto(sessionId);
+        // カレンダータイトルが表示されること
+        await expect(scheduleConfirmPage.calendarTitle).toBeVisible();
+      },
+    );
 
     test('おすすめ候補を選択して日程を確定できる', async ({ page }) => {
       scheduleConfirmPage = new ScheduleConfirmPage(page);

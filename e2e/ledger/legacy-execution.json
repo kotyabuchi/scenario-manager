@@ -1988,12 +1988,64 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「キャンセル」がメニュー内に表示される\"],0]",
       "fingerprint": "49f6cbba20ff4923454b62aedae5a0879aa79823ae7c78b2902d839b1220e445",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "募集中の所有セッションで操作メニューを開き、セッションを取り消す項目が表示されることを刷新後の表記で同じPC・モバイルの直列手順から確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-lifecycle.spec.ts",
+          "titlePath": [
+            "セッションライフサイクル",
+            "RECRUITING フェーズ",
+            "「キャンセル」がメニュー内に表示される"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「キャンセル」がメニュー内に表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "49f6cbba20ff4923454b62aedae5a0879aa79823ae7c78b2902d839b1220e445",
+          "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-cancel-menu-control",
+        "variant": "visible",
+        "binding": "main",
+        "targetKey": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「セッションを取り消す」がメニュー内に表示される\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「募集を締める」ボタンが表示される\"],0]",
       "fingerprint": "2c418d56557fa78da1c245509e482eeba8c065e3a955a223e02a1043a88aef42",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "募集中の所有セッションで募集を終えるボタンが見えることを従来どおり照合する。刷新後のボタン名へ更新し、両認証プロジェクトの同じ直列手順を維持する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-lifecycle.spec.ts",
+          "titlePath": [
+            "セッションライフサイクル",
+            "RECRUITING フェーズ",
+            "「募集を締める」ボタンが表示される"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「募集を締める」ボタンが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "2c418d56557fa78da1c245509e482eeba8c065e3a955a223e02a1043a88aef42",
+          "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-recruit-close-control",
+        "variant": "visible",
+        "binding": "main",
+        "targetKey": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「募集を締め切る」ボタンが表示される\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「申請管理」「スケジュールを提出」が利用可能\"],0]",
@@ -2028,12 +2080,62 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"日程確定ページにアクセスできる\"],0]",
       "fingerprint": "bd5d55d58d9143a75d60816c4a9fb0313c69f2f703994c9237d0cdd39cbc2d8e",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "募集を締め切った所有セッションの日程確定画面へ進み、ページタイトルと同じセッションへ戻るリンクを両認証プロジェクトで確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-lifecycle.spec.ts",
+          "titlePath": [
+            "セッションライフサイクル",
+            "日程確定（PREPARATION フェーズ）",
+            "日程確定ページにアクセスできる"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"日程確定ページにアクセスできる\"],0]",
+          "profile": "app",
+          "fingerprint": "bd5d55d58d9143a75d60816c4a9fb0313c69f2f703994c9237d0cdd39cbc2d8e",
+          "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-preparation-confirm-page",
+        "variant": "access",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"日程確定ページの構造が正しい\"],0]",
       "fingerprint": "a5af24e795f63ec1e9d894c2fb0b17d1df15104302de29fbb28dec96718a0d33",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "募集を締め切った所有セッションの日程確定画面でカレンダー見出しを表示する従来の検査を、同じPC・モバイルの直列手順で維持する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-lifecycle.spec.ts",
+          "titlePath": [
+            "セッションライフサイクル",
+            "日程確定（PREPARATION フェーズ）",
+            "日程確定ページの構造が正しい"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"日程確定ページの構造が正しい\"],0]",
+          "profile": "app",
+          "fingerprint": "a5af24e795f63ec1e9d894c2fb0b17d1df15104302de29fbb28dec96718a0d33",
+          "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-preparation-confirm-page",
+        "variant": "calendar",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"a11y違反がない\"],0]",
@@ -4103,12 +4205,64 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「キャンセル」がメニュー内に表示される\"],0]",
       "fingerprint": "49f6cbba20ff4923454b62aedae5a0879aa79823ae7c78b2902d839b1220e445",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "募集中の所有セッションで操作メニューを開き、セッションを取り消す項目が表示されることを刷新後の表記で同じPC・モバイルの直列手順から確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-lifecycle.spec.ts",
+          "titlePath": [
+            "セッションライフサイクル",
+            "RECRUITING フェーズ",
+            "「キャンセル」がメニュー内に表示される"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「キャンセル」がメニュー内に表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "49f6cbba20ff4923454b62aedae5a0879aa79823ae7c78b2902d839b1220e445",
+          "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-cancel-menu-control",
+        "variant": "visible",
+        "binding": "main",
+        "targetKey": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「セッションを取り消す」がメニュー内に表示される\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「募集を締める」ボタンが表示される\"],0]",
       "fingerprint": "2c418d56557fa78da1c245509e482eeba8c065e3a955a223e02a1043a88aef42",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "募集中の所有セッションで募集を終えるボタンが見えることを従来どおり照合する。刷新後のボタン名へ更新し、両認証プロジェクトの同じ直列手順を維持する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-lifecycle.spec.ts",
+          "titlePath": [
+            "セッションライフサイクル",
+            "RECRUITING フェーズ",
+            "「募集を締める」ボタンが表示される"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「募集を締める」ボタンが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "2c418d56557fa78da1c245509e482eeba8c065e3a955a223e02a1043a88aef42",
+          "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-recruit-close-control",
+        "variant": "visible",
+        "binding": "main",
+        "targetKey": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「募集を締め切る」ボタンが表示される\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「申請管理」「スケジュールを提出」が利用可能\"],0]",
@@ -4143,12 +4297,62 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"日程確定ページにアクセスできる\"],0]",
       "fingerprint": "bd5d55d58d9143a75d60816c4a9fb0313c69f2f703994c9237d0cdd39cbc2d8e",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "募集を締め切った所有セッションの日程確定画面へ進み、ページタイトルと同じセッションへ戻るリンクを両認証プロジェクトで確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-lifecycle.spec.ts",
+          "titlePath": [
+            "セッションライフサイクル",
+            "日程確定（PREPARATION フェーズ）",
+            "日程確定ページにアクセスできる"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"日程確定ページにアクセスできる\"],0]",
+          "profile": "app",
+          "fingerprint": "bd5d55d58d9143a75d60816c4a9fb0313c69f2f703994c9237d0cdd39cbc2d8e",
+          "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-preparation-confirm-page",
+        "variant": "access",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"日程確定ページの構造が正しい\"],0]",
       "fingerprint": "a5af24e795f63ec1e9d894c2fb0b17d1df15104302de29fbb28dec96718a0d33",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "募集を締め切った所有セッションの日程確定画面でカレンダー見出しを表示する従来の検査を、同じPC・モバイルの直列手順で維持する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-lifecycle.spec.ts",
+          "titlePath": [
+            "セッションライフサイクル",
+            "日程確定（PREPARATION フェーズ）",
+            "日程確定ページの構造が正しい"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"日程確定ページの構造が正しい\"],0]",
+          "profile": "app",
+          "fingerprint": "a5af24e795f63ec1e9d894c2fb0b17d1df15104302de29fbb28dec96718a0d33",
+          "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-preparation-confirm-page",
+        "variant": "calendar",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"a11y違反がない\"],0]",
