@@ -51,6 +51,45 @@ const emptyRender = (node: ts.Expression) =>
   node.kind === ts.SyntaxKind.TrueKeyword ||
   node.kind === ts.SyntaxKind.NullKeyword;
 
+// ArkはDescriptionの属性を唯一の子へ合成する。転送先と上書き可能な属性を限定する。
+const isPassiveDrawerDescription = (
+  opening: Opening,
+  children: readonly ts.JsxChild[],
+) => {
+  const [asChild] = opening.attributes.properties;
+  if (
+    opening.attributes.properties.length !== 1 ||
+    isNil(asChild) ||
+    !ts.isJsxAttribute(asChild) ||
+    jsxAttributeName(asChild.name) !== 'asChild' ||
+    (!isNil(asChild.initializer) &&
+      (!ts.isJsxExpression(asChild.initializer) ||
+        asChild.initializer.expression?.kind !== ts.SyntaxKind.TrueKeyword))
+  )
+    return false;
+
+  const slots = children.filter(
+    // 改行を含まない空白は、JSXで実際に子として渡される。
+    (child) =>
+      !ts.isJsxText(child) || !/^[\t \r\n]*[\r\n][\t \r\n]*$/u.test(child.text),
+  );
+  const [slot] = slots;
+  if (slots.length !== 1 || isNil(slot)) return false;
+
+  const child = ts.isJsxElement(slot) ? slot.openingElement : slot;
+  return (
+    (ts.isJsxOpeningElement(child) || ts.isJsxSelfClosingElement(child)) &&
+    ts.isIdentifier(child.tagName) &&
+    child.tagName.text === 'div' &&
+    child.attributes.properties.length <= 1 &&
+    child.attributes.properties.every(
+      (property) =>
+        ts.isJsxAttribute(property) &&
+        jsxAttributeName(property.name) === 'className',
+    )
+  );
+};
+
 /** ASTと供給側のframeを分け、描画が到達した操作だけをcallback解決へ渡す。 */
 export const extractSurfaces = ({
   context,
@@ -570,12 +609,16 @@ export const extractSurfaces = ({
     if (!isNil(tag)) {
       if ('drawerSlot' in tag) {
         const isRoot = tag.drawerSlot === 'Drawer.Root';
+        const isDescription = tag.drawerSlot === 'Drawer.Description';
         if (
           (!isRoot && !state.inDrawer) ||
           !isNil(supply.unknownSource) ||
-          ['as', 'asChild', 'dangerouslySetInnerHTML'].some(
+          ['as', 'dangerouslySetInnerHTML'].some(
             (name) => suppliedValue(supply, name).kind !== 'absent',
-          )
+          ) ||
+          (isDescription
+            ? !isPassiveDrawerDescription(opening, children)
+            : suppliedValue(supply, 'asChild').kind !== 'absent')
         ) {
           diagnose(
             state,
@@ -585,7 +628,12 @@ export const extractSurfaces = ({
           );
           return;
         }
-        if (isRoot || tag.drawerSlot === 'Drawer.Content' || !isNil(aliasTag)) {
+        if (
+          isRoot ||
+          isDescription ||
+          tag.drawerSlot === 'Drawer.Content' ||
+          !isNil(aliasTag)
+        ) {
           state = mount(
             { ...state, inDrawer: true },
             registerSite(state, opening, tag.id, { kind: 'mount' }),

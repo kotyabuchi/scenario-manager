@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createSourceFixture } from '../fixtures/createSource';
 import { buildInventory } from '../inventory';
 
-const inspect = (source: string) =>
+const inspect = (source: string, overrides: Record<string, string> = {}) =>
   buildInventory(
     createSourceFixture({
       'src/app/page.tsx': source,
@@ -15,6 +15,8 @@ const inspect = (source: string) =>
         "export { DrawerRoot as Root } from './drawer-root';",
         "export { DrawerContent as Content } from './drawer-content';",
         "export { DrawerTitle as Title } from './drawer-title';",
+        "export { DrawerDescription as Description } from './drawer-description';",
+        "export { DrawerGrabber as Grabber } from './drawer-grabber';",
       ].join('\n'),
       'node_modules/@ark-ui/react/dist/components/drawer/drawer-root.d.ts':
         'export declare const DrawerRoot: (props: unknown) => unknown;',
@@ -22,10 +24,15 @@ const inspect = (source: string) =>
         'export declare const DrawerContent: (props: unknown) => unknown;',
       'node_modules/@ark-ui/react/dist/components/drawer/drawer-title.d.ts':
         'export declare const DrawerTitle: (props: unknown) => unknown;',
+      'node_modules/@ark-ui/react/dist/components/drawer/drawer-description.d.ts':
+        'export declare const DrawerDescription: (props: unknown) => unknown;',
+      'node_modules/@ark-ui/react/dist/components/drawer/drawer-grabber.d.ts':
+        'export declare const DrawerGrabber: (props: unknown) => unknown;',
       'node_modules/@ark-ui/react/dialog.d.ts':
-        'export declare const Dialog: { Root: unknown; Content: unknown; Title: unknown };',
+        'export declare const Dialog: { Root: unknown; Content: unknown; Title: unknown; Description: unknown };',
       'node_modules/@ark-ui/react/portal.d.ts':
         'export declare function Portal(props: unknown): unknown;',
+      ...overrides,
     }),
   ).surfaceAnalysis;
 
@@ -107,6 +114,130 @@ describe('実Ark Drawerの描画境界', () => {
       ]),
     );
     expect(tags).toHaveLength(4);
+  });
+
+  it.each([
+    ['mobileSheet', 'package:@ark-ui/react/drawer#Drawer.Description'],
+    ['mobileSheet={false}', 'package:@ark-ui/react/dialog#Dialog.Description'],
+  ])('確定した分岐でDescriptionが転送するdivの内容を追跡する %s', (mobileSheet, tag) => {
+    const result = inspect(`
+      import { Drawer as Sheet } from '@ark-ui/react/drawer';
+      import { Dialog } from '@ark-ui/react/dialog';
+      import { save } from './actions';
+      const styles = { description: 'description' };
+      const Modal = ({ mobileSheet = false, description }) => {
+        const Description = mobileSheet ? Sheet.Description : Dialog.Description;
+        const details = <Description asChild>
+          <div className={styles.description}>{description}</div>
+        </Description>;
+        if (mobileSheet) return <Sheet.Root><Sheet.Content>{details}</Sheet.Content></Sheet.Root>;
+        return <Dialog.Root><Dialog.Content>{details}</Dialog.Content></Dialog.Root>;
+      };
+      export default function Page() {
+        return <Modal ${mobileSheet} description={<button id="save" onClick={save}/>}/>;
+      }`);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.bindings).toHaveLength(1);
+    const mount = result.sites.find(
+      (site) => site.kind === 'mount' && site.tag === tag,
+    );
+    expect(mount).toBeDefined();
+    expect(result.bindings[0]?.mountSiteIds).toContain(mount?.id);
+    expect(result.bindings[0]?.branches[0]?.resolution).toEqual({
+      kind: 'resolved',
+      targetIds: ['action:src/app/actions.ts#save'],
+    });
+  });
+
+  it('確定したasChildで一つのdivに転送し、終了とドラッグの診断を維持する', () => {
+    const result = inspect(`
+      import { Drawer } from '@ark-ui/react/drawer';
+      import { save, toggle } from './actions';
+      export default function Page() {
+        return <Drawer.Root onExitComplete={save}>
+          <Drawer.Content>
+            <Drawer.Grabber><button onClick={save}/></Drawer.Grabber>
+            <Drawer.Description asChild={true}><div><button onClick={toggle}/></div></Drawer.Description>
+          </Drawer.Content>
+        </Drawer.Root>;
+      }`);
+    expect(result.diagnostics.map(({ code }) => code).sort()).toEqual([
+      'SURFACE_UNRESOLVED_COMPONENT',
+      'SURFACE_UNSUPPORTED_EVENT',
+    ]);
+    expect(result.bindings).toHaveLength(1);
+    expect(result.bindings[0]?.branches[0]?.resolution).toEqual({
+      kind: 'resolved',
+      targetIds: ['action:src/app/actions.ts#toggle'],
+    });
+  });
+
+  it.each([
+    '<Drawer.Description asChild><button onClick={save}/></Drawer.Description>',
+    '<Drawer.Description asChild><> <div><button onClick={save}/></div></></Drawer.Description>',
+    '<Drawer.Description asChild><div><button onClick={save}/></div><div/></Drawer.Description>',
+    '<Drawer.Description asChild> <div><button onClick={save}/></div></Drawer.Description>',
+    '<Drawer.Description asChild><div {...opaque}><button onClick={save}/></div></Drawer.Description>',
+    '<Drawer.Description asChild><div onClick={save}/></Drawer.Description>',
+    '<Drawer.Description asChild onClick={save}><div/></Drawer.Description>',
+    '<Drawer.Description asChild={option}><div><button onClick={save}/></div></Drawer.Description>',
+  ])('安全性を確認できないDescriptionの子を認定しない %s', (description) => {
+    const result = inspect(`
+      import { Drawer } from '@ark-ui/react/drawer';
+      import { save } from './actions';
+      declare const opaque: object;
+      declare const option: boolean;
+      export default function Page() { return <Drawer.Root>${description}</Drawer.Root>; }
+    `);
+    expect(result.bindings).toEqual([]);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_UNRESOLVED_COMPONENT',
+    ]);
+  });
+
+  it('Drawer Root内でもDescriptionの分岐が不明なら作用を認定しない', () => {
+    const result = inspect(`
+      import { Drawer } from '@ark-ui/react/drawer';
+      import { Dialog } from '@ark-ui/react/dialog';
+      import { save } from './actions';
+      declare const mobileSheet: boolean;
+      const Description = mobileSheet ? Drawer.Description : Dialog.Description;
+      export default function Page() {
+        return <Drawer.Root><Description asChild><div><button onClick={save}/></div></Description></Drawer.Root>;
+      }
+    `);
+    expect(result.bindings).toEqual([]);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_UNRESOLVED_COMPONENT',
+    ]);
+  });
+
+  it('Drawer Rootがない場合や宣言由来の条件を満たさない場合は解析しない', () => {
+    const source = `
+      import { Drawer } from '@ark-ui/react/drawer';
+      import { save } from './actions';
+      const details = <Drawer.Description asChild><div><button onClick={save}/></div></Drawer.Description>;
+    `;
+    const results = [
+      inspect(`${source} export default function Page() { return details; }`),
+      inspect(
+        `${source} export default function Page() { return <Drawer.Root>{details}</Drawer.Root>; }`,
+        {
+          'node_modules/@ark-ui/react/dist/components/drawer/drawer.d.ts': [
+            "export { DrawerRoot as Root } from './drawer-root';",
+            "export { DrawerDescription as Description } from './other-description';",
+          ].join('\n'),
+          'node_modules/@ark-ui/react/dist/components/drawer/other-description.d.ts':
+            'export declare const DrawerDescription: (props: unknown) => unknown;',
+        },
+      ),
+    ];
+    for (const result of results) {
+      expect(result.bindings).toEqual([]);
+      expect(result.diagnostics.map(({ code }) => code)).toEqual([
+        'SURFACE_UNRESOLVED_COMPONENT',
+      ]);
+    }
   });
 
   it('後続の未知spreadで短縮属性を上書きできるときは、どちらか一方に確定しない', () => {

@@ -78,6 +78,7 @@ const drawerSlotFiles = new Map([
   ['Drawer.Positioner', 'drawer-positioner'],
   ['Drawer.Content', 'drawer-content'],
   ['Drawer.Title', 'drawer-title'],
+  ['Drawer.Description', 'drawer-description'],
 ]);
 
 const conditionalDialogSlots = new Set([
@@ -840,7 +841,8 @@ export const createSurfaceAdapters = (
         return undefined;
       const imported = importIdentity(context, member);
       const drawer = drawerTag(member, imported);
-      return drawer?.drawerSlot === 'Drawer.Title'
+      return drawer?.drawerSlot === 'Drawer.Title' ||
+        drawer?.drawerSlot === 'Drawer.Description'
         ? drawer
         : arkTag(imported, conditionalDialogSlots);
     },
