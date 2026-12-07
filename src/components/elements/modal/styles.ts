@@ -85,6 +85,8 @@ export const content = cva({
         borderTopRadius: { base: '3xl', md: '3xl-plus' },
         borderBottomRadius: { base: 'square', md: '3xl-plus' },
         pt: { base: '0', md: '7' },
+        // 下の余白はスクロール領域の内側に持たせ、スクロール中の本文を画面の下で見切れさせる
+        pb: { base: '0', md: '7' },
         // 指を離したあと、元の位置へ戻る・下へ抜けて閉じる動き。指で動かしている間は Ark が時間を 0 にする
         transitionProperty: '[transform]',
         transitionDuration: 'normal',
@@ -141,10 +143,11 @@ export const scrollArea = cva({
         display: { base: 'flex', md: 'contents' },
         flexDirection: 'column',
         gap: '4.5',
-        // フォーカスリングをスクロール領域の端で切らない。見出しとの間は mt と py で 12px
-        py: '1',
+        // フォーカスリングをスクロール領域の端で切らない。見出しとの間は mt と pt で 12px。
+        // 外枠の下の余白の代わりに pb を持ち、いちばん下までスクロールしたときだけ余白が見える
+        pt: '1',
+        pb: '5',
         mt: '2',
-        mb: '-1',
         overflowY: 'auto',
         minH: '0',
         flex: '1',
