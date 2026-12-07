@@ -54,7 +54,7 @@ UI 刷新の基準は、Claude の Design Artifact「画面モック（フロス
    - `nav`: `home` / `scenario` / `session` / `recruit` / `notice` / `me` / `feedback` / `settings` / `none`（ほかの人のページなど、どれにも当たらないとき）。
    - `guest: true` で未ログインのサイドメニュー（通知・マイページ・設定を出さない）。
 2. 組み立てる: `node .claude/skills/mock-design/scripts/gen.mjs <画面名> <scratchpad の project フォルダ>`
-3. 共通 CSS のクラス（`panel` `surface` `card` `row` `hrow` `u` / `u-host` `field` `opt` `ghost` `toc`）を使い、同じものを部品側で書き直さない。
+3. 共通 CSS のクラス（`panel` `surface` `card` `row` `hrow` `hlist` `u` / `u-host` `field` `opt` `ghost` `toc`）を使い、同じものを部品側で書き直さない。
 
 **手書きのボード**（Home・SessionsMain など、部品ファイルが無いもの）は、`.dc.html` を直接直す。決まった置き換えが多いときは、置き換え前後の文字列と、当たった件数を確かめるスクリプトで直す（件数が想定と違えば止める）。
 

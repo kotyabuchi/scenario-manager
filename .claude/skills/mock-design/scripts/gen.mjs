@@ -130,6 +130,7 @@ button:disabled{cursor:not-allowed}
 
 .toc a{display:block;padding:8px 12px;border-radius:12px;font-size:14px;color:#3f4942;transition:background-color 140ms ease}
 .toc a:hover{background:rgba(255,255,255,.5)}
+.toc a[aria-current="location"],.toc a[aria-current="location"]:hover{background:#fafbfa;color:#151e18;font-weight:600}
 
 /* 一覧のカード（ホーム・セッション一覧・募集一覧と同じ） */
 .card{background:#fafbfa;border:1px solid transparent;transition:background-color 140ms ease,border-color 140ms ease}
@@ -144,6 +145,8 @@ button:disabled{cursor:not-allowed}
 /* 年月で区切った一覧の行 */
 .hrow{transition:background-color 140ms ease}
 .hrow:hover{background:#ffffff}
+.hlist>li{position:relative}
+.hlist>li+li::before{content:"";position:absolute;left:6px;right:6px;top:-1px;border-top:1px solid #e6ebe8;pointer-events:none}
 /* ヘッダーの簡易通知 */
 .nbell>summary{list-style:none;transition:background-color 140ms ease}
 .nbell>summary::-webkit-details-marker{display:none}
