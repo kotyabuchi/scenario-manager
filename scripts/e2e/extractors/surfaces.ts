@@ -468,6 +468,15 @@ export const extractSurfaces = ({
       }
       for (const [name, value] of supply.attributes) {
         if (value.kind === 'absent') continue;
+        // Dialogへ転送していても、供給されない終了コールバックはイベントを登録しない。
+        if (
+          tag.id === 'package:@ark-ui/react/dialog#Dialog.Root' &&
+          name === 'onExitComplete' &&
+          isNil(supply.unknownSource) &&
+          value.kind === 'bound' &&
+          props.readProp(value.frame, value.expression)?.kind === 'absent'
+        )
+          continue;
         const source =
           value.kind === 'unknown'
             ? value.node
