@@ -54,6 +54,7 @@ const arkEvents = new Map<string, readonly EventProp[]>([
     ],
   ],
   ['Tabs.Root', [{ name: 'onValueChange', event: 'select' }]],
+  ['Switch.Root', [{ name: 'onCheckedChange', event: 'change' }]],
 ]);
 const arkSlots = new Set([
   ...arkEvents.keys(),
@@ -65,6 +66,10 @@ const arkSlots = new Set([
   'Dialog.Title',
   'Dialog.Trigger',
   'Portal',
+  'Switch.Control',
+  'Switch.HiddenInput',
+  'Switch.Label',
+  'Switch.Thumb',
 ]);
 
 const conditionalDialogSlots = new Set([
@@ -669,12 +674,17 @@ export const createSurfaceAdapters = (
     imported: ReturnType<typeof importIdentity>,
     slots: ReadonlySet<string> = arkSlots,
   ) => {
-    if (imported?.packageName !== '@ark-ui/react' || !slots.has(imported.name))
+    if (
+      imported?.packageName !== '@ark-ui/react' ||
+      !slots.has(imported.name) ||
+      (imported.name.startsWith('Switch.') &&
+        imported.moduleName !== '@ark-ui/react/switch')
+    )
       return undefined;
     return {
       id: `package:${imported.moduleName}#${imported.name}`,
       events: arkEvents.get(imported.name) ?? [],
-      rendersChildren: true,
+      rendersChildren: imported.name !== 'Switch.HiddenInput',
     };
   };
   const tag = (opening: Opening) => {
@@ -729,6 +739,18 @@ export const createSurfaceAdapters = (
         rendersChildren: true,
       };
     const imported = importIdentity(context, name);
+    if (
+      imported?.moduleName === 'react-hook-form' &&
+      imported.name === 'Controller' &&
+      ts.isIdentifier(name) &&
+      symbol?.declarations?.some(ts.isImportSpecifier)
+    )
+      return {
+        id: 'package:react-hook-form#Controller',
+        events: [],
+        rendersChildren: false,
+        isFormController: true,
+      };
     if (
       imported?.moduleName === '@phosphor-icons/react/ssr' &&
       isDecorativePhosphorIcon(

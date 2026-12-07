@@ -58,6 +58,29 @@ export const extractSurfaces = ({
 }: SurfaceExtractionInput): SurfaceExtraction => {
   const props = createSurfaceProps(context.checker, index);
   const adapters = createSurfaceAdapters(context, index);
+  const readSwitchSpread: typeof props.readSpread = (frame, expression) => {
+    const known = props.readSpread(frame, expression);
+    if (!isNil(known)) return known;
+    const input = unwrapExpression(expression);
+    if (!ts.isConditionalExpression(input)) return undefined;
+    const enabled = unwrapExpression(input.whenTrue);
+    const disabled = unwrapExpression(input.whenFalse);
+    if (
+      !ts.isObjectLiteralExpression(enabled) ||
+      !ts.isObjectLiteralExpression(disabled) ||
+      enabled.properties.length !== 1 ||
+      disabled.properties.length !== 0
+    )
+      return undefined;
+    const field = enabled.properties[0];
+    // idsだけならonCheckedChangeや子要素の転送を上書きしない。
+    return !isNil(field) &&
+      ts.isPropertyAssignment(field) &&
+      ts.isIdentifier(field.name) &&
+      field.name.text === 'ids'
+      ? new Map([['ids', { kind: 'unknown', node: input }]])
+      : undefined;
+  };
   const readConditionalArkAlias = createConditionalArkAliasReader(
     context.checker,
     index,
@@ -486,14 +509,98 @@ export const extractSurfaces = ({
       (typeof name === 'string' && /^[a-z][a-zA-Z0-9-]*$/u.test(name)
         ? adapters.intrinsicTag(name)
         : undefined);
+    const isArkSwitchRoot =
+      tag?.id === 'package:@ark-ui/react/switch#Switch.Root';
     const supply = suppliedProps(
       opening,
       children,
       state.frame,
       index,
-      props.readSpread,
+      isArkSwitchRoot ? readSwitchSpread : props.readSpread,
     );
     if (!isNil(tag)) {
+      if (
+        tag.id.startsWith('package:@ark-ui/react/switch#Switch.') &&
+        (!isNil(supply.unknownSource) ||
+          suppliedValue(supply, 'asChild').kind !== 'absent' ||
+          suppliedValue(supply, 'as').kind !== 'absent' ||
+          suppliedValue(supply, 'dangerouslySetInnerHTML').kind !== 'absent')
+      ) {
+        diagnose(
+          state,
+          node,
+          'SURFACE_UNRESOLVED_COMPONENT',
+          'Switchの描画先または転送属性を確定できません。',
+        );
+        return;
+      }
+      if ('isFormController' in tag) {
+        // ControllerはuseControllerの値で、渡されたrenderを同期的に呼び出す。
+        const render = suppliedValue(supply, 'render');
+        const name = suppliedValue(supply, 'name');
+        const renderer =
+          render.kind === 'bound' ? render.expression : undefined;
+        const field =
+          !isNil(renderer) && ts.isArrowFunction(renderer)
+            ? renderer.parameters[0]?.name
+            : undefined;
+        if (
+          isNil(supply.unknownSource) &&
+          !supply.hasChildren &&
+          suppliedValue(supply, 'children').kind === 'absent' &&
+          suppliedValue(supply, 'as').kind === 'absent' &&
+          suppliedValue(supply, 'asChild').kind === 'absent' &&
+          suppliedValue(supply, 'ref').kind === 'absent' &&
+          ![...supply.attributes.keys()].some((name) =>
+            /^on[A-Z]/u.test(name),
+          ) &&
+          name.kind === 'bound' &&
+          ts.isStringLiteral(name.expression) &&
+          render.kind === 'bound' &&
+          ts.isJsxExpression(render.expression.parent) &&
+          ts.isJsxAttribute(render.expression.parent.parent) &&
+          render.expression.parent.parent.parent === opening.attributes &&
+          !isNil(renderer) &&
+          ts.isArrowFunction(renderer) &&
+          !renderer.modifiers?.length &&
+          renderer.parameters.length === 1 &&
+          isNil(renderer.parameters[0]?.initializer) &&
+          isNil(renderer.parameters[0]?.dotDotDotToken) &&
+          !isNil(field) &&
+          ts.isObjectBindingPattern(field) &&
+          field.elements.length === 1 &&
+          field.elements.some(
+            (element) =>
+              ts.isIdentifier(element.name) &&
+              (element.propertyName ?? element.name).getText() === 'field' &&
+              isNil(element.dotDotDotToken) &&
+              isNil(element.initializer),
+          ) &&
+          !ts.isBlock(renderer.body)
+        ) {
+          const body = unwrapExpression(renderer.body);
+          if (ts.isJsxElement(body) || ts.isJsxSelfClosingElement(body)) {
+            const slot = registerSite(
+              state,
+              opening,
+              tag.id,
+              { kind: 'mount' },
+              opening,
+              [...tagLocator(opening).slice(1), 'slot:render'],
+            );
+            const child = mount(state, slot, 'pass-prop');
+            inspect(body, child, active);
+            return;
+          }
+        }
+        diagnose(
+          state,
+          node,
+          'SURFACE_UNRESOLVED_COMPONENT',
+          'Controllerの描画コールバックを確定できません。',
+        );
+        return;
+      }
       const asChild = suppliedValue(supply, 'asChild');
       if (
         'isButton' in tag &&
