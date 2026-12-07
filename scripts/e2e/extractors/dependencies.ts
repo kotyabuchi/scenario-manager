@@ -3,6 +3,7 @@ import ts from 'typescript';
 import { createDiagnosticAnchors } from '../diagnosticAnchors';
 import { createDatabaseResolver } from './database';
 import { createDependencyProvenance } from './dependencyProvenance';
+import { createZodConstructionReader } from './zodConstruction';
 
 import type {
   InventoryDiagnostic,
@@ -54,6 +55,11 @@ export const extractDependencies = (
   const anchor = createDiagnosticAnchors(index);
   const provenance = createDependencyProvenance(context, index);
   const database = createDatabaseResolver(context, index, provenance);
+  const isZodConstruction = createZodConstructionReader(
+    context,
+    index,
+    provenance,
+  );
   const addEdge = (
     from: string,
     to: string,
@@ -218,6 +224,7 @@ export const extractDependencies = (
       }
     }
     if (database.isKnownQueryBuilder(call)) return;
+    if (ts.isCallExpression(call) && isZodConstruction(call)) return;
     if (provenance.externalImplementation(call.expression)) {
       const reference = ts.isPropertyAccessExpression(call.expression)
         ? call.expression.name
