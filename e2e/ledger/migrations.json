@@ -42,8 +42,8 @@
           "reference": "e2e/ledger/scenarios/schedule.json#schedule-save-error"
         },
         {
-          "deltaId": "1f32804988f31a12a074cefb0063959cb80b52ca9b6dd1c9f48adeddc63f2817",
-          "reason": "PCとモバイルで別々だったボタンが共通操作バーに移り、閲覧先も新しい詳細ページへ移った。同じ主催者・GM・別参加者の条件で、両画面幅の初回保存・再編集・DB保存値・詳細への再表示を確認する。",
+          "deltaId": "8633537cd57665c4032749416540d5e29e1de5210134f4f5214ca283c4a68a95",
+          "reason": "PCとモバイルで別々だったボタンが共通操作バーに移り、閲覧先も新しい詳細ページへ移った。同じ主催者・GM・別参加者の条件で、両画面幅の初回保存・再編集・DB保存値・詳細への再表示を確認する。 実行済みの同じケースで、おすすめの表示・終了と候補の追加の実画面の検査を追加する。",
           "reference": "e2e/ledger/scenarios/schedule.json#schedule-confirm-persist"
         },
         {
