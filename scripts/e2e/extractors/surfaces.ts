@@ -3,6 +3,7 @@ import ts from 'typescript';
 
 import { unwrapExpression } from './dependencyProvenance';
 import { createSurfaceAdapters, functionReturns } from './surfaceAdapters';
+import { createConditionalArkAliasReader } from './surfaceConditionalArk';
 import { jsxAttributeName, logicalRenderOperators } from './surfaceLocator';
 import {
   createSurfaceProps,
@@ -56,6 +57,10 @@ export const extractSurfaces = ({
 }: SurfaceExtractionInput): SurfaceExtraction => {
   const props = createSurfaceProps(context.checker, index);
   const adapters = createSurfaceAdapters(context, index);
+  const readConditionalArkAlias = createConditionalArkAliasReader(
+    context.checker,
+    index,
+  );
   const candidates = new Map<string, Candidate>();
   const component = (opening: Opening) => {
     if (ts.isJsxNamespacedName(opening.tagName)) return undefined;
@@ -345,12 +350,32 @@ export const extractSurfaces = ({
 
   const inspectElement = (
     node: ts.JsxElement | ts.JsxSelfClosingElement,
-    state: Visit,
+    parentState: Visit,
     active: ReadonlySet<ts.Expression>,
   ) => {
     const opening = ts.isJsxElement(node) ? node.openingElement : node;
     const children = ts.isJsxElement(node) ? node.children : [];
-    const declaredTag = adapters.tag(opening);
+    const knownTag = adapters.tag(opening);
+    const alias = isNil(knownTag)
+      ? readConditionalArkAlias(opening)
+      : undefined;
+    const branch = !isNil(alias)
+      ? renderLiteral(alias.condition, parentState.frame)
+      : undefined;
+    const aliasTag =
+      !isNil(alias) && typeof branch === 'boolean'
+        ? adapters.conditionalDialogTag(
+            branch ? alias.whenTrue : alias.whenFalse,
+          )
+        : undefined;
+    const state = !isNil(aliasTag)
+      ? mount(
+          parentState,
+          registerSite(parentState, opening, aliasTag.id, { kind: 'mount' }),
+          'render',
+        )
+      : parentState;
+    const declaredTag = knownTag ?? aliasTag;
     const name =
       isNil(declaredTag) && ts.isIdentifier(opening.tagName)
         ? renderLiteral(opening.tagName, state.frame)

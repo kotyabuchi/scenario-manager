@@ -64,6 +64,13 @@ const arkSlots = new Set([
   'Portal',
 ]);
 
+const conditionalDialogSlots = new Set([
+  'Dialog.CloseTrigger',
+  'Dialog.Description',
+  'Dialog.Title',
+  'Dialog.Trigger',
+]);
+
 const checkedQualifiers = new WeakMap<ts.Symbol, boolean>();
 const safeQualifier = (
   checker: ts.TypeChecker,
@@ -649,6 +656,18 @@ export const createSurfaceAdapters = (
           : intrinsicEvents;
     return { id: `intrinsic:${name}`, events, rendersChildren: true };
   };
+  const arkTag = (
+    imported: ReturnType<typeof importIdentity>,
+    slots: ReadonlySet<string> = arkSlots,
+  ) => {
+    if (imported?.packageName !== '@ark-ui/react' || !slots.has(imported.name))
+      return undefined;
+    return {
+      id: `package:${imported.moduleName}#${imported.name}`,
+      events: arkEvents.get(imported.name) ?? [],
+      rendersChildren: true,
+    };
+  };
   const tag = (opening: Opening) => {
     const name = opening.tagName;
     if (ts.isIdentifier(name) && /^[a-z]/u.test(name.text))
@@ -721,16 +740,7 @@ export const createSurfaceAdapters = (
         events: navigationEvents,
         rendersChildren: true,
       };
-    if (
-      imported?.packageName === '@ark-ui/react' &&
-      arkSlots.has(imported.name)
-    )
-      return {
-        id: `package:${imported.moduleName}#${imported.name}`,
-        events: arkEvents.get(imported.name) ?? [],
-        rendersChildren: true,
-      };
-    return undefined;
+    return arkTag(imported);
   };
   const portalChild = (call: ts.CallExpression) => {
     const imported = importIdentity(context, call.expression);
@@ -739,7 +749,17 @@ export const createSurfaceAdapters = (
       ? call.arguments[0]
       : undefined;
   };
-  return { tag, intrinsicTag, portalChild };
+  return {
+    tag,
+    intrinsicTag,
+    portalChild,
+    conditionalDialogTag: (expression: ts.Expression) => {
+      const member = unwrapExpression(expression);
+      if (!ts.isPropertyAccessExpression(member) || member.questionDotToken)
+        return undefined;
+      return arkTag(importIdentity(context, member), conditionalDialogSlots);
+    },
+  };
 };
 
 export { functionReturns };
