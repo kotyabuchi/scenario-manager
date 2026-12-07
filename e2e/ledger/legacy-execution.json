@@ -1620,12 +1620,60 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページタイトルが正しい\"],0]",
       "fingerprint": "a7d0b257f39f97a16684d5a47858c049bafd1fbb344d691c5f3ecef17a2dd4a9",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "認証済みでインポート画面を開き、同じ画面の刷新後のページ表題とURLを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/import.spec.ts",
+          "titlePath": [
+            "インポートページ - Tier 1: ページ構造・バリデーション",
+            "ページタイトルが正しい"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページタイトルが正しい\"],0]",
+          "profile": "app",
+          "fingerprint": "a7d0b257f39f97a16684d5a47858c049bafd1fbb344d691c5f3ecef17a2dd4a9",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-auth-scenario-import-title",
+        "variant": "page-title",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページヘッダーが表示される\"],0]",
       "fingerprint": "93f42c5895789700dc356a3f4f28c729f000ca97afbf3874941cdb8b6f24b245",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "認証済みの配布ページ読み込み画面で、案内領域にある現行のH1を確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/import.spec.ts",
+          "titlePath": [
+            "インポートページ - Tier 1: ページ構造・バリデーション",
+            "ページヘッダーが表示される"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページヘッダーが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "93f42c5895789700dc356a3f4f28c729f000ca97afbf3874941cdb8b6f24b245",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-auth-scenario-import-heading",
+        "variant": "page-heading",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"不正なURL形式の場合、ブラウザバリデーションが発火する\"],0]",
@@ -1640,7 +1688,31 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"対応サイト情報が表示される\"],0]",
       "fingerprint": "de17cb7a9c74eca1fc5b1192adc84bc81cc47184598249adcaca3779dbbbeba8",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "認証済みのインポート案内内に、BOOTHとTALTOが操作前から読み込めるサイトとして表示されることを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/import.spec.ts",
+          "titlePath": [
+            "インポートページ - Tier 1: ページ構造・バリデーション",
+            "対応サイト情報が表示される"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"対応サイト情報が表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "de17cb7a9c74eca1fc5b1192adc84bc81cc47184598249adcaca3779dbbbeba8",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-auth-scenario-import-supported-sites",
+        "variant": "supported-sites",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"手動入力リンクが表示される\"],0]",
@@ -4585,12 +4657,60 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページタイトルが正しい\"],0]",
       "fingerprint": "a7d0b257f39f97a16684d5a47858c049bafd1fbb344d691c5f3ecef17a2dd4a9",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "認証済みでインポート画面を開き、同じ画面の刷新後のページ表題とURLを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/import.spec.ts",
+          "titlePath": [
+            "インポートページ - Tier 1: ページ構造・バリデーション",
+            "ページタイトルが正しい"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページタイトルが正しい\"],0]",
+          "profile": "app",
+          "fingerprint": "a7d0b257f39f97a16684d5a47858c049bafd1fbb344d691c5f3ecef17a2dd4a9",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-auth-scenario-import-title",
+        "variant": "page-title",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページヘッダーが表示される\"],0]",
       "fingerprint": "93f42c5895789700dc356a3f4f28c729f000ca97afbf3874941cdb8b6f24b245",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "認証済みの配布ページ読み込み画面で、案内領域にある現行のH1を確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/import.spec.ts",
+          "titlePath": [
+            "インポートページ - Tier 1: ページ構造・バリデーション",
+            "ページヘッダーが表示される"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"ページヘッダーが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "93f42c5895789700dc356a3f4f28c729f000ca97afbf3874941cdb8b6f24b245",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-auth-scenario-import-heading",
+        "variant": "page-heading",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"不正なURL形式の場合、ブラウザバリデーションが発火する\"],0]",
@@ -4605,7 +4725,31 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"対応サイト情報が表示される\"],0]",
       "fingerprint": "de17cb7a9c74eca1fc5b1192adc84bc81cc47184598249adcaca3779dbbbeba8",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "認証済みのインポート案内内に、BOOTHとTALTOが操作前から読み込めるサイトとして表示されることを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/import.spec.ts",
+          "titlePath": [
+            "インポートページ - Tier 1: ページ構造・バリデーション",
+            "対応サイト情報が表示される"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"対応サイト情報が表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "de17cb7a9c74eca1fc5b1192adc84bc81cc47184598249adcaca3779dbbbeba8",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-auth-scenario-import-supported-sites",
+        "variant": "supported-sites",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"手動入力リンクが表示される\"],0]",

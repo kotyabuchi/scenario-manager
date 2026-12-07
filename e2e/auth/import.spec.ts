@@ -14,18 +14,50 @@ test.describe('インポートページ - Tier 1: ページ構造・バリデー
     await importPage.goto();
   });
 
-  test('ページタイトルが正しい', async ({ page }) => {
-    await expect(page).toHaveTitle(/配布ページから読み込む/);
-  });
+  test(
+    'ページタイトルが正しい',
+    {
+      tag: [
+        '@case:legacy-auth-scenario-import-title',
+        '@variant:page-title',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await expect(page).toHaveURL('/scenarios/import');
+      await expect(
+        page.getByRole('complementary', {
+          name: '取り込みの案内',
+          exact: true,
+        }),
+      ).toBeVisible();
+      await expect(page).toHaveTitle(/配布ページから読み込む/);
+    },
+  );
 
-  test('ページヘッダーが表示される', async ({ page }) => {
-    await expect(
-      page.getByRole('heading', {
-        level: 1,
-        name: '配布ページから読み込む',
-      }),
-    ).toBeVisible();
-  });
+  test(
+    'ページヘッダーが表示される',
+    {
+      tag: [
+        '@case:legacy-auth-scenario-import-heading',
+        '@variant:page-heading',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      const guide = page.getByRole('complementary', {
+        name: '取り込みの案内',
+        exact: true,
+      });
+      await expect(
+        guide.getByRole('heading', {
+          level: 1,
+          name: '配布ページから読み込む',
+          exact: true,
+        }),
+      ).toBeVisible();
+    },
+  );
 
   test('URL入力フィールドが表示される', async () => {
     await expect(importPage.urlInput).toBeVisible();
@@ -35,10 +67,23 @@ test.describe('インポートページ - Tier 1: ページ構造・バリデー
     await expect(importPage.submitButton).toBeVisible();
   });
 
-  test('対応サイト情報が表示される', async () => {
-    await expect(importPage.supportedSites).toContainText('BOOTH');
-    await expect(importPage.supportedSites).toContainText('TALTO');
-  });
+  test(
+    '対応サイト情報が表示される',
+    {
+      tag: [
+        '@case:legacy-auth-scenario-import-supported-sites',
+        '@variant:supported-sites',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      const sites = page
+        .getByRole('complementary', { name: '取り込みの案内', exact: true })
+        .getByRole('region', { name: '読み込めるサイト', exact: true });
+      await expect(sites.getByText('BOOTH', { exact: true })).toBeVisible();
+      await expect(sites.getByText('TALTO', { exact: true })).toBeVisible();
+    },
+  );
 
   test('手動入力リンクが表示される', async () => {
     await expect(importPage.manualInputLink).toBeVisible();
