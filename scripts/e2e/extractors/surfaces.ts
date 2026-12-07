@@ -36,6 +36,7 @@ type Visit = {
   frame: Frame;
   flow: readonly SurfaceFlowStep[];
   components: ReadonlySet<FunctionNode>;
+  inDrawer?: true;
 };
 
 const siteEndpoint = (site: SurfaceSite): SurfaceEndpoint => ({
@@ -175,6 +176,7 @@ export const extractSurfaces = ({
   const renderLiteral = (
     input: ts.Expression,
     frame: Frame,
+    readShorthand = false,
   ): boolean | number | string | undefined => {
     const seen = new Set<ts.Expression>();
     let expression: ts.Expression | undefined = input;
@@ -189,6 +191,13 @@ export const extractSurfaces = ({
       if (ts.isStringLiteralLike(node)) return node.text;
       if (ts.isNumericLiteral(node)) return Number(node.text);
       const value = props.readProp(origin, node);
+      if (
+        readShorthand &&
+        value?.kind === 'unknown' &&
+        ts.isJsxAttribute(value.node) &&
+        isNil(value.node.initializer)
+      )
+        return true;
       if (value?.kind === 'bound') {
         expression = value.expression;
         origin = value.frame;
@@ -226,6 +235,38 @@ export const extractSurfaces = ({
     };
   };
 
+  // 真のDrawerへ直ちにreturnする分岐に限り、呼び出し元の短縮属性を使う。
+  const returnsDrawer = (input: ts.Expression) => {
+    const statement = input.parent;
+    if (
+      !ts.isIdentifier(input) ||
+      !ts.isIfStatement(statement) ||
+      statement.expression !== input
+    )
+      return false;
+    const body = statement.thenStatement;
+    const result =
+      ts.isBlock(body) && body.statements.length === 1
+        ? body.statements[0]
+        : body;
+    if (
+      isNil(result) ||
+      !ts.isReturnStatement(result) ||
+      isNil(result.expression)
+    )
+      return false;
+    const jsx = unwrapExpression(result.expression);
+    const opening = ts.isJsxElement(jsx)
+      ? jsx.openingElement
+      : ts.isJsxSelfClosingElement(jsx)
+        ? jsx
+        : undefined;
+    const tag = opening && adapters.tag(opening);
+    return (
+      !isNil(tag) && 'drawerSlot' in tag && tag.drawerSlot === 'Drawer.Root'
+    );
+  };
+
   const renderCondition = (
     input: ts.Expression,
     frame: Frame,
@@ -257,7 +298,7 @@ export const extractSurfaces = ({
             : left !== right;
       }
     }
-    const literal = renderLiteral(condition, frame);
+    const literal = renderLiteral(condition, frame, returnsDrawer(input));
     return isNil(literal) ? undefined : Boolean(literal);
   };
 
@@ -483,22 +524,28 @@ export const extractSurfaces = ({
     const alias = isNil(knownTag)
       ? readConditionalArkAlias(opening)
       : undefined;
+    const drawerAlias = !isNil(alias)
+      ? adapters.conditionalArkTag(alias.whenTrue)
+      : undefined;
     const branch = !isNil(alias)
-      ? renderLiteral(alias.condition, parentState.frame)
+      ? renderLiteral(
+          alias.condition,
+          parentState.frame,
+          !isNil(drawerAlias) && 'drawerSlot' in drawerAlias,
+        )
       : undefined;
     const aliasTag =
       !isNil(alias) && typeof branch === 'boolean'
-        ? adapters.conditionalDialogTag(
-            branch ? alias.whenTrue : alias.whenFalse,
-          )
+        ? adapters.conditionalArkTag(branch ? alias.whenTrue : alias.whenFalse)
         : undefined;
-    const state = !isNil(aliasTag)
-      ? mount(
-          parentState,
-          registerSite(parentState, opening, aliasTag.id, { kind: 'mount' }),
-          'render',
-        )
-      : parentState;
+    let state =
+      !isNil(aliasTag) && !('drawerSlot' in aliasTag)
+        ? mount(
+            parentState,
+            registerSite(parentState, opening, aliasTag.id, { kind: 'mount' }),
+            'render',
+          )
+        : parentState;
     const declaredTag = knownTag ?? aliasTag;
     const name =
       isNil(declaredTag) && ts.isIdentifier(opening.tagName)
@@ -521,6 +568,31 @@ export const extractSurfaces = ({
       !isNil(target),
     );
     if (!isNil(tag)) {
+      if ('drawerSlot' in tag) {
+        const isRoot = tag.drawerSlot === 'Drawer.Root';
+        if (
+          (!isRoot && !state.inDrawer) ||
+          !isNil(supply.unknownSource) ||
+          ['as', 'asChild', 'dangerouslySetInnerHTML'].some(
+            (name) => suppliedValue(supply, name).kind !== 'absent',
+          )
+        ) {
+          diagnose(
+            state,
+            node,
+            'SURFACE_UNRESOLVED_COMPONENT',
+            'Drawerの描画先または転送属性を確定できません。',
+          );
+          return;
+        }
+        if (isRoot || tag.drawerSlot === 'Drawer.Content' || !isNil(aliasTag)) {
+          state = mount(
+            { ...state, inDrawer: true },
+            registerSite(state, opening, tag.id, { kind: 'mount' }),
+            'render',
+          );
+        }
+      }
       if (
         tag.id.startsWith('package:@ark-ui/react/switch#Switch.') &&
         (!isNil(supply.unknownSource) ||
@@ -678,7 +750,8 @@ export const extractSurfaces = ({
         if (value.kind === 'absent') continue;
         // Dialogへ転送していても、供給されない終了コールバックはイベントを登録しない。
         if (
-          tag.id === 'package:@ark-ui/react/dialog#Dialog.Root' &&
+          (tag.id === 'package:@ark-ui/react/dialog#Dialog.Root' ||
+            ('drawerSlot' in tag && tag.drawerSlot === 'Drawer.Root')) &&
           name === 'onExitComplete' &&
           isNil(supply.unknownSource) &&
           value.kind === 'bound' &&

@@ -330,7 +330,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:593b2f189ff6c4d7f47c7246e48c746e9d6108c7dfee2fe1e29307f5d32f883f",
+    "target": "surface:9ab81bc772571795f32b211848353613c84d4227528d6e76fdc30d99631cf254",
     "classification": "support",
     "requirements": [
       {
@@ -356,6 +356,45 @@
             "project": "mobile-chrome-auth",
             "runtime": "next-production",
             "variant": "cancelled",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:f5896495dc9b2ae8dad101faed50e7440f75e2460d1a18fc387a7175df5daf2e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "作成者による取消確認の引き出しで「戻る」を押すと、確認画面が閉じる。",
+        "basis": ["e2e/auth/session-flow.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "default",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "default",
             "actorBindings": [
               {
                 "role": "operator",

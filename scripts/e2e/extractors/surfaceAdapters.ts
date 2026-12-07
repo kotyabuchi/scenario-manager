@@ -72,6 +72,14 @@ const arkSlots = new Set([
   'Switch.Thumb',
 ]);
 
+const drawerSlotFiles = new Map([
+  ['Drawer.Root', 'drawer-root'],
+  ['Drawer.Backdrop', 'drawer-backdrop'],
+  ['Drawer.Positioner', 'drawer-positioner'],
+  ['Drawer.Content', 'drawer-content'],
+  ['Drawer.Title', 'drawer-title'],
+]);
+
 const conditionalDialogSlots = new Set([
   'Dialog.CloseTrigger',
   'Dialog.Description',
@@ -687,6 +695,47 @@ export const createSurfaceAdapters = (
       rendersChildren: imported.name !== 'Switch.HiddenInput',
     };
   };
+  // 固定のArk Drawer実装で描画とpresenceの由来を確認できた部位だけを追う。
+  const drawerTag = (
+    member: ts.Expression,
+    imported: ReturnType<typeof importIdentity>,
+  ) => {
+    if (
+      imported?.moduleName !== '@ark-ui/react/drawer' ||
+      !ts.isPropertyAccessExpression(member) ||
+      member.questionDotToken
+    )
+      return undefined;
+    const file = drawerSlotFiles.get(imported.name);
+    if (isNil(file)) return undefined;
+    const checker = context.checker;
+    const symbol = checker.getSymbolAtLocation(member.name);
+    const resolved =
+      !isNil(symbol) && symbol.flags & ts.SymbolFlags.Alias
+        ? checker.getAliasedSymbol(symbol)
+        : symbol;
+    const declaration = resolved?.valueDeclaration;
+    if (
+      isNil(declaration) ||
+      !ts.isVariableDeclaration(declaration) ||
+      !ts.isIdentifier(declaration.name) ||
+      declaration.name.text !== imported.name.replace('.', '')
+    )
+      return undefined;
+    const path = normalizePath(declaration.getSourceFile().fileName);
+    const stem = `/node_modules/@ark-ui/react/dist/components/drawer/${file}`;
+    if (!(path.endsWith(`${stem}.d.ts`) || path.endsWith(`${stem}.d.cts`)))
+      return undefined;
+    return {
+      id: `package:@ark-ui/react/drawer#${imported.name}`,
+      events:
+        imported.name === 'Drawer.Root'
+          ? [{ name: 'onOpenChange', event: 'open-change' } satisfies EventProp]
+          : [],
+      rendersChildren: true,
+      drawerSlot: imported.name,
+    };
+  };
   const tag = (opening: Opening) => {
     const name = opening.tagName;
     if (ts.isIdentifier(name) && /^[a-z]/u.test(name.text))
@@ -772,7 +821,7 @@ export const createSurfaceAdapters = (
         events: navigationEvents,
         rendersChildren: true,
       };
-    return arkTag(imported);
+    return drawerTag(name, imported) ?? arkTag(imported);
   };
   const portalChild = (call: ts.CallExpression) => {
     const imported = importIdentity(context, call.expression);
@@ -785,11 +834,15 @@ export const createSurfaceAdapters = (
     tag,
     intrinsicTag,
     portalChild,
-    conditionalDialogTag: (expression: ts.Expression) => {
+    conditionalArkTag: (expression: ts.Expression) => {
       const member = unwrapExpression(expression);
       if (!ts.isPropertyAccessExpression(member) || member.questionDotToken)
         return undefined;
-      return arkTag(importIdentity(context, member), conditionalDialogSlots);
+      const imported = importIdentity(context, member);
+      const drawer = drawerTag(member, imported);
+      return drawer?.drawerSlot === 'Drawer.Title'
+        ? drawer
+        : arkTag(imported, conditionalDialogSlots);
     },
   };
 };
