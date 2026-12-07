@@ -1,5 +1,6 @@
 import ts from 'typescript';
 
+import { createDatabaseParameters } from './databaseParameters';
 import { returnExpressions, unwrapExpression } from './dependencyProvenance';
 
 import type { SourceContext } from '../source';
@@ -8,6 +9,26 @@ import type { DependencyProvenance } from './dependencyProvenance';
 
 type Call = ts.CallExpression | ts.NewExpression;
 type Bindings = Map<ts.Symbol, ts.Expression>;
+const queryMethods = new Set([
+  'select',
+  'eq',
+  'neq',
+  'in',
+  'is',
+  'not',
+  'or',
+  'filter',
+  'order',
+  'range',
+  'limit',
+  'single',
+  'maybeSingle',
+]);
+const builderClasses = new Set([
+  'PostgrestQueryBuilder',
+  'PostgrestFilterBuilder',
+  'PostgrestTransformBuilder',
+]);
 const literal = (node: ts.Node | undefined) =>
   node && ts.isStringLiteralLike(node) ? node.text : undefined;
 const sdkFile = (node: ts.Node, includeSsr = false) => {
@@ -195,13 +216,104 @@ export const createDatabaseResolver = (
     }
     return false;
   };
-  return (call: Call) => {
+  const namedMethod = (call: Call) => {
+    const expression = call.expression;
+    if (
+      !ts.isPropertyAccessExpression(expression) ||
+      expression.questionDotToken ||
+      !ts.isIdentifier(expression.name) ||
+      (ts.isCallExpression(call) && call.questionDotToken)
+    )
+      return undefined;
+    const declaration = context.checker.getResolvedSignature(call)?.declaration;
+    const declarations = provenance.declarations(expression.name);
+    return { expression, declaration, declarations };
+  };
+  const injectedClient = createDatabaseParameters(context, index, (call) => {
+    const access = namedMethod(call);
+    return Boolean(
+      access?.declaration &&
+        method(call) &&
+        access.declarations.length > 0 &&
+        access.declarations.every(
+          (origin) => sdkFile(origin) && memberName(origin),
+        ),
+    );
+  });
+  const dbCalls = new WeakMap<
+    Call,
+    {
+      kind: 'table' | 'rpc';
+      hasKnownClient: boolean;
+      hasPublicSchema: boolean;
+    }
+  >();
+  const resolve = (call: Call) => {
+    const cached = dbCalls.get(call);
+    if (cached) return cached;
     const kind = method(call);
     if (!kind) return undefined;
-    return {
+    const access = namedMethod(call);
+    const hasProvenArgument =
+      access !== undefined &&
+      access.declarations.length > 0 &&
+      access.declarations.every(
+        (origin) => sdkFile(origin) && memberName(origin),
+      ) &&
+      injectedClient(
+        access.expression.expression,
+        (factory) =>
+          provenance.externalImplementation(factory) && publicSchema(factory),
+      );
+    const result = {
       kind,
-      hasKnownClient: provenance.externalImplementation(call.expression),
-      hasPublicSchema: publicSchema(call.expression),
+      hasKnownClient:
+        hasProvenArgument || provenance.externalImplementation(call.expression),
+      hasPublicSchema: hasProvenArgument || publicSchema(call.expression),
     };
+    dbCalls.set(call, result);
+    return result;
   };
+  const chains = new WeakMap<Call, boolean>();
+  const isKnownQueryBuilder = (call: Call): boolean => {
+    const cached = chains.get(call);
+    if (cached !== undefined) return cached;
+    const access = namedMethod(call);
+    if (
+      !access ||
+      !ts.isIdentifier(access.expression.name) ||
+      !queryMethods.has(access.expression.name.text) ||
+      !access.declaration ||
+      access.declarations.length === 0
+    )
+      return false;
+    const all = [access.declaration, ...access.declarations];
+    const genuine = all.every(
+      (item) =>
+        /\/node_modules\/@supabase\/postgrest-js\//u.test(
+          item.getSourceFile().fileName.replaceAll('\\', '/'),
+        ) &&
+        ts.isMethodDeclaration(item) &&
+        ts.isClassDeclaration(item.parent) &&
+        item.parent.name !== undefined &&
+        builderClasses.has(item.parent.name.text),
+    );
+    const receiver = unwrapExpression(access.expression.expression);
+    const known =
+      genuine &&
+      ts.isCallExpression(receiver) &&
+      !receiver.questionDotToken &&
+      (isKnownQueryBuilder(receiver) ||
+        (() => {
+          const db = resolve(receiver);
+          return (
+            db?.hasKnownClient === true &&
+            db.hasPublicSchema &&
+            literal(receiver.arguments[0]) !== undefined
+          );
+        })());
+    chains.set(call, known);
+    return known;
+  };
+  return { resolve, isKnownQueryBuilder };
 };

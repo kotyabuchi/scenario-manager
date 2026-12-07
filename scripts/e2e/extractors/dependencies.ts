@@ -166,7 +166,7 @@ export const extractDependencies = (
       addEdge(owner(call), target.id, 'calls', call);
       return;
     }
-    const connection = database(call);
+    const connection = database.resolve(call);
     if (connection) {
       const { kind } = connection;
       if (!connection.hasKnownClient) {
@@ -217,6 +217,7 @@ export const extractDependencies = (
         return;
       }
     }
+    if (database.isKnownQueryBuilder(call)) return;
     if (provenance.externalImplementation(call.expression)) {
       const reference = ts.isPropertyAccessExpression(call.expression)
         ? call.expression.name
