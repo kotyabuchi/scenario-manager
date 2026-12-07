@@ -2142,7 +2142,7 @@
         }
       },
       "replacement": {
-        "caseId": "legacy-session-current-phase",
+        "caseId": "legacy-session-cancel-confirmation",
         "variant": "cancelled",
         "binding": "main"
       }
@@ -2177,7 +2177,7 @@
         }
       },
       "replacement": {
-        "caseId": "legacy-session-current-phase",
+        "caseId": "legacy-session-close-recruiting",
         "variant": "preparation",
         "binding": "main",
         "targetKey": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締め切るとPREPARATIONフェーズに遷移する\"],0]"
@@ -4655,7 +4655,7 @@
         }
       },
       "replacement": {
-        "caseId": "legacy-session-current-phase",
+        "caseId": "legacy-session-cancel-confirmation",
         "variant": "cancelled",
         "binding": "main"
       }
@@ -4690,7 +4690,7 @@
         }
       },
       "replacement": {
-        "caseId": "legacy-session-current-phase",
+        "caseId": "legacy-session-close-recruiting",
         "variant": "preparation",
         "binding": "main",
         "targetKey": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締め切るとPREPARATIONフェーズに遷移する\"],0]"

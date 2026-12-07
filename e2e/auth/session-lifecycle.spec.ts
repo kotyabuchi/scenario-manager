@@ -148,7 +148,7 @@ test.describe('セッションライフサイクル', () => {
       '募集を締め切るとPREPARATIONフェーズに遷移する',
       {
         tag: [
-          '@case:legacy-session-current-phase',
+          '@case:legacy-session-close-recruiting',
           '@variant:preparation',
           '@binding:main',
         ],
@@ -259,7 +259,7 @@ test.describe('セッションライフサイクル', () => {
       'セッションをキャンセルできる',
       {
         tag: [
-          '@case:legacy-session-current-phase',
+          '@case:legacy-session-cancel-confirmation',
           '@variant:cancelled',
           '@binding:main',
         ],
