@@ -180,7 +180,9 @@ for (const viewport of [
     `全画面2ペイン ${viewport.width}pxで詳細内の目次が動く`,
     {
       tag: [
-        '@case:storybook-session-list-detail-toc',
+        viewport.width === 390
+          ? '@case:storybook-session-list-detail-toc-mobile'
+          : '@case:storybook-session-list-detail-toc',
         `@variant:detail-toc-${viewport.width}`,
         '@binding:main',
       ],
@@ -212,11 +214,24 @@ for (const viewport of [
       const detailTop = await detailViewport.evaluate(
         (element) => element.scrollTop,
       );
+      if (viewport.width === 390) await expect(tocButton).toBeVisible();
       const useDrawer = await tocButton.isVisible();
       if (useDrawer) await tocButton.click();
       const toc = useDrawer
         ? page.getByRole('dialog', { name: '目次' })
         : tocNavigation;
+      if (viewport.width === 390) {
+        await test.step('目次を明示的に閉じるとボタンにフォーカスが戻り、開き直せる', async () => {
+          await expect(toc).toBeVisible();
+          await toc
+            .getByRole('button', { name: '目次を閉じる', exact: true })
+            .click();
+          await expect(toc).toBeHidden();
+          await expect(tocButton).toBeFocused();
+          await tocButton.click();
+          await expect(toc).toBeVisible();
+        });
+      }
       const timeline = toc.getByRole('link', { name: 'タイムライン' });
       await expect(timeline).toBeVisible();
       await timeline.click();
