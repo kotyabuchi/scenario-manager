@@ -74,7 +74,7 @@ export const profile_systems = css({
   gap: '1.5',
   px: '1',
   color: 'text.body',
-  fontSize: 'sm',
+  fontSize: 'xs-plus',
 });
 
 export const profile_systemList = css({

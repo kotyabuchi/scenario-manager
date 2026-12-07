@@ -84,7 +84,7 @@ export const UserProfilePanel = ({
             <ul className={styles.profile_systemList}>
               {frequentSystems.map(({ name }, index) => (
                 <li key={name}>
-                  <Pill tone={systemTones[index] ?? 'gray'} size="sm">
+                  <Pill tone={systemTones[index] ?? 'gray'} size="xs">
                     {name}
                   </Pill>
                 </li>

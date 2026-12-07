@@ -176,6 +176,7 @@ export const ownUserViewModel: UserViewModel = {
       creatorName: shiori.nickname,
       sessionPhase: 'PREPARATION',
       isBeginnerFriendly: true,
+      isKeeperUndecided: true,
       participantCount: 1,
       maxPlayer: 2,
       remainingSeatCount: 1,

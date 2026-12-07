@@ -68,7 +68,7 @@ export const form = css({
 export const form_sections = css({
   display: 'grid',
   gap: '5',
-  maxW: 'contentWidth.standard',
+  maxW: 'contentWidth.wide',
   mx: 'auto',
   lg: { py: '3' },
 });

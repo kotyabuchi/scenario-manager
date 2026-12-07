@@ -290,6 +290,8 @@ export const semanticTokens = {
     contentWidth: {
       form: { value: '720px' },
       standard: { value: '800px' },
+      // 入力欄を2列に並べる設定のフォームなど、本文の幅を広めに取る画面
+      wide: { value: '860px' },
     },
     dialogWidth: {
       sm: { value: '27.5rem' },
