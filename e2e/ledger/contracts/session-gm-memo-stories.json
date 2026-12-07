@@ -48,5 +48,48 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:04ba58ff8d25bb847d6a42be36f77191cf105247354e04efc8301a98285d1803",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "主催者のセッション詳細Storyでは、GMメモの編集フォームにある「保存」ボタンを押せる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-gm-memo.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-edit-cancel-1920",
+            "actorBindings": []
+          }
+        ]
+      },
+      {
+        "aspect": "error-feedback",
+        "layers": ["storybook"],
+        "expectation": "主催者のセッション詳細Storyで、通常のキー入力でGMメモを2001文字にして「保存」を押すと、フォームに「メモは2000文字以内で入力してください」というクライアント側の入力エラーが表示される。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-gm-memo.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-edit-cancel-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]
