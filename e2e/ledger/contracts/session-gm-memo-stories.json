@@ -1,0 +1,52 @@
+[
+  {
+    "target": "surface:4c57ea29ccfbbb84cbff04942588143255c7a91cf4be4dc41eb522ed09cb1661",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "主催者のセッション詳細Storyで「GMメモを編集」を押すと、表示していたメモが編集欄に入る。下書きを入力すると文字数が更新される。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-gm-memo.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-edit-cancel-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:41ad319a5226b65cec8a5b6a379bbbee706dc41837c004d2ac0de941908fe41c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "主催者のセッション詳細Storyで、下書きを入力した編集フォームを「キャンセル」で閉じると元のメモが表示される。開き直すと元のメモが編集欄に入る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-gm-memo.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-edit-cancel-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]
