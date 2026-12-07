@@ -90,6 +90,11 @@
           "deltaId": "dd8eadebea147e74c81a32766d973852b8ee19aea3761c4c446e613cdfccaffb",
           "reason": "既存Storybookの画面幅・表示検査を保持し、公開ゲストが一覧から詳細へ進んで、タイトル、基本情報、人数と時間、各セクションの実表示をPC・モバイルで照合する。",
           "reference": "e2e/ledger/contracts/scenarios.json#ScenarioDetailPanel"
+        },
+        {
+          "deltaId": "dce9575c120f42206087b23bc338b8e9c2f55400d6b08831897b4501c0a817c8",
+          "reason": "認証済みの作成画面から実ブラウザーで詳細へ遷移してタイトルを照合する既存要件を保持し、Storybookのモックで1920pxと390pxの見出し表示を追加検証する。",
+          "reference": "e2e/ledger/scenarios/responsive-page-stories.json#storybook-session-detail-shell"
         }
       ],
       "legacy": [
