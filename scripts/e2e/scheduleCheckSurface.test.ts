@@ -67,6 +67,11 @@ export async function applyToSessionAction() {}
 export async function cancelApplicationAction() {}`,
   );
 
+  fixture.write(
+    'src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx',
+    'export function VoteButton() { return <button>投票</button> }',
+  );
+
   // 抽出器・surface投影・台帳validatorはmockせず、小さい実Gitから導出する。
   const inventory = buildInventory(
     loadSource(fixture.root),
@@ -81,7 +86,10 @@ export async function cancelApplicationAction() {}`,
   const application = value.ledger.scenarios
     .flatMap(({ cases }) => cases)
     .find(({ caseId }) => caseId === 'session-application-round-trip');
-  if (!confirm || !application)
+  const vote = value.ledger.scenarios
+    .flatMap(({ cases }) => cases)
+    .find(({ caseId }) => caseId === 'feedback-vote-round-trip');
+  if (!confirm || !application || !vote)
     throw new Error('日程fixtureのcaseがありません');
   confirm.checks = surfaces.map(({ id }) => ({
     target: id,
@@ -102,7 +110,11 @@ export async function cancelApplicationAction() {}`,
     id,
     actors: ['creator-only', 'keeper-only', 'applicant', 'confirmed-player'],
   }));
-  value.ledger.contracts = [confirm, application].flatMap((item) =>
+  value.ledger.fixtures.push({
+    id: 'feedback-vote',
+    actors: ['creator-only', 'outsider'],
+  });
+  value.ledger.contracts = [confirm, application, vote].flatMap((item) =>
     item.checks.map(({ target, aspect }) => ({
       target,
       classification: aspect === 'render' ? 'support' : 'write',
@@ -128,7 +140,7 @@ export async function cancelApplicationAction() {}`,
     'exceptions.json': ledger.exceptions,
   }))
     fixture.write(`e2e/ledger/${name}`, JSON.stringify(contents));
-  expect((await loadLedger(fixture.root)).contracts).toHaveLength(4);
+  expect((await loadLedger(fixture.root)).contracts).toHaveLength(5);
   const bindings = bindDiscovery(ledger, [value.discovery]);
   expect(bindings.issues).toEqual([]);
   expect(
@@ -170,7 +182,7 @@ export async function cancelApplicationAction() {}`,
       ({ code }) => code === 'SURFACE_UNRESOLVED_STORY_RENDER',
     ),
   ).toEqual([]);
-  expect(expected).toHaveLength(6);
+  expect(expected).toHaveLength(8);
   expect(expected.map(({ test }) => test.testId).sort()).toEqual(
     value.discovery.tests.map(({ testId }) => testId).sort(),
   );

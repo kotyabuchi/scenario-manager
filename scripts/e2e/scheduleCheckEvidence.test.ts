@@ -18,13 +18,13 @@ const attachment = (name: string, value: unknown) => ({
 const codes = (input: Parameters<typeof validateScheduleCheckEvidence>[0]) =>
   validateScheduleCheckEvidence(input).issues.map(({ code }) => code);
 
-describe('日程と参加申請のbrowser実行証跡', () => {
-  it('official JSONのproject統合specと@なしtagを6条件へ対応させる', () => {
+describe('日程・参加申請・投票のbrowser実行証跡', () => {
+  it('official JSONのproject統合specと@なしtagを8条件へ対応させる', () => {
     const { input } = fixture();
     const before = structuredClone(input);
     expect(validateScheduleCheckEvidence(input)).toEqual({
       issues: [],
-      counts: { expected: 6, tests: 6, passed: 6, journals: 6 },
+      counts: { expected: 8, tests: 8, passed: 8, journals: 8 },
     });
     expect(input).toEqual(before);
   });
@@ -286,7 +286,7 @@ describe('日程の必要登録集合', () => {
       });
     }
     const expected = createScheduleExpectations(ledger, discovery);
-    expect(expected).toHaveLength(8);
+    expect(expected).toHaveLength(10);
     expect(
       expected
         .filter(({ caseId }) => caseId === 'schedule-confirm-invalid-input')
@@ -310,6 +310,33 @@ describe('日程の必要登録集合', () => {
     expect(() => createScheduleExpectations(ledger, discovery)).toThrow();
   });
 
+  it('申請では2つの永続化を保ったまま画面操作のrenderを追加できる', () => {
+    const { ledger, discovery } = fixture();
+    const item = at(at(ledger.scenarios, 1).cases, 0);
+    const check = {
+      target:
+        'surface:c874aebdc9ba82dbf38dac7811c644c4f07afcbb15affb8ad54373065714ef82',
+      aspect: 'render' as const,
+      layer: 'browser' as const,
+    };
+    item.checks.push(check);
+    expect(createScheduleExpectations(ledger, discovery)).toHaveLength(8);
+
+    item.checks.push(check);
+    expect(() => createScheduleExpectations(ledger, discovery)).toThrow();
+    item.checks.pop();
+    item.checks.pop();
+    item.checks.push({ ...check, target: `surface:${'1'.repeat(64)}` });
+    expect(() => createScheduleExpectations(ledger, discovery)).toThrow();
+    item.checks.pop();
+    item.checks.push({ ...check, layer: 'storybook' });
+    expect(() => createScheduleExpectations(ledger, discovery)).toThrow();
+    item.checks.pop();
+    item.checks.push(check);
+    at(item.checks, 0).aspect = 'render';
+    expect(() => createScheduleExpectations(ledger, discovery)).toThrow();
+  });
+
   it.each([
     'case',
     'project',
@@ -323,10 +350,10 @@ describe('日程の必要登録集合', () => {
     const item = at(application.cases, 0);
     if (fault === 'case') {
       application.cases.pop();
-      discovery.tests.splice(4);
+      discovery.tests.splice(4, 2);
     } else if (fault === 'project') {
       item.executions.pop();
-      discovery.tests.pop();
+      discovery.tests.splice(5, 1);
     } else if (fault === 'fixture') {
       item.fixture = 'schedule';
     } else if (fault === 'observer') {
@@ -337,5 +364,95 @@ describe('日程の必要登録集合', () => {
       at(discovery.tests, 4).annotations.push({ type: 'skip' });
     }
     expect(() => createScheduleExpectations(ledger, discovery)).toThrow();
+  });
+});
+
+describe('フィードバック投票のisolated実行証跡', () => {
+  it('日程・申請に加えて独立したフィードバック2件を受け付ける', () => {
+    const { input } = fixture();
+    expect(validateScheduleCheckEvidence(input)).toEqual({
+      issues: [],
+      counts: { expected: 8, tests: 8, passed: 8, journals: 8 },
+    });
+  });
+
+  it('投票を投稿者の所有行へ取り違えた証跡を拒否する', () => {
+    const { input } = fixture();
+    const journal = at(input.journals, 7);
+    const post = journal.resources.find(
+      (entry) => entry.resource.kind === 'feedbacks',
+    );
+    const vote = journal.resources.find(
+      (entry) => entry.resource.kind === 'feedback_votes',
+    );
+    if (
+      post?.resource.kind !== 'feedbacks' ||
+      vote?.resource.kind !== 'feedback_votes'
+    )
+      throw new Error('作者と投票者のfixtureがありません。');
+    vote.resource.userId = post.resource.userId;
+    expect(codes(input)).toContain('FEEDBACK_VOTE_RESOURCES_MISMATCH');
+  });
+
+  it('片方の端末を除いた新しい登録を拒否する', () => {
+    const { ledger, discovery } = fixture();
+    const item = ledger.scenarios
+      .flatMap(({ cases }) => cases)
+      .find(({ caseId }) => caseId === 'feedback-vote-round-trip');
+    item?.executions.pop();
+    discovery.tests = discovery.tests.filter(
+      ({ file, project }) =>
+        file !== 'e2e/isolated/feedback-vote.spec.ts' ||
+        project !== 'mobile-chrome',
+    );
+    expect(() => createScheduleExpectations(ledger, discovery)).toThrow();
+  });
+  it.each([
+    'unrelated-render',
+    'persist',
+    'authorization',
+    'duplicate',
+    'wrong-layer',
+  ] as const)('投票の表示契約以外の %s を拒否する', (fault) => {
+    const { ledger, discovery } = fixture();
+    const item = at(at(ledger.scenarios, 2).cases, 0);
+    const check = at(item.checks, 0);
+    switch (fault) {
+      case 'unrelated-render':
+        item.checks.push({
+          ...check,
+          target: 'function:src/app/Other.tsx#Other',
+        });
+        break;
+      case 'persist':
+      case 'authorization':
+        item.checks.push({ ...check, aspect: fault });
+        break;
+      case 'duplicate':
+        item.checks.push({ ...check });
+        break;
+      case 'wrong-layer':
+        item.checks.push({ ...check, layer: 'storybook' });
+        break;
+    }
+    expect(() => createScheduleExpectations(ledger, discovery)).toThrow(
+      /投票の両端末の登録または表示/,
+    );
+  });
+
+  it.each([
+    'planned',
+    'removed',
+  ] as const)('投票のcaseが %s でも両プロジェクトが必須', (status) => {
+    const { ledger, discovery } = fixture();
+    const scenario = at(ledger.scenarios, 2);
+    if (status === 'planned') at(scenario.cases, 0).status = 'planned';
+    else ledger.scenarios.splice(2, 1);
+    discovery.tests = discovery.tests.filter(
+      ({ file }) => file !== 'e2e/isolated/feedback-vote.spec.ts',
+    );
+    expect(() => createScheduleExpectations(ledger, discovery)).toThrow(
+      /投票の必要2条件/,
+    );
   });
 });

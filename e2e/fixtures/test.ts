@@ -4,8 +4,13 @@ import { isNil } from 'ramda';
 import { readEnvironmentCredentials } from '../../scripts/e2e/environmentCredentials';
 import { DESKTOP_DEVICE, MOBILE_DEVICE } from '../devices';
 import { ISOLATED_BASE_URL } from '../isolatedRuntime';
-import { createApplicationActors, createCaseActors } from './actors';
+import {
+  createApplicationActors,
+  createCaseActors,
+  createFeedbackVoteActors,
+} from './actors';
 import { closeActorContexts } from './closeActorContexts';
+import { createFeedbackVoteFixture } from './feedbackVote';
 import { cleanupFixture } from './fixtureCleanup';
 import { createFixtureJournal } from './fixtureManifest';
 import { createSessionApplicationFixture } from './sessionApplication';
@@ -148,6 +153,24 @@ export const applicationTest = withActors(createApplicationActors).extend<{
   ) => {
     await use(
       await createSessionApplicationFixture(
+        fixtureConnection,
+        fixtureJournal,
+        actors,
+      ),
+    );
+  },
+});
+
+/** 他のケースと共有しない投稿・投票者を既存の隔離runnerに渡す。 */
+export const feedbackVoteTest = withActors(createFeedbackVoteActors).extend<{
+  feedbackVoteFixture: Awaited<ReturnType<typeof createFeedbackVoteFixture>>;
+}>({
+  feedbackVoteFixture: async (
+    { fixtureConnection, fixtureJournal, actors },
+    use,
+  ) => {
+    await use(
+      await createFeedbackVoteFixture(
         fixtureConnection,
         fixtureJournal,
         actors,
