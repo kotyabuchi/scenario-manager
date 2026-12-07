@@ -3,6 +3,7 @@ import ts from 'typescript';
 import { createDiagnosticAnchors } from '../diagnosticAnchors';
 import { createDatabaseResolver } from './database';
 import { createDependencyProvenance } from './dependencyProvenance';
+import { createReactMemoCallbacks } from './reactMemoCallbacks';
 import { createZodConstructionReader } from './zodConstruction';
 
 import type {
@@ -12,6 +13,7 @@ import type {
 } from '../inventorySchema';
 import type { SourceContext } from '../source';
 import type { SourceIndex } from '../sourceIndex';
+import type { MemoCallback } from './reactMemoCallbacks';
 
 type DependencyExtraction = {
   nodes: InventoryNode[];
@@ -60,6 +62,9 @@ export const extractDependencies = (
     index,
     provenance,
   );
+  const memoCallbacks = createReactMemoCallbacks(context, index);
+  const invokedMemos = new Map<string, MemoCallback>();
+  const edgesInMemo = new Map<string, InventoryEdge[]>();
   const addEdge = (
     from: string,
     to: string,
@@ -68,6 +73,12 @@ export const extractDependencies = (
   ) => {
     const edge = { from, to, kind, source: index.location(node) };
     edges.set(JSON.stringify(edge), edge);
+    if (!ts.isCallExpression(node) && !ts.isNewExpression(node)) return;
+    const memo = memoCallbacks.owner(node);
+    if (!memo) return;
+    const ownEdges = edgesInMemo.get(memo.id) ?? [];
+    ownEdges.push({ ...edge, from: memo.id });
+    edgesInMemo.set(memo.id, ownEdges);
   };
   const moduleId = (node: ts.Node) => {
     const generated = provenance.generatedPath(node);
@@ -165,6 +176,14 @@ export const extractDependencies = (
           '動的importの参照先を確定できません。',
         );
       }
+      return;
+    }
+    const memo = ts.isCallExpression(call)
+      ? memoCallbacks.target(call)
+      : undefined;
+    if (memo) {
+      invokedMemos.set(memo.id, memo);
+      addEdge(owner(call), memo.id, 'calls', call);
       return;
     }
     const target = index.resolveFunction(call.expression);
@@ -296,6 +315,20 @@ export const extractDependencies = (
       ts.forEachChild(node, visit);
     };
     visit(file.sourceFile);
+  }
+  for (const memo of invokedMemos.values()) {
+    nodes.set(memo.id, {
+      id: memo.id,
+      kind: 'function',
+      symbol: memo.name,
+      source: index.location(memo.body),
+      slots: [],
+    });
+    addEdge(moduleId(memo.body), memo.id, 'contains', memo.body);
+    addEdge(memo.ownerId, memo.id, 'contains', memo.body);
+    // 既存の所属からの依存を保持しつつ、実際に呼ばれたコールバックにも結ぶ。
+    for (const edge of edgesInMemo.get(memo.id) ?? [])
+      edges.set(JSON.stringify(edge), edge);
   }
   return {
     nodes: [...nodes.values()].sort((a, b) => compare(a.id, b.id)),
