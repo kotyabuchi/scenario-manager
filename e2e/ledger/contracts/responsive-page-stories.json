@@ -324,10 +324,11 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "募集一覧のStoryでは、1920px・390pxとも「募集」のh1を26px・weight 600で表示する。",
+        "expectation": "募集一覧のStoryでは、1920px・390pxとも「募集」のh1を26px・weight 600で表示する。 合成データを用いる一覧Storyでは、1920px・390pxとも先頭のカード2件を同じ列に並べる。存在しないキーワードでは0件、条件の解除後は4件となる。確認中に `/api/sessions/` を含むリクエストは発生せず、横幅は表示幅を1pxより多く超えない。",
         "basis": [
           ".storybook/tests/pages.spec.ts",
-          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx"
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-detail.spec.ts"
         ],
         "executions": [
           {
@@ -343,6 +344,20 @@
             "runtime": "storybook",
             "variant": "recruitment-list-390",
             "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-390",
+            "actorBindings": []
           }
         ]
       }
@@ -356,10 +371,11 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "募集詳細のStoryでは、1920px・390pxともモックのセッション名のh1を32px・weight 700で表示する。",
+        "expectation": "募集詳細のStoryでは、1920px・390pxともモックのセッション名のh1を32px・weight 700で表示する。 合成データを用いる募集詳細Storyでは、両幅で募集文を見出し付き区画とし、見出しは読み上げ用に隠し、本文に枠線を付けない。1920pxでは申請カードと目次を含む案内を募集文の右に幅380pxで固定し、390pxでは開催日の下・募集文の上に通常の流れで置く。両幅で目次は申請ボタンの下に置き、GMメモの見出しを表示しない。",
         "basis": [
           ".storybook/tests/pages.spec.ts",
-          "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx"
+          "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
+          ".storybook/tests/recruitment-detail.spec.ts"
         ],
         "executions": [
           {
@@ -375,6 +391,20 @@
             "runtime": "storybook",
             "variant": "recruitment-detail-390",
             "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-390",
+            "actorBindings": []
           }
         ]
       }
@@ -388,10 +418,12 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "セッション詳細を開いた一覧Storyでは、目次の「タイムライン」を押すと1920pxで詳細ペインだけがスクロールし、390pxではページだけがスクロールする。目次をドロワーで表示したときはリンクを押した後に閉じる。",
+        "expectation": "セッション詳細を開いた一覧Storyでは、目次の「タイムライン」を押すと1920pxで詳細ペインだけがスクロールし、390pxではページだけがスクロールする。目次をドロワーで表示したときはリンクを押した後に閉じる。 募集詳細を開いたStoryでは1920pxの詳細ペインと390pxのページ全体でそれぞれ目次から参加者へスクロールする。次に「募集文」を選ぶと対応する見出し区画が見え、選んだ目次リンクを現在位置として表示する。",
         "basis": [
           ".storybook/tests/pages.spec.ts",
-          "src/app/(main)/sessions/SessionsPage.stories.tsx"
+          "src/app/(main)/sessions/SessionsPage.stories.tsx",
+          "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
+          ".storybook/tests/recruitment-detail.spec.ts"
         ],
         "executions": [
           {
@@ -406,6 +438,20 @@
             "project": "",
             "runtime": "storybook",
             "variant": "detail-toc-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "toc-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "toc-1920",
             "actorBindings": []
           }
         ]
