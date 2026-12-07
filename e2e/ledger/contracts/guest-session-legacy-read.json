@@ -1,0 +1,203 @@
+[
+  {
+    "target": "function:src/app/(main)/sessions/(browse)/SessionsBrowseRoute.tsx#SessionsBrowseRoute",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未認証の利用者が旧URL /sessions?tab=upcoming を開くと、/sessions に遷移して「参加予定を確認するにはログインが必要です」と表示される。",
+        "basis": ["e2e/sessions/tabs.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "login-required",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "login-required",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/sessions/history/SessionHistoryRoute.tsx#SessionHistoryRoute",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未認証の利用者が旧URL /sessions?tab=history を開くと、/sessions/history に遷移して「参加履歴を確認するにはログインが必要です」と表示される。",
+        "basis": ["e2e/sessions/tabs.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "login-required",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "login-required",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "layout:src/app/(main)/recruitments/layout.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未認証の利用者が募集一覧を開くと検索結果の件数が表示される。件数が正なら募集カードのリンクを閲覧でき、0件なら「条件に合う募集はありません」が表示される。",
+        "basis": ["e2e/sessions/public.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "cards-or-empty",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "cards-or-empty",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "page:src/app/(main)/sessions/(browse)/page.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未ログインで旧URL /sessions?tab=upcoming にアクセスすると、互換処理で /sessions に遷移し、参加予定のログイン案内を表示する。",
+        "basis": [
+          "e2e/sessions/tabs.spec.ts",
+          "src/app/(main)/sessions/(browse)/page.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "login-required",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "login-required",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "layout:src/app/(main)/sessions/history/layout.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未ログインで旧履歴URLから /sessions/history を開くと、履歴レイアウトで参加履歴専用のログイン案内が見える。",
+        "basis": [
+          "e2e/sessions/tabs.spec.ts",
+          "src/app/(main)/sessions/history/layout.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "login-required",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "login-required",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

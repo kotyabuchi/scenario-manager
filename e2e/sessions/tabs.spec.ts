@@ -31,15 +31,23 @@ test.describe('セッション一覧のURL互換', () => {
       '参加履歴を確認するにはログインが必要です',
     ],
   ] as const) {
-    test(`旧${tab} URLから${path}へ移行し未認証案内を表示する`, async ({
-      page,
-    }) => {
-      await page.goto(`/sessions?tab=${tab}`);
-      await expect(page).toHaveURL(new RegExp(`${path}$`));
-      // ストリーミング中は Suspense の差し込み前の隠し要素（div[hidden]）にも同じ案内が一時的に残るので、表示中の要素に絞る。
-      await expect(
-        page.getByText(message).filter({ visible: true }),
-      ).toBeVisible();
-    });
+    test(
+      `旧${tab} URLから${path}へ移行し未認証案内を表示する`,
+      {
+        tag: [
+          `@case:legacy-guest-session-${tab}-login`,
+          '@variant:login-required',
+          '@binding:main',
+        ],
+      },
+      async ({ page }) => {
+        await page.goto(`/sessions?tab=${tab}`);
+        await expect(page).toHaveURL(path);
+        // Suspenseの差し込み前は隠し要素にも同じ案内が残るため、可視要素で確認する。
+        await expect(
+          page.getByText(message, { exact: true }).filter({ visible: true }),
+        ).toBeVisible();
+      },
+    );
   }
 });

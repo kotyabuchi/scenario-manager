@@ -20,20 +20,31 @@ test.describe('募集一覧', () => {
     await expect(page.getByRole('tablist')).toHaveCount(0);
   });
 
-  test('募集カードまたは空メッセージが表示される', async ({ page }) => {
-    const sessionsPage = new SessionsPage(page);
-    await sessionsPage.goto();
+  test(
+    '募集カードまたは空メッセージが表示される',
+    {
+      tag: [
+        '@case:legacy-guest-recruitment-results',
+        '@variant:cards-or-empty',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      const sessionsPage = new SessionsPage(page);
+      await sessionsPage.goto();
 
-    await expect(sessionsPage.resultCount).toBeVisible();
-    const countText = await sessionsPage.resultCount.textContent();
-    if (countText === '0件') {
-      await expect(sessionsPage.emptyMessage).toBeVisible();
-    } else {
-      await expect(
-        sessionsPage.recruitmentCards.first().getByRole('link'),
-      ).toBeVisible();
-    }
-  });
+      await expect(sessionsPage.resultCount).toBeVisible();
+      await expect(sessionsPage.resultCount).toHaveText(/^\d+件$/);
+      const countText = (await sessionsPage.resultCount.textContent())?.trim();
+      if (countText === '0件') {
+        await expect(sessionsPage.emptyMessage).toBeVisible();
+      } else {
+        await expect(
+          sessionsPage.recruitmentCards.first().getByRole('link'),
+        ).toBeVisible();
+      }
+    },
+  );
 
   test('存在しないキーワードで絞り込むと空メッセージが表示される', async ({
     page,
