@@ -48,6 +48,10 @@
     "actors": []
   },
   {
+    "id": "input-stories",
+    "actors": []
+  },
+  {
     "id": "feedback-vote",
     "actors": ["creator-only", "outsider"]
   }
