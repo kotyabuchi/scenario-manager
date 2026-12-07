@@ -1118,6 +1118,16 @@
       "disposition": "local"
     },
     {
+      "key": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"存在しないキーワードで絞り込むと空メッセージが表示される\"],0]",
+      "fingerprint": "723bef4922abcbdfec80e8f1e5c49ed9537c8090f94e56f6a4bdbc0951dfe286",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "guest-public-recruitment-empty-search",
+        "variant": "non-matching-keyword",
+        "binding": "main"
+      }
+    },
+    {
       "key": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"URLパラメータ ?tab=public でタブが復元される\"],0]",
       "fingerprint": "c20f0b54d1d229d8a47d5e78ede43dd086577c9614f476ae393c5ac8d3afef93",
       "disposition": "local"
@@ -4071,6 +4081,16 @@
       "key": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"検索結果の件数が表示される\"],0]",
       "fingerprint": "bdf84dc0a1b87c46a5469a2453d94aef08d97f24d7d79d47d09296d31e81de2c",
       "disposition": "local"
+    },
+    {
+      "key": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"存在しないキーワードで絞り込むと空メッセージが表示される\"],0]",
+      "fingerprint": "723bef4922abcbdfec80e8f1e5c49ed9537c8090f94e56f6a4bdbc0951dfe286",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "guest-public-recruitment-empty-search",
+        "variant": "non-matching-keyword",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"URLパラメータ ?tab=public でタブが復元される\"],0]",

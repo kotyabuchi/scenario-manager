@@ -46,22 +46,49 @@ test.describe('募集一覧', () => {
     },
   );
 
-  test('存在しないキーワードで絞り込むと空メッセージが表示される', async ({
-    page,
-  }) => {
-    const sessionsPage = new SessionsPage(page);
-    const keyword = '存在しない募集_E2E_12345';
-    await sessionsPage.goto();
-    await expect(sessionsPage.resultCount).toBeVisible();
-    await sessionsPage.search(keyword);
+  test(
+    '存在しないキーワードで絞り込むと空メッセージが表示される',
+    {
+      tag: [
+        '@case:guest-public-recruitment-empty-search',
+        '@variant:non-matching-keyword',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      const sessionsPage = new SessionsPage(page);
+      const keyword = '存在しない募集_E2E_12345';
+      await sessionsPage.goto();
+      await expect(sessionsPage.resultCount).toBeVisible();
 
-    await expect(page).toHaveURL(
-      (url) => url.searchParams.get('q') === keyword,
-    );
-    await expect(sessionsPage.resultCount).toHaveText('0件');
-    await expect(sessionsPage.emptyMessage).toBeVisible();
-    await expect(sessionsPage.recruitmentCards).toHaveCount(0);
-  });
+      const origin = new URL(page.url()).origin;
+      const [response] = await Promise.all([
+        page.waitForResponse((response) => {
+          const url = new URL(response.url());
+          return (
+            url.origin === origin &&
+            response.request().method() === 'GET' &&
+            url.pathname === '/api/sessions/search' &&
+            url.searchParams.get('q') === keyword
+          );
+        }),
+        sessionsPage.search(keyword),
+      ]);
+      expect(response.status()).toBe(200);
+      expect(response.headers()['cache-control']).toBe('private, no-store');
+      const searchResult: unknown = await response.json();
+      expect(searchResult).toEqual({ sessions: [], totalCount: 0 });
+
+      await expect(page).toHaveURL(
+        (url) =>
+          url.pathname === '/recruitments' &&
+          url.searchParams.get('q') === keyword,
+      );
+      await expect(sessionsPage.resultCount).toHaveText('0件');
+      await expect(sessionsPage.emptyMessage).toBeVisible();
+      await expect(sessionsPage.recruitmentCards).toHaveCount(0);
+    },
+  );
 
   test('並び替えを変更するとURLに反映される', async ({ page }) => {
     // 募集が0件の環境でも並び替えを操作できるようにする。
