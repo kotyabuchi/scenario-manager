@@ -62,7 +62,7 @@ describe('日程の確定の作業面', () => {
     expect(within(editorPanel).getByLabelText('開始')).toBeVisible();
 
     const day = screen.getByRole('button', {
-      name: /12月7日 全員 必須参加者2\/2人が参加可能/,
+      name: /12月7日(?:（今日）)? 全員 必須参加者2\/2人が参加可能/,
     });
     expect(day).toHaveAttribute('data-level', '3');
     expect(day).toHaveTextContent('2/2');

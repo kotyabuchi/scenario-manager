@@ -1,6 +1,9 @@
+@import "@fontsource-variable/noto-sans-jp/wght.css";
+
 @layer reset, base, tokens, recipes, utilities;
 
 html {
+  --font-noto-sans-jp: "Noto Sans JP Variable";
   /* スマホの下のナビ。画面の下に浮かぶカプセルと、右の丸いボタン */
   --mobile-bottom-nav-bar-height: 68px;
   /* 下へ読み進めているときの縮んだ形の高さ */

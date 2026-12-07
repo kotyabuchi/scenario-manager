@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+import { MOBILE_DEVICE } from '../devices';
 import { cleanupE2ESession, generateE2ESessionName } from '../helpers/cleanup';
 import { SessionDetailPage } from '../pages/session-detail-page';
 import { SessionNewPage } from '../pages/session-new-page';
@@ -71,6 +72,7 @@ test.describe('セッションフロー', () => {
     });
 
     test('戻るリンクが機能する', async ({ page }) => {
+      await page.setViewportSize(MOBILE_DEVICE.viewport);
       const detailPage = new SessionDetailPage(page);
       await detailPage.backLink.click();
       await expect(page).toHaveURL(/\/sessions/);
@@ -81,29 +83,68 @@ test.describe('セッションフロー', () => {
       await expect(detailPage.editButton).toBeVisible();
     });
 
-    test('募集中フェーズでGM用アクションが表示される', async ({ page }) => {
-      // 申請管理リンク
-      await expect(page.getByRole('link', { name: '申請管理' })).toBeVisible();
+    test(
+      '募集中フェーズでGM用アクションが表示される',
+      {
+        tag: [
+          '@case:legacy-session-gm-actions',
+          '@variant:default',
+          '@binding:main',
+        ],
+      },
+      async ({ page }) => {
+        const detailPage = new SessionDetailPage(page);
+        const applicationsLink = detailPage.participantsSection.getByRole(
+          'link',
+          { name: '申請管理', exact: true },
+        );
+        await expect(applicationsLink).toBeVisible();
+        await expect(applicationsLink).toBeEnabled();
+        await expect(applicationsLink).toHaveAttribute(
+          'href',
+          /\/applications(?:\?.*)?$/,
+        );
 
-      await page.getByRole('button', { name: 'セッションの操作' }).click();
-      await expect(
-        page.getByRole('menuitem', { name: 'スケジュールを提出' }),
-      ).toBeVisible();
-      await expect(
-        page.getByRole('menuitem', {
+        await expect(detailPage.moreActionsButton).toBeVisible();
+        await detailPage.clickMoreActionsMenu();
+        const actionsMenu = detailPage.phaseSection.getByRole('menu');
+        await expect(actionsMenu).toBeVisible();
+        const scheduleAction = actionsMenu.getByRole('menuitem', {
+          name: 'スケジュールを提出',
+          exact: true,
+        });
+        await expect(scheduleAction).toBeVisible();
+        await expect(scheduleAction).toBeEnabled();
+        const cancelAction = actionsMenu.getByRole('menuitem', {
           name: 'セッションを取り消す',
           exact: true,
-        }),
-      ).toBeVisible();
-    });
+        });
+        await expect(cancelAction).toBeVisible();
+        await expect(cancelAction).toBeEnabled();
+      },
+    );
 
-    test('基本情報セクションが表示される', async ({ page }) => {
-      const detailPage = new SessionDetailPage(page);
-      await expect(
-        detailPage.basicInfoSection.getByText('公開範囲', { exact: true }),
-      ).toBeVisible();
-      await expect(page.getByText('E2Eテスト用のセッション')).toBeVisible();
-    });
+    test(
+      '基本情報セクションが表示される',
+      {
+        tag: [
+          '@case:legacy-session-basic-info',
+          '@variant:default',
+          '@binding:main',
+        ],
+      },
+      async ({ page }) => {
+        const detailPage = new SessionDetailPage(page);
+        await expect(
+          detailPage.basicInfoSection.getByText('公開範囲', { exact: true }),
+        ).toBeVisible();
+        await expect(
+          detailPage.descriptionSection
+            .getByRole('paragraph')
+            .filter({ hasText: 'E2Eテスト用のセッション' }),
+        ).toBeVisible();
+      },
+    );
 
     test('参加者セクションが表示される', async ({ page }) => {
       // 作成者が参加者として表示される
@@ -124,14 +165,24 @@ test.describe('セッションフロー', () => {
       ).toBeVisible();
     });
 
-    test('タイムラインにセッション作成イベントがある', async ({ page }) => {
-      const detailPage = new SessionDetailPage(page);
-      await expect(
-        detailPage.timelineSection.getByText('セッションを作成', {
-          exact: true,
-        }),
-      ).toBeVisible();
-    });
+    test(
+      'タイムラインにセッション作成イベントがある',
+      {
+        tag: [
+          '@case:legacy-session-timeline-created',
+          '@variant:default',
+          '@binding:main',
+        ],
+      },
+      async ({ page }) => {
+        const detailPage = new SessionDetailPage(page);
+        await expect(
+          detailPage.timelineSection
+            .getByRole('paragraph')
+            .filter({ hasText: /^セッションを作成$/ }),
+        ).toBeVisible();
+      },
+    );
   });
 
   test.describe('サブページへの遷移', () => {
@@ -146,15 +197,25 @@ test.describe('セッションフロー', () => {
       const detailPage = new SessionDetailPage(page);
       await detailPage.goto(createdSessionId ?? '');
       await detailPage.clickApplicationsLink();
-      await expect(page).toHaveURL(/\/applications$/);
+      await expect(page).toHaveURL(/\/applications(?:\?.*)?$/);
     });
 
-    test('日程調整ページに遷移できる', async ({ page }) => {
-      const detailPage = new SessionDetailPage(page);
-      await detailPage.goto(createdSessionId ?? '');
-      await detailPage.clickScheduleLink();
-      await expect(page).toHaveURL(/\/schedule\/availability(?:\?.*)?$/);
-    });
+    test(
+      '日程調整ページに遷移できる',
+      {
+        tag: [
+          '@case:legacy-session-schedule-navigation',
+          '@variant:default',
+          '@binding:main',
+        ],
+      },
+      async ({ page }) => {
+        const detailPage = new SessionDetailPage(page);
+        await detailPage.goto(createdSessionId ?? '');
+        await detailPage.clickScheduleLink();
+        await expect(page).toHaveURL(/\/schedule\/availability(?:\?.*)?$/);
+      },
+    );
   });
 
   test.describe('ダイアログ操作', () => {
@@ -167,17 +228,27 @@ test.describe('セッションフロー', () => {
       await detailPage.goto(createdSessionId ?? '');
     });
 
-    test('キャンセルダイアログが開閉できる', async ({ page }) => {
-      const detailPage = new SessionDetailPage(page);
-      await detailPage.clickCancelSessionButton();
-      await expect(detailPage.cancelSessionDialog).toBeVisible();
+    test(
+      'キャンセルダイアログが開閉できる',
+      {
+        tag: [
+          '@case:legacy-session-cancel-dismiss',
+          '@variant:default',
+          '@binding:main',
+        ],
+      },
+      async ({ page }) => {
+        const detailPage = new SessionDetailPage(page);
+        await detailPage.clickCancelSessionButton();
+        await expect(detailPage.cancelSessionDialog).toBeVisible();
 
-      // セッションを継続する操作でダイアログを閉じる
-      await detailPage.cancelSessionDialog
-        .getByRole('button', { name: '戻る', exact: true })
-        .click();
-      await expect(detailPage.cancelSessionDialog).not.toBeVisible();
-    });
+        // セッションを取り消さず、継続する操作でダイアログだけを閉じる
+        await detailPage.cancelSessionDialog
+          .getByRole('button', { name: '戻る', exact: true })
+          .click();
+        await expect(detailPage.cancelSessionDialog).not.toBeVisible();
+      },
+    );
   });
 
   test.describe('アクセシビリティ', () => {

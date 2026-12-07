@@ -24,14 +24,18 @@ import {
 import { err, ok, type Result } from '@/types/result';
 
 import type { Route } from 'next';
+import type { confirmScheduleTimeBlocksAction } from '../../../confirm/actions';
 import type {
   AvailabilityTimeBlockInput,
   AvailabilityWorkspaceData,
-  ConfirmedScheduleTimeBlockRow,
   RecommendationGroup,
   RecommendationItem,
 } from '../../interface';
 import type { WorkspaceHeading } from '../workspaceLayoutProps';
+
+type ConfirmScheduleTimeBlocksResult = Awaited<
+  ReturnType<typeof confirmScheduleTimeBlocksAction>
+>;
 
 type ConfirmAvailabilityWorkspaceProps = {
   heading?: WorkspaceHeading | undefined;
@@ -41,8 +45,8 @@ type ConfirmAvailabilityWorkspaceProps = {
   onConfirmTimeBlocks: (
     timeBlocks: AvailabilityTimeBlockInput[],
   ) =>
-    | Promise<Result<ConfirmedScheduleTimeBlockRow[]>>
-    | Result<ConfirmedScheduleTimeBlockRow[]>;
+    | Promise<ConfirmScheduleTimeBlocksResult>
+    | ConfirmScheduleTimeBlocksResult;
 };
 
 const normalizeTimeBlocks = (

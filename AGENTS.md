@@ -32,7 +32,10 @@ TRPG（テーブルトークRPG）のシナリオとセッションを管理す�
 |---------|------|
 | `pnpm dev` | 開発サーバー起動（Turbopack、port 3000固定） |
 | `pnpm build` | ビルド |
-| `pnpm check` | Biome lint + format 一括実行 |
+| `pnpm check` | Biome lint + format（編集用） |
+| `pnpm quality:changed --base <ref>` | lint・型・unit/tools・全体台帳・関連runner・receiptを共通検査 |
+| `pnpm check:ci` | Biome readonly検査 |
+| `pnpm e2e:ledger:staged` | index上の台帳schema・ID・参照検査 |
 | `pnpm vitest` | Vitest ユニットテスト（`vitest run` のエイリアス） |
 | `pnpm storybook` | Storybook（port 6006） |
 | `pnpm prepare` | PandaCSS コード生成（トークン変更後は必須） |
@@ -175,7 +178,7 @@ src/
 
 - ファイル: `.claude/rules/testing-patterns.md`
 - 読むとき: テスト（特に E2E）を書く・直すとき。ポート運用・セレクタの鉄則・共有 DB のフレーク対策
-- 節: 1. E2E 実行・ポート運用 ／ 2. E2E セレクタの鉄則 ／ 3. 共有DB起因のフレーク対策 ／ 4. 外部ネットワーク依存テスト ／ 5. a11y / コンポーネントの落とし穴（実バグ由来） ／ 6. 進め方の原則
+- 節: 1. 共通品質ゲートと実行範囲 ／ 2. E2E セレクタの鉄則 ／ 3. 専用DB・fixtureと検証の責務 ／ 4. 外部ネットワーク依存テスト ／ 5. a11y / コンポーネントの落とし穴（実バグ由来） ／ 6. 進め方の原則
 
 ## UI用語ルール
 

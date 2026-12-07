@@ -201,17 +201,16 @@ export const SessionActions = ({
           size={size}
           variant={variant}
           status={status}
-          className={isPhasePlacement ? styles.phaseAction : undefined}
+          className={styles.sessionActions_link(
+            isPhasePlacement,
+            isPhaseUpdatePending,
+          )}
           aria-disabled={isPhaseUpdatePending || undefined}
           tabIndex={isPhaseUpdatePending ? -1 : undefined}
           onClick={
             isPhaseUpdatePending
-              ? (e: React.MouseEvent) => e.preventDefault()
-              : undefined
-          }
-          css={
-            isPhaseUpdatePending
-              ? { pointerEvents: 'none', opacity: 0.5, cursor: 'not-allowed' }
+              ? (event: React.MouseEvent<HTMLAnchorElement>) =>
+                  event.preventDefault()
               : undefined
           }
         >

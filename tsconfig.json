@@ -38,6 +38,7 @@
   "exclude": [
     "node_modules",
     "tools",
+    "test-results",
     "styled-system/**/*.d.ts",
     "styled-system/**/*.js",
     "styled-system/**/*.mjs"

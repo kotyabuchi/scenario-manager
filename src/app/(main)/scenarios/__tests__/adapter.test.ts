@@ -1,4 +1,3 @@
-import { createClient } from '@supabase/supabase-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { withScenarioFavorites } from '../adapter';
@@ -6,6 +5,11 @@ import { withScenarioFavorites } from '../adapter';
 import { createDbClient } from '@/lib/supabase/server';
 
 import type { Database } from '@/db/types';
+
+// クエリは実SDKで組み立て、すべてのリクエストを各テストのfetchで受ける。
+const { createClient } = await vi.importActual<
+  typeof import('@supabase/supabase-js')
+>('@supabase/supabase-js');
 
 vi.mock('@/lib/supabase/server', () => ({ createDbClient: vi.fn() }));
 const { logError } = vi.hoisted(() => ({ logError: vi.fn() }));
@@ -22,7 +26,7 @@ const mockDbFetch = (response: Response) => {
     .mockResolvedValueOnce(response);
   vi.mocked(createDbClient).mockResolvedValue(
     createClient<Database>('https://supabase.example.test', 'test-key', {
-      auth: { persistSession: false },
+      auth: { persistSession: false, autoRefreshToken: false },
       global: { fetch },
     }),
   );

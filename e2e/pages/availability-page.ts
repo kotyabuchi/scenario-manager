@@ -64,7 +64,10 @@ export class AvailabilityPage extends BasePage {
     });
 
     // 状態表示
-    this.emptyScheduleMessage = page.getByText('まだスケジュールがありません');
+    this.emptyScheduleMessage = page
+      .getByRole('main')
+      .getByText('まだスケジュールがありません。', { exact: true })
+      .filter({ visible: true });
     this.scheduleCountText = actionBar.getByText(/^合計 .+ \/ \d+件$/);
   }
 

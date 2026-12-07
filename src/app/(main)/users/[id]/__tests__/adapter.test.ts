@@ -1,4 +1,3 @@
-import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -14,6 +13,11 @@ import * as supabaseServer from '@/lib/supabase/server';
 import { ok } from '@/types/result';
 
 import type { Database } from '@/db/types';
+
+// クエリは実SDKで組み立て、すべてのリクエストを各テストのfetchで受ける。
+const { createClient: createSupabaseClient } = await vi.importActual<
+  typeof import('@supabase/supabase-js')
+>('@supabase/supabase-js');
 
 const { logError } = vi.hoisted(() => ({ logError: vi.fn() }));
 vi.mock('@/lib/logger', () => ({

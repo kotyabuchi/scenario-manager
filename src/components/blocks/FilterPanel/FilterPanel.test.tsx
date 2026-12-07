@@ -356,8 +356,10 @@ describe('FilterPanelの即時適用モード', () => {
     expect(onUrlUpdate.mock.calls[0]?.[0].queryString).toBe('');
 
     navigate('?minPlayer=2&maxPlayer=4&minPlaytime=2&maxPlaytime=6');
-    await waitFor(() => expect(screen.getByText('2人 ～ 4人')).toBeVisible());
-    await waitFor(() => expect(screen.getByText('2h ～ 6h')).toBeVisible());
+    await waitFor(() => {
+      expect(screen.getByText('2人 ～ 4人')).toBeVisible();
+      expect(screen.getByText('2h ～ 6h')).toBeVisible();
+    });
   });
 });
 

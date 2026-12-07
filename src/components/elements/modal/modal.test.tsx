@@ -221,6 +221,19 @@ describe('Modal', () => {
     expect(alert.nextElementSibling).toContainElement(submit);
   });
 
+  it('Escapeキーでモーダルを閉じて開いたボタンへフォーカスを戻す', async () => {
+    const { user, trigger } = await openModal();
+    const close = screen.getByRole('button', { name: '閉じる' });
+    await waitFor(() => expect(close).toHaveFocus());
+
+    await user.keyboard('{Escape}');
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(trigger).toHaveFocus();
+    });
+  });
+
   it.each([
     [true, 'drawer', 1],
     [false, 'dialog', 0],

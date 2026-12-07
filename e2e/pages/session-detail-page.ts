@@ -1,3 +1,5 @@
+import { expect } from '@playwright/test';
+
 import { BasePage } from './base-page';
 
 import type { Locator, Page } from '@playwright/test';
@@ -16,6 +18,7 @@ export class SessionDetailPage extends BasePage {
 
   // 基本情報セクション
   readonly basicInfoSection: Locator;
+  readonly descriptionSection: Locator;
 
   // 参加者セクション
   readonly participantsSection: Locator;
@@ -57,6 +60,10 @@ export class SessionDetailPage extends BasePage {
       name: '基本情報',
       exact: true,
     });
+    this.descriptionSection = page.getByRole('region', {
+      name: '募集内容',
+      exact: true,
+    });
     this.participantsSection = page.getByRole('region', {
       name: '参加者',
       exact: true,
@@ -78,8 +85,9 @@ export class SessionDetailPage extends BasePage {
     this.phaseSection = page.getByRole('region', { name: '進行状況' });
 
     // メニュー
-    this.moreActionsButton = page.getByRole('button', {
+    this.moreActionsButton = this.phaseSection.getByRole('button', {
       name: 'セッションの操作',
+      exact: true,
     });
 
     // ダイアログ
@@ -95,6 +103,9 @@ export class SessionDetailPage extends BasePage {
   /** セッション詳細ページに遷移 */
   async goto(sessionId: string) {
     await this.navigate(`/sessions/${sessionId}`);
+    // ストリーミング中は、表示用のセクションと非表示のコピーが一時的に共存する。
+    await this.basicInfoSection.filter({ visible: true }).waitFor();
+    await expect(this.basicInfoSection).toHaveCount(1);
   }
 
   /** 参加申請ボタンをクリック */
@@ -112,19 +123,23 @@ export class SessionDetailPage extends BasePage {
 
   /** 完了ボタンをクリック */
   async clickCompleteButton() {
-    await this.page.getByRole('button', { name: '完了にする' }).click();
+    await this.phaseSection
+      .getByRole('button', { name: 'セッションを完了にする', exact: true })
+      .click();
   }
 
   /** 申請管理リンクをクリック */
   async clickApplicationsLink() {
-    await this.page.getByRole('link', { name: '申請管理' }).click();
+    await this.participantsSection
+      .getByRole('link', { name: '申請管理', exact: true })
+      .click();
   }
 
-  /** 日程調整リンクをクリック */
+  /** 募集中セッションのスケジュール提出導線をクリック */
   async clickScheduleLink() {
     await this.clickMoreActionsMenu();
     await this.page
-      .getByRole('menuitem', { name: /スケジュールを提出|スケジュールを更新/ })
+      .getByRole('menuitem', { name: /^スケジュールを(?:提出|更新)$/ })
       .click();
   }
 

@@ -7,7 +7,8 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "includes": ["**", "!docs/designs/mocks"]
+    "includes": ["**", "!docs/designs/mocks"],
+    "maxSize": 8388608
   },
   "formatter": {
     "enabled": true,
@@ -89,6 +90,17 @@
         "./biome-plugins/no-raw-color.grit",
         "./biome-plugins/no-style-attr.grit"
       ]
+    },
+    {
+      "includes": [
+        "e2e/ledger/*.generated.json",
+        "e2e/ledger/surface-pending.json",
+        "e2e/ledger/surface-migration.json",
+        "e2e/legacy/*.generated.json"
+      ],
+      "formatter": {
+        "enabled": false
+      }
     },
     {
       "includes": ["docs/designs/mocks/**"],

@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { expect, fn, userEvent, within } from '@storybook/test';
 
 import {
@@ -8,7 +9,7 @@ import { ScheduleConfirmContent } from './_components/ScheduleConfirmContent';
 
 import { resolveSessionDetailReturnTo } from '@/app/(main)/sessions/routeState';
 import { buildScheduleMembers } from '@/lib/availability/scheduleMembers';
-import { ok } from '@/types/result';
+import { err, ok } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
 import type {
@@ -206,6 +207,37 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { name: '既定' };
+
+/** 保存を拒否しても選択中の日程が残り、再試行できる状態。 */
+export const ConfirmSaveError: Story = {
+  args: {
+    workspaceData: makeWorkspaceData({
+      withSubmissions: false,
+      selectedBlocks: [
+        {
+          startAt: '2026-03-01T12:00:00.000Z',
+          endAt: '2026-03-01T15:00:00.000Z',
+        },
+      ],
+    }),
+    recommendationGroups: [],
+  },
+  render: function Render(args) {
+    const attempts = useRef(0);
+
+    return (
+      <ScheduleConfirmContent
+        {...args}
+        onConfirmTimeBlocks={() => {
+          attempts.current += 1;
+          return err({
+            message: `保存に失敗しました（${attempts.current}回目）`,
+          });
+        }}
+      />
+    );
+  },
+};
 
 export const NoCandidates: Story = {
   name: '候補なし',

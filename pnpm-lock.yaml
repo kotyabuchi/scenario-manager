@@ -16,6 +16,9 @@ importers:
       '@ark-ui/react':
         specifier: 5.40.1
         version: 5.40.1(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
+      '@fontsource-variable/noto-sans-jp':
+        specifier: 5.3.1
+        version: 5.3.1
       '@hookform/resolvers':
         specifier: ^5.2.2
         version: 5.2.2(react-hook-form@7.71.1(react@19.2.3))
@@ -140,6 +143,9 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^3.1.4
         version: 3.2.4(@vitest/browser@3.2.4)(vitest@3.2.4)
+      '@vitest/runner':
+        specifier: 3.2.4
+        version: 3.2.4
       agentation:
         specifier: ^2.1.1
         version: 2.1.1(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
@@ -1613,6 +1619,9 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource-variable/noto-sans-jp@5.3.1':
+    resolution: {integrity: sha512-/anGvJFc5y36f8DJ+3TSh2+KAvaRLA9PaLUMvneeY5s4j8m+8X4F3lE/sjTuG9YI5BX4sykvCk4TuJMG7ecMRQ==}
 
   '@hono/node-server@1.19.9':
     resolution: {integrity: sha512-vHL6w3ecZsky+8P5MD+eFfaGTyCeOHUIFYMGpQGbrBTSmNNoxv0if69rEZ5giu36weC5saFuznL411gRX7bJDw==}
@@ -7108,6 +7117,8 @@ snapshots:
       '@floating-ui/utils': 0.2.12
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fontsource-variable/noto-sans-jp@5.3.1': {}
 
   '@hono/node-server@1.19.9(hono@4.11.9)':
     dependencies:

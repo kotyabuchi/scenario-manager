@@ -1,6 +1,13 @@
+import { expect } from '@playwright/test';
+
+import {
+  candidateTimeBlockLabel,
+  toScheduleInput,
+} from '../helpers/schedule-confirmation';
 import { BasePage } from './base-page';
 
 import type { Locator, Page } from '@playwright/test';
+import type { AvailabilityTimeBlockInput } from '../../src/app/(main)/sessions/[id]/schedule/availability/interface';
 
 /**
  * 日程確定ページのPage Object
@@ -11,7 +18,15 @@ export class ScheduleConfirmPage extends BasePage {
   readonly calendarTitle: Locator;
   readonly emptyConfirmedMessage: Locator;
   readonly emptyRecommendationMessage: Locator;
+  readonly actionBar: Locator;
   readonly confirmButton: Locator;
+  private readonly candidatesToggle: Locator;
+  private readonly candidatesDrawer: Locator;
+  readonly editor: Locator;
+  readonly startInput: Locator;
+  readonly endInput: Locator;
+  readonly addButton: Locator;
+  readonly candidateRows: Locator;
   readonly successMessage: Locator;
 
   constructor(page: Page) {
@@ -42,14 +57,34 @@ export class ScheduleConfirmPage extends BasePage {
     this.emptyRecommendationMessage = page.getByText(
       'スケジュールが不足しています',
     );
-    const actionBar = page.getByRole('region', { name: '選択内容と操作' });
-    this.confirmButton = actionBar.getByRole('button', {
+    this.actionBar = page.getByRole('region', {
+      name: '選択内容と操作',
+      exact: true,
+    });
+    this.confirmButton = this.actionBar.getByRole('button', {
       name: '日程を確定',
       exact: true,
     });
-    this.successMessage = actionBar.getByText('確定日程を保存しました。', {
+    this.successMessage = this.actionBar.getByText('確定日程を保存しました。', {
       exact: true,
     });
+    this.editor = page.getByRole('region', { name: '日程を追加', exact: true });
+    this.startInput = this.editor.getByLabel('開始', { exact: true });
+    this.endInput = this.editor.getByLabel('終了', { exact: true });
+    this.addButton = this.editor.getByRole('button', {
+      name: '追加',
+      exact: true,
+    });
+    this.candidatesToggle = this.actionBar.getByRole('button', {
+      name: /^おすすめ \(\d+\)$/,
+    });
+    this.candidatesDrawer = page.getByRole('dialog', {
+      name: '候補と選択中の日程',
+      exact: true,
+    });
+    this.candidateRows = page
+      .getByRole('region', { name: '選択中の日程', exact: true })
+      .getByRole('listitem');
   }
 
   /** 日程確定ページに遷移 */
@@ -57,8 +92,77 @@ export class ScheduleConfirmPage extends BasePage {
     await this.navigate(`/sessions/${sessionId}/schedule/confirm`);
   }
 
-  /** 日程を確定する */
-  async confirm() {
+  /** 各画面幅で共通の操作バーを表示し、その確定ボタンで保存する。 */
+  async confirm(view?: 'desktop' | 'mobile') {
+    if (view === 'mobile') await expect(this.candidatesToggle).toBeVisible();
+    if (view === 'desktop') await expect(this.candidatesToggle).toBeHidden();
+    await expect(
+      this.page.getByRole('button', { name: '日程を確定', exact: true }),
+    ).toHaveCount(1);
+    await expect(this.confirmButton).toBeVisible();
+    await expect(this.confirmButton).toBeEnabled();
     await this.confirmButton.click();
+  }
+
+  /** モバイルでは候補のシートを開いてから、選択した日程を読む。 */
+  private async withCandidates(check: () => Promise<void>) {
+    if (!(await this.candidatesToggle.isVisible())) {
+      await check();
+      return;
+    }
+    await this.candidatesToggle.click();
+    await expect(this.candidatesDrawer).toBeVisible();
+    await check();
+    await this.candidatesDrawer
+      .getByRole('button', { name: '閉じる', exact: true })
+      .click();
+    await expect(this.candidatesDrawer).toBeHidden();
+  }
+
+  /** Asia/Tokyoの日時入力から、実際の追加ボタンで枠を追加する。 */
+  async addTimeBlock(block: AvailabilityTimeBlockInput) {
+    await this.startInput.fill(toScheduleInput(block.startAt));
+    await this.endInput.fill(toScheduleInput(block.endAt));
+    await this.addButton.click();
+  }
+
+  /** 指定された位置の枠を削除し、候補数の更新を待つ。 */
+  private async removeCandidate(index: number) {
+    const count = await this.candidateRows.count();
+    await this.candidateRows
+      .nth(index)
+      .getByRole('button', { name: /を削除$/ })
+      .click();
+    await expect(this.candidateRows).toHaveCount(count - 1);
+  }
+
+  /** 選択した日程から指定された枠を削除する。 */
+  async removeTimeBlock(index: number) {
+    await this.withCandidates(() => this.removeCandidate(index));
+  }
+
+  /** 対象一覧の末尾から削除し、既存候補をすべて除去する。 */
+  async removeAllTimeBlocks() {
+    await this.withCandidates(async () => {
+      const count = await this.candidateRows.count();
+      for (let index = count - 1; index >= 0; index -= 1) {
+        await this.removeCandidate(index);
+      }
+    });
+  }
+
+  /** UI上の候補を全件比較し、余分な旧枠や欠落も検出する。 */
+  async expectCandidates(blocks: readonly AvailabilityTimeBlockInput[]) {
+    await expect(this.pageTitle).toBeVisible();
+    await this.withCandidates(async () => {
+      await expect(this.candidateRows).toHaveCount(blocks.length);
+      for (const [index, block] of blocks.entries()) {
+        await expect(
+          this.candidateRows
+            .nth(index)
+            .getByText(candidateTimeBlockLabel(block), { exact: true }),
+        ).toBeVisible();
+      }
+    });
   }
 }

@@ -482,6 +482,16 @@ export const sessionActions_menuItem = cva({
   },
 });
 
+const sessionActions_pendingLink = css({
+  pointerEvents: 'none',
+  opacity: 'disabled',
+  cursor: 'not-allowed',
+});
+export const sessionActions_link = (
+  isPhasePlacement: boolean,
+  isPending: boolean,
+) =>
+  cx(isPhasePlacement && phaseAction, isPending && sessionActions_pendingLink);
 export const sessionActions_inline = css({
   display: 'flex',
   alignItems: 'center',

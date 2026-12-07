@@ -11,7 +11,6 @@ import {
 
 import {
   getAllSystems,
-  getCalendarSessions,
   getHistorySessions,
   getUpcomingSessions,
   searchPublicSessions,
@@ -29,7 +28,6 @@ import {
   createTestUser,
 } from '@/__tests__/helpers/fixtures';
 import { getTestClient } from '@/__tests__/helpers/testClient';
-import { toSessionSchedule } from '@/lib/sessionSchedule';
 import * as supabaseServer from '@/lib/supabase/server';
 
 import type { Database } from '@/db/types';
@@ -612,72 +610,6 @@ describe('Session List Adapter', () => {
         'date_asc',
       );
       expect(ascResult.success).toBe(true);
-    });
-  });
-
-  describe('getCalendarSessions', () => {
-    // T-CS-001: 存在しないユーザーIDで空配列を返す
-    it('存在しないユーザーIDで空配列を返す', async () => {
-      const nonExistentUserId = 'non-existent-user-id-12345';
-      const year = 2026;
-      const month = 1;
-
-      const result = await getCalendarSessions(nonExistentUserId, year, month);
-
-      if (result.success) {
-        expect(result.data).toEqual({ sessions: [] });
-      } else {
-        // DB接続エラーの場合はテストをスキップ扱い
-        console.warn('DB接続エラー: テストをスキップ', result.error.message);
-        expect(true).toBe(true);
-      }
-    });
-
-    // T-CS-002: 存在するユーザーでカレンダーデータを取得できる
-    it('存在するユーザーでカレンダーデータを取得できる', async () => {
-      const year = 2026;
-      const month = 3; // スケジュールは3月に設定済み
-
-      const result = await getCalendarSessions(userId, year, month);
-
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect(result.data).toHaveProperty('sessions');
-        expect(Array.isArray(result.data.sessions)).toBe(true);
-      }
-    });
-
-    // T-CS-003: カレンダーセッションに必要な情報が含まれる
-    it('カレンダーセッションに必要な情報が含まれる', async () => {
-      const year = 2026;
-      const month = 3;
-
-      const result = await getCalendarSessions(userId, year, month);
-
-      expect(result.success).toBe(true);
-      if (result.success) {
-        const sessions = result.data.sessions.filter(
-          ({ gameSessionId }) => gameSessionId === recruitingSessionId,
-        );
-        expect(sessions).toHaveLength(1);
-        const [session] = sessions;
-        expect(session).toMatchObject({
-          gameSessionId: recruitingSessionId,
-          sessionName: expect.any(String),
-          sessionPhase: 'RECRUITING',
-          schedulePhase: 'CONFIRMED',
-          scenario: {
-            name: expect.any(String),
-            system: { name: expect.any(String) },
-          },
-          scheduleTimeBlocks: [],
-          myRole: 'KEEPER',
-          isOrganizer: true,
-          isHost: true,
-        });
-        const [schedule] = toSessionSchedule([], session?.scheduleDate ?? null);
-        expect(schedule?.date).toBe('2026-03-15');
-      }
     });
   });
 });

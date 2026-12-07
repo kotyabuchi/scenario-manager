@@ -1,7 +1,6 @@
 import '../src/app/globals.css';
 
 import { createElement } from 'react';
-import { Noto_Sans_JP } from 'next/font/google';
 import { sb } from 'storybook/test';
 import { MINIMAL_VIEWPORTS } from 'storybook/viewport';
 
@@ -32,30 +31,13 @@ if (typeof process === 'undefined' || process.env.VITEST !== 'true') {
   sb.mock(import('../src/components/blocks/SignupModal/actions.ts'));
 }
 
-// Storybook は layout.tsx を通らないため、next/font の CSS 変数が注入されない。
-// アプリと同じ設定でフォントを読み込み、変数を全ストーリーに当てる。
-// （@storybook/nextjs-vite が next/font を変換して実フォントをロードする）
-const notoSansJP = Noto_Sans_JP({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  display: 'swap',
-  variable: '--font-noto-sans-jp',
-  preload: false,
-});
-
-// Portal先もアプリと同じフォントを継承する。ラッパーだけではbody直下のメニューに届かない。
-if (typeof document !== 'undefined') {
-  document.documentElement.classList.add(notoSansJP.variable);
-  document.body?.classList.add(notoSansJP.className);
-}
-
+// globals.css でアプリと同じフォントと CSS 変数を読み込む。
 const preview: Preview = {
   decorators: [
     (Story, context) =>
       createElement(
         'div',
         {
-          className: notoSansJP.variable,
           style: { fontFamily: 'var(--font-noto-sans-jp), sans-serif' },
         },
         // key で Story ごとに作り直し、取得結果のキャッシュを Story 間で共有しない

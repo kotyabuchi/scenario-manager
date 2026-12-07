@@ -1,0 +1,85 @@
+[
+  {
+    "target": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmWorkspaceStickyBar/ConfirmWorkspaceStickyBar.tsx#ConfirmWorkspaceStickyBar",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "日程確定の共通操作バーで、creator-onlyとkeeper-onlyの各登録がPC幅で複数枠を初回保存し、モバイル幅で再編集と全置換を行う。両方の画面幅で確定ボタンが一つだけ表示され、有効であることを確認する。保存メッセージ、再読込後の候補、利用者JWTのDB再取得と別参加者の再表示を既存persist要件で照合する。",
+        "basis": [
+          "docs/plans/e2e-ledger-quality-gates.md#step-14-1-実在する書き方を追跡",
+          "e2e/isolated/schedule-confirmation.spec.ts",
+          "e2e/pages/schedule-confirm-page.ts"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              },
+              {
+                "role": "observer",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

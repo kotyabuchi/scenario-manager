@@ -56,7 +56,7 @@ const result = (sessionName: string): PublicSearchResult => ({
   totalCount: 1,
 });
 
-const setup = () => {
+const setup = (firstPage = result('最初の募集')) => {
   const queryClient = createTestQueryClient();
   vi.mocked(getQueryClient).mockReturnValue(queryClient);
   const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
@@ -71,7 +71,7 @@ const setup = () => {
         'date_asc',
       ),
     ),
-    { pages: [result('最初の募集')], pageParams: [0] },
+    { pages: [firstPage], pageParams: [0] },
   );
   const { container } = render(
     <RecruitmentBrowse systems={[]} fetcher={fetcher} />,
@@ -486,30 +486,23 @@ describe('募集一覧', { timeout: 15_000 }, () => {
   });
 
   it('もっと見るで次のページを読み込み、最後まで表示したことを知らせる', async () => {
-    const queryClient = createTestQueryClient();
     const request = Promise.withResolvers<Response>();
-    const user = userEvent.setup();
+    const { fetcher, user } = setup({ ...result('最初の募集'), totalCount: 2 });
+    fetcher.mockImplementationOnce(() => request.promise);
     const nextSession = createPublicSession({
       gameSessionId: '01HSESSION0000000000000002',
       sessionName: '次の募集',
     });
-    const fetcher = vi
-      .fn<typeof fetch>()
-      .mockResolvedValueOnce(
-        Response.json({ ...result('最初の募集'), totalCount: 2 }),
-      )
-      .mockImplementationOnce(() => request.promise);
-
-    render(<RecruitmentBrowse systems={[]} fetcher={fetcher} />, {
-      wrapper: createQueryTestWrapper({ queryClient }),
-    });
-    const loadMore = await screen.findByRole('button', { name: 'もっと見る' });
+    const loadMore = screen.getByRole('button', { name: 'もっと見る' });
     expect(screen.getByText('2件')).toHaveAttribute('aria-live', 'polite');
     await user.click(loadMore);
     expect(
       await screen.findByRole('button', { name: '読み込み中…' }),
     ).toBeDisabled();
-    expect(fetcher.mock.calls[1]?.[0]).toContain('offset=20');
+    expect(fetcher).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining('offset=20'),
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
 
     const nextPage = Response.json({ sessions: [nextSession], totalCount: 2 });
     await act(async () => request.resolve(nextPage));
