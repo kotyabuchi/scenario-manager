@@ -46,10 +46,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** 未ログイン時。中央の「メニュー」からクイック操作を開ける。 */
+/** 未ログイン時。右の丸いボタンからクイック操作を開ける。 */
 export const Default: Story = { name: '既定' };
 
-/** 現在のページに応じたアクティブ表示を確認する。 */
+/** 現在のページに応じて、選んでいるタブを広げて名前を出す。 */
 export const SessionsPage: Story = {
   name: 'セッション',
   parameters: {
@@ -60,11 +60,11 @@ export const SessionsPage: Story = {
   },
 };
 
-/** ログイン時のマイページを現在地として表示する。 */
-export const MyPage: Story = {
-  name: 'マイページ',
+/** ログイン時。マイページは下のナビに置かず、ヘッダーのアバターから開く。 */
+export const SignedIn: Story = {
+  name: 'ログイン中',
   parameters: {
     isSignedIn: true,
-    nextjs: { appDirectory: true, navigation: { pathname: '/users/u_1' } },
+    nextjs: { appDirectory: true, navigation: { pathname: '/recruitments' } },
   },
 };

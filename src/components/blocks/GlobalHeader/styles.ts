@@ -128,6 +128,7 @@ export const userArea = css({
 });
 
 export const avatarTrigger = css({
+  display: 'flex',
   borderRadius: 'full',
   cursor: 'pointer',
   _focusVisible: {

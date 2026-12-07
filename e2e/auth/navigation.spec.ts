@@ -4,11 +4,15 @@ import { expect, test } from '@playwright/test';
  * 認証済みナビゲーションのE2Eテスト
  */
 test.describe('認証済みナビゲーション', () => {
-  // PC=ヘッダー右上のユーザーメニュー / モバイル=ヘッダーのプロフィールボタン（可視な方を選ぶ）
+  // PC=ヘッダー右上のユーザーメニュー / モバイル=ヘッダーのアバター（マイページ）。可視な方を選ぶ
   const userControl = (page: import('@playwright/test').Page) =>
     page
       .getByRole('button', { name: /^ユーザーメニュー: / })
-      .or(page.getByRole('button', { name: 'プロフィール', exact: true }))
+      .or(
+        page
+          .getByRole('banner')
+          .getByRole('link', { name: 'マイページ', exact: true }),
+      )
       .filter({ visible: true });
 
   test('ログイン中のユーザー導線が表示される', async ({ page }) => {
@@ -27,6 +31,9 @@ test.describe('認証済みナビゲーション', () => {
     await control.click();
     if (isUserMenu) {
       await page.getByRole('menuitem', { name: 'プロフィール設定' }).click();
+    } else {
+      // モバイルはアバターでマイページを開き、そこから設定へ進む
+      await page.getByRole('link', { name: 'プロフィールを編集' }).click();
     }
     await expect(page).toHaveURL(/\/profile$/);
     await expect(
@@ -45,8 +52,8 @@ test.describe('認証済みナビゲーション', () => {
     expect(profileHref).toMatch(/^\/users\/[^/]+$/);
     const profileUrl = new URL(profileHref, page.url());
 
+    // PC=サイドメニュー / モバイル=ヘッダーのアバター
     const myPage = page
-      .getByRole('navigation')
       .getByRole('link', { name: 'マイページ', exact: true })
       .filter({ visible: true });
     await expect(myPage).toHaveAttribute('href', profileUrl.pathname);

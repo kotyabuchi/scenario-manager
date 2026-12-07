@@ -17,7 +17,8 @@ type NavItem = {
   icon: typeof House;
 };
 
-const MAIN_NAV_ITEMS: NavItem[] = [
+/** 主要な4画面。PC のサイドメニューとスマホの下のナビで共有する。 */
+export const MAIN_NAV_ITEMS: NavItem[] = [
   { href: '/home', label: 'ホーム', icon: House },
   { href: '/scenarios', label: 'シナリオ', icon: BookOpen },
   { href: '/sessions', label: 'セッション', icon: Calendar },

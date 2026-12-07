@@ -1,7 +1,23 @@
 @layer reset, base, tokens, recipes, utilities;
 
 html {
-  --mobile-bottom-nav-height: calc(104px + env(safe-area-inset-bottom));
+  /* スマホの下のナビ。画面の下に浮かぶカプセルと、右の丸いボタン */
+  --mobile-bottom-nav-bar-height: 68px;
+  /* 下へ読み進めているときの縮んだ形の高さ */
+  --mobile-bottom-nav-mini-height: 52px;
+  /* 画面の下端からカプセルまで。ホームバーのある端末はその分を足す */
+  --mobile-bottom-nav-gap: calc(20px + env(safe-area-inset-bottom));
+  /* 本文が下のナビに隠れないよう空ける高さ（カプセル＋下の余白＋本文との間 12px） */
+  --mobile-bottom-nav-height: calc(
+    var(--mobile-bottom-nav-bar-height) +
+    var(--mobile-bottom-nav-gap) +
+    12px
+  );
+  --mobile-bottom-nav-mini-offset: calc(
+    var(--mobile-bottom-nav-mini-height) +
+    var(--mobile-bottom-nav-gap) +
+    12px
+  );
   scroll-behavior: smooth;
 }
 

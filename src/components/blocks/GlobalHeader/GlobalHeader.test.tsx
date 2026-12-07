@@ -214,4 +214,40 @@ describe('GlobalHeader', () => {
       expect(screen.getByRole('banner')).toBeInTheDocument();
     });
   });
+
+  describe('マイページ', () => {
+    it.each([
+      ['/scenarios', undefined],
+      ['/users/%E3%81%AF%E3%82%8B%E3%81%8B', 'page'],
+    ])('%s ではアバターを本人のマイページへのリンクにする（aria-current=%s）', (pathname, current) => {
+      mockPathname.mockReturnValue(pathname);
+      mockUseAuth.mockReturnValue({
+        user: {
+          userId: 'はるか',
+          discordId: 'discord-123',
+          nickname: 'はるか',
+          avatar: null,
+          role: 'MEMBER',
+        },
+        discordMeta: null,
+        isLoading: false,
+        isAuthenticated: true,
+        isNewUser: false,
+        setUser: vi.fn(),
+        clearUser: vi.fn(),
+      });
+      render(<GlobalHeader />);
+
+      const myPage = screen.getByRole('link', { name: 'マイページ' });
+      expect(myPage).toHaveAttribute(
+        'href',
+        '/users/%E3%81%AF%E3%82%8B%E3%81%8B',
+      );
+      if (current === undefined) {
+        expect(myPage).not.toHaveAttribute('aria-current');
+      } else {
+        expect(myPage).toHaveAttribute('aria-current', current);
+      }
+    });
+  });
 });

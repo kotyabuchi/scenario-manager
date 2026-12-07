@@ -32,6 +32,10 @@ export const semanticTokens = {
       },
       // 行・項目のホバー（下地に白を重ねる。要素は動かさない）
       hover: { value: '{colors.whiteA.45}' },
+      // 本文の上に浮かぶすりガラスの面（下のナビ）。backdropBlur と組み合わせ、下の内容を透かす
+      glass: {
+        value: 'color-mix(in oklch, {colors.mist.0} 72%, transparent)',
+      },
       // 値の範囲を示す軌道の下地
       track: { value: '{colors.mist.200}' },
       // 操作できない入力欄・操作部の地。opacity.disabled と組み合わせ、ホバーでは変えない
@@ -353,6 +357,13 @@ export const semanticTokens = {
     // ヘッダー
     header: {
       default: { value: '0 2px 8px {colors.overlay.5}' },
+    },
+    // 本文の上に浮かぶすりガラスの面（上の縁の白い光＋浮かせる影）
+    glass: {
+      default: {
+        value:
+          'inset 0 1px 0 {colors.whiteA.85}, 0 12px 32px {colors.greenShadowSoft.18}',
+      },
     },
     // ドロップダウン/メニュー
     menu: {

@@ -1,14 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  BookOpen,
-  Calendar,
-  DotsThree,
-  House,
-  User,
-  X,
-} from '@phosphor-icons/react/ssr';
+import { DotsThree, X } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { isNil } from 'ramda';
@@ -16,6 +9,7 @@ import { isNil } from 'ramda';
 import { useAuthPrompt } from '../AuthPrompt';
 import { FeedbackModal } from '../FeedbackModal';
 import { ScenarioRegisterDialog } from '../ScenarioRegisterDialog';
+import { isNavItemActive, MAIN_NAV_ITEMS } from '../SideMenu/navItems';
 import { SpeedDialPanel } from '../SpeedDialFAB/SpeedDialPanel';
 import { shareCurrentPage } from '../SpeedDialFAB/share';
 import { useSpeedDial } from '../SpeedDialFAB/useSpeedDial';
@@ -24,39 +18,24 @@ import * as styles from './styles';
 import { useAuth } from '@/context';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
 
-import type { Route } from 'next';
-import type { MouseEvent } from 'react';
-
-type NavItem = {
-  href: Route<`/users/${string}`>;
-  label: string;
-  icon: typeof House;
-};
-
-const LEFT_NAV_ITEMS: NavItem[] = [
-  { href: '/home', label: 'ホーム', icon: House },
-  { href: '/sessions', label: 'セッション', icon: Calendar },
-];
-
-const SCENARIOS_ITEM: NavItem = {
-  href: '/scenarios',
-  label: 'シナリオ',
-  icon: BookOpen,
-};
+import type { CSSProperties, MouseEvent } from 'react';
+import type { NavItem } from '../SideMenu/navItems';
 
 const SCROLL_THRESHOLD = 10;
 
+const INDICATOR_POSITIONS = [0, 1, 2, 3] as const;
+
 export const BottomNav = () => {
   const pathname = usePathname();
-  const [visible, setVisible] = useState(true);
+  const [collapsed, setCollapsed] = useState(false);
   const lastScrollY = useRef(0);
   const { isOpen, close, toggle } = useSpeedDial();
-  const isVisible = visible || isOpen;
+  // クイック操作を開いている間は縮めない
+  const isCollapsed = collapsed && !isOpen;
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [isScenarioRegisterOpen, setIsScenarioRegisterOpen] = useState(false);
   const { addMessage } = useSystemMessageActions();
-  const { user, isLoading, isAuthenticated: isAuthenticatedNow } = useAuth();
-  const userId = !isLoading && isAuthenticatedNow ? user?.userId : undefined;
+  const { isAuthenticated: isAuthenticatedNow } = useAuth();
   const openAuthPrompt = useAuthPrompt();
   const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -117,11 +96,11 @@ export const BottomNav = () => {
     const delta = currentY - lastScrollY.current;
 
     if (delta > SCROLL_THRESHOLD && !isOpen) {
-      // 下へスクロール（コンテンツを読み進め）→ 隠す
-      setVisible(false);
-    } else if (delta < -SCROLL_THRESHOLD) {
-      // 上へスクロール（戻る）→ 表示
-      setVisible(true);
+      // 下へスクロール（コンテンツを読み進め）→ 選んでいるタブだけに縮める
+      setCollapsed(true);
+    } else if (delta < -SCROLL_THRESHOLD || currentY <= 0) {
+      // 上へスクロール（戻る）か、いちばん上 → 元の形に戻す
+      setCollapsed(false);
     }
 
     lastScrollY.current = currentY;
@@ -141,24 +120,57 @@ export const BottomNav = () => {
     });
   };
 
-  const renderNavLink = ({ href, label, icon: Icon }: NavItem) => {
-    const active = pathname === href || pathname.startsWith(`${href}/`);
+  const activeIndex = MAIN_NAV_ITEMS.findIndex((item) =>
+    isNavItemActive(item.href, pathname),
+  );
+  const indicatorPosition = INDICATOR_POSITIONS[activeIndex];
+
+  const renderTab = ({ href, label, icon: Icon }: NavItem) => {
+    const active = isNavItemActive(href, pathname);
+    // 縮んだ形では選んでいないタブを消し、選んでいるタブは押すと元の形に戻すボタンとして働く
+    const hidden = isCollapsed && !active;
+    const expands = isCollapsed && active;
+
+    const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
+      if (expands) {
+        event.preventDefault();
+        setCollapsed(false);
+        return;
+      }
+      if (href === '/home') handleHomeClick(event);
+    };
+
     return (
       <Link
         key={href}
         href={href}
-        className={styles.navItem({ active })}
+        className={styles.navTab({ active, collapsed: isCollapsed })}
+        // biome-ignore lint/plugin: 縮んだ形のタブの幅は名前の文字数で決まるため、文字数を CSS 変数で渡す。
+        style={
+          {
+            '--bottom-nav-label-chars': label.length,
+          } as CSSProperties
+        }
         aria-current={active ? 'page' : undefined}
-        {...(href === '/home' ? { onClick: handleHomeClick } : {})}
+        aria-label={expands ? `${label}（メニューを広げる）` : label}
+        aria-hidden={hidden || undefined}
+        tabIndex={hidden ? -1 : undefined}
+        onClick={handleClick}
       >
-        <span className={styles.navIcon({ active })}>
+        <span className={styles.tabIcon({ active, collapsed: isCollapsed })}>
           <Icon
             size={24}
-            weight={active ? 'fill' : 'regular'}
+            weight={active ? 'bold' : 'regular'}
             aria-hidden="true"
           />
         </span>
-        <span className={styles.navLabel}>{label}</span>
+        {/* 名前は aria-label で持つので、読み上げからは隠す */}
+        <span
+          className={styles.tabLabel({ active, collapsed: isCollapsed })}
+          aria-hidden="true"
+        >
+          {label}
+        </span>
       </Link>
     );
   };
@@ -173,61 +185,63 @@ export const BottomNav = () => {
         tabIndex={-1}
       />
       <div
-        className={styles.navWrapper({ visible: isVisible })}
-        data-bottom-nav-visible={isVisible}
+        className={styles.navWrapper}
+        data-bottom-nav-collapsed={isCollapsed}
       >
-        <nav className={styles.nav} aria-label="モバイルナビゲーション">
-          {LEFT_NAV_ITEMS.map(renderNavLink)}
-
-          {/* 中央のクイック操作 */}
-          <div className={styles.fabWrapper}>
-            <section
-              id="mobile-quick-actions"
-              ref={menuRef}
-              className={styles.speedDial_menu({ visible: isOpen })}
-              aria-label="クイック操作"
-              aria-hidden={!isOpen}
-              inert={!isOpen}
-            >
-              <SpeedDialPanel
-                isAuthenticated={isAuthenticatedNow}
-                onClose={handleActionClose}
-                onFeedbackOpen={handleFeedbackOpen}
-                onScenarioRegister={handleScenarioRegister}
-                onShare={handleShare}
-              />
-            </section>
-            <button
-              type="button"
-              ref={toggleRef}
-              className={styles.fab}
-              onClick={toggle}
-              aria-label={isOpen ? 'メニューを閉じる' : 'メニューを開く'}
-              aria-expanded={isOpen}
-              aria-controls="mobile-quick-actions"
-            >
-              <span className={styles.fabCircle}>
-                {isOpen ? (
-                  <X size={24} weight="bold" aria-hidden="true" />
-                ) : (
-                  <DotsThree size={24} weight="bold" aria-hidden="true" />
-                )}
-              </span>
-              <span className={styles.fabLabel} aria-hidden="true">
-                {isOpen ? '閉じる' : 'メニュー'}
-              </span>
-            </button>
-          </div>
-
-          {renderNavLink(SCENARIOS_ITEM)}
-          {isNil(userId)
-            ? null
-            : renderNavLink({
-                href: `/users/${encodeURIComponent(userId)}`,
-                label: 'マイページ',
-                icon: User,
+        {/* 通常の形と縮んだ形は同じカプセルのまま、幅・透明度・位置を動かして切り替える */}
+        <nav
+          className={styles.nav({
+            collapsed: isCollapsed,
+            empty: isCollapsed && isNil(indicatorPosition),
+          })}
+          aria-label="モバイルナビゲーション"
+        >
+          {isNil(indicatorPosition) ? null : (
+            <span
+              className={styles.indicator({
+                position: indicatorPosition,
+                collapsed: isCollapsed,
               })}
+              aria-hidden="true"
+            />
+          )}
+          {MAIN_NAV_ITEMS.map(renderTab)}
         </nav>
+
+        {/* クイック操作の丸いボタン。カプセルから離して右に置く */}
+        <div className={styles.quickActions}>
+          <section
+            id="mobile-quick-actions"
+            ref={menuRef}
+            className={styles.speedDial_menu({ visible: isOpen })}
+            aria-label="クイック操作"
+            aria-hidden={!isOpen}
+            inert={!isOpen}
+          >
+            <SpeedDialPanel
+              isAuthenticated={isAuthenticatedNow}
+              onClose={handleActionClose}
+              onFeedbackOpen={handleFeedbackOpen}
+              onScenarioRegister={handleScenarioRegister}
+              onShare={handleShare}
+            />
+          </section>
+          <button
+            type="button"
+            ref={toggleRef}
+            className={styles.fab({ open: isOpen, collapsed: isCollapsed })}
+            onClick={toggle}
+            aria-label={isOpen ? 'メニューを閉じる' : 'メニューを開く'}
+            aria-expanded={isOpen}
+            aria-controls="mobile-quick-actions"
+          >
+            {isOpen ? (
+              <X size={24} weight="bold" aria-hidden="true" />
+            ) : (
+              <DotsThree size={24} weight="bold" aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </div>
       <FeedbackModal
         open={isFeedbackOpen}

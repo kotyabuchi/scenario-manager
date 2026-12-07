@@ -7,8 +7,9 @@ export const mainLayout_container = css({
   display: 'flex',
   minH: '[100dvh]',
   bg: 'bg.page',
-  '&:has([data-bottom-nav-visible="false"])': {
-    '--mobile-bottom-nav-offset': '0px',
+  // 下のナビが縮んでいる間は、下に固定する帯を縮んだ形のすぐ上まで下げる
+  '&:has([data-bottom-nav-collapsed="true"])': {
+    '--mobile-bottom-nav-offset': 'var(--mobile-bottom-nav-mini-offset)',
   },
   lg: {
     gap: '6',

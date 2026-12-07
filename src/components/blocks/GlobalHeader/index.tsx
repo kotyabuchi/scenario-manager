@@ -2,7 +2,8 @@
 
 import { BookOpen, Plus, SignIn } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
+import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
@@ -37,7 +38,6 @@ const navItems: NavItem[] = [
  */
 export const GlobalHeader = () => {
   const pathname = usePathname();
-  const router = useRouter();
   const { user, discordMeta, isLoading, isAuthenticated } = useAuth();
   const { login } = useDiscordAuth();
   const openAuthPrompt = useAuthPrompt();
@@ -66,11 +66,11 @@ export const GlobalHeader = () => {
     login();
   };
 
-  const handleClickProfile = () => {
-    router.push('/profile');
-  };
-
   const userAvatarUrl = user?.avatar ?? discordMeta?.avatarUrl;
+  // マイページ（本人の公開プロフィール）。スマホでは下のナビに置かず、ヘッダーのアバターから開く
+  const myPageHref = isNil(user)
+    ? undefined
+    : (`/users/${encodeURIComponent(user.userId)}` as const);
 
   return (
     <header className={styles.header}>
@@ -128,18 +128,21 @@ export const GlobalHeader = () => {
                 セッションを作成
               </LinkButton>
             )}
-            <button
-              type="button"
-              className={styles.avatarTrigger}
-              onClick={handleClickProfile}
-              aria-label="プロフィール"
-            >
-              <Avatar
-                {...(userAvatarUrl ? { src: userAvatarUrl } : {})}
-                alt="ユーザーアバター"
-                size="lg"
-              />
-            </button>
+            {isNil(myPageHref) ? null : (
+              <Link
+                href={myPageHref}
+                className={styles.avatarTrigger}
+                aria-label="マイページ"
+                aria-current={isActive(myPageHref) ? 'page' : undefined}
+              >
+                <Avatar
+                  {...(userAvatarUrl ? { src: userAvatarUrl } : {})}
+                  alt="ユーザーアバター"
+                  size="lg"
+                  aria-hidden
+                />
+              </Link>
+            )}
           </>
         ) : (
           <Button
