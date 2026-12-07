@@ -408,6 +408,8 @@ describe('フィードバック投票のisolated実行証跡', () => {
     expect(() => createScheduleExpectations(ledger, discovery)).toThrow();
   });
   it.each([
+    'missing-component',
+    'missing-surface',
     'unrelated-render',
     'persist',
     'authorization',
@@ -416,23 +418,30 @@ describe('フィードバック投票のisolated実行証跡', () => {
   ] as const)('投票の表示契約以外の %s を拒否する', (fault) => {
     const { ledger, discovery } = fixture();
     const item = at(at(ledger.scenarios, 2).cases, 0);
-    const check = at(item.checks, 0);
+    const component = at(item.checks, 0);
+    const surface = at(item.checks, 1);
     switch (fault) {
+      case 'missing-component':
+        item.checks.shift();
+        break;
+      case 'missing-surface':
+        item.checks.pop();
+        break;
       case 'unrelated-render':
-        item.checks.push({
-          ...check,
-          target: 'function:src/app/Other.tsx#Other',
-        });
+        item.checks[1] = {
+          ...surface,
+          target: `surface:${'1'.repeat(64)}`,
+        };
         break;
       case 'persist':
       case 'authorization':
-        item.checks.push({ ...check, aspect: fault });
+        item.checks[1] = { ...surface, aspect: fault };
         break;
       case 'duplicate':
-        item.checks.push({ ...check });
+        item.checks[1] = { ...component };
         break;
       case 'wrong-layer':
-        item.checks.push({ ...check, layer: 'storybook' });
+        item.checks[1] = { ...surface, layer: 'storybook' };
         break;
     }
     expect(() => createScheduleExpectations(ledger, discovery)).toThrow(

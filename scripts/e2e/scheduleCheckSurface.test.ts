@@ -5,6 +5,7 @@ import { bindDiscovery } from './discoveryBindings';
 import { loadStorySurfaceContext } from './extractors/surfaceRoots';
 import { createGithubEventGit } from './fixtures/githubEventGit';
 import { scheduleEvidenceFixture } from './fixtures/scheduleCheck';
+import * as inventoryModule from './inventory';
 import { buildInventory } from './inventory';
 import { loadLedger } from './ledger';
 import * as requirements from './requirements';
@@ -69,16 +70,19 @@ export async function cancelApplicationAction() {}`,
 
   fixture.write(
     'src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx',
-    'export function VoteButton() { return <button>投票</button> }',
+    'export function VoteButton() { return <button onClick={() => {}}>投票</button> }',
+  );
+  const votePage = 'src/app/(main)/feedback/[id]/page.tsx';
+  fixture.write(
+    votePage,
+    `import { VoteButton } from '../_components/VoteButton/VoteButton';
+export default function FeedbackPage() { return <VoteButton /> }`,
   );
 
-  // 抽出器・surface投影・台帳validatorはmockせず、小さい実Gitから導出する。
-  const inventory = buildInventory(
+  const sourceInventory = buildInventory(
     loadSource(fixture.root),
     loadStorySurfaceContext(fixture.root),
   );
-  const surfaces = projectSurfaceGraph(inventory).nodes;
-  expect(surfaces).toHaveLength(2);
   const value = scheduleEvidenceFixture();
   const confirm = value.ledger.scenarios
     .flatMap(({ cases }) => cases)
@@ -89,8 +93,35 @@ export async function cancelApplicationAction() {}`,
   const vote = value.ledger.scenarios
     .flatMap(({ cases }) => cases)
     .find(({ caseId }) => caseId === 'feedback-vote-round-trip');
-  if (!confirm || !application || !vote)
-    throw new Error('日程fixtureのcaseがありません');
+  const voteTarget = vote?.checks.find(({ target }) =>
+    target.startsWith('surface:'),
+  );
+  if (!confirm || !application || !vote || !voteTarget)
+    throw new Error('隔離検査のfixtureがありません');
+
+  // 投票の合成ルートだけ、厳密な本番契約が要求する固定IDへ差し替える。
+  const withVoteTarget = (source: ReturnType<typeof buildInventory>) => {
+    const voteBinding = source.surfaceAnalysis.bindings.find(
+      ({ entry }) => entry.id === `page:${votePage}`,
+    );
+    if (!voteBinding) throw new Error('合成した投票のsurfaceがありません');
+    return {
+      ...source,
+      surfaceAnalysis: {
+        ...source.surfaceAnalysis,
+        bindings: source.surfaceAnalysis.bindings.map((binding) =>
+          binding === voteBinding
+            ? { ...binding, id: voteTarget.target }
+            : binding,
+        ),
+      },
+    };
+  };
+  const inventory = withVoteTarget(sourceInventory);
+  const surfaces = projectSurfaceGraph(inventory).nodes.filter(
+    ({ id }) => id !== voteTarget.target,
+  );
+  expect(surfaces).toHaveLength(2);
   confirm.checks = surfaces.map(({ id }) => ({
     target: id,
     aspect: 'render',
@@ -140,7 +171,7 @@ export async function cancelApplicationAction() {}`,
     'exceptions.json': ledger.exceptions,
   }))
     fixture.write(`e2e/ledger/${name}`, JSON.stringify(contents));
-  expect((await loadLedger(fixture.root)).contracts).toHaveLength(5);
+  expect((await loadLedger(fixture.root)).contracts).toHaveLength(6);
   const bindings = bindDiscovery(ledger, [value.discovery]);
   expect(bindings.issues).toEqual([]);
   expect(
@@ -157,11 +188,15 @@ export async function cancelApplicationAction() {}`,
   }).issues;
   expect(
     rawIssues.filter(({ code }) => code === 'MISSING_TARGET'),
-  ).toHaveLength(2);
+  ).toHaveLength(3);
   expect(
     rawIssues.filter(({ code }) => code === 'UNEXPECTED_CHECK'),
-  ).toHaveLength(8);
+  ).toHaveLength(10);
   vi.mocked(discover).mockResolvedValue(value.discovery);
+  const build = inventoryModule.buildInventory;
+  vi.spyOn(inventoryModule, 'buildInventory').mockImplementation((...args) =>
+    withVoteTarget(build(...args)),
+  );
 
   // 実validatorへ届いた観測を確認し、story contextの省略も検出する。
   const validate = vi.spyOn(requirements, 'validateLedger');

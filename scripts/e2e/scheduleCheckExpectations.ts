@@ -13,8 +13,10 @@ const APPLICATION_CASE = 'session-application-round-trip';
 const APPLICATION_FIXTURE = 'session-application';
 const FEEDBACK_VOTE_CASE = 'feedback-vote-round-trip';
 const FEEDBACK_VOTE_FIXTURE = 'feedback-vote';
-const FEEDBACK_VOTE_CONTROL =
-  'function:src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx#VoteButton';
+const FEEDBACK_VOTE_RENDER_TARGETS = [
+  'function:src/app/(main)/feedback/_components/VoteButton/VoteButton.tsx#VoteButton',
+  'surface:081b495731149ccd3fe73b75aba763b89d36f11d0c1c0fa957b464cdb888ccd8',
+];
 const APPLICATION_ACTIONS = [
   'action:src/app/(main)/sessions/[id]/actions.ts#applyToSessionAction',
   'action:src/app/(main)/sessions/[id]/actions.ts#cancelApplicationAction',
@@ -118,12 +120,15 @@ export const createScheduleExpectations = (
                 execution.project === project,
             ).length !== 1,
         ) ||
-        item.checks.length !== 1 ||
-        !item.checks.some(
-          ({ target, aspect, layer }) =>
-            target === FEEDBACK_VOTE_CONTROL &&
-            aspect === 'render' &&
-            layer === 'browser',
+        item.checks.length !== FEEDBACK_VOTE_RENDER_TARGETS.length ||
+        FEEDBACK_VOTE_RENDER_TARGETS.some(
+          (target) =>
+            !item.checks.some(
+              (check) =>
+                check.target === target &&
+                check.aspect === 'render' &&
+                check.layer === 'browser',
+            ),
         ))
     )
       throw new Error('投票の両端末の登録または表示の検証が不足しています。');

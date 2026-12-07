@@ -132,6 +132,12 @@ export const scheduleEvidenceFixture = () => {
                 aspect: 'render',
                 layer: 'browser',
               },
+              {
+                target:
+                  'surface:081b495731149ccd3fe73b75aba763b89d36f11d0c1c0fa957b464cdb888ccd8',
+                aspect: 'render',
+                layer: 'browser',
+              },
             ],
             executions: executions.filter(({ variant }) => isVote(variant)),
             testBindings: ['main'],
