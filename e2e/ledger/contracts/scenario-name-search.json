@@ -6,7 +6,7 @@
       {
         "aspect": "render",
         "layers": ["browser"],
-        "expectation": "公開ゲストが表示済みのシナリオ名を検索欄に入力してEnterで確定すると、ブラウザーと検索APIのqが入力名と一致する。検索APIの応答と一覧の両方に、入力した名前とIDが一致する1件を表示する。 所有タグのキーと名前を補完し、その時点では検索条件を確定しない。検索欄の確定操作や絞り込み行の切り替えに応じて、所有タグを含む、除外する、または指定しない検索条件を入力欄へ反映する。",
+        "expectation": "公開ゲストが表示済みのシナリオ名を検索欄に入力してEnterで確定すると、ブラウザーと検索APIのqが入力名と一致する。検索APIの応答と一覧の両方に、入力した名前とIDが一致する1件を表示する。 所有タグのキーと名前を補完し、その時点では検索条件を確定しない。検索欄の確定操作や絞り込み行の切り替えに応じて、所有タグを含む、除外する、または指定しない検索条件を入力欄へ反映する。 公開一覧の検索入力は送信ボタンを表示せず、Enterを押すと入力したフリーワードを検索条件としてURLに反映する。",
         "basis": [
           "e2e/scenarios/search.spec.ts",
           "e2e/scenarios/filter.spec.ts"
@@ -125,6 +125,30 @@
             "project": "mobile-chrome",
             "runtime": "next-production",
             "variant": "name-completion",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "keyboard-submit",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "keyboard-submit",
             "actorBindings": [
               {
                 "role": "visitor",

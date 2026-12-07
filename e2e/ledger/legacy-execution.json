@@ -143,7 +143,29 @@
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"検索入力と確定ボタンを表示する\"],0]",
       "fingerprint": "6853a338baa459b072d721ab401ade3bd7916071d78091787e583d2656e36fb4",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "刷新版の検索欄は独立した検索ボタンを廃止した。従来の操作入口を公開ゲストのPC・モバイル双方で確認し、入力だけで検索条件が確定せず、Enterで正確な検索語がURLへ確定することを検査する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/filter.spec.ts",
+          "titlePath": ["シナリオの検索条件", "検索入力と確定ボタンを表示する"],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"検索入力と確定ボタンを表示する\"],0]",
+          "profile": "app",
+          "fingerprint": "6853a338baa459b072d721ab401ade3bd7916071d78091787e583d2656e36fb4",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "scenario-filter-search-entry",
+        "variant": "keyboard-submit",
+        "binding": "main",
+        "targetKey": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"フリーワード検索を表示し、独立した送信ボタンなしでEnter検索できる\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"検索欄でタグの除外を確定すると左の行が除外になる\"],0]",
@@ -168,7 +190,29 @@
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"詳細フィルターを開閉できる\"],0]",
       "fingerprint": "7356b8f8b86fb27c18656599c50aded7be45fc961a50032a30ee581f38409cb1",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "刷新版では詳細フィルターがPCの常設パネルとモバイルの絞り込みシートに分かれる。公開ゲストの両実行条件を維持し、両端末のシステム・タグ・人数欄と、モバイルでの見えるボタンによる開閉を検査する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/filter.spec.ts",
+          "titlePath": ["シナリオの検索条件", "詳細フィルターを開閉できる"],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"詳細フィルターを開閉できる\"],0]",
+          "profile": "app",
+          "fingerprint": "7356b8f8b86fb27c18656599c50aded7be45fc961a50032a30ee581f38409cb1",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "scenario-filter-controls-layout",
+        "variant": "responsive",
+        "binding": "main",
+        "targetKey": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"PCでは常設パネルを表示し、モバイルでは絞り込みシートを開閉できる\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/import-redirect.spec.ts\",[\"未認証リダイレクト\",\"未認証ユーザーはインポートページからトップにリダイレクトされる\"],0]",
@@ -1923,7 +1967,29 @@
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"検索入力と確定ボタンを表示する\"],0]",
       "fingerprint": "6853a338baa459b072d721ab401ade3bd7916071d78091787e583d2656e36fb4",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "刷新版の検索欄は独立した検索ボタンを廃止した。従来の操作入口を公開ゲストのPC・モバイル双方で確認し、入力だけで検索条件が確定せず、Enterで正確な検索語がURLへ確定することを検査する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/filter.spec.ts",
+          "titlePath": ["シナリオの検索条件", "検索入力と確定ボタンを表示する"],
+          "project": "mobile-chrome",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"検索入力と確定ボタンを表示する\"],0]",
+          "profile": "app",
+          "fingerprint": "6853a338baa459b072d721ab401ade3bd7916071d78091787e583d2656e36fb4",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "scenario-filter-search-entry",
+        "variant": "keyboard-submit",
+        "binding": "main",
+        "targetKey": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"フリーワード検索を表示し、独立した送信ボタンなしでEnter検索できる\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"検索欄でタグの除外を確定すると左の行が除外になる\"],0]",
@@ -1948,7 +2014,29 @@
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"詳細フィルターを開閉できる\"],0]",
       "fingerprint": "7356b8f8b86fb27c18656599c50aded7be45fc961a50032a30ee581f38409cb1",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "刷新版では詳細フィルターがPCの常設パネルとモバイルの絞り込みシートに分かれる。公開ゲストの両実行条件を維持し、両端末のシステム・タグ・人数欄と、モバイルでの見えるボタンによる開閉を検査する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/filter.spec.ts",
+          "titlePath": ["シナリオの検索条件", "詳細フィルターを開閉できる"],
+          "project": "mobile-chrome",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"詳細フィルターを開閉できる\"],0]",
+          "profile": "app",
+          "fingerprint": "7356b8f8b86fb27c18656599c50aded7be45fc961a50032a30ee581f38409cb1",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "scenario-filter-controls-layout",
+        "variant": "responsive",
+        "binding": "main",
+        "targetKey": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"PCでは常設パネルを表示し、モバイルでは絞り込みシートを開閉できる\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/import-redirect.spec.ts\",[\"未認証リダイレクト\",\"未認証ユーザーはインポートページからトップにリダイレクトされる\"],0]",

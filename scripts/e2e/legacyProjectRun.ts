@@ -51,6 +51,7 @@ const SCENARIO_FILTER_TAG_CASES = new Set([
   'scenario-filter-tag-ui-exclusion',
   'scenario-filter-tag-query-exclusion',
   'scenario-filter-tag-name-completion',
+  'scenario-filter-controls-layout',
 ]);
 
 type LegacyProgress = { project: LegacyProject; phase: string; runId?: string };

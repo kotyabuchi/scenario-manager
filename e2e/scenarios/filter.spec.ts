@@ -16,19 +16,101 @@ test.describe('シナリオの検索条件', () => {
     await scenariosPage.goto();
   });
 
-  test('検索入力と絞り込みを表示し、確定ボタンは置かない', async ({ page }) => {
-    await expect(scenariosPage.searchInput).toBeVisible();
-    await scenariosPage.openFilters();
-    await expect(
-      scenariosPage.filters.getByRole('group', { name: 'プレイ人数' }),
-    ).toBeVisible();
-    await expect(
-      scenariosPage.filters.getByRole('group', { name: 'システム' }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole('button', { name: 'この条件で検索' }),
-    ).toHaveCount(0);
-  });
+  test(
+    'フリーワード検索を表示し、独立した送信ボタンなしでEnter検索できる',
+    {
+      tag: [
+        '@case:scenario-filter-search-entry',
+        '@variant:keyboard-submit',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      const search = scenariosPage.listPane.getByRole('search', {
+        name: 'シナリオ検索',
+        exact: true,
+      });
+      const input = search.getByRole('combobox', {
+        name: 'フリーワード検索',
+        exact: true,
+      });
+      await expect(input).toBeVisible();
+      await expect(input).toHaveAttribute('enterkeyhint', 'search');
+      const form = search.locator('form');
+      await expect(form).toHaveCount(1);
+      await expect(
+        form.locator(
+          'button:not([type]), button[type="submit"], input[type="submit"], input[type="image"]',
+        ),
+      ).toHaveCount(0);
+
+      const keyword = '入力だけでは検索しない_E2E';
+      await input.fill(keyword);
+      await expect(input).toHaveValue(keyword);
+      await expect(page).toHaveURL(
+        (url) => url.pathname === '/scenarios' && !url.searchParams.has('q'),
+      );
+      await input.press('Enter');
+      await expect(page).toHaveURL(
+        (url) =>
+          url.pathname === '/scenarios' &&
+          url.searchParams.get('q') === keyword,
+      );
+    },
+  );
+
+  test(
+    'PCでは常設パネルを表示し、モバイルでは絞り込みシートを開閉できる',
+    {
+      tag: [
+        '@case:scenario-filter-controls-layout',
+        '@variant:responsive',
+        '@binding:main',
+      ],
+    },
+    async ({ page, isMobile }) => {
+      const panel = page.getByRole('region', {
+        name: '絞り込み',
+        exact: true,
+      });
+      const sheet = page.getByRole('dialog', {
+        name: '絞り込み',
+        exact: true,
+      });
+      // シート表示中は背景がアクセシビリティツリーから外れる。
+      const trigger = page
+        .locator('button[aria-haspopup="dialog"]')
+        .filter({ hasText: /^\s*絞り込み\s*$/ });
+      await expect(sheet).toBeHidden();
+      if (isMobile) {
+        await expect(panel).toBeHidden();
+        await expect(trigger).toBeVisible();
+        await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        await trigger.click();
+        await expect(sheet).toBeVisible();
+        await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+      } else {
+        await expect(panel).toBeVisible();
+        await expect(trigger).toBeHidden();
+      }
+
+      const filters = isMobile ? sheet : panel;
+      for (const name of ['プレイ人数', 'システム', 'タグ']) {
+        await expect(
+          filters.getByRole('group', { name, exact: true }),
+        ).toBeVisible();
+      }
+      await expect(
+        filters.getByRole('button', { name: 'この条件で検索', exact: true }),
+      ).toHaveCount(0);
+
+      if (isMobile) {
+        await sheet.getByRole('button', { name: /^\d+件を表示$/ }).click();
+        await expect(sheet).toBeHidden();
+        await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      }
+    },
+  );
 
   test('システムをチェックした時点でURLへ反映する', async ({ page }) => {
     await scenariosPage.openFilters();

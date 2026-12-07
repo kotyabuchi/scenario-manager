@@ -61,6 +61,8 @@ describe('legacy projectの障害伝播と後始末', () => {
     ['filter.spec.ts', 'scenario-filter-tag-ui-exclusion', true],
     ['filter.spec.ts', 'scenario-filter-tag-query-exclusion', true],
     ['filter.spec.ts', 'scenario-filter-tag-name-completion', true],
+    ['filter.spec.ts', 'scenario-filter-controls-layout', true],
+    ['filter.spec.ts', 'scenario-filter-search-entry', false],
     ['filter.spec.ts', 'scenario-filter-missing-tag', false],
     ['filter.spec.ts', undefined, false],
     ['search.spec.ts', 'scenario-filter-tag-query-sync', false],

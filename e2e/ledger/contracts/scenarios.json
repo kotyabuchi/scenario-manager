@@ -83,11 +83,12 @@
     "requirements": [
       {
         "aspect": "render",
-        "layers": ["storybook"],
-        "expectation": "モバイル検索の入力・実行・リセットと結果表示、最小ペインでの同幅と検索結果行の表示をStorybookの合成データで確認する。",
+        "layers": ["storybook", "browser"],
+        "expectation": "モバイル検索の入力・実行・リセットと結果表示、最小ペインでの同幅と検索結果行の表示をStorybookの合成データで確認する。 実アプリの公開一覧では、PCの常設パネルとモバイルの絞り込みシートで、プレイ人数、システム、タグを選べる。モバイルでは絞り込みボタンで開き、結果件数のボタンで閉じる。",
         "basis": [
           "docs/plans/ui-redesign-scenarios-status.md:34",
-          "docs/plans/ui-redesign-project.md:17"
+          "docs/plans/ui-redesign-project.md:17",
+          "e2e/scenarios/filter.spec.ts"
         ],
         "executions": [
           {
@@ -103,6 +104,30 @@
             "runtime": "storybook",
             "variant": "minimum-width",
             "actorBindings": []
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "responsive",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "responsive",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
           }
         ]
       }
