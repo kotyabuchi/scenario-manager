@@ -1,0 +1,77 @@
+[
+  {
+    "target": "surface:708b9575fe0588cabab0d81a4523c4993bc7b9d100d0d3a96aeae8628966ed86",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-scenario-search-filters.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "smart-filters",
+            "actorBindings": []
+          }
+        ],
+        "expectation": "主催者のセッション詳細Storyで基本情報からシナリオ選択を開き、この条件を切り替えられる。切り替えは選んだ条件の押下表示だけに反映され、もう一度押すと元に戻る。"
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:cdec48acc3f04ae7b653f9576500598a2e71484772a570bf2a971a201c831804",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-scenario-search-filters.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "smart-filters",
+            "actorBindings": []
+          }
+        ],
+        "expectation": "主催者のセッション詳細Storyで基本情報からシナリオ選択を開き、この条件を切り替えられる。切り替えは選んだ条件の押下表示だけに反映され、もう一度押すと元に戻る。"
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:fc823706ff7c80654ecfd33816fa5245cb55914e7cdc20dc4dce96b6e481451c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-scenario-search-filters.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "smart-filters",
+            "actorBindings": []
+          }
+        ],
+        "expectation": "主催者のセッション詳細Storyで基本情報からシナリオ選択を開き、この条件を切り替えられる。切り替えは選んだ条件の押下表示だけに反映され、もう一度押すと元に戻る。"
+      }
+    ],
+    "notApplicable": []
+  }
+]
