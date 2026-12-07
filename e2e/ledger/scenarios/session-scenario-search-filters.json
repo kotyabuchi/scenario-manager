@@ -25,6 +25,16 @@
             "target": "surface:fc823706ff7c80654ecfd33816fa5245cb55914e7cdc20dc4dce96b6e481451c",
             "aspect": "render",
             "layer": "storybook"
+          },
+          {
+            "target": "surface:49b25c48c001c1763109b1efbb493d821bfb1b1106e1a65f7a5a4b01b67e4e39",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:4c91953bda095f0ea636c79b6d84b3354450a2e9eae42dd463348e75eb64304a",
+            "aspect": "render",
+            "layer": "storybook"
           }
         ],
         "executions": [

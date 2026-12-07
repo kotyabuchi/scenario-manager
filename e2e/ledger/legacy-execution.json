@@ -70,10 +70,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
-          "titlePath": [
-            "シナリオ詳細",
-            "シナリオの基本情報が表示される"
-          ],
+          "titlePath": ["シナリオ詳細", "シナリオの基本情報が表示される"],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -99,10 +96,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
-          "titlePath": [
-            "シナリオ詳細",
-            "プレイ動画セクションが表示される"
-          ],
+          "titlePath": ["シナリオ詳細", "プレイ動画セクションが表示される"],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -128,10 +122,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
-          "titlePath": [
-            "シナリオ詳細",
-            "プレイ時間が表示される"
-          ],
+          "titlePath": ["シナリオ詳細", "プレイ時間が表示される"],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -157,10 +148,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
-          "titlePath": [
-            "シナリオ詳細",
-            "レビューセクションが表示される"
-          ],
+          "titlePath": ["シナリオ詳細", "レビューセクションが表示される"],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -225,10 +213,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
-          "titlePath": [
-            "シナリオ詳細",
-            "関連セッションセクションが表示される"
-          ],
+          "titlePath": ["シナリオ詳細", "関連セッションセクションが表示される"],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -343,10 +328,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/filter.spec.ts",
-          "titlePath": [
-            "シナリオの検索条件",
-            "検索入力と確定ボタンを表示する"
-          ],
+          "titlePath": ["シナリオの検索条件", "検索入力と確定ボタンを表示する"],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -403,10 +385,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/filter.spec.ts",
-          "titlePath": [
-            "シナリオの検索条件",
-            "詳細フィルターを開閉できる"
-          ],
+          "titlePath": ["シナリオの検索条件", "詳細フィルターを開閉できる"],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -738,10 +717,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
-          "titlePath": [
-            "URLパラメータの復元",
-            "ソートパラメータが復元される"
-          ],
+          "titlePath": ["URLパラメータの復元", "ソートパラメータが復元される"],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -801,10 +777,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
-          "titlePath": [
-            "シナリオ検索",
-            "シナリオカードが表示される"
-          ],
+          "titlePath": ["シナリオ検索", "シナリオカードが表示される"],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -860,10 +833,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
-          "titlePath": [
-            "シナリオ検索",
-            "シナリオ一覧ページが表示される"
-          ],
+          "titlePath": ["シナリオ検索", "シナリオ一覧ページが表示される"],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -889,10 +859,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
-          "titlePath": [
-            "シナリオ検索",
-            "シナリオ名で検索できる"
-          ],
+          "titlePath": ["シナリオ検索", "シナリオ名で検索できる"],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -918,10 +885,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
-          "titlePath": [
-            "シナリオ検索",
-            "ソートを変更するとURLに反映される"
-          ],
+          "titlePath": ["シナリオ検索", "ソートを変更するとURLに反映される"],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -976,10 +940,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
-          "titlePath": [
-            "シナリオ検索",
-            "検索結果の件数が表示される"
-          ],
+          "titlePath": ["シナリオ検索", "検索結果の件数が表示される"],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -1119,10 +1080,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
-          "titlePath": [
-            "フィードバック詳細",
-            "アクセシビリティ違反がない"
-          ],
+          "titlePath": ["フィードバック詳細", "アクセシビリティ違反がない"],
           "project": "chromium-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -1177,10 +1135,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
-          "titlePath": [
-            "フィードバック詳細",
-            "タイトルが表示される"
-          ],
+          "titlePath": ["フィードバック詳細", "タイトルが表示される"],
           "project": "chromium-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -1206,10 +1161,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
-          "titlePath": [
-            "フィードバック詳細",
-            "戻るボタンが表示される"
-          ],
+          "titlePath": ["フィードバック詳細", "戻るボタンが表示される"],
           "project": "chromium-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -1235,10 +1187,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
-          "titlePath": [
-            "フィードバック詳細",
-            "戻るボタンで一覧に戻れる"
-          ],
+          "titlePath": ["フィードバック詳細", "戻るボタンで一覧に戻れる"],
           "project": "chromium-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -1264,10 +1213,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
-          "titlePath": [
-            "フィードバック詳細",
-            "投票ボタンが表示される"
-          ],
+          "titlePath": ["フィードバック詳細", "投票ボタンが表示される"],
           "project": "chromium-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -1564,10 +1510,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/profile.spec.ts",
-          "titlePath": [
-            "プロフィール設定",
-            "公開プロフィールに遷移できる"
-          ],
+          "titlePath": ["プロフィール設定", "公開プロフィールに遷移できる"],
           "project": "chromium-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -2339,10 +2282,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
-          "titlePath": [
-            "スケジュール提出ページ",
-            "a11y違反がない"
-          ],
+          "titlePath": ["スケジュール提出ページ", "a11y違反がない"],
           "project": "chromium-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -2368,10 +2308,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
-          "titlePath": [
-            "スケジュール提出ページ",
-            "ページタイトルが表示される"
-          ],
+          "titlePath": ["スケジュール提出ページ", "ページタイトルが表示される"],
           "project": "chromium-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -2514,10 +2451,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
-          "titlePath": [
-            "スケジュール提出ページ",
-            "追加フォームが表示される"
-          ],
+          "titlePath": ["スケジュール提出ページ", "追加フォームが表示される"],
           "project": "chromium-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -2553,10 +2487,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
-          "titlePath": [
-            "申請管理ページ",
-            "a11y違反がない"
-          ],
+          "titlePath": ["申請管理ページ", "a11y違反がない"],
           "project": "chromium-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -2617,10 +2548,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
-          "titlePath": [
-            "申請管理ページ",
-            "フィルター切り替えが動作する"
-          ],
+          "titlePath": ["申請管理ページ", "フィルター切り替えが動作する"],
           "project": "chromium-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -2647,10 +2575,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
-          "titlePath": [
-            "申請管理ページ",
-            "ページタイトルが表示される"
-          ],
+          "titlePath": ["申請管理ページ", "ページタイトルが表示される"],
           "project": "chromium-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -2868,10 +2793,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
-          "titlePath": [
-            "シナリオ詳細",
-            "シナリオの基本情報が表示される"
-          ],
+          "titlePath": ["シナリオ詳細", "シナリオの基本情報が表示される"],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -2897,10 +2819,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
-          "titlePath": [
-            "シナリオ詳細",
-            "プレイ動画セクションが表示される"
-          ],
+          "titlePath": ["シナリオ詳細", "プレイ動画セクションが表示される"],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -2926,10 +2845,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
-          "titlePath": [
-            "シナリオ詳細",
-            "プレイ時間が表示される"
-          ],
+          "titlePath": ["シナリオ詳細", "プレイ時間が表示される"],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -2955,10 +2871,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
-          "titlePath": [
-            "シナリオ詳細",
-            "レビューセクションが表示される"
-          ],
+          "titlePath": ["シナリオ詳細", "レビューセクションが表示される"],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -3023,10 +2936,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
-          "titlePath": [
-            "シナリオ詳細",
-            "関連セッションセクションが表示される"
-          ],
+          "titlePath": ["シナリオ詳細", "関連セッションセクションが表示される"],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -3141,10 +3051,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/filter.spec.ts",
-          "titlePath": [
-            "シナリオの検索条件",
-            "検索入力と確定ボタンを表示する"
-          ],
+          "titlePath": ["シナリオの検索条件", "検索入力と確定ボタンを表示する"],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -3201,10 +3108,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/filter.spec.ts",
-          "titlePath": [
-            "シナリオの検索条件",
-            "詳細フィルターを開閉できる"
-          ],
+          "titlePath": ["シナリオの検索条件", "詳細フィルターを開閉できる"],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -3326,10 +3230,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
-          "titlePath": [
-            "URLパラメータの復元",
-            "ソートパラメータが復元される"
-          ],
+          "titlePath": ["URLパラメータの復元", "ソートパラメータが復元される"],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -3389,10 +3290,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
-          "titlePath": [
-            "シナリオ検索",
-            "シナリオカードが表示される"
-          ],
+          "titlePath": ["シナリオ検索", "シナリオカードが表示される"],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -3448,10 +3346,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
-          "titlePath": [
-            "シナリオ検索",
-            "シナリオ一覧ページが表示される"
-          ],
+          "titlePath": ["シナリオ検索", "シナリオ一覧ページが表示される"],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -3477,10 +3372,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
-          "titlePath": [
-            "シナリオ検索",
-            "シナリオ名で検索できる"
-          ],
+          "titlePath": ["シナリオ検索", "シナリオ名で検索できる"],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -3506,10 +3398,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
-          "titlePath": [
-            "シナリオ検索",
-            "ソートを変更するとURLに反映される"
-          ],
+          "titlePath": ["シナリオ検索", "ソートを変更するとURLに反映される"],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -3564,10 +3453,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
-          "titlePath": [
-            "シナリオ検索",
-            "検索結果の件数が表示される"
-          ],
+          "titlePath": ["シナリオ検索", "検索結果の件数が表示される"],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -3707,10 +3593,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
-          "titlePath": [
-            "フィードバック詳細",
-            "アクセシビリティ違反がない"
-          ],
+          "titlePath": ["フィードバック詳細", "アクセシビリティ違反がない"],
           "project": "mobile-chrome-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -3765,10 +3648,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
-          "titlePath": [
-            "フィードバック詳細",
-            "タイトルが表示される"
-          ],
+          "titlePath": ["フィードバック詳細", "タイトルが表示される"],
           "project": "mobile-chrome-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -3794,10 +3674,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
-          "titlePath": [
-            "フィードバック詳細",
-            "戻るボタンが表示される"
-          ],
+          "titlePath": ["フィードバック詳細", "戻るボタンが表示される"],
           "project": "mobile-chrome-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -3823,10 +3700,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
-          "titlePath": [
-            "フィードバック詳細",
-            "戻るボタンで一覧に戻れる"
-          ],
+          "titlePath": ["フィードバック詳細", "戻るボタンで一覧に戻れる"],
           "project": "mobile-chrome-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -3852,10 +3726,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
-          "titlePath": [
-            "フィードバック詳細",
-            "投票ボタンが表示される"
-          ],
+          "titlePath": ["フィードバック詳細", "投票ボタンが表示される"],
           "project": "mobile-chrome-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -4152,10 +4023,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/profile.spec.ts",
-          "titlePath": [
-            "プロフィール設定",
-            "公開プロフィールに遷移できる"
-          ],
+          "titlePath": ["プロフィール設定", "公開プロフィールに遷移できる"],
           "project": "mobile-chrome-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -4927,10 +4795,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
-          "titlePath": [
-            "スケジュール提出ページ",
-            "a11y違反がない"
-          ],
+          "titlePath": ["スケジュール提出ページ", "a11y違反がない"],
           "project": "mobile-chrome-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -4956,10 +4821,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
-          "titlePath": [
-            "スケジュール提出ページ",
-            "ページタイトルが表示される"
-          ],
+          "titlePath": ["スケジュール提出ページ", "ページタイトルが表示される"],
           "project": "mobile-chrome-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -5102,10 +4964,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
-          "titlePath": [
-            "スケジュール提出ページ",
-            "追加フォームが表示される"
-          ],
+          "titlePath": ["スケジュール提出ページ", "追加フォームが表示される"],
           "project": "mobile-chrome-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -5141,10 +5000,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
-          "titlePath": [
-            "申請管理ページ",
-            "a11y違反がない"
-          ],
+          "titlePath": ["申請管理ページ", "a11y違反がない"],
           "project": "mobile-chrome-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -5205,10 +5061,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
-          "titlePath": [
-            "申請管理ページ",
-            "フィルター切り替えが動作する"
-          ],
+          "titlePath": ["申請管理ページ", "フィルター切り替えが動作する"],
           "project": "mobile-chrome-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -5235,10 +5088,7 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
-          "titlePath": [
-            "申請管理ページ",
-            "ページタイトルが表示される"
-          ],
+          "titlePath": ["申請管理ページ", "ページタイトルが表示される"],
           "project": "mobile-chrome-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",

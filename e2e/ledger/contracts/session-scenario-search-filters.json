@@ -73,5 +73,55 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:49b25c48c001c1763109b1efbb493d821bfb1b1106e1a65f7a5a4b01b67e4e39",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-scenario-search-filters.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "smart-filters",
+            "actorBindings": []
+          }
+        ],
+        "expectation": "主催者のセッション詳細Storyで基本情報の編集を開始すると、シナリオを変更するボタンが操作できる。"
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:4c91953bda095f0ea636c79b6d84b3354450a2e9eae42dd463348e75eb64304a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-scenario-search-filters.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "smart-filters",
+            "actorBindings": []
+          }
+        ],
+        "expectation": "基本情報の編集中にシナリオを変更するボタンを押すと、シナリオ選択ダイアログとスマートフィルターが表示される。"
+      }
+    ],
+    "notApplicable": []
   }
 ]
