@@ -128,90 +128,89 @@ export const FilterPanel = ({
     />
   ) : null;
 
-  if (variant === 'panel') {
-    return (
-      <div className={styles.filterPanel({ variant })}>
-        {categorySection}
-        <FilterRangeField
-          label="プレイ人数"
-          valueText={formatRangeText(player.range, '人', PLAYER_MAX)}
-          value={player.range}
-          min={PLAYER_MIN}
-          max={PLAYER_MAX}
-          onValueChange={player.onValueChange}
-          onValueChangeEnd={player.onValueChangeEnd}
-          formatValue={formatPlayer}
-        />
-        <FilterRangeField
-          label="プレイ時間"
-          valueText={formatRangeText(playtime.range, '時間', PLAYTIME_MAX)}
-          value={playtime.range}
-          min={PLAYTIME_MIN}
-          max={PLAYTIME_MAX}
-          onValueChange={playtime.onValueChange}
-          onValueChangeEnd={playtime.onValueChangeEnd}
-          formatValue={formatPlaytime}
-        />
-
-        {systemFilters}
-        {tagFilters}
-        {clearButton}
-      </div>
-    );
-  }
-
   return (
     <div className={styles.filterPanel({ variant })}>
       {categorySection}
-      {systemFilters}
-      {tagFilters}
+      {variant === 'panel' ? (
+        <>
+          <FilterRangeField
+            label="プレイ人数"
+            valueText={formatRangeText(player.range, '人', PLAYER_MAX)}
+            value={player.range}
+            min={PLAYER_MIN}
+            max={PLAYER_MAX}
+            onValueChange={player.onValueChange}
+            onValueChangeEnd={player.onValueChangeEnd}
+            formatValue={formatPlayer}
+          />
+          <FilterRangeField
+            label="プレイ時間"
+            valueText={formatRangeText(playtime.range, '時間', PLAYTIME_MAX)}
+            value={playtime.range}
+            min={PLAYTIME_MIN}
+            max={PLAYTIME_MAX}
+            onValueChange={playtime.onValueChange}
+            onValueChangeEnd={playtime.onValueChangeEnd}
+            formatValue={formatPlaytime}
+          />
 
-      {/* プレイ人数 / プレイ時間（広い時だけ横並び） */}
-      <div className={styles.rangeContainer}>
-        <div className={styles.rangeGrid}>
-          <FilterSection label="プレイ人数">
-            <div className={styles.sliderContainer}>
-              <Slider
-                aria-label="プレイ人数"
-                value={player.range}
-                onValueChange={player.onValueChange}
-                onValueChangeEnd={player.onValueChangeEnd}
-                getAriaValueText={(details) => formatPlayer(details.value)}
-                min={PLAYER_MIN}
-                max={PLAYER_MAX}
-                step={1}
-                range
-                showValue
-                formatValue={formatPlayer}
-                minLabel={formatPlayer(PLAYER_MIN)}
-                maxLabel={formatPlayer(PLAYER_MAX)}
-              />
+          {systemFilters}
+          {tagFilters}
+        </>
+      ) : (
+        <>
+          {systemFilters}
+          {tagFilters}
+
+          {/* プレイ人数 / プレイ時間（広い時だけ横並び） */}
+          <div className={styles.rangeContainer}>
+            <div className={styles.rangeGrid}>
+              <FilterSection label="プレイ人数">
+                <div className={styles.sliderContainer}>
+                  <Slider
+                    aria-label="プレイ人数"
+                    value={player.range}
+                    onValueChange={player.onValueChange}
+                    onValueChangeEnd={player.onValueChangeEnd}
+                    getAriaValueText={(details) => formatPlayer(details.value)}
+                    min={PLAYER_MIN}
+                    max={PLAYER_MAX}
+                    step={1}
+                    range
+                    showValue
+                    formatValue={formatPlayer}
+                    minLabel={formatPlayer(PLAYER_MIN)}
+                    maxLabel={formatPlayer(PLAYER_MAX)}
+                  />
+                </div>
+              </FilterSection>
+
+              <FilterSection label="プレイ時間">
+                <div className={styles.sliderContainer}>
+                  <Slider
+                    aria-label="プレイ時間"
+                    value={playtime.range}
+                    onValueChange={playtime.onValueChange}
+                    onValueChangeEnd={playtime.onValueChangeEnd}
+                    getAriaValueText={(details) =>
+                      formatPlaytime(details.value)
+                    }
+                    min={PLAYTIME_MIN}
+                    max={PLAYTIME_MAX}
+                    step={1}
+                    range
+                    showValue
+                    formatValue={formatPlaytime}
+                    minLabel={formatPlaytime(PLAYTIME_MIN)}
+                    maxLabel={formatPlaytime(PLAYTIME_MAX)}
+                  />
+                </div>
+              </FilterSection>
             </div>
-          </FilterSection>
-
-          <FilterSection label="プレイ時間">
-            <div className={styles.sliderContainer}>
-              <Slider
-                aria-label="プレイ時間"
-                value={playtime.range}
-                onValueChange={playtime.onValueChange}
-                onValueChangeEnd={playtime.onValueChangeEnd}
-                getAriaValueText={(details) => formatPlaytime(details.value)}
-                min={PLAYTIME_MIN}
-                max={PLAYTIME_MAX}
-                step={1}
-                range
-                showValue
-                formatValue={formatPlaytime}
-                minLabel={formatPlaytime(PLAYTIME_MIN)}
-                maxLabel={formatPlaytime(PLAYTIME_MAX)}
-              />
-            </div>
-          </FilterSection>
-        </div>
-      </div>
-
-      {/* クリアボタン（bottomsheetは3ボタンフッターと重複するため非表示） */}
+          </div>
+        </>
+      )}
+      {/* bottomsheetは3ボタンフッターと重複するため非表示 */}
       {clearButton}
     </div>
   );

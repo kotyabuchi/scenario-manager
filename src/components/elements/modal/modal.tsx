@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
-import { Dialog } from '@ark-ui/react/dialog';
+import { Dialog, type DialogRootProps } from '@ark-ui/react/dialog';
 import { Drawer } from '@ark-ui/react/drawer';
 import { Portal } from '@ark-ui/react/portal';
 import { Warning } from '@phosphor-icons/react/ssr';
@@ -12,10 +12,10 @@ import * as styles from './styles';
 import { useCoarsePointer } from './useCoarsePointer';
 import { useVisualViewportBox } from './useVisualViewportBox';
 
-import type { ComponentProps, ReactNode, RefObject } from 'react';
+import type { ReactNode, RefObject } from 'react';
 
 type ModalProps = Pick<
-  ComponentProps<typeof Dialog.Root>,
+  DialogRootProps,
   'role' | 'closeOnInteractOutside' | 'closeOnEscape'
 > & {
   open: boolean;
@@ -83,7 +83,10 @@ export const Modal = ({
   };
 
   // スマホのシートは指で下げて閉じられる Drawer、それ以外は Dialog。中身は共通
-  const Parts = mobileSheet ? Drawer : Dialog;
+  const Trigger = mobileSheet ? Drawer.Trigger : Dialog.Trigger;
+  const Title = mobileSheet ? Drawer.Title : Dialog.Title;
+  const CloseTrigger = mobileSheet ? Drawer.CloseTrigger : Dialog.CloseTrigger;
+  const Description = mobileSheet ? Drawer.Description : Dialog.Description;
   // 閉じる要求を断ると、指で下げたシートがその位置で止まる（Ark の Drawer は親が閉じるのを待つ）。
   // 断るのではなく、閉じられない間は閉じる操作そのものを効かなくする
   const rootProps = {
@@ -101,16 +104,14 @@ export const Modal = ({
     initialFocusEl: getInitialFocus,
   };
 
-  const triggerElement = trigger ? (
-    <Parts.Trigger asChild>{trigger}</Parts.Trigger>
-  ) : null;
+  const triggerElement = trigger ? <Trigger asChild>{trigger}</Trigger> : null;
 
   const frame = (
     <>
       <header className={styles.header}>
-        <Parts.Title className={styles.title}>{title}</Parts.Title>
+        <Title className={styles.title}>{title}</Title>
         {showCloseButton ? (
-          <Parts.CloseTrigger asChild>
+          <CloseTrigger asChild>
             <ModalCloseButton
               disabled={!dismissible}
               ref={(node) => {
@@ -118,15 +119,15 @@ export const Modal = ({
                 if (closeButtonRef) closeButtonRef.current = node;
               }}
             />
-          </Parts.CloseTrigger>
+          </CloseTrigger>
         ) : null}
       </header>
       <div className={styles.scrollArea({ mobileSheet })}>
         <div ref={bodyRef} className={styles.body({ mobileSheet })}>
           {isNil(description) ? null : (
-            <Parts.Description asChild>
+            <Description asChild>
               <div className={styles.description}>{description}</div>
-            </Parts.Description>
+            </Description>
           )}
           {children}
         </div>
