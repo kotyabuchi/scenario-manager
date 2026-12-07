@@ -9,14 +9,22 @@ type ScheduleConfirmContentProps = Omit<
 >;
 
 /** 日程の確定ページの見出しと作業面を表示する。 */
-export const ScheduleConfirmContent = (props: ScheduleConfirmContentProps) => (
+export const ScheduleConfirmContent = ({
+  cancelHref,
+  onConfirmTimeBlocks,
+  recommendationGroups,
+  workspaceData,
+}: ScheduleConfirmContentProps) => (
   <ConfirmAvailabilityWorkspace
-    {...props}
+    cancelHref={cancelHref}
+    onConfirmTimeBlocks={onConfirmTimeBlocks}
+    recommendationGroups={recommendationGroups}
+    workspaceData={workspaceData}
     heading={{
-      backHref: props.cancelHref,
-      sessionName: props.workspaceData.sessionName,
+      backHref: cancelHref,
+      sessionName: workspaceData.sessionName,
       title: '日程を確定する',
-      description: formatScheduleSubmissionSummary(props.workspaceData.members),
+      description: formatScheduleSubmissionSummary(workspaceData.members),
     }}
   />
 );

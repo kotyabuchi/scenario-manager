@@ -31,7 +31,15 @@ const PROGRESS_LABELS = {
 export const ConfirmWorkspaceStickyBar = ({
   timeBlocks,
   minPlaytimeMinutes,
-  ...barProps
+  primaryActionLabel,
+  onPrimaryAction,
+  primaryDisabled,
+  cancelHref,
+  statusText,
+  errorText,
+  sidebarToggleLabel,
+  onToggleSidebar,
+  sidebarOpen,
 }: ConfirmWorkspaceStickyBarProps) => {
   const totalMinutes = calcSelectedTimeBlocksTotalMinutes(timeBlocks);
   const isUnselected = timeBlocks.length === 0;
@@ -45,7 +53,15 @@ export const ConfirmWorkspaceStickyBar = ({
 
   return (
     <WorkspaceStickyBar
-      {...barProps}
+      primaryActionLabel={primaryActionLabel}
+      onPrimaryAction={onPrimaryAction}
+      primaryDisabled={primaryDisabled}
+      cancelHref={cancelHref}
+      statusText={statusText}
+      errorText={errorText}
+      sidebarToggleLabel={sidebarToggleLabel}
+      onToggleSidebar={onToggleSidebar}
+      sidebarOpen={sidebarOpen}
       summary={
         <div className={styles.stickySummaryRow} aria-live="polite">
           <div className={styles.stickySummaryText}>

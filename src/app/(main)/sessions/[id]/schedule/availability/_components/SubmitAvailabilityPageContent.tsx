@@ -7,14 +7,18 @@ type SubmitAvailabilityPageContentProps = Omit<
   'heading'
 >;
 
-export const SubmitAvailabilityPageContent = (
-  props: SubmitAvailabilityPageContentProps,
-) => (
+export const SubmitAvailabilityPageContent = ({
+  cancelHref,
+  onSaveTimeBlocks,
+  workspaceData,
+}: SubmitAvailabilityPageContentProps) => (
   <SubmitAvailabilityWorkspace
-    {...props}
+    cancelHref={cancelHref}
+    onSaveTimeBlocks={onSaveTimeBlocks}
+    workspaceData={workspaceData}
     heading={{
-      backHref: props.cancelHref,
-      sessionName: props.workspaceData.sessionName,
+      backHref: cancelHref,
+      sessionName: workspaceData.sessionName,
       title: 'スケジュールの提出',
       description: '参加できる時間を出すと、GMが日程を決めやすくなります',
     }}

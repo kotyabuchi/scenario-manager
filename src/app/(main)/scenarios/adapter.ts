@@ -26,7 +26,6 @@ type SearchScenariosResult = {
 type PreferenceUserId =
   Database['public']['Tables']['user_scenario_preferences']['Row']['user_id'];
 
-const SEARCH_SCENARIOS_RPC = 'search_scenarios';
 const MINUTES_PER_HOUR = 60;
 
 const PREFERENCE_COLUMNS = {
@@ -74,39 +73,38 @@ export const searchScenarios = async (
     const excludedAuthors = nonEmptyValues(params.excludedAuthorNames);
     const excludedCategories = nonEmptyValues(params.excludedCategories);
 
-    const args: Database['public']['Functions'][typeof SEARCH_SCENARIOS_RPC]['Args'] =
-      {
-        ...(isNil(systemIds) ? {} : { p_system_ids: systemIds }),
-        ...(isNil(excludedSystemIds)
-          ? {}
-          : { p_not_system_ids: excludedSystemIds }),
-        ...(isNil(tagIds) ? {} : { p_tag_ids: tagIds }),
-        ...(isNil(excludedTagIds) ? {} : { p_not_tag_ids: excludedTagIds }),
-        ...(name ? { p_name: name } : {}),
-        ...(isNil(excludedNames) ? {} : { p_not_names: excludedNames }),
-        ...(author ? { p_author: author } : {}),
-        ...(isNil(excludedAuthors) ? {} : { p_not_authors: excludedAuthors }),
-        ...(isNil(playerCount)
-          ? {}
-          : {
-              p_player_min: playerCount.min,
-              p_player_max: playerCount.max,
-            }),
-        ...(isNil(playtime)
-          ? {}
-          : {
-              p_playtime_min_minutes: playtime.min * MINUTES_PER_HOUR,
-              p_playtime_max_minutes: playtime.max * MINUTES_PER_HOUR,
-            }),
-        ...(isNil(category) ? {} : { p_category: category }),
-        ...(isNil(excludedCategories)
-          ? {}
-          : { p_not_categories: excludedCategories }),
-      };
+    const args: Database['public']['Functions']['search_scenarios']['Args'] = {
+      ...(isNil(systemIds) ? {} : { p_system_ids: systemIds }),
+      ...(isNil(excludedSystemIds)
+        ? {}
+        : { p_not_system_ids: excludedSystemIds }),
+      ...(isNil(tagIds) ? {} : { p_tag_ids: tagIds }),
+      ...(isNil(excludedTagIds) ? {} : { p_not_tag_ids: excludedTagIds }),
+      ...(name ? { p_name: name } : {}),
+      ...(isNil(excludedNames) ? {} : { p_not_names: excludedNames }),
+      ...(author ? { p_author: author } : {}),
+      ...(isNil(excludedAuthors) ? {} : { p_not_authors: excludedAuthors }),
+      ...(isNil(playerCount)
+        ? {}
+        : {
+            p_player_min: playerCount.min,
+            p_player_max: playerCount.max,
+          }),
+      ...(isNil(playtime)
+        ? {}
+        : {
+            p_playtime_min_minutes: playtime.min * MINUTES_PER_HOUR,
+            p_playtime_max_minutes: playtime.max * MINUTES_PER_HOUR,
+          }),
+      ...(isNil(category) ? {} : { p_category: category }),
+      ...(isNil(excludedCategories)
+        ? {}
+        : { p_not_categories: excludedCategories }),
+    };
 
     const supabase = await createDbClient();
-    let query = supabase
-      .rpc(SEARCH_SCENARIOS_RPC, args, { count: 'exact' })
+    const query = supabase
+      .rpc('search_scenarios', args, { count: 'exact' })
       .select(
         '*, system:scenario_systems(*), scenarioTags:scenario_tags(tag:tags(*))',
       );
@@ -114,19 +112,19 @@ export const searchScenarios = async (
     // プレイ時間は生成カラムを使い、同値の場合はシナリオIDで順序を確定する。
     switch (sort) {
       case 'newest':
-        query = query.order('created_at', { ascending: false });
+        query.order('created_at', { ascending: false });
         break;
       case 'oldest':
-        query = query.order('created_at', { ascending: true });
+        query.order('created_at', { ascending: true });
         break;
       case 'playtime_asc':
-        query = query.order('sort_playtime_asc', {
+        query.order('sort_playtime_asc', {
           ascending: true,
           nullsFirst: false,
         });
         break;
       case 'playtime_desc':
-        query = query.order('sort_playtime_desc', {
+        query.order('sort_playtime_desc', {
           ascending: false,
           nullsFirst: false,
         });

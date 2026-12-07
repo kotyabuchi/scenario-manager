@@ -114,6 +114,66 @@ export const extractSurfaces = ({
     return declaration.initializer;
   };
 
+  // 実際に渡るリテラルだけを読み、spreadや書き換えられたpropsは未知のまま扱う。
+  const renderLiteral = (
+    input: ts.Expression,
+    frame: Frame,
+  ): boolean | number | string | undefined => {
+    const seen = new Set<ts.Expression>();
+    let expression: ts.Expression | undefined = input;
+    let origin = frame;
+    while (!isNil(expression)) {
+      const node = unwrapExpression(expression);
+      if (seen.has(node)) return undefined;
+      seen.add(node);
+      if (node.kind === ts.SyntaxKind.TrueKeyword) return true;
+      if (node.kind === ts.SyntaxKind.FalseKeyword) return false;
+      if (ts.isStringLiteralLike(node)) return node.text;
+      if (ts.isNumericLiteral(node)) return Number(node.text);
+      const value = props.readProp(origin, node);
+      if (value?.kind === 'bound') {
+        expression = value.expression;
+        origin = value.frame;
+      } else {
+        expression = isNil(value) ? constValue(node) : undefined;
+      }
+    }
+    return undefined;
+  };
+
+  const renderCondition = (
+    input: ts.Expression,
+    frame: Frame,
+  ): boolean | undefined => {
+    const condition = unwrapExpression(input);
+    if (ts.isBinaryExpression(condition)) {
+      const operator = condition.operatorToken.kind;
+      if (operator === ts.SyntaxKind.AmpersandAmpersandToken) {
+        const left = renderCondition(condition.left, frame);
+        return left === true ? renderCondition(condition.right, frame) : left;
+      }
+      if (operator === ts.SyntaxKind.GreaterThanToken) {
+        const left = renderLiteral(condition.left, frame);
+        const right = renderLiteral(condition.right, frame);
+        if (typeof left === 'number' && typeof right === 'number')
+          return left > right;
+      }
+      if (
+        operator === ts.SyntaxKind.EqualsEqualsEqualsToken ||
+        operator === ts.SyntaxKind.ExclamationEqualsEqualsToken
+      ) {
+        const left = renderLiteral(condition.left, frame);
+        const right = renderLiteral(condition.right, frame);
+        if (!isNil(left) && !isNil(right))
+          return operator === ts.SyntaxKind.EqualsEqualsEqualsToken
+            ? left === right
+            : left !== right;
+      }
+    }
+    const literal = renderLiteral(condition, frame);
+    return isNil(literal) ? undefined : Boolean(literal);
+  };
+
   const renderable = new WeakMap<ts.Expression, boolean>();
   const mayRender = (expression: ts.Expression) => {
     const cached = renderable.get(expression);
@@ -190,17 +250,22 @@ export const extractSurfaces = ({
       return;
     }
     if (ts.isConditionalExpression(node)) {
-      inspect(node.whenTrue, state, seen);
-      inspect(node.whenFalse, state, seen);
+      const condition = renderCondition(node.condition, state.frame);
+      if (condition !== false) inspect(node.whenTrue, state, seen);
+      if (condition !== true) inspect(node.whenFalse, state, seen);
       return;
     }
     if (
       ts.isBinaryExpression(node) &&
       logicalRenderOperators.has(node.operatorToken.kind)
     ) {
-      if (node.operatorToken.kind !== ts.SyntaxKind.AmpersandAmpersandToken)
+      if (node.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) {
+        if (renderCondition(node.left, state.frame) !== false)
+          inspect(node.right, state, seen);
+      } else {
         inspect(node.left, state, seen);
-      inspect(node.right, state, seen);
+        inspect(node.right, state, seen);
+      }
       return;
     }
     if (ts.isArrayLiteralExpression(node)) {
@@ -285,8 +350,23 @@ export const extractSurfaces = ({
   ) => {
     const opening = ts.isJsxElement(node) ? node.openingElement : node;
     const children = ts.isJsxElement(node) ? node.children : [];
-    const tag = adapters.tag(opening);
-    const supply = suppliedProps(opening, children, state.frame, index);
+    const declaredTag = adapters.tag(opening);
+    const name =
+      isNil(declaredTag) && ts.isIdentifier(opening.tagName)
+        ? renderLiteral(opening.tagName, state.frame)
+        : undefined;
+    const tag =
+      declaredTag ??
+      (typeof name === 'string' && /^[a-z][a-zA-Z0-9-]*$/u.test(name)
+        ? adapters.intrinsicTag(name)
+        : undefined);
+    const supply = suppliedProps(
+      opening,
+      children,
+      state.frame,
+      index,
+      props.readSpread,
+    );
     if (!isNil(tag)) {
       const asChild = suppliedValue(supply, 'asChild');
       if (
@@ -305,19 +385,116 @@ export const extractSurfaces = ({
         );
         return;
       }
+      if ('isButton' in tag && suppliedValue(supply, 'as').kind !== 'absent') {
+        diagnose(
+          state,
+          node,
+          'SURFACE_UNRESOLVED_BUTTON_SLOT',
+          'Buttonのasで描画する要素への転送は確定できません。',
+        );
+        return;
+      }
+      if (
+        'isStyledLinkButton' in tag &&
+        (!isNil(supply.unknownSource) ||
+          suppliedValue(supply, 'href').kind === 'absent' ||
+          [
+            'as',
+            'asChild',
+            'legacyBehavior',
+            'ref',
+            'dangerouslySetInnerHTML',
+          ].some((name) => suppliedValue(supply, name).kind !== 'absent'))
+      ) {
+        diagnose(
+          state,
+          node,
+          'SURFACE_UNRESOLVED_COMPONENT',
+          'LinkButtonの描画先または転送属性を確定できません。',
+        );
+        return;
+      }
       const handled = new Set(tag.events.map(({ name }) => name));
-      for (const attribute of opening.attributes.properties) {
-        if (!ts.isJsxAttribute(attribute)) continue;
-        const name = jsxAttributeName(attribute.name);
-        if (!isNil(name) && /^on[A-Z]/u.test(name) && !handled.has(name))
+      const reported = new Set<ts.Node>();
+      const diagnoseUnsupported = (
+        name: string | undefined,
+        source: ts.Node,
+      ) => {
+        if (
+          !isNil(name) &&
+          /^on[A-Z]/u.test(name) &&
+          !handled.has(name) &&
+          !reported.has(source)
+        ) {
+          reported.add(source);
           diagnose(
             state,
-            attribute,
+            source,
             'SURFACE_UNSUPPORTED_EVENT',
             'このJSXイベントの伝達は確定できません。',
           );
+        }
+      };
+      for (const attribute of opening.attributes.properties) {
+        if (ts.isJsxAttribute(attribute))
+          diagnoseUnsupported(jsxAttributeName(attribute.name), attribute);
       }
+      for (const [name, value] of supply.attributes) {
+        if (value.kind === 'absent') continue;
+        const source =
+          value.kind === 'unknown' ? value.node : value.expression.parent;
+        diagnoseUnsupported(
+          name,
+          ts.isJsxExpression(source) ? source.parent : source,
+        );
+      }
+      if ('isSuspense' in tag) {
+        // 一方だけが表示される境界なので、通常描画とfallbackを別のmountにする。
+        const slot = (name: 'children' | 'fallback') =>
+          mount(
+            state,
+            registerSite(state, opening, tag.id, { kind: 'mount' }, opening, [
+              ...tagLocator(opening).slice(1),
+              `slot:${name}`,
+            ]),
+            'pass-prop',
+          );
+        for (const name of ['children', 'fallback'] as const) {
+          if (name === 'children' && supply.hasChildren) {
+            inspectChildren(children, slot(name), active);
+            continue;
+          }
+          const value = suppliedValue(supply, name);
+          if (value.kind === 'bound') inspectBound(value, slot(name), active);
+          else if (value.kind === 'unknown')
+            diagnose(
+              slot(name),
+              value.node,
+              'SURFACE_UNRESOLVED_CHILDREN',
+              'Suspenseの描画内容を確定できません。',
+            );
+        }
+        return;
+      }
+      const loading = suppliedValue(supply, 'loading');
+      const loadingLiteral =
+        loading.kind === 'bound'
+          ? renderLiteral(loading.expression, loading.frame)
+          : undefined;
+      const isLoading =
+        Boolean(loadingLiteral) ||
+        (loading.kind === 'unknown' &&
+          ts.isJsxAttribute(loading.node) &&
+          isNil(loading.node.initializer));
       for (const event of tag.events) {
+        if ('isStyledLinkButton' in tag && reported.size > 0) continue;
+        if (
+          event.name === 'onClick' &&
+          'suppressesClickWhileLoading' in tag &&
+          tag.suppressesClickWhileLoading &&
+          isLoading
+        )
+          continue;
         const value = suppliedValue(supply, event.name);
         if (value.kind === 'absent') continue;
         const attribute = opening.attributes.properties.findLast(
@@ -348,18 +525,14 @@ export const extractSurfaces = ({
       const declaredChildren = supply.hasChildren
         ? undefined
         : suppliedValue(supply, 'children');
-      const loading = suppliedValue(supply, 'loading');
       const isLoadingDisabled =
-        loading.kind === 'absent' ||
-        (loading.kind === 'bound' &&
-          unwrapExpression(loading.expression).kind ===
-            ts.SyntaxKind.FalseKeyword);
+        loading.kind === 'absent' || (!isNil(loadingLiteral) && !isLoading);
       const rendersChildren =
         tag.rendersChildren || ('isButton' in tag && isLoadingDisabled);
       if (rendersChildren) {
         inspectChildren(children, state, active);
         if (declaredChildren?.kind === 'bound')
-          inspect(declaredChildren.expression, state, active);
+          inspectBound(declaredChildren, state, active);
       }
       if (
         declaredChildren?.kind === 'unknown' ||
@@ -426,7 +599,9 @@ export const extractSurfaces = ({
       throw new Error('描画コンポーネントの所有sourceが不明です。');
     const frame = { ...visit.frame, ownerId };
     props.register(frame, node, supply);
-    for (const expression of functionReturns(node.body))
+    for (const expression of functionReturns(node.body, (condition) =>
+      renderCondition(condition, frame),
+    ))
       inspect(expression, { ...visit, frame }, active);
   };
 
@@ -442,10 +617,17 @@ export const extractSurfaces = ({
     );
   }
 
-  const { sites, diagnostics, ambiguous } = finish();
+  const renderedCandidates = [...candidates.values()];
+  const interactionSites = new Set(
+    renderedCandidates.flatMap(({ site, frame }) => [
+      site.id,
+      ...frame.mountSiteIds,
+    ]),
+  );
+  const { sites, diagnostics, ambiguous } = finish(interactionSites);
   return {
     sites,
-    candidates: [...candidates.values()].filter(
+    candidates: renderedCandidates.filter(
       ({ site, frame }) =>
         !ambiguous.has(site.id) &&
         !frame.mountSiteIds.some((id) => ambiguous.has(id)),

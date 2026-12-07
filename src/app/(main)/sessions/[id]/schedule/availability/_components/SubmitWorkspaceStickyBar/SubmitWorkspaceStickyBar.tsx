@@ -17,13 +17,29 @@ type SubmitWorkspaceStickyBarProps = Omit<
 
 export const SubmitWorkspaceStickyBar = ({
   timeBlocks,
-  ...barProps
+  primaryActionLabel,
+  onPrimaryAction,
+  primaryDisabled,
+  cancelHref,
+  statusText,
+  errorText,
+  sidebarToggleLabel,
+  onToggleSidebar,
+  sidebarOpen,
 }: SubmitWorkspaceStickyBarProps) => {
   const totalMinutes = calcSelectedTimeBlocksTotalMinutes(timeBlocks);
 
   return (
     <WorkspaceStickyBar
-      {...barProps}
+      primaryActionLabel={primaryActionLabel}
+      onPrimaryAction={onPrimaryAction}
+      primaryDisabled={primaryDisabled}
+      cancelHref={cancelHref}
+      statusText={statusText}
+      errorText={errorText}
+      sidebarToggleLabel={sidebarToggleLabel}
+      onToggleSidebar={onToggleSidebar}
+      sidebarOpen={sidebarOpen}
       summary={
         <div className={stickySummaryStrong} aria-live="polite">
           合計 {formatMinutesLabel(totalMinutes)} / {timeBlocks.length}件

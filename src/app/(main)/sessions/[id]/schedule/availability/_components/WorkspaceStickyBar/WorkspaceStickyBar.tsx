@@ -11,14 +11,14 @@ import type { ReactNode } from 'react';
 type WorkspaceStickyBarProps = {
   summary: ReactNode;
   primaryActionLabel: string;
-  onPrimaryAction?: () => void;
-  primaryDisabled?: boolean;
-  cancelHref?: Route<string>;
+  onPrimaryAction?: (() => void) | undefined;
+  primaryDisabled?: boolean | undefined;
+  cancelHref?: Route<string> | undefined;
   statusText?: string | undefined;
   errorText?: string | undefined;
-  sidebarToggleLabel?: string;
-  onToggleSidebar?: () => void;
-  sidebarOpen?: boolean;
+  sidebarToggleLabel?: string | undefined;
+  onToggleSidebar?: (() => void) | undefined;
+  sidebarOpen?: boolean | undefined;
 };
 
 export const WorkspaceStickyBar = ({

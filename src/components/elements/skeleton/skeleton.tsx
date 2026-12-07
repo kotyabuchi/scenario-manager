@@ -87,19 +87,18 @@ export const Skeleton = ({
   const formatSize = (value: string | number | undefined) =>
     typeof value === 'number' ? `${value}px` : value;
 
-  // 複数行テキストの場合
-  if (variant === 'text' && lines > 1) {
-    const getLineStyle = (index: number) => {
-      if (index === lines - 1) {
-        return styles.skeleton_lineLastStyle;
-      }
-      if (index === lines - 2) {
-        return styles.skeleton_lineSecondLastStyle;
-      }
-      return styles.skeleton_lineNormalStyle;
-    };
+  const getLineStyle = (index: number) => {
+    if (index === lines - 1) {
+      return styles.skeleton_lineLastStyle;
+    }
+    if (index === lines - 2) {
+      return styles.skeleton_lineSecondLastStyle;
+    }
+    return styles.skeleton_lineNormalStyle;
+  };
 
-    const shape = (
+  const shape =
+    variant === 'text' && lines > 1 ? (
       <div
         className={`${styles.skeleton_linesContainer} ${className ?? ''}`}
         // biome-ignore lint/plugin: 最終行の 60% 幅の基準となる親幅は、追加クラスの幅より width を優先する。
@@ -113,27 +112,18 @@ export const Skeleton = ({
           />
         ))}
       </div>
-    );
-    return withA11y ? (
-      <SkeletonStatus label="読み込み中">{shape}</SkeletonStatus>
     ) : (
-      shape
+      <div
+        className={`${baseStyle} ${getVariantStyle()} ${className ?? ''}`}
+        // biome-ignore lint/plugin: 円や矩形の寸法は props で決まり、追加のクラスに幅や高さがあってもこちらを優先する。
+        style={{
+          width: formatSize(width),
+          height:
+            formatSize(height) ||
+            (variant === 'circle' ? formatSize(width) : '16px'),
+        }}
+      />
     );
-  }
-
-  // 単一要素
-  const shape = (
-    <div
-      className={`${baseStyle} ${getVariantStyle()} ${className ?? ''}`}
-      // biome-ignore lint/plugin: 円や矩形の寸法は props で決まり、追加のクラスに幅や高さがあってもこちらを優先する。
-      style={{
-        width: formatSize(width),
-        height:
-          formatSize(height) ||
-          (variant === 'circle' ? formatSize(width) : '16px'),
-      }}
-    />
-  );
   return withA11y ? (
     <SkeletonStatus label="読み込み中">{shape}</SkeletonStatus>
   ) : (
