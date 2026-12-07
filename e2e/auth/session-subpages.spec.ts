@@ -254,63 +254,133 @@ test.describe('スケジュール提出ページ', () => {
     await availabilityPage.goto(sessionId);
   });
 
-  test('作業面に見出しとセッション詳細への戻るリンクが表示される', async () => {
-    await expect(availabilityPage.pageTitle).toBeVisible();
-    await expect(availabilityPage.backLink).toHaveAttribute(
-      'href',
-      `/sessions/${sessionId}`,
-    );
-  });
+  test(
+    '作業面に見出しとセッション詳細への戻るリンクが表示される',
+    {
+      tag: [
+        '@case:legacy-session-subpage-availability',
+        '@variant:heading-back',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      await expect(availabilityPage.pageTitle).toBeVisible();
+      await expect(availabilityPage.backLink).toHaveAttribute(
+        'href',
+        `/sessions/${sessionId}`,
+      );
+    },
+  );
 
-  test('追加フォームが表示される', async () => {
-    await expect(availabilityPage.startInput).toBeVisible();
-    await expect(availabilityPage.endInput).toBeVisible();
-    await expect(availabilityPage.addButton).toBeVisible();
-  });
+  test(
+    '追加フォームが表示される',
+    {
+      tag: [
+        '@case:legacy-session-subpage-availability',
+        '@variant:add-fields',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      await expect(availabilityPage.startInput).toBeVisible();
+      await expect(availabilityPage.endInput).toBeVisible();
+      await expect(availabilityPage.addButton).toBeVisible();
+    },
+  );
 
-  test('空状態メッセージが表示される', async () => {
-    await expect(availabilityPage.emptyScheduleMessage).toBeVisible();
-  });
+  test(
+    '空状態メッセージが表示される',
+    {
+      tag: [
+        '@case:legacy-session-subpage-availability',
+        '@variant:empty',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      await expect(availabilityPage.emptyScheduleMessage).toBeVisible();
+    },
+  );
 
-  test('時間帯を追加すると件数が更新される', async () => {
-    const start = getNextWeekDateTimeLocal(0, 14, 0);
-    const end = getNextWeekDateTimeLocal(0, 16, 0);
-    await availabilityPage.addTimeBlock(start, end);
-    await expect(availabilityPage.scheduleCountText).toBeVisible();
-  });
+  test(
+    '時間帯を追加すると件数が更新される',
+    {
+      tag: [
+        '@case:legacy-session-subpage-availability',
+        '@variant:added-count',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      const start = getNextWeekDateTimeLocal(0, 14, 0);
+      const end = getNextWeekDateTimeLocal(0, 16, 0);
+      await availabilityPage.addTimeBlock(start, end);
+      await expect(availabilityPage.scheduleCountText).toBeVisible();
+    },
+  );
 
-  test('保存すると成功メッセージが表示される', async () => {
-    const start = getNextWeekDateTimeLocal(0, 14, 0);
-    const end = getNextWeekDateTimeLocal(0, 16, 0);
-    await availabilityPage.addTimeBlock(start, end);
-    await availabilityPage.save();
-    await expect(availabilityPage.successMessage).toBeVisible();
-  });
+  test(
+    '保存すると成功メッセージが表示される',
+    {
+      tag: [
+        '@case:legacy-session-subpage-availability',
+        '@variant:save-notice',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      const start = getNextWeekDateTimeLocal(0, 14, 0);
+      const end = getNextWeekDateTimeLocal(0, 16, 0);
+      await availabilityPage.addTimeBlock(start, end);
+      await availabilityPage.save();
+      await expect(availabilityPage.successMessage).toBeVisible();
+    },
+  );
 
-  test('保存後リロードするとスケジュールが表示されている', async ({ page }) => {
-    // シリアル実行の前のテストでスケジュールが保存済み
-    // ページ遷移直後にスケジュールが表示されていることを確認
-    await expect(availabilityPage.scheduleCountText).toBeVisible();
+  test(
+    '保存後リロードするとスケジュールが表示されている',
+    {
+      tag: [
+        '@case:legacy-session-subpage-availability',
+        '@variant:reload',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      // シリアル実行の前のテストでスケジュールが保存済み
+      // ページ遷移直後にスケジュールが表示されていることを確認
+      await expect(availabilityPage.scheduleCountText).toBeVisible();
 
-    // リロード後も維持されていることを確認
-    await page.reload();
-    await expect(availabilityPage.scheduleCountText).toBeVisible();
-  });
+      // リロード後も維持されていることを確認
+      await page.reload();
+      await expect(availabilityPage.scheduleCountText).toBeVisible();
+    },
+  );
 
-  test('a11y違反がない', async ({ page }) => {
-    const results = await new AxeBuilder({ page })
-      .include('header')
-      .include('main')
-      .disableRules([
-        'color-contrast',
-        'heading-order',
-        'landmark-unique',
-        'landmark-main-is-top-level',
-        'landmark-no-duplicate-main',
-      ])
-      .analyze();
-    expect(results.violations).toEqual([]);
-  });
+  test(
+    'a11y違反がない',
+    {
+      tag: [
+        '@case:legacy-session-subpage-availability',
+        '@variant:accessibility',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      const results = await new AxeBuilder({ page })
+        .include('header')
+        .include('main')
+        .disableRules([
+          'color-contrast',
+          'heading-order',
+          'landmark-unique',
+          'landmark-main-is-top-level',
+          'landmark-no-duplicate-main',
+        ])
+        .analyze();
+      expect(results.violations).toEqual([]);
+    },
+  );
 });
 
 test.describe('日程確定ページ', () => {

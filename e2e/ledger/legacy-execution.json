@@ -2,6 +2,16 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "key": "[\"app\",\"chromium\",\"e2e/feedback-detail-guest.spec.ts\",[\"未ログインでフィードバック詳細の案内を開き直し、トップへ戻れる\"],0]",
+      "fingerprint": "f94e886866d4c7179b82515dfa4a08863828ec251db8c48370748c14a724ab7c",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "feedback-detail-guest-prompt",
+        "variant": "guest-direct-navigation",
+        "binding": "main"
+      }
+    },
+    {
       "key": "[\"app\",\"chromium\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"ホームを押すと空白ページへ移動せず認証案内を表示する\"],0]",
       "fingerprint": "258e832c20c587b9dc4b1ed088c21614585b3f343250e2628578bc5f2c3421e3",
       "disposition": "local"
@@ -2323,37 +2333,206 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"a11y違反がない\"],0]",
       "fingerprint": "c745629d1eb22a4f83426d4e548f08e9d0a32262706c271067a0bf398b56e070",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "作成者自身のセッションの提出画面で、従来と同じ対象範囲・除外ルールでのAxe検査を認証済みPC・モバイルの既存の直列手順から照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-subpages.spec.ts",
+          "titlePath": [
+            "スケジュール提出ページ",
+            "a11y違反がない"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"a11y違反がない\"],0]",
+          "profile": "app",
+          "fingerprint": "c745629d1eb22a4f83426d4e548f08e9d0a32262706c271067a0bf398b56e070",
+          "serialGroup": "serial:e4e1cc594e6100fee79ddfab882314182f9eb472280c546fb67f77cc02b6550d"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-subpage-availability",
+        "variant": "accessibility",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"ページタイトルが表示される\"],0]",
       "fingerprint": "44022ade2f28dc8c131d26c1d8f5efb3529e2802bf5ab72e7e47fe0c5e069764",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "作成者自身のセッションの提出画面で、スケジュールの提出の見出しと同じセッション詳細へ戻るリンクを認証済みPC・モバイルの既存の直列手順から照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-subpages.spec.ts",
+          "titlePath": [
+            "スケジュール提出ページ",
+            "ページタイトルが表示される"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"ページタイトルが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "44022ade2f28dc8c131d26c1d8f5efb3529e2802bf5ab72e7e47fe0c5e069764",
+          "serialGroup": "serial:e4e1cc594e6100fee79ddfab882314182f9eb472280c546fb67f77cc02b6550d"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-subpage-availability",
+        "variant": "heading-back",
+        "binding": "main",
+        "targetKey": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"作業面に見出しとセッション詳細への戻るリンクが表示される\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"保存すると成功メッセージが表示される\"],0]",
       "fingerprint": "575efc3a31b62151d87f3cfec8af955105241198ecad47f663c482d213ae1f7e",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "作成者自身のセッションの提出画面で、スケジュールを保存した後の成功メッセージを認証済みPC・モバイルの既存の直列手順から照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-subpages.spec.ts",
+          "titlePath": [
+            "スケジュール提出ページ",
+            "保存すると成功メッセージが表示される"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"保存すると成功メッセージが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "575efc3a31b62151d87f3cfec8af955105241198ecad47f663c482d213ae1f7e",
+          "serialGroup": "serial:e4e1cc594e6100fee79ddfab882314182f9eb472280c546fb67f77cc02b6550d"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-subpage-availability",
+        "variant": "save-notice",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"保存後リロードするとスケジュールが表示されている\"],0]",
       "fingerprint": "fbb2cac44409d87591a6a15a35ce7961ef178cce7c731d63b9599b5610b6540f",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "作成者自身のセッションの提出画面で、保存したスケジュールの再表示とリロード後の件数を認証済みPC・モバイルの既存の直列手順から照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-subpages.spec.ts",
+          "titlePath": [
+            "スケジュール提出ページ",
+            "保存後リロードするとスケジュールが表示されている"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"保存後リロードするとスケジュールが表示されている\"],0]",
+          "profile": "app",
+          "fingerprint": "fbb2cac44409d87591a6a15a35ce7961ef178cce7c731d63b9599b5610b6540f",
+          "serialGroup": "serial:e4e1cc594e6100fee79ddfab882314182f9eb472280c546fb67f77cc02b6550d"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-subpage-availability",
+        "variant": "reload",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"時間帯を追加すると件数が更新される\"],0]",
       "fingerprint": "201cf6cafc29aa8bdebfdbdfaf77cf26584c323683c0a514e9300d12055fb182",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "作成者自身のセッションの提出画面で、時間帯を追加した後の選択件数を認証済みPC・モバイルの既存の直列手順から照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-subpages.spec.ts",
+          "titlePath": [
+            "スケジュール提出ページ",
+            "時間帯を追加すると件数が更新される"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"時間帯を追加すると件数が更新される\"],0]",
+          "profile": "app",
+          "fingerprint": "201cf6cafc29aa8bdebfdbdfaf77cf26584c323683c0a514e9300d12055fb182",
+          "serialGroup": "serial:e4e1cc594e6100fee79ddfab882314182f9eb472280c546fb67f77cc02b6550d"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-subpage-availability",
+        "variant": "added-count",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"空状態メッセージが表示される\"],0]",
       "fingerprint": "833d08962c305017d2aceb3f293e8ed36221474c0e13e055f55658b9a4273ef2",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "作成者自身のセッションの提出画面で、未提出時の空状態メッセージを認証済みPC・モバイルの既存の直列手順から照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-subpages.spec.ts",
+          "titlePath": [
+            "スケジュール提出ページ",
+            "空状態メッセージが表示される"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"空状態メッセージが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "833d08962c305017d2aceb3f293e8ed36221474c0e13e055f55658b9a4273ef2",
+          "serialGroup": "serial:e4e1cc594e6100fee79ddfab882314182f9eb472280c546fb67f77cc02b6550d"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-subpage-availability",
+        "variant": "empty",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"追加フォームが表示される\"],0]",
       "fingerprint": "be928fb19b4999fbb39c27747d6ebacd2591a8ffa1f1eb7fa3fc60de34cb8a20",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "作成者自身のセッションの提出画面で、開始・終了の入力欄と追加ボタンを認証済みPC・モバイルの既存の直列手順から照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-subpages.spec.ts",
+          "titlePath": [
+            "スケジュール提出ページ",
+            "追加フォームが表示される"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"追加フォームが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "be928fb19b4999fbb39c27747d6ebacd2591a8ffa1f1eb7fa3fc60de34cb8a20",
+          "serialGroup": "serial:e4e1cc594e6100fee79ddfab882314182f9eb472280c546fb67f77cc02b6550d"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-subpage-availability",
+        "variant": "add-fields",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"日程確定ページ\",\"RECRUITINGフェーズでアクセスするとリダイレクトされる\"],0]",
@@ -2617,6 +2796,16 @@
       "replacement": {
         "caseId": "legacy-session-new-page",
         "variant": "accessibility",
+        "binding": "main"
+      }
+    },
+    {
+      "key": "[\"app\",\"mobile-chrome\",\"e2e/feedback-detail-guest.spec.ts\",[\"未ログインでフィードバック詳細の案内を開き直し、トップへ戻れる\"],0]",
+      "fingerprint": "f94e886866d4c7179b82515dfa4a08863828ec251db8c48370748c14a724ab7c",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "feedback-detail-guest-prompt",
+        "variant": "guest-direct-navigation",
         "binding": "main"
       }
     },
@@ -4732,37 +4921,206 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"a11y違反がない\"],0]",
       "fingerprint": "c745629d1eb22a4f83426d4e548f08e9d0a32262706c271067a0bf398b56e070",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "作成者自身のセッションの提出画面で、従来と同じ対象範囲・除外ルールでのAxe検査を認証済みPC・モバイルの既存の直列手順から照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-subpages.spec.ts",
+          "titlePath": [
+            "スケジュール提出ページ",
+            "a11y違反がない"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"a11y違反がない\"],0]",
+          "profile": "app",
+          "fingerprint": "c745629d1eb22a4f83426d4e548f08e9d0a32262706c271067a0bf398b56e070",
+          "serialGroup": "serial:2b8efb57aba4307445bcb8208c8f2086efafc8a5bcd4d15633a32bd92d9856d8"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-subpage-availability",
+        "variant": "accessibility",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"ページタイトルが表示される\"],0]",
       "fingerprint": "44022ade2f28dc8c131d26c1d8f5efb3529e2802bf5ab72e7e47fe0c5e069764",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "作成者自身のセッションの提出画面で、スケジュールの提出の見出しと同じセッション詳細へ戻るリンクを認証済みPC・モバイルの既存の直列手順から照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-subpages.spec.ts",
+          "titlePath": [
+            "スケジュール提出ページ",
+            "ページタイトルが表示される"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"ページタイトルが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "44022ade2f28dc8c131d26c1d8f5efb3529e2802bf5ab72e7e47fe0c5e069764",
+          "serialGroup": "serial:2b8efb57aba4307445bcb8208c8f2086efafc8a5bcd4d15633a32bd92d9856d8"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-subpage-availability",
+        "variant": "heading-back",
+        "binding": "main",
+        "targetKey": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"作業面に見出しとセッション詳細への戻るリンクが表示される\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"保存すると成功メッセージが表示される\"],0]",
       "fingerprint": "575efc3a31b62151d87f3cfec8af955105241198ecad47f663c482d213ae1f7e",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "作成者自身のセッションの提出画面で、スケジュールを保存した後の成功メッセージを認証済みPC・モバイルの既存の直列手順から照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-subpages.spec.ts",
+          "titlePath": [
+            "スケジュール提出ページ",
+            "保存すると成功メッセージが表示される"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"保存すると成功メッセージが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "575efc3a31b62151d87f3cfec8af955105241198ecad47f663c482d213ae1f7e",
+          "serialGroup": "serial:2b8efb57aba4307445bcb8208c8f2086efafc8a5bcd4d15633a32bd92d9856d8"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-subpage-availability",
+        "variant": "save-notice",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"保存後リロードするとスケジュールが表示されている\"],0]",
       "fingerprint": "fbb2cac44409d87591a6a15a35ce7961ef178cce7c731d63b9599b5610b6540f",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "作成者自身のセッションの提出画面で、保存したスケジュールの再表示とリロード後の件数を認証済みPC・モバイルの既存の直列手順から照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-subpages.spec.ts",
+          "titlePath": [
+            "スケジュール提出ページ",
+            "保存後リロードするとスケジュールが表示されている"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"保存後リロードするとスケジュールが表示されている\"],0]",
+          "profile": "app",
+          "fingerprint": "fbb2cac44409d87591a6a15a35ce7961ef178cce7c731d63b9599b5610b6540f",
+          "serialGroup": "serial:2b8efb57aba4307445bcb8208c8f2086efafc8a5bcd4d15633a32bd92d9856d8"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-subpage-availability",
+        "variant": "reload",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"時間帯を追加すると件数が更新される\"],0]",
       "fingerprint": "201cf6cafc29aa8bdebfdbdfaf77cf26584c323683c0a514e9300d12055fb182",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "作成者自身のセッションの提出画面で、時間帯を追加した後の選択件数を認証済みPC・モバイルの既存の直列手順から照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-subpages.spec.ts",
+          "titlePath": [
+            "スケジュール提出ページ",
+            "時間帯を追加すると件数が更新される"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"時間帯を追加すると件数が更新される\"],0]",
+          "profile": "app",
+          "fingerprint": "201cf6cafc29aa8bdebfdbdfaf77cf26584c323683c0a514e9300d12055fb182",
+          "serialGroup": "serial:2b8efb57aba4307445bcb8208c8f2086efafc8a5bcd4d15633a32bd92d9856d8"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-subpage-availability",
+        "variant": "added-count",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"空状態メッセージが表示される\"],0]",
       "fingerprint": "833d08962c305017d2aceb3f293e8ed36221474c0e13e055f55658b9a4273ef2",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "作成者自身のセッションの提出画面で、未提出時の空状態メッセージを認証済みPC・モバイルの既存の直列手順から照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-subpages.spec.ts",
+          "titlePath": [
+            "スケジュール提出ページ",
+            "空状態メッセージが表示される"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"空状態メッセージが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "833d08962c305017d2aceb3f293e8ed36221474c0e13e055f55658b9a4273ef2",
+          "serialGroup": "serial:2b8efb57aba4307445bcb8208c8f2086efafc8a5bcd4d15633a32bd92d9856d8"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-subpage-availability",
+        "variant": "empty",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"追加フォームが表示される\"],0]",
       "fingerprint": "be928fb19b4999fbb39c27747d6ebacd2591a8ffa1f1eb7fa3fc60de34cb8a20",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "作成者自身のセッションの提出画面で、開始・終了の入力欄と追加ボタンを認証済みPC・モバイルの既存の直列手順から照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-subpages.spec.ts",
+          "titlePath": [
+            "スケジュール提出ページ",
+            "追加フォームが表示される"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"スケジュール提出ページ\",\"追加フォームが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "be928fb19b4999fbb39c27747d6ebacd2591a8ffa1f1eb7fa3fc60de34cb8a20",
+          "serialGroup": "serial:2b8efb57aba4307445bcb8208c8f2086efafc8a5bcd4d15633a32bd92d9856d8"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-subpage-availability",
+        "variant": "add-fields",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"日程確定ページ\",\"RECRUITINGフェーズでアクセスするとリダイレクトされる\"],0]",
