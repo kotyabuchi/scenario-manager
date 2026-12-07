@@ -38,6 +38,10 @@ type ReadProp = (
   frame: Frame,
   reference: ts.Expression,
 ) => BoundValue | undefined;
+type ReadLocalCondition = (
+  frame: Frame,
+  reference: ts.Expression,
+) => { value: boolean; source: ts.BinaryExpression } | undefined;
 type SurfaceExtractionInput = {
   context: SourceContext;
   index: SourceIndex;
@@ -48,12 +52,14 @@ type SurfaceExtraction = {
   candidates: Candidate[];
   diagnostics: SurfaceDiagnostic[];
   readProp: ReadProp;
+  readLocalCondition: ReadLocalCondition;
 };
 type CallbackResolutionInput = {
   context: SourceContext;
   index: SourceIndex;
   candidates: Candidate[];
   readProp: ReadProp;
+  readLocalCondition?: ReadLocalCondition;
   nodes: InventoryNode[];
   edges: InventoryEdge[];
 };
@@ -69,6 +75,7 @@ export type {
   Candidate,
   EntryRoot,
   Frame,
+  ReadLocalCondition,
   ReadProp,
   SurfaceExtraction,
   SurfaceExtractionInput,

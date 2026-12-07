@@ -151,6 +151,8 @@ export const extractSurfaces = ({
     frame: Frame,
   ): boolean | undefined => {
     const condition = unwrapExpression(input);
+    const local = props.readLocalCondition(frame, condition);
+    if (!isNil(local)) return local.value;
     if (ts.isBinaryExpression(condition)) {
       const operator = condition.operatorToken.kind;
       if (operator === ts.SyntaxKind.AmpersandAmpersandToken) {
@@ -661,5 +663,6 @@ export const extractSurfaces = ({
     ),
     diagnostics,
     readProp: props.readProp,
+    readLocalCondition: props.readLocalCondition,
   };
 };

@@ -36,6 +36,7 @@ export const resolveSurfaceCallbacks = ({
   index,
   candidates,
   readProp,
+  readLocalCondition,
   nodes,
   edges,
 }: CallbackResolutionInput): CallbackResolution => {
@@ -217,6 +218,24 @@ export const resolveSurfaceCallbacks = ({
           for (const arm of isNil(choice)
             ? [expression.whenTrue, expression.whenFalse]
             : [choice ? expression.whenTrue : expression.whenFalse]) {
+            const result = unwrapExpression(arm);
+            if (
+              !isNil(choice) &&
+              !isNil(
+                readLocalCondition?.(
+                  frame,
+                  unwrapExpression(expression.condition),
+                ),
+              ) &&
+              ts.isIdentifier(result) &&
+              result.text === 'undefined' &&
+              isNil(
+                context.checker.getSymbolAtLocation(result)?.valueDeclaration,
+              )
+            ) {
+              trace.omitted = true;
+              continue;
+            }
             const resolved = chase(
               trace,
               {
@@ -275,7 +294,12 @@ export const resolveSurfaceCallbacks = ({
       }
     };
 
-    const truth = createCallbackTruth(index, readProp, syntax);
+    const truth = createCallbackTruth(
+      index,
+      readProp,
+      syntax,
+      readLocalCondition,
+    );
     const walkCall = (
       trace: Trace,
       call: ts.CallExpression,
