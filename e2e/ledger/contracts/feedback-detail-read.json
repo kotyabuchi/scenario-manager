@@ -92,9 +92,13 @@
     "requirements": [
       {
         "aspect": "render",
-        "layers": ["browser"],
-        "expectation": "選択した投稿の名前が見出しに表示され、投票ボタンと非負の整数である投票数が表示される。",
-        "basis": ["e2e/auth/feedback-detail.spec.ts"],
+        "layers": ["browser", "storybook"],
+        "expectation": "選択した投稿の名前が見出しに表示され、投票ボタンと非負の整数である投票数が表示される。 1920pxの投稿詳細Storyに、モックの投稿タイトルのh1を32px・weight 700で表示する。",
+        "basis": [
+          "e2e/auth/feedback-detail.spec.ts",
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/pages.spec.ts"
+        ],
         "executions": [
           {
             "profile": "app",
@@ -167,6 +171,13 @@
                 "actor": "creator-only"
               }
             ]
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "typography-1920",
+            "actorBindings": []
           }
         ]
       }
@@ -179,9 +190,13 @@
     "requirements": [
       {
         "aspect": "render",
-        "layers": ["browser"],
-        "expectation": "認証済み閲覧者がフィードバックを開くとコメント入力欄が表示される。",
-        "basis": ["e2e/auth/feedback-detail.spec.ts"],
+        "layers": ["browser", "storybook"],
+        "expectation": "認証済み閲覧者がフィードバックを開くとコメント入力欄が表示される。 1920pxの投稿詳細Storyに「コメント」のh2を20px・weight 600で表示する。",
+        "basis": [
+          "e2e/auth/feedback-detail.spec.ts",
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/pages.spec.ts"
+        ],
         "executions": [
           {
             "profile": "app",
@@ -206,6 +221,13 @@
                 "actor": "creator-only"
               }
             ]
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "typography-1920",
+            "actorBindings": []
           }
         ]
       }

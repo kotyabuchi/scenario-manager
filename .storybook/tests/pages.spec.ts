@@ -9,60 +9,71 @@ const openPageStory = async (page: Page, id: string) => {
   await expect(page.locator('.sb-errordisplay')).toBeHidden();
 };
 
-test('セッション作成の入力済み状態を1600pxで表示する', async ({ page }) => {
-  await page.setViewportSize({ width: 1600, height: 1000 });
-  await openPageStory(page, 'pages-sessions-作成--filled');
+test(
+  'セッション作成の入力済み状態を1600pxで表示する',
+  {
+    tag: [
+      '@case:storybook-pages-session-create-filled',
+      '@variant:filled-1600',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await openPageStory(page, 'pages-sessions-作成--filled');
 
-  const toc = page.getByRole('navigation', { name: '目次' });
-  const markers = toc.locator('[data-complete]');
-  await expect(markers).toHaveCount(4);
-  await expect(toc.getByRole('link', { name: /基本情報/ })).toHaveAttribute(
-    'aria-current',
-    'location',
-  );
-  for (const marker of await markers.all()) {
-    await expect(marker).toHaveCSS('width', '24px');
-    await expect(marker).toHaveCSS('height', '24px');
-  }
-  await expect(toc.locator('[data-complete="true"]')).toHaveCount(2);
-
-  const preview = page.getByRole('complementary', {
-    name: '募集での見え方',
-  });
-  const previewCard = preview.getByRole('article');
-  await expect(previewCard).toHaveCSS(
-    'grid-template-columns',
-    /^\d+(\.\d+)?px$/,
-  );
-  const previewTitle = previewCard.getByRole('heading', {
-    name: '深海卓 第2回',
-    level: 3,
-  });
-  await expect(previewTitle).toBeVisible();
-  const dateBox = await previewCard
-    .getByText('12月', { exact: true })
-    .boundingBox();
-  const phaseBox = await previewCard
-    .getByText('募集中', { exact: true })
-    .boundingBox();
-  if (!dateBox || !phaseBox) throw new Error('日付と状態が表示されていません');
-  expect(dateBox.y).toBeLessThan(phaseBox.y);
-  const form = page.getByRole('form', { name: 'セッションを作成' });
-  await expect(form.locator('[data-can-scroll-down]')).toHaveCSS(
-    'scrollbar-width',
-    'none',
-  );
-  const settings = form.getByRole('region', { name: '日程と募集の設定' });
-  await expect(
-    settings.getByRole('group', { name: '日時の入力' }),
-  ).toBeAttached();
-  for (const name of ['開催開始日時 1', '開催終了日時 1', '使用ツール']) {
-    await expect(settings.getByLabel(name, { exact: true })).toHaveCSS(
-      'height',
-      '48px',
+    const toc = page.getByRole('navigation', { name: '目次' });
+    const markers = toc.locator('[data-complete]');
+    await expect(markers).toHaveCount(4);
+    await expect(toc.getByRole('link', { name: /基本情報/ })).toHaveAttribute(
+      'aria-current',
+      'location',
     );
-  }
-});
+    for (const marker of await markers.all()) {
+      await expect(marker).toHaveCSS('width', '24px');
+      await expect(marker).toHaveCSS('height', '24px');
+    }
+    await expect(toc.locator('[data-complete="true"]')).toHaveCount(2);
+
+    const preview = page.getByRole('complementary', {
+      name: '募集での見え方',
+    });
+    const previewCard = preview.getByRole('article');
+    await expect(previewCard).toHaveCSS(
+      'grid-template-columns',
+      /^\d+(\.\d+)?px$/,
+    );
+    const previewTitle = previewCard.getByRole('heading', {
+      name: '深海卓 第2回',
+      level: 3,
+    });
+    await expect(previewTitle).toBeVisible();
+    const dateBox = await previewCard
+      .getByText('12月', { exact: true })
+      .boundingBox();
+    const phaseBox = await previewCard
+      .getByText('募集中', { exact: true })
+      .boundingBox();
+    if (!dateBox || !phaseBox)
+      throw new Error('日付と状態が表示されていません');
+    expect(dateBox.y).toBeLessThan(phaseBox.y);
+    const form = page.getByRole('form', { name: 'セッションを作成' });
+    await expect(form.locator('[data-can-scroll-down]')).toHaveCSS(
+      'scrollbar-width',
+      'none',
+    );
+    const settings = form.getByRole('region', { name: '日程と募集の設定' });
+    await expect(
+      settings.getByRole('group', { name: '日時の入力' }),
+    ).toBeAttached();
+    for (const name of ['開催開始日時 1', '開催終了日時 1', '使用ツール']) {
+      await expect(settings.getByLabel(name, { exact: true })).toHaveCSS(
+        'height',
+        '48px',
+      );
+    }
+  },
+);
 
 for (const viewport of [
   { width: 1920, height: 1080 },
@@ -230,106 +241,134 @@ for (const viewport of [
     ['as-pending', '承認待ち'],
     ['as-participant', '参加中のセッション'],
   ] as const) {
-    test(`${story} ${viewport.width}pxで操作カードを1つ表示する`, async ({
-      page,
-    }) => {
-      await page.setViewportSize(viewport);
-      await openPageStory(page, `pages-sessions-詳細--${story}`);
-      const detail = page.getByRole('region', { name: 'セッション詳細' });
-      const card = detail.getByRole('region', { name: title, exact: true });
-      const aside = detail.getByRole('complementary', {
-        name: 'セッションの案内',
-      });
-      const toc = aside.getByRole('navigation', { name: '目次' });
-      const countdown = aside.getByRole('region', { name: '開催日程' });
-      const basic = detail.getByRole('heading', {
-        name: '基本情報',
-        exact: true,
-        level: 2,
-      });
+    test(
+      `${story} ${viewport.width}pxで操作カードを1つ表示する`,
+      {
+        tag: [
+          '@case:storybook-pages-session-detail-action-card',
+          `@variant:${story}-${viewport.width}`,
+          '@binding:main',
+        ],
+      },
+      async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await openPageStory(page, `pages-sessions-詳細--${story}`);
+        const detail = page.getByRole('region', { name: 'セッション詳細' });
+        const card = detail.getByRole('region', { name: title, exact: true });
+        const aside = detail.getByRole('complementary', {
+          name: 'セッションの案内',
+        });
+        const toc = aside.getByRole('navigation', { name: '目次' });
+        const countdown = aside.getByRole('region', { name: '開催日程' });
+        const basic = detail.getByRole('heading', {
+          name: '基本情報',
+          exact: true,
+          level: 2,
+        });
 
-      await expect(card).toHaveCount(1);
-      await expect(card).toBeVisible();
-      await expect(detail.locator('footer')).toHaveCount(0);
-      const cardBox = await card.boundingBox();
-      const basicBox = await basic.boundingBox();
-      if (!cardBox || !basicBox)
-        throw new Error('操作カードか基本情報がありません');
+        await expect(card).toHaveCount(1);
+        await expect(card).toBeVisible();
+        await expect(detail.locator('footer')).toHaveCount(0);
+        const cardBox = await card.boundingBox();
+        const basicBox = await basic.boundingBox();
+        if (!cardBox || !basicBox)
+          throw new Error('操作カードか基本情報がありません');
 
-      if (viewport.width > 1000) {
-        await expect(
-          aside.getByRole('region', { name: title, exact: true }),
-        ).toBeVisible();
-        const tocBox = await toc.boundingBox();
-        const countdownBox = await countdown.boundingBox();
-        if (!tocBox || !countdownBox)
-          throw new Error('右の列の案内がありません');
-        expect(cardBox.x).toBeGreaterThan(basicBox.x + basicBox.width);
-        expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(tocBox.y);
-        expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(countdownBox.y);
-      } else {
-        await expect(toc).toBeHidden();
-        await expect(countdown).toBeHidden();
-        const statsBox = await detail
-          .locator('dl')
-          .filter({ has: page.getByText('想定時間', { exact: true }) })
-          .boundingBox();
-        if (!statsBox) throw new Error('数値の行がありません');
-        expect(statsBox.y + statsBox.height).toBeLessThanOrEqual(cardBox.y);
-        expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(basicBox.y);
-      }
-    });
+        if (viewport.width > 1000) {
+          await expect(
+            aside.getByRole('region', { name: title, exact: true }),
+          ).toBeVisible();
+          const tocBox = await toc.boundingBox();
+          const countdownBox = await countdown.boundingBox();
+          if (!tocBox || !countdownBox)
+            throw new Error('右の列の案内がありません');
+          expect(cardBox.x).toBeGreaterThan(basicBox.x + basicBox.width);
+          expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(tocBox.y);
+          expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(
+            countdownBox.y,
+          );
+        } else {
+          await expect(toc).toBeHidden();
+          await expect(countdown).toBeHidden();
+          const statsBox = await detail
+            .locator('dl')
+            .filter({ has: page.getByText('想定時間', { exact: true }) })
+            .boundingBox();
+          if (!statsBox) throw new Error('数値の行がありません');
+          expect(statsBox.y + statsBox.height).toBeLessThanOrEqual(cardBox.y);
+          expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(basicBox.y);
+        }
+      },
+    );
   }
 }
 
 // 操作は画面下の固定フッターではなく本文のカードにあるので、
 // スクロールしたときに下部ナビに隠れずに押せることを確かめる。
-test('スマホのセッション詳細では参加申請ボタンが下部ナビに隠れずに押せる', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await openPageStory(page, 'pages-sessions-詳細--as-guest');
-  const apply = page
-    .getByRole('region', { name: 'セッション詳細' })
-    .getByRole('region', { name: '参加を申請する', exact: true })
-    .getByRole('button', { name: '参加申請', exact: true });
-  const bottomNav = page.getByRole('navigation', {
-    name: 'モバイルナビゲーション',
-  });
-  await apply.evaluate((element) =>
-    element.scrollIntoView({ block: 'center' }),
-  );
-  await expect(apply).toBeInViewport({ ratio: 1 });
-  const [applyBox, navBox] = await Promise.all([
-    apply.boundingBox(),
-    bottomNav.boundingBox(),
-  ]);
-  if (!applyBox || !navBox) {
-    throw new Error('参加申請ボタンまたは下部ナビが表示されていません');
-  }
-  expect(applyBox.y + applyBox.height).toBeLessThanOrEqual(navBox.y);
-  expect(
-    await apply.evaluate((element) => {
-      const { x, y, width, height } = element.getBoundingClientRect();
-      const hit = document.elementFromPoint(x + width / 2, y + height / 2);
-      return element.contains(hit);
-    }),
-  ).toBe(true);
-});
+test(
+  'スマホのセッション詳細では参加申請ボタンが下部ナビに隠れずに押せる',
+  {
+    tag: [
+      '@case:storybook-pages-session-detail-apply-viewport',
+      '@variant:guest-apply-390',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openPageStory(page, 'pages-sessions-詳細--as-guest');
+    const apply = page
+      .getByRole('region', { name: 'セッション詳細' })
+      .getByRole('region', { name: '参加を申請する', exact: true })
+      .getByRole('button', { name: '参加申請', exact: true });
+    const bottomNav = page.getByRole('navigation', {
+      name: 'モバイルナビゲーション',
+    });
+    await apply.evaluate((element) =>
+      element.scrollIntoView({ block: 'center' }),
+    );
+    await expect(apply).toBeInViewport({ ratio: 1 });
+    const [applyBox, navBox] = await Promise.all([
+      apply.boundingBox(),
+      bottomNav.boundingBox(),
+    ]);
+    if (!applyBox || !navBox) {
+      throw new Error('参加申請ボタンまたは下部ナビが表示されていません');
+    }
+    expect(applyBox.y + applyBox.height).toBeLessThanOrEqual(navBox.y);
+    expect(
+      await apply.evaluate((element) => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        const hit = document.elementFromPoint(x + width / 2, y + height / 2);
+        return element.contains(hit);
+      }),
+    ).toBe(true);
+  },
+);
 
-test('ゲストは実認証を開始せずログイン案内を開ける', async ({ page }) => {
-  const authRequests: string[] = [];
-  page.on('request', (request) => {
-    if (/\/auth\/v1|\/rest\/v1/.test(request.url()))
-      authRequests.push(request.url());
-  });
-  await openPageStory(page, 'pages-sessions-一覧--guest');
-  await page
-    .getByRole('button', { name: 'ログイン / 新規登録', exact: true })
-    .click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  expect(authRequests).toEqual([]);
-});
+test(
+  'ゲストは実認証を開始せずログイン案内を開ける',
+  {
+    tag: [
+      '@case:storybook-pages-session-list-guest-login',
+      '@variant:guest-login',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    const authRequests: string[] = [];
+    page.on('request', (request) => {
+      if (/\/auth\/v1|\/rest\/v1/.test(request.url()))
+        authRequests.push(request.url());
+    });
+    await openPageStory(page, 'pages-sessions-一覧--guest');
+    await page
+      .getByRole('button', { name: 'ログイン / 新規登録', exact: true })
+      .click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    expect(authRequests).toEqual([]);
+  },
+);
 
 test(
   '一覧の取得失敗を全画面で確認できる',
@@ -388,96 +427,132 @@ test(
   },
 );
 
-test('ホームのページStoryはホームナビを選択中として表示する', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1920, height: 1080 });
-  await openPageStory(page, 'pages-home-ホーム--default');
-  await expect(
-    page
-      .getByRole('navigation', { name: 'メインメニュー' })
-      .getByRole('link', { name: 'ホーム', exact: true }),
-  ).toHaveAttribute('aria-current', 'page');
-});
+test(
+  'ホームのページStoryはホームナビを選択中として表示する',
+  {
+    tag: [
+      '@case:storybook-pages-home-active-link',
+      '@variant:home-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await openPageStory(page, 'pages-home-ホーム--default');
+    await expect(
+      page
+        .getByRole('navigation', { name: 'メインメニュー' })
+        .getByRole('link', { name: 'ホーム', exact: true }),
+    ).toHaveAttribute('aria-current', 'page');
+  },
+);
 
-test('フィードバック詳細の見出しはモックの文字の大きさで表示する', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1920, height: 1080 });
-  await openPageStory(page, 'pages-feedback-詳細--as-user');
-  const title = page.getByRole('heading', { level: 1 });
-  await expect(title).toHaveCSS('font-size', '32px');
-  await expect(title).toHaveCSS('font-weight', '700');
-  const comments = page.getByRole('heading', { level: 2, name: 'コメント' });
-  await expect(comments).toHaveCSS('font-size', '20px');
-  await expect(comments).toHaveCSS('font-weight', '600');
-});
+test(
+  'フィードバック詳細の見出しはモックの文字の大きさで表示する',
+  {
+    tag: [
+      '@case:storybook-feedback-detail-typography',
+      '@variant:typography-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await openPageStory(page, 'pages-feedback-詳細--as-user');
+    const title = page.getByRole('heading', { level: 1 });
+    await expect(title).toHaveCSS('font-size', '32px');
+    await expect(title).toHaveCSS('font-weight', '700');
+    const comments = page.getByRole('heading', { level: 2, name: 'コメント' });
+    await expect(comments).toHaveCSS('font-size', '20px');
+    await expect(comments).toHaveCSS('font-weight', '600');
+  },
+);
 
 // 詳細は未ログインだとログイン案内になるため、ゲストの確認は一覧の Story で行う。
-test('フィードバックのゲストStoryは共有ナビも未ログインになる', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1920, height: 1080 });
-  await openPageStory(page, 'pages-feedback-一覧--guest');
-  // 未ログインの一覧は開いた時点でログインの案内を出すので、閉じてから共有ナビを見る。
-  const prompt = page.getByRole('dialog', { name: 'ログイン / 新規登録' });
-  await prompt.getByRole('button', { name: 'あとで', exact: true }).click();
-  await expect(prompt).toBeHidden();
-  const menu = page.getByRole('complementary', {
-    name: 'メインナビゲーション',
-  });
-  await expect(
-    page
-      .getByRole('banner')
-      .getByRole('button', { name: 'ログイン', exact: true }),
-  ).toBeVisible();
-  await expect(menu.getByRole('link', { name: 'マイページ' })).toHaveCount(0);
-  await expect(menu.getByRole('link', { name: '設定' })).toHaveCount(0);
-});
+test(
+  'フィードバックのゲストStoryは共有ナビも未ログインになる',
+  {
+    tag: [
+      '@case:storybook-feedback-guest-navigation',
+      '@variant:guest-navigation-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await openPageStory(page, 'pages-feedback-一覧--guest');
+    // 未ログインの一覧は開いた時点でログインの案内を出すので、閉じてから共有ナビを見る。
+    const prompt = page.getByRole('dialog', { name: 'ログイン / 新規登録' });
+    await prompt.getByRole('button', { name: 'あとで', exact: true }).click();
+    await expect(prompt).toBeHidden();
+    const menu = page.getByRole('complementary', {
+      name: 'メインナビゲーション',
+    });
+    await expect(
+      page
+        .getByRole('banner')
+        .getByRole('button', { name: 'ログイン', exact: true }),
+    ).toBeVisible();
+    await expect(menu.getByRole('link', { name: 'マイページ' })).toHaveCount(0);
+    await expect(menu.getByRole('link', { name: '設定' })).toHaveCount(0);
+  },
+);
 
-test('フィードバック全画面Storyは実際の検索・カテゴリ・新規投稿を操作できる', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1920, height: 1080 });
-  const apiRequests: string[] = [];
-  page.on('request', (request) => {
-    if (request.url().includes('/api/feedback/'))
-      apiRequests.push(request.url());
-  });
-  await openPageStory(page, 'pages-feedback-一覧--default');
-  const title = page.getByRole('heading', {
-    level: 1,
-    name: 'みんなのフィードバック',
-  });
-  await expect(title).toHaveCSS('font-size', '26px');
-  await expect(title).toHaveCSS('font-weight', '600');
-  const search = page.getByRole('searchbox', { name: 'フィードバックを検索' });
-  const results = page.getByRole('region', {
-    name: 'みんなのフィードバック',
-    exact: true,
-  });
-  await search.fill('存在しない固有のフィードバック');
-  await expect(results.getByText('0件', { exact: true })).toBeVisible();
-  await search.clear();
-  const categories = page.getByRole('radiogroup', { name: '種類' });
-  const bugCategory = categories.getByRole('radio', { name: /不具合/ });
-  await categories.getByText('不具合', { exact: true }).click();
-  await expect(bugCategory).toBeChecked();
-  await expect(results.getByText('2件', { exact: true })).toBeVisible();
-  await expect(
-    results.getByRole('button', { name: /^(新規投稿|フィードバックを送る)$/ }),
-  ).toHaveCount(0);
-  const postButton = page
-    .getByRole('banner')
-    .getByRole('button', { name: 'フィードバックを送る', exact: true });
-  await postButton.click();
-  await expect(
-    page.getByRole('dialog', { name: 'フィードバックを送る', exact: true }),
-  ).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(postButton).toBeFocused();
-  expect(apiRequests).toEqual([]);
-});
+test(
+  'フィードバック全画面Storyは実際の検索・カテゴリ・新規投稿を操作できる',
+  {
+    tag: [
+      '@case:storybook-feedback-list-controls',
+      '@variant:list-controls-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    const apiRequests: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/api/feedback/'))
+        apiRequests.push(request.url());
+    });
+    await openPageStory(page, 'pages-feedback-一覧--default');
+    const title = page.getByRole('heading', {
+      level: 1,
+      name: 'みんなのフィードバック',
+    });
+    await expect(title).toHaveCSS('font-size', '26px');
+    await expect(title).toHaveCSS('font-weight', '600');
+    const search = page.getByRole('searchbox', {
+      name: 'フィードバックを検索',
+    });
+    const results = page.getByRole('region', {
+      name: 'みんなのフィードバック',
+      exact: true,
+    });
+    await search.fill('存在しない固有のフィードバック');
+    await expect(results.getByText('0件', { exact: true })).toBeVisible();
+    await search.clear();
+    const categories = page.getByRole('radiogroup', { name: '種類' });
+    const bugCategory = categories.getByRole('radio', { name: /不具合/ });
+    await categories.getByText('不具合', { exact: true }).click();
+    await expect(bugCategory).toBeChecked();
+    await expect(results.getByText('2件', { exact: true })).toBeVisible();
+    await expect(
+      results.getByRole('button', {
+        name: /^(新規投稿|フィードバックを送る)$/,
+      }),
+    ).toHaveCount(0);
+    const postButton = page
+      .getByRole('banner')
+      .getByRole('button', { name: 'フィードバックを送る', exact: true });
+    await postButton.click();
+    await expect(
+      page.getByRole('dialog', { name: 'フィードバックを送る', exact: true }),
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(postButton).toBeFocused();
+    expect(apiRequests).toEqual([]);
+  },
+);
 
 for (const viewport of [
   { width: 1920, height: 1080 },

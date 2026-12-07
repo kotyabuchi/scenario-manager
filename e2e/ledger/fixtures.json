@@ -38,5 +38,9 @@
   {
     "id": "page-shell-stories",
     "actors": []
+  },
+  {
+    "id": "feedback-page-stories",
+    "actors": []
   }
 ]

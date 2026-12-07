@@ -221,7 +221,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "セッション作成の空フォームStoryでは、1920px・390pxとも「セッションを作成」のh1を26px・weight 600で表示する。",
+        "expectation": "セッション作成の空フォームStoryでは、1920px・390pxとも「セッションを作成」のh1を26px・weight 600で表示する。 1600pxの入力済みStoryでは、作成フォーム内の縦スクロール領域でスクロールバーを表示しない。",
         "basis": [
           ".storybook/tests/pages.spec.ts",
           "src/app/(main)/sessions/new/NewSessionPage.stories.tsx"
@@ -239,6 +239,13 @@
             "project": "",
             "runtime": "storybook",
             "variant": "session-create-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "filled-1600",
             "actorBindings": []
           }
         ]
