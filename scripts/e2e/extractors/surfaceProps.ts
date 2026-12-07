@@ -2,6 +2,7 @@ import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import { unwrapExpression } from './dependencyProvenance';
+import { createObjectSpreadReader } from './surfaceObjectSpread';
 
 import type { FunctionNode, SourceIndex } from '../sourceIndex';
 import type { Opening } from './surfaceAdapters';
@@ -21,6 +22,7 @@ type ReadSpread = (
   expression: ts.Expression,
 ) => ReadonlyMap<string, BoundValue> | undefined;
 type FrameProps = {
+  owner: FunctionNode;
   supply: SuppliedProps;
   object?: ts.Symbol;
   rest?: RestBinding;
@@ -167,6 +169,7 @@ export const createSurfaceProps = (
   index: SourceIndex,
 ) => {
   const frames = new WeakMap<Frame, FrameProps>();
+  const readObjectSpread = createObjectSpreadReader(checker, index);
   const templates = new WeakMap<FunctionNode, Omit<FrameProps, 'supply'>>();
   const templateFor = (node: FunctionNode) => {
     const cached = templates.get(node);
@@ -210,6 +213,7 @@ export const createSurfaceProps = (
       }
     }
     const template = {
+      owner: node,
       bindings,
       unsafe: possibleWrites(
         checker,
@@ -319,13 +323,15 @@ export const createSurfaceProps = (
     if (!isNil(state)) frames.set(next, state);
     return next;
   };
-  /** 省略する属性が既知で、外へ逃げていないprops restだけを展開する。 */
+  /** 静的なliteral、または外へ逃げていないprops restを展開する。 */
   const readSpread: ReadSpread = (frame, input) => {
     const expression = unwrapExpression(input);
     const state = frames.get(frame);
-    const rest = state?.rest;
+    if (isNil(state)) return undefined;
+    const knownObject = readObjectSpread(frame, input, state.owner);
+    if (!isNil(knownObject)) return knownObject;
+    const { rest } = state;
     if (
-      isNil(state) ||
       isNil(rest) ||
       !ts.isIdentifier(expression) ||
       checker.getSymbolAtLocation(expression) !== rest.symbol ||

@@ -151,6 +151,34 @@ export const createCallbackAdapters = (
         : reference;
     const source =
       symbol.declarations?.[0]?.getSourceFile() ?? value.getSourceFile();
+    const writesSymbol = (target: ts.Expression): boolean => {
+      const node = unwrapExpression(target);
+      if (ts.isIdentifier(node))
+        return checker.getSymbolAtLocation(node) === symbol;
+      if (ts.isObjectLiteralExpression(node))
+        return node.properties.some((property) => {
+          if (ts.isShorthandPropertyAssignment(property))
+            return (
+              checker.getShorthandAssignmentValueSymbol(property) === symbol
+            );
+          if (ts.isPropertyAssignment(property))
+            return writesSymbol(property.initializer);
+          return (
+            ts.isSpreadAssignment(property) && writesSymbol(property.expression)
+          );
+        });
+      if (ts.isArrayLiteralExpression(node))
+        return node.elements.some((element) =>
+          writesSymbol(
+            ts.isSpreadElement(element) ? element.expression : element,
+          ),
+        );
+      return (
+        ts.isBinaryExpression(node) &&
+        node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+        writesSymbol(node.left)
+      );
+    };
     let changed = false;
     const visit = (node: ts.Node) => {
       if (changed) return;
@@ -158,8 +186,7 @@ export const createCallbackAdapters = (
         (ts.isBinaryExpression(node) &&
           node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
           node.operatorToken.kind <= ts.SyntaxKind.LastAssignment &&
-          ts.isIdentifier(node.left) &&
-          checker.getSymbolAtLocation(node.left) === symbol) ||
+          writesSymbol(node.left)) ||
         (ts.isPrefixUnaryExpression(node) &&
           [ts.SyntaxKind.PlusPlusToken, ts.SyntaxKind.MinusMinusToken].includes(
             node.operator,

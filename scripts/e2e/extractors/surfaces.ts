@@ -442,7 +442,9 @@ export const extractSurfaces = ({
       for (const [name, value] of supply.attributes) {
         if (value.kind === 'absent') continue;
         const source =
-          value.kind === 'unknown' ? value.node : value.expression.parent;
+          value.kind === 'unknown'
+            ? value.node
+            : (value.sourceNode ?? value.expression.parent);
         diagnoseUnsupported(
           name,
           ts.isJsxExpression(source) ? source.parent : source,

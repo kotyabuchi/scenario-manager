@@ -23,6 +23,7 @@ type BoundValue =
       expression: ts.Expression;
       frame: Frame;
       source: SourceLocation;
+      sourceNode?: ts.Node;
     }
   | { kind: 'absent' }
   | { kind: 'unknown'; node: ts.Node };
