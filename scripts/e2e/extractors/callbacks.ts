@@ -373,7 +373,19 @@ export const resolveSurfaceCallbacks = ({
         kind === 'transition' &&
         call.arguments.length === 1 &&
         !isNil(argument) &&
-        inlineFunction(argument)
+        (inlineFunction(argument) ||
+          (!call.questionDotToken &&
+            ts.isIdentifier(callee) &&
+            isNil(adapters.alias(callee)) &&
+            ts.isIdentifier(argument) &&
+            !adapters.isReassigned(callee) &&
+            !adapters.isTypeOnlyReference(argument) &&
+            !adapters.isReassigned(argument) &&
+            isNil(readProp(frame, argument)) &&
+            context.checker
+              .getSymbolAtLocation(argument)
+              ?.declarations?.some(ts.isImportSpecifier) &&
+            actions.has(index.resolveFunction(argument)?.id ?? '')))
       ) {
         interpret(trace, { expression: argument, frame, from: owner }, call);
         return;
