@@ -1230,7 +1230,31 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック一覧の投票\",\"一覧カードに投票ボタンが表示される\"],0]",
       "fingerprint": "0b925a5c3fbe8cf11dd8cd73344e4f020c68b3eedc8630a740315cd6015001a0",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "認証済みの同じ一覧で、専用実行が所有する投稿のカードに投票ボタンが見えることを確認する。書き込みの連鎖から表示を分離し、固定mainのPC・モバイル双方で実行する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/feedback-detail.spec.ts",
+          "titlePath": [
+            "フィードバック一覧の投票",
+            "一覧カードに投票ボタンが表示される"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック一覧の投票\",\"一覧カードに投票ボタンが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "0b925a5c3fbe8cf11dd8cd73344e4f020c68b3eedc8630a740315cd6015001a0",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-feedback-list-vote-button",
+        "variant": "list-vote-button-visible",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票→取り消しで元の数に戻る\"],0]",
@@ -4161,7 +4185,31 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック一覧の投票\",\"一覧カードに投票ボタンが表示される\"],0]",
       "fingerprint": "0b925a5c3fbe8cf11dd8cd73344e4f020c68b3eedc8630a740315cd6015001a0",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "認証済みの同じ一覧で、専用実行が所有する投稿のカードに投票ボタンが見えることを確認する。書き込みの連鎖から表示を分離し、固定mainのPC・モバイル双方で実行する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/feedback-detail.spec.ts",
+          "titlePath": [
+            "フィードバック一覧の投票",
+            "一覧カードに投票ボタンが表示される"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック一覧の投票\",\"一覧カードに投票ボタンが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "0b925a5c3fbe8cf11dd8cd73344e4f020c68b3eedc8630a740315cd6015001a0",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-feedback-list-vote-button",
+        "variant": "list-vote-button-visible",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック投票\",\"投票→取り消しで元の数に戻る\"],0]",

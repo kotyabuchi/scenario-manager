@@ -137,6 +137,34 @@ test.describe('フィードバック詳細', () => {
   );
 });
 
+test.describe('フィードバック一覧の投票', () => {
+  test(
+    '一覧カードに投票ボタンが表示される',
+    {
+      tag: [
+        '@case:legacy-feedback-list-vote-button',
+        '@variant:list-vote-button-visible',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      const listPage = new FeedbackPage(page);
+      await listPage.goto();
+      await expect(listPage.resultCount).toBeVisible();
+
+      const link = listPage.getCardLinkForLegacySeed();
+      await expect(link).toBeVisible();
+      const card = listPage.feedbackCards.filter({
+        has: page.getByRole('link', {
+          name: await link.innerText(),
+          exact: true,
+        }),
+      });
+      await expect(card.getByRole('button', { name: /投票/ })).toBeVisible();
+    },
+  );
+});
+
 /**
  * 投票を切り替えるテストは、どれも同じ E2E ユーザーで先頭の投稿に投票する。
  * 並列（fullyParallel・PC とスマホの両プロジェクト）で走ると互いの投票を打ち消し合うので、
@@ -264,11 +292,6 @@ test.describe('投票の切り替え（直列・PC のみ）', () => {
       if (count === 0) {
         test.skip();
       }
-    });
-
-    test('一覧カードに投票ボタンが表示される', async () => {
-      const voteButton = listPage.getVoteButton(0);
-      await expect(voteButton).toBeVisible();
     });
 
     test('一覧で投票→取り消ししてもカウントが負にならない', async ({
