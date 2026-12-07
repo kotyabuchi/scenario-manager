@@ -41,7 +41,6 @@ import { Input } from '@/components/elements/input';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Textarea } from '@/components/elements/textarea';
 import { FeedbackCategories } from '@/db/enum';
-import { isScreenshotCategory } from '@/lib/storage/feedbackScreenshotRules';
 
 import type { ReactNode } from 'react';
 
@@ -194,8 +193,8 @@ export const FeedbackModal = ({
 
   const category = watch('category');
   const screenshot = watch('screenshot');
-  const canAttachScreenshot =
-    !isEditMode && !showStatus && isScreenshotCategory(category);
+  // 種類を切り替えても画面が揺れないよう、添付欄はどの種類でも出す
+  const canAttachScreenshot = !isEditMode && !showStatus;
   const placeholders = CATEGORY_FIELDS[category];
 
   const handleScreenshotChange = (file: File | null) => {
@@ -351,10 +350,6 @@ export const FeedbackModal = ({
                   feedbackFormSchema.shape.category.safeParse(value);
                 if (nextCategory.success) {
                   setValue('category', nextCategory.data);
-                  // 対象外の種類に切り替えたら外す（添付欄のアンマウントで縮小中の処理も捨てる）
-                  if (!isScreenshotCategory(nextCategory.data)) {
-                    handleScreenshotChange(null);
-                  }
                 }
               }}
               className={styles.categoryGrid}

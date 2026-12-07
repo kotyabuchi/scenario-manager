@@ -206,31 +206,14 @@ describe('feedbackFormSchema', () => {
       [FeedbackCategories.BUG.value, 'image/png'],
       [FeedbackCategories.UI_UX.value, 'image/jpeg'],
       [FeedbackCategories.BUG.value, 'image/webp'],
+      [FeedbackCategories.FEATURE.value, 'image/png'],
+      [FeedbackCategories.OTHER.value, 'image/png'],
     ])('%sで%sのスクリーンショットを受け付ける', (category, type) => {
       const screenshot = new File(['画像'], 'screenshot', { type });
 
       expect(
         feedbackFormSchema.parse({ ...input, category, screenshot }),
       ).toHaveProperty('screenshot', screenshot);
-    });
-
-    it.each([
-      FeedbackCategories.FEATURE.value,
-      FeedbackCategories.OTHER.value,
-    ])('%sで添付されたスクリーンショットを拒否する', (category) => {
-      const result = feedbackFormSchema.safeParse({
-        ...input,
-        category,
-        screenshot: new File(['画像'], 'screenshot.png', { type: 'image/png' }),
-      });
-
-      expect(result.error?.issues).toMatchObject([
-        {
-          path: ['screenshot'],
-          message:
-            'この種類のフィードバックにはスクリーンショットを添付できません',
-        },
-      ]);
     });
 
     it('スクリーンショットにnullを指定できる', () => {

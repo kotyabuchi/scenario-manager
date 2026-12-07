@@ -155,7 +155,7 @@ describe('FeedbackModal', () => {
     expect(createFeedbackAction).not.toHaveBeenCalled();
   });
 
-  it('公開の注記を表示し、不具合と画面・操作性のときだけ添付操作を表示する', async () => {
+  it('公開の注記を表示し、どの種類でも添付操作を表示する', async () => {
     const user = userEvent.setup();
     const dialog = await renderDialog();
     const categories = within(dialog.getByRole('radiogroup', { name: '種類' }));
@@ -168,14 +168,9 @@ describe('FeedbackModal', () => {
 
     for (const label of ['不具合', '画面・操作性', '機能要望', 'その他']) {
       await user.click(categories.getByText(label, { exact: true }));
-      const attach = dialog.queryByRole('button', {
-        name: 'スクリーンショットを添付',
-      });
-      if (label === '不具合' || label === '画面・操作性') {
-        expect(attach).toBeVisible();
-      } else {
-        expect(attach).not.toBeInTheDocument();
-      }
+      expect(
+        dialog.getByRole('button', { name: 'スクリーンショットを添付' }),
+      ).toBeVisible();
     }
   });
 
@@ -215,46 +210,18 @@ describe('FeedbackModal', () => {
     expect(resizeImageKeepAspect).toHaveBeenCalledTimes(2);
   });
 
-  it('対象外の種類に切り替えると添付が外れ、種類を戻しても復元されない', async () => {
+  it('種類を切り替えても添付した画像は残る', async () => {
     const user = userEvent.setup();
     const dialog = await renderDialog();
     await user.click(dialog.getByText('不具合', { exact: true }));
     await user.upload(getScreenshotInput(), makeScreenshot());
-    expect(await dialog.findByRole('img')).toBeVisible();
+    const image = await dialog.findByRole('img');
 
     await user.click(dialog.getByText('機能要望', { exact: true }));
-    expect(dialog.queryByRole('img')).not.toBeInTheDocument();
-    expect(revokeObjectURL).toHaveBeenCalledWith(previewUrl);
 
-    await user.click(dialog.getByText('画面・操作性', { exact: true }));
-    expect(
-      dialog.getByRole('button', { name: 'スクリーンショットを添付' }),
-    ).toBeVisible();
-    expect(dialog.queryByText('一覧.png')).not.toBeInTheDocument();
-  });
-
-  it('縮小中に対象外へ切り替えた場合は、完了後も画像を添付しない', async () => {
-    const preparation = Promise.withResolvers<File>();
-    vi.mocked(resizeImageKeepAspect).mockReturnValueOnce(preparation.promise);
-    const user = userEvent.setup();
-    const dialog = await renderDialog();
-    await user.click(dialog.getByText('不具合', { exact: true }));
-    const screenshot = makeScreenshot();
-    await user.upload(getScreenshotInput(), screenshot);
-    expect(dialog.getByRole('button', { name: '送信する' })).toBeDisabled();
-    // 縮小中であることを読み上げ、選び直せるようにボタンは押せるままにする
-    expect(dialog.getByText('画像を準備しています')).toHaveRole('status');
-    expect(dialog.getByRole('button', { name: '画像を準備中…' })).toBeEnabled();
-
-    await user.click(dialog.getByText('機能要望', { exact: true }));
-    preparation.resolve(screenshot);
-    await user.click(dialog.getByText('不具合', { exact: true }));
-
-    expect(
-      dialog.getByRole('button', { name: 'スクリーンショットを添付' }),
-    ).toBeEnabled();
-    expect(dialog.queryByRole('img')).not.toBeInTheDocument();
-    expect(createObjectURL).not.toHaveBeenCalled();
+    expect(image).toBeVisible();
+    expect(dialog.getByText('一覧.png')).toBeVisible();
+    expect(revokeObjectURL).not.toHaveBeenCalled();
   });
 
   it('画像の縮小に失敗したときは元の画像をプレビューし、アンマウントで解放する', async () => {
@@ -298,12 +265,13 @@ describe('FeedbackModal', () => {
 
     rateLimit.resolve(ok({ isLimited: true, remaining: 0 }));
 
-    const status = dialog.getByRole('status');
+    // 上限の案内に切り替わると、添付欄（読み上げ用の status を持つ）は消える
     await waitFor(() =>
-      expect(status).toHaveTextContent(
+      expect(dialog.getByRole('status')).toHaveTextContent(
         '1日のフィードバック投稿上限（10件）に達しました。',
       ),
     );
+    const status = dialog.getByRole('status');
     expect(status).toHaveTextContent('明日またお試しください。');
     expect(
       within(status).getByRole('link', {

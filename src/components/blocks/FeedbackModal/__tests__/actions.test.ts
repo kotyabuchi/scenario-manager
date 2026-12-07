@@ -215,12 +215,9 @@ describe('createFeedbackAction', () => {
     type: 'image/png',
   });
 
-  const createFormData = (
-    attachment?: File | string,
-    category: string = FeedbackCategories.BUG.value,
-  ) => {
+  const createFormData = (attachment?: File | string) => {
     const formData = new FormData();
-    formData.set('category', category);
+    formData.set('category', FeedbackCategories.BUG.value);
     formData.set('title', '表示の不具合');
     formData.set('description', '画面を開くと一覧が表示されません。');
     if (!isNil(attachment)) {
@@ -352,24 +349,6 @@ describe('createFeedbackAction', () => {
     ).resolves.toEqual(
       err(new Error('投稿上限に達しました。しばらくお待ちください。')),
     );
-    expect(putScreenshot).not.toHaveBeenCalled();
-    expect(insert).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    FeedbackCategories.FEATURE.value,
-    FeedbackCategories.OTHER.value,
-  ])('%sの添付を画像の保存前に拒否する', async (category) => {
-    await expect(
-      createFeedbackAction(createFormData(screenshot, category)),
-    ).resolves.toEqual(
-      err(
-        new Error(
-          'この種類のフィードバックにはスクリーンショットを添付できません',
-        ),
-      ),
-    );
-    expect(from).not.toHaveBeenCalled();
     expect(putScreenshot).not.toHaveBeenCalled();
     expect(insert).not.toHaveBeenCalled();
   });

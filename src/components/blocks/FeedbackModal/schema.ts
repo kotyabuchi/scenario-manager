@@ -5,7 +5,6 @@ import { FeedbackCategories } from '@/db/enum';
 import {
   FEEDBACK_SCREENSHOT_MAX_SIZE,
   FEEDBACK_SCREENSHOT_TYPES,
-  isScreenshotCategory,
 } from '@/lib/storage/feedbackScreenshotRules';
 
 export const feedbackTextSchema = z.object({
@@ -39,17 +38,9 @@ export const feedbackFormSchema = feedbackTextSchema
       .nullable()
       .optional(),
   })
-  .superRefine(({ category, screenshot }, context) => {
+  .superRefine(({ screenshot }, context) => {
     if (isNil(screenshot)) return;
 
-    if (!isScreenshotCategory(category)) {
-      context.addIssue({
-        code: 'custom',
-        path: ['screenshot'],
-        message:
-          'この種類のフィードバックにはスクリーンショットを添付できません',
-      });
-    }
     if (!FEEDBACK_SCREENSHOT_TYPES.some((type) => type === screenshot.type)) {
       context.addIssue({
         code: 'custom',
