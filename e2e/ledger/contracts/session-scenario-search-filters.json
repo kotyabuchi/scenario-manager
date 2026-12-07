@@ -123,5 +123,105 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:82489c31cb9394ff827c11c1d681b8e968ce5c6e23e4c984b537844bca9e378a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-scenario-search-filters.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "smart-filters",
+            "actorBindings": []
+          }
+        ],
+        "expectation": "主催者のセッション詳細Storyで募集締切の確認を開き、Escapeを押すと確認ダイアログが閉じる。"
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:0c31d6847757021099e769eecea79f01a2557130ea521e4caeab7d2d267a1814",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-scenario-search-filters.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "smart-filters",
+            "actorBindings": []
+          }
+        ],
+        "expectation": "主催者のセッション詳細Storyで募集締切の確認を開き、フッターの「キャンセル」を押すと確認ダイアログが閉じ、募集締切のボタンが引き続き表示される。"
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:3c5ed907f11ca8fcf053c27a90a83ef3ef8e4794257728c5ad6b3897aa694af3",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-scenario-search-filters.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "smart-filters",
+            "actorBindings": []
+          }
+        ],
+        "expectation": "主催者のセッション詳細Storyで基本情報の編集中にシナリオ選択を開き、Escapeを押すと選択ダイアログが閉じる。"
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:184a18822e8abb22b55b1a59b25c4cccd9da5ca901934ffbae1000ffccc2d4e0",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "basis": [
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/session-scenario-search-filters.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "smart-filters",
+            "actorBindings": []
+          }
+        ],
+        "expectation": "主催者のセッション詳細Storyでシナリオ選択を開き直し、フッターの「キャンセル」を押すと選択ダイアログが閉じ、「シナリオを変更」ボタンが引き続き表示される。"
+      }
+    ],
+    "notApplicable": []
   }
 ]

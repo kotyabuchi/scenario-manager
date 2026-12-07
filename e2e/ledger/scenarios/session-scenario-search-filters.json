@@ -35,6 +35,26 @@
             "target": "surface:4c91953bda095f0ea636c79b6d84b3354450a2e9eae42dd463348e75eb64304a",
             "aspect": "render",
             "layer": "storybook"
+          },
+          {
+            "target": "surface:82489c31cb9394ff827c11c1d681b8e968ce5c6e23e4c984b537844bca9e378a",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:0c31d6847757021099e769eecea79f01a2557130ea521e4caeab7d2d267a1814",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:3c5ed907f11ca8fcf053c27a90a83ef3ef8e4794257728c5ad6b3897aa694af3",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:184a18822e8abb22b55b1a59b25c4cccd9da5ca901934ffbae1000ffccc2d4e0",
+            "aspect": "render",
+            "layer": "storybook"
           }
         ],
         "executions": [
