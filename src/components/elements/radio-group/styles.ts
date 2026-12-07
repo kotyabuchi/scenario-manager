@@ -126,7 +126,12 @@ export const radioGroup_item = cva({
         bg: 'bg.subtle',
         color: 'text.title',
         _hover: { bg: 'bg.card', borderColor: 'border.subtle' },
-        _checked: { bg: 'bg.cardHover', borderColor: 'primary.text' },
+        _checked: {
+          bg: 'bg.cardHover',
+          borderColor: 'primary.text',
+          // Panda はホバーを選択済みより後に出すので、選択済みの中でホバーを上書きする
+          _hover: { bg: 'bg.cardHover', borderColor: 'primary.text' },
+        },
       },
     },
   },

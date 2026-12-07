@@ -44,6 +44,8 @@ export const categoryTile = css({
     bg: 'bg.card',
     borderColor: 'primary.text',
     color: 'text.title',
+    // Panda はホバーを選択済みより後に出すので、選択済みの中でホバーを上書きする（スマホはタップした要素がホバー扱いのまま残る）
+    _hover: { borderColor: 'primary.text' },
   },
   '&:has(input:focus-visible)': {
     outline: 'focusRing',

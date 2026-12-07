@@ -186,6 +186,8 @@ export const datePicker_day = css({
     bg: 'primary.default',
     color: 'primary.textOnPrimary',
     fontWeight: 'semibold',
+    // Panda はホバーを選択済みより後に出すので、選択済みの中でホバーを上書きする
+    _hover: { bg: 'primary.default' },
   },
   _today: {
     fontWeight: 'bold',
@@ -248,6 +250,8 @@ export const datePicker_monthYearCell = css({
     bg: 'primary.default',
     color: 'primary.textOnPrimary',
     fontWeight: 'semibold',
+    // Panda はホバーを選択済みより後に出すので、選択済みの中でホバーを上書きする
+    _hover: { bg: 'primary.default' },
   },
   _disabled: {
     opacity: 'muted',
