@@ -1,5 +1,4 @@
 import { isNil } from 'ramda';
-import { z } from 'zod';
 
 import {
   baselineSchema,
@@ -19,17 +18,13 @@ import {
 import { buildInventory, serializeInventory } from './inventory';
 import { loadLedger } from './ledger';
 import { parseArtifact, readArtifact } from './ledgerArtifacts';
-import {
-  buildLegacy,
-  checkLegacy,
-  legacyManifestSchema,
-  legacyMigrationSchema,
-} from './legacy';
-import {
-  comparePolicy,
-  policyMigrationSchema,
-  validatePolicyMigrations,
-} from './policy';
+import { migrationsSchema } from './ledgerMigrationSchema';
+import { buildLegacy, checkLegacy, legacyManifestSchema } from './legacy';
+import { validateLegacyExecution } from './legacyExecution';
+import { legacyExecutionSchema } from './legacyExecutionSchema';
+import { checkAppLegacyMoves } from './legacyMigrationAudit';
+import { verifyLegacyOrigins } from './legacyOrigin';
+import { comparePolicy, validatePolicyMigrations } from './policy';
 import { validateLedger } from './requirements';
 import { loadSource } from './source';
 import { checkSurfaceState } from './surfaceGate';
@@ -51,17 +46,8 @@ export const ARTIFACTS = {
   legacy: 'e2e/ledger/legacy-tests.generated.json',
   migrations: 'e2e/ledger/migrations.json',
 } as const;
-const sha = z.string().regex(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/);
-export const migrationsSchema = z.strictObject({
-  schemaVersion: z.literal(1),
-  entries: z.array(
-    z.strictObject({
-      base: sha,
-      policy: z.array(policyMigrationSchema),
-      legacy: z.array(legacyMigrationSchema),
-    }),
-  ),
-});
+export { migrationsSchema };
+const LEGACY_EXECUTION = 'e2e/ledger/legacy-execution.json';
 const serialize = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
 /** M1の固定runnerを列挙する。ブラウザ・DB・test bodyは実行しない。 */
@@ -352,6 +338,53 @@ export const checkStaticState = async ({
         ({ key, ...issue }) => ({ ...issue, subject: key }),
       ),
     );
+    const comparisonSha = historyBase ?? revisions.base;
+    const previousExecution = readRevisionFile(
+      root,
+      comparisonSha,
+      LEGACY_EXECUTION,
+    );
+    const currentExecution = readArtifact(root, LEGACY_EXECUTION);
+    if (isNil(currentExecution)) {
+      if (!isNil(previousExecution))
+        issues.push({
+          code: 'MISSING_LEGACY_EXECUTION',
+          subject: LEGACY_EXECUTION,
+          message: '既存の旧テスト実行台帳が必要です。',
+        });
+    } else {
+      const execution = legacyExecutionSchema.parse(
+        parseArtifact(currentExecution, LEGACY_EXECUTION),
+      );
+      const validation = validateLegacyExecution({
+        legacy: state.legacy,
+        execution,
+        ...(isNil(previousExecution)
+          ? {}
+          : {
+              baselineExecution: parseArtifact(
+                previousExecution,
+                LEGACY_EXECUTION,
+              ),
+            }),
+      });
+      const moveIssues = checkAppLegacyMoves({
+        base: baseLegacy,
+        current: state.legacy,
+        comparisonSha,
+        migrations,
+        execution,
+      });
+      if (validation.issues.length === 0 && moveIssues.length === 0)
+        await verifyLegacyOrigins(root, execution);
+      issues.push(
+        ...validation.issues.map(({ key, ...issue }) => ({
+          ...issue,
+          subject: key,
+        })),
+        ...moveIssues,
+      );
+    }
   }
   return {
     ...surface,

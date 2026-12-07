@@ -1,0 +1,27 @@
+[
+  {
+    "target": "function:src/app/(main)/sessions/_components/UpcomingTab/UpcomingSessionGroup.tsx#UpcomingSessionGroup",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "error-feedback",
+        "layers": ["storybook"],
+        "expectation": "全画面の取得失敗Storyで、開催日程が決まっているセッションの一覧取得にHTTP 500の応答を注入すると、一覧の取得失敗メッセージが表示される。",
+        "basis": [
+          "src/app/(main)/sessions/SessionsPage.stories.tsx",
+          ".storybook/tests/pages.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "scheduled-fetch-error",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

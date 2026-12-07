@@ -298,10 +298,20 @@ test('ゲストは実認証を開始せずログイン案内を開ける', async
   expect(authRequests).toEqual([]);
 });
 
-test('一覧の取得失敗を全画面で確認できる', async ({ page }) => {
-  await openPageStory(page, 'pages-sessions-一覧--failed');
-  await expect(page.getByText('一覧を取得できませんでした。')).toBeVisible();
-});
+test(
+  '一覧の取得失敗を全画面で確認できる',
+  {
+    tag: [
+      '@case:session-list-story-error',
+      '@variant:scheduled-fetch-error',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await openPageStory(page, 'pages-sessions-一覧--failed');
+    await expect(page.getByText('一覧を取得できませんでした。')).toBeVisible();
+  },
+);
 
 test('カレンダー切り替えもStoryのモックで完結する', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });

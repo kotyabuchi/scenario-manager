@@ -1,6 +1,6 @@
 [
   {
-    "target": "function:src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmWorkspaceStickyBar/ConfirmWorkspaceStickyBar.tsx#ConfirmWorkspaceStickyBar",
+    "target": "surface:69d7a09e643292b6895465d3318a92b5955c538e898be04b470f15908f81ccfa",
     "classification": "support",
     "requirements": [
       {

@@ -143,9 +143,16 @@ export const expectDetailSchedule = async (
 ) => {
   const detail = new SessionDetailPage(page);
   await detail.goto(sessionId);
-  const summary = page.getByText(`全${expected.length}件の開催日程`, {
+  const detailPane = page.getByRole('region', {
+    name: 'セッション詳細',
     exact: true,
   });
+  const summary = detailPane
+    .locator('summary')
+    .and(
+      detailPane.getByText(`全${expected.length}件の開催日程`, { exact: true }),
+    )
+    .filter({ visible: true });
   await summary.click();
   const rows = summary.locator('..').getByRole('listitem');
   await expect(rows).toHaveCount(expected.length);

@@ -30,6 +30,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import { realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -47,7 +48,9 @@ const gate = () => {
 export const setupLegacyProjectRun = async () => {
   const value = appFixture();
   roots.push(value.root);
-  const { connection, workdir, root } = value;
+  const { connection, workdir } = value;
+  // CLIと同じ物理パスを渡し、Windowsの同期realpathとの表記差を避ける。
+  const root = await realpath(value.root);
   const { journal: memory } = fixtureContext(0, 'legacy-suite');
   const owner = {
     ...memory.owner,
@@ -266,6 +269,7 @@ export const setupLegacyProjectRun = async () => {
   );
   return {
     ...value,
+    root,
     journal,
     actor,
     input,

@@ -150,18 +150,22 @@ test(
       'pages-scenarios-詳細-components-scenariodetailpanel--favorite-failure',
     );
     const favorite = page.getByRole('button', { name: 'お気に入り' });
-    await expect(page.getByRole('alert')).toHaveCount(0);
-    await favorite.click();
-    await expect(favorite).toBeDisabled();
-    await expect(page.getByRole('alert')).toContainText('更新に失敗しました');
-    await expect(favorite).toHaveAttribute('aria-pressed', 'false');
-    await expect(favorite).toBeEnabled();
-    await favorite.click();
-    await expect(page.getByRole('alert')).toHaveCount(0);
-    await expect(favorite).toBeDisabled();
-    await expect(page.getByRole('alert')).toContainText('更新に失敗しました');
-    await expect(favorite).toHaveAttribute('aria-pressed', 'false');
-    await expect(favorite).toBeEnabled();
+    const errorNotice = page.getByRole('alert').getByRole('heading', {
+      name: 'お気に入りを保存できませんでした',
+      exact: true,
+    });
+    for (const attempt of [1, 2]) {
+      await expect(errorNotice).toHaveCount(0);
+      await favorite.click();
+      await expect(favorite).toBeDisabled();
+      await expect(errorNotice).toBeVisible();
+      await expect(favorite).toHaveAttribute('aria-pressed', 'false');
+      await expect(favorite).toBeEnabled();
+      if (attempt === 1)
+        await page
+          .getByRole('button', { name: 'alert action', exact: true })
+          .click();
+    }
   },
 );
 

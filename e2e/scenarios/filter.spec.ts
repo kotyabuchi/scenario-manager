@@ -44,16 +44,34 @@ test.describe('シナリオの検索条件', () => {
     await expect(page).not.toHaveURL(/(?:systems|notSystems)=/i);
   });
 
-  test('入力したキーワードをクリアできる', async ({ page }) => {
-    await scenariosPage.search('存在しないシナリオ_E2E_12345');
-    await expect(page).toHaveURL(/q=/);
+  test(
+    '入力したキーワードをクリアできる',
+    {
+      tag: [
+        '@case:legacy-scenario-filter-clear',
+        '@variant:default',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      const keyword = '存在しないシナリオ_E2E_12345';
+      await scenariosPage.search(keyword);
+      await expect(page).toHaveURL(
+        (url) =>
+          url.pathname === '/scenarios' &&
+          url.searchParams.get('q') === keyword,
+      );
 
-    await scenariosPage.openFilters();
-    await scenariosPage.clearFiltersButton.click();
-    await expect(page).not.toHaveURL(/q=/);
-    await scenariosPage.closeFilters();
-    await expect(scenariosPage.searchInput).toHaveValue('');
-  });
+      await scenariosPage.openFilters();
+      await expect(scenariosPage.clearFiltersButton).toBeVisible();
+      await scenariosPage.clearFiltersButton.click();
+      await expect(page).toHaveURL(
+        (url) => url.pathname === '/scenarios' && !url.searchParams.has('q'),
+      );
+      await scenariosPage.closeFilters();
+      await expect(scenariosPage.searchInput).toHaveValue('');
+    },
+  );
 
   test('検索欄のタグ構文を左のチェックへ同期し、左の操作で除外・解除する', async ({
     page,

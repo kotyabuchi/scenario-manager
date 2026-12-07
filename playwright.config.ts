@@ -51,12 +51,20 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...DESKTOP_DEVICE },
-      testIgnore: [/auth/, /isolated/],
+      testIgnore: [
+        /auth/,
+        /isolated/,
+        /[\\/]e2e[\\/]scenarios[\\/]routing\.spec\.ts$/,
+      ],
     },
     {
       name: 'mobile-chrome',
       use: { ...MOBILE_DEVICE },
-      testIgnore: [/auth/, /isolated/],
+      testIgnore: [
+        /auth/,
+        /isolated/,
+        /[\\/]e2e[\\/]scenarios[\\/]routing\.desktop\.spec\.ts$/,
+      ],
     },
 
     /* 認証必須ページ用 */

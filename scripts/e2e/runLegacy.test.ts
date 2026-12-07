@@ -3,10 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
 import { discover } from './discover';
 import { appFixture } from './fixtures/isolatedApp';
+import { readLegacyRevisionFixture } from './fixtures/legacyRevision';
 import { verificationFixture } from './fixtures/verification';
 import { writeArtifact } from './ledgerArtifacts';
 import { buildLegacy, legacyManifestSchema } from './legacy';
-import { legacyExecutionSchema } from './legacyExecutionSchema';
 import { verifyLegacyOrigins } from './legacyOrigin';
 import { runLegacyProject } from './legacyProjectRun';
 import { aggregateLegacyResults } from './legacyResults';
@@ -17,13 +17,8 @@ import {
 import { assertLegacySources, captureLegacySources } from './legacySourceGuard';
 import { parseLegacyArguments, runLegacy } from './runLegacy';
 
-import {
-  mkdirSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -59,12 +54,7 @@ vi.mock('./ledgerArtifacts', async (original) => {
   const actual = await original<typeof import('./ledgerArtifacts')>();
   return { ...actual, writeArtifact: vi.fn(actual.writeArtifact) };
 });
-const legacy = legacyManifestSchema.parse(
-  JSON.parse(readFileSync('e2e/ledger/legacy-tests.generated.json', 'utf8')),
-);
-const execution = legacyExecutionSchema.parse(
-  JSON.parse(readFileSync('e2e/ledger/legacy-execution.json', 'utf8')),
-);
+const { legacy, execution } = readLegacyRevisionFixture();
 const roots: string[] = [];
 const gate = () => {
   let release = () => {};
@@ -268,7 +258,10 @@ describe('legacy実行の集約と中断', () => {
     );
     const result = await runLegacy(value.root);
     expect(result.status).toBe('failed');
-    expect(verifyLegacyOrigins).toHaveBeenCalledWith(value.root, execution);
+    expect(verifyLegacyOrigins).toHaveBeenCalledWith(
+      await realpath(value.root),
+      execution,
+    );
     expect(discover).not.toHaveBeenCalled();
     expect(runLegacyProject).not.toHaveBeenCalled();
     expect(aggregateLegacyResults).not.toHaveBeenCalled();
@@ -310,7 +303,7 @@ describe('legacy実行の集約と中断', () => {
       ]),
     ]);
     expect(discover).toHaveBeenCalledWith({
-      root: value.root,
+      root: await realpath(value.root),
       profile: 'app',
       config: 'playwright.legacy-local.config.ts',
       setupProjects: [],
@@ -346,7 +339,10 @@ describe('legacy実行の集約と中断', () => {
     );
     const result = await runLegacy(value.root);
     expect(result.status).toBe('failed');
-    expect(captureLegacySources).toHaveBeenCalledWith(value.root, legacy);
+    expect(captureLegacySources).toHaveBeenCalledWith(
+      await realpath(value.root),
+      legacy,
+    );
     expect(runLegacyProject).toHaveBeenCalledOnce();
     expect(aggregateLegacyResults).not.toHaveBeenCalled();
     expect(value.receipt()).toMatchObject({

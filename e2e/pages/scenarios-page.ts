@@ -12,6 +12,7 @@ export class ScenariosPage extends BasePage {
   readonly filterScrollArea: Locator;
   /** 詳細を開いている間の、左ペインの行一覧のスクロール領域 */
   readonly compactScrollArea: Locator;
+  readonly compactBackLink: Locator;
   /** 絞り込み（PC は常設パネル、狭い幅は「絞り込み」ボタンで開くシート） */
   readonly filters: Locator;
   /** 狭い幅で絞り込みシートを開くボタン（PC では非表示） */
@@ -39,6 +40,10 @@ export class ScenariosPage extends BasePage {
       .locator(scrollViewport);
     this.compactScrollArea = this.listPane.locator(scrollViewport).filter({
       has: page.locator('a[aria-current="page"]'),
+    });
+    this.compactBackLink = this.listPane.getByRole('link', {
+      name: '一覧に戻る',
+      exact: true,
     });
     // 非表示の側はアクセシビリティツリーから外れるため、見えている方だけに解決する。
     this.filters = page
@@ -69,6 +74,17 @@ export class ScenariosPage extends BasePage {
 
   async goto(query = '') {
     await this.navigate(`/scenarios${query}`);
+  }
+
+  /** 観測開始後に発生した検索 API リクエストの件数を取得する。 */
+  trackSearchRequestCount() {
+    let count = 0;
+    this.page.on('request', (request) => {
+      if (new URL(request.url()).pathname === '/api/scenarios/search') {
+        count += 1;
+      }
+    });
+    return () => count;
   }
 
   /** キーワードは Enter で確定する */

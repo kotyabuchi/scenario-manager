@@ -136,9 +136,21 @@ test.describe('申請管理ページ', () => {
     await applicationsPage.goto(sessionId);
   });
 
-  test('一覧の見出しが表示される', async () => {
-    await expect(applicationsPage.heading).toBeVisible();
-  });
+  test(
+    'ページタイトルが表示される',
+    {
+      tag: [
+        '@case:legacy-session-applications-heading',
+        '@variant:default',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await expect(page).toHaveURL(`/sessions/${sessionId}/applications`);
+      await expect(applicationsPage.heading).toBeVisible();
+      await expect(page).toHaveTitle('参加申請管理');
+    },
+  );
 
   test('状態の絞り込みに3つの選択肢がある', async () => {
     await expect(applicationsPage.statusGroup.getByRole('radio')).toHaveCount(
@@ -168,20 +180,30 @@ test.describe('申請管理ページ', () => {
     await expect(firstCard.getByText('承認済み')).toBeVisible();
   });
 
-  test('a11y違反がない', async ({ page }) => {
-    const results = await new AxeBuilder({ page })
-      .include('header')
-      .include('main')
-      .disableRules([
-        'color-contrast',
-        'heading-order',
-        'landmark-unique',
-        'landmark-main-is-top-level',
-        'landmark-no-duplicate-main',
-      ])
-      .analyze();
-    expect(results.violations).toEqual([]);
-  });
+  test(
+    'a11y違反がない',
+    {
+      tag: [
+        '@case:legacy-session-applications-heading',
+        '@variant:accessibility',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      const results = await new AxeBuilder({ page })
+        .include('header')
+        .include('main')
+        .disableRules([
+          'color-contrast',
+          'heading-order',
+          'landmark-unique',
+          'landmark-main-is-top-level',
+          'landmark-no-duplicate-main',
+        ])
+        .analyze();
+      expect(results.violations).toEqual([]);
+    },
+  );
 });
 
 test.describe('スケジュール提出ページ', () => {

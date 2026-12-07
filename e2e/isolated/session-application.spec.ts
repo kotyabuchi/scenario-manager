@@ -36,7 +36,14 @@ test(
     await expect(
       creatorPage.getByRole('heading', { name: '参加申請', exact: true }),
     ).toBeVisible();
-    await creatorPage.getByRole('radio', { name: /^すべて\s*\d+件$/ }).click();
+    const statusFilter = creatorPage.getByRole('radiogroup', {
+      name: '状態',
+      exact: true,
+    });
+    await statusFilter.getByText('すべて', { exact: true }).click();
+    await expect(
+      statusFilter.getByRole('radio', { name: /^すべて\s*\d+件$/ }),
+    ).toBeChecked();
     await expect(creatorPage).toHaveURL(/[?&]status=all(?:&|$)/);
     await expect(confirmedCard).toBeVisible();
     await expect(applicantCard).toHaveCount(0);

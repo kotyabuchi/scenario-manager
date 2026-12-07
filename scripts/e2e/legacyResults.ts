@@ -7,6 +7,7 @@ import { validateLegacyExecution } from './legacyExecution';
 import {
   legacyExecutionResultsSchema,
   legacyExecutionSchema,
+  legacyExecutionTargetKey,
 } from './legacyExecutionSchema';
 import {
   createLegacySelection,
@@ -105,7 +106,9 @@ const checkProject = (
     },
     execution: {
       ...execution,
-      entries: execution.entries.filter((entry) => keys.has(entry.key)),
+      entries: execution.entries.filter((entry) =>
+        keys.has(legacyExecutionTargetKey(entry)),
+      ),
     },
     results,
   });
@@ -124,7 +127,7 @@ export const parseLegacyProjectResults = (
   const report = reportSchema.parse(input.report);
   const execution = legacyExecutionSchema.parse(input.execution);
   const dispositions = new Map(
-    execution.entries.map((entry) => [entry.key, entry]),
+    execution.entries.map((entry) => [legacyExecutionTargetKey(entry), entry]),
   );
   const projects = report.config.projects.filter(
     (project) => project.name === input.project,
@@ -177,24 +180,30 @@ export const parseLegacyProjectResults = (
       if (test.status === 'expected') expected += 1;
       else skipped += 1;
       const disposition = dispositions.get(key);
+      if (isNil(disposition))
+        throw new Error('reportに実行先が未定義の結果があります。');
       // Playwright 1.57の公式JSON reporterはタグ先頭の@を除去する。
       const tags = readTestTags(spec.tags.map((tag) => `@${tag}`));
-      if (disposition?.disposition === 'replacement') {
+      const claim =
+        disposition.disposition === 'replacement'
+          ? disposition.replacement
+          : disposition.disposition === 'registered'
+            ? disposition.registration
+            : null;
+      if (!isNil(claim)) {
         if (
           isNil(tags) ||
-          tags.caseId !== disposition.replacement.caseId ||
-          tags.variant !== disposition.replacement.variant ||
-          tags.binding !== disposition.replacement.binding
+          tags.caseId !== claim.caseId ||
+          tags.variant !== claim.variant ||
+          tags.binding !== claim.binding
         )
-          throw new Error(
-            'replacement結果のcase/variant/bindingが一致しません。',
-          );
+          throw new Error('登録済み結果のcase/variant/bindingが一致しません。');
       } else if (!isNil(tags)) {
         throw new Error('未移行legacyの結果に予約caseタグがあります。');
       }
       results.push({
-        key,
-        ...(disposition?.disposition === 'replacement'
+        key: disposition.key,
+        ...(disposition.disposition === 'replacement'
           ? { originFingerprint: disposition.fingerprint }
           : {}),
         fingerprint: entry.fingerprint,

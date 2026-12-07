@@ -34,19 +34,58 @@ test.describe('シナリオ検索', () => {
     await expect(scenariosPage.resultCount).toBeVisible();
   });
 
-  test('シナリオ名で検索できる', async ({ page }) => {
-    await expect(scenariosPage.searchInput).toBeVisible();
+  test(
+    'シナリオ名で検索できる',
+    {
+      tag: [
+        '@case:legacy-scenario-name-search',
+        '@variant:default',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await expect(scenariosPage.searchInput).toBeVisible();
+      // 一覧から実在する名前を選び、検索前の一覧には複数の項目があることを確認する。
+      await expect(scenariosPage.scenarioCards.nth(1)).toBeVisible();
+      const card = scenariosPage.scenarioCards.first();
+      const searchKeyword = (await card.innerText()).trim();
+      const scenarioId = await card.getAttribute('data-scenario-id');
+      expect(searchKeyword).not.toBe('');
+      expect(scenarioId).toMatch(/^01[0-9A-HJKMNP-TV-Z]{24}$/);
 
-    // 表示済みのカード名を使い、特定のシードデータ名に依存しない。
-    const searchKeyword = (
-      await scenariosPage.scenarioCards.first().textContent()
-    )?.trim();
-    expect(searchKeyword).toBeTruthy();
+      const origin = new URL(page.url()).origin;
+      const [response] = await Promise.all([
+        page.waitForResponse((response) => {
+          const url = new URL(response.url());
+          return (
+            url.origin === origin &&
+            url.pathname === '/api/scenarios/search' &&
+            response.request().method() === 'GET' &&
+            url.searchParams.get('q') === searchKeyword &&
+            url.searchParams.get('offset') === '0'
+          );
+        }),
+        scenariosPage.search(searchKeyword),
+      ]);
+      expect(response.ok()).toBe(true);
+      const searchResult: unknown = await response.json();
+      expect(searchResult).toMatchObject({
+        totalCount: 1,
+        scenarios: [{ scenarioId, name: searchKeyword }],
+      });
+      await expect(page).toHaveURL(
+        (url) =>
+          url.pathname === '/scenarios' &&
+          url.searchParams.get('q') === searchKeyword,
+      );
 
-    await scenariosPage.search(searchKeyword ?? '');
-    await expect(page).toHaveURL(/q=/);
-    await expect(scenariosPage.scenarioCards.first()).toBeVisible();
-  });
+      // 検索前のカードが残っているだけなら、検索結果の件数が一致しない。
+      await expect(scenariosPage.scenarioCards).toHaveCount(1);
+      await expect(card).toBeVisible();
+      await expect(card).toHaveText(searchKeyword);
+      await expect(card).toHaveAttribute('data-scenario-id', scenarioId ?? '');
+    },
+  );
 
   test('検索結果が0件の場合、空メッセージが表示される', async () => {
     await scenariosPage.search('存在しないシナリオ_E2E_12345');

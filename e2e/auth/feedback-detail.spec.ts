@@ -17,56 +17,124 @@ test.describe('フィードバック詳細', () => {
     await listPage.goto();
     await expect(listPage.resultCount).toBeVisible();
 
-    const count = await listPage.feedbackCards.count();
-    if (count === 0) {
-      test.skip();
-      return;
-    }
-    selectedTitle = await listPage.getCardLink().innerText();
+    const card = listPage.getCardLink();
+    await expect(card).toBeVisible();
+    selectedTitle = (await card.innerText()).trim();
+    expect(selectedTitle).not.toBe('');
     await listPage.clickCard(0);
 
     detailPage = new FeedbackDetailPage(page);
   });
 
-  test('「一覧に戻る」リンクが1件表示される', async () => {
-    await expect(detailPage.backLink).toHaveCount(1);
-    await expect(detailPage.backLink).toBeVisible();
-  });
+  test(
+    '戻るボタンが表示される',
+    {
+      tag: [
+        '@case:legacy-feedback-detail-shell',
+        '@variant:back-visible',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      await expect(detailPage.backLink).toHaveCount(1);
+      await expect(detailPage.backLink).toBeVisible();
+    },
+  );
 
-  test('選択した投稿のタイトルが見出しに表示される', async () => {
-    await expect(detailPage.heading).toBeVisible();
-    await expect(detailPage.heading).toHaveText(selectedTitle);
-  });
+  test(
+    'タイトルが表示される',
+    {
+      tag: [
+        '@case:legacy-feedback-detail-header',
+        '@variant:title',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      await expect(detailPage.heading).toBeVisible();
+      await expect(detailPage.heading).toHaveText(selectedTitle);
+    },
+  );
 
-  test('投票ボタンが表示される', async () => {
-    await expect(detailPage.voteButton).toBeVisible();
-  });
+  test(
+    '投票ボタンが表示される',
+    {
+      tag: [
+        '@case:legacy-feedback-detail-header',
+        '@variant:vote-button',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      await expect(detailPage.voteButton).toBeVisible();
+    },
+  );
 
-  test('投票数が0以上の数値で表示される', async () => {
-    const count = await detailPage.getVoteCountValue();
-    expect(count).toBeGreaterThanOrEqual(0);
-  });
+  test(
+    '投票数が0以上の数値で表示される',
+    {
+      tag: [
+        '@case:legacy-feedback-detail-header',
+        '@variant:vote-count',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      await expect(detailPage.voteCount).toBeVisible();
+      await expect(detailPage.voteCount).toHaveText(/^\d+$/);
+      const count = await detailPage.getVoteCountValue();
+      expect(count).toBeGreaterThanOrEqual(0);
+    },
+  );
 
-  test('コメント入力フォームが表示される', async () => {
-    await expect(detailPage.commentInput).toBeVisible();
-  });
+  test(
+    'コメント入力フォームが表示される',
+    {
+      tag: [
+        '@case:legacy-feedback-detail-comment',
+        '@variant:comment-input',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      await expect(detailPage.commentInput).toBeVisible();
+    },
+  );
 
-  test('「一覧に戻る」リンクで一覧に戻れる', async ({ page }) => {
-    await detailPage.backLink.click();
-    await page.waitForLoadState('domcontentloaded');
-    await expect(page).toHaveURL(/\/feedback$/);
-  });
+  test(
+    '戻るボタンで一覧に戻れる',
+    {
+      tag: [
+        '@case:legacy-feedback-detail-shell',
+        '@variant:back-navigation',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await detailPage.backLink.click();
+      await expect(page).toHaveURL(/\/feedback$/);
+    },
+  );
 
-  test('アクセシビリティ違反がない', async ({ page }) => {
-    // 読み込み中のスケルトンではなく、表示し終えた詳細を検査する
-    await expect(detailPage.heading).toBeVisible();
-    const results = await new AxeBuilder({ page })
-      .include('header')
-      .include('main')
-      .disableRules(['color-contrast'])
-      .analyze();
-    expect(results.violations).toEqual([]);
-  });
+  test(
+    'アクセシビリティ違反がない',
+    {
+      tag: [
+        '@case:legacy-feedback-detail-shell',
+        '@variant:accessibility',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await expect(detailPage.heading).toBeVisible();
+      const results = await new AxeBuilder({ page })
+        .include('header')
+        .include('main')
+        .disableRules(['color-contrast'])
+        .analyze();
+      expect(results.violations).toEqual([]);
+    },
+  );
 });
 
 /**

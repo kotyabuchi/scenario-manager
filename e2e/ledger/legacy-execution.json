@@ -94,7 +94,31 @@
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"入力したキーワードをクリアできる\"],0]",
       "fingerprint": "00f59e00fc5e0f1aa6258aba5804e641f40aa1f78b0b9d3f20a651343621daf4",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "確定した検索語を現行の絞り込みから通常操作でクリアし、URLと検索欄から消えることを公開ゲストで確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/filter.spec.ts",
+          "titlePath": [
+            "シナリオの検索条件",
+            "入力したキーワードをクリアできる"
+          ],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"入力したキーワードをクリアできる\"],0]",
+          "profile": "app",
+          "fingerprint": "00f59e00fc5e0f1aa6258aba5804e641f40aa1f78b0b9d3f20a651343621daf4",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-filter-clear",
+        "variant": "default",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"検索入力と確定ボタンを表示する\"],0]",
@@ -112,49 +136,304 @@
       "disposition": "local"
     },
     {
+      "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"サイドメニューはキーボードフォーカスで展開し、閉じた列ではアイコンだけでリンク名を保つ\"],0]",
+      "fingerprint": "de51e9767c8f1285737768d7686ba5d59969bc879ccb9a359434f13cb396e0be",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "scenario-routing-sidebar-keyboard",
+        "variant": "sidebar-keyboard",
+        "binding": "main"
+      }
+    },
+    {
+      "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"左の一覧から別の詳細へ移っても検索APIを呼び直さない\"],0]",
+      "fingerprint": "858149ee2f244d2358f44583fb746f6c4e90ca4f83f17dbd6f8e03d6f884ae9d",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "scenario-routing-switch-detail-cache",
+        "variant": "switch-detail-cache",
+        "binding": "main"
+      }
+    },
+    {
+      "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"幅900pxで詳細を直接開くと検索APIを呼ばない\"],0]",
+      "fingerprint": "a84cbaffcf5c17d39ed8a0ac3bb1cb49e4259abbeac7ecece1caebb081708dea",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "scenario-routing-narrow-direct-no-search",
+        "variant": "narrow-direct-no-search",
+        "binding": "main"
+      }
+    },
+    {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"2ペイン合計1000pxを境に切り替わり、サイドメニューを畳むと再び2ペインになる\"],0]",
       "fingerprint": "37b8cfe1c2e4761005a38372d60556f6a250912fbb2cb663722079cd78d10280",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "刷新版の一覧コンテナ幅1072pxでの表示切替と、サイドメニューが重なって展開してもペインの幅と表示が保たれることを検査する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/routing.spec.ts",
+          "titlePath": [
+            "シナリオ一覧と詳細のルーティング",
+            "2ペイン合計1000pxを境に切り替わり、サイドメニューを畳むと再び2ペインになる"
+          ],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"2ペイン合計1000pxを境に切り替わり、サイドメニューを畳むと再び2ペインになる\"],0]",
+          "profile": "app",
+          "fingerprint": "37b8cfe1c2e4761005a38372d60556f6a250912fbb2cb663722079cd78d10280",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "scenario-routing-split-breakpoint",
+        "variant": "split-breakpoint",
+        "binding": "main",
+        "targetKey": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"一覧のコンテナ幅1072pxを境に切り替わり、サイドメニューのホバー展開ではペイン幅が変わらない\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"ブラウザの戻る・進むで検索条件と2ペイン表示を復元する\"],0]",
       "fingerprint": "a0bc6c0c6a5b454b41b2f9561e64a4b6b8cd3da54bdf4d8387878eac7e631a99",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "1360pxの公開ゲストの履歴、ソート、両ペインの検査を維持し、PC専用実行ファイルへ移す。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/routing.spec.ts",
+          "titlePath": [
+            "シナリオ一覧と詳細のルーティング",
+            "ブラウザの戻る・進むで検索条件と2ペイン表示を復元する"
+          ],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"ブラウザの戻る・進むで検索条件と2ペイン表示を復元する\"],0]",
+          "profile": "app",
+          "fingerprint": "a0bc6c0c6a5b454b41b2f9561e64a4b6b8cd3da54bdf4d8387878eac7e631a99",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "scenario-routing-history",
+        "variant": "history",
+        "binding": "main",
+        "targetKey": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"ブラウザの戻る・進むで検索条件と2ペイン表示を復元する\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"一覧単独表示ではスクロールバーを右端に置き、余白はペイン内側に保つ\"],0]",
       "fingerprint": "73b52cc477a59ccf4be1cd498c121c2a48d2afded37dab3803cff5dde64b0c75",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "単独一覧の余白とスクロール面が刷新され、絞り込みと一覧が別々にスクロールする。カードの先頭・途中・末尾と全表示時のぼかしを照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/routing.spec.ts",
+          "titlePath": [
+            "シナリオ一覧と詳細のルーティング",
+            "一覧単独表示ではスクロールバーを右端に置き、余白はペイン内側に保つ"
+          ],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"一覧単独表示ではスクロールバーを右端に置き、余白はペイン内側に保つ\"],0]",
+          "profile": "app",
+          "fingerprint": "73b52cc477a59ccf4be1cd498c121c2a48d2afded37dab3803cff5dde64b0c75",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "scenario-routing-list-scroll",
+        "variant": "list-scroll",
+        "binding": "main",
+        "targetKey": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"一覧単独表示では絞り込みとカード一覧がそれぞれスクロールし、続きのある端をぼかす\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"動きを抑える設定では詳細ペインをスライドさせない\"],0]",
       "fingerprint": "43d64956c1d708025f445b004aa496d1626d69399a16c7496f5e4c2f30eada3f",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "動きを抑える設定、1360px、公開ゲストの操作とアニメーションなしの検査を維持する。PC専用実行ファイルへ移す。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/routing.spec.ts",
+          "titlePath": [
+            "シナリオ一覧と詳細のルーティング",
+            "動きを抑える設定では詳細ペインをスライドさせない"
+          ],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"動きを抑える設定では詳細ペインをスライドさせない\"],0]",
+          "profile": "app",
+          "fingerprint": "43d64956c1d708025f445b004aa496d1626d69399a16c7496f5e4c2f30eada3f",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "scenario-routing-reduced-motion",
+        "variant": "reduced-motion",
+        "binding": "main",
+        "targetKey": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"動きを抑える設定では詳細ペインをスライドさせない\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"広い画面では左右1:1の2ペインで開き、閉じると一覧へ戻る\"],0]",
       "fingerprint": "90a9b65c57dd39fa5e1469869a47f425cc5e612e04310e409847bcd13b5e3d29",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "左のコンパクト一覧を280〜330px、右に詳細とする現行の2ペインを検査する。通常クリック後の見出しフォーカス、独立スクロール、一覧への戻りを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/routing.spec.ts",
+          "titlePath": [
+            "シナリオ一覧と詳細のルーティング",
+            "広い画面では左右1:1の2ペインで開き、閉じると一覧へ戻る"
+          ],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"広い画面では左右1:1の2ペインで開き、閉じると一覧へ戻る\"],0]",
+          "profile": "app",
+          "fingerprint": "90a9b65c57dd39fa5e1469869a47f425cc5e612e04310e409847bcd13b5e3d29",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "scenario-routing-split-view",
+        "variant": "split-view",
+        "binding": "main",
+        "targetKey": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"広い画面では左にコンパクトな一覧、右に詳細の2ペインで開き、閉じると一覧へ戻る\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"条件付き詳細URLをリロードしても戻り先の検索条件を保つ\"],0]",
       "fingerprint": "6649da24d8fc8dc907c46b1727aafa3409b72b9ff736a5e7c820cc457e728bc5",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "検索条件は詳細URLに直接継承する。リンク経由と直接表示・再読み込みの両方で、実リンクのhrefと戻り先の一覧URL・ソートを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/routing.spec.ts",
+          "titlePath": [
+            "シナリオ一覧と詳細のルーティング",
+            "条件付き詳細URLをリロードしても戻り先の検索条件を保つ"
+          ],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"条件付き詳細URLをリロードしても戻り先の検索条件を保つ\"],0]",
+          "profile": "app",
+          "fingerprint": "6649da24d8fc8dc907c46b1727aafa3409b72b9ff736a5e7c820cc457e728bc5",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "scenario-routing-return-query",
+        "variant": "return-query",
+        "binding": "main",
+        "targetKey": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"左の一覧に戻るリンクは検索条件を保つ\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"狭い画面では詳細を単独表示し、戻ると一覧を表示する\"],0]",
       "fingerprint": "22b82fb3b9643d7717b3bc2b8e99f36bb132fc69c8000beb7ac894f538288b0f",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "900pxで詳細だけが表示され、目次が開閉できる。刷新版の狭幅には詳細専用の戻るボタンがなく、通常のブラウザー履歴で検索一覧へ戻りURLと表示を確かめる。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/routing.spec.ts",
+          "titlePath": [
+            "シナリオ一覧と詳細のルーティング",
+            "狭い画面では詳細を単独表示し、戻ると一覧を表示する"
+          ],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"狭い画面では詳細を単独表示し、戻ると一覧を表示する\"],0]",
+          "profile": "app",
+          "fingerprint": "22b82fb3b9643d7717b3bc2b8e99f36bb132fc69c8000beb7ac894f538288b0f",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "scenario-routing-narrow-detail",
+        "variant": "narrow-detail",
+        "binding": "main",
+        "targetKey": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"狭い画面では詳細を単独表示し、戻ると一覧を表示する\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"直URLとリロードでは単独ページを表示する\"],0]",
       "fingerprint": "908dfbe17537b96fba5307ff2d102fdc7bb7576a021bb71820a5307ca5653dbc",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "広い画面の直リンクと再読み込みでは刷新版の一覧と詳細を共に表示する。選択行と目次の導線が表示され、クリック時の強制フォーカスが発生しないことを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/routing.spec.ts",
+          "titlePath": [
+            "シナリオ一覧と詳細のルーティング",
+            "直URLとリロードでは単独ページを表示する"
+          ],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"直URLとリロードでは単独ページを表示する\"],0]",
+          "profile": "app",
+          "fingerprint": "908dfbe17537b96fba5307ff2d102fdc7bb7576a021bb71820a5307ca5653dbc",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "scenario-routing-direct-detail",
+        "variant": "direct-detail",
+        "binding": "main",
+        "targetKey": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"広い画面の直URLとリロードではフォーカス移動なしで2ペインを表示する\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"閉じた後も検索、追加読込、スクロール、発火元フォーカスを保持する\"],0]",
       "fingerprint": "52ea62197258f70809929e14ad9db7079685fbd437521a36ca1b2f2343dbd9de",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "詳細表示中はコンパクト一覧が選択行を保つ。閉じた後は旧条件と同じく正確な検索URL、追加読込した40件、スクロール位置、発火リンクへのフォーカス復帰を検査する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/routing.spec.ts",
+          "titlePath": [
+            "シナリオ一覧と詳細のルーティング",
+            "閉じた後も検索、追加読込、スクロール、発火元フォーカスを保持する"
+          ],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"閉じた後も検索、追加読込、スクロール、発火元フォーカスを保持する\"],0]",
+          "profile": "app",
+          "fingerprint": "52ea62197258f70809929e14ad9db7079685fbd437521a36ca1b2f2343dbd9de",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "scenario-routing-list-restoration",
+        "variant": "list-restoration",
+        "binding": "main",
+        "targetKey": "[\"app\",\"chromium\",\"e2e/scenarios/routing.desktop.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"閉じた後も検索、追加読込、スクロール、発火元フォーカスを保持する\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"URLパラメータの復元\",\"ソートパラメータが復元される\"],0]",
@@ -189,7 +468,28 @@
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオ名で検索できる\"],0]",
       "fingerprint": "b6eef414eed1aa41b435295bd2b97585b1b7df1dee0ae31c36f75291450e685d",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "公開ゲストの名前検索を現在の検索欄で実行し、確定条件・実応答・表示結果を同じ名前とIDで照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/search.spec.ts",
+          "titlePath": ["シナリオ検索", "シナリオ名で検索できる"],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオ名で検索できる\"],0]",
+          "profile": "app",
+          "fingerprint": "b6eef414eed1aa41b435295bd2b97585b1b7df1dee0ae31c36f75291450e685d",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-name-search",
+        "variant": "default",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"ソートを変更するとURLに反映される\"],0]",
@@ -323,37 +623,190 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"アクセシビリティ違反がない\"],0]",
       "fingerprint": "31f7fde94a053c1d3f09d8b7efa7610108b87bf63b50183e6dac0fca0a531b48",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "詳細の見出しを待ってから、旧条件と同じheader・mainのaxe検査を実行する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/feedback-detail.spec.ts",
+          "titlePath": ["フィードバック詳細", "アクセシビリティ違反がない"],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"アクセシビリティ違反がない\"],0]",
+          "profile": "app",
+          "fingerprint": "31f7fde94a053c1d3f09d8b7efa7610108b87bf63b50183e6dac0fca0a531b48",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-feedback-detail-shell",
+        "variant": "accessibility",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"コメント入力フォームが表示される\"],0]",
       "fingerprint": "d81803a2b522c1cc2729d307b1a9d71c41c6309322b1ccb87c97d9434cce9aea",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "フィードバック詳細で認証済み閲覧者にコメントの入力欄が表示されることを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/feedback-detail.spec.ts",
+          "titlePath": [
+            "フィードバック詳細",
+            "コメント入力フォームが表示される"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"コメント入力フォームが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "d81803a2b522c1cc2729d307b1a9d71c41c6309322b1ccb87c97d9434cce9aea",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-feedback-detail-comment",
+        "variant": "comment-input",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"タイトルが表示される\"],0]",
       "fingerprint": "6a735fd0168e1e087bcf3b757fd6a6a6d57e25f06d2eec37e14e46b4dff21461",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "詳細の見出しが空でなく、一覧で選択した投稿のタイトルと一致することを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/feedback-detail.spec.ts",
+          "titlePath": ["フィードバック詳細", "タイトルが表示される"],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"タイトルが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "6a735fd0168e1e087bcf3b757fd6a6a6d57e25f06d2eec37e14e46b4dff21461",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-feedback-detail-header",
+        "variant": "title",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"戻るボタンが表示される\"],0]",
       "fingerprint": "ddab51e95a47b1faec37e4497d95cde3b337f1f86737f55d01efe51f679f825d",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "現行の一覧に戻るリンクを使い、詳細から一覧へ戻るための操作が表示されることを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/feedback-detail.spec.ts",
+          "titlePath": ["フィードバック詳細", "戻るボタンが表示される"],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"戻るボタンが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "ddab51e95a47b1faec37e4497d95cde3b337f1f86737f55d01efe51f679f825d",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-feedback-detail-shell",
+        "variant": "back-visible",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"戻るボタンで一覧に戻れる\"],0]",
       "fingerprint": "cb370e0c07adbf132bcd94e444bbbf8733568916034e6d02cb9bf830fbd203c0",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "現行の一覧に戻るリンクをクリックし、フィードバック一覧に遷移することを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/feedback-detail.spec.ts",
+          "titlePath": ["フィードバック詳細", "戻るボタンで一覧に戻れる"],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"戻るボタンで一覧に戻れる\"],0]",
+          "profile": "app",
+          "fingerprint": "cb370e0c07adbf132bcd94e444bbbf8733568916034e6d02cb9bf830fbd203c0",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-feedback-detail-shell",
+        "variant": "back-navigation",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"投票ボタンが表示される\"],0]",
       "fingerprint": "30e4af9a1cefb9fb3495e66cdaf855f95d1fd6ee95ba60710397f42f532d2da5",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "フィードバック詳細の投票ボタンが閲覧時に表示されることを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/feedback-detail.spec.ts",
+          "titlePath": ["フィードバック詳細", "投票ボタンが表示される"],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"投票ボタンが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "30e4af9a1cefb9fb3495e66cdaf855f95d1fd6ee95ba60710397f42f532d2da5",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-feedback-detail-header",
+        "variant": "vote-button",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"投票数が0以上の数値で表示される\"],0]",
       "fingerprint": "b17b1b54b27565d0f14963bda25e90aa451d9be898aa3e4bd814908a5926328a",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "閲覧時に投票ボタン内の表示が非負の整数になっていることを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/feedback-detail.spec.ts",
+          "titlePath": [
+            "フィードバック詳細",
+            "投票数が0以上の数値で表示される"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"投票数が0以上の数値で表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "b17b1b54b27565d0f14963bda25e90aa451d9be898aa3e4bd814908a5926328a",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-feedback-detail-header",
+        "variant": "vote-count",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"アクセシビリティ違反がない\"],0]",
@@ -556,7 +1009,31 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"「公開プロフィールを見る」リンクが存在する\"],0]",
       "fingerprint": "573421291c7ebbb0f3312a134b0221feffc8c14d0b383656f37acd44c08ce6e7",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "プロフィール設定で本人の公開プロフィールへのリンクが表示されることを現行の表示名で確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/profile.spec.ts",
+          "titlePath": [
+            "プロフィール設定",
+            "「公開プロフィールを見る」リンクが存在する"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"「公開プロフィールを見る」リンクが存在する\"],0]",
+          "profile": "app",
+          "fingerprint": "573421291c7ebbb0f3312a134b0221feffc8c14d0b383656f37acd44c08ce6e7",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-profile-public-link",
+        "variant": "visible",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"アクセシビリティ違反がない\"],0]",
@@ -576,7 +1053,28 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"公開プロフィールに遷移できる\"],0]",
       "fingerprint": "694305d35f3b1e94f25abba2e2cfe93e8ddb8ed0ff741566cd1d91f24eea3a6e",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "公開プロフィールへのリンクを通常操作し、リンク先の本人ページと編集へ戻る導線を確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/profile.spec.ts",
+          "titlePath": ["プロフィール設定", "公開プロフィールに遷移できる"],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"公開プロフィールに遷移できる\"],0]",
+          "profile": "app",
+          "fingerprint": "694305d35f3b1e94f25abba2e2cfe93e8ddb8ed0ff741566cd1d91f24eea3a6e",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-profile-public-link",
+        "variant": "navigate",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"現在のプロフィール情報がプリセットされている\"],0]",
@@ -664,17 +1162,89 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力するとインポート誘導バナーが表示される\"],0]",
       "fingerprint": "5fe60b6e689b33574dcdc1dc71c38950c5da1e1f70ef9b03d58e8b3026c71d0d",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "BOOTHの配布URLで現行の案内と入力を保持するリンク先を確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/scenario-new-banner.spec.ts",
+          "titlePath": [
+            "シナリオ新規登録 - インポート誘導バナー",
+            "BOOTH URLを入力するとインポート誘導バナーが表示される"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力するとインポート誘導バナーが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "5fe60b6e689b33574dcdc1dc71c38950c5da1e1f70ef9b03d58e8b3026c71d0d",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-import-banner",
+        "variant": "booth",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力後に削除するとバナーが消える\"],0]",
       "fingerprint": "487d5245f92a330558cef32c7e23bc51877137c69be3a0922c6a4e7be17ae5cb",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "対応URLで表示した案内が、入力のクリアで消えることを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/scenario-new-banner.spec.ts",
+          "titlePath": [
+            "シナリオ新規登録 - インポート誘導バナー",
+            "BOOTH URLを入力後に削除するとバナーが消える"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力後に削除するとバナーが消える\"],0]",
+          "profile": "app",
+          "fingerprint": "487d5245f92a330558cef32c7e23bc51877137c69be3a0922c6a4e7be17ae5cb",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-import-banner",
+        "variant": "clear",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"TALTO URLを入力するとインポート誘導バナーが表示される\"],0]",
       "fingerprint": "552865bf8c0e62e817c21d41d0d406366de0d8673a63201d92c211ba1a9f0d0e",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "TALTOの配布URLで現行の案内と入力を保持するリンク先を確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/scenario-new-banner.spec.ts",
+          "titlePath": [
+            "シナリオ新規登録 - インポート誘導バナー",
+            "TALTO URLを入力するとインポート誘導バナーが表示される"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"TALTO URLを入力するとインポート誘導バナーが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "552865bf8c0e62e817c21d41d0d406366de0d8673a63201d92c211ba1a9f0d0e",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-import-banner",
+        "variant": "talto",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「インポートへ移動」リンクが正しいURLに遷移する\"],0]",
@@ -690,7 +1260,31 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"非対応URLを入力してもバナーは表示されない\"],0]",
       "fingerprint": "784619a3660c549ed7089738e4b18bc6385b59951639a442a4b5d378e00d6c5f",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "対応URLで表示した案内が、非対応URLへの変更で消えることを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/scenario-new-banner.spec.ts",
+          "titlePath": [
+            "シナリオ新規登録 - インポート誘導バナー",
+            "非対応URLを入力してもバナーは表示されない"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"非対応URLを入力してもバナーは表示されない\"],0]",
+          "profile": "app",
+          "fingerprint": "784619a3660c549ed7089738e4b18bc6385b59951639a442a4b5d378e00d6c5f",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-import-banner",
+        "variant": "unsupported",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"セッション名が空で送信するとバリデーションエラー\"],0]",
@@ -1048,7 +1642,28 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"a11y違反がない\"],0]",
       "fingerprint": "e303ace3468cde1342fa38573dd4c9154ff40d75366ad24cbd9d98ad2ab6b41e",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "作成者の申請管理ページのヘッダーとメイン領域を、従来と同じ除外ルールで検査し、違反がないことを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-subpages.spec.ts",
+          "titlePath": ["申請管理ページ", "a11y違反がない"],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"a11y違反がない\"],0]",
+          "profile": "app",
+          "fingerprint": "e303ace3468cde1342fa38573dd4c9154ff40d75366ad24cbd9d98ad2ab6b41e",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-applications-heading",
+        "variant": "accessibility",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"ステータスフィルターに3つの選択肢がある\"],0]",
@@ -1068,7 +1683,28 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"ページタイトルが表示される\"],0]",
       "fingerprint": "8098a33bb3c05039673b6d41532d016bfa27cfb43298c99fcfdbfe829133faf4",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "作成者のセッションの申請管理URLで、刷新後の「参加申請」の見出しと従来の文書タイトル「参加申請管理」を確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-subpages.spec.ts",
+          "titlePath": ["申請管理ページ", "ページタイトルが表示される"],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"ページタイトルが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "8098a33bb3c05039673b6d41532d016bfa27cfb43298c99fcfdbfe829133faf4",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-applications-heading",
+        "variant": "default",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加予定」タブがクリック可能\"],0]",
@@ -1198,7 +1834,31 @@
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"入力したキーワードをクリアできる\"],0]",
       "fingerprint": "00f59e00fc5e0f1aa6258aba5804e641f40aa1f78b0b9d3f20a651343621daf4",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "確定した検索語を現行の絞り込みから通常操作でクリアし、URLと検索欄から消えることを公開ゲストで確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/filter.spec.ts",
+          "titlePath": [
+            "シナリオの検索条件",
+            "入力したキーワードをクリアできる"
+          ],
+          "project": "mobile-chrome",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"入力したキーワードをクリアできる\"],0]",
+          "profile": "app",
+          "fingerprint": "00f59e00fc5e0f1aa6258aba5804e641f40aa1f78b0b9d3f20a651343621daf4",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-filter-clear",
+        "variant": "default",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/filter.spec.ts\",[\"シナリオの検索条件\",\"検索入力と確定ボタンを表示する\"],0]",
@@ -1338,7 +1998,28 @@
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオ名で検索できる\"],0]",
       "fingerprint": "b6eef414eed1aa41b435295bd2b97585b1b7df1dee0ae31c36f75291450e685d",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "公開ゲストの名前検索を現在の検索欄で実行し、確定条件・実応答・表示結果を同じ名前とIDで照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/scenarios/search.spec.ts",
+          "titlePath": ["シナリオ検索", "シナリオ名で検索できる"],
+          "project": "mobile-chrome",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"シナリオ名で検索できる\"],0]",
+          "profile": "app",
+          "fingerprint": "b6eef414eed1aa41b435295bd2b97585b1b7df1dee0ae31c36f75291450e685d",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-name-search",
+        "variant": "default",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/search.spec.ts\",[\"シナリオ検索\",\"ソートを変更するとURLに反映される\"],0]",
@@ -1472,37 +2153,190 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"アクセシビリティ違反がない\"],0]",
       "fingerprint": "31f7fde94a053c1d3f09d8b7efa7610108b87bf63b50183e6dac0fca0a531b48",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "詳細の見出しを待ってから、旧条件と同じheader・mainのaxe検査を実行する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/feedback-detail.spec.ts",
+          "titlePath": ["フィードバック詳細", "アクセシビリティ違反がない"],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"アクセシビリティ違反がない\"],0]",
+          "profile": "app",
+          "fingerprint": "31f7fde94a053c1d3f09d8b7efa7610108b87bf63b50183e6dac0fca0a531b48",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-feedback-detail-shell",
+        "variant": "accessibility",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"コメント入力フォームが表示される\"],0]",
       "fingerprint": "d81803a2b522c1cc2729d307b1a9d71c41c6309322b1ccb87c97d9434cce9aea",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "フィードバック詳細で認証済み閲覧者にコメントの入力欄が表示されることを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/feedback-detail.spec.ts",
+          "titlePath": [
+            "フィードバック詳細",
+            "コメント入力フォームが表示される"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"コメント入力フォームが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "d81803a2b522c1cc2729d307b1a9d71c41c6309322b1ccb87c97d9434cce9aea",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-feedback-detail-comment",
+        "variant": "comment-input",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"タイトルが表示される\"],0]",
       "fingerprint": "6a735fd0168e1e087bcf3b757fd6a6a6d57e25f06d2eec37e14e46b4dff21461",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "詳細の見出しが空でなく、一覧で選択した投稿のタイトルと一致することを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/feedback-detail.spec.ts",
+          "titlePath": ["フィードバック詳細", "タイトルが表示される"],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"タイトルが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "6a735fd0168e1e087bcf3b757fd6a6a6d57e25f06d2eec37e14e46b4dff21461",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-feedback-detail-header",
+        "variant": "title",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"戻るボタンが表示される\"],0]",
       "fingerprint": "ddab51e95a47b1faec37e4497d95cde3b337f1f86737f55d01efe51f679f825d",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "現行の一覧に戻るリンクを使い、詳細から一覧へ戻るための操作が表示されることを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/feedback-detail.spec.ts",
+          "titlePath": ["フィードバック詳細", "戻るボタンが表示される"],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"戻るボタンが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "ddab51e95a47b1faec37e4497d95cde3b337f1f86737f55d01efe51f679f825d",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-feedback-detail-shell",
+        "variant": "back-visible",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"戻るボタンで一覧に戻れる\"],0]",
       "fingerprint": "cb370e0c07adbf132bcd94e444bbbf8733568916034e6d02cb9bf830fbd203c0",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "現行の一覧に戻るリンクをクリックし、フィードバック一覧に遷移することを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/feedback-detail.spec.ts",
+          "titlePath": ["フィードバック詳細", "戻るボタンで一覧に戻れる"],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"戻るボタンで一覧に戻れる\"],0]",
+          "profile": "app",
+          "fingerprint": "cb370e0c07adbf132bcd94e444bbbf8733568916034e6d02cb9bf830fbd203c0",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-feedback-detail-shell",
+        "variant": "back-navigation",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"投票ボタンが表示される\"],0]",
       "fingerprint": "30e4af9a1cefb9fb3495e66cdaf855f95d1fd6ee95ba60710397f42f532d2da5",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "フィードバック詳細の投票ボタンが閲覧時に表示されることを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/feedback-detail.spec.ts",
+          "titlePath": ["フィードバック詳細", "投票ボタンが表示される"],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"投票ボタンが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "30e4af9a1cefb9fb3495e66cdaf855f95d1fd6ee95ba60710397f42f532d2da5",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-feedback-detail-header",
+        "variant": "vote-button",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"投票数が0以上の数値で表示される\"],0]",
       "fingerprint": "b17b1b54b27565d0f14963bda25e90aa451d9be898aa3e4bd814908a5926328a",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "閲覧時に投票ボタン内の表示が非負の整数になっていることを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/feedback-detail.spec.ts",
+          "titlePath": [
+            "フィードバック詳細",
+            "投票数が0以上の数値で表示される"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック詳細\",\"投票数が0以上の数値で表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "b17b1b54b27565d0f14963bda25e90aa451d9be898aa3e4bd814908a5926328a",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-feedback-detail-header",
+        "variant": "vote-count",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"アクセシビリティ違反がない\"],0]",
@@ -1705,7 +2539,31 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"「公開プロフィールを見る」リンクが存在する\"],0]",
       "fingerprint": "573421291c7ebbb0f3312a134b0221feffc8c14d0b383656f37acd44c08ce6e7",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "プロフィール設定で本人の公開プロフィールへのリンクが表示されることを現行の表示名で確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/profile.spec.ts",
+          "titlePath": [
+            "プロフィール設定",
+            "「公開プロフィールを見る」リンクが存在する"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"「公開プロフィールを見る」リンクが存在する\"],0]",
+          "profile": "app",
+          "fingerprint": "573421291c7ebbb0f3312a134b0221feffc8c14d0b383656f37acd44c08ce6e7",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-profile-public-link",
+        "variant": "visible",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"アクセシビリティ違反がない\"],0]",
@@ -1725,7 +2583,28 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"公開プロフィールに遷移できる\"],0]",
       "fingerprint": "694305d35f3b1e94f25abba2e2cfe93e8ddb8ed0ff741566cd1d91f24eea3a6e",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "公開プロフィールへのリンクを通常操作し、リンク先の本人ページと編集へ戻る導線を確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/profile.spec.ts",
+          "titlePath": ["プロフィール設定", "公開プロフィールに遷移できる"],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"公開プロフィールに遷移できる\"],0]",
+          "profile": "app",
+          "fingerprint": "694305d35f3b1e94f25abba2e2cfe93e8ddb8ed0ff741566cd1d91f24eea3a6e",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-profile-public-link",
+        "variant": "navigate",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"現在のプロフィール情報がプリセットされている\"],0]",
@@ -1813,17 +2692,89 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力するとインポート誘導バナーが表示される\"],0]",
       "fingerprint": "5fe60b6e689b33574dcdc1dc71c38950c5da1e1f70ef9b03d58e8b3026c71d0d",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "BOOTHの配布URLで現行の案内と入力を保持するリンク先を確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/scenario-new-banner.spec.ts",
+          "titlePath": [
+            "シナリオ新規登録 - インポート誘導バナー",
+            "BOOTH URLを入力するとインポート誘導バナーが表示される"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力するとインポート誘導バナーが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "5fe60b6e689b33574dcdc1dc71c38950c5da1e1f70ef9b03d58e8b3026c71d0d",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-import-banner",
+        "variant": "booth",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力後に削除するとバナーが消える\"],0]",
       "fingerprint": "487d5245f92a330558cef32c7e23bc51877137c69be3a0922c6a4e7be17ae5cb",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "対応URLで表示した案内が、入力のクリアで消えることを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/scenario-new-banner.spec.ts",
+          "titlePath": [
+            "シナリオ新規登録 - インポート誘導バナー",
+            "BOOTH URLを入力後に削除するとバナーが消える"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"BOOTH URLを入力後に削除するとバナーが消える\"],0]",
+          "profile": "app",
+          "fingerprint": "487d5245f92a330558cef32c7e23bc51877137c69be3a0922c6a4e7be17ae5cb",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-import-banner",
+        "variant": "clear",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"TALTO URLを入力するとインポート誘導バナーが表示される\"],0]",
       "fingerprint": "552865bf8c0e62e817c21d41d0d406366de0d8673a63201d92c211ba1a9f0d0e",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "TALTOの配布URLで現行の案内と入力を保持するリンク先を確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/scenario-new-banner.spec.ts",
+          "titlePath": [
+            "シナリオ新規登録 - インポート誘導バナー",
+            "TALTO URLを入力するとインポート誘導バナーが表示される"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"TALTO URLを入力するとインポート誘導バナーが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "552865bf8c0e62e817c21d41d0d406366de0d8673a63201d92c211ba1a9f0d0e",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-import-banner",
+        "variant": "talto",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「インポートへ移動」リンクが正しいURLに遷移する\"],0]",
@@ -1839,7 +2790,31 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"非対応URLを入力してもバナーは表示されない\"],0]",
       "fingerprint": "784619a3660c549ed7089738e4b18bc6385b59951639a442a4b5d378e00d6c5f",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "対応URLで表示した案内が、非対応URLへの変更で消えることを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/scenario-new-banner.spec.ts",
+          "titlePath": [
+            "シナリオ新規登録 - インポート誘導バナー",
+            "非対応URLを入力してもバナーは表示されない"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"非対応URLを入力してもバナーは表示されない\"],0]",
+          "profile": "app",
+          "fingerprint": "784619a3660c549ed7089738e4b18bc6385b59951639a442a4b5d378e00d6c5f",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-import-banner",
+        "variant": "unsupported",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-create.spec.ts\",[\"セッション作成\",\"セッション名が空で送信するとバリデーションエラー\"],0]",
@@ -2197,7 +3172,28 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"a11y違反がない\"],0]",
       "fingerprint": "e303ace3468cde1342fa38573dd4c9154ff40d75366ad24cbd9d98ad2ab6b41e",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "作成者の申請管理ページのヘッダーとメイン領域を、従来と同じ除外ルールで検査し、違反がないことを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-subpages.spec.ts",
+          "titlePath": ["申請管理ページ", "a11y違反がない"],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"a11y違反がない\"],0]",
+          "profile": "app",
+          "fingerprint": "e303ace3468cde1342fa38573dd4c9154ff40d75366ad24cbd9d98ad2ab6b41e",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-applications-heading",
+        "variant": "accessibility",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"ステータスフィルターに3つの選択肢がある\"],0]",
@@ -2217,7 +3213,28 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"ページタイトルが表示される\"],0]",
       "fingerprint": "8098a33bb3c05039673b6d41532d016bfa27cfb43298c99fcfdbfe829133faf4",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "作成者のセッションの申請管理URLで、刷新後の「参加申請」の見出しと従来の文書タイトル「参加申請管理」を確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-subpages.spec.ts",
+          "titlePath": ["申請管理ページ", "ページタイトルが表示される"],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"ページタイトルが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "8098a33bb3c05039673b6d41532d016bfa27cfb43298c99fcfdbfe829133faf4",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-applications-heading",
+        "variant": "default",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加予定」タブがクリック可能\"],0]",
