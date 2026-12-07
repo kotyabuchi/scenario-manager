@@ -66,10 +66,20 @@ test.describe('セッションフロー', () => {
       await detailPage.goto(createdSessionId ?? '');
     });
 
-    test('セッション名がタイトルに表示される', async ({ page }) => {
-      const detailPage = new SessionDetailPage(page);
-      await expect(detailPage.pageTitle).toContainText(/フローテスト/);
-    });
+    test(
+      'セッション名がタイトルに表示される',
+      {
+        tag: [
+          '@case:legacy-session-flow-title',
+          '@variant:title',
+          '@binding:main',
+        ],
+      },
+      async ({ page }) => {
+        const detailPage = new SessionDetailPage(page);
+        await expect(detailPage.pageTitle).toContainText(/フローテスト/);
+      },
+    );
 
     test('戻るリンクが機能する', async ({ page }) => {
       await page.setViewportSize(MOBILE_DEVICE.viewport);
@@ -78,10 +88,20 @@ test.describe('セッションフロー', () => {
       await expect(page).toHaveURL(/\/sessions/);
     });
 
-    test('GM用の編集ボタンが表示される', async ({ page }) => {
-      const detailPage = new SessionDetailPage(page);
-      await expect(detailPage.editButton).toBeVisible();
-    });
+    test(
+      'GM用の編集ボタンが表示される',
+      {
+        tag: [
+          '@case:legacy-session-flow-edit-control',
+          '@variant:edit-control',
+          '@binding:main',
+        ],
+      },
+      async ({ page }) => {
+        const detailPage = new SessionDetailPage(page);
+        await expect(detailPage.editButton).toBeVisible();
+      },
+    );
 
     test(
       '募集中フェーズでGM用アクションが表示される',
@@ -158,12 +178,23 @@ test.describe('セッションフロー', () => {
       await expect(hostCard.getByTestId('avatar')).toHaveCSS('width', '40px');
     });
 
-    test('GMメモセクションが表示される', async ({ page }) => {
-      const detailPage = new SessionDetailPage(page);
-      await expect(
-        detailPage.gmNotesSection.getByText('主催者だけに表示'),
-      ).toBeVisible();
-    });
+    test(
+      'GMメモセクションが表示される',
+      {
+        tag: [
+          '@case:legacy-session-flow-gm-notes',
+          '@variant:private-notes',
+          '@binding:main',
+        ],
+      },
+      async ({ page }) => {
+        const detailPage = new SessionDetailPage(page);
+        await expect(detailPage.gmNotesSection).toBeVisible();
+        await expect(
+          detailPage.gmNotesSection.getByText('主催者だけに表示'),
+        ).toBeVisible();
+      },
+    );
 
     test(
       'タイムラインにセッション作成イベントがある',
@@ -193,12 +224,22 @@ test.describe('セッションフロー', () => {
       );
     });
 
-    test('申請管理ページに遷移できる', async ({ page }) => {
-      const detailPage = new SessionDetailPage(page);
-      await detailPage.goto(createdSessionId ?? '');
-      await detailPage.clickApplicationsLink();
-      await expect(page).toHaveURL(/\/applications(?:\?.*)?$/);
-    });
+    test(
+      '申請管理ページに遷移できる',
+      {
+        tag: [
+          '@case:legacy-session-flow-applications-link',
+          '@variant:applications-link',
+          '@binding:main',
+        ],
+      },
+      async ({ page }) => {
+        const detailPage = new SessionDetailPage(page);
+        await detailPage.goto(createdSessionId ?? '');
+        await detailPage.clickApplicationsLink();
+        await expect(page).toHaveURL(/\/applications(?:\?.*)?$/);
+      },
+    );
 
     test(
       '日程調整ページに遷移できる',

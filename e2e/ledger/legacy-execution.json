@@ -1440,12 +1440,61 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"プロフィールアバターが表示される\"],0]",
       "fingerprint": "a974755a1a64cacd8625f0203c18e2281a11050cea773b9574c2359740e0c430",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "認証済みのシナリオ一覧で、PCのユーザーメニューとモバイルのマイページに対応したアバターの導線を表示する。端末別の実表示を確認するテスト名へ移行する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/navigation.spec.ts",
+          "titlePath": [
+            "認証済みナビゲーション",
+            "プロフィールアバターが表示される"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"プロフィールアバターが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "a974755a1a64cacd8625f0203c18e2281a11050cea773b9574c2359740e0c430",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-auth-navigation-avatar",
+        "variant": "avatar-control",
+        "binding": "main",
+        "targetKey": "[\"app\",\"chromium-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"ログイン中のユーザー導線が表示される\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"ログインボタンの代わりにアバターが表示される\"],0]",
       "fingerprint": "ce50dd7f62eb0cd6132dedf1c07109c91296b87602a80856034e06ce8d31b6b1",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "認証済みのシナリオ一覧で、ゲスト向けのログインボタンが表示されず、端末別のアバター導線が表示されることを維持する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/navigation.spec.ts",
+          "titlePath": [
+            "認証済みナビゲーション",
+            "ログインボタンの代わりにアバターが表示される"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"ログインボタンの代わりにアバターが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "ce50dd7f62eb0cd6132dedf1c07109c91296b87602a80856034e06ce8d31b6b1",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-auth-navigation-signed-in-controls",
+        "variant": "without-login",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/profile-edit.spec.ts\",[\"プロフィール編集\",\"空のユーザーIDで送信するとバリデーションエラー\"],0]",
@@ -1843,7 +1892,32 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-flow.spec.ts\",[\"セッションフロー\",\"サブページへの遷移\",\"申請管理ページに遷移できる\"],0]",
       "fingerprint": "f43b4c796a2df288927ced4911ee0021675ced6547df4b0bd6c11fedb468b2fe",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "元の作成者が自分のセッション詳細から申請管理へ実際に移れることを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-flow.spec.ts",
+          "titlePath": [
+            "セッションフロー",
+            "サブページへの遷移",
+            "申請管理ページに遷移できる"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-flow.spec.ts\",[\"セッションフロー\",\"サブページへの遷移\",\"申請管理ページに遷移できる\"],0]",
+          "profile": "app",
+          "fingerprint": "f43b4c796a2df288927ced4911ee0021675ced6547df4b0bd6c11fedb468b2fe",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-flow-applications-link",
+        "variant": "applications-link",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-flow.spec.ts\",[\"セッションフロー\",\"セッション作成 → 詳細ページ\",\"セッションを作成して詳細ページに遷移する\"],0]",
@@ -1853,17 +1927,92 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-flow.spec.ts\",[\"セッションフロー\",\"セッション詳細ページ（GMビュー）\",\"GMメモセクションが表示される\"],0]",
       "fingerprint": "a8e4629a36a16f79ae23c378c08ef95a9ecfd53bfd2ed919a475bf733a9125f4",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "元の作成者が自分のセッション詳細でGMメモの領域と主催者向けのバッジを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-flow.spec.ts",
+          "titlePath": [
+            "セッションフロー",
+            "セッション詳細ページ（GMビュー）",
+            "GMメモセクションが表示される"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-flow.spec.ts\",[\"セッションフロー\",\"セッション詳細ページ（GMビュー）\",\"GMメモセクションが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "a8e4629a36a16f79ae23c378c08ef95a9ecfd53bfd2ed919a475bf733a9125f4",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-flow-gm-notes",
+        "variant": "private-notes",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-flow.spec.ts\",[\"セッションフロー\",\"セッション詳細ページ（GMビュー）\",\"GM用の編集ボタンが表示される\"],0]",
       "fingerprint": "5d3cf10eb49942884c14f149c7de9ed648782b65e9713c55d799b473865dc41a",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "元の作成者が自分のセッション詳細で基本情報の編集ボタンを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-flow.spec.ts",
+          "titlePath": [
+            "セッションフロー",
+            "セッション詳細ページ（GMビュー）",
+            "GM用の編集ボタンが表示される"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-flow.spec.ts\",[\"セッションフロー\",\"セッション詳細ページ（GMビュー）\",\"GM用の編集ボタンが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "5d3cf10eb49942884c14f149c7de9ed648782b65e9713c55d799b473865dc41a",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-flow-edit-control",
+        "variant": "edit-control",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-flow.spec.ts\",[\"セッションフロー\",\"セッション詳細ページ（GMビュー）\",\"セッション名がタイトルに表示される\"],0]",
       "fingerprint": "9c03400ba0ce582c9e423d1e705bc1df6972a1c04f9c973e9b7a5f80fc5a1ca2",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "元の作成者が自分のセッション詳細を開いて同じセッション名の見出しを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-flow.spec.ts",
+          "titlePath": [
+            "セッションフロー",
+            "セッション詳細ページ（GMビュー）",
+            "セッション名がタイトルに表示される"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-flow.spec.ts\",[\"セッションフロー\",\"セッション詳細ページ（GMビュー）\",\"セッション名がタイトルに表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "9c03400ba0ce582c9e423d1e705bc1df6972a1c04f9c973e9b7a5f80fc5a1ca2",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-flow-title",
+        "variant": "title",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-flow.spec.ts\",[\"セッションフロー\",\"セッション詳細ページ（GMビュー）\",\"タイムラインにセッション作成イベントがある\"],0]",
@@ -3973,12 +4122,61 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"プロフィールアバターが表示される\"],0]",
       "fingerprint": "a974755a1a64cacd8625f0203c18e2281a11050cea773b9574c2359740e0c430",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "認証済みのシナリオ一覧で、PCのユーザーメニューとモバイルのマイページに対応したアバターの導線を表示する。端末別の実表示を確認するテスト名へ移行する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/navigation.spec.ts",
+          "titlePath": [
+            "認証済みナビゲーション",
+            "プロフィールアバターが表示される"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"プロフィールアバターが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "a974755a1a64cacd8625f0203c18e2281a11050cea773b9574c2359740e0c430",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-auth-navigation-avatar",
+        "variant": "avatar-control",
+        "binding": "main",
+        "targetKey": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"ログイン中のユーザー導線が表示される\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"ログインボタンの代わりにアバターが表示される\"],0]",
       "fingerprint": "ce50dd7f62eb0cd6132dedf1c07109c91296b87602a80856034e06ce8d31b6b1",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "認証済みのシナリオ一覧で、ゲスト向けのログインボタンが表示されず、端末別のアバター導線が表示されることを維持する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/navigation.spec.ts",
+          "titlePath": [
+            "認証済みナビゲーション",
+            "ログインボタンの代わりにアバターが表示される"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"ログインボタンの代わりにアバターが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "ce50dd7f62eb0cd6132dedf1c07109c91296b87602a80856034e06ce8d31b6b1",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-auth-navigation-signed-in-controls",
+        "variant": "without-login",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile-edit.spec.ts\",[\"プロフィール編集\",\"空のユーザーIDで送信するとバリデーションエラー\"],0]",
@@ -4376,7 +4574,32 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-flow.spec.ts\",[\"セッションフロー\",\"サブページへの遷移\",\"申請管理ページに遷移できる\"],0]",
       "fingerprint": "f43b4c796a2df288927ced4911ee0021675ced6547df4b0bd6c11fedb468b2fe",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "元の作成者が自分のセッション詳細から申請管理へ実際に移れることを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-flow.spec.ts",
+          "titlePath": [
+            "セッションフロー",
+            "サブページへの遷移",
+            "申請管理ページに遷移できる"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-flow.spec.ts\",[\"セッションフロー\",\"サブページへの遷移\",\"申請管理ページに遷移できる\"],0]",
+          "profile": "app",
+          "fingerprint": "f43b4c796a2df288927ced4911ee0021675ced6547df4b0bd6c11fedb468b2fe",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-flow-applications-link",
+        "variant": "applications-link",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-flow.spec.ts\",[\"セッションフロー\",\"セッション作成 → 詳細ページ\",\"セッションを作成して詳細ページに遷移する\"],0]",
@@ -4386,17 +4609,92 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-flow.spec.ts\",[\"セッションフロー\",\"セッション詳細ページ（GMビュー）\",\"GMメモセクションが表示される\"],0]",
       "fingerprint": "a8e4629a36a16f79ae23c378c08ef95a9ecfd53bfd2ed919a475bf733a9125f4",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "元の作成者が自分のセッション詳細でGMメモの領域と主催者向けのバッジを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-flow.spec.ts",
+          "titlePath": [
+            "セッションフロー",
+            "セッション詳細ページ（GMビュー）",
+            "GMメモセクションが表示される"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-flow.spec.ts\",[\"セッションフロー\",\"セッション詳細ページ（GMビュー）\",\"GMメモセクションが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "a8e4629a36a16f79ae23c378c08ef95a9ecfd53bfd2ed919a475bf733a9125f4",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-flow-gm-notes",
+        "variant": "private-notes",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-flow.spec.ts\",[\"セッションフロー\",\"セッション詳細ページ（GMビュー）\",\"GM用の編集ボタンが表示される\"],0]",
       "fingerprint": "5d3cf10eb49942884c14f149c7de9ed648782b65e9713c55d799b473865dc41a",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "元の作成者が自分のセッション詳細で基本情報の編集ボタンを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-flow.spec.ts",
+          "titlePath": [
+            "セッションフロー",
+            "セッション詳細ページ（GMビュー）",
+            "GM用の編集ボタンが表示される"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-flow.spec.ts\",[\"セッションフロー\",\"セッション詳細ページ（GMビュー）\",\"GM用の編集ボタンが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "5d3cf10eb49942884c14f149c7de9ed648782b65e9713c55d799b473865dc41a",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-flow-edit-control",
+        "variant": "edit-control",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-flow.spec.ts\",[\"セッションフロー\",\"セッション詳細ページ（GMビュー）\",\"セッション名がタイトルに表示される\"],0]",
       "fingerprint": "9c03400ba0ce582c9e423d1e705bc1df6972a1c04f9c973e9b7a5f80fc5a1ca2",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "元の作成者が自分のセッション詳細を開いて同じセッション名の見出しを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-flow.spec.ts",
+          "titlePath": [
+            "セッションフロー",
+            "セッション詳細ページ（GMビュー）",
+            "セッション名がタイトルに表示される"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-flow.spec.ts\",[\"セッションフロー\",\"セッション詳細ページ（GMビュー）\",\"セッション名がタイトルに表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "9c03400ba0ce582c9e423d1e705bc1df6972a1c04f9c973e9b7a5f80fc5a1ca2",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-flow-title",
+        "variant": "title",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-flow.spec.ts\",[\"セッションフロー\",\"セッション詳細ページ（GMビュー）\",\"タイムラインにセッション作成イベントがある\"],0]",

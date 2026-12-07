@@ -1,0 +1,68 @@
+[
+  {
+    "target": "module:src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "認証済みの利用者がシナリオ一覧を開くと、PCはヘッダーのユーザーメニューボタン、モバイルはヘッダーのマイページリンクをアバターの導線として表示する。without-loginでは同じ導線に加えて、ログインボタンが表示されないことを確認する。",
+        "basis": [
+          "e2e/auth/navigation.spec.ts",
+          "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "avatar-control",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "avatar-control",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "without-login",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "without-login",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

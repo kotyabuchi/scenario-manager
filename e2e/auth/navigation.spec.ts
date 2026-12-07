@@ -15,11 +15,21 @@ test.describe('認証済みナビゲーション', () => {
       )
       .filter({ visible: true });
 
-  test('ログイン中のユーザー導線が表示される', async ({ page }) => {
-    await page.goto('/scenarios');
-    await page.waitForLoadState('domcontentloaded');
-    await expect(userControl(page)).toBeVisible();
-  });
+  test(
+    'ログイン中のユーザー導線が表示される',
+    {
+      tag: [
+        '@case:legacy-auth-navigation-avatar',
+        '@variant:avatar-control',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await page.goto('/scenarios');
+      await page.waitForLoadState('domcontentloaded');
+      await expect(userControl(page)).toBeVisible();
+    },
+  );
 
   test('アバターからプロフィール設定に遷移する', async ({ page }) => {
     await page.goto('/scenarios');
@@ -76,16 +86,26 @@ test.describe('認証済みナビゲーション', () => {
     await page.keyboard.press('Escape');
   });
 
-  test('ログインボタンの代わりにアバターが表示される', async ({ page }) => {
-    await page.goto('/scenarios');
-    await page.waitForLoadState('domcontentloaded');
-    // ログインボタンが非表示
-    await expect(
-      page.getByRole('button', { name: 'ログイン' }),
-    ).not.toBeVisible();
-    // PCのヘッダー右上またはモバイルのヘッダーにユーザー導線がある
-    await expect(userControl(page)).toBeVisible();
-  });
+  test(
+    'ログインボタンの代わりにアバターが表示される',
+    {
+      tag: [
+        '@case:legacy-auth-navigation-signed-in-controls',
+        '@variant:without-login',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await page.goto('/scenarios');
+      await page.waitForLoadState('domcontentloaded');
+      // ログインボタンが非表示
+      await expect(
+        page.getByRole('button', { name: 'ログイン' }),
+      ).not.toBeVisible();
+      // PCのヘッダー右上またはモバイルのヘッダーにユーザー導線がある
+      await expect(userControl(page)).toBeVisible();
+    },
+  );
 
   test('認証済みでも募集を探す導線と既存の募集作成が使える', async ({
     page,
