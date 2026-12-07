@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanupFixture } from '../../e2e/fixtures/fixtureCleanup';
 import { createFixtureJournal } from '../../e2e/fixtures/fixtureManifest';
 import { withLegacyContext } from '../../e2e/fixtures/legacyContext';
+import { prepareLegacySeed } from '../../e2e/fixtures/legacySeed';
 import { runLocalCommand } from './environmentCommands';
 import { probeEnvironment } from './environmentProbe';
 import {
@@ -11,6 +12,7 @@ import {
   setupLegacyProjectRun as setup,
 } from './fixtures/environment/legacyProjectRun';
 import { runLegacyProject } from './legacyProjectRun';
+import { createLegacySelection } from './legacySelection';
 
 import { existsSync } from 'node:fs';
 
@@ -54,6 +56,50 @@ beforeEach(() => vi.resetAllMocks());
 afterEach(cleanupLegacyProjectRuns);
 
 describe('legacy projectの障害伝播と後始末', () => {
+  it.each([
+    ['filter.spec.ts', 'scenario-filter-tag-query-sync', true],
+    ['filter.spec.ts', 'scenario-filter-tag-ui-exclusion', true],
+    ['filter.spec.ts', 'scenario-filter-tag-query-exclusion', true],
+    ['filter.spec.ts', 'scenario-filter-tag-name-completion', true],
+    ['filter.spec.ts', 'scenario-filter-missing-tag', false],
+    ['filter.spec.ts', undefined, false],
+    ['search.spec.ts', 'scenario-filter-tag-query-sync', false],
+  ] as const)('%s の登録 %s にだけタグseedを選ぶ', async (file, caseId, expected) => {
+    const value = await setup();
+    const selection = createLegacySelection(value.input);
+    const entry = {
+      key: 'selected',
+      profile: 'app',
+      file: `e2e/scenarios/${file}`,
+      project: value.input.project,
+      titlePath: ['selected'],
+      repeatEachIndex: 0,
+      expectedStatus: 'passed' as const,
+      annotations: [],
+      fingerprint: 'a'.repeat(64),
+      serialGroup: null,
+    };
+    const selectedEntry =
+      caseId === undefined
+        ? entry
+        : { ...entry, caseId, variant: 'default', binding: 'main' };
+    vi.mocked(createLegacySelection).mockReturnValue({
+      ...selection,
+      entries: [selectedEntry],
+    });
+    const result = await runLegacyProject(
+      value.root,
+      value.input,
+      new AbortController().signal,
+    );
+    expect(result.status).toBe('passed');
+    expect(prepareLegacySeed).toHaveBeenCalledExactlyOnceWith(
+      value.connection,
+      value.journal,
+      { shouldSeedScenarioFilterTag: expected },
+    );
+  });
+
   it('外側AbortSignal単独の中断を伝え、実close前に後始末へ進まない', async () => {
     const value = await setup();
     const primary = new AbortController();

@@ -1,3 +1,5 @@
+import { legacyFilterTagName } from '../fixtures/fixtureSchema';
+import { legacyContextFromEnvironment } from '../fixtures/legacyContext';
 import { BasePage } from './base-page';
 
 import type { Locator, Page } from '@playwright/test';
@@ -114,18 +116,22 @@ export class ScenariosPage extends BasePage {
     }
   }
 
-  /** 画面に表示されている先頭のタグ名とチェックボックスを返す。 */
-  async getFirstTagFilter() {
-    const checkbox = this.filters
-      .getByRole('group', { name: 'タグ' })
-      .getByRole('checkbox')
-      .first();
+  /** この実行が作成した絞り込みタグだけを指す。 */
+  getOwnedTagFilter() {
+    const ownerTag = legacyContextFromEnvironment()?.context.ownerTag;
+    if (!ownerTag) throw new Error('絞り込みタグの所有設定がありません。');
+
+    const name = legacyFilterTagName(ownerTag);
+    const group = this.filters.getByRole('group', {
+      name: 'タグ',
+      exact: true,
+    });
     return {
-      name: ((await checkbox.getAttribute('aria-label')) ?? '').replace(
-        /（(?:指定なし|含む|除外)）$/u,
-        '',
-      ),
-      checkbox,
+      name,
+      checkbox: group.getByRole('checkbox', {
+        name: new RegExp(`^${name}（(?:指定なし|含む|除外)）$`, 'u'),
+      }),
+      expandButton: group.getByRole('button', { name: /^他\d+件を表示$/ }),
     };
   }
 

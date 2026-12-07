@@ -46,6 +46,12 @@ import type { LegacyExecutionResult } from './legacyExecutionSchema';
 import type { LegacySelectionInput } from './legacySelection';
 
 const runtimeSchema = z.object({ dockerHost: z.string() });
+const SCENARIO_FILTER_TAG_CASES = new Set([
+  'scenario-filter-tag-query-sync',
+  'scenario-filter-tag-ui-exclusion',
+  'scenario-filter-tag-query-exclusion',
+  'scenario-filter-tag-name-completion',
+]);
 
 type LegacyProgress = { project: LegacyProject; phase: string; runId?: string };
 
@@ -132,7 +138,15 @@ export const runLegacyProject = async (
             caseId: 'legacy-suite',
             retry: 0,
           });
-          const seed = await prepareLegacySeed(connection, journal);
+          const seed = await prepareLegacySeed(connection, journal, {
+            shouldSeedScenarioFilterTag: selection.entries.some(
+              (entry) =>
+                entry.file === 'e2e/scenarios/filter.spec.ts' &&
+                'caseId' in entry &&
+                typeof entry.caseId === 'string' &&
+                SCENARIO_FILTER_TAG_CASES.has(entry.caseId),
+            ),
+          });
           state.actor = seed.actor.identity;
           await withLegacyContext(
             connection,
