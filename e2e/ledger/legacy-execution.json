@@ -2469,6 +2469,26 @@
       }
     },
     {
+      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"主催者が募集詳細のURLを直接開くとセッション詳細に移る\"],0]",
+      "fingerprint": "de0f42cc5bd230250622b653a9ecfbdb313b185100909a7c65733585b71d54f0",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "session-recruitment-owner-redirect",
+        "variant": "direct-detail",
+        "binding": "main"
+      }
+    },
+    {
+      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"個人一覧から申請管理を経由して検索条件とカードのフォーカスへ戻る\"],0]",
+      "fingerprint": "2f55de901fa1a7eb8db8ee63808933f9c4b6f78c432838596f4a19b2860a6061",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "session-applications-list-return",
+        "variant": "round-trip",
+        "binding": "main"
+      }
+    },
+    {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"日程確定ページ\",\"RECRUITINGフェーズでアクセスするとリダイレクトされる\"],0]",
       "fingerprint": "212017d8865c23782430875304c46395a7cb0129439c9c7b0d89131b99ca9696",
       "disposition": "local"
@@ -4978,6 +4998,26 @@
       "replacement": {
         "caseId": "legacy-session-subpage-availability",
         "variant": "add-fields",
+        "binding": "main"
+      }
+    },
+    {
+      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"主催者が募集詳細のURLを直接開くとセッション詳細に移る\"],0]",
+      "fingerprint": "de0f42cc5bd230250622b653a9ecfbdb313b185100909a7c65733585b71d54f0",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "session-recruitment-owner-redirect",
+        "variant": "direct-detail",
+        "binding": "main"
+      }
+    },
+    {
+      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"個人一覧から申請管理を経由して検索条件とカードのフォーカスへ戻る\"],0]",
+      "fingerprint": "2f55de901fa1a7eb8db8ee63808933f9c4b6f78c432838596f4a19b2860a6061",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "session-applications-list-return",
+        "variant": "round-trip",
         "binding": "main"
       }
     },

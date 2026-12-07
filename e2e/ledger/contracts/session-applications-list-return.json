@@ -1,0 +1,80 @@
+[
+  {
+    "target": "page:src/app/(main)/sessions/[id]/applications/page.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "作成者が個人一覧で自分のセッションを開き、申請管理リンクを押すと、そのセッションの申請管理へ遷移する。そこで「セッション詳細に戻る」を押すとクエリ付きの同じセッション詳細へ戻れる。",
+        "basis": ["e2e/auth/session-subpages.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "round-trip",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "round-trip",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "layout:src/app/(main)/sessions/(browse)/layout.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "個人一覧から開いた自分のセッションで申請管理を往復した後、詳細から一覧へ戻ると、URLに登録日降順（upcomingSort=created_desc）が復元され、同じセッションカードが表示されてフォーカスを受ける。",
+        "basis": ["e2e/auth/session-subpages.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "round-trip",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "round-trip",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

@@ -41,23 +41,33 @@ test.afterAll(async () => {
   await cleanupE2ESession(sessionId);
 });
 
-test('主催者が募集詳細のURLを直接開くとセッション詳細に移る', async ({
-  page,
-}) => {
-  const { detailPane, detailToc } = new SessionsPage(page);
-  await page.goto(`/recruitments/${sessionId}`);
-  await expect(page).toHaveURL(`/sessions/${sessionId}`);
-  await expect(detailPane.getByRole('heading', { level: 1 })).toContainText(
-    'subpages',
-  );
-  // 詳細の面が狭いときは、右の列の目次の代わりに目次ボタンを出す
-  await expect(
-    detailPane.getByRole('button', { name: '目次', exact: true }).or(detailToc),
-  ).toBeVisible();
-  await expect(
-    page.getByRole('link', { name: '一覧に戻る', exact: true }),
-  ).toHaveAttribute('href', '/sessions');
-});
+test(
+  '主催者が募集詳細のURLを直接開くとセッション詳細に移る',
+  {
+    tag: [
+      '@case:session-recruitment-owner-redirect',
+      '@variant:direct-detail',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    const { detailPane, detailToc } = new SessionsPage(page);
+    await page.goto(`/recruitments/${sessionId}`);
+    await expect(page).toHaveURL(`/sessions/${sessionId}`);
+    await expect(detailPane.getByRole('heading', { level: 1 })).toContainText(
+      'subpages',
+    );
+    // 詳細の面が狭いときは、右の列の目次の代わりに目次ボタンを出す
+    await expect(
+      detailPane
+        .getByRole('button', { name: '目次', exact: true })
+        .or(detailToc),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: '一覧に戻る', exact: true }),
+    ).toHaveAttribute('href', '/sessions');
+  },
+);
 
 test.describe('未ログインの募集詳細', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
@@ -98,35 +108,43 @@ test.describe('未ログインの募集詳細', () => {
   });
 });
 
-test('個人一覧から申請管理を経由して検索条件とカードのフォーカスへ戻る', async ({
-  page,
-}) => {
-  await page.goto('/sessions?upcomingSort=created_desc');
-  const card = page.locator(`a[href^="/sessions/${sessionId}?"]`);
-  await expect(card).toBeVisible();
-  await card.click();
-  await expect(page).toHaveURL(new RegExp(`/sessions/${sessionId}\\?`));
-  const tocButton = page.getByRole('button', { name: '目次', exact: true });
-  const tocNavigation = page.getByRole('navigation', { name: '目次' });
-  await expect(tocButton.or(tocNavigation)).toBeVisible();
-  if (await tocButton.isVisible()) {
-    await tocButton.click();
-    const toc = page.getByRole('dialog', { name: '目次' });
-    await expect(toc.getByRole('link', { name: '基本情報' })).toBeVisible();
-    await toc.getByRole('button', { name: '目次を閉じる' }).click();
-    await expect(toc).toBeHidden();
-  }
-  await page.getByRole('link', { name: '申請管理' }).click();
-  await expect(page).toHaveURL(
-    new RegExp(`/sessions/${sessionId}/applications\\?`),
-  );
-  await new ApplicationsPage(page).backLink.click();
-  await expect(page).toHaveURL(new RegExp(`/sessions/${sessionId}\\?`));
-  await page.getByRole('link', { name: '一覧に戻る' }).click();
-  await expect(page).toHaveURL(/\/sessions\?upcomingSort=created_desc$/);
-  await expect(card).toBeVisible();
-  await expect(card).toBeFocused();
-});
+test(
+  '個人一覧から申請管理を経由して検索条件とカードのフォーカスへ戻る',
+  {
+    tag: [
+      '@case:session-applications-list-return',
+      '@variant:round-trip',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await page.goto('/sessions?upcomingSort=created_desc');
+    const card = page.locator(`a[href^="/sessions/${sessionId}?"]`);
+    await expect(card).toBeVisible();
+    await card.click();
+    await expect(page).toHaveURL(new RegExp(`/sessions/${sessionId}\\?`));
+    const tocButton = page.getByRole('button', { name: '目次', exact: true });
+    const tocNavigation = page.getByRole('navigation', { name: '目次' });
+    await expect(tocButton.or(tocNavigation)).toBeVisible();
+    if (await tocButton.isVisible()) {
+      await tocButton.click();
+      const toc = page.getByRole('dialog', { name: '目次' });
+      await expect(toc.getByRole('link', { name: '基本情報' })).toBeVisible();
+      await toc.getByRole('button', { name: '目次を閉じる' }).click();
+      await expect(toc).toBeHidden();
+    }
+    await page.getByRole('link', { name: '申請管理' }).click();
+    await expect(page).toHaveURL(
+      new RegExp(`/sessions/${sessionId}/applications\\?`),
+    );
+    await new ApplicationsPage(page).backLink.click();
+    await expect(page).toHaveURL(new RegExp(`/sessions/${sessionId}\\?`));
+    await page.getByRole('link', { name: '一覧に戻る' }).click();
+    await expect(page).toHaveURL(/\/sessions\?upcomingSort=created_desc$/);
+    await expect(card).toBeVisible();
+    await expect(card).toBeFocused();
+  },
+);
 
 test.describe('申請管理ページ', () => {
   let applicationsPage: ApplicationsPage;
