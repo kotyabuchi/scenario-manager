@@ -3,7 +3,10 @@ import ts from 'typescript';
 
 import { unwrapExpression } from './dependencyProvenance';
 import { createChildSlotVerifier } from './surfaceChildForwarding';
-import { isDecorativePhosphorIcon } from './surfaceDecorativeIcons';
+import {
+  createStaticPandaClassVerifier,
+  isDecorativePhosphorIcon,
+} from './surfaceDecorativeIcons';
 import {
   createLinkButtonVerifier,
   LINK_BUTTON_PATH,
@@ -636,6 +639,12 @@ export const createSurfaceAdapters = (
     isReactExport,
   );
   const isSuspense = createReactSuspenseVerifier(context, isReactExport);
+  const isStaticPandaClass = createStaticPandaClassVerifier(
+    context,
+    index,
+    (symbol, declaration) =>
+      safeQualifier(context.checker, symbol, declaration),
+  );
   const isLinkButton = createLinkButtonVerifier(
     context,
     index,
@@ -727,6 +736,7 @@ export const createSurfaceAdapters = (
         imported.name,
         symbol?.declarations?.[0],
         declared,
+        isStaticPandaClass,
       )
     )
       return {
