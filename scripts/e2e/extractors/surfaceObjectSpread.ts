@@ -26,6 +26,38 @@ const unwrap = (input: ts.Expression): ts.Expression => {
   return node;
 };
 
+/** インライン条件式が追加し得る通常のown propertyを1つだけ返す。値の由来は確定しない。 */
+export const optionalObjectSpreadKey = (input: ts.Expression) => {
+  const expression = unwrap(input);
+  if (!ts.isConditionalExpression(expression)) return undefined;
+  const whenTrue = unwrap(expression.whenTrue);
+  const whenFalse = unwrap(expression.whenFalse);
+  if (
+    !ts.isObjectLiteralExpression(whenTrue) ||
+    !ts.isObjectLiteralExpression(whenFalse)
+  )
+    return undefined;
+  const populated = whenTrue.properties.length === 0 ? whenFalse : whenTrue;
+  const empty = populated === whenTrue ? whenFalse : whenTrue;
+  const property = populated.properties[0];
+  if (
+    empty.properties.length !== 0 ||
+    populated.properties.length !== 1 ||
+    !property ||
+    (!ts.isPropertyAssignment(property) &&
+      !ts.isShorthandPropertyAssignment(property)) ||
+    (ts.isShorthandPropertyAssignment(property) &&
+      property.objectAssignmentInitializer) ||
+    !ts.isIdentifier(property.name) ||
+    ['__proto__', 'children', 'key', 'ref', 'render'].includes(
+      property.name.text,
+    ) ||
+    /^on[A-Z]/u.test(property.name.text)
+  )
+    return undefined;
+  return property.name.text;
+};
+
 const enclosingFunction = (node: ts.Node) => {
   let parent = node.parent;
   while (parent && !ts.isFunctionLike(parent)) parent = parent.parent;

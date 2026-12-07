@@ -64,6 +64,96 @@ export default function Page() { return <>
     ]);
   });
 
+  it('条件付きの説明文だけを未確定にし、見出しの既定値と元の操作を保つ', () => {
+    const result = inspect(`
+import { save } from './actions';
+declare const include: boolean;
+declare const description: string;
+const Header = ({ level: Heading = 'h2', title, description, onClick }) =>
+  <Heading>{title}{description}<button onClick={onClick}>保存</button></Heading>;
+export default function Page() {
+  return <Header title='日程' onClick={save} {...(include ? { description } : {})} />;
+}`);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_UNRESOLVED_RENDER_VALUE',
+    ]);
+    expect(result.bindings).toHaveLength(1);
+    expect(result.bindings[0]?.branches[0]?.resolution).toEqual({
+      kind: 'resolved',
+      targetIds: ['action:src/app/actions.ts#save'],
+    });
+  });
+
+  it('同じキーのJSX値を条件付きspreadで未確定にし、後から明示された値だけを描画する', () => {
+    const result = inspect(`
+import { save } from './actions';
+declare const include: boolean;
+const Note = ({ description }) => <div>{description}</div>;
+export default function Page() { return <>
+  <Note id='first-note' description={<button id='uncertain' onClick={save} />} {...(include ? { description: '説明' } : {})} />
+  <Note id='second-note' {...(include ? {} : { description: <button id='unproven' onClick={save} /> })} {...{ description: <button id='last' onClick={save} /> }} />
+</>; }`);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_UNRESOLVED_RENDER_VALUE',
+    ]);
+    expect(result.candidates.map(({ site }) => site.locator.at(-1))).toEqual([
+      'id=last',
+    ]);
+    expect(result.bindings[0]?.branches[0]?.resolution).toEqual({
+      kind: 'resolved',
+      targetIds: ['action:src/app/actions.ts#save'],
+    });
+  });
+
+  it('条件付きの上書きはcallbackを未確定にし、後続spreadと属性を順番に適用する', () => {
+    const result = inspect(`
+declare const include: boolean;
+declare const external: object;
+function save() {}
+const TestButton = ({ onClick, id }) => <button id={id} onClick={onClick} />;
+export default function Page() { return <>
+  <TestButton id='uncertain' onClick={save} {...(include ? {} : { onClick: () => {} })} />
+  <TestButton id='later-spread' {...(include ? { onClick: () => {} } : {})} {...{ onClick: save }} />
+  <TestButton id='later-attribute' {...(include ? { onClick: () => {} } : {})} onClick={save} />
+  <TestButton id='later-opaque' onClick={save} {...(include ? { title: '詳細' } : {})} {...external} />
+  <TestButton id='earlier-opaque' {...external} {...(include ? { title: '詳細' } : {})} />
+</>; }`);
+    expect(
+      result.candidates
+        .filter(
+          ({ site }) => site.kind === 'interaction' && site.event === 'click',
+        )
+        .map(({ value }) => {
+          const supplied =
+            value.kind === 'bound'
+              ? result.readProp(value.frame, value.expression)
+              : value;
+          return supplied?.kind === 'bound'
+            ? supplied.expression.getText()
+            : supplied?.kind;
+        }),
+    ).toEqual(['unknown', 'save', 'save', 'unknown', 'unknown']);
+  });
+
+  it.each([
+    "{ [dynamic]: '説明' }",
+    '{ ...dynamic }',
+    "{ get description() { return '説明' } }",
+    "{ key: '別の識別子' }",
+    '{ children: <button onClick={save} /> }',
+  ])('不明なキー・転送・特殊属性のspreadを未確定にする %s', (branch) => {
+    const result = inspect(`
+declare const include: boolean;
+declare const dynamic: string;
+function save() {}
+const Header = ({ level: Heading = 'h2' }) => <Heading />;
+export default function Page() { return <Header {...(include ? ${branch} : {})} />; }`);
+    expect(result.diagnostics.map(({ code }) => code)).toContain(
+      'SURFACE_UNRESOLVED_COMPONENT',
+    );
+    expect(result.bindings).toEqual([]);
+  });
+
   it('ローカルconstのshorthandを提供元frameから正規Actionへ結ぶ', () => {
     const result = inspect(`
 import { save } from './actions';

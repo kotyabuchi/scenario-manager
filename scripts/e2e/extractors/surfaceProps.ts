@@ -2,7 +2,10 @@ import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import { unwrapExpression } from './dependencyProvenance';
-import { createObjectSpreadReader } from './surfaceObjectSpread';
+import {
+  createObjectSpreadReader,
+  optionalObjectSpreadKey,
+} from './surfaceObjectSpread';
 
 import type { FunctionNode, SourceIndex } from '../sourceIndex';
 import type { Opening } from './surfaceAdapters';
@@ -183,6 +186,7 @@ export const suppliedProps = (
   frame: Frame,
   index: SourceIndex,
   readSpread?: ReadSpread,
+  trustOptionalKeys = false,
 ): SuppliedProps => {
   const bind = (expression: ts.Expression, node: ts.Node): BoundExpression => ({
     kind: 'bound',
@@ -195,11 +199,18 @@ export const suppliedProps = (
   for (const property of opening.attributes.properties) {
     if (ts.isJsxSpreadAttribute(property)) {
       const forwarded = readSpread?.(frame, property.expression);
-      if (isNil(forwarded)) {
+      if (!isNil(forwarded)) {
+        for (const [name, value] of forwarded) attributes.set(name, value);
+        continue;
+      }
+      const optionalKey = trustOptionalKeys
+        ? optionalObjectSpreadKey(property.expression)
+        : undefined;
+      if (isNil(optionalKey)) {
         attributes.clear();
         lastSpread = property;
       } else {
-        for (const [name, value] of forwarded) attributes.set(name, value);
+        attributes.set(optionalKey, { kind: 'unknown', node: property });
       }
       continue;
     }

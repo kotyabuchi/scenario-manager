@@ -511,12 +511,14 @@ export const extractSurfaces = ({
         : undefined);
     const isArkSwitchRoot =
       tag?.id === 'package:@ark-ui/react/switch#Switch.Root';
+    const target = isNil(tag) ? component(opening) : undefined;
     const supply = suppliedProps(
       opening,
       children,
       state.frame,
       index,
       isArkSwitchRoot ? readSwitchSpread : props.readSpread,
+      !isNil(target),
     );
     if (!isNil(tag)) {
       if (
@@ -793,7 +795,6 @@ export const extractSurfaces = ({
         );
       return;
     }
-    const target = component(opening);
     if (isNil(target)) {
       diagnose(
         state,
