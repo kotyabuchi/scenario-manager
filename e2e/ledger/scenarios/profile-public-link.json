@@ -15,6 +15,11 @@
             "target": "function:src/app/(main)/profile/_components/ProfilePreview.tsx#ProfilePreview",
             "aspect": "render",
             "layer": "browser"
+          },
+          {
+            "target": "surface:f7528e1f741760b9e1a2a7cff72fbba6b55d8dd3b564aa19fa7cca19b2a135a7",
+            "aspect": "render",
+            "layer": "browser"
           }
         ],
         "executions": [
