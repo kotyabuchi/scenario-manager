@@ -24,8 +24,10 @@ export const userDetailGrid = css({
 export const detailViewport = css({
   minWidth: '0',
   '@container two-pane-shell (min-width: 1072px)': {
-    display: 'grid',
     minHeight: '0',
     overflowY: 'auto',
+    // パネルは中身の高さまで伸ばしてこの枠でスクロールさせる。中身が短いときは枠の高さまで広げる。
+    // （grid にすると、minHeight 0 のパネルが行の高さ＝枠の高さで止まり、下が切れてスクロールできない）
+    '& > *': { minHeight: 'full' },
   },
 });
