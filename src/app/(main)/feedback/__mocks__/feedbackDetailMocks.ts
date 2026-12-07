@@ -1,7 +1,4 @@
-import {
-  exampleFeedback,
-  feedbackWithScreenshot,
-} from '../__mocks__/feedbackMocks';
+import { exampleFeedback, feedbackWithScreenshot } from './feedbackMocks';
 
 import type { CommentWithUser, FeedbackDetail } from '../interface';
 

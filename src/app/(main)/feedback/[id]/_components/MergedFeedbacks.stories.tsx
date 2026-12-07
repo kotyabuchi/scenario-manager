@@ -1,4 +1,4 @@
-import { mockFeedbackDetail } from '../../_components/_mocks';
+import { mockFeedbackDetail } from '../../__mocks__/feedbackDetailMocks';
 import { MergedFeedbacks } from './MergedFeedbacks';
 
 import type { Meta, StoryObj } from '@storybook/react';

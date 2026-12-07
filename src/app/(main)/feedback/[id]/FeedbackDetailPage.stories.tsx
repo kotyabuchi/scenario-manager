@@ -1,16 +1,16 @@
 import { FeedbackStoryFrame } from '../__mocks__/FeedbackStoryFrame';
 import {
+  mockComments,
+  mockDuplicateFeedback,
+  mockFeedbackDetail,
+  mockFeedbackDetailWithScreenshot,
+} from '../__mocks__/feedbackDetailMocks';
+import {
   authorFeedback,
   feedbackCounts,
   feedbackViewerId,
   fetchStoryFeedbacks,
 } from '../__mocks__/feedbackMocks';
-import {
-  mockComments,
-  mockDuplicateFeedback,
-  mockFeedbackDetail,
-  mockFeedbackDetailWithScreenshot,
-} from '../_components/_mocks';
 import { FeedbackBrowse } from '../_components/FeedbackBrowse';
 import { FeedbackDetail } from './_components/FeedbackDetail';
 import { FeedbackDetailSkeleton } from './_components/FeedbackDetailSkeleton';

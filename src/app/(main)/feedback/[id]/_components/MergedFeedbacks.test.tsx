@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { mockFeedbackDetail } from '../../_components/_mocks';
+import { mockFeedbackDetail } from '../../__mocks__/feedbackDetailMocks';
 import { MergedFeedbacks } from './MergedFeedbacks';
 
 const listQuery = '?category=FEATURE&sort=newest';

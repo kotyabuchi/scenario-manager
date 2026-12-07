@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { mockFeedbackDetail } from '../../_components/_mocks';
+import { mockFeedbackDetail } from '../../__mocks__/feedbackDetailMocks';
 import { updateStatusAction } from '../../actions';
 import { FeedbackDetail } from './FeedbackDetail';
 

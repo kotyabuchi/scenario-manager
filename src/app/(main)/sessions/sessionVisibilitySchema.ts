@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-import { Constants } from '@/db/types';
+import { extractValues, SessionVisibilities } from '@/db/enum';
 
 export const sessionVisibilitySchema = z.enum(
-  Constants.public.Enums.session_visibility,
+  extractValues(SessionVisibilities),
   { message: '公開範囲を選択してください' },
 );

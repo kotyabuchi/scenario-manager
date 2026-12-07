@@ -1,3 +1,5 @@
+import type { Enums } from './types';
+
 export function extractValues<T extends Record<string, { value: string }>>(
   enumObj: T,
 ): [T[keyof T]['value']] {
@@ -191,7 +193,12 @@ export const SessionVisibilities = {
     value: 'FOLLOWERS_ONLY',
     label: 'フォロワーのみ',
   },
-} as const;
+} as const satisfies {
+  [Visibility in Enums<'session_visibility'>]: {
+    value: Visibility;
+    label: string;
+  };
+};
 
 export const ScheduleAvailabilities = {
   OK: {

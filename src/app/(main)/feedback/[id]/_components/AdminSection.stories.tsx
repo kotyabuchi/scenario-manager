@@ -1,6 +1,6 @@
 import { expect, fn, mocked } from 'storybook/test';
 
-import { mockFeedbackDetail } from '../../_components/_mocks';
+import { mockFeedbackDetail } from '../../__mocks__/feedbackDetailMocks';
 import { updateStatusAction } from '../../actions';
 import { AdminSection } from './AdminSection';
 

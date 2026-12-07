@@ -1,5 +1,5 @@
+import { mockComments } from '../../__mocks__/feedbackDetailMocks';
 import { exampleFeedback } from '../../__mocks__/feedbackMocks';
-import { mockComments } from '../../_components/_mocks';
 import { CommentSection } from './CommentSection';
 
 import { AuthProvider } from '@/context';
