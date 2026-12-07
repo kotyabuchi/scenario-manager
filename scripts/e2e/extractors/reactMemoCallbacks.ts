@@ -5,7 +5,45 @@ import type { SourceIndex } from '../sourceIndex';
 
 const reactDeclarations = /\/node_modules\/(?:react|@types\/react)\//u;
 
-type MemoCallback = {
+/** 実Reactの名前付きランタイムimportをCheckerで照合する。 */
+export const isDirectReactHook = (
+  checker: ts.TypeChecker,
+  expression: ts.Expression,
+  name: 'useCallback' | 'useEffect',
+) => {
+  if (!ts.isIdentifier(expression)) return false;
+  const symbol = checker.getSymbolAtLocation(expression);
+  const local = symbol?.declarations?.at(0);
+  if (
+    !symbol ||
+    !(symbol.flags & ts.SymbolFlags.Alias) ||
+    symbol.declarations?.length !== 1 ||
+    !local ||
+    !ts.isImportSpecifier(local) ||
+    local.isTypeOnly ||
+    local.parent.parent.isTypeOnly ||
+    (local.propertyName ?? local.name).text !== name
+  )
+    return false;
+  const statement = local.parent.parent.parent;
+  if (
+    !ts.isStringLiteral(statement.moduleSpecifier) ||
+    statement.moduleSpecifier.text !== 'react'
+  )
+    return false;
+  const runtime = checker.getAliasedSymbol(symbol);
+  const implementation = runtime.valueDeclaration;
+  if (
+    !implementation ||
+    !reactDeclarations.test(
+      implementation.getSourceFile().fileName.replaceAll('\\', '/'),
+    )
+  )
+    return false;
+  return true;
+};
+
+type ScopedCallback = {
   id: string;
   name: string;
   body: ts.ArrowFunction | ts.FunctionExpression;
@@ -17,7 +55,7 @@ export const createReactMemoCallbacks = (
   { checker }: SourceContext,
   index: SourceIndex,
 ) => {
-  const known = new WeakMap<ts.VariableDeclaration, MemoCallback | null>();
+  const known = new WeakMap<ts.VariableDeclaration, ScopedCallback | null>();
   const fromDeclaration = (declaration: ts.VariableDeclaration) => {
     if (known.has(declaration)) return known.get(declaration) ?? undefined;
     const read = () => {
@@ -38,33 +76,7 @@ export const createReactMemoCallbacks = (
       if (!body || !(ts.isArrowFunction(body) || ts.isFunctionExpression(body)))
         return undefined;
       if (index.getFunction(body)) return undefined;
-      const symbol = checker.getSymbolAtLocation(initializer.expression);
-      const local = symbol?.declarations?.at(0);
-      if (
-        !symbol ||
-        !(symbol.flags & ts.SymbolFlags.Alias) ||
-        symbol.declarations?.length !== 1 ||
-        !local ||
-        !ts.isImportSpecifier(local) ||
-        local.isTypeOnly ||
-        local.parent.parent.isTypeOnly ||
-        (local.propertyName ?? local.name).text !== 'useCallback'
-      )
-        return undefined;
-      const statement = local.parent.parent.parent;
-      if (
-        !ts.isStringLiteral(statement.moduleSpecifier) ||
-        statement.moduleSpecifier.text !== 'react'
-      )
-        return undefined;
-      const runtime = checker.getAliasedSymbol(symbol);
-      const implementation = runtime.valueDeclaration;
-      if (
-        !implementation ||
-        !reactDeclarations.test(
-          implementation.getSourceFile().fileName.replaceAll('\\', '/'),
-        )
-      )
+      if (!isDirectReactHook(checker, initializer.expression, 'useCallback'))
         return undefined;
 
       const owner = index.enclosingFunction(declaration);
@@ -109,4 +121,4 @@ export const createReactMemoCallbacks = (
   return { target, owner };
 };
 
-export type { MemoCallback };
+export type { ScopedCallback };
