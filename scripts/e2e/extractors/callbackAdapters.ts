@@ -447,6 +447,11 @@ export const createCallbackAdapters = (
     alias,
     actionTarget,
     callKind,
+    isDirectFormHandleSubmit: (value: ts.Expression) =>
+      ts.isIdentifier(value) &&
+      !isNil(bindingInfo(value)) &&
+      !isReassigned(value) &&
+      callKind(value) === 'rhf',
     bindReceiver,
     propName,
     isReassigned,

@@ -2,6 +2,7 @@ import { isNil } from 'ramda';
 import ts from 'typescript';
 
 import { createCallbackAdapters } from './callbackAdapters';
+import { readTerminalFormSubmit } from './callbackFormSubmit';
 import { finalizeCallbackResults } from './callbackResults';
 import {
   branch,
@@ -199,6 +200,12 @@ export const resolveSurfaceCallbacks = ({
       issue(trace, value, 'SURFACE_CALLBACK_NAVIGATION_UNKNOWN');
     };
     const active = new Set<ts.Node>();
+    const formSubmit = readTerminalFormSubmit(
+      context.checker,
+      candidate,
+      adapters,
+    );
+    let validation: Draft['branches'] | undefined;
     const interpret = (trace: Trace, handler: Handler, occurrence: ts.Node) => {
       const { expression, frame, from } = handler;
       if (active.size >= MAX_DEPTH || trace.visits >= MAX_VISITS) {
@@ -307,6 +314,27 @@ export const resolveSurfaceCallbacks = ({
       owner: SurfaceEndpoint,
     ) => {
       syntax(trace, call);
+      if (
+        !isNil(formSubmit) &&
+        active.size === 1 &&
+        active.has(formSubmit.handler)
+      ) {
+        if (formSubmit.eventMethods.has(call)) return;
+        if (formSubmit.invocation === call) {
+          const valid = cloneTrace(trace);
+          interpret(
+            valid,
+            { expression: formSubmit.valid, frame, from: owner },
+            call,
+          );
+          // invalidコールバックがない場合も、RHF自身の検証失敗経路がある。
+          validation = [
+            branch('valid', valid),
+            branch('invalid', cloneTrace(trace)),
+          ];
+          return;
+        }
+      }
       const callee = unwrapExpression(call.expression);
       if (
         (ts.isElementAccessExpression(callee) ||
@@ -527,7 +555,7 @@ export const resolveSurfaceCallbacks = ({
       };
     }
     interpret(initial, value, expression);
-    return { candidate, branches: [branch('handler', initial)] };
+    return { candidate, branches: validation ?? [branch('handler', initial)] };
   };
 
   return finalizeCallbackResults(index, candidates.map(analyze));
