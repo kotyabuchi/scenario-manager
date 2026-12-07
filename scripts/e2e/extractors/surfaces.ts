@@ -3,6 +3,7 @@ import ts from 'typescript';
 
 import { unwrapExpression } from './dependencyProvenance';
 import { createSurfaceAdapters, functionReturns } from './surfaceAdapters';
+import { createArrayMapReader } from './surfaceArrayMap';
 import { createConditionalArkAliasReader } from './surfaceConditionalArk';
 import { jsxAttributeName, logicalRenderOperators } from './surfaceLocator';
 import {
@@ -62,6 +63,12 @@ export const extractSurfaces = ({
     index,
   );
   const candidates = new Map<string, Candidate>();
+  const arrayMap = createArrayMapReader(context);
+  const readArrayItem = (frame: Frame, node: ts.Expression) => {
+    if (!frame.arrayItem || !ts.isIdentifier(node)) return undefined;
+    const symbol = context.checker.getSymbolAtLocation(node);
+    return isNil(symbol) ? undefined : frame.arrayItem.get(symbol);
+  };
   const component = (opening: Opening) => {
     if (ts.isJsxNamespacedName(opening.tagName)) return undefined;
     const target = index.resolveFunction(opening.tagName);
@@ -73,10 +80,32 @@ export const extractSurfaces = ({
     adapters.tag(opening)?.id ??
     component(opening)?.id ??
     `unknown:${opening.tagName.getText()}`;
-  const { tagLocator, registerSite, diagnose, finish } = createSurfaceSites(
-    index,
-    tagId,
-  );
+  const {
+    tagLocator,
+    registerSite: recordSite,
+    diagnose,
+    finish,
+  } = createSurfaceSites(index, tagId);
+  const registerSite: typeof recordSite = (
+    scope,
+    node,
+    tag,
+    details,
+    position,
+    keys = [],
+  ) => {
+    const enclosingMaps =
+      scope.frame.arraySites?.filter(
+        ({ root }) =>
+          node.getSourceFile() === root.getSourceFile() &&
+          node.pos >= root.pos &&
+          node.end <= root.end,
+      ) ?? [];
+    return recordSite(scope, node, tag, details, position, [
+      ...enclosingMaps.map(({ location }) => location),
+      ...keys,
+    ]);
+  };
 
   const append = (
     visit: Visit,
@@ -128,7 +157,8 @@ export const extractSurfaces = ({
     let expression: ts.Expression | undefined = input;
     let origin = frame;
     while (!isNil(expression)) {
-      const node = unwrapExpression(expression);
+      const input = unwrapExpression(expression);
+      const node = readArrayItem(origin, input) ?? input;
       if (seen.has(node)) return undefined;
       seen.add(node);
       if (node.kind === ts.SyntaxKind.TrueKeyword) return true;
@@ -146,12 +176,39 @@ export const extractSurfaces = ({
     return undefined;
   };
 
+  const readLocalCondition: SurfaceExtraction['readLocalCondition'] = (
+    frame,
+    expression,
+  ) => {
+    const known = props.readLocalCondition(frame, expression);
+    if (!isNil(known) || !frame.arrayItem || !ts.isBinaryExpression(expression))
+      return known;
+    const { left, operatorToken, right } = expression;
+    const item = readArrayItem(frame, left);
+    if (
+      isNil(item) ||
+      !(ts.isStringLiteralLike(right) || ts.isNumericLiteral(right)) ||
+      !(
+        operatorToken.kind === ts.SyntaxKind.EqualsEqualsEqualsToken ||
+        operatorToken.kind === ts.SyntaxKind.ExclamationEqualsEqualsToken
+      )
+    )
+      return undefined;
+    const matches = renderLiteral(item, frame) === renderLiteral(right, frame);
+    return {
+      value:
+        matches ===
+        (operatorToken.kind === ts.SyntaxKind.EqualsEqualsEqualsToken),
+      source: expression,
+    };
+  };
+
   const renderCondition = (
     input: ts.Expression,
     frame: Frame,
   ): boolean | undefined => {
     const condition = unwrapExpression(input);
-    const local = props.readLocalCondition(frame, condition);
+    const local = readLocalCondition(frame, condition);
     if (!isNil(local)) return local.value;
     if (ts.isBinaryExpression(condition)) {
       const operator = condition.operatorToken.kind;
@@ -247,7 +304,7 @@ export const extractSurfaces = ({
       return;
     }
     const seen = new Set([...active, node]);
-    if (emptyRender(node)) return;
+    if (emptyRender(node) || !isNil(readArrayItem(state.frame, node))) return;
     if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
       inspectElement(node, state, seen);
       return;
@@ -288,6 +345,48 @@ export const extractSurfaces = ({
       const child = adapters.portalChild(node);
       if (!isNil(child)) {
         inspect(child, state, seen);
+        return;
+      }
+    }
+    if (ts.isCallExpression(node)) {
+      const length = arrayMap.passiveFromLength(node);
+      if (!isNil(length)) {
+        const count = renderLiteral(length, state.frame);
+        if (
+          typeof count === 'number' &&
+          Number.isSafeInteger(count) &&
+          count >= 0
+        )
+          return;
+      }
+      const map = arrayMap.read(node);
+      if (!isNil(map)) {
+        for (const { key, bindings } of map.items) {
+          const site = registerSite(
+            state,
+            node,
+            `array:map:${map.receiver}`,
+            { kind: 'mount' },
+            node,
+            [`key=${key}`],
+          );
+          const child = mount(state, site, 'render');
+          child.frame.arraySites = [
+            ...(child.frame.arraySites ?? []),
+            {
+              location: `array:${JSON.stringify([
+                map.receiver,
+                ...site.locator.slice(0, -1),
+              ])}`,
+              root: map.body,
+            },
+          ];
+          child.frame.arrayItem = new Map([
+            ...(child.frame.arrayItem ?? []),
+            ...bindings,
+          ]);
+          inspect(map.body, child, seen);
+        }
         return;
       }
     }
@@ -672,6 +771,6 @@ export const extractSurfaces = ({
     ),
     diagnostics,
     readProp: props.readProp,
-    readLocalCondition: props.readLocalCondition,
+    readLocalCondition,
   };
 };

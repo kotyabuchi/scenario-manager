@@ -15,7 +15,12 @@ import type {
 } from '../surfaceSchema';
 
 /** Frameはmountごとに別instanceとし、供給側の式と一緒に運ぶ。 */
-type Frame = { ownerId: string; mountSiteIds: readonly string[] };
+type Frame = {
+  ownerId: string;
+  mountSiteIds: readonly string[];
+  arrayItem?: ReadonlyMap<ts.Symbol, ts.Expression>;
+  arraySites?: readonly { location: string; root: ts.Node }[];
+};
 type EntryRoot = { entry: SurfaceEntry; node: FunctionNode };
 type BoundValue =
   | {
