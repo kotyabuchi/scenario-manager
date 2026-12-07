@@ -222,6 +222,16 @@
           "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「キャンセル」がメニュー内に表示される\"],0]",
           "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「セッションを取り消す」がメニュー内に表示される\"],0]",
           "reason": "募集中の所有セッションで操作メニューを開き、セッションを取り消す項目が表示されることを刷新後の表記で同じPC・モバイルの直列手順から確認する。"
+        },
+        {
+          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締めるとPREPARATIONフェーズに遷移する\"],0]",
+          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締め切るとPREPARATIONフェーズに遷移する\"],0]",
+          "reason": "募集を終える確認操作、成功通知、準備中への更新を同じPC・モバイルの直列手順で維持する。タイトルは刷新版の募集終了ボタン表記に合わせる。"
+        },
+        {
+          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締めるとPREPARATIONフェーズに遷移する\"],0]",
+          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締め切るとPREPARATIONフェーズに遷移する\"],0]",
+          "reason": "募集を終える確認操作、成功通知、準備中への更新を同じPC・モバイルの直列手順で維持する。タイトルは刷新版の募集終了ボタン表記に合わせる。"
         }
       ]
     }

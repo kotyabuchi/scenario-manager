@@ -60,7 +60,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
-          "titlePath": ["シナリオ詳細", "シナリオの基本情報が表示される"],
+          "titlePath": [
+            "シナリオ詳細",
+            "シナリオの基本情報が表示される"
+          ],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -86,7 +89,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
-          "titlePath": ["シナリオ詳細", "プレイ動画セクションが表示される"],
+          "titlePath": [
+            "シナリオ詳細",
+            "プレイ動画セクションが表示される"
+          ],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -112,7 +118,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
-          "titlePath": ["シナリオ詳細", "プレイ時間が表示される"],
+          "titlePath": [
+            "シナリオ詳細",
+            "プレイ時間が表示される"
+          ],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -138,7 +147,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
-          "titlePath": ["シナリオ詳細", "レビューセクションが表示される"],
+          "titlePath": [
+            "シナリオ詳細",
+            "レビューセクションが表示される"
+          ],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -203,7 +215,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
-          "titlePath": ["シナリオ詳細", "関連セッションセクションが表示される"],
+          "titlePath": [
+            "シナリオ詳細",
+            "関連セッションセクションが表示される"
+          ],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -318,7 +333,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/filter.spec.ts",
-          "titlePath": ["シナリオの検索条件", "検索入力と確定ボタンを表示する"],
+          "titlePath": [
+            "シナリオの検索条件",
+            "検索入力と確定ボタンを表示する"
+          ],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -375,7 +393,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/filter.spec.ts",
-          "titlePath": ["シナリオの検索条件", "詳細フィルターを開閉できる"],
+          "titlePath": [
+            "シナリオの検索条件",
+            "詳細フィルターを開閉できる"
+          ],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -707,7 +728,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
-          "titlePath": ["URLパラメータの復元", "ソートパラメータが復元される"],
+          "titlePath": [
+            "URLパラメータの復元",
+            "ソートパラメータが復元される"
+          ],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -767,7 +791,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
-          "titlePath": ["シナリオ検索", "シナリオカードが表示される"],
+          "titlePath": [
+            "シナリオ検索",
+            "シナリオカードが表示される"
+          ],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -823,7 +850,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
-          "titlePath": ["シナリオ検索", "シナリオ一覧ページが表示される"],
+          "titlePath": [
+            "シナリオ検索",
+            "シナリオ一覧ページが表示される"
+          ],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -849,7 +879,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
-          "titlePath": ["シナリオ検索", "シナリオ名で検索できる"],
+          "titlePath": [
+            "シナリオ検索",
+            "シナリオ名で検索できる"
+          ],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -875,7 +908,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
-          "titlePath": ["シナリオ検索", "ソートを変更するとURLに反映される"],
+          "titlePath": [
+            "シナリオ検索",
+            "ソートを変更するとURLに反映される"
+          ],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -930,7 +966,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
-          "titlePath": ["シナリオ検索", "検索結果の件数が表示される"],
+          "titlePath": [
+            "シナリオ検索",
+            "検索結果の件数が表示される"
+          ],
           "project": "chromium",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -1070,7 +1109,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
-          "titlePath": ["フィードバック詳細", "アクセシビリティ違反がない"],
+          "titlePath": [
+            "フィードバック詳細",
+            "アクセシビリティ違反がない"
+          ],
           "project": "chromium-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -1125,7 +1167,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
-          "titlePath": ["フィードバック詳細", "タイトルが表示される"],
+          "titlePath": [
+            "フィードバック詳細",
+            "タイトルが表示される"
+          ],
           "project": "chromium-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -1151,7 +1196,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
-          "titlePath": ["フィードバック詳細", "戻るボタンが表示される"],
+          "titlePath": [
+            "フィードバック詳細",
+            "戻るボタンが表示される"
+          ],
           "project": "chromium-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -1177,7 +1225,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
-          "titlePath": ["フィードバック詳細", "戻るボタンで一覧に戻れる"],
+          "titlePath": [
+            "フィードバック詳細",
+            "戻るボタンで一覧に戻れる"
+          ],
           "project": "chromium-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -1203,7 +1254,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
-          "titlePath": ["フィードバック詳細", "投票ボタンが表示される"],
+          "titlePath": [
+            "フィードバック詳細",
+            "投票ボタンが表示される"
+          ],
           "project": "chromium-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -1500,7 +1554,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/profile.spec.ts",
-          "titlePath": ["プロフィール設定", "公開プロフィールに遷移できる"],
+          "titlePath": [
+            "プロフィール設定",
+            "公開プロフィールに遷移できる"
+          ],
           "project": "chromium-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -2050,17 +2107,92 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「申請管理」「スケジュールを提出」が利用可能\"],0]",
       "fingerprint": "173792858ebf3cccd128f3c8bb775b80c2e7e38adc755582c7b9997a220afc21",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "作成者が自分の募集中セッションを開いた際の申請管理リンクとスケジュール提出メニューの表示を、認証済みPC・モバイルで照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-lifecycle.spec.ts",
+          "titlePath": [
+            "セッションライフサイクル",
+            "RECRUITING フェーズ",
+            "「申請管理」「スケジュールを提出」が利用可能"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「申請管理」「スケジュールを提出」が利用可能\"],0]",
+          "profile": "app",
+          "fingerprint": "173792858ebf3cccd128f3c8bb775b80c2e7e38adc755582c7b9997a220afc21",
+          "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-recruit-owner-controls",
+        "variant": "recruiting-links",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"フェーズステッパーに「募集中」が表示される\"],0]",
       "fingerprint": "0e34b3d9f00186a2425fdfc971b02cd3d3581af5e865cc6d1cd5c3886d3ecfac",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "作成者自身のセッションで募集中が現在の段階として表示されることを、同じPC・モバイルの直列手順で照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-lifecycle.spec.ts",
+          "titlePath": [
+            "セッションライフサイクル",
+            "RECRUITING フェーズ",
+            "フェーズステッパーに「募集中」が表示される"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"フェーズステッパーに「募集中」が表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "0e34b3d9f00186a2425fdfc971b02cd3d3581af5e865cc6d1cd5c3886d3ecfac",
+          "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-current-phase",
+        "variant": "recruiting",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"キャンセル操作\",\"セッションをキャンセルできる\"],0]",
       "fingerprint": "53e847b6c3f196c3d10125d24007aff5e384b8cee3a42dec0e721bb8546bd58e",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "同じ作成者が操作メニューから取消を選び、確認の言葉を入力して確定した後にキャンセル案内を表示する一連の検査をPC・モバイルで維持する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-lifecycle.spec.ts",
+          "titlePath": [
+            "セッションライフサイクル",
+            "キャンセル操作",
+            "セッションをキャンセルできる"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"キャンセル操作\",\"セッションをキャンセルできる\"],0]",
+          "profile": "app",
+          "fingerprint": "53e847b6c3f196c3d10125d24007aff5e384b8cee3a42dec0e721bb8546bd58e",
+          "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-current-phase",
+        "variant": "cancelled",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"スケジュール提出\",\"スケジュールを追加して保存できる\"],0]",
@@ -2070,12 +2202,63 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締めるとPREPARATIONフェーズに遷移する\"],0]",
       "fingerprint": "a109bdb43a0f2acceb86090246cbcb14f5efd1d9c67c934c38e64ea669e9cfcd",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "募集を終える確認操作、成功通知、準備中への更新を同じPC・モバイルの直列手順で維持する。タイトルは刷新版の募集終了ボタン表記に合わせる。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-lifecycle.spec.ts",
+          "titlePath": [
+            "セッションライフサイクル",
+            "募集締切（RECRUITING → PREPARATION）",
+            "募集を締めるとPREPARATIONフェーズに遷移する"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締めるとPREPARATIONフェーズに遷移する\"],0]",
+          "profile": "app",
+          "fingerprint": "a109bdb43a0f2acceb86090246cbcb14f5efd1d9c67c934c38e64ea669e9cfcd",
+          "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-current-phase",
+        "variant": "preparation",
+        "binding": "main",
+        "targetKey": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締め切るとPREPARATIONフェーズに遷移する\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"おすすめ候補を選択して日程を確定できる\"],0]",
       "fingerprint": "3f548e1d9ec53b06457a97841c3999d12ed4ff35ed4819849c0270c5b11da98f",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "募集終了後に既存の提出日時をおすすめ候補から選び、確定できた表示までを同じ作成者・直列手順で照合する。モバイルでは表示されたおすすめドロワーを開く。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-lifecycle.spec.ts",
+          "titlePath": [
+            "セッションライフサイクル",
+            "日程確定（PREPARATION フェーズ）",
+            "おすすめ候補を選択して日程を確定できる"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"おすすめ候補を選択して日程を確定できる\"],0]",
+          "profile": "app",
+          "fingerprint": "3f548e1d9ec53b06457a97841c3999d12ed4ff35ed4819849c0270c5b11da98f",
+          "serialGroup": "serial:273239cfb812dab85af2d1c7008a9cc5efb4251b610818104e4ca51e2fffa529"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-confirm-recommendation",
+        "variant": "recommendation",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"日程確定ページにアクセスできる\"],0]",
@@ -2191,7 +2374,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
-          "titlePath": ["申請管理ページ", "a11y違反がない"],
+          "titlePath": [
+            "申請管理ページ",
+            "a11y違反がない"
+          ],
           "project": "chromium-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -2252,7 +2438,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
-          "titlePath": ["申請管理ページ", "フィルター切り替えが動作する"],
+          "titlePath": [
+            "申請管理ページ",
+            "フィルター切り替えが動作する"
+          ],
           "project": "chromium-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -2279,7 +2468,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
-          "titlePath": ["申請管理ページ", "ページタイトルが表示される"],
+          "titlePath": [
+            "申請管理ページ",
+            "ページタイトルが表示される"
+          ],
           "project": "chromium-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -2487,7 +2679,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
-          "titlePath": ["シナリオ詳細", "シナリオの基本情報が表示される"],
+          "titlePath": [
+            "シナリオ詳細",
+            "シナリオの基本情報が表示される"
+          ],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -2513,7 +2708,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
-          "titlePath": ["シナリオ詳細", "プレイ動画セクションが表示される"],
+          "titlePath": [
+            "シナリオ詳細",
+            "プレイ動画セクションが表示される"
+          ],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -2539,7 +2737,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
-          "titlePath": ["シナリオ詳細", "プレイ時間が表示される"],
+          "titlePath": [
+            "シナリオ詳細",
+            "プレイ時間が表示される"
+          ],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -2565,7 +2766,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
-          "titlePath": ["シナリオ詳細", "レビューセクションが表示される"],
+          "titlePath": [
+            "シナリオ詳細",
+            "レビューセクションが表示される"
+          ],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -2630,7 +2834,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
-          "titlePath": ["シナリオ詳細", "関連セッションセクションが表示される"],
+          "titlePath": [
+            "シナリオ詳細",
+            "関連セッションセクションが表示される"
+          ],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -2745,7 +2952,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/filter.spec.ts",
-          "titlePath": ["シナリオの検索条件", "検索入力と確定ボタンを表示する"],
+          "titlePath": [
+            "シナリオの検索条件",
+            "検索入力と確定ボタンを表示する"
+          ],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -2802,7 +3012,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/filter.spec.ts",
-          "titlePath": ["シナリオの検索条件", "詳細フィルターを開閉できる"],
+          "titlePath": [
+            "シナリオの検索条件",
+            "詳細フィルターを開閉できる"
+          ],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -2924,7 +3137,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
-          "titlePath": ["URLパラメータの復元", "ソートパラメータが復元される"],
+          "titlePath": [
+            "URLパラメータの復元",
+            "ソートパラメータが復元される"
+          ],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -2984,7 +3200,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
-          "titlePath": ["シナリオ検索", "シナリオカードが表示される"],
+          "titlePath": [
+            "シナリオ検索",
+            "シナリオカードが表示される"
+          ],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -3040,7 +3259,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
-          "titlePath": ["シナリオ検索", "シナリオ一覧ページが表示される"],
+          "titlePath": [
+            "シナリオ検索",
+            "シナリオ一覧ページが表示される"
+          ],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -3066,7 +3288,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
-          "titlePath": ["シナリオ検索", "シナリオ名で検索できる"],
+          "titlePath": [
+            "シナリオ検索",
+            "シナリオ名で検索できる"
+          ],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -3092,7 +3317,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
-          "titlePath": ["シナリオ検索", "ソートを変更するとURLに反映される"],
+          "titlePath": [
+            "シナリオ検索",
+            "ソートを変更するとURLに反映される"
+          ],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -3147,7 +3375,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
-          "titlePath": ["シナリオ検索", "検索結果の件数が表示される"],
+          "titlePath": [
+            "シナリオ検索",
+            "検索結果の件数が表示される"
+          ],
           "project": "mobile-chrome",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -3287,7 +3518,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
-          "titlePath": ["フィードバック詳細", "アクセシビリティ違反がない"],
+          "titlePath": [
+            "フィードバック詳細",
+            "アクセシビリティ違反がない"
+          ],
           "project": "mobile-chrome-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -3342,7 +3576,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
-          "titlePath": ["フィードバック詳細", "タイトルが表示される"],
+          "titlePath": [
+            "フィードバック詳細",
+            "タイトルが表示される"
+          ],
           "project": "mobile-chrome-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -3368,7 +3605,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
-          "titlePath": ["フィードバック詳細", "戻るボタンが表示される"],
+          "titlePath": [
+            "フィードバック詳細",
+            "戻るボタンが表示される"
+          ],
           "project": "mobile-chrome-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -3394,7 +3634,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
-          "titlePath": ["フィードバック詳細", "戻るボタンで一覧に戻れる"],
+          "titlePath": [
+            "フィードバック詳細",
+            "戻るボタンで一覧に戻れる"
+          ],
           "project": "mobile-chrome-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -3420,7 +3663,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
-          "titlePath": ["フィードバック詳細", "投票ボタンが表示される"],
+          "titlePath": [
+            "フィードバック詳細",
+            "投票ボタンが表示される"
+          ],
           "project": "mobile-chrome-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -3717,7 +3963,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/profile.spec.ts",
-          "titlePath": ["プロフィール設定", "公開プロフィールに遷移できる"],
+          "titlePath": [
+            "プロフィール設定",
+            "公開プロフィールに遷移できる"
+          ],
           "project": "mobile-chrome-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -4267,17 +4516,92 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「申請管理」「スケジュールを提出」が利用可能\"],0]",
       "fingerprint": "173792858ebf3cccd128f3c8bb775b80c2e7e38adc755582c7b9997a220afc21",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "作成者が自分の募集中セッションを開いた際の申請管理リンクとスケジュール提出メニューの表示を、認証済みPC・モバイルで照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-lifecycle.spec.ts",
+          "titlePath": [
+            "セッションライフサイクル",
+            "RECRUITING フェーズ",
+            "「申請管理」「スケジュールを提出」が利用可能"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"「申請管理」「スケジュールを提出」が利用可能\"],0]",
+          "profile": "app",
+          "fingerprint": "173792858ebf3cccd128f3c8bb775b80c2e7e38adc755582c7b9997a220afc21",
+          "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-recruit-owner-controls",
+        "variant": "recruiting-links",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"フェーズステッパーに「募集中」が表示される\"],0]",
       "fingerprint": "0e34b3d9f00186a2425fdfc971b02cd3d3581af5e865cc6d1cd5c3886d3ecfac",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "作成者自身のセッションで募集中が現在の段階として表示されることを、同じPC・モバイルの直列手順で照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-lifecycle.spec.ts",
+          "titlePath": [
+            "セッションライフサイクル",
+            "RECRUITING フェーズ",
+            "フェーズステッパーに「募集中」が表示される"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"RECRUITING フェーズ\",\"フェーズステッパーに「募集中」が表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "0e34b3d9f00186a2425fdfc971b02cd3d3581af5e865cc6d1cd5c3886d3ecfac",
+          "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-current-phase",
+        "variant": "recruiting",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"キャンセル操作\",\"セッションをキャンセルできる\"],0]",
       "fingerprint": "53e847b6c3f196c3d10125d24007aff5e384b8cee3a42dec0e721bb8546bd58e",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "同じ作成者が操作メニューから取消を選び、確認の言葉を入力して確定した後にキャンセル案内を表示する一連の検査をPC・モバイルで維持する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-lifecycle.spec.ts",
+          "titlePath": [
+            "セッションライフサイクル",
+            "キャンセル操作",
+            "セッションをキャンセルできる"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"キャンセル操作\",\"セッションをキャンセルできる\"],0]",
+          "profile": "app",
+          "fingerprint": "53e847b6c3f196c3d10125d24007aff5e384b8cee3a42dec0e721bb8546bd58e",
+          "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-current-phase",
+        "variant": "cancelled",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"スケジュール提出\",\"スケジュールを追加して保存できる\"],0]",
@@ -4287,12 +4611,63 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締めるとPREPARATIONフェーズに遷移する\"],0]",
       "fingerprint": "a109bdb43a0f2acceb86090246cbcb14f5efd1d9c67c934c38e64ea669e9cfcd",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "募集を終える確認操作、成功通知、準備中への更新を同じPC・モバイルの直列手順で維持する。タイトルは刷新版の募集終了ボタン表記に合わせる。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-lifecycle.spec.ts",
+          "titlePath": [
+            "セッションライフサイクル",
+            "募集締切（RECRUITING → PREPARATION）",
+            "募集を締めるとPREPARATIONフェーズに遷移する"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締めるとPREPARATIONフェーズに遷移する\"],0]",
+          "profile": "app",
+          "fingerprint": "a109bdb43a0f2acceb86090246cbcb14f5efd1d9c67c934c38e64ea669e9cfcd",
+          "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-current-phase",
+        "variant": "preparation",
+        "binding": "main",
+        "targetKey": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"募集締切（RECRUITING → PREPARATION）\",\"募集を締め切るとPREPARATIONフェーズに遷移する\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"おすすめ候補を選択して日程を確定できる\"],0]",
       "fingerprint": "3f548e1d9ec53b06457a97841c3999d12ed4ff35ed4819849c0270c5b11da98f",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "募集終了後に既存の提出日時をおすすめ候補から選び、確定できた表示までを同じ作成者・直列手順で照合する。モバイルでは表示されたおすすめドロワーを開く。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-lifecycle.spec.ts",
+          "titlePath": [
+            "セッションライフサイクル",
+            "日程確定（PREPARATION フェーズ）",
+            "おすすめ候補を選択して日程を確定できる"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"おすすめ候補を選択して日程を確定できる\"],0]",
+          "profile": "app",
+          "fingerprint": "3f548e1d9ec53b06457a97841c3999d12ed4ff35ed4819849c0270c5b11da98f",
+          "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1"
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-confirm-recommendation",
+        "variant": "recommendation",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-lifecycle.spec.ts\",[\"セッションライフサイクル\",\"日程確定（PREPARATION フェーズ）\",\"日程確定ページにアクセスできる\"],0]",
@@ -4408,7 +4783,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
-          "titlePath": ["申請管理ページ", "a11y違反がない"],
+          "titlePath": [
+            "申請管理ページ",
+            "a11y違反がない"
+          ],
           "project": "mobile-chrome-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -4469,7 +4847,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
-          "titlePath": ["申請管理ページ", "フィルター切り替えが動作する"],
+          "titlePath": [
+            "申請管理ページ",
+            "フィルター切り替えが動作する"
+          ],
           "project": "mobile-chrome-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",
@@ -4496,7 +4877,10 @@
         "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
-          "titlePath": ["申請管理ページ", "ページタイトルが表示される"],
+          "titlePath": [
+            "申請管理ページ",
+            "ページタイトルが表示される"
+          ],
           "project": "mobile-chrome-auth",
           "repeatEachIndex": 0,
           "expectedStatus": "passed",

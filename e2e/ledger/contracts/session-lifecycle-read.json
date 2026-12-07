@@ -45,7 +45,7 @@
       {
         "aspect": "render",
         "layers": ["browser"],
-        "expectation": "作成者自身の募集中セッションで「セッションの操作」メニューを開くと「セッションを取り消す」項目が表示される。",
+        "expectation": "作成者が所有する募集中セッションで操作メニューを開くと、セッションを取り消す項目とスケジュールを提出する項目が表示される。",
         "basis": ["e2e/auth/session-lifecycle.spec.ts"],
         "executions": [
           {
@@ -65,6 +65,30 @@
             "project": "mobile-chrome-auth",
             "runtime": "next-production",
             "variant": "visible",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "recruiting-links",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "recruiting-links",
             "actorBindings": [
               {
                 "role": "operator",
@@ -128,6 +152,132 @@
             "project": "mobile-chrome-auth",
             "runtime": "next-production",
             "variant": "calendar",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/sessions/[id]/_components/SessionPhaseStepper.tsx#SessionPhaseStepper",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "作成者が所有するセッションの進行状況で、募集時に募集中、募集を締め切った後に準備中が現在の段階として表示され、確認の言葉を入力して取り消した後にキャンセルの案内が表示される。",
+        "basis": ["e2e/auth/session-lifecycle.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "recruiting",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "recruiting",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "preparation",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "preparation",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "cancelled",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "cancelled",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantsSection.tsx#ParticipantsSection",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "作成者が所有する募集中セッションの参加者欄に申請管理へのリンクが表示される。",
+        "basis": ["e2e/auth/session-lifecycle.spec.ts"],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "recruiting-links",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "recruiting-links",
             "actorBindings": [
               {
                 "role": "operator",

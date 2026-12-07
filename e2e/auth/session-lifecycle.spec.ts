@@ -56,11 +56,21 @@ test.describe('セッションライフサイクル', () => {
       await sessionDetailPage.goto(sessionId);
     });
 
-    test('フェーズステッパーに「募集中」が表示される', async () => {
-      await expect(
-        sessionDetailPage.phaseSection.locator('[aria-current="step"]'),
-      ).toHaveText('1募集中');
-    });
+    test(
+      'フェーズステッパーに「募集中」が表示される',
+      {
+        tag: [
+          '@case:legacy-session-current-phase',
+          '@variant:recruiting',
+          '@binding:main',
+        ],
+      },
+      async () => {
+        await expect(
+          sessionDetailPage.phaseSection.locator('[aria-current="step"]'),
+        ).toHaveText('1募集中');
+      },
+    );
 
     test(
       '「募集を締め切る」ボタンが表示される',
@@ -78,14 +88,26 @@ test.describe('セッションライフサイクル', () => {
       },
     );
 
-    test('「申請管理」「スケジュールを提出」が利用可能', async ({ page }) => {
-      await expect(page.getByRole('link', { name: '申請管理' })).toBeVisible();
-      await sessionDetailPage.clickMoreActionsMenu();
-      await expect(
-        page.getByRole('menuitem', { name: 'スケジュールを提出' }),
-      ).toBeVisible();
-      await page.keyboard.press('Escape');
-    });
+    test(
+      '「申請管理」「スケジュールを提出」が利用可能',
+      {
+        tag: [
+          '@case:legacy-session-recruit-owner-controls',
+          '@variant:recruiting-links',
+          '@binding:main',
+        ],
+      },
+      async ({ page }) => {
+        await expect(
+          page.getByRole('link', { name: '申請管理' }),
+        ).toBeVisible();
+        await sessionDetailPage.clickMoreActionsMenu();
+        await expect(
+          page.getByRole('menuitem', { name: 'スケジュールを提出' }),
+        ).toBeVisible();
+        await page.keyboard.press('Escape');
+      },
+    );
 
     test(
       '「セッションを取り消す」がメニュー内に表示される',
@@ -122,24 +144,34 @@ test.describe('セッションライフサイクル', () => {
   });
 
   test.describe('募集締切（RECRUITING → PREPARATION）', () => {
-    test('募集を締め切るとPREPARATIONフェーズに遷移する', async ({ page }) => {
-      sessionDetailPage = new SessionDetailPage(page);
-      await sessionDetailPage.goto(sessionId);
+    test(
+      '募集を締め切るとPREPARATIONフェーズに遷移する',
+      {
+        tag: [
+          '@case:legacy-session-current-phase',
+          '@variant:preparation',
+          '@binding:main',
+        ],
+      },
+      async ({ page }) => {
+        sessionDetailPage = new SessionDetailPage(page);
+        await sessionDetailPage.goto(sessionId);
 
-      await page.getByRole('button', { name: '募集を締め切る' }).click();
-      await page
-        .getByRole('alertdialog', { name: '募集を締め切りますか？' })
-        .getByRole('button', { name: '締め切る', exact: true })
-        .click();
-      // 成功メッセージを待つ
-      await expect(
-        page.getByText('募集を締め切りました。準備フェーズに移行しました'),
-      ).toBeVisible();
-      // フェーズが更新されたことを確認
-      await expect(
-        sessionDetailPage.phaseSection.locator('[aria-current="step"]'),
-      ).toHaveText('2準備中');
-    });
+        await page.getByRole('button', { name: '募集を締め切る' }).click();
+        await page
+          .getByRole('alertdialog', { name: '募集を締め切りますか？' })
+          .getByRole('button', { name: '締め切る', exact: true })
+          .click();
+        // 成功メッセージを待つ
+        await expect(
+          page.getByText('募集を締め切りました。準備フェーズに移行しました'),
+        ).toBeVisible();
+        // フェーズが更新されたことを確認
+        await expect(
+          sessionDetailPage.phaseSection.locator('[aria-current="step"]'),
+        ).toHaveText('2準備中');
+      },
+    );
   });
 
   test.describe('日程確定（PREPARATION フェーズ）', () => {
@@ -180,65 +212,88 @@ test.describe('セッションライフサイクル', () => {
       },
     );
 
-    test('おすすめ候補を選択して日程を確定できる', async ({ page }) => {
-      scheduleConfirmPage = new ScheduleConfirmPage(page);
-      await scheduleConfirmPage.goto(sessionId);
+    test(
+      'おすすめ候補を選択して日程を確定できる',
+      {
+        tag: [
+          '@case:legacy-session-confirm-recommendation',
+          '@variant:recommendation',
+          '@binding:main',
+        ],
+      },
+      async ({ page }) => {
+        scheduleConfirmPage = new ScheduleConfirmPage(page);
+        await scheduleConfirmPage.goto(sessionId);
 
-      await expect(scheduleConfirmPage.confirmButton).toBeVisible();
-      const recommendationToggle = page.getByRole('button', {
-        name: /^おすすめ \(\d+\)$/,
-      });
-      const hasDrawer = await recommendationToggle.isVisible();
+        await expect(scheduleConfirmPage.confirmButton).toBeVisible();
+        const recommendationToggle = page.getByRole('button', {
+          name: /^おすすめ \(\d+\)$/,
+        });
+        const hasDrawer = await recommendationToggle.isVisible();
 
-      if (hasDrawer) {
-        await recommendationToggle.click();
-      }
+        if (hasDrawer) {
+          await recommendationToggle.click();
+        }
 
-      // 必須参加者はGMだけで、提出した時間からおすすめ候補が生成される
-      const firstRecommendation = page
-        .getByRole('button')
-        .filter({ hasText: /必須参加者 \d+\/\d+/ })
-        .first();
-      await expect(firstRecommendation).toBeVisible();
-      await firstRecommendation.click();
+        // 必須参加者はGMだけで、提出した時間からおすすめ候補が生成される
+        const firstRecommendation = page
+          .getByRole('button')
+          .filter({ hasText: /必須参加者 \d+\/\d+/ })
+          .first();
+        await expect(firstRecommendation).toBeVisible();
+        await firstRecommendation.click();
 
-      if (hasDrawer) {
-        // ドロワーを閉じる
-        await page.keyboard.press('Escape');
-      }
+        if (hasDrawer) {
+          // ドロワーを閉じる
+          await page.keyboard.press('Escape');
+        }
 
-      await scheduleConfirmPage.confirm();
-      await expect(scheduleConfirmPage.successMessage).toBeVisible();
-    });
+        await scheduleConfirmPage.confirm();
+        await expect(scheduleConfirmPage.successMessage).toBeVisible();
+      },
+    );
   });
 
   test.describe('キャンセル操作', () => {
-    test('セッションをキャンセルできる', async ({ page }) => {
-      sessionDetailPage = new SessionDetailPage(page);
-      await sessionDetailPage.goto(sessionId);
+    test(
+      'セッションをキャンセルできる',
+      {
+        tag: [
+          '@case:legacy-session-current-phase',
+          '@variant:cancelled',
+          '@binding:main',
+        ],
+      },
+      async ({ page }) => {
+        sessionDetailPage = new SessionDetailPage(page);
+        await sessionDetailPage.goto(sessionId);
 
-      // メニューを開いてキャンセルをクリック
-      await sessionDetailPage.clickMoreActionsMenu();
-      await page
-        .getByRole('menuitem', { name: 'セッションを取り消す', exact: true })
-        .click();
+        // メニューを開いてキャンセルをクリック
+        await sessionDetailPage.clickMoreActionsMenu();
+        await page
+          .getByRole('menuitem', { name: 'セッションを取り消す', exact: true })
+          .click();
 
-      // キャンセルダイアログの操作
-      const dialog = sessionDetailPage.cancelSessionDialog;
-      await expect(dialog).toBeVisible();
-      // 確認の言葉を入力してから取り消す。理由は任意。
-      await dialog
-        .getByRole('textbox', {
-          name: '確認のため「取り消す」と入力してください',
-        })
-        .fill('取り消す');
-      // モバイルではナビバーがダイアログボタンと重なる場合があるため dispatchEvent を使用
-      await dialog
-        .getByRole('button', { name: 'セッションを取り消す', exact: true })
-        .dispatchEvent('click');
+        // キャンセルダイアログの操作
+        const dialog = sessionDetailPage.cancelSessionDialog;
+        await expect(dialog).toBeVisible();
+        // 確認の言葉を入力してから取り消す。理由は任意。
+        await dialog
+          .getByRole('textbox', {
+            name: '確認のため「取り消す」と入力してください',
+          })
+          .fill('取り消す');
+        await dialog
+          .getByRole('button', { name: 'セッションを取り消す', exact: true })
+          .click();
 
-      // フェーズが「キャンセル」に変更されることを検証
-      await expect(sessionDetailPage.phaseSection).toContainText('キャンセル');
-    });
+        // フェーズが「キャンセル」に変更されることを検証
+        await expect(
+          sessionDetailPage.phaseSection.getByText(
+            /^このセッションはキャンセルされました。/,
+          ),
+        ).toBeVisible();
+      },
+    );
   });
 });
