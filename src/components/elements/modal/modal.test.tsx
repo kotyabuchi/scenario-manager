@@ -125,6 +125,23 @@ describe('Modal', () => {
     expect(screen.getByRole('dialog')).toBeVisible();
   });
 
+  it.each([
+    true,
+    false,
+  ])('dismissible が false なら閉じる操作が効かない（mobileSheet=%s）', async (mobileSheet) => {
+    const { user } = await openModal({ mobileSheet, dismissible: false });
+    const dialog = await screen.findByRole('dialog');
+
+    expect(screen.getByRole('button', { name: '閉じる' })).toBeDisabled();
+    expect(
+      document.querySelector('[data-scope="drawer"][data-part="grabber"]'),
+    ).toBeNull();
+
+    await user.keyboard('{Escape}');
+
+    expect(dialog).toBeVisible();
+  });
+
   it('既定の field は最初の入力欄にフォーカスする', async () => {
     await openModal({
       children: (
@@ -202,6 +219,18 @@ describe('Modal', () => {
       '送信できませんでした。もう一度お試しください。',
     );
     expect(alert.nextElementSibling).toContainElement(submit);
+  });
+
+  it.each([
+    [true, 'drawer', 1],
+    [false, 'dialog', 0],
+  ] as const)('mobileSheet=%s では %s で開き、つかんで下げるハンドルを %i 個出す', async (mobileSheet, scope, grabberCount) => {
+    await openModal({ mobileSheet });
+
+    expect(screen.getByRole('dialog')).toHaveAttribute('data-scope', scope);
+    expect(
+      document.querySelectorAll('[data-scope="drawer"][data-part="grabber"]'),
+    ).toHaveLength(grabberCount);
   });
 
   it.each([

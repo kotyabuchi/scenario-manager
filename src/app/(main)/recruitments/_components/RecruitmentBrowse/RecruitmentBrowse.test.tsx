@@ -73,9 +73,10 @@ const setup = () => {
     ),
     { pages: [result('最初の募集')], pageParams: [0] },
   );
-  render(<RecruitmentBrowse systems={[]} fetcher={fetcher} />, {
-    wrapper: createQueryTestWrapper({ queryClient, onUrlUpdate }),
-  });
+  const { container } = render(
+    <RecruitmentBrowse systems={[]} fetcher={fetcher} />,
+    { wrapper: createQueryTestWrapper({ queryClient, onUrlUpdate }) },
+  );
 
   const search = async (keyword: string) => {
     const input = screen.getByRole('searchbox', { name: 'キーワード' });
@@ -83,7 +84,9 @@ const setup = () => {
     await user.type(input, keyword);
     await user.keyboard('{Enter}');
   };
-  return { fetcher, onUrlUpdate, queryClient, search, user };
+  // Ark の Combobox は読み上げ用の role="alert" を body 直下に足すので、画面の中だけを探す
+  const view = within(container);
+  return { fetcher, onUrlUpdate, queryClient, search, user, view };
 };
 
 // Ark UI の絞り込みパネルを jsdom で描画して操作するため、並列実行の負荷で既定の 5 秒を超えることがある。
@@ -279,7 +282,7 @@ describe('募集一覧', { timeout: 15_000 }, () => {
   });
 
   it('上限を超えるキーワードでは取得せず、URLと結果を保つ', async () => {
-    const { fetcher, onUrlUpdate, search, user } = setup();
+    const { fetcher, onUrlUpdate, search, user, view } = setup();
     const keyword = 'あ'.repeat(900);
     const input = screen.getByRole('searchbox', { name: 'キーワード' });
     const submitLongKeyword = async () => {
@@ -289,7 +292,7 @@ describe('募集一覧', { timeout: 15_000 }, () => {
     await user.click(input);
     await submitLongKeyword();
 
-    const firstAlert = await screen.findByRole('alert');
+    const firstAlert = await view.findByRole('alert');
     expect(firstAlert).toHaveTextContent(SEARCH_QUERY_TOO_LONG_MESSAGE);
     expect(input).toHaveValue('');
     expect(screen.getByText('最初の募集')).toBeVisible();
@@ -300,7 +303,7 @@ describe('募集一覧', { timeout: 15_000 }, () => {
 
     await submitLongKeyword();
     await waitFor(() => expect(firstAlert).not.toBeInTheDocument());
-    expect(screen.getByRole('alert')).toHaveTextContent(
+    expect(view.getByRole('alert')).toHaveTextContent(
       SEARCH_QUERY_TOO_LONG_MESSAGE,
     );
     expect(fetcher).not.toHaveBeenCalled();
@@ -310,7 +313,7 @@ describe('募集一覧', { timeout: 15_000 }, () => {
     await search('港町');
 
     expect(await screen.findByText('港町の募集')).toBeVisible();
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(view.queryByRole('alert')).not.toBeInTheDocument();
     await waitFor(() => expect(onUrlUpdate).toHaveBeenCalledTimes(1));
   });
 
@@ -524,10 +527,12 @@ describe('募集一覧', { timeout: 15_000 }, () => {
       .mockResolvedValueOnce(new Response(null, { status: 503 }))
       .mockResolvedValueOnce(Response.json(result('再試行後の募集')));
 
-    render(<RecruitmentBrowse systems={[]} fetcher={fetcher} />, {
-      wrapper: createQueryTestWrapper({ queryClient }),
-    });
-    const alert = await screen.findByRole('alert');
+    const { container } = render(
+      <RecruitmentBrowse systems={[]} fetcher={fetcher} />,
+      { wrapper: createQueryTestWrapper({ queryClient }) },
+    );
+    // Ark の Combobox が body 直下に足す読み上げ用の role="alert" を除く
+    const alert = await within(container).findByRole('alert');
     expect(alert).toHaveTextContent('一覧を取得できませんでした');
     expect(
       screen.queryByText('条件に合う募集はありません'),

@@ -52,6 +52,19 @@ export default definePreset({
             transform: 'translateY(0)',
           },
         },
+        // スマホのシート。指で下げた位置（Ark Drawer の --drawer-translate-y）から出入りする
+        sheetIn: {
+          '0%': { transform: 'translate3d(0, 100%, 0)' },
+          '100%': {
+            transform: 'translate3d(0, var(--drawer-translate-y, 0px), 0)',
+          },
+        },
+        sheetOut: {
+          '0%': {
+            transform: 'translate3d(0, var(--drawer-translate-y, 0px), 0)',
+          },
+          '100%': { transform: 'translate3d(0, 100%, 0)' },
+        },
         slideOutDown: {
           '0%': {
             opacity: '1',

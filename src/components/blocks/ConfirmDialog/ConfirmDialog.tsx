@@ -75,10 +75,6 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
   const isConfirmDisabled =
     isCritical && !schema.safeParse({ typed: field.value }).success;
 
-  const handleOpenChange: ConfirmDialogProps['onOpenChange'] = (details) => {
-    if (!isPending) onOpenChange(details);
-  };
-
   const handleExitComplete = () => {
     reset();
     onExitComplete?.();
@@ -96,7 +92,8 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
       role="alertdialog"
       size="sm"
       open={open}
-      onOpenChange={handleOpenChange}
+      onOpenChange={onOpenChange}
+      dismissible={!isPending}
       onExitComplete={handleExitComplete}
       title={title}
       description={description}
@@ -104,7 +101,6 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
       mobileSheet={mobileSheet}
       showCloseButton={false}
       closeOnInteractOutside={false}
-      closeOnEscape={!isPending}
       initialFocus={() => {
         if (isCritical) return inputRef.current;
         return isPending ? null : cancelRef.current;
@@ -114,7 +110,7 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
           <ModalDismissButton
             ref={cancelRef}
             disabled={isPending}
-            onClick={() => handleOpenChange({ open: false })}
+            onClick={() => onOpenChange({ open: false })}
           >
             {cancelLabel}
           </ModalDismissButton>

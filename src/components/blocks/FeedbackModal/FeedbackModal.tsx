@@ -155,7 +155,8 @@ export const FeedbackModal = ({
   const closeAfterEdit = useEffectEvent(() => onOpenChange({ open: false }));
 
   useEffect(() => {
-    if (!open || !showStatus) return;
+    // 送信中は閉じるボタンが無効なので、送信が終わってから移す
+    if (!open || !showStatus || isPending) return;
 
     // 開いた後に状態が変わるので、見出しの閉じるボタンにフォーカスを移す。
     closeButtonRef.current?.focus();
@@ -163,7 +164,7 @@ export const FeedbackModal = ({
     if (!isSubmitted || !isEditMode) return;
     const timer = setTimeout(closeAfterEdit, 2000);
     return () => clearTimeout(timer);
-  }, [open, showStatus, isSubmitted, isEditMode]);
+  }, [open, showStatus, isPending, isSubmitted, isEditMode]);
 
   const {
     register,
@@ -289,9 +290,8 @@ export const FeedbackModal = ({
   return (
     <Modal
       open={open}
-      onOpenChange={(details) => {
-        if (!isPending) onOpenChange(details);
-      }}
+      onOpenChange={onOpenChange}
+      dismissible={!isPending}
       onExitComplete={handleExitComplete}
       title={isEditMode ? 'フィードバックを編集' : 'フィードバックを送る'}
       trigger={trigger}
@@ -299,7 +299,6 @@ export const FeedbackModal = ({
       initialFocus={showStatus ? 'close' : 'field'}
       closeButtonRef={closeButtonRef}
       alert={showStatus ? null : serverError}
-      closeOnEscape={!isPending}
       mobileSheet
     >
       <output className={statusClassName}>

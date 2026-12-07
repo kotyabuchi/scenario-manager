@@ -77,9 +77,30 @@ export const content = cva({
     mobileSheet: {
       true: {
         '--dialog-max-height': { base: '94%', md: '90%' },
+        position: 'relative',
+        // スマホではハンドル・見出し・本文の間隔をそれぞれの部品で決める
+        gap: { base: '0', md: '4.5' },
+        // 上に引っぱりすぎたときの下のすき間を ::after で埋めるため、スマホでは切り取らない
+        overflow: { base: 'visible', md: 'hidden' },
         borderTopRadius: { base: '3xl', md: '3xl-plus' },
         borderBottomRadius: { base: 'square', md: '3xl-plus' },
         pt: { base: '0', md: '7' },
+        // 指を離したあと、元の位置へ戻る・下へ抜けて閉じる動き。指で動かしている間は Ark が時間を 0 にする
+        transitionProperty: '[transform]',
+        transitionDuration: 'normal',
+        transitionTimingFunction: 'standardOut',
+        _open: { animationName: { base: 'sheetIn', md: 'slideInUp' } },
+        _closed: { animationName: { base: 'sheetOut', md: 'slideOutDown' } },
+        _after: {
+          content: '""',
+          display: { base: 'block', md: 'none' },
+          position: 'absolute',
+          insetInline: '0',
+          top: '[100%]',
+          h: '12',
+          bg: 'bg.card',
+          pointerEvents: 'none',
+        },
       },
     },
   },
@@ -120,9 +141,10 @@ export const scrollArea = cva({
         display: { base: 'flex', md: 'contents' },
         flexDirection: 'column',
         gap: '4.5',
-        // フォーカスリングをスクロール領域の端で切らない。
+        // フォーカスリングをスクロール領域の端で切らない。見出しとの間は mt と py で 12px
         py: '1',
-        my: '-1',
+        mt: '2',
+        mb: '-1',
         overflowY: 'auto',
         minH: '0',
         flex: '1',
@@ -188,14 +210,24 @@ export const alertIcon = css({
   flexShrink: '0',
 });
 
-export const sheetHandle = css({
-  display: { base: 'block', md: 'none' },
+// 指でつかんで下げるとシートを閉じる帯。つかみやすいよう横幅いっぱいと上下 12px をつかめる範囲にする
+export const sheetGrabber = css({
+  display: { base: 'flex', md: 'none' },
+  justifyContent: 'center',
+  alignItems: 'center',
+  w: 'full',
+  py: '3',
+  flexShrink: '0',
+  cursor: 'grab',
+  userSelect: 'none',
+  _active: { cursor: 'grabbing' },
+  // 閉じられない間（送信中など）は掴めない見た目にする
+  _disabled: { cursor: 'default' },
+});
+
+export const sheetGrabberIndicator = css({
   w: '10',
   h: '1',
   borderRadius: 'full',
   bg: 'border.default',
-  alignSelf: 'center',
-  mt: '3',
-  mb: '0',
-  flexShrink: '0',
 });

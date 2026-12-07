@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import { Dialog } from '@ark-ui/react/dialog';
+import { Drawer } from '@ark-ui/react/drawer';
 import { Portal } from '@ark-ui/react/portal';
 import { Warning } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
@@ -25,6 +26,8 @@ type ModalProps = Pick<
   footer?: ReactNode;
   size?: 'sm' | 'md' | 'lg';
   mobileSheet?: boolean;
+  /** false の間は閉じられない（送信中など）。閉じる要求を親に伝えず、× とハンドルも効かなくする。 */
+  dismissible?: boolean;
   showCloseButton?: boolean;
   initialFocus?: 'field' | 'close' | (() => HTMLElement | null);
   description?: ReactNode;
@@ -47,6 +50,7 @@ export const Modal = ({
   footer,
   size = 'md',
   mobileSheet = false,
+  dismissible = true,
   role = 'dialog',
   showCloseButton = true,
   closeOnInteractOutside = false,
@@ -76,20 +80,104 @@ export const Modal = ({
     );
   };
 
+  // スマホのシートは指で下げて閉じられる Drawer、それ以外は Dialog。中身は共通
+  const Parts = mobileSheet ? Drawer : Dialog;
+  // 閉じる要求を断ると、指で下げたシートがその位置で止まる（Ark の Drawer は親が閉じるのを待つ）。
+  // 断るのではなく、閉じられない間は閉じる操作そのものを効かなくする
+  const rootProps = {
+    open,
+    onOpenChange: (details: { open: boolean }) => {
+      if (dismissible || details.open) onOpenChange(details);
+    },
+    onExitComplete,
+    role,
+    closeOnInteractOutside: dismissible && closeOnInteractOutside,
+    closeOnEscape: dismissible && closeOnEscape,
+    restoreFocus: true,
+    lazyMount: true,
+    unmountOnExit: true,
+    initialFocusEl: getInitialFocus,
+  };
+
+  const triggerElement = trigger ? (
+    <Parts.Trigger asChild>{trigger}</Parts.Trigger>
+  ) : null;
+
+  const frame = (
+    <>
+      <header className={styles.header}>
+        <Parts.Title className={styles.title}>{title}</Parts.Title>
+        {showCloseButton ? (
+          <Parts.CloseTrigger asChild>
+            <ModalCloseButton
+              disabled={!dismissible}
+              ref={(node) => {
+                closeRef.current = node;
+                if (closeButtonRef) closeButtonRef.current = node;
+              }}
+            />
+          </Parts.CloseTrigger>
+        ) : null}
+      </header>
+      <div className={styles.scrollArea({ mobileSheet })}>
+        <div ref={bodyRef} className={styles.body({ mobileSheet })}>
+          {isNil(description) ? null : (
+            <Parts.Description asChild>
+              <div className={styles.description}>{description}</div>
+            </Parts.Description>
+          )}
+          {children}
+        </div>
+        {alert ? (
+          <div className={styles.alert} role="alert">
+            <Warning size={16} className={styles.alertIcon} aria-hidden />
+            <span>{alert}</span>
+          </div>
+        ) : null}
+        {footer ? <footer className={styles.footer}>{footer}</footer> : null}
+      </div>
+    </>
+  );
+
+  if (mobileSheet) {
+    return (
+      <Drawer.Root {...rootProps}>
+        {triggerElement}
+        <Portal>
+          <Drawer.Backdrop className={styles.backdrop} />
+          <Drawer.Positioner
+            className={styles.positioner({ mobileSheet })}
+            // biome-ignore lint/plugin: 見えている範囲（キーボードを除く）の位置と高さを CSS 変数で渡す
+            style={viewportBox}
+          >
+            {/* 入力や本文のスクロールと取り合わないよう、下げられるのはハンドルだけにする */}
+            <Drawer.Content
+              ref={contentRef}
+              draggable={false}
+              className={styles.content({ size, mobileSheet })}
+            >
+              {dismissible ? (
+                <Drawer.Grabber className={styles.sheetGrabber}>
+                  <Drawer.GrabberIndicator
+                    className={styles.sheetGrabberIndicator}
+                  />
+                </Drawer.Grabber>
+              ) : (
+                <div className={styles.sheetGrabber} data-disabled="">
+                  <div className={styles.sheetGrabberIndicator} />
+                </div>
+              )}
+              {frame}
+            </Drawer.Content>
+          </Drawer.Positioner>
+        </Portal>
+      </Drawer.Root>
+    );
+  }
+
   return (
-    <Dialog.Root
-      open={open}
-      onOpenChange={onOpenChange}
-      onExitComplete={onExitComplete}
-      role={role}
-      closeOnInteractOutside={closeOnInteractOutside}
-      closeOnEscape={closeOnEscape}
-      restoreFocus
-      lazyMount
-      unmountOnExit
-      initialFocusEl={getInitialFocus}
-    >
-      {trigger ? <Dialog.Trigger asChild>{trigger}</Dialog.Trigger> : null}
+    <Dialog.Root {...rootProps}>
+      {triggerElement}
       <Portal>
         <Dialog.Backdrop className={styles.backdrop} />
         <Dialog.Positioner
@@ -101,41 +189,7 @@ export const Modal = ({
             ref={contentRef}
             className={styles.content({ size, mobileSheet })}
           >
-            {mobileSheet ? (
-              <div className={styles.sheetHandle} aria-hidden />
-            ) : null}
-            <header className={styles.header}>
-              <Dialog.Title className={styles.title}>{title}</Dialog.Title>
-              {showCloseButton ? (
-                <Dialog.CloseTrigger asChild>
-                  <ModalCloseButton
-                    ref={(node) => {
-                      closeRef.current = node;
-                      if (closeButtonRef) closeButtonRef.current = node;
-                    }}
-                  />
-                </Dialog.CloseTrigger>
-              ) : null}
-            </header>
-            <div className={styles.scrollArea({ mobileSheet })}>
-              <div ref={bodyRef} className={styles.body({ mobileSheet })}>
-                {isNil(description) ? null : (
-                  <Dialog.Description asChild>
-                    <div className={styles.description}>{description}</div>
-                  </Dialog.Description>
-                )}
-                {children}
-              </div>
-              {alert ? (
-                <div className={styles.alert} role="alert">
-                  <Warning size={16} className={styles.alertIcon} aria-hidden />
-                  <span>{alert}</span>
-                </div>
-              ) : null}
-              {footer ? (
-                <footer className={styles.footer}>{footer}</footer>
-              ) : null}
-            </div>
+            {frame}
           </Dialog.Content>
         </Dialog.Positioner>
       </Portal>

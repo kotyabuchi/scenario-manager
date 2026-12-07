@@ -1,5 +1,5 @@
 import { composeStories } from '@storybook/react';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it } from 'vitest';
 
@@ -73,7 +73,8 @@ it('プレイ時間を時間単位で編集し、最小値だけ元に戻せる'
     within(range).getByRole('button', { name: '最小プレイ時間を元に戻す' }),
   );
 
-  expect(min).toHaveValue('2');
+  // Ark の NumberInput は外から変えた値を次のフレームで入力欄に書き込む
+  await waitFor(() => expect(min).toHaveValue('2'));
   expect(max).toHaveValue('4');
   expect(min).toHaveFocus();
   expect(within(range).getAllByText('読み込み')).toHaveLength(2);
