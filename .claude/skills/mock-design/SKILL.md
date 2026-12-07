@@ -12,7 +12,7 @@ UI 刷新の基準は、Claude の Design Artifact「画面モック（フロス
 - トーンとトークン: [references/tone.md](references/tone.md)
 - 統一ルール（同じ意味は同じ表示）: [references/consistency.md](references/consistency.md)
 - 部品ファイル: `docs/designs/mocks/frost/parts/*.part.html`
-- スクリプト: `scripts/gen.mjs`（部品からボードを組み立てる）、`scripts/audit.mjs`（全ボードの表示のずれを抜き出す）
+- スクリプト: `scripts/gen.mjs`（部品からボードを組み立てる）、`scripts/audit.mjs`（全ボードの表示のずれを抜き出す）、`scripts/render.mjs`（ボードを手元で描いて PNG にする。下の「ボードを画像にする」）
 
 ## 大原則
 
@@ -79,6 +79,20 @@ UI 刷新の基準は、Claude の Design Artifact「画面モック（フロス
 - 足した・直したボードを表で示す（画面、置き場所、中身）。
 - 実装にない中身を描いたもの、統一ルールを変えたもの、モックと実装でずれていると気づいたものを分けて書く。
 - 統一ルールを変えたら、[references/consistency.md](references/consistency.md) を同じ変更の中で直す。実装へ伝える変更点の一覧が必要なら `docs/designs/` に書く（例: `docs/designs/mock-consistency-2026-12-02.md`）。
+
+## ボードを画像にする（実装との見比べ）
+
+キャンバスを開かずに、ボードを手元のブラウザで描いて PNG にできる。実装の画面（Storybook など）とモックを見比べるときに使う。キャンバスは組み込みのブラウザからクリックを受け付けず、ボードを拡大して撮れないため。
+
+1. Artifact の `read_file`（`paths`）で、描くボードと `project/canvas.json` を scratchpad に保存する。手元の古い写しは使わず、毎回最新を取り寄せる。
+2. `node .claude/skills/mock-design/scripts/render.mjs <project フォルダ> <出力フォルダ> Profile,UserDetail`
+   - ボード名を省くと `canvas.json` の全ボードを撮る。大きさは `canvas.json` のボードの `w`×`h`。
+   - `--viewport 390x844` で大きさを変えられる。ただし多くのボードは PC 幅だけで描いていて、`@media` が無い（スマホの形は別のボードがあるときだけ見比べられる）。
+   - `--full` で、ボードの高さを超えた分も含めて撮る。
+   - 描けなかったボードは `NG` と、そのボードのエラーを出す。
+3. 実装側の画像と並べて見比べ、違いを「モックの値 / 実装の値」で報告する。数値の確認が要るときはボードのソース（`.dc.html` の CSS）も読む。
+
+仕組み: ボードは先頭で `./support.js` を読み込む。`render.mjs` は小さなサーバーでボードを返し、`support.js` の代わりに `scripts/render/support.js`（キャンバスの実行環境の代わりに、`{{}}`・`<helmet>`・`<sc-if>`・`<sc-for>`・`on〜` のイベント・`DCLogic` の `setState` を描く最小の実装）を返す。ボードで新しい書式（`<dc-import>` など）を使い始めたら、このファイルに足す。
 
 ## やらないこと
 
