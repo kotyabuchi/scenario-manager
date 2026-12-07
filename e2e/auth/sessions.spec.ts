@@ -51,13 +51,34 @@ test.describe('セッション認証済み機能', () => {
     await expect(page).toHaveURL(/\/sessions$/);
   });
 
-  test('個人一覧のソートを変更するとURLに反映される', async ({ page }) => {
-    await page
-      .getByRole('combobox', { name: '各グループ内の並び替え' })
-      .click();
-    await page.getByRole('option', { name: '登録日順' }).click();
-    await expect(page).toHaveURL(/upcomingSort=created_desc/);
-  });
+  test(
+    '個人一覧のソートを変更するとURLに反映される',
+    {
+      tag: [
+        '@case:legacy-session-upcoming-sort',
+        '@variant:registration-date',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      const sort = page.getByRole('combobox', {
+        name: '各グループ内の並び替え',
+        exact: true,
+      });
+      await expect(sort).toBeVisible();
+      await sort.click();
+      await expect(
+        page.getByRole('option', { name: '開催日順', exact: true }),
+      ).toBeVisible();
+      await page.getByRole('option', { name: '登録日順', exact: true }).click();
+      await expect(sort).toContainText('登録日順');
+      await expect(page).toHaveURL(
+        (url) =>
+          url.pathname === '/sessions' &&
+          url.searchParams.get('upcomingSort') === 'created_desc',
+      );
+    },
+  );
 
   test('旧履歴URLからフィルターを保持して履歴へ移行する', async ({ page }) => {
     await page.goto(
@@ -74,44 +95,72 @@ test.describe('セッション認証済み機能', () => {
     ).toBeVisible();
   });
 
-  test('セッション作成ページが表示される', async ({ page }) => {
-    await page.goto('/sessions/new');
-    await page.waitForLoadState('domcontentloaded');
-    await expect(page).toHaveTitle(/新規セッション/);
-  });
+  test(
+    'セッション作成ページが表示される',
+    {
+      tag: ['@case:legacy-session-new-page', '@variant:title', '@binding:main'],
+    },
+    async ({ page }) => {
+      await page.goto('/sessions/new');
+      await page.waitForLoadState('domcontentloaded');
+      await expect(page).toHaveURL('/sessions/new');
+      await expect(page).toHaveTitle('新規セッション');
+    },
+  );
 
-  test('セッション作成に必須フィールドが存在する', async ({ page }) => {
-    await page.goto('/sessions/new');
-    await page.waitForLoadState('domcontentloaded');
-    const main = page.getByRole('main');
-    const heading = main.getByRole('heading', { level: 1 });
-    await expect(heading).toHaveText('セッションを作成');
-    await expect(
-      main.getByRole('textbox', { name: 'セッション名', exact: true }),
-    ).toBeVisible();
-    await expect(
-      main.getByRole('textbox', { name: '募集文', exact: true }),
-    ).toBeVisible();
-    await expect(
-      main.getByRole('heading', {
-        level: 2,
-        name: /^(基本情報|シナリオ|参加者|日程と募集の設定)$/,
-      }),
-    ).toHaveText(['基本情報', 'シナリオ', '参加者', '日程と募集の設定']);
-  });
+  test(
+    'セッション作成に必須フィールドが存在する',
+    {
+      tag: [
+        '@case:legacy-session-new-page',
+        '@variant:required-fields',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await page.goto('/sessions/new');
+      await page.waitForLoadState('domcontentloaded');
+      const main = page.getByRole('main');
+      const heading = main.getByRole('heading', { level: 1 });
+      await expect(heading).toBeVisible();
+      await expect(heading).toHaveText('セッションを作成');
+      await expect(
+        main.getByRole('textbox', { name: 'セッション名', exact: true }),
+      ).toBeVisible();
+      await expect(
+        main.getByRole('textbox', { name: '募集文', exact: true }),
+      ).toBeVisible();
+      await expect(
+        main.getByRole('heading', {
+          level: 2,
+          name: /^(基本情報|シナリオ|参加者|日程と募集の設定)$/,
+        }),
+      ).toHaveText(['基本情報', 'シナリオ', '参加者', '日程と募集の設定']);
+    },
+  );
 
-  test('セッション作成ページのa11y違反がない', async ({ page }) => {
-    await page.goto('/sessions/new');
-    await expect(
-      page
-        .getByRole('main')
-        .getByRole('radiogroup', { name: 'あなたの参加種別', exact: true }),
-    ).toBeVisible();
-    const results = await new AxeBuilder({ page })
-      .include('header')
-      .include('main')
-      .disableRules(['color-contrast'])
-      .analyze();
-    expect(results.violations).toEqual([]);
-  });
+  test(
+    'セッション作成ページのa11y違反がない',
+    {
+      tag: [
+        '@case:legacy-session-new-page',
+        '@variant:accessibility',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await page.goto('/sessions/new');
+      await expect(
+        page
+          .getByRole('main')
+          .getByRole('radiogroup', { name: 'あなたの参加種別', exact: true }),
+      ).toBeVisible();
+      const results = await new AxeBuilder({ page })
+        .include('header')
+        .include('main')
+        .disableRules(['color-contrast'])
+        .analyze();
+      expect(results.violations).toEqual([]);
+    },
+  );
 });

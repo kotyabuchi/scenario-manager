@@ -152,24 +152,62 @@ test.describe('申請管理ページ', () => {
     },
   );
 
-  test('状態の絞り込みに3つの選択肢がある', async () => {
-    await expect(applicationsPage.statusGroup.getByRole('radio')).toHaveCount(
-      3,
-    );
-    await expect(applicationsPage.statusOption('すべて')).toBeAttached();
-    await expect(applicationsPage.statusOption('承認待ち')).toBeAttached();
-    await expect(applicationsPage.statusOption('承認済み')).toBeAttached();
-  });
+  test(
+    '状態の絞り込みに3つの選択肢がある',
+    {
+      tag: [
+        '@case:legacy-session-application-status',
+        '@variant:visible-choices',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      const { statusGroup } = applicationsPage;
+      await expect(statusGroup).toBeVisible();
+      await expect(statusGroup.getByRole('radio')).toHaveCount(3);
+      for (const label of ['すべて', '承認待ち', '承認済み'] as const) {
+        await expect(applicationsPage.statusOption(label)).toBeAttached();
+        await expect(
+          statusGroup.getByText(label, { exact: true }),
+        ).toBeVisible();
+      }
+    },
+  );
 
   test('絞り込みは初期状態で「承認待ち」', async () => {
     await expect(applicationsPage.statusOption('承認待ち')).toBeChecked();
   });
 
-  test('絞り込みを切り替えると URL に反映される', async ({ page }) => {
-    await applicationsPage.selectStatus('すべて');
-    await expect(applicationsPage.statusOption('すべて')).toBeChecked();
-    await expect(page).toHaveURL(/[?&]status=all(?:&|$)/);
-  });
+  test(
+    '絞り込みを切り替えると URL に反映される',
+    {
+      tag: [
+        '@case:legacy-session-application-status',
+        '@variant:switch-status',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      const all = applicationsPage.statusOption('すべて');
+      const pending = applicationsPage.statusOption('承認待ち');
+      await applicationsPage.selectStatus('すべて');
+      await expect(all).toBeChecked();
+      await expect(page).toHaveURL(
+        (url) =>
+          url.pathname === `/sessions/${sessionId}/applications` &&
+          url.searchParams.get('status') === 'all',
+      );
+
+      await applicationsPage.selectStatus('承認待ち');
+      await expect(pending).toBeChecked();
+      await expect(all).not.toBeChecked();
+      await expect(page).toHaveURL(
+        (url) =>
+          url.pathname === `/sessions/${sessionId}/applications` &&
+          !url.searchParams.has('status'),
+      );
+    },
+  );
 
   test('GM（セッション作成者）が承認済みの参加者として表示される', async () => {
     // セッション作成者はGMとして自動的に参加者になり、承認済みに並ぶ

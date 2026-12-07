@@ -1752,7 +1752,32 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"ステータスフィルターに3つの選択肢がある\"],0]",
       "fingerprint": "5bc6d6dcd3df24712445bef5fcb6cb17fefab4264715a5caabd8a98dc8e2f019",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "刷新された申請管理の用語に合わせてテスト名を移す。旧来の状態選択肢3個をPC・モバイルの認証済み作成者で検査し、見える各ラベルも照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-subpages.spec.ts",
+          "titlePath": [
+            "申請管理ページ",
+            "ステータスフィルターに3つの選択肢がある"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"ステータスフィルターに3つの選択肢がある\"],0]",
+          "profile": "app",
+          "fingerprint": "5bc6d6dcd3df24712445bef5fcb6cb17fefab4264715a5caabd8a98dc8e2f019",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-application-status",
+        "variant": "visible-choices",
+        "binding": "main",
+        "targetKey": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"状態の絞り込みに3つの選択肢がある\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"フィルターは初期状態で「すべて」\"],0]",
@@ -1762,7 +1787,29 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"フィルター切り替えが動作する\"],0]",
       "fingerprint": "7a0fba96e2cc010b1fbbb5ce5ac4830bf65cffcf87741b411ead93d17304a3b1",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "刷新された申請管理の用語に合わせてテスト名を移す。従来の承認待ち選択が実際に操作できる条件と、全件から承認待ちへの選択・URL反映を両認証プロジェクトで確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-subpages.spec.ts",
+          "titlePath": ["申請管理ページ", "フィルター切り替えが動作する"],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"フィルター切り替えが動作する\"],0]",
+          "profile": "app",
+          "fingerprint": "7a0fba96e2cc010b1fbbb5ce5ac4830bf65cffcf87741b411ead93d17304a3b1",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-application-status",
+        "variant": "switch-status",
+        "binding": "main",
+        "targetKey": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"絞り込みを切り替えると URL に反映される\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"ページタイトルが表示される\"],0]",
@@ -1798,7 +1845,32 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加予定」タブでソートが変更可能\"],0]",
       "fingerprint": "3406b8b641cc66473832f951c092ebfcc3b5f895f8c89ee9f6c2b417ee1ca2ad",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "旧来の参加予定の並び替えを同じ認証済みPC・モバイルで検査する。刷新版ではセッション一覧の各グループ内の並び替えとして、登録日順を選びURLへ設定が反映されることを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/sessions.spec.ts",
+          "titlePath": [
+            "セッション認証済み機能",
+            "「参加予定」タブでソートが変更可能"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加予定」タブでソートが変更可能\"],0]",
+          "profile": "app",
+          "fingerprint": "3406b8b641cc66473832f951c092ebfcc3b5f895f8c89ee9f6c2b417ee1ca2ad",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-upcoming-sort",
+        "variant": "registration-date",
+        "binding": "main",
+        "targetKey": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"個人一覧のソートを変更するとURLに反映される\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加予定」タブ切替でコンテンツが表示される\"],0]",
@@ -1813,17 +1885,89 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"セッション作成に必須フィールドが存在する\"],0]",
       "fingerprint": "555660533163a00bfd5717ea62251930a61a5d4d8988d9d0f73eae28d94f4d89",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "旧来の「セッションを作成」の見出しを保ち、刷新版でセッション名と募集文の入力、4節の順を確認する。PC・モバイルで認証済みの同じ作成画面を実行する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/sessions.spec.ts",
+          "titlePath": [
+            "セッション認証済み機能",
+            "セッション作成に必須フィールドが存在する"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"セッション作成に必須フィールドが存在する\"],0]",
+          "profile": "app",
+          "fingerprint": "555660533163a00bfd5717ea62251930a61a5d4d8988d9d0f73eae28d94f4d89",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-new-page",
+        "variant": "required-fields",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"セッション作成ページが表示される\"],0]",
       "fingerprint": "ee865e70571d2075f57e86526584262aeed49dbce3a8588a4edb20c58f3154a8",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "認証済みPC・モバイルでセッション作成ページへ進み、旧来の文書タイトル「新規セッション」を確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/sessions.spec.ts",
+          "titlePath": [
+            "セッション認証済み機能",
+            "セッション作成ページが表示される"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"セッション作成ページが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "ee865e70571d2075f57e86526584262aeed49dbce3a8588a4edb20c58f3154a8",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-new-page",
+        "variant": "title",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"セッション作成ページのa11y違反がない\"],0]",
       "fingerprint": "b2bea2ba6c70ca268895c86d099e5d7160e1de87acf4101148d598f235f494f7",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "認証済みPC・モバイルのセッション作成で、従来と同じheaderとmainを対象とし、color-contrastのみを除外したAxe検査を維持する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/sessions.spec.ts",
+          "titlePath": [
+            "セッション認証済み機能",
+            "セッション作成ページのa11y違反がない"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"セッション作成ページのa11y違反がない\"],0]",
+          "profile": "app",
+          "fingerprint": "b2bea2ba6c70ca268895c86d099e5d7160e1de87acf4101148d598f235f494f7",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-new-page",
+        "variant": "accessibility",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"ホームを押すと空白ページへ移動せず認証案内を表示する\"],0]",
@@ -3366,7 +3510,32 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"ステータスフィルターに3つの選択肢がある\"],0]",
       "fingerprint": "5bc6d6dcd3df24712445bef5fcb6cb17fefab4264715a5caabd8a98dc8e2f019",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "刷新された申請管理の用語に合わせてテスト名を移す。旧来の状態選択肢3個をPC・モバイルの認証済み作成者で検査し、見える各ラベルも照合する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-subpages.spec.ts",
+          "titlePath": [
+            "申請管理ページ",
+            "ステータスフィルターに3つの選択肢がある"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"ステータスフィルターに3つの選択肢がある\"],0]",
+          "profile": "app",
+          "fingerprint": "5bc6d6dcd3df24712445bef5fcb6cb17fefab4264715a5caabd8a98dc8e2f019",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-application-status",
+        "variant": "visible-choices",
+        "binding": "main",
+        "targetKey": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"状態の絞り込みに3つの選択肢がある\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"フィルターは初期状態で「すべて」\"],0]",
@@ -3376,7 +3545,29 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"フィルター切り替えが動作する\"],0]",
       "fingerprint": "7a0fba96e2cc010b1fbbb5ce5ac4830bf65cffcf87741b411ead93d17304a3b1",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "刷新された申請管理の用語に合わせてテスト名を移す。従来の承認待ち選択が実際に操作できる条件と、全件から承認待ちへの選択・URL反映を両認証プロジェクトで確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/session-subpages.spec.ts",
+          "titlePath": ["申請管理ページ", "フィルター切り替えが動作する"],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"フィルター切り替えが動作する\"],0]",
+          "profile": "app",
+          "fingerprint": "7a0fba96e2cc010b1fbbb5ce5ac4830bf65cffcf87741b411ead93d17304a3b1",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-application-status",
+        "variant": "switch-status",
+        "binding": "main",
+        "targetKey": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"絞り込みを切り替えると URL に反映される\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"ページタイトルが表示される\"],0]",
@@ -3412,7 +3603,32 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加予定」タブでソートが変更可能\"],0]",
       "fingerprint": "3406b8b641cc66473832f951c092ebfcc3b5f895f8c89ee9f6c2b417ee1ca2ad",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "旧来の参加予定の並び替えを同じ認証済みPC・モバイルで検査する。刷新版ではセッション一覧の各グループ内の並び替えとして、登録日順を選びURLへ設定が反映されることを確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/sessions.spec.ts",
+          "titlePath": [
+            "セッション認証済み機能",
+            "「参加予定」タブでソートが変更可能"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加予定」タブでソートが変更可能\"],0]",
+          "profile": "app",
+          "fingerprint": "3406b8b641cc66473832f951c092ebfcc3b5f895f8c89ee9f6c2b417ee1ca2ad",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-upcoming-sort",
+        "variant": "registration-date",
+        "binding": "main",
+        "targetKey": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"個人一覧のソートを変更するとURLに反映される\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加予定」タブ切替でコンテンツが表示される\"],0]",
@@ -3427,17 +3643,89 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"セッション作成に必須フィールドが存在する\"],0]",
       "fingerprint": "555660533163a00bfd5717ea62251930a61a5d4d8988d9d0f73eae28d94f4d89",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "旧来の「セッションを作成」の見出しを保ち、刷新版でセッション名と募集文の入力、4節の順を確認する。PC・モバイルで認証済みの同じ作成画面を実行する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/sessions.spec.ts",
+          "titlePath": [
+            "セッション認証済み機能",
+            "セッション作成に必須フィールドが存在する"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"セッション作成に必須フィールドが存在する\"],0]",
+          "profile": "app",
+          "fingerprint": "555660533163a00bfd5717ea62251930a61a5d4d8988d9d0f73eae28d94f4d89",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-new-page",
+        "variant": "required-fields",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"セッション作成ページが表示される\"],0]",
       "fingerprint": "ee865e70571d2075f57e86526584262aeed49dbce3a8588a4edb20c58f3154a8",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "認証済みPC・モバイルでセッション作成ページへ進み、旧来の文書タイトル「新規セッション」を確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/sessions.spec.ts",
+          "titlePath": [
+            "セッション認証済み機能",
+            "セッション作成ページが表示される"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"セッション作成ページが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "ee865e70571d2075f57e86526584262aeed49dbce3a8588a4edb20c58f3154a8",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-new-page",
+        "variant": "title",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"セッション作成ページのa11y違反がない\"],0]",
       "fingerprint": "b2bea2ba6c70ca268895c86d099e5d7160e1de87acf4101148d598f235f494f7",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "認証済みPC・モバイルのセッション作成で、従来と同じheaderとmainを対象とし、color-contrastのみを除外したAxe検査を維持する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/sessions.spec.ts",
+          "titlePath": [
+            "セッション認証済み機能",
+            "セッション作成ページのa11y違反がない"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"セッション作成ページのa11y違反がない\"],0]",
+          "profile": "app",
+          "fingerprint": "b2bea2ba6c70ca268895c86d099e5d7160e1de87acf4101148d598f235f494f7",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-session-new-page",
+        "variant": "accessibility",
+        "binding": "main"
+      }
     }
   ]
 }
