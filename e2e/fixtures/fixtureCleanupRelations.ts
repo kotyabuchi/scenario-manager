@@ -19,8 +19,14 @@ type Reference = {
 // 固定catalogの全incoming FK。CASCADE/SET NULLだけでなくRESTRICTも同じ境界で確認する。
 export const FIXTURE_PARENT_REFERENCES = [
   { parent: 'feedbacks', table: 'feedback_comments', column: 'feedback_id' },
+  {
+    parent: 'feedbacks',
+    table: 'feedback_status_history',
+    column: 'feedback_id',
+  },
   { parent: 'feedbacks', table: 'feedback_votes', column: 'feedback_id' },
   { parent: 'users', table: 'feedback_comments', column: 'user_id' },
+  { parent: 'users', table: 'feedback_status_history', column: 'changed_by' },
   { parent: 'users', table: 'feedback_votes', column: 'user_id' },
   { parent: 'users', table: 'feedbacks', column: 'user_id' },
   { parent: 'users', table: 'game_schedule_time_blocks', column: 'created_by' },
