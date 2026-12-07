@@ -94,7 +94,10 @@ test.describe('セッション認証済み機能', () => {
       page.getByRole('heading', { name: '過去のセッション', level: 1 }),
     ).toBeVisible();
   });
+});
 
+// 作成画面の検査は個人セッション一覧へ移動せず開始する。
+test.describe('セッション認証済み機能', () => {
   test(
     'セッション作成ページが表示される',
     {
