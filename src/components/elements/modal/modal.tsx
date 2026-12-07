@@ -9,6 +9,7 @@ import { isNil } from 'ramda';
 
 import { ModalCloseButton } from './ModalCloseButton';
 import * as styles from './styles';
+import { useCoarsePointer } from './useCoarsePointer';
 import { useVisualViewportBox } from './useVisualViewportBox';
 
 import type { ComponentProps, ReactNode, RefObject } from 'react';
@@ -64,6 +65,7 @@ export const Modal = ({
   const bodyRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const viewportBox = useVisualViewportBox(open, contentRef);
+  const isCoarsePointer = useCoarsePointer();
 
   const getInitialFocus = () => {
     const fallback = closeRef.current ?? contentRef.current;
@@ -150,10 +152,11 @@ export const Modal = ({
             // biome-ignore lint/plugin: 見えている範囲（キーボードを除く）の位置と高さを CSS 変数で渡す
             style={viewportBox}
           >
-            {/* 入力や本文のスクロールと取り合わないよう、下げられるのはハンドルだけにする */}
+            {/* 指で操作するときは面のどこからでも下げられる（入力欄・スクロール途中・文字の選択中は Ark が除く）。
+                マウスでは本文の選択やダイアログの見た目と取り合わないよう、ハンドルだけにする */}
             <Drawer.Content
               ref={contentRef}
-              draggable={false}
+              draggable={dismissible && isCoarsePointer}
               className={styles.content({ size, mobileSheet })}
             >
               {dismissible ? (
