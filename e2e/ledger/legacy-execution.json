@@ -22,6 +22,16 @@
       "disposition": "local"
     },
     {
+      "key": "[\"app\",\"chromium\",\"e2e/guest-protected-routes.spec.ts\",[\"未ログインで4画面の案内を開き直し、トップへ戻れる\"],0]",
+      "fingerprint": "78d17f85e9019d69a7dd8caf13cb57d7b95b96b72b6adb428e8dea7f513d0e35",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "guest-protected-route-prompts",
+        "variant": "guest-direct-navigation",
+        "binding": "main"
+      }
+    },
+    {
       "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「シナリオ」ナビリンクが /scenarios に遷移する\"],0]",
       "fingerprint": "25a31c431673111b99e4033547e5b4fd2b28775801b526221daa941024a6d785",
       "disposition": "local"
@@ -2912,6 +2922,16 @@
       "key": "[\"app\",\"mobile-chrome\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"参加予定を押すとページを離れずに認証案内を表示する\"],0]",
       "fingerprint": "4c84dcab0f4d08e2860e10236c5066ea39faf308e500d33143de74a8b011be9c",
       "disposition": "local"
+    },
+    {
+      "key": "[\"app\",\"mobile-chrome\",\"e2e/guest-protected-routes.spec.ts\",[\"未ログインで4画面の案内を開き直し、トップへ戻れる\"],0]",
+      "fingerprint": "78d17f85e9019d69a7dd8caf13cb57d7b95b96b72b6adb428e8dea7f513d0e35",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "guest-protected-route-prompts",
+        "variant": "guest-direct-navigation",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「シナリオ」ナビリンクが /scenarios に遷移する\"],0]",
