@@ -5,8 +5,8 @@
     "requirements": [
       {
         "aspect": "render",
-        "layers": ["storybook"],
-        "expectation": "アプリの枠を組み込んだページStoryでは、1920pxでメインナビゲーション、390pxでモバイルナビゲーションを表示する。各Storyでページの横幅は設定幅を1pxより多く超えず、表示を確認する間に認証・RESTの各パスへのリクエストが発生しない。",
+        "layers": ["storybook", "browser"],
+        "expectation": "アプリの枠を組み込んだページStoryでは、1920pxでメインナビゲーション、390pxでモバイルナビゲーションを表示する。各Storyでページの横幅は設定幅を1pxより多く超えず、表示を確認する間に認証・RESTの各パスへのリクエストが発生しない。 認証済みで /sessions を開くと、PCではヘッダー、モバイルではクイック操作を通じて作成画面へ進み、「セッションを作成」の見出しを表示できる。 認証済みで /recruitments を開くと、PCでは「セッションを募集」、モバイルではクイック操作の「セッション募集」から /sessions/new に進める。",
         "basis": [
           ".storybook/tests/pages.spec.ts",
           "src/app/(main)/sessions/SessionsPage.stories.tsx",
@@ -16,7 +16,9 @@
           "src/app/(main)/scenarios/import/ScenarioImportPage.stories.tsx",
           "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
           "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
-          "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx"
+          "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx",
+          "e2e/auth/fixed-routes.spec.ts",
+          "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx"
         ],
         "executions": [
           {
@@ -130,6 +132,54 @@
             "runtime": "storybook",
             "variant": "recruitment-detail-390",
             "actorBindings": []
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "personal-links",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "personal-links",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "recruitment-link",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "recruitment-link",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
           }
         ]
       }

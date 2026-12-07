@@ -165,10 +165,11 @@
       {
         "aspect": "render",
         "layers": ["browser"],
-        "expectation": "未ログインで旧履歴URLから /sessions/history を開くと、履歴レイアウトで参加履歴専用のログイン案内が見える。",
+        "expectation": "未ログインで旧履歴URLから /sessions/history を開くと、履歴レイアウトで参加履歴専用のログイン案内が見える。 認証済みのPC・モバイルでセッション一覧の「過去のセッション」を操作すると /sessions/history に移り、「過去のセッション」の見出しを表示する。",
         "basis": [
           "e2e/sessions/tabs.spec.ts",
-          "src/app/(main)/sessions/history/layout.tsx"
+          "src/app/(main)/sessions/history/layout.tsx",
+          "e2e/auth/fixed-routes.spec.ts"
         ],
         "executions": [
           {
@@ -192,6 +193,30 @@
               {
                 "role": "visitor",
                 "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "personal-links",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "personal-links",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
               }
             ]
           }

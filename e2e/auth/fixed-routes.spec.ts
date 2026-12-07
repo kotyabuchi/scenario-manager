@@ -4,123 +4,151 @@ import { ImportPage } from '../pages/import-page';
 import { ScenariosPage } from '../pages/scenarios-page';
 import { SessionsPage } from '../pages/sessions-page';
 
+import type { Page } from '@playwright/test';
+
+const expectSessionCreation = async (page: Page) => {
+  await expect(page).toHaveURL(/\/sessions\/new$/);
+  await expect(
+    page.getByRole('heading', {
+      level: 1,
+      name: 'セッションを作成',
+      exact: true,
+    }),
+  ).toBeVisible();
+};
+
 test.describe('シナリオの固定ルート', () => {
-  test('シナリオ一覧で登録ダイアログを開き、手動入力に進める', async ({
-    page,
-  }) => {
-    const scenarios = new ScenariosPage(page);
-    await scenarios.goto();
-    const registerButton = page
-      .getByRole('banner')
-      .getByRole('button', { name: 'シナリオを登録', exact: true });
-    if (await registerButton.isVisible()) {
-      await registerButton.click();
-    } else {
-      await page.getByRole('button', { name: 'メニューを開く' }).click();
-      await page
-        .getByRole('region', { name: 'クイック操作' })
-        .getByRole('button', { name: 'シナリオ登録', exact: true })
-        .click();
-    }
+  test(
+    '一覧とインポートの両方から手動入力へ進める',
+    {
+      tag: [
+        '@case:auth-scenario-manual-entry-routes',
+        '@variant:manual-entry',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      const expectManualEntry = async () => {
+        await expect(page).toHaveURL(/\/scenarios\/new$/);
+        await expect(
+          page.getByRole('heading', {
+            level: 1,
+            name: 'シナリオを登録',
+            exact: true,
+          }),
+        ).toBeVisible();
+      };
 
-    await page
-      .getByRole('dialog', { name: 'シナリオを登録', exact: true })
-      .getByRole('link', { name: '手動で入力', exact: true })
-      .click();
-    await expect(page).toHaveURL(/\/scenarios\/new$/);
-    await expect(
-      page.getByRole('heading', {
-        level: 1,
-        name: 'シナリオを登録',
-        exact: true,
-      }),
-    ).toBeVisible();
-  });
+      await test.step('シナリオ一覧で登録ダイアログを開き、手動入力に進める', async () => {
+        const scenarios = new ScenariosPage(page);
+        await scenarios.goto();
+        const registerButton = page.getByRole('banner').getByRole('button', {
+          name: 'シナリオを登録',
+          exact: true,
+        });
+        if (await registerButton.isVisible()) {
+          await registerButton.click();
+        } else {
+          await page.getByRole('button', { name: 'メニューを開く' }).click();
+          await page
+            .getByRole('region', { name: 'クイック操作' })
+            .getByRole('button', { name: 'シナリオ登録', exact: true })
+            .click();
+        }
 
-  test('インポートページから手動入力ページを開ける', async ({ page }) => {
-    const importPage = new ImportPage(page);
-    await importPage.goto();
-    await page
-      .getByRole('link', { name: '手動で入力する場合はこちら', exact: true })
-      .filter({ visible: true })
-      .click();
-    await expect(page).toHaveURL(/\/scenarios\/new$/);
-    await expect(
-      page.getByRole('heading', {
-        level: 1,
-        name: 'シナリオを登録',
-        exact: true,
-      }),
-    ).toBeVisible();
-  });
+        await page
+          .getByRole('dialog', { name: 'シナリオを登録', exact: true })
+          .getByRole('link', { name: '手動で入力', exact: true })
+          .click();
+        await expectManualEntry();
+      });
+
+      await test.step('インポートページから手動入力ページを開ける', async () => {
+        const importPage = new ImportPage(page);
+        await importPage.goto();
+        await page
+          .getByRole('link', {
+            name: '手動で入力する場合はこちら',
+            exact: true,
+          })
+          .filter({ visible: true })
+          .click();
+        await expectManualEntry();
+      });
+    },
+  );
 });
 
 test.describe('セッションの固定ルート', () => {
-  test('セッション一覧から作成フォームを開ける', async ({ page, isMobile }) => {
-    await page.goto('/sessions');
-    if (isMobile) {
-      // スマホは一覧やヘッダーに作成ボタンを置かず、右下のメニューから開く
-      await page
-        .getByRole('button', { name: 'メニューを開く' })
-        .filter({ visible: true })
-        .first()
-        .click();
-      await page.getByRole('button', { name: 'セッション募集' }).click();
-    } else {
-      // タブレット・PC はアプリのヘッダーに作成ボタンを置く
-      await page
-        .getByRole('link', { name: 'セッションを作成', exact: true })
-        .filter({ visible: true })
-        .click();
-    }
+  test(
+    'セッション一覧から作成と履歴を開ける',
+    {
+      tag: [
+        '@case:auth-session-personal-routes',
+        '@variant:personal-links',
+        '@binding:main',
+      ],
+    },
+    async ({ page, isMobile }) => {
+      await test.step('セッション一覧から作成フォームを開ける', async () => {
+        await page.goto('/sessions');
+        if (isMobile) {
+          await page
+            .getByRole('button', { name: 'メニューを開く' })
+            .filter({ visible: true })
+            .first()
+            .click();
+          await page.getByRole('button', { name: 'セッション募集' }).click();
+        } else {
+          await page
+            .getByRole('link', { name: 'セッションを作成', exact: true })
+            .filter({ visible: true })
+            .click();
+        }
+        await expectSessionCreation(page);
+      });
 
-    await expect(page).toHaveURL(/\/sessions\/new$/);
-    await expect(
-      page.getByRole('heading', {
-        level: 1,
-        name: 'セッションを作成',
-        exact: true,
-      }),
-    ).toBeVisible();
-  });
+      await test.step('セッション一覧から過去のセッションを開ける', async () => {
+        const sessions = new SessionsPage(page);
+        await sessions.gotoPersonal('upcoming');
+        await (await sessions.showHistoryLink()).click();
 
-  test('セッション一覧から過去のセッションを開ける', async ({ page }) => {
-    const sessions = new SessionsPage(page);
-    await sessions.gotoPersonal('upcoming');
-    await (await sessions.showHistoryLink()).click();
+        await expect(page).toHaveURL(/\/sessions\/history$/);
+        await expect(
+          page.getByRole('heading', {
+            level: 1,
+            name: '過去のセッション',
+            exact: true,
+          }),
+        ).toBeVisible();
+      });
+    },
+  );
 
-    await expect(page).toHaveURL(/\/sessions\/history$/);
-    await expect(
-      page.getByRole('heading', {
-        level: 1,
-        name: '過去のセッション',
-        exact: true,
-      }),
-    ).toBeVisible();
-  });
-
-  test('募集一覧から作成フォームを開ける', async ({ page }) => {
-    await page.goto('/recruitments');
-    const recruitLink = page
-      .getByRole('banner')
-      .getByRole('link', { name: 'セッションを募集', exact: true });
-    if (await recruitLink.isVisible()) {
-      await recruitLink.click();
-    } else {
-      await page.getByRole('button', { name: 'メニューを開く' }).click();
-      await page
-        .getByRole('region', { name: 'クイック操作' })
-        .getByRole('button', { name: 'セッション募集', exact: true })
-        .click();
-    }
-
-    await expect(page).toHaveURL(/\/sessions\/new$/);
-    await expect(
-      page.getByRole('heading', {
-        level: 1,
-        name: 'セッションを作成',
-        exact: true,
-      }),
-    ).toBeVisible();
-  });
+  test(
+    '募集一覧から作成フォームを開ける',
+    {
+      tag: [
+        '@case:auth-recruitment-create-route',
+        '@variant:recruitment-link',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await page.goto('/recruitments');
+      const recruitLink = page
+        .getByRole('banner')
+        .getByRole('link', { name: 'セッションを募集', exact: true });
+      if (await recruitLink.isVisible()) {
+        await recruitLink.click();
+      } else {
+        await page.getByRole('button', { name: 'メニューを開く' }).click();
+        await page
+          .getByRole('region', { name: 'クイック操作' })
+          .getByRole('button', { name: 'セッション募集', exact: true })
+          .click();
+      }
+      await expectSessionCreation(page);
+    },
+  );
 });

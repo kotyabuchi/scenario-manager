@@ -1514,6 +1514,36 @@
       "disposition": "local"
     },
     {
+      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"シナリオの固定ルート\",\"一覧とインポートの両方から手動入力へ進める\"],0]",
+      "fingerprint": "3bc83e92f6427350821407258d0ca023cb05c9b414b2b42fd13b156d7c491938",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "auth-scenario-manual-entry-routes",
+        "variant": "manual-entry",
+        "binding": "main"
+      }
+    },
+    {
+      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"セッションの固定ルート\",\"セッション一覧から作成と履歴を開ける\"],0]",
+      "fingerprint": "f5cf028965bd93d7cbab765566cb8612b7c1a65160cac8ef67055bc933adf965",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "auth-session-personal-routes",
+        "variant": "personal-links",
+        "binding": "main"
+      }
+    },
+    {
+      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"セッションの固定ルート\",\"募集一覧から作成フォームを開ける\"],0]",
+      "fingerprint": "5a7a322ad36103cc4c0a91bec65f8eb3b7a77d5e704d6e6035104286eda6daa7",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "auth-recruitment-create-route",
+        "variant": "recruitment-link",
+        "binding": "main"
+      }
+    },
+    {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「すべて見る」リンクがセッション一覧に遷移する\"],0]",
       "fingerprint": "a536346e44cd3250630d21a4801d8295cb69d4a1903296f8d5061539fc8594b1",
       "disposition": "local"
@@ -4413,6 +4443,36 @@
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"検索入力が表示される\"],0]",
       "fingerprint": "1962109e254afee13217113e79801eb986e4e2c51a0373d9eaa164529a8c00d1",
       "disposition": "local"
+    },
+    {
+      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"シナリオの固定ルート\",\"一覧とインポートの両方から手動入力へ進める\"],0]",
+      "fingerprint": "3bc83e92f6427350821407258d0ca023cb05c9b414b2b42fd13b156d7c491938",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "auth-scenario-manual-entry-routes",
+        "variant": "manual-entry",
+        "binding": "main"
+      }
+    },
+    {
+      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"セッションの固定ルート\",\"セッション一覧から作成と履歴を開ける\"],0]",
+      "fingerprint": "f5cf028965bd93d7cbab765566cb8612b7c1a65160cac8ef67055bc933adf965",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "auth-session-personal-routes",
+        "variant": "personal-links",
+        "binding": "main"
+      }
+    },
+    {
+      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/fixed-routes.spec.ts\",[\"セッションの固定ルート\",\"募集一覧から作成フォームを開ける\"],0]",
+      "fingerprint": "5a7a322ad36103cc4c0a91bec65f8eb3b7a77d5e704d6e6035104286eda6daa7",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "auth-recruitment-create-route",
+        "variant": "recruitment-link",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「すべて見る」リンクがセッション一覧に遷移する\"],0]",
