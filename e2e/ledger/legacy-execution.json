@@ -1277,7 +1277,31 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"カードをクリックすると詳細ページに遷移する\"],0]",
       "fingerprint": "6cf44ddf5a83b0a93218670d33aa43562ba52d8da4bc7ba7a124dcaa981b66c9",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "認証済みの一覧にある投稿のカードを実際に選び、同じ投稿の詳細URLと見出しへ進むことを両端末で確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/feedback.spec.ts",
+          "titlePath": [
+            "フィードバック一覧",
+            "カードをクリックすると詳細ページに遷移する"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"カードをクリックすると詳細ページに遷移する\"],0]",
+          "profile": "app",
+          "fingerprint": "6cf44ddf5a83b0a93218670d33aa43562ba52d8da4bc7ba7a124dcaa981b66c9",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-feedback-list-detail-link",
+        "variant": "detail-navigation",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"フィードバックカードが表示される\"],0]",
@@ -1293,6 +1317,16 @@
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"ページヘッダーが表示される\"],0]",
       "fingerprint": "f77b7cccd6485e06c9987695927676e21e1f5ca23bfe071800d1d261762a4e91",
       "disposition": "local"
+    },
+    {
+      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"投稿モーダルを開いて種類のタイルを選べる\"],0]",
+      "fingerprint": "f8eb077314f1d827c603ce075442edd4076c524c8adb141892498730a8b5d148",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "feedback-post-category-selection",
+        "variant": "category-selection",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"新規投稿ボタンが表示される\"],0]",
@@ -3969,7 +4003,31 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"カードをクリックすると詳細ページに遷移する\"],0]",
       "fingerprint": "6cf44ddf5a83b0a93218670d33aa43562ba52d8da4bc7ba7a124dcaa981b66c9",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "認証済みの一覧にある投稿のカードを実際に選び、同じ投稿の詳細URLと見出しへ進むことを両端末で確認する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/feedback.spec.ts",
+          "titlePath": [
+            "フィードバック一覧",
+            "カードをクリックすると詳細ページに遷移する"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"カードをクリックすると詳細ページに遷移する\"],0]",
+          "profile": "app",
+          "fingerprint": "6cf44ddf5a83b0a93218670d33aa43562ba52d8da4bc7ba7a124dcaa981b66c9",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-feedback-list-detail-link",
+        "variant": "detail-navigation",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"フィードバックカードが表示される\"],0]",
@@ -3985,6 +4043,16 @@
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"ページヘッダーが表示される\"],0]",
       "fingerprint": "f77b7cccd6485e06c9987695927676e21e1f5ca23bfe071800d1d261762a4e91",
       "disposition": "local"
+    },
+    {
+      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"投稿モーダルを開いて種類のタイルを選べる\"],0]",
+      "fingerprint": "f8eb077314f1d827c603ce075442edd4076c524c8adb141892498730a8b5d148",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "feedback-post-category-selection",
+        "variant": "category-selection",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"新規投稿ボタンが表示される\"],0]",

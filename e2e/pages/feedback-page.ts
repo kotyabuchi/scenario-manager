@@ -1,3 +1,4 @@
+import { legacyContextFromEnvironment } from '../fixtures/legacyContext';
 import { BasePage } from './base-page';
 
 import type { Locator, Page } from '@playwright/test';
@@ -74,6 +75,17 @@ export class FeedbackPage extends BasePage {
   /** フィードバックカードのタイトルリンクを取得 */
   getCardLink(cardIndex = 0) {
     return this.feedbackCards.nth(cardIndex).getByRole('link');
+  }
+
+  /** 隔離runnerでは、この実行が所有するseedの投稿だけを選ぶ。 */
+  getCardLinkForLegacySeed() {
+    const ownerTag = legacyContextFromEnvironment()?.context.ownerTag;
+    return ownerTag
+      ? this.feedbackCards.getByRole('link', {
+          name: `legacy-${ownerTag} feedback`,
+          exact: true,
+        })
+      : this.getCardLink();
   }
 
   /** 最初のフィードバックカードをクリックして詳細に遷移 */

@@ -33,21 +33,31 @@ test.describe('フィードバック一覧', () => {
     }
   });
 
-  test('投稿モーダルを開いて種類のタイルを選べる', async () => {
-    await feedbackPage.openPostDialog();
+  test(
+    '投稿モーダルを開いて種類のタイルを選べる',
+    {
+      tag: [
+        '@case:feedback-post-category-selection',
+        '@variant:category-selection',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      await feedbackPage.openPostDialog();
 
-    const dialog = feedbackPage.postDialog;
-    await expect(dialog).toBeVisible();
-    const categories = dialog.getByRole('radiogroup', { name: '種類' });
-    await expect(categories.getByRole('radio')).toHaveCount(4);
-    await categories.getByText('画面・操作性', { exact: true }).click();
-    await expect(
-      categories.getByRole('radio', { name: '画面・操作性' }),
-    ).toBeChecked();
-    await expect(
-      categories.getByRole('radio', { name: '機能要望' }),
-    ).not.toBeChecked();
-  });
+      const dialog = feedbackPage.postDialog;
+      await expect(dialog).toBeVisible();
+      const categories = dialog.getByRole('radiogroup', { name: '種類' });
+      await expect(categories.getByRole('radio')).toHaveCount(4);
+      await categories.getByText('画面・操作性', { exact: true }).click();
+      await expect(
+        categories.getByRole('radio', { name: '画面・操作性' }),
+      ).toBeChecked();
+      await expect(
+        categories.getByRole('radio', { name: '機能要望' }),
+      ).not.toBeChecked();
+    },
+  );
 
   test('投稿モーダルの必須欄を空で送ると検証メッセージが表示される', async () => {
     await feedbackPage.openPostDialog();
@@ -111,16 +121,39 @@ test.describe('フィードバック一覧', () => {
     }
   });
 
-  test('カードをクリックすると詳細ページに遷移する', async ({ page }) => {
-    await expect(feedbackPage.resultCount).toBeVisible();
-    const count = await feedbackPage.feedbackCards.count();
-    if (count === 0) {
-      test.skip();
-      return;
-    }
-    await feedbackPage.clickCard(0);
-    await expect(page).toHaveURL(/\/feedback\/.+/);
-  });
+  test(
+    'カードをクリックすると詳細ページに遷移する',
+    {
+      tag: [
+        '@case:legacy-feedback-list-detail-link',
+        '@variant:detail-navigation',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await expect(feedbackPage.resultCount).toBeVisible();
+      const card = feedbackPage.getCardLinkForLegacySeed();
+      await expect(card).toBeVisible();
+      await expect(card).toHaveAttribute(
+        'href',
+        /^\/feedback\/[^/?]+(?:\?.*)?$/,
+      );
+      const href = await card.getAttribute('href');
+      if (href === null)
+        throw new Error('フィードバックカードのリンクがありません。');
+      const url = new URL(href, page.url());
+      const title = (await card.innerText()).trim();
+      expect(title).not.toBe('');
+
+      await card.click();
+      await expect(page).toHaveURL(url.href);
+      await expect(
+        page
+          .getByRole('region', { name: 'フィードバック詳細', exact: true })
+          .getByRole('heading', { level: 1 }),
+      ).toHaveText(title);
+    },
+  );
 
   test('アクセシビリティ違反がない', async ({ page }) => {
     const results = await new AxeBuilder({ page })
