@@ -5,6 +5,7 @@ import { isNil } from 'ramda';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Modal } from './modal';
+import * as styles from './styles';
 
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 
@@ -201,5 +202,25 @@ describe('Modal', () => {
       '送信できませんでした。もう一度お試しください。',
     );
     expect(alert.nextElementSibling).toContainElement(submit);
+  });
+
+  it.each([
+    [true, 'スマホのシートではフッターも本文と一緒にスクロールする'],
+    [false, 'ダイアログでは本文だけがスクロールし、フッターは下に残る'],
+  ] as const)('mobileSheet=%s: %s', async (mobileSheet, _description) => {
+    await openModal({
+      mobileSheet,
+      footer: <button type="button">送信する</button>,
+    });
+
+    const body = screen.getByText('ダイアログの本文').parentElement;
+    const footer = screen
+      .getByRole('button', { name: '送信する' })
+      .closest('footer');
+    expect(body?.parentElement).toBe(footer?.parentElement);
+    expect(footer?.parentElement).toHaveClass(
+      ...styles.scrollArea({ mobileSheet }).split(' '),
+    );
+    expect(body).toHaveClass(...styles.body({ mobileSheet }).split(' '));
   });
 });

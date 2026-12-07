@@ -117,23 +117,25 @@ export const Modal = ({
                 </Dialog.CloseTrigger>
               ) : null}
             </header>
-            <div ref={bodyRef} className={styles.body}>
-              {isNil(description) ? null : (
-                <Dialog.Description asChild>
-                  <div className={styles.description}>{description}</div>
-                </Dialog.Description>
-              )}
-              {children}
-            </div>
-            {alert ? (
-              <div className={styles.alert} role="alert">
-                <Warning size={16} className={styles.alertIcon} aria-hidden />
-                <span>{alert}</span>
+            <div className={styles.scrollArea({ mobileSheet })}>
+              <div ref={bodyRef} className={styles.body({ mobileSheet })}>
+                {isNil(description) ? null : (
+                  <Dialog.Description asChild>
+                    <div className={styles.description}>{description}</div>
+                  </Dialog.Description>
+                )}
+                {children}
               </div>
-            ) : null}
-            {footer ? (
-              <footer className={styles.footer}>{footer}</footer>
-            ) : null}
+              {alert ? (
+                <div className={styles.alert} role="alert">
+                  <Warning size={16} className={styles.alertIcon} aria-hidden />
+                  <span>{alert}</span>
+                </div>
+              ) : null}
+              {footer ? (
+                <footer className={styles.footer}>{footer}</footer>
+              ) : null}
+            </div>
           </Dialog.Content>
         </Dialog.Positioner>
       </Portal>

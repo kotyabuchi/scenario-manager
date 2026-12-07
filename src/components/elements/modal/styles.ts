@@ -110,18 +110,50 @@ export const closeButton = css({
   },
 });
 
-export const body = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '4.5',
-  px: { base: '5', md: '7' },
-  // フォーカスリングをスクロール領域の端で切らない。
-  py: '1',
-  my: '-1',
-  color: 'text.body',
-  overflowY: 'auto',
-  minH: '0',
-  flex: '1',
+// 本文・失敗の帯・フッターの入れ物。ダイアログでは箱を作らず、本文だけがスクロールしてフッターは下に残る
+export const scrollArea = cva({
+  base: { display: 'contents' },
+  variants: {
+    mobileSheet: {
+      // スマホのシートでは画面が狭いため、フッターも本文と一緒にスクロールさせる
+      true: {
+        display: { base: 'flex', md: 'contents' },
+        flexDirection: 'column',
+        gap: '4.5',
+        // フォーカスリングをスクロール領域の端で切らない。
+        py: '1',
+        my: '-1',
+        overflowY: 'auto',
+        minH: '0',
+        flex: '1',
+      },
+    },
+  },
+});
+
+export const body = cva({
+  base: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '4.5',
+    px: { base: '5', md: '7' },
+    // フォーカスリングをスクロール領域の端で切らない。
+    py: '1',
+    my: '-1',
+    color: 'text.body',
+    overflowY: 'auto',
+    minH: '0',
+    flex: '1',
+  },
+  variants: {
+    mobileSheet: {
+      // スクロールは外側の入れ物に任せ、本文は中身の高さのまま並べる
+      true: {
+        flex: { base: 'none', md: '1' },
+        overflowY: { base: 'visible', md: 'auto' },
+      },
+    },
+  },
 });
 
 export const description = css({
