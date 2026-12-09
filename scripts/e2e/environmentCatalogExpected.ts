@@ -7,12 +7,14 @@ import { environmentCatalogSchema } from './environmentCatalogSchema';
 // CHECK 9件とtrigger 3件は同日のpretty=false再採取schema-definition-render-evidence.jsonで表記を統一。
 // projectRef・owner/ACL表記・OID・物理列順・FK以外の制約名・利用者データは含めない。
 // 2026-11-05: PostgRESTの!constraint契約として全29FK名を元の確認済cloud証拠から追加。
-// FK名を含む正規化fingerprintへの変更は意図したもの。local実行結果から期待値を生成しない。
+// FK名を含む正規化fingerprintへの変更は意図したもの。
+// 2026-12-09: 20261209080000_add_discord_guilds.sql の discord_guilds（RLS有効・ポリシーなし）をmigration定義から追加。local実行結果から期待値を生成しない。
 // 自動bootstrap/更新は行わず、変更時はmigrationと期待値を同時にレビューする。
 const reviewed: unknown = JSON.parse(String.raw`{
 "schemaVersion": 1,
 "schema": {"name":"public","privileges":{"anon":{"usage":true,"create":false},"service_role":{"usage":true,"create":false},"authenticated":{"usage":true,"create":false}}},
 "tables": [
+{"name":"discord_guilds","rlsEnabled":true,"forceRls":false,"privileges":{"anon":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true},"service_role":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true},"authenticated":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true}}},
 {"name":"feedback_comments","rlsEnabled":false,"forceRls":false,"privileges":{"anon":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true},"service_role":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true},"authenticated":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true}}},
 {"name":"feedback_votes","rlsEnabled":false,"forceRls":false,"privileges":{"anon":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true},"service_role":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true},"authenticated":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true}}},
 {"name":"feedbacks","rlsEnabled":false,"forceRls":false,"privileges":{"anon":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true},"service_role":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true},"authenticated":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true}}},
@@ -47,6 +49,12 @@ const reviewed: unknown = JSON.parse(String.raw`{
 {"name":"session_visibility","labels":["PUBLIC","FOLLOWERS_ONLY"]}
 ],
 "columns": [
+{"table":"discord_guilds","name":"guild_id","type":"character varying(32)","notNull":true,"default":null,"identity":"","generated":""},
+{"table":"discord_guilds","name":"notify_channel_id","type":"character varying(32)","notNull":false,"default":null,"identity":"","generated":""},
+{"table":"discord_guilds","name":"is_reminder_enabled","type":"boolean","notNull":true,"default":"true","identity":"","generated":""},
+{"table":"discord_guilds","name":"configured_by_discord_id","type":"character varying(32)","notNull":true,"default":null,"identity":"","generated":""},
+{"table":"discord_guilds","name":"created_at","type":"timestamp with time zone","notNull":true,"default":"now()","identity":"","generated":""},
+{"table":"discord_guilds","name":"updated_at","type":"timestamp with time zone","notNull":true,"default":"now()","identity":"","generated":""},
 {"table":"feedback_comments","name":"comment_id","type":"character varying(26)","notNull":true,"default":null,"identity":"","generated":""},
 {"table":"feedback_comments","name":"feedback_id","type":"character varying(26)","notNull":true,"default":null,"identity":"","generated":""},
 {"table":"feedback_comments","name":"user_id","type":"character varying(26)","notNull":true,"default":null,"identity":"","generated":""},
@@ -211,6 +219,7 @@ const reviewed: unknown = JSON.parse(String.raw`{
 {"table":"video_links","name":"spoiler","type":"boolean","notNull":true,"default":"false","identity":"","generated":""}
 ],
 "constraints": [
+{"table":"discord_guilds","type":"p","definition":"PRIMARY KEY (guild_id)","validated":true},
 {"table":"feedback_comments","type":"f","definition":"FOREIGN KEY (feedback_id) REFERENCES feedbacks(feedback_id) ON DELETE CASCADE","validated":true,"name":"feedback_comments_feedback_id_fkey"},
 {"table":"feedback_comments","type":"p","definition":"PRIMARY KEY (comment_id)","validated":true},
 {"table":"feedback_comments","type":"f","definition":"FOREIGN KEY (user_id) REFERENCES users(user_id)","validated":true,"name":"feedback_comments_user_id_fkey"},
