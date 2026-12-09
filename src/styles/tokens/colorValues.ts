@@ -11,6 +11,7 @@ import {
   accentColorValues,
   dangerColorValues,
   mistColorValues,
+  shadowColorValues,
   statusColorValues,
 } from './tone';
 
@@ -22,7 +23,7 @@ export const colorValues = {
   mist: mistColorValues,
 
   // Accent（深緑。主ボタン・選択中・チェック・スライダー。semantic の primary が参照）
-  // 値は `./tone.ts` の TONE.accent から生成する
+  // 500〜700 が塗り、50〜300 が同じ色相の淡い段。値は `./tone.ts` の TONE.accent から生成する
   accent: accentColorValues,
 
   // Danger（エラー・削除の赤。主色と同じ明るさ。semantic の error が参照）
@@ -37,18 +38,6 @@ export const colorValues = {
   gray: {
     100: { value: 'oklch(0.935 0.006 265)' },
     500: { value: 'oklch(0.674 0.019 265)' },
-  },
-
-  // Green: ブランドグリーン（基準。500=#68A872 相当・H=148）。semantic の primary が参照
-  green: {
-    50: { value: 'oklch(0.965 0.018 148)' },
-    100: { value: 'oklch(0.935 0.032 148)' },
-    200: { value: 'oklch(0.875 0.055 148)' },
-    300: { value: 'oklch(0.805 0.075 148)' },
-    500: { value: 'oklch(0.674 0.103 148)' },
-    600: { value: 'oklch(0.585 0.097 148)' },
-    700: { value: 'oklch(0.490 0.082 148)' },
-    800: { value: 'oklch(0.400 0.064 148)' },
   },
 
   // Red（H=20）
@@ -102,16 +91,7 @@ export const colorValues = {
     85: { value: 'oklch(1 0 0 / 0.85)' },
   },
 
-  // Green shadow（green.500 のアルファ。semantic では primary 影として参照）
-  greenShadow: {
-    25: { value: 'oklch(0.674 0.103 148 / 0.25)' },
-    30: { value: 'oklch(0.674 0.103 148 / 0.30)' },
-  },
-
-  // Green soft shadow（低彩度・やや暗めの緑。黒でなく緑寄りのカード/パネル影に使う。
-  // green.500 影より彩度を落とし、面の影を統一した緑トーンにするための色）
-  greenShadowSoft: {
-    12: { value: 'oklch(0.55 0.06 148 / 0.12)' },
-    18: { value: 'oklch(0.55 0.06 148 / 0.18)' },
-  },
+  // Shadow（影の色。accent25/30 は主ボタンの影、surface12/18 はカード・パネルの影）
+  // 値は `./tone.ts` のトーンから生成し、配色を切り替えると一緒に変わる
+  shadow: shadowColorValues,
 } as const;

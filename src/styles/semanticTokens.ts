@@ -43,7 +43,7 @@ export const semanticTokens = {
       // エラー入力背景
       error: { value: '{colors.red.50}' },
       // 成功/選択状態背景
-      success: { value: '{colors.green.50}' },
+      success: { value: '{colors.status.active.bg}' },
     },
 
     // ========================================
@@ -79,21 +79,22 @@ export const semanticTokens = {
     },
 
     // ========================================
-    // プライマリ（ブランド色 = green のセマンティックエイリアス）
-    // base は colors.green。数値キーは緑スケールの別名、
+    // プライマリ（主色 = accent のセマンティックエイリアス）
+    // base は colors.accent（配色の切り替えに追従する）。数値キーは accent の段の別名、
     // primary.default/hover/... は役割。コンポーネントは primary.* を参照する。
     // ========================================
     primary: {
-      300: { value: '{colors.green.300}' },
-      500: { value: '{colors.green.500}' },
-      // 塗りの主役割（主ボタン・選択中・チェック）は深緑のアクセント。淡い地(50-200)は従来の緑
+      300: { value: '{colors.accent.300}' },
+      500: { value: '{colors.accent.500}' },
+      // 塗りの主役割（主ボタン・選択中・チェック）
       default: { value: '{colors.accent.500}' },
       hover: { value: '{colors.accent.600}' },
-      subtle: { value: '{colors.green.100}' },
+      subtle: { value: '{colors.accent.100}' },
       // subtle より一段濃い地（選択中の項目の強調など）
-      subtleStrong: { value: '{colors.green.200}' },
-      subtleHover: { value: '{colors.green.50}' },
-      text: { value: '{colors.green.800}' },
+      subtleStrong: { value: '{colors.accent.200}' },
+      subtleHover: { value: '{colors.accent.50}' },
+      // 淡い地の上でも読める濃さにするため、塗りより一段暗いホバーの段を使う
+      text: { value: '{colors.accent.600}' },
       textOnPrimary: { value: '{colors.white}' },
     },
 
@@ -348,13 +349,13 @@ export const semanticTokens = {
     // ========================================
     // ボタン
     button: {
-      primary: { value: '0 2px 4px {colors.greenShadow.25}' },
-      primaryHover: { value: '0 4px 14px {colors.greenShadow.30}' },
+      primary: { value: '0 2px 4px {colors.shadow.accent25}' },
+      primaryHover: { value: '0 4px 14px {colors.shadow.accent30}' },
     },
     // カード（影の色は緑寄りに統一。強さは default/hover で変える）
     card: {
-      default: { value: '0 4px 16px {colors.greenShadowSoft.12}' },
-      hover: { value: '0 8px 24px {colors.greenShadowSoft.18}' },
+      default: { value: '0 4px 16px {colors.shadow.surface12}' },
+      hover: { value: '0 8px 24px {colors.shadow.surface18}' },
     },
     // ヘッダー
     header: {
@@ -364,7 +365,7 @@ export const semanticTokens = {
     glass: {
       default: {
         value:
-          'inset 0 1px 0 {colors.whiteA.85}, 0 12px 32px {colors.greenShadowSoft.18}',
+          'inset 0 1px 0 {colors.whiteA.85}, 0 12px 32px {colors.shadow.surface18}',
       },
     },
     // ドロップダウン/メニュー

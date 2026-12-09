@@ -102,7 +102,6 @@ const InteractiveWrapper = () => {
       <div className={css({ display: 'flex', gap: '2', flexWrap: 'wrap' })}>
         <Button
           variant="solid"
-          colorPalette="green"
           size="sm"
           onClick={() => handleAddMessage('success')}
         >
@@ -110,7 +109,6 @@ const InteractiveWrapper = () => {
         </Button>
         <Button
           variant="solid"
-          colorPalette="red"
           size="sm"
           onClick={() => handleAddMessage('danger')}
         >
@@ -118,7 +116,6 @@ const InteractiveWrapper = () => {
         </Button>
         <Button
           variant="solid"
-          colorPalette="orange"
           size="sm"
           onClick={() => handleAddMessage('warning')}
         >
@@ -126,7 +123,6 @@ const InteractiveWrapper = () => {
         </Button>
         <Button
           variant="solid"
-          colorPalette="blue"
           size="sm"
           onClick={() => handleAddMessage('info')}
         >
@@ -135,7 +131,6 @@ const InteractiveWrapper = () => {
         <Button
           variant="outline"
           status="secondary"
-          colorPalette="gray"
           size="sm"
           onClick={clearAll}
         >
