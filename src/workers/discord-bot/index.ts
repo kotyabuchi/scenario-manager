@@ -1,7 +1,5 @@
-import { createClient } from '@supabase/supabase-js';
 import { isNil } from 'ramda';
 
-import { createSaveGuildSettings } from './guildRepository';
 import { routeInteraction } from './interactions';
 import { ephemeral } from './responses';
 import { verifyDiscordRequest } from './verify';
@@ -9,24 +7,12 @@ import { verifyDiscordRequest } from './verify';
 import { getAppLogger, setupLogger } from '@/lib/logger';
 
 import type { APIInteraction } from 'discord-api-types/v10';
-import type { Database } from '@/db/types';
 import type { DiscordBotEnv } from './env';
 
 const INTERACTIONS_PATH = '/interactions';
-/** Discord は3秒以内の応答を要求するため、DB 呼び出しはそれより短く打ち切る */
-const DB_TIMEOUT_MS = 2000;
 /** 署名タイムスタンプの許容ずれ（リプレイ対策） */
 const MAX_TIMESTAMP_SKEW_SECONDS = 300;
 const logger = getAppLogger(['app', 'discord-bot']);
-
-const createDbClient = (env: DiscordBotEnv) =>
-  createClient<Database>(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    global: {
-      fetch: (input, init) =>
-        fetch(input, { ...init, signal: AbortSignal.timeout(DB_TIMEOUT_MS) }),
-    },
-  });
 
 const isFreshTimestamp = (timestamp: string | null): boolean => {
   if (isNil(timestamp)) return false;
@@ -61,7 +47,7 @@ const handleInteractionRequest = async (
   request: Request,
   env: DiscordBotEnv,
 ): Promise<Response> => {
-  const body = await request.text();
+  const body = await new Response(request.body).text();
   const timestamp = request.headers.get('X-Signature-Timestamp');
   const isValid =
     isFreshTimestamp(timestamp) &&
@@ -80,9 +66,7 @@ const handleInteractionRequest = async (
   if (isNil(interaction)) return new Response('bad request', { status: 400 });
 
   try {
-    const response = await routeInteraction(interaction, {
-      saveGuildSettings: createSaveGuildSettings(createDbClient(env)),
-    });
+    const response = await routeInteraction(interaction, env);
     return Response.json(response);
   } catch (e) {
     logger.error`Interaction の処理で例外: ${e}`;

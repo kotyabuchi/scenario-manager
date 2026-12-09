@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "4877391ccb64743b71c034f204d332d9016f95d810071ef3fe409ebf1f60e5ce",
+    "fingerprint": "50bab814a24f87fa422a438ddd57c2e612ad412e68cae10be5c24e085575a0f0",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -14,7 +14,7 @@
       },
       {
         "path": "package.json",
-        "hash": "5df7064d9191fc67827d88ddb90e90f0651f9985a91814a4b7f6155ac32b12de"
+        "hash": "cae3a756e78fc8a4a5fbc6d27e0c369178654eb81ed2a3c7a89a653f48050c85"
       },
       {
         "path": "src/app/(auth)/auth/callback/route.ts",
@@ -1750,7 +1750,7 @@
       },
       {
         "path": "src/db/types.ts",
-        "hash": "84fd1694861c0ec54c183ae5b6159671b851833198a6d30afd48d26150085da5"
+        "hash": "33a9bcd7416bb4c2ebe67e798b943769b4a11974dcf57246b7db87389069a0fe"
       },
       {
         "path": "src/env.d.ts",
@@ -1967,6 +1967,46 @@
       {
         "path": "src/types/result.ts",
         "hash": "6435fce0125627bff94d0e3c072bdba5fd0e278710b3a865d6ecf31b60ec73e3"
+      },
+      {
+        "path": "src/workers/discord-bot/commands/definitions.ts",
+        "hash": "8a2262d4a581c4c3a383fefa708a9e2849f9a66c0228ea56df94fa6fdbbdfd55"
+      },
+      {
+        "path": "src/workers/discord-bot/commands/setup.ts",
+        "hash": "15983975388fac28b2f68cd58609a9246f5c5bdf16072c42045271f2f24ce4cb"
+      },
+      {
+        "path": "src/workers/discord-bot/db.ts",
+        "hash": "8602a9721c68f284a1f364e3d26790cf1b67b2bb021aca2b6ef6fedf787ea543"
+      },
+      {
+        "path": "src/workers/discord-bot/env.ts",
+        "hash": "fcd9a03eceb286bc881f543b1651c4b217f43b1e3152c76ab7b4dfdf8d78d6e3"
+      },
+      {
+        "path": "src/workers/discord-bot/guildRepository.ts",
+        "hash": "533ef15340e9665ad07f54107774fa395b062edf0b06d60a241ca32ce997905a"
+      },
+      {
+        "path": "src/workers/discord-bot/index.ts",
+        "hash": "f71b6fd611ed4d8a49426534918caad17c1c4b7a4dd52dc92b2a6562a2411304"
+      },
+      {
+        "path": "src/workers/discord-bot/interactions.ts",
+        "hash": "1d951dd7924e0a2b24d1d4b2d72c63e29b053b9bfba69b25b94d7fcb79cd05dd"
+      },
+      {
+        "path": "src/workers/discord-bot/responses.ts",
+        "hash": "828c19ca800d857138894e7fd4869c7598da8a0bbf8fa3be3af766ca82d96602"
+      },
+      {
+        "path": "src/workers/discord-bot/scripts/registerCommands.ts",
+        "hash": "a361181798667295e0fc358ba4d709640fa0aad982f0aefb12ffdfae275a252b"
+      },
+      {
+        "path": "src/workers/discord-bot/verify.ts",
+        "hash": "73e3155a7b477296896097ad7ba41c7e3468b6407a443da0208efd3cc289f280"
       },
       {
         "path": "styled-system/css/css.d.ts",
@@ -11060,6 +11100,171 @@
       "slots": []
     },
     {
+      "id": "function:src/workers/discord-bot/commands/setup.ts#canManageGuild",
+      "kind": "function",
+      "source": {
+        "file": "src/workers/discord-bot/commands/setup.ts",
+        "line": 27,
+        "column": 24
+      },
+      "symbol": "canManageGuild",
+      "slots": []
+    },
+    {
+      "id": "function:src/workers/discord-bot/commands/setup.ts#findOption",
+      "kind": "function",
+      "source": {
+        "file": "src/workers/discord-bot/commands/setup.ts",
+        "line": 34,
+        "column": 20
+      },
+      "symbol": "findOption",
+      "slots": []
+    },
+    {
+      "id": "function:src/workers/discord-bot/commands/setup.ts#handleSetupCommand",
+      "kind": "function",
+      "source": {
+        "file": "src/workers/discord-bot/commands/setup.ts",
+        "line": 42,
+        "column": 35
+      },
+      "symbol": "handleSetupCommand",
+      "slots": []
+    },
+    {
+      "id": "function:src/workers/discord-bot/db.ts#createBotDbClient",
+      "kind": "function",
+      "source": {
+        "file": "src/workers/discord-bot/db.ts",
+        "line": 14,
+        "column": 34
+      },
+      "symbol": "createBotDbClient",
+      "slots": []
+    },
+    {
+      "id": "function:src/workers/discord-bot/db.ts#createBotDbClient/global/fetch",
+      "kind": "function",
+      "source": {
+        "file": "src/workers/discord-bot/db.ts",
+        "line": 19,
+        "column": 14
+      },
+      "symbol": "fetch",
+      "slots": []
+    },
+    {
+      "id": "function:src/workers/discord-bot/guildRepository.ts#saveGuildSettings",
+      "kind": "function",
+      "source": {
+        "file": "src/workers/discord-bot/guildRepository.ts",
+        "line": 23,
+        "column": 34
+      },
+      "symbol": "saveGuildSettings",
+      "slots": []
+    },
+    {
+      "id": "function:src/workers/discord-bot/index.ts#default/fetch",
+      "kind": "function",
+      "source": {
+        "file": "src/workers/discord-bot/index.ts",
+        "line": 80,
+        "column": 3
+      },
+      "symbol": "fetch",
+      "slots": []
+    },
+    {
+      "id": "function:src/workers/discord-bot/index.ts#default/scheduled",
+      "kind": "function",
+      "source": {
+        "file": "src/workers/discord-bot/index.ts",
+        "line": 89,
+        "column": 3
+      },
+      "symbol": "scheduled",
+      "slots": []
+    },
+    {
+      "id": "function:src/workers/discord-bot/index.ts#handleInteractionRequest",
+      "kind": "function",
+      "source": {
+        "file": "src/workers/discord-bot/index.ts",
+        "line": 46,
+        "column": 34
+      },
+      "symbol": "handleInteractionRequest",
+      "slots": []
+    },
+    {
+      "id": "function:src/workers/discord-bot/index.ts#isFreshTimestamp",
+      "kind": "function",
+      "source": {
+        "file": "src/workers/discord-bot/index.ts",
+        "line": 17,
+        "column": 26
+      },
+      "symbol": "isFreshTimestamp",
+      "slots": []
+    },
+    {
+      "id": "function:src/workers/discord-bot/index.ts#parseInteraction",
+      "kind": "function",
+      "source": {
+        "file": "src/workers/discord-bot/index.ts",
+        "line": 25,
+        "column": 26
+      },
+      "symbol": "parseInteraction",
+      "slots": []
+    },
+    {
+      "id": "function:src/workers/discord-bot/interactions.ts#routeInteraction",
+      "kind": "function",
+      "source": {
+        "file": "src/workers/discord-bot/interactions.ts",
+        "line": 20,
+        "column": 33
+      },
+      "symbol": "routeInteraction",
+      "slots": []
+    },
+    {
+      "id": "function:src/workers/discord-bot/responses.ts#ephemeral",
+      "kind": "function",
+      "source": {
+        "file": "src/workers/discord-bot/responses.ts",
+        "line": 8,
+        "column": 26
+      },
+      "symbol": "ephemeral",
+      "slots": []
+    },
+    {
+      "id": "function:src/workers/discord-bot/verify.ts#hexToBytes",
+      "kind": "function",
+      "source": {
+        "file": "src/workers/discord-bot/verify.ts",
+        "line": 6,
+        "column": 20
+      },
+      "symbol": "hexToBytes",
+      "slots": []
+    },
+    {
+      "id": "function:src/workers/discord-bot/verify.ts#verifyDiscordRequest",
+      "kind": "function",
+      "source": {
+        "file": "src/workers/discord-bot/verify.ts",
+        "line": 27,
+        "column": 37
+      },
+      "symbol": "verifyDiscordRequest",
+      "slots": []
+    },
+    {
       "id": "layout:src/app/(main)/layout.tsx",
       "kind": "layout",
       "source": {
@@ -15992,6 +16197,106 @@
       "slots": []
     },
     {
+      "id": "module:src/workers/discord-bot/commands/definitions.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/workers/discord-bot/commands/definitions.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/workers/discord-bot/commands/setup.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/workers/discord-bot/commands/setup.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/workers/discord-bot/db.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/workers/discord-bot/db.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/workers/discord-bot/env.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/workers/discord-bot/env.ts",
+        "line": 4,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/workers/discord-bot/guildRepository.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/workers/discord-bot/guildRepository.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/workers/discord-bot/index.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/workers/discord-bot/index.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/workers/discord-bot/interactions.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/workers/discord-bot/interactions.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/workers/discord-bot/responses.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/workers/discord-bot/responses.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/workers/discord-bot/scripts/registerCommands.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/workers/discord-bot/scripts/registerCommands.ts",
+        "line": 7,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
+      "id": "module:src/workers/discord-bot/verify.ts",
+      "kind": "module",
+      "source": {
+        "file": "src/workers/discord-bot/verify.ts",
+        "line": 1,
+        "column": 1
+      },
+      "slots": []
+    },
+    {
       "id": "module:styled-system/css/css.d.ts",
       "kind": "module",
       "source": {
@@ -16512,6 +16817,17 @@
         "column": 35
       },
       "symbol": "replace_confirmed_schedule_time_blocks",
+      "slots": []
+    },
+    {
+      "id": "table:discord_guilds",
+      "kind": "table",
+      "source": {
+        "file": "src/workers/discord-bot/guildRepository.ts",
+        "line": 29,
+        "column": 29
+      },
+      "symbol": "discord_guilds",
       "slots": []
     },
     {
@@ -34520,6 +34836,266 @@
         "file": "src/middleware.ts",
         "line": 7,
         "column": 16
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/commands/setup.ts#handleSetupCommand",
+      "to": "function:src/workers/discord-bot/commands/setup.ts#canManageGuild",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/commands/setup.ts",
+        "line": 51,
+        "column": 8
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/commands/setup.ts#handleSetupCommand",
+      "to": "function:src/workers/discord-bot/commands/setup.ts#findOption",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/commands/setup.ts",
+        "line": 57,
+        "column": 25
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/commands/setup.ts#handleSetupCommand",
+      "to": "function:src/workers/discord-bot/commands/setup.ts#findOption",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/commands/setup.ts",
+        "line": 64,
+        "column": 26
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/commands/setup.ts#handleSetupCommand",
+      "to": "function:src/workers/discord-bot/guildRepository.ts#saveGuildSettings",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/commands/setup.ts",
+        "line": 74,
+        "column": 24
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/commands/setup.ts#handleSetupCommand",
+      "to": "function:src/workers/discord-bot/responses.ts#ephemeral",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/commands/setup.ts",
+        "line": 49,
+        "column": 12
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/commands/setup.ts#handleSetupCommand",
+      "to": "function:src/workers/discord-bot/responses.ts#ephemeral",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/commands/setup.ts",
+        "line": 52,
+        "column": 12
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/commands/setup.ts#handleSetupCommand",
+      "to": "function:src/workers/discord-bot/responses.ts#ephemeral",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/commands/setup.ts",
+        "line": 62,
+        "column": 12
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/commands/setup.ts#handleSetupCommand",
+      "to": "function:src/workers/discord-bot/responses.ts#ephemeral",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/commands/setup.ts",
+        "line": 84,
+        "column": 12
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/commands/setup.ts#handleSetupCommand",
+      "to": "function:src/workers/discord-bot/responses.ts#ephemeral",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/commands/setup.ts",
+        "line": 94,
+        "column": 10
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/db.ts#createBotDbClient",
+      "to": "function:src/workers/discord-bot/db.ts#createBotDbClient/global/fetch",
+      "kind": "contains",
+      "source": {
+        "file": "src/workers/discord-bot/db.ts",
+        "line": 19,
+        "column": 14
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/guildRepository.ts#saveGuildSettings",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/guildRepository.ts",
+        "line": 35,
+        "column": 23
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/guildRepository.ts#saveGuildSettings",
+      "to": "function:src/types/result.ts#err",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/guildRepository.ts",
+        "line": 38,
+        "column": 12
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/guildRepository.ts#saveGuildSettings",
+      "to": "function:src/types/result.ts#ok",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/guildRepository.ts",
+        "line": 36,
+        "column": 12
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/guildRepository.ts#saveGuildSettings",
+      "to": "function:src/workers/discord-bot/db.ts#createBotDbClient",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/guildRepository.ts",
+        "line": 28,
+        "column": 20
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/guildRepository.ts#saveGuildSettings",
+      "to": "table:discord_guilds",
+      "kind": "uses",
+      "source": {
+        "file": "src/workers/discord-bot/guildRepository.ts",
+        "line": 29,
+        "column": 29
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/index.ts#default/fetch",
+      "to": "function:src/lib/logger.ts#setupLogger",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/index.ts",
+        "line": 81,
+        "column": 11
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/index.ts#default/fetch",
+      "to": "function:src/workers/discord-bot/index.ts#handleInteractionRequest",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/index.ts",
+        "line": 84,
+        "column": 14
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/index.ts#default/scheduled",
+      "to": "function:src/lib/logger.ts#setupLogger",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/index.ts",
+        "line": 90,
+        "column": 11
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/index.ts#handleInteractionRequest",
+      "to": "function:src/workers/discord-bot/index.ts#isFreshTimestamp",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/index.ts",
+        "line": 53,
+        "column": 5
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/index.ts#handleInteractionRequest",
+      "to": "function:src/workers/discord-bot/index.ts#parseInteraction",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/index.ts",
+        "line": 65,
+        "column": 23
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/index.ts#handleInteractionRequest",
+      "to": "function:src/workers/discord-bot/interactions.ts#routeInteraction",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/index.ts",
+        "line": 69,
+        "column": 28
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/index.ts#handleInteractionRequest",
+      "to": "function:src/workers/discord-bot/responses.ts#ephemeral",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/index.ts",
+        "line": 74,
+        "column": 7
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/index.ts#handleInteractionRequest",
+      "to": "function:src/workers/discord-bot/verify.ts#verifyDiscordRequest",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/index.ts",
+        "line": 54,
+        "column": 12
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/interactions.ts#routeInteraction",
+      "to": "function:src/workers/discord-bot/commands/setup.ts#handleSetupCommand",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/interactions.ts",
+        "line": 34,
+        "column": 14
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/verify.ts#verifyDiscordRequest",
+      "to": "function:src/workers/discord-bot/verify.ts#hexToBytes",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/verify.ts",
+        "line": 34,
+        "column": 21
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/verify.ts#verifyDiscordRequest",
+      "to": "function:src/workers/discord-bot/verify.ts#hexToBytes",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/verify.ts",
+        "line": 35,
+        "column": 21
       }
     },
     {
@@ -74200,6 +74776,326 @@
         "file": "src/types/result.ts",
         "line": 12,
         "column": 19
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/commands/setup.ts",
+      "to": "function:src/lib/logger.ts#getAppLogger",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/commands/setup.ts",
+        "line": 21,
+        "column": 16
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/commands/setup.ts",
+      "to": "function:src/workers/discord-bot/commands/setup.ts#canManageGuild",
+      "kind": "contains",
+      "source": {
+        "file": "src/workers/discord-bot/commands/setup.ts",
+        "line": 27,
+        "column": 24
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/commands/setup.ts",
+      "to": "function:src/workers/discord-bot/commands/setup.ts#findOption",
+      "kind": "contains",
+      "source": {
+        "file": "src/workers/discord-bot/commands/setup.ts",
+        "line": 34,
+        "column": 20
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/commands/setup.ts",
+      "to": "function:src/workers/discord-bot/commands/setup.ts#handleSetupCommand",
+      "kind": "contains",
+      "source": {
+        "file": "src/workers/discord-bot/commands/setup.ts",
+        "line": 42,
+        "column": 35
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/commands/setup.ts",
+      "to": "module:src/lib/logger.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/workers/discord-bot/commands/setup.ts",
+        "line": 17,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/commands/setup.ts",
+      "to": "module:src/workers/discord-bot/commands/definitions.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/workers/discord-bot/commands/setup.ts",
+        "line": 12,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/commands/setup.ts",
+      "to": "module:src/workers/discord-bot/guildRepository.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/workers/discord-bot/commands/setup.ts",
+        "line": 10,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/commands/setup.ts",
+      "to": "module:src/workers/discord-bot/responses.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/workers/discord-bot/commands/setup.ts",
+        "line": 11,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/db.ts",
+      "to": "function:src/workers/discord-bot/db.ts#createBotDbClient",
+      "kind": "contains",
+      "source": {
+        "file": "src/workers/discord-bot/db.ts",
+        "line": 14,
+        "column": 34
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/db.ts",
+      "to": "function:src/workers/discord-bot/db.ts#createBotDbClient/global/fetch",
+      "kind": "contains",
+      "source": {
+        "file": "src/workers/discord-bot/db.ts",
+        "line": 19,
+        "column": 14
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/guildRepository.ts",
+      "to": "function:src/workers/discord-bot/guildRepository.ts#saveGuildSettings",
+      "kind": "contains",
+      "source": {
+        "file": "src/workers/discord-bot/guildRepository.ts",
+        "line": 23,
+        "column": 34
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/guildRepository.ts",
+      "to": "module:src/types/result.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/workers/discord-bot/guildRepository.ts",
+        "line": 3,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/guildRepository.ts",
+      "to": "module:src/workers/discord-bot/db.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/workers/discord-bot/guildRepository.ts",
+        "line": 1,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/index.ts",
+      "to": "function:src/lib/logger.ts#getAppLogger",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/index.ts",
+        "line": 15,
+        "column": 16
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/index.ts",
+      "to": "function:src/workers/discord-bot/index.ts#default/fetch",
+      "kind": "contains",
+      "source": {
+        "file": "src/workers/discord-bot/index.ts",
+        "line": 80,
+        "column": 3
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/index.ts",
+      "to": "function:src/workers/discord-bot/index.ts#default/scheduled",
+      "kind": "contains",
+      "source": {
+        "file": "src/workers/discord-bot/index.ts",
+        "line": 89,
+        "column": 3
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/index.ts",
+      "to": "function:src/workers/discord-bot/index.ts#handleInteractionRequest",
+      "kind": "contains",
+      "source": {
+        "file": "src/workers/discord-bot/index.ts",
+        "line": 46,
+        "column": 34
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/index.ts",
+      "to": "function:src/workers/discord-bot/index.ts#isFreshTimestamp",
+      "kind": "contains",
+      "source": {
+        "file": "src/workers/discord-bot/index.ts",
+        "line": 17,
+        "column": 26
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/index.ts",
+      "to": "function:src/workers/discord-bot/index.ts#parseInteraction",
+      "kind": "contains",
+      "source": {
+        "file": "src/workers/discord-bot/index.ts",
+        "line": 25,
+        "column": 26
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/index.ts",
+      "to": "module:src/lib/logger.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/workers/discord-bot/index.ts",
+        "line": 7,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/index.ts",
+      "to": "module:src/workers/discord-bot/interactions.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/workers/discord-bot/index.ts",
+        "line": 3,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/index.ts",
+      "to": "module:src/workers/discord-bot/responses.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/workers/discord-bot/index.ts",
+        "line": 4,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/index.ts",
+      "to": "module:src/workers/discord-bot/verify.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/workers/discord-bot/index.ts",
+        "line": 5,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/interactions.ts",
+      "to": "function:src/workers/discord-bot/interactions.ts#routeInteraction",
+      "kind": "contains",
+      "source": {
+        "file": "src/workers/discord-bot/interactions.ts",
+        "line": 20,
+        "column": 33
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/interactions.ts",
+      "to": "function:src/workers/discord-bot/responses.ts#ephemeral",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/interactions.ts",
+        "line": 15,
+        "column": 34
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/interactions.ts",
+      "to": "module:src/workers/discord-bot/commands/definitions.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/workers/discord-bot/interactions.ts",
+        "line": 9,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/interactions.ts",
+      "to": "module:src/workers/discord-bot/commands/setup.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/workers/discord-bot/interactions.ts",
+        "line": 10,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/interactions.ts",
+      "to": "module:src/workers/discord-bot/responses.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/workers/discord-bot/interactions.ts",
+        "line": 11,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/responses.ts",
+      "to": "function:src/workers/discord-bot/responses.ts#ephemeral",
+      "kind": "contains",
+      "source": {
+        "file": "src/workers/discord-bot/responses.ts",
+        "line": 8,
+        "column": 26
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/scripts/registerCommands.ts",
+      "to": "module:src/workers/discord-bot/commands/definitions.ts",
+      "kind": "imports",
+      "source": {
+        "file": "src/workers/discord-bot/scripts/registerCommands.ts",
+        "line": 9,
+        "column": 1
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/verify.ts",
+      "to": "function:src/workers/discord-bot/verify.ts#hexToBytes",
+      "kind": "contains",
+      "source": {
+        "file": "src/workers/discord-bot/verify.ts",
+        "line": 6,
+        "column": 20
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/verify.ts",
+      "to": "function:src/workers/discord-bot/verify.ts#verifyDiscordRequest",
+      "kind": "contains",
+      "source": {
+        "file": "src/workers/discord-bot/verify.ts",
+        "line": 27,
+        "column": 37
       }
     },
     {

@@ -7,6 +7,7 @@ import {
 } from 'discord-api-types/v10';
 import { isNil } from 'ramda';
 
+import { saveGuildSettings } from '../guildRepository';
 import { ephemeral } from '../responses';
 import {
   SETUP_OPTION_NOTIFY_CHANNEL,
@@ -15,7 +16,7 @@ import {
 
 import { getAppLogger } from '@/lib/logger';
 
-import type { SaveGuildSettings } from '../guildRepository';
+import type { DiscordBotEnv } from '../env';
 
 const logger = getAppLogger(['app', 'discord-bot']);
 
@@ -40,7 +41,7 @@ const findOption = (
  */
 export const handleSetupCommand = async (
   interaction: APIChatInputApplicationCommandInteraction,
-  saveGuildSettings: SaveGuildSettings,
+  env: DiscordBotEnv,
 ): Promise<APIInteractionResponse> => {
   const guildId = interaction.guild_id;
   const member = interaction.member;
@@ -70,7 +71,7 @@ export const handleSetupCommand = async (
       ? reminderOption.value
       : undefined;
 
-  const result = await saveGuildSettings({
+  const result = await saveGuildSettings(env, {
     guild_id: guildId,
     notify_channel_id: channelOption.value,
     configured_by_discord_id: member.user.id,
