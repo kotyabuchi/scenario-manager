@@ -141,7 +141,14 @@ const processRecord = async (
     return scheduleDeletion(env, record, session, channels.data, budget, now);
   }
   return new Date(record.delete_after) <= now
-    ? deleteSessionChannels(env, record, channels.data, budget, now)
+    ? deleteSessionChannels(
+        env,
+        record,
+        channels.data,
+        synced.data,
+        budget,
+        now,
+      )
     : 'unchanged';
 };
 

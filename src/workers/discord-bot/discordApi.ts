@@ -230,7 +230,11 @@ export const renameChannel = async (
 export const listGuildChannels = async (
   env: DiscordBotEnv,
   guildId: string,
-): Promise<Result<{ id: string; parentId: string | null }[]>> => {
+): Promise<
+  Result<
+    { id: string; parentId: string | null; lastMessageId: string | null }[]
+  >
+> => {
   const result = await getJson(env, `/guilds/${guildId}/channels`);
   if (!result.success) return result;
   if (!Array.isArray(result.data)) {
@@ -244,10 +248,50 @@ export const listGuildChannels = async (
         'parent_id' in item && typeof item.parent_id === 'string'
           ? item.parent_id
           : null;
-      return [{ id, parentId }];
+      const lastMessageId =
+        'last_message_id' in item &&
+        typeof item.last_message_id === 'string' &&
+        SNOWFLAKE_PATTERN.test(item.last_message_id)
+          ? item.last_message_id
+          : null;
+      return [{ id, parentId, lastMessageId }];
     }),
   );
 };
+
+/**
+ * ユーザーが今いるボイスチャンネルの ID。ボイスにいなければ null
+ */
+export const fetchUserVoiceChannelId = async (
+  env: DiscordBotEnv,
+  guildId: string,
+  discordUserId: string,
+): Promise<Result<string | null>> => {
+  const result = await getJson(
+    env,
+    `/guilds/${guildId}/voice-states/${discordUserId}`,
+  );
+  // ボイスに接続していない人は 404 になる
+  if (!result.success) return isNotFound(result.error) ? ok(null) : result;
+  const data = result.data;
+  return ok(
+    typeof data === 'object' &&
+      !isNil(data) &&
+      'channel_id' in data &&
+      typeof data.channel_id === 'string'
+      ? data.channel_id
+      : null,
+  );
+};
+
+const DISCORD_EPOCH_MS = BigInt(1420070400000);
+const SNOWFLAKE_TIMESTAMP_SHIFT = BigInt(22);
+const SNOWFLAKE_PATTERN = /^\d{1,20}$/;
+/** Discord の ID（Snowflake）から作成日時を取り出す（数字のみの ID を渡す） */
+export const snowflakeToDate = (id: string): Date =>
+  new Date(
+    Number((BigInt(id) >> SNOWFLAKE_TIMESTAMP_SHIFT) + DISCORD_EPOCH_MS),
+  );
 
 /**
  * 遅延応答（「考え中…」）を、処理結果のメッセージに置き換える。

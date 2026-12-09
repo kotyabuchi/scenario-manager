@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "f5620e51742c2db850952b557db000eedd6771cb2eb8ff9a671c341d6f94a59d",
+    "fingerprint": "90b1e3261f5ff07cd8ce21e0c2eae6a2ae96896491a62138a5b613470ddc409c",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -1978,7 +1978,7 @@
       },
       {
         "path": "src/workers/discord-bot/channels/deletion.ts",
-        "hash": "3e71c7dc67f8dea2644d3c77f4d6f067ddd42cce43e50f7d43f3b21b1e5788f3"
+        "hash": "3c53be64fad553c95870d11d4964f660646b7fd561d31bac24f7bb1707de2d7b"
       },
       {
         "path": "src/workers/discord-bot/channels/guildAccess.ts",
@@ -1990,7 +1990,7 @@
       },
       {
         "path": "src/workers/discord-bot/channels/maintenance.ts",
-        "hash": "e2003850827ca0025d6c6fac1166b9bb5be101e812ebc600482a6ad4cb5bab19"
+        "hash": "d5b4a50cdc064df2242b35de711c1e2d8230a2c52ca6b4f23e8bfa5a3d40b857"
       },
       {
         "path": "src/workers/discord-bot/channels/maintenanceRepository.ts",
@@ -2054,7 +2054,7 @@
       },
       {
         "path": "src/workers/discord-bot/discordApi.ts",
-        "hash": "dccfd3a6d6a0be60f4a9335e27dffa6fb4c31115546a51dee0ea9faac722f9fa"
+        "hash": "bf726964fd80382f2082d283d7b946933559bcd0b3ff378c7786a9826d1263fa"
       },
       {
         "path": "src/workers/discord-bot/env.ts",
@@ -11237,11 +11237,22 @@
       "slots": []
     },
     {
+      "id": "function:src/workers/discord-bot/channels/deletion.ts#checkActivity",
+      "kind": "function",
+      "source": {
+        "file": "src/workers/discord-bot/channels/deletion.ts",
+        "line": 105,
+        "column": 23
+      },
+      "symbol": "checkActivity",
+      "slots": []
+    },
+    {
       "id": "function:src/workers/discord-bot/channels/deletion.ts#cleanStaleCreation",
       "kind": "function",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 135,
+        "line": 239,
         "column": 35
       },
       "symbol": "cleanStaleCreation",
@@ -11252,10 +11263,21 @@
       "kind": "function",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 70,
+        "line": 151,
         "column": 38
       },
       "symbol": "deleteSessionChannels",
+      "slots": []
+    },
+    {
+      "id": "function:src/workers/discord-bot/channels/deletion.ts#isDeletionWindow",
+      "kind": "function",
+      "source": {
+        "file": "src/workers/discord-bot/channels/deletion.ts",
+        "line": 44,
+        "column": 26
+      },
+      "symbol": "isDeletionWindow",
       "slots": []
     },
     {
@@ -11263,10 +11285,21 @@
       "kind": "function",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 34,
+        "line": 50,
         "column": 33
       },
       "symbol": "scheduleDeletion",
+      "slots": []
+    },
+    {
+      "id": "function:src/workers/discord-bot/channels/deletion.ts#voiceCheckTargets",
+      "kind": "function",
+      "source": {
+        "file": "src/workers/discord-bot/channels/deletion.ts",
+        "line": 88,
+        "column": 27
+      },
+      "symbol": "voiceCheckTargets",
       "slots": []
     },
     {
@@ -11373,7 +11406,7 @@
       "kind": "function",
       "source": {
         "file": "src/workers/discord-bot/channels/maintenance.ts",
-        "line": 149,
+        "line": 156,
         "column": 29
       },
       "symbol": "processReadyRecords",
@@ -11395,7 +11428,7 @@
       "kind": "function",
       "source": {
         "file": "src/workers/discord-bot/channels/maintenance.ts",
-        "line": 186,
+        "line": 193,
         "column": 38
       },
       "symbol": "runChannelMaintenance",
@@ -12143,10 +12176,21 @@
       "kind": "function",
       "source": {
         "file": "src/workers/discord-bot/discordApi.ts",
-        "line": 256,
+        "line": 300,
         "column": 37
       },
       "symbol": "editOriginalResponse",
+      "slots": []
+    },
+    {
+      "id": "function:src/workers/discord-bot/discordApi.ts#fetchUserVoiceChannelId",
+      "kind": "function",
+      "source": {
+        "file": "src/workers/discord-bot/discordApi.ts",
+        "line": 265,
+        "column": 40
+      },
+      "symbol": "fetchUserVoiceChannelId",
       "slots": []
     },
     {
@@ -12312,6 +12356,17 @@
         "column": 34
       },
       "symbol": "sendDirectMessage",
+      "slots": []
+    },
+    {
+      "id": "function:src/workers/discord-bot/discordApi.ts#snowflakeToDate",
+      "kind": "function",
+      "source": {
+        "file": "src/workers/discord-bot/discordApi.ts",
+        "line": 291,
+        "column": 32
+      },
+      "symbol": "snowflakeToDate",
       "slots": []
     },
     {
@@ -36621,12 +36676,62 @@
       }
     },
     {
+      "from": "function:src/workers/discord-bot/channels/deletion.ts#checkActivity",
+      "to": "function:src/workers/discord-bot/channels/budget.ts#noteFailure",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/channels/deletion.ts",
+        "line": 115,
+        "column": 5
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/channels/deletion.ts#checkActivity",
+      "to": "function:src/workers/discord-bot/channels/budget.ts#noteFailure",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/channels/deletion.ts",
+        "line": 139,
+        "column": 7
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/channels/deletion.ts#checkActivity",
+      "to": "function:src/workers/discord-bot/discordApi.ts#fetchUserVoiceChannelId",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/channels/deletion.ts",
+        "line": 133,
+        "column": 25
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/channels/deletion.ts#checkActivity",
+      "to": "function:src/workers/discord-bot/discordApi.ts#isNotFound",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/channels/deletion.ts",
+        "line": 117,
+        "column": 12
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/channels/deletion.ts#checkActivity",
+      "to": "function:src/workers/discord-bot/discordApi.ts#listGuildChannels",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/channels/deletion.ts",
+        "line": 113,
+        "column": 24
+      }
+    },
+    {
       "from": "function:src/workers/discord-bot/channels/deletion.ts#cleanStaleCreation",
       "to": "function:src/workers/discord-bot/channels/budget.ts#noteFailure",
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 148,
+        "line": 252,
         "column": 7
       }
     },
@@ -36636,7 +36741,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 164,
+        "line": 268,
         "column": 9
       }
     },
@@ -36646,7 +36751,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 142,
+        "line": 246,
         "column": 10
       }
     },
@@ -36656,7 +36761,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 145,
+        "line": 249,
         "column": 10
       }
     },
@@ -36666,7 +36771,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 160,
+        "line": 264,
         "column": 10
       }
     },
@@ -36676,7 +36781,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 170,
+        "line": 274,
         "column": 25
       }
     },
@@ -36686,7 +36791,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 162,
+        "line": 266,
         "column": 29
       }
     },
@@ -36696,7 +36801,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 150,
+        "line": 254,
         "column": 12
       }
     },
@@ -36706,7 +36811,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 146,
+        "line": 250,
         "column": 26
       }
     },
@@ -36716,7 +36821,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 104,
+        "line": 192,
         "column": 7
       }
     },
@@ -36726,7 +36831,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 88,
+        "line": 208,
         "column": 7
       }
     },
@@ -36736,8 +36841,38 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 78,
+        "line": 163,
         "column": 8
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/channels/deletion.ts#deleteSessionChannels",
+      "to": "function:src/workers/discord-bot/channels/deletion.ts#checkActivity",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/channels/deletion.ts",
+        "line": 166,
+        "column": 26
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/channels/deletion.ts#deleteSessionChannels",
+      "to": "function:src/workers/discord-bot/channels/deletion.ts#isDeletionWindow",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/channels/deletion.ts",
+        "line": 159,
+        "column": 8
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/channels/deletion.ts#deleteSessionChannels",
+      "to": "function:src/workers/discord-bot/channels/deletion.ts#voiceCheckTargets",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/channels/deletion.ts",
+        "line": 160,
+        "column": 24
       }
     },
     {
@@ -36746,7 +36881,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 110,
+        "line": 214,
         "column": 27
       }
     },
@@ -36756,7 +36891,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 119,
+        "line": 223,
         "column": 23
       }
     },
@@ -36766,7 +36901,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 100,
+        "line": 190,
         "column": 27
       }
     },
@@ -36776,8 +36911,18 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 86,
+        "line": 204,
         "column": 27
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/channels/deletion.ts#isDeletionWindow",
+      "to": "function:src/workers/discord-bot/notifications/format.ts#toJstHour",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/channels/deletion.ts",
+        "line": 45,
+        "column": 16
       }
     },
     {
@@ -36786,7 +36931,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 52,
+        "line": 68,
         "column": 7
       }
     },
@@ -36796,7 +36941,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 43,
+        "line": 59,
         "column": 8
       }
     },
@@ -36806,7 +36951,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 56,
+        "line": 72,
         "column": 23
       }
     },
@@ -36816,7 +36961,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 47,
+        "line": 63,
         "column": 24
       }
     },
@@ -36826,7 +36971,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 48,
+        "line": 64,
         "column": 54
       }
     },
@@ -37036,7 +37181,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/maintenance.ts",
-        "line": 156,
+        "line": 163,
         "column": 22
       }
     },
@@ -37046,7 +37191,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/maintenance.ts",
-        "line": 166,
+        "line": 173,
         "column": 27
       }
     },
@@ -37056,7 +37201,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/maintenance.ts",
-        "line": 175,
+        "line": 182,
         "column": 24
       }
     },
@@ -37106,7 +37251,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/maintenance.ts",
-        "line": 198,
+        "line": 205,
         "column": 18
       }
     },
@@ -37116,7 +37261,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/maintenance.ts",
-        "line": 207,
+        "line": 214,
         "column": 17
       }
     },
@@ -37126,7 +37271,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/maintenance.ts",
-        "line": 218,
+        "line": 225,
         "column": 11
       }
     },
@@ -37136,7 +37281,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/maintenance.ts",
-        "line": 201,
+        "line": 208,
         "column": 5
       }
     },
@@ -37146,7 +37291,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/maintenance.ts",
-        "line": 202,
+        "line": 209,
         "column": 5
       }
     },
@@ -39336,7 +39481,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/discordApi.ts",
-        "line": 267,
+        "line": 311,
         "column": 27
       }
     },
@@ -39346,8 +39491,48 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/discordApi.ts",
-        "line": 261,
+        "line": 305,
         "column": 24
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/discordApi.ts#fetchUserVoiceChannelId",
+      "to": "function:src/types/result.ts#ok",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/discordApi.ts",
+        "line": 275,
+        "column": 58
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/discordApi.ts#fetchUserVoiceChannelId",
+      "to": "function:src/types/result.ts#ok",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/discordApi.ts",
+        "line": 277,
+        "column": 10
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/discordApi.ts#fetchUserVoiceChannelId",
+      "to": "function:src/workers/discord-bot/discordApi.ts#getJson",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/discordApi.ts",
+        "line": 270,
+        "column": 24
+      }
+    },
+    {
+      "from": "function:src/workers/discord-bot/discordApi.ts#fetchUserVoiceChannelId",
+      "to": "function:src/workers/discord-bot/discordApi.ts#isNotFound",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/discordApi.ts",
+        "line": 275,
+        "column": 31
       }
     },
     {
@@ -39386,7 +39571,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/discordApi.ts",
-        "line": 237,
+        "line": 241,
         "column": 12
       }
     },
@@ -39396,7 +39581,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/discordApi.ts",
-        "line": 239,
+        "line": 243,
         "column": 10
       }
     },
@@ -39406,7 +39591,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/discordApi.ts",
-        "line": 234,
+        "line": 238,
         "column": 24
       }
     },
@@ -80146,8 +80331,18 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 28,
+        "line": 31,
         "column": 16
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/channels/deletion.ts",
+      "to": "function:src/workers/discord-bot/channels/deletion.ts#checkActivity",
+      "kind": "contains",
+      "source": {
+        "file": "src/workers/discord-bot/channels/deletion.ts",
+        "line": 105,
+        "column": 23
       }
     },
     {
@@ -80156,7 +80351,7 @@
       "kind": "contains",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 135,
+        "line": 239,
         "column": 35
       }
     },
@@ -80166,8 +80361,18 @@
       "kind": "contains",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 70,
+        "line": 151,
         "column": 38
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/channels/deletion.ts",
+      "to": "function:src/workers/discord-bot/channels/deletion.ts#isDeletionWindow",
+      "kind": "contains",
+      "source": {
+        "file": "src/workers/discord-bot/channels/deletion.ts",
+        "line": 44,
+        "column": 26
       }
     },
     {
@@ -80176,8 +80381,28 @@
       "kind": "contains",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 34,
+        "line": 50,
         "column": 33
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/channels/deletion.ts",
+      "to": "function:src/workers/discord-bot/channels/deletion.ts#voiceCheckTargets",
+      "kind": "contains",
+      "source": {
+        "file": "src/workers/discord-bot/channels/deletion.ts",
+        "line": 88,
+        "column": 27
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/channels/deletion.ts",
+      "to": "function:src/workers/discord-bot/discordApi.ts#snowflakeToDate",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/channels/deletion.ts",
+        "line": 125,
+        "column": 7
       }
     },
     {
@@ -80186,7 +80411,7 @@
       "kind": "imports",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 18,
+        "line": 20,
         "column": 1
       }
     },
@@ -80196,7 +80421,7 @@
       "kind": "imports",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 11,
+        "line": 13,
         "column": 1
       }
     },
@@ -80206,7 +80431,7 @@
       "kind": "imports",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 12,
+        "line": 14,
         "column": 1
       }
     },
@@ -80226,7 +80451,7 @@
       "kind": "imports",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 9,
+        "line": 11,
         "column": 1
       }
     },
@@ -80236,7 +80461,7 @@
       "kind": "imports",
       "source": {
         "file": "src/workers/discord-bot/channels/deletion.ts",
-        "line": 10,
+        "line": 12,
         "column": 1
       }
     },
@@ -80416,7 +80641,7 @@
       "kind": "contains",
       "source": {
         "file": "src/workers/discord-bot/channels/maintenance.ts",
-        "line": 149,
+        "line": 156,
         "column": 29
       }
     },
@@ -80436,7 +80661,7 @@
       "kind": "contains",
       "source": {
         "file": "src/workers/discord-bot/channels/maintenance.ts",
-        "line": 186,
+        "line": 193,
         "column": 38
       }
     },
@@ -81826,7 +82051,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/discordApi.ts",
-        "line": 241,
+        "line": 245,
         "column": 18
       }
     },
@@ -81866,8 +82091,18 @@
       "kind": "contains",
       "source": {
         "file": "src/workers/discord-bot/discordApi.ts",
-        "line": 256,
+        "line": 300,
         "column": 37
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/discordApi.ts",
+      "to": "function:src/workers/discord-bot/discordApi.ts#fetchUserVoiceChannelId",
+      "kind": "contains",
+      "source": {
+        "file": "src/workers/discord-bot/discordApi.ts",
+        "line": 265,
+        "column": 40
       }
     },
     {
@@ -82018,6 +82253,16 @@
         "file": "src/workers/discord-bot/discordApi.ts",
         "line": 129,
         "column": 34
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/discordApi.ts",
+      "to": "function:src/workers/discord-bot/discordApi.ts#snowflakeToDate",
+      "kind": "contains",
+      "source": {
+        "file": "src/workers/discord-bot/discordApi.ts",
+        "line": 291,
+        "column": 32
       }
     },
     {

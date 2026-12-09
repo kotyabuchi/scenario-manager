@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DiscordApiError,
   deleteChannel,
+  fetchUserVoiceChannelId,
   grantMemberPermission,
   listGuildChannels,
   renameChannel,
@@ -51,6 +52,7 @@ vi.mock('../repository', () => ({ fetchDiscordIds: vi.fn() }));
 vi.mock('../../discordApi', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../discordApi')>()),
   deleteChannel: vi.fn(),
+  fetchUserVoiceChannelId: vi.fn(),
   grantMemberPermission: vi.fn(),
   listGuildChannels: vi.fn(),
   renameChannel: vi.fn(),
@@ -60,6 +62,8 @@ vi.mock('../../discordApi', async (importOriginal) => ({
 
 const env = {} as DiscordBotEnv;
 const now = new Date('2026-12-09T03:00:00Z');
+/** 日本時間 4:30（削除してよい時間帯） */
+const early = new Date('2026-12-08T19:30:00Z');
 const SESSION = '01J00000000000000000000001';
 const GM = '01J00000000000000000000002';
 const PL = '01J00000000000000000000003';
@@ -147,6 +151,8 @@ beforeEach(() => {
   vi.mocked(renameChannel).mockResolvedValue(ok(undefined));
   vi.mocked(deleteChannel).mockResolvedValue(ok(undefined));
   vi.mocked(sendChannelMessage).mockResolvedValue(ok(undefined));
+  vi.mocked(listGuildChannels).mockResolvedValue(ok([]));
+  vi.mocked(fetchUserVoiceChannelId).mockResolvedValue(ok(null));
 });
 
 describe('runChannelMaintenance: 同期', () => {
@@ -343,7 +349,7 @@ describe('runChannelMaintenance: 終了後の削除', () => {
     vi.mocked(fetchChannelSessions).mockResolvedValue(
       ok([session({ session_phase: 'CANCELLED' })]),
     );
-    const summary = await runChannelMaintenance(env, now);
+    const summary = await runChannelMaintenance(env, early);
     expect(vi.mocked(deleteChannel).mock.calls.map((c) => c[1])).toEqual([
       'general',
       'pc1',
@@ -363,7 +369,7 @@ describe('runChannelMaintenance: 終了後の削除', () => {
     vi.mocked(deleteChannel).mockImplementation(async (_env, id) =>
       id === 'pc1' ? err(new DiscordApiError(500, '')) : ok(undefined),
     );
-    await runChannelMaintenance(env, now);
+    await runChannelMaintenance(env, early);
     expect(vi.mocked(deleteChannel).mock.calls.map((c) => c[1])).toEqual([
       'general',
       'pc1',
@@ -373,8 +379,95 @@ describe('runChannelMaintenance: 終了後の削除', () => {
       env,
       SESSION,
       { channels: [CHANNELS[1]] },
-      now,
+      early,
     );
+  });
+
+  it('早朝以外の時間帯は削除しない', async () => {
+    vi.mocked(fetchReadyRecords).mockResolvedValue(
+      ok([record({ delete_after: '2026-12-08T00:00:00Z' })]),
+    );
+    vi.mocked(fetchChannelSessions).mockResolvedValue(
+      ok([session({ session_phase: 'COMPLETED' })]),
+    );
+    await runChannelMaintenance(env, now);
+    expect(listGuildChannels).not.toHaveBeenCalled();
+    expect(deleteChannel).not.toHaveBeenCalled();
+  });
+
+  it('直近1時間に投稿があれば削除を延ばす', async () => {
+    vi.mocked(fetchReadyRecords).mockResolvedValue(
+      ok([record({ delete_after: '2026-12-08T00:00:00Z' })]),
+    );
+    vi.mocked(fetchChannelSessions).mockResolvedValue(
+      ok([session({ session_phase: 'COMPLETED' })]),
+    );
+    // 10分前に作られた Snowflake
+    const recentId = (
+      (BigInt(early.getTime() - 10 * 60 * 1000) - BigInt(1420070400000)) <<
+      BigInt(22)
+    ).toString();
+    vi.mocked(listGuildChannels).mockResolvedValue(
+      ok([{ id: 'pc1', parentId: 'cat', lastMessageId: recentId }]),
+    );
+    await runChannelMaintenance(env, early);
+    expect(deleteChannel).not.toHaveBeenCalled();
+    expect(deleteReadyRecord).not.toHaveBeenCalled();
+  });
+
+  it('このカテゴリのボイスチャンネルに人がいれば削除を延ばす', async () => {
+    const voice: StoredChannel = {
+      channel_id: 'vc',
+      name: '全体会議',
+      kind: 'voice',
+      audience: 'members',
+      slot: null,
+      assigned_discord_user_id: null,
+    };
+    vi.mocked(fetchReadyRecords).mockResolvedValue(
+      ok([
+        record({
+          delete_after: '2026-12-08T00:00:00Z',
+          channels: [...CHANNELS, voice],
+        }),
+      ]),
+    );
+    vi.mocked(fetchChannelSessions).mockResolvedValue(
+      ok([session({ session_phase: 'COMPLETED' })]),
+    );
+    vi.mocked(fetchUserVoiceChannelId).mockResolvedValue(ok('vc'));
+    await runChannelMaintenance(env, early);
+    expect(fetchUserVoiceChannelId).toHaveBeenCalledWith(
+      env,
+      GUILD,
+      GM_DISCORD,
+    );
+    expect(deleteChannel).not.toHaveBeenCalled();
+  });
+
+  it('別のボイスチャンネルにいるだけなら削除する', async () => {
+    const voice: StoredChannel = {
+      channel_id: 'vc',
+      name: '全体会議',
+      kind: 'voice',
+      audience: 'members',
+      slot: null,
+      assigned_discord_user_id: null,
+    };
+    vi.mocked(fetchReadyRecords).mockResolvedValue(
+      ok([
+        record({
+          delete_after: '2026-12-08T00:00:00Z',
+          channels: [...CHANNELS, voice],
+        }),
+      ]),
+    );
+    vi.mocked(fetchChannelSessions).mockResolvedValue(
+      ok([session({ session_phase: 'COMPLETED' })]),
+    );
+    vi.mocked(fetchUserVoiceChannelId).mockResolvedValue(ok('other-vc'));
+    const summary = await runChannelMaintenance(env, early);
+    expect(summary.deleted).toBe(1);
   });
 
   it('削除予定の前なら何もしない', async () => {
@@ -412,9 +505,9 @@ describe('runChannelMaintenance: 作成途中の片付け', () => {
     vi.mocked(fetchStaleCreations).mockResolvedValue(ok([record()]));
     vi.mocked(listGuildChannels).mockResolvedValue(
       ok([
-        { id: 'cat', parentId: null },
-        { id: 'child', parentId: 'cat' },
-        { id: 'other', parentId: 'elsewhere' },
+        { id: 'cat', parentId: null, lastMessageId: null },
+        { id: 'child', parentId: 'cat', lastMessageId: null },
+        { id: 'other', parentId: 'elsewhere', lastMessageId: null },
       ]),
     );
     const summary = await runChannelMaintenance(env, now);
@@ -442,7 +535,7 @@ describe('runChannelMaintenance: 作成途中の片付け', () => {
   it('削除に失敗したら記録を残して次回やり直す', async () => {
     vi.mocked(fetchStaleCreations).mockResolvedValue(ok([record()]));
     vi.mocked(listGuildChannels).mockResolvedValue(
-      ok([{ id: 'cat', parentId: null }]),
+      ok([{ id: 'cat', parentId: null, lastMessageId: null }]),
     );
     vi.mocked(deleteChannel).mockResolvedValue(
       err(new DiscordApiError(500, '')),
