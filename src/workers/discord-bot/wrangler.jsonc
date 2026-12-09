@@ -9,7 +9,10 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   // LogTape の出力レベル判定（src/lib/logger.ts）に使う
-  "vars": { "NODE_ENV": "production" },
+  "vars": {
+    "NODE_ENV": "production",
+    "APP_BASE_URL": "https://scenario-manager.kotyabuchi.workers.dev"
+  },
   "triggers": {
     // 無料プランの Cron Triggers はアカウントあたり5本。通知はこの1本に集約する
     "crons": ["*/10 * * * *"]

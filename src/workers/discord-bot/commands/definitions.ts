@@ -33,7 +33,7 @@ export const COMMAND_DEFINITIONS: RESTPutAPIApplicationCommandsJSONBody = [
       {
         name: SETUP_OPTION_REMINDER,
         description:
-          'スケジュール提出・日程確定のリマインドを送るか（既定: 送る）',
+          'セッション用チャンネルにリマインドを投稿するか（チャンネル自動作成で使用。既定: 投稿する）',
         type: ApplicationCommandOptionType.Boolean,
         required: false,
       },

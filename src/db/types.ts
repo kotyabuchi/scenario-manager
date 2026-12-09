@@ -41,6 +41,24 @@ export type Database = {
         };
         Relationships: [];
       };
+      discord_notification_log: {
+        Row: {
+          created_at: string;
+          is_delivered: boolean;
+          notification_key: string;
+        };
+        Insert: {
+          created_at?: string;
+          is_delivered: boolean;
+          notification_key: string;
+        };
+        Update: {
+          created_at?: string;
+          is_delivered?: boolean;
+          notification_key?: string;
+        };
+        Relationships: [];
+      };
       feedback_comments: {
         Row: {
           comment_id: string;

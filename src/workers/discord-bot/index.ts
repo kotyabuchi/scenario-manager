@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 
 import { routeInteraction } from './interactions';
+import { runNotifications } from './notifications/run';
 import { ephemeral } from './responses';
 import { verifyDiscordRequest } from './verify';
 
@@ -86,9 +87,13 @@ export default {
     return new Response('not found', { status: 404 });
   },
 
-  async scheduled(controller): Promise<void> {
+  async scheduled(_controller, env): Promise<void> {
     await setupLogger();
-    // 通知処理は Batch 2 で実装する
-    logger.debug`cron 実行: ${controller.cron}`;
+    try {
+      const summary = await runNotifications(env);
+      logger.info`通知処理: ${summary}`;
+    } catch (e) {
+      logger.error`通知処理で例外: ${e}`;
+    }
   },
 } satisfies ExportedHandler<DiscordBotEnv>;

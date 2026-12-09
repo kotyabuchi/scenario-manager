@@ -47,7 +47,7 @@
 | 作成先サーバーの選択 | セッション作成画面で「Bot 導入済み かつ 作成者がそのサーバーで『チャンネルの管理』権限を持つ」サーバーだけを候補に出す。判定は Bot が `GET /guilds/{id}/members/{user}` で行う | 追加の OAuth スコープ（`guilds`）なしで判定できる。権限のない人が他人のサーバーにチャンネルを作れないようにする |
 | 個別チャンネル（HO/PC）の権限 | 作成時は GM のみ閲覧可。参加者が **CONFIRMED になった時点**で該当チャンネルに閲覧権限を付与 | 募集中は参加者が確定していないため |
 | カテゴリ名の日付 | 作成時は日付なし（または「[日程調整中]」）。**日程確定時にリネーム**して `[12/19,20]` 形式にする | 作成時点では開催日が決まっていない |
-| 個人宛て通知 | Discord DM。DM できないユーザー（Bot と共通サーバーなし・DM 拒否）はアプリ内通知（既存 `notifications`）にフォールバック | Bot からの DM は共通サーバーがないと失敗することが多い（要実地確認）。Discord も一斉 DM は非推奨としている |
+| 個人宛て通知 | Discord DM。DM できないユーザー（Bot と共通サーバーなし・DM 拒否）は送信失敗として記録し再送しない。アプリ内通知へのフォールバックは後回し | Bot からの DM は共通サーバーがないと失敗することが多い（要実地確認）。Discord も一斉 DM は非推奨としている |
 | 失敗時の扱い | チャンネル作成に失敗してもセッション作成自体は成功させ、画面に「チャンネル作成を再試行」を出す | Discord 側の障害や権限不足でセッション作成をブロックしない |
 
 ### 無料枠の見積もり（Workers Free）
@@ -75,14 +75,14 @@ Bot Worker を立て、Discord からの受け口・コマンド登録・サー�
 
 ### Step 1-1. Bot Worker の雛形
 
-- 対象ファイル: `src/workers/discord-bot/wrangler.jsonc`, `src/workers/discord-bot/src/index.ts`
+- 対象ファイル: `src/workers/discord-bot/wrangler.jsonc`, `src/workers/discord-bot/index.ts`
 - `fetch`（Interactions / Service Binding）と `scheduled`（Cron）の2ハンドラを持つ
 - secrets: `DISCORD_BOT_TOKEN`, `DISCORD_PUBLIC_KEY`, `DISCORD_APPLICATION_ID`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
 - `package.json` に `bot:dev` / `bot:deploy` スクリプトを追加（ルートの依存を共有し、ワークスペース化はしない）
 
 ### Step 1-2. 署名検証と Interactions ルーター
 
-- 対象ファイル: `src/workers/discord-bot/src/verify.ts`, `src/workers/discord-bot/src/interactions.ts`
+- 対象ファイル: `src/workers/discord-bot/verify.ts`, `src/workers/discord-bot/interactions.ts`
 - `X-Signature-Ed25519` / `X-Signature-Timestamp` を検証、PING に PONG
 - 3秒以内に返せない処理は deferred 応答（type 5）＋ `ctx.waitUntil` でフォローアップ
 
@@ -99,7 +99,7 @@ Bot Worker を立て、Discord からの受け口・コマンド登録・サー�
 ### Step 1-5. `/setup` コマンド
 
 - 「サーバーの管理」権限を持つ人だけが実行可（`default_member_permissions`）
-- 新着通知の投稿先チャンネル、リマインドの有効/無効を設定
+- 新着通知の投稿先チャンネル、リマインドの有効/無効を設定（リマインドフラグは Batch 3 のセッション用チャンネルへの投稿で使う。Batch 2 のリマインドは個人 DM のため対象外）
 
 ### Review Checkpoint: Batch 1
 
@@ -113,22 +113,30 @@ Bot Worker を立て、Discord からの受け口・コマンド登録・サー�
 
 ### Step 2-1. Cron ハンドラと送信済み管理
 
-- `discord_notification_log`（種別, 対象ID, 宛先, 送信日時）で二重送信を防ぐ
-- 1回の実行で送る件数に上限を設け、残りは次回へ
+- `discord_notification_log`（notification_key, is_delivered, created_at）で二重送信を防ぐ。送信に失敗した通知も記録し、再送しない（DM 拒否で毎回失敗し続けるのを防ぐ）
+- 1回の Cron で Discord API は最大34回（DM は2回、チャンネル投稿は1回と数える）。残りは次回へ
+- 送信済みキーを取得できないときは何も送らない（二重送信防止）。参加者・提出状況を取得できないときは個人宛てを送らない
+- 429・5xx・通信エラーは記録せず次回に再送する（429 を受けたらその回の送信を打ち切る）。403 などの恒久的な失敗は記録して再送しない
+- 送る順番は「まもなく」→ リマインド → 「前日」→ 新着シナリオ（時間に敏感な個人宛てを優先）
+- 今後の課題: `discord_notification_log` の古い行の削除（保持期間の決定と定期削除）
 
 ### Step 2-2. 新着シナリオ通知
 
-- 前回実行以降に追加された `scenarios` を、各サーバーの通知先チャンネルに Embed で投稿
+- 直近2時間に登録された `scenarios`（Cron は10分ごとなので取りこぼし対策の余裕を持たせた範囲） を、各サーバーの通知先チャンネルに Embed で投稿
+- サーバーで `/setup` した日時より前に登録されたシナリオは流さない（初回設定時の大量投稿を防ぐ）
 
-### Step 2-3. セッション直前通知
+### Step 2-3. セッション開始前の通知
 
-- `scheduled_at` が 24時間前・1時間前 になったセッションを、作成済みチャンネル（`session_discord_channels` の「一般」）に投稿。チャンネルがなければ参加者に DM
+- 確定した日程（`game_schedule_time_blocks`）ごとに、開始24時間以内で「前日」、1時間以内で「まもなく」の DM を CONFIRMED の GM・PL に1回ずつ送る（観戦者は除く）
+- Batch 3 でチャンネルを作ったセッションは、チャンネル投稿に切り替える
 
 ### Step 2-4. 日程確定・スケジュール提出リマインド
 
-- 「スケジュール提出リマインド」: `schedule_phase = ADJUSTING` で、CONFIRMED 参加者のうち空き時間未提出の人に DM
-- 「日程確定リマインド」: 全員提出済みなのに一定期間 `ADJUSTING` のままのセッションの GM に DM
+- 日本時間 20 時台に1日1回だけ送る
+- 「スケジュール提出リマインド」: `schedule_phase = ADJUSTING` かつ進行前のセッションで、CONFIRMED の GM・PL のうち空き時間未提出の人に DM
+- 「日程確定リマインド」: 全員提出済みで `ADJUSTING` のままのセッションの GM に DM
 - 文言は `terminology.md`（スケジュール＝参加者の空き時間 / 日程＝セッション開催日時）に従う
+- DM できない人へのアプリ内通知フォールバックは、`notification_type` enum の追加が必要なため後回し（現状は送信失敗として記録のみ）
 
 ### Review Checkpoint: Batch 2
 
@@ -200,12 +208,12 @@ Bot Worker を立て、Discord からの受け口・コマンド登録・サー�
 | ファイル | 用途 |
 |---------|------|
 | `src/workers/discord-bot/wrangler.jsonc` | Bot Worker 設定（Cron、secrets） |
-| `src/workers/discord-bot/src/index.ts` | エントリ（fetch / scheduled） |
-| `src/workers/discord-bot/src/verify.ts` | Ed25519 署名検証 |
-| `src/workers/discord-bot/src/interactions.ts` | スラッシュコマンドのルーティング |
-| `src/workers/discord-bot/src/commands/setup.ts` | `/setup` |
-| `src/workers/discord-bot/src/notifications/*.ts` | 各通知 |
-| `src/workers/discord-bot/src/channels/*.ts` | テンプレート展開・チャンネル作成 |
+| `src/workers/discord-bot/index.ts` | エントリ（fetch / scheduled） |
+| `src/workers/discord-bot/verify.ts` | Ed25519 署名検証 |
+| `src/workers/discord-bot/interactions.ts` | スラッシュコマンドのルーティング |
+| `src/workers/discord-bot/commands/setup.ts` | `/setup` |
+| `src/workers/discord-bot/notifications/*.ts` | 各通知（plan=対象の抽出、repository=DB、run=送信） |
+| `src/workers/discord-bot/channels/*.ts` | テンプレート展開・チャンネル作成 |
 | `src/workers/discord-bot/scripts/registerCommands.ts` | コマンド登録 |
 | `supabase/migrations/*_discord_bot.sql` | Bot 用テーブル |
 
