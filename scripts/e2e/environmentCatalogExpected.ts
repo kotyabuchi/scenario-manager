@@ -10,12 +10,14 @@ import { environmentCatalogSchema } from './environmentCatalogSchema';
 // FK名を含む正規化fingerprintへの変更は意図したもの。
 // 2026-12-09: 20261209080000_add_discord_guilds.sql の discord_guilds（RLS有効・ポリシーなし）をmigration定義から追加。
 // 2026-12-09: 20261209130000_add_discord_notification_log.sql の discord_notification_log（RLS有効・ポリシーなし）を追加。local実行結果から期待値を生成しない。
+// 2026-12-09: 20261209150000_add_session_discord_channels.sql の session_discord_channels（RLS有効・ポリシーなし、FK2件）を追加。
 // 自動bootstrap/更新は行わず、変更時はmigrationと期待値を同時にレビューする。
 const reviewed: unknown = JSON.parse(String.raw`{
 "schemaVersion": 1,
 "schema": {"name":"public","privileges":{"anon":{"usage":true,"create":false},"service_role":{"usage":true,"create":false},"authenticated":{"usage":true,"create":false}}},
 "tables": [
 {"name":"discord_notification_log","rlsEnabled":true,"forceRls":false,"privileges":{"anon":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true},"service_role":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true},"authenticated":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true}}},
+{"name":"session_discord_channels","rlsEnabled":true,"forceRls":false,"privileges":{"anon":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true},"service_role":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true},"authenticated":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true}}},
 {"name":"discord_guilds","rlsEnabled":true,"forceRls":false,"privileges":{"anon":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true},"service_role":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true},"authenticated":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true}}},
 {"name":"feedback_comments","rlsEnabled":false,"forceRls":false,"privileges":{"anon":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true},"service_role":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true},"authenticated":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true}}},
 {"name":"feedback_votes","rlsEnabled":false,"forceRls":false,"privileges":{"anon":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true},"service_role":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true},"authenticated":{"delete":true,"insert":true,"select":true,"update":true,"trigger":true,"truncate":true,"references":true}}},
@@ -54,6 +56,15 @@ const reviewed: unknown = JSON.parse(String.raw`{
 {"table":"discord_notification_log","name":"notification_key","type":"character varying(200)","notNull":true,"default":null,"identity":"","generated":""},
 {"table":"discord_notification_log","name":"is_delivered","type":"boolean","notNull":true,"default":null,"identity":"","generated":""},
 {"table":"discord_notification_log","name":"created_at","type":"timestamp with time zone","notNull":true,"default":"now()","identity":"","generated":""},
+{"table":"session_discord_channels","name":"session_id","type":"character varying(26)","notNull":true,"default":null,"identity":"","generated":""},
+{"table":"session_discord_channels","name":"guild_id","type":"character varying(32)","notNull":true,"default":null,"identity":"","generated":""},
+{"table":"session_discord_channels","name":"category_id","type":"character varying(32)","notNull":false,"default":null,"identity":"","generated":""},
+{"table":"session_discord_channels","name":"template_id","type":"character varying(32)","notNull":true,"default":null,"identity":"","generated":""},
+{"table":"session_discord_channels","name":"is_ready","type":"boolean","notNull":true,"default":"false","identity":"","generated":""},
+{"table":"session_discord_channels","name":"channels","type":"jsonb","notNull":true,"default":"'[]'::jsonb","identity":"","generated":""},
+{"table":"session_discord_channels","name":"delete_after","type":"timestamp with time zone","notNull":false,"default":null,"identity":"","generated":""},
+{"table":"session_discord_channels","name":"created_at","type":"timestamp with time zone","notNull":true,"default":"now()","identity":"","generated":""},
+{"table":"session_discord_channels","name":"updated_at","type":"timestamp with time zone","notNull":true,"default":"now()","identity":"","generated":""},
 {"table":"discord_guilds","name":"guild_id","type":"character varying(32)","notNull":true,"default":null,"identity":"","generated":""},
 {"table":"discord_guilds","name":"notify_channel_id","type":"character varying(32)","notNull":false,"default":null,"identity":"","generated":""},
 {"table":"discord_guilds","name":"is_reminder_enabled","type":"boolean","notNull":true,"default":"true","identity":"","generated":""},
@@ -225,6 +236,9 @@ const reviewed: unknown = JSON.parse(String.raw`{
 ],
 "constraints": [
 {"table":"discord_notification_log","type":"p","definition":"PRIMARY KEY (notification_key)","validated":true},
+{"table":"session_discord_channels","type":"p","definition":"PRIMARY KEY (session_id)","validated":true},
+{"table":"session_discord_channels","type":"f","definition":"FOREIGN KEY (guild_id) REFERENCES discord_guilds(guild_id) ON DELETE CASCADE","validated":true,"name":"session_discord_channels_guild_id_fkey"},
+{"table":"session_discord_channels","type":"f","definition":"FOREIGN KEY (session_id) REFERENCES game_sessions(game_session_id) ON DELETE CASCADE","validated":true,"name":"session_discord_channels_session_id_fkey"},
 {"table":"discord_guilds","type":"p","definition":"PRIMARY KEY (guild_id)","validated":true},
 {"table":"feedback_comments","type":"f","definition":"FOREIGN KEY (feedback_id) REFERENCES feedbacks(feedback_id) ON DELETE CASCADE","validated":true,"name":"feedback_comments_feedback_id_fkey"},
 {"table":"feedback_comments","type":"p","definition":"PRIMARY KEY (comment_id)","validated":true},

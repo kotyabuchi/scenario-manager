@@ -583,6 +583,57 @@ export type Database = {
           },
         ];
       };
+      session_discord_channels: {
+        Row: {
+          category_id: string | null;
+          channels: Json;
+          created_at: string;
+          delete_after: string | null;
+          guild_id: string;
+          is_ready: boolean;
+          session_id: string;
+          template_id: string;
+          updated_at: string;
+        };
+        Insert: {
+          category_id?: string | null;
+          channels?: Json;
+          created_at?: string;
+          delete_after?: string | null;
+          guild_id: string;
+          is_ready?: boolean;
+          session_id: string;
+          template_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          category_id?: string | null;
+          channels?: Json;
+          created_at?: string;
+          delete_after?: string | null;
+          guild_id?: string;
+          is_ready?: boolean;
+          session_id?: string;
+          template_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'session_discord_channels_guild_id_fkey';
+            columns: ['guild_id'];
+            isOneToOne: false;
+            referencedRelation: 'discord_guilds';
+            referencedColumns: ['guild_id'];
+          },
+          {
+            foreignKeyName: 'session_discord_channels_session_id_fkey';
+            columns: ['session_id'];
+            isOneToOne: true;
+            referencedRelation: 'game_sessions';
+            referencedColumns: ['game_session_id'];
+          },
+        ];
+      };
       session_links: {
         Row: {
           created_at: string;

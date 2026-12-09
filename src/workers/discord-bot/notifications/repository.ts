@@ -1,4 +1,5 @@
 import { createBotDbClient } from '../db';
+import { MAX_DETAIL_ROWS, toCompleteResult, toResult } from '../dbResult';
 
 import { err, ok, type Result } from '@/types/result';
 
@@ -16,38 +17,6 @@ import type {
 
 /** 1回の Cron で扱う上限（サブリクエスト上限と実行時間を守るため） */
 const MAX_ROWS = 100;
-/**
- * 判定の材料にする明細（参加者・提出状況・ユーザー）の取得上限。
- * これに達したら欠落の可能性があるため失敗扱いにする（誤ったリマインドを防ぐ）。
- */
-const MAX_DETAIL_ROWS = 1000;
-
-type QueryResult<T> = { data: T[] | null; error: { message: string } | null };
-
-/** Supabase の結果を Result に変換する（例外も Result に寄せる） */
-const toResult = async <T>(
-  query: PromiseLike<QueryResult<T>>,
-): Promise<Result<T[]>> => {
-  try {
-    const { data, error } = await query;
-    if (error) return err(new Error(error.message));
-    return ok(data ?? []);
-  } catch (e) {
-    return err(e instanceof Error ? e : new Error('DB 呼び出しで例外'));
-  }
-};
-
-/** 明細を上限付きで取得し、上限に達したら不完全として失敗にする */
-const toCompleteResult = async <T>(
-  query: PromiseLike<QueryResult<T>>,
-): Promise<Result<T[]>> => {
-  const result = await toResult(query);
-  if (result.success && result.data.length >= MAX_DETAIL_ROWS) {
-    return err(new Error(`取得件数が上限 ${MAX_DETAIL_ROWS} 件に達しました`));
-  }
-  return result;
-};
-
 /** 通知先チャンネルを設定済みのサーバー */
 export const fetchNotifyGuilds = (env: DiscordBotEnv) =>
   toResult<GuildRow>(

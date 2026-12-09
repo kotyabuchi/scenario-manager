@@ -40,7 +40,7 @@
 | Bot の受信方式 | **HTTP Interactions（Webhook）**。Gateway（常駐 WebSocket）は使わない | 要件はすべて「スラッシュコマンド/ボタンを HTTP で受ける」か「Bot から REST で送る」で実現できる。常駐サーバー不要で Workers の無料枠に収まる |
 | デプロイ先 | **Cloudflare Workers に Bot 専用 Worker を新設**（`src/workers/discord-bot/`）。既存の Next.js Worker とは分ける | OpenNext が生成する Worker に `scheduled` ハンドラや Interactions の受け口を混ぜるとビルド/デプロイが複雑になる。Bot トークンも Bot Worker だけに閉じ込められる |
 | 定期実行 | Bot Worker の **Cron Triggers**（1本、例: 10分ごと）で全通知をまとめて判定 | 無料プランの Cron Triggers は**アカウントあたり5本**。1本に集約して枠を残す |
-| アプリ → Bot の呼び出し | **Service Binding**（Next.js Worker の `env.DISCORD_BOT`）で Bot Worker を呼ぶ | 公開 URL を経由せず、Bot トークンを Next.js 側に置かずに済む |
+| アプリ → Bot の呼び出し | **Service Binding の RPC**（Next.js Worker の `env.DISCORD_BOT` から名前付きエントリポイント `SessionChannelsService` のメソッドを呼ぶ） | 公開 URL を経由せず、Bot トークンを Next.js 側に置かずに済む |
 | 署名検証 | Workers の Web Crypto（`Ed25519`）で Discord の署名を検証。外部ライブラリは使わない | Workers が Ed25519 の verify をサポート済み |
 | DB アクセス | Bot Worker は Supabase に **service role キー**で接続（Workers secret） | Cron には利用者のセッションがないため RLS を通せない。代わりに Bot 側のクエリを最小権限の RPC に限定する |
 | マルチサーバー | `discord_guilds`（導入サーバーと通知先チャンネル）、`session_discord_channels`（作成したチャンネルの記録）を新設 | サーバーごとに通知先とテンプレートが違うため |
@@ -146,47 +146,52 @@ Bot Worker を立て、Discord からの受け口・コマンド登録・サー�
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成
 
-## Batch 3: セッション作成時のチャンネル自動作成
+## Batch 3: チャンネル自動作成（Bot 側）
 
-### Step 3-1. テンプレートの構成と展開
+> 2026-12-09: 規模が大きいため旧 Batch 3 を Batch 3（Bot 側）/ Batch 4（アプリ組み込み）/ Batch 5（状態変化への追従・削除）に分割した。
 
-- 既定テンプレートはコード内の定数として数種類持つ（DB テーブルは作らない）
-- テンプレート構成: カテゴリ名の書式、チャンネル一覧（種別 text/voice、名前、役割 `common` / `per_player` / `spectator`）
-- `per_player` は「PC1〜PCn」で展開（n はセッションの募集人数）
-- 展開ロジックは純関数にしてユニットテスト
+### Step 3-1. テンプレートと展開（純関数）
 
-### Step 3-2. Bot Worker: チャンネル作成 API（Service Binding 経由）
+- 既定テンプレートはコード内の定数（DB テーブルは作らない）: `standard`（一般・共通情報・PC別・観戦・解説・VC全体会議・VC密談場所1）/ `simple`（一般・PC別・VC全体会議）/ `text_only`（一般・共通情報・PC別）
+- チャンネルの公開範囲（role）: `players`（GM・PL）/ `members`（GM・PL・観戦者）/ `per_player`（GM と割り当てた PL のみ）
+  - 観戦者に見せるのは観戦・解説・全体会議（未決事項1の既定案を採用）
+- `per_player` は「PC1〜PCn」で展開。n は `recruited_player_count`（未設定なら `max_participant_count`）、上限8（サブリクエスト予算のため）
+- 作成時点で CONFIRMED の PL は参加確定順に PC1 から割り当てる
+- カテゴリ名は日程確定済みなら `[12/19,20]シナリオ名`、未確定なら `[日程調整中]シナリオ名`
+- 権限上書き（permission overwrites）も純関数で組み立てる。`@everyone` は閲覧不可、Bot と GM は全チャンネル閲覧可
 
-- マイグレーション: `session_discord_channels`（session_id, guild_id, カテゴリID, 子チャンネルID と役割の対応, 削除予定日時）
+### Step 3-2. 作成記録テーブル
 
-- `POST /internal/sessions/{id}/channels`: カテゴリ作成 → 子チャンネル作成 → `session_discord_channels` に保存
-- 権限: カテゴリは GM＋Bot のみ閲覧、`common` は参加者に付与、`per_player` は該当参加者のみ
-- 必要な Bot 権限: チャンネルの管理、ロールの管理（権限上書きのため）、メッセージ送信
+- マイグレーション: `session_discord_channels`（session_id PK, guild_id, category_id, template_id, status `CREATING`/`READY`, channels jsonb, delete_after, created_at, updated_at）。RLS 有効・ポリシーなし
+- 二重作成防止: 先に `CREATING` で insert（PK 衝突なら作成済み/作成中）。失敗時は作ったチャンネルを消して行も消す。10分以上 `CREATING` のままの行は再試行で上書き可
 
-### Step 3-3. 作成先サーバーの候補取得
+### Step 3-3. アプリからの呼び出し口（Service Binding RPC）
 
-- `GET /internal/users/{discordId}/guilds`: Bot 導入済みサーバーのうち、そのユーザーが「チャンネルの管理」権限を持つものを返す
+- Bot Worker に名前付きエントリポイント `SessionChannelsService`（`WorkerEntrypoint`）を追加し、RPC メソッドで公開する。公開 URL からは呼べないため、`/internal/...` の HTTP パスより安全（共有シークレット不要）
+- `listManageableGuilds(appUserId)`: `/setup` 済みサーバーのうち、その人が「チャンネルの管理」権限を持つものを返す（1サーバーあたり Discord API 2回、最大20サーバー）
+- `createSessionChannels({ sessionId, guildId, templateId, appUserId })`: セッションの GM/作成者であること・そのサーバーでの権限を Bot 側でも再確認してから作成
+- 必要な Bot 権限: チャンネルを見る、メッセージを送信、メッセージ履歴を読む、接続、発言、チャンネルの管理、ロールの管理（参加者に上書きで付ける権限は Bot 自身も持っている必要があるため）
+- サーバー未参加の人を権限上書きに含めないよう、作成前に参加を確認する（最大10人。依頼者は確認済み）。権限を付けられなかった人数（未連携・未参加）と PC チャンネル数を結果で返し、アプリで案内する
+- カテゴリは作成直後に `category_id` を記録する。途中で処理が打ち切られて残ったカテゴリ・子チャンネルは Batch 5 の削除 Cron が片付ける
+- 既知の制約: 作成先候補は `/setup` 済みサーバーのうち更新が新しい20件だけを確認する（1サーバーあたり Discord API 最大2回）。導入先が増えたら、利用者の所属サーバーを絞り込む方法（OAuth の `guilds` スコープ等）を検討する
 
-### Step 3-4. セッション作成フォームへの組み込み
+## Batch 4: セッション作成フォームへの組み込み
 
-- 対象: `src/app/(main)/sessions/new/`（フォームに「Discord チャンネルを作成する」＋サーバー・テンプレート選択を追加）
-- 作成成功後に Service Binding で Bot を呼ぶ。失敗時はセッション詳細に「再試行」ボタン
-- 作成したカテゴリへのリンクを既存の `session_links`（`link_type = DISCORD`）にも登録
+- 対象: `src/app/(main)/sessions/new/`（「Discord チャンネルを作成する」＋サーバー・テンプレート選択）
+- Next.js Worker の `wrangler.jsonc` に `services: [{ binding: "DISCORD_BOT", service: "scenario-manager-discord-bot", entrypoint: "SessionChannelsService" }]`
+- 作成成功後に RPC を呼ぶ。失敗してもセッション作成は成功扱いにし、セッション詳細に「再試行」ボタン
+- 作成したカテゴリへのリンクを `session_links`（`link_type = DISCORD`）にも登録
 
-### Step 3-5. 状態変化への追従
+## Batch 5: 状態変化への追従と削除
 
-- 参加者が CONFIRMED になったら、該当チャンネルに閲覧権限を付与
+- 参加者が CONFIRMED になったら、`players`/`members` チャンネルの閲覧権限を付与し、空いている PC チャンネルに割り当てる
 - 日程確定時にカテゴリ名を `[12/19,20]シナリオ名` 形式にリネーム
 - セッション完了・中止時はチャンネルを**削除**する（2026-12-09 決定）。誤操作で消えると戻せないため、完了/中止から猶予期間（既定7日）をおいて Cron で削除し、削除予定日を「一般」チャンネルに事前告知する
 - 将来: 削除前にログをアプリ側へアーカイブできるようにする（容量を食うため有料機能の候補。本計画の範囲外）
 
-### Review Checkpoint: Batch 3
+### Review Checkpoint: Batch 3〜5
 
-- [ ] `pnpm check` 通過
-- [ ] `pnpm vitest` 関連テスト通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [ ] 各 Batch ごとに `pnpm check` / `pnpm vitest` / `/review-diff` / 指摘修正 / コミット
 
 ---
 
@@ -198,7 +203,7 @@ Bot Worker を立て、Discord からの受け口・コマンド登録・サー�
 
 ## 未決事項
 
-1. 観戦者（SPECTATOR）に見せるチャンネルの範囲（既定案: 観戦・解説・全体会議のみ）
+1. ~~観戦者（SPECTATOR）に見せるチャンネルの範囲~~ → 既定案（観戦・解説・全体会議のみ）で実装。変更が必要なら指示をもらう
 2. DM の実地確認: Bot と共通サーバーがないユーザーへの DM 可否
 
 ## ファイル一覧

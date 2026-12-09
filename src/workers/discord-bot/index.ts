@@ -1,13 +1,25 @@
 import { isNil } from 'ramda';
 
+import {
+  createSessionChannels,
+  listManageableGuilds,
+} from './channels/service';
 import { routeInteraction } from './interactions';
 import { runNotifications } from './notifications/run';
 import { ephemeral } from './responses';
 import { verifyDiscordRequest } from './verify';
 
+import { WorkerEntrypoint } from 'cloudflare:workers';
 import { getAppLogger, setupLogger } from '@/lib/logger';
 
 import type { APIInteraction } from 'discord-api-types/v10';
+import type { Result } from '@/types/result';
+import type {
+  ChannelError,
+  CreatedSessionChannels,
+  CreateSessionChannelsInput,
+  ManageableGuild,
+} from './channels/types';
 import type { DiscordBotEnv } from './env';
 
 const INTERACTIONS_PATH = '/interactions';
@@ -97,3 +109,25 @@ export default {
     }
   },
 } satisfies ExportedHandler<DiscordBotEnv>;
+
+/**
+ * アプリ（Next.js Worker）から Service Binding の RPC で呼ぶ口。
+ * 名前付きエントリポイントは公開 URL からは呼べないため、共有シークレットなしで内部 API にできる。
+ */
+export class SessionChannelsService extends WorkerEntrypoint<DiscordBotEnv> {
+  /** チャンネルを作れるサーバーの一覧 */
+  async listManageableGuilds(
+    appUserId: string,
+  ): Promise<Result<ManageableGuild[], ChannelError>> {
+    await setupLogger();
+    return listManageableGuilds(this.env, appUserId);
+  }
+
+  /** セッション用のカテゴリとチャンネルを作成する */
+  async createSessionChannels(
+    input: CreateSessionChannelsInput,
+  ): Promise<Result<CreatedSessionChannels, ChannelError>> {
+    await setupLogger();
+    return createSessionChannels(this.env, input);
+  }
+}
