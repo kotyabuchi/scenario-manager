@@ -14,6 +14,33 @@ export type Database = {
   };
   public: {
     Tables: {
+      discord_guilds: {
+        Row: {
+          configured_by_discord_id: string;
+          created_at: string;
+          guild_id: string;
+          is_reminder_enabled: boolean;
+          notify_channel_id: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          configured_by_discord_id: string;
+          created_at?: string;
+          guild_id: string;
+          is_reminder_enabled?: boolean;
+          notify_channel_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          configured_by_discord_id?: string;
+          created_at?: string;
+          guild_id?: string;
+          is_reminder_enabled?: boolean;
+          notify_channel_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       feedback_comments: {
         Row: {
           comment_id: string;

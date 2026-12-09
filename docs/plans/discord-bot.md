@@ -38,12 +38,12 @@
 | 項目 | 方針 | 理由 |
 |------|------|------|
 | Bot の受信方式 | **HTTP Interactions（Webhook）**。Gateway（常駐 WebSocket）は使わない | 要件はすべて「スラッシュコマンド/ボタンを HTTP で受ける」か「Bot から REST で送る」で実現できる。常駐サーバー不要で Workers の無料枠に収まる |
-| デプロイ先 | **Cloudflare Workers に Bot 専用 Worker を新設**（`workers/discord-bot/`）。既存の Next.js Worker とは分ける | OpenNext が生成する Worker に `scheduled` ハンドラや Interactions の受け口を混ぜるとビルド/デプロイが複雑になる。Bot トークンも Bot Worker だけに閉じ込められる |
+| デプロイ先 | **Cloudflare Workers に Bot 専用 Worker を新設**（`src/workers/discord-bot/`）。既存の Next.js Worker とは分ける | OpenNext が生成する Worker に `scheduled` ハンドラや Interactions の受け口を混ぜるとビルド/デプロイが複雑になる。Bot トークンも Bot Worker だけに閉じ込められる |
 | 定期実行 | Bot Worker の **Cron Triggers**（1本、例: 10分ごと）で全通知をまとめて判定 | 無料プランの Cron Triggers は**アカウントあたり5本**。1本に集約して枠を残す |
 | アプリ → Bot の呼び出し | **Service Binding**（Next.js Worker の `env.DISCORD_BOT`）で Bot Worker を呼ぶ | 公開 URL を経由せず、Bot トークンを Next.js 側に置かずに済む |
 | 署名検証 | Workers の Web Crypto（`Ed25519`）で Discord の署名を検証。外部ライブラリは使わない | Workers が Ed25519 の verify をサポート済み |
 | DB アクセス | Bot Worker は Supabase に **service role キー**で接続（Workers secret） | Cron には利用者のセッションがないため RLS を通せない。代わりに Bot 側のクエリを最小権限の RPC に限定する |
-| マルチサーバー | `discord_guilds`（導入サーバーと通知先チャンネル）、`discord_channel_templates`（サーバーごとのテンプレート）、`session_discord_channels`（作成したチャンネルの記録）を新設 | サーバーごとに通知先とテンプレートが違うため |
+| マルチサーバー | `discord_guilds`（導入サーバーと通知先チャンネル）、`session_discord_channels`（作成したチャンネルの記録）を新設 | サーバーごとに通知先とテンプレートが違うため |
 | 作成先サーバーの選択 | セッション作成画面で「Bot 導入済み かつ 作成者がそのサーバーで『チャンネルの管理』権限を持つ」サーバーだけを候補に出す。判定は Bot が `GET /guilds/{id}/members/{user}` で行う | 追加の OAuth スコープ（`guilds`）なしで判定できる。権限のない人が他人のサーバーにチャンネルを作れないようにする |
 | 個別チャンネル（HO/PC）の権限 | 作成時は GM のみ閲覧可。参加者が **CONFIRMED になった時点**で該当チャンネルに閲覧権限を付与 | 募集中は参加者が確定していないため |
 | カテゴリ名の日付 | 作成時は日付なし（または「[日程調整中]」）。**日程確定時にリネーム**して `[12/19,20]` 形式にする | 作成時点では開催日が決まっていない |
@@ -75,34 +75,31 @@ Bot Worker を立て、Discord からの受け口・コマンド登録・サー�
 
 ### Step 1-1. Bot Worker の雛形
 
-- 対象ファイル: `workers/discord-bot/wrangler.jsonc`, `workers/discord-bot/src/index.ts`
+- 対象ファイル: `src/workers/discord-bot/wrangler.jsonc`, `src/workers/discord-bot/src/index.ts`
 - `fetch`（Interactions / Service Binding）と `scheduled`（Cron）の2ハンドラを持つ
 - secrets: `DISCORD_BOT_TOKEN`, `DISCORD_PUBLIC_KEY`, `DISCORD_APPLICATION_ID`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
 - `package.json` に `bot:dev` / `bot:deploy` スクリプトを追加（ルートの依存を共有し、ワークスペース化はしない）
 
 ### Step 1-2. 署名検証と Interactions ルーター
 
-- 対象ファイル: `workers/discord-bot/src/verify.ts`, `workers/discord-bot/src/interactions.ts`
+- 対象ファイル: `src/workers/discord-bot/src/verify.ts`, `src/workers/discord-bot/src/interactions.ts`
 - `X-Signature-Ed25519` / `X-Signature-Timestamp` を検証、PING に PONG
 - 3秒以内に返せない処理は deferred 応答（type 5）＋ `ctx.waitUntil` でフォローアップ
 
 ### Step 1-3. コマンド登録スクリプト
 
-- 対象ファイル: `workers/discord-bot/scripts/register-commands.ts`
+- 対象ファイル: `src/workers/discord-bot/scripts/registerCommands.ts`
 - グローバルコマンドを `PUT /applications/{id}/commands` で一括登録
 
 ### Step 1-4. DB マイグレーション
 
 - `discord_guilds`（guild_id, 新着通知チャンネル, リマインド有効/無効, 導入者の user_id）
-- `discord_channel_templates`（guild_id, テンプレート名, 構成 JSON）
-- `session_discord_channels`（session_id, guild_id, カテゴリID, 子チャンネルID と役割の対応）
 - 型再生成（`/supabase-migrate`）
 
 ### Step 1-5. `/setup` コマンド
 
 - 「サーバーの管理」権限を持つ人だけが実行可（`default_member_permissions`）
 - 新着通知の投稿先チャンネル、リマインドの有効/無効を設定
-- 既定テンプレート（一般・共通情報・PC別・観戦・全体会議）を投入
 
 ### Review Checkpoint: Batch 1
 
@@ -145,11 +142,14 @@ Bot Worker を立て、Discord からの受け口・コマンド登録・サー�
 
 ### Step 3-1. テンプレートの構成と展開
 
-- テンプレート JSON: カテゴリ名の書式、チャンネル一覧（種別 text/voice、名前、役割 `common` / `per_player` / `spectator`）
-- `per_player` は「PC1〜PCn」または「シナリオの HO 名」で展開（n はセッションの募集人数）
+- 既定テンプレートはコード内の定数として数種類持つ（DB テーブルは作らない）
+- テンプレート構成: カテゴリ名の書式、チャンネル一覧（種別 text/voice、名前、役割 `common` / `per_player` / `spectator`）
+- `per_player` は「PC1〜PCn」で展開（n はセッションの募集人数）
 - 展開ロジックは純関数にしてユニットテスト
 
 ### Step 3-2. Bot Worker: チャンネル作成 API（Service Binding 経由）
+
+- マイグレーション: `session_discord_channels`（session_id, guild_id, カテゴリID, 子チャンネルID と役割の対応, 削除予定日時）
 
 - `POST /internal/sessions/{id}/channels`: カテゴリ作成 → 子チャンネル作成 → `session_discord_channels` に保存
 - 権限: カテゴリは GM＋Bot のみ閲覧、`common` は参加者に付与、`per_player` は該当参加者のみ
@@ -169,7 +169,8 @@ Bot Worker を立て、Discord からの受け口・コマンド登録・サー�
 
 - 参加者が CONFIRMED になったら、該当チャンネルに閲覧権限を付与
 - 日程確定時にカテゴリ名を `[12/19,20]シナリオ名` 形式にリネーム
-- セッション完了・中止時の扱い（アーカイブ用カテゴリへ移動 or そのまま）はユーザーに確認して決める
+- セッション完了・中止時はチャンネルを**削除**する（2026-12-09 決定）。誤操作で消えると戻せないため、完了/中止から猶予期間（既定7日）をおいて Cron で削除し、削除予定日を「一般」チャンネルに事前告知する
+- 将来: 削除前にログをアプリ側へアーカイブできるようにする（容量を食うため有料機能の候補。本計画の範囲外）
 
 ### Review Checkpoint: Batch 3
 
@@ -181,13 +182,16 @@ Bot Worker を立て、Discord からの受け口・コマンド登録・サー�
 
 ---
 
-## 未決事項（実装前に確認）
+## 確定事項（2026-12-09 ユーザー回答）
 
-1. テンプレートの編集方法: 最初は既定テンプレート数種から選ぶだけにするか、アプリ上で編集できるようにするか
-2. PC別チャンネル名: 「pc1」形式と「HO名」形式のどちらを既定にするか（シナリオに HO 名のデータは現状ない）
-3. 観戦者（SPECTATOR）に見せるチャンネルの範囲
-4. セッション終了後のチャンネルの扱い（残す / アーカイブカテゴリへ移動 / 削除）
-5. DM の実地確認: Bot と共通サーバーがないユーザーへの DM 可否
+1. テンプレート: 最初は**既定テンプレート数種から選ぶだけ**。アプリ上での編集は後回し
+2. 個別チャンネル名: **「PC1」形式**を既定（HO 名形式は後回し）
+3. セッション終了後: **削除**（猶予期間あり）。アーカイブ機能は将来の有料機能候補
+
+## 未決事項
+
+1. 観戦者（SPECTATOR）に見せるチャンネルの範囲（既定案: 観戦・解説・全体会議のみ）
+2. DM の実地確認: Bot と共通サーバーがないユーザーへの DM 可否
 
 ## ファイル一覧
 
@@ -195,14 +199,14 @@ Bot Worker を立て、Discord からの受け口・コマンド登録・サー�
 
 | ファイル | 用途 |
 |---------|------|
-| `workers/discord-bot/wrangler.jsonc` | Bot Worker 設定（Cron、secrets） |
-| `workers/discord-bot/src/index.ts` | エントリ（fetch / scheduled） |
-| `workers/discord-bot/src/verify.ts` | Ed25519 署名検証 |
-| `workers/discord-bot/src/interactions.ts` | スラッシュコマンドのルーティング |
-| `workers/discord-bot/src/commands/setup.ts` | `/setup` |
-| `workers/discord-bot/src/notifications/*.ts` | 各通知 |
-| `workers/discord-bot/src/channels/*.ts` | テンプレート展開・チャンネル作成 |
-| `workers/discord-bot/scripts/register-commands.ts` | コマンド登録 |
+| `src/workers/discord-bot/wrangler.jsonc` | Bot Worker 設定（Cron、secrets） |
+| `src/workers/discord-bot/src/index.ts` | エントリ（fetch / scheduled） |
+| `src/workers/discord-bot/src/verify.ts` | Ed25519 署名検証 |
+| `src/workers/discord-bot/src/interactions.ts` | スラッシュコマンドのルーティング |
+| `src/workers/discord-bot/src/commands/setup.ts` | `/setup` |
+| `src/workers/discord-bot/src/notifications/*.ts` | 各通知 |
+| `src/workers/discord-bot/src/channels/*.ts` | テンプレート展開・チャンネル作成 |
+| `src/workers/discord-bot/scripts/registerCommands.ts` | コマンド登録 |
 | `supabase/migrations/*_discord_bot.sql` | Bot 用テーブル |
 
 ### 変更ファイル
@@ -219,7 +223,7 @@ Bot Worker を立て、Discord からの受け口・コマンド登録・サー�
 ### 自動テスト
 
 ```bash
-pnpm vitest workers/discord-bot
+pnpm vitest src/workers/discord-bot
 ```
 
 ### 手動テスト
