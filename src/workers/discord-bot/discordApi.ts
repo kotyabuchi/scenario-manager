@@ -1,3 +1,4 @@
+import { OverwriteType } from 'discord-api-types/v10';
 import { isNil } from 'ramda';
 
 import { err, ok, type Result } from '@/types/result';
@@ -15,18 +16,38 @@ const RATE_LIMITED_STATUS = 429;
 const NOT_FOUND_STATUS = 404;
 const FORBIDDEN_STATUS = 403;
 
-/** Discord API のエラー（HTTP ステータスを保持） */
+/** Discord の JSON エラー code: 存在しないチャンネル */
+const UNKNOWN_CHANNEL_CODE = 10003;
+
+/** エラー本文から Discord の code を取り出す（JSON でなければ null） */
+const parseErrorCode = (body: string): number | null => {
+  try {
+    const parsed: unknown = JSON.parse(body);
+    return typeof parsed === 'object' &&
+      !isNil(parsed) &&
+      'code' in parsed &&
+      typeof parsed.code === 'number'
+      ? parsed.code
+      : null;
+  } catch {
+    return null;
+  }
+};
+
+/** Discord API のエラー（HTTP ステータスと Discord のエラー code を保持） */
 export class DiscordApiError extends Error {
   readonly status: number;
+  readonly code: number | null;
 
   constructor(status: number, body: string) {
     super(`Discord API ${status}: ${body}`);
     this.name = 'DiscordApiError';
     this.status = status;
+    this.code = parseErrorCode(body);
   }
 }
 
-type HttpMethod = 'GET' | 'POST' | 'DELETE';
+type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 const requestJson = async (
   env: DiscordBotEnv,
@@ -132,6 +153,10 @@ export const isForbidden = (error: Error): boolean =>
 export const isNotFound = (error: Error): boolean =>
   error instanceof DiscordApiError && error.status === NOT_FOUND_STATUS;
 
+/** チャンネルが既に無い（手動で削除された等）か */
+export const isUnknownChannel = (error: Error): boolean =>
+  error instanceof DiscordApiError && error.code === UNKNOWN_CHANNEL_CODE;
+
 /**
  * サーバーにチャンネル（カテゴリを含む）を作成し、作成したチャンネルの ID を返す
  */
@@ -156,4 +181,70 @@ export const deleteChannel = async (
   const result = await requestJson(env, 'DELETE', `/channels/${channelId}`);
   if (result.success || isNotFound(result.error)) return ok(undefined);
   return result;
+};
+
+/** メンバー個別の閲覧権限を付ける（同じ内容で何度呼んでもよい） */
+export const grantMemberPermission = async (
+  env: DiscordBotEnv,
+  channelId: string,
+  discordUserId: string,
+  allow: bigint,
+): Promise<Result<void>> => {
+  const result = await requestJson(
+    env,
+    'PUT',
+    `/channels/${channelId}/permissions/${discordUserId}`,
+    { type: OverwriteType.Member, allow: allow.toString() },
+  );
+  return result.success ? ok(undefined) : result;
+};
+
+/** メンバー個別の権限上書きを外す。既に無ければ成功扱い */
+export const revokeMemberPermission = async (
+  env: DiscordBotEnv,
+  channelId: string,
+  discordUserId: string,
+): Promise<Result<void>> => {
+  const result = await requestJson(
+    env,
+    'DELETE',
+    `/channels/${channelId}/permissions/${discordUserId}`,
+  );
+  if (result.success || isNotFound(result.error)) return ok(undefined);
+  return result;
+};
+
+/** チャンネル（カテゴリを含む）の名前を変える */
+export const renameChannel = async (
+  env: DiscordBotEnv,
+  channelId: string,
+  name: string,
+): Promise<Result<void>> => {
+  const result = await requestJson(env, 'PATCH', `/channels/${channelId}`, {
+    name,
+  });
+  return result.success ? ok(undefined) : result;
+};
+
+/** サーバーのチャンネル一覧（ID と親カテゴリだけを使う） */
+export const listGuildChannels = async (
+  env: DiscordBotEnv,
+  guildId: string,
+): Promise<Result<{ id: string; parentId: string | null }[]>> => {
+  const result = await getJson(env, `/guilds/${guildId}/channels`);
+  if (!result.success) return result;
+  if (!Array.isArray(result.data)) {
+    return err(new Error('チャンネル一覧の形が想定外です'));
+  }
+  return ok(
+    result.data.flatMap((item: unknown) => {
+      const id = channelIdOf(item);
+      if (isNil(id) || typeof item !== 'object' || isNil(item)) return [];
+      const parentId =
+        'parent_id' in item && typeof item.parent_id === 'string'
+          ? item.parent_id
+          : null;
+      return [{ id, parentId }];
+    }),
+  );
 };

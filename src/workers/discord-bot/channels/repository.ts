@@ -15,6 +15,7 @@ import type {
   ChannelParticipantRow,
   ChannelSessionRow,
   ChannelUserRow,
+  MemberSets,
   SessionChannelsRow,
   StoredChannel,
 } from './types';
@@ -157,7 +158,7 @@ export const acquireCreationLock = async (
       toResult<SessionChannelsRow>(
         client
           .from('session_discord_channels')
-          .select('session_id, is_ready, created_at')
+          .select('session_id, is_ready, created_at, category_id')
           .eq('session_id', lock.sessionId)
           .limit(1),
       ),
@@ -167,7 +168,12 @@ export const acquireCreationLock = async (
       return ok('ALREADY_EXISTS');
     }
     const staleBefore = new Date(now.getTime() - STALE_LOCK_MS);
-    if (new Date(existing.data.created_at) > staleBefore) {
+    // カテゴリまで作って打ち切られた記録は取り直さない（ID を失って孤立するため）。
+    // 定期処理がカテゴリごと片付けて記録を消した後に作り直せる
+    if (
+      new Date(existing.data.created_at) > staleBefore ||
+      !isNil(existing.data.category_id)
+    ) {
       return ok('IN_PROGRESS');
     }
 
@@ -178,6 +184,7 @@ export const acquireCreationLock = async (
         .update(values)
         .eq('session_id', lock.sessionId)
         .eq('is_ready', false)
+        .is('category_id', null)
         .lte('created_at', staleBefore.toISOString())
         .select('session_id'),
     );
@@ -210,7 +217,12 @@ export const recordCategory = (
 export const completeCreation = async (
   env: DiscordBotEnv,
   sessionId: string,
-  created: { categoryId: string; channels: StoredChannel[] },
+  created: {
+    categoryId: string;
+    categoryName: string;
+    channels: StoredChannel[];
+    syncedMembers: MemberSets;
+  },
   now: Date,
 ): Promise<Result<void>> => {
   const updated = await toResult<{ session_id: string }>(
@@ -218,7 +230,10 @@ export const completeCreation = async (
       .from('session_discord_channels')
       .update({
         category_id: created.categoryId,
+        category_name: created.categoryName,
         channels: created.channels,
+        synced_members: created.syncedMembers,
+        last_synced_at: now.toISOString(),
         is_ready: true,
         updated_at: now.toISOString(),
       })

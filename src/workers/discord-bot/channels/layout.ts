@@ -24,7 +24,7 @@ const jstMonthDayFormatter = new Intl.DateTimeFormat('en-US', {
 });
 
 /** 参加者がチャンネルでできること（テキスト・ボイス共通で付与する） */
-const MEMBER_ALLOW =
+export const MEMBER_ALLOW =
   PermissionFlagsBits.ViewChannel |
   PermissionFlagsBits.SendMessages |
   PermissionFlagsBits.ReadMessageHistory |

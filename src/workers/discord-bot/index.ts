@@ -1,5 +1,6 @@
 import { isNil } from 'ramda';
 
+import { runChannelMaintenance } from './channels/maintenance';
 import {
   createSessionChannels,
   listManageableGuilds,
@@ -7,6 +8,7 @@ import {
 import { routeInteraction } from './interactions';
 import { runNotifications } from './notifications/run';
 import { ephemeral } from './responses';
+import { CHANNEL_MAINTENANCE_CRON } from './schedules';
 import { verifyDiscordRequest } from './verify';
 
 import { WorkerEntrypoint } from 'cloudflare:workers';
@@ -99,8 +101,17 @@ export default {
     return new Response('not found', { status: 404 });
   },
 
-  async scheduled(_controller, env): Promise<void> {
+  async scheduled(controller, env): Promise<void> {
     await setupLogger();
+    if (controller.cron === CHANNEL_MAINTENANCE_CRON) {
+      try {
+        const summary = await runChannelMaintenance(env);
+        logger.info`チャンネルの定期処理: ${summary}`;
+      } catch (e) {
+        logger.error`チャンネルの定期処理で例外: ${e}`;
+      }
+      return;
+    }
     try {
       const summary = await runNotifications(env);
       logger.info`通知処理: ${summary}`;

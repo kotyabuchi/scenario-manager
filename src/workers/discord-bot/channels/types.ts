@@ -1,5 +1,4 @@
 import type { Database } from '@/db/types';
-import type { ChannelAudience } from './templates';
 
 type Tables = Database['public']['Tables'];
 
@@ -24,17 +23,24 @@ type ChannelUserRow = Pick<
 >;
 type SessionChannelsRow = Pick<
   Tables['session_discord_channels']['Row'],
-  'session_id' | 'is_ready' | 'created_at'
+  'session_id' | 'is_ready' | 'created_at' | 'category_id'
 >;
 
-/** session_discord_channels.channels に保存する1件 */
-type StoredChannel = {
-  channel_id: string;
-  name: string;
-  audience: ChannelAudience;
-  slot: number | null;
-  assigned_discord_user_id: string | null;
-};
+/** 定期メンテナンスで扱う作成記録 */
+type ChannelRecordRow = Pick<
+  Tables['session_discord_channels']['Row'],
+  | 'session_id'
+  | 'guild_id'
+  | 'category_id'
+  | 'category_name'
+  | 'channels'
+  | 'synced_members'
+  | 'delete_after'
+  | 'created_at'
+>;
+/** 複数セッション分をまとめて取得するときの参加者 */
+type SessionParticipantRow = ChannelParticipantRow &
+  Pick<Tables['session_participants']['Row'], 'session_id'>;
 
 /** アプリへ返す失敗の種類。message はそのまま画面に出せる文言にする */
 type ChannelErrorCode =
@@ -69,15 +75,20 @@ type CreatedSessionChannels = {
   skippedMemberCount: number;
 };
 
-export type { CreateSessionChannelsInput } from './schema';
+export type {
+  CreateSessionChannelsInput,
+  MemberSets,
+  StoredChannel,
+} from './schema';
 export type {
   ChannelError,
   ChannelErrorCode,
   CreatedSessionChannels,
   ManageableGuild,
   ChannelParticipantRow,
+  ChannelRecordRow,
   ChannelSessionRow,
   ChannelUserRow,
   SessionChannelsRow,
-  StoredChannel,
+  SessionParticipantRow,
 };

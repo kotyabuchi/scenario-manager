@@ -586,34 +586,43 @@ export type Database = {
       session_discord_channels: {
         Row: {
           category_id: string | null;
+          category_name: string | null;
           channels: Json;
           created_at: string;
           delete_after: string | null;
           guild_id: string;
           is_ready: boolean;
+          last_synced_at: string | null;
           session_id: string;
+          synced_members: Json;
           template_id: string;
           updated_at: string;
         };
         Insert: {
           category_id?: string | null;
+          category_name?: string | null;
           channels?: Json;
           created_at?: string;
           delete_after?: string | null;
           guild_id: string;
           is_ready?: boolean;
+          last_synced_at?: string | null;
           session_id: string;
+          synced_members?: Json;
           template_id: string;
           updated_at?: string;
         };
         Update: {
           category_id?: string | null;
+          category_name?: string | null;
           channels?: Json;
           created_at?: string;
           delete_after?: string | null;
           guild_id?: string;
           is_ready?: boolean;
+          last_synced_at?: string | null;
           session_id?: string;
+          synced_members?: Json;
           template_id?: string;
           updated_at?: string;
         };

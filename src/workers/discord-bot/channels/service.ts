@@ -7,8 +7,10 @@ import {
   isForbidden,
   isRateLimited,
 } from '../discordApi';
+import { CLOSED_PHASES } from './constants';
 import { fetchGuildAccess, fetchGuildMemberIds } from './guildAccess';
 import { buildChannelLayout, MAX_PLAYER_CHANNELS } from './layout';
+import { discordIdOf, resolveMemberSets } from './members';
 import {
   acquireCreationLock,
   completeCreation,
@@ -44,11 +46,6 @@ import type {
 
 const logger = getAppLogger(['app', 'discord-bot']);
 const DISCORD_CHANNEL_URL_BASE = 'https://discord.com/channels';
-/** チャンネルを作れないセッションの状態 */
-const CLOSED_PHASES: ReadonlyArray<ChannelSessionRow['session_phase']> = [
-  'COMPLETED',
-  'CANCELLED',
-];
 
 const fail = (code: ChannelErrorCode, message: string): ChannelError => ({
   code,
@@ -84,7 +81,7 @@ const LOCK_ERRORS: Record<Exclude<LockOutcome, 'ACQUIRED'>, ChannelError> = {
   ),
   IN_PROGRESS: fail(
     'IN_PROGRESS',
-    'チャンネルを作成中です。しばらくお待ちください。',
+    'チャンネルを作成中か、前回の作成が途中で止まっています。20分ほど待ってから再試行してください。',
   ),
 };
 
@@ -215,33 +212,6 @@ const loadCreationContext = async (
   });
 };
 
-/** アプリのユーザー ID → Discord ID（未連携なら null） */
-const discordIdOf = (users: ChannelUserRow[], userId: string): string | null =>
-  users.find((u) => u.user_id === userId)?.discord_account_id ?? null;
-
-/** GM（＋作成者）・PL・観戦者を Discord ID に変換する。Discord 未連携の人は除く */
-const resolveDiscordMembers = (context: CreationContext) => {
-  const { session, members, users } = context;
-  const toDiscordIds = (userIds: string[]) =>
-    uniq(
-      userIds.flatMap((id) => {
-        const discordId = discordIdOf(users, id);
-        return isNil(discordId) ? [] : [discordId];
-      }),
-    );
-  const idsOfType = (type: ChannelParticipantRow['participant_type']) =>
-    members.filter((m) => m.participant_type === type).map((m) => m.user_id);
-  return {
-    keepers: toDiscordIds([
-      ...(isNil(session.keeper_id) ? [] : [session.keeper_id]),
-      session.created_by_id,
-      ...idsOfType('KEEPER'),
-    ]),
-    players: toDiscordIds(idsOfType('PLAYER')),
-    spectators: toDiscordIds(idsOfType('SPECTATOR')),
-  };
-};
-
 /** 作成したチャンネルを消す（子チャンネル → カテゴリの順）。後片付けなので失敗はログのみ */
 const deleteCreated = async (
   env: DiscordBotEnv,
@@ -296,6 +266,7 @@ const createChannels = async (
     channels.push({
       channel_id: created.data,
       name: spec.name,
+      kind: spec.type === ChannelType.GuildVoice ? 'voice' : 'text',
       audience: spec.audience,
       slot: spec.slot,
       assigned_discord_user_id: spec.assignedDiscordUserId,
@@ -311,7 +282,11 @@ const createAndRecord = async (
   context: CreationContext,
   now: Date,
 ): Promise<Result<CreatedSessionChannels, ChannelError>> => {
-  const resolved = resolveDiscordMembers(context);
+  const resolved = resolveMemberSets(
+    context.session,
+    context.members,
+    context.users,
+  );
   // サーバー未参加の人を権限上書きに含めると作成が失敗しうるため先に除く。
   // 依頼者は確認済み。確認の上限に収まるよう GM → PL → 観戦者の順に並べる
   const candidates = uniq([
@@ -331,6 +306,11 @@ const createAndRecord = async (
   const isInGuild = (id: string) =>
     id === context.requesterDiscordId || guildMembers.data.has(id);
 
+  const granted = {
+    keepers: resolved.keepers.filter(isInGuild),
+    players: resolved.players.filter(isInGuild),
+    spectators: resolved.spectators.filter(isInGuild),
+  };
   const layout = buildChannelLayout({
     template: SESSION_CHANNEL_TEMPLATES[input.templateId],
     sessionName: context.session.session_name,
@@ -342,9 +322,9 @@ const createAndRecord = async (
     ),
     guildId: input.guildId,
     botUserId: env.DISCORD_APPLICATION_ID,
-    keeperDiscordUserIds: resolved.keepers.filter(isInGuild),
-    playerDiscordUserIds: resolved.players.filter(isInGuild),
-    spectatorDiscordUserIds: resolved.spectators.filter(isInGuild),
+    keeperDiscordUserIds: granted.keepers,
+    playerDiscordUserIds: granted.players,
+    spectatorDiscordUserIds: granted.spectators,
   });
 
   const created = await createChannels(env, input, layout, now);
@@ -353,7 +333,17 @@ const createAndRecord = async (
     await releaseCreationLock(env, input.sessionId);
     return err(toChannelError(created.error));
   }
-  const saved = await completeCreation(env, input.sessionId, created.data, now);
+  // 次回以降の同期で差分を取るため、権限を付けた人とカテゴリ名を記録する
+  const saved = await completeCreation(
+    env,
+    input.sessionId,
+    {
+      ...created.data,
+      categoryName: layout.categoryName,
+      syncedMembers: granted,
+    },
+    now,
+  );
   if (!saved.success) {
     // 記録できないとチャンネルを追跡・削除できなくなるため、作ったものを消して失敗にする
     logger.error`作成記録の保存に失敗: ${input.sessionId} ${saved.error}`;
