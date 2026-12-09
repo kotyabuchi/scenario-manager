@@ -300,11 +300,14 @@ export const semanticTokens = {
       lg: { value: '47.5rem' },
     },
     popoverMaxHeight: { value: '300px' },
+    // PC のアプリヘッダー（DesktopHeader）の高さ。上の余白（spacing.2.5）と主な操作のボタンの高さ（control.md）を足したもの
+    desktopHeader: { value: 'calc({spacing.2.5} + {sizes.control.md})' },
     // PC（lg以上）でメイン領域が使えるビューポート高。
-    // アプリ外枠の上下余白（spacing.6 ×2）・DesktopHeader の高さ（sizes.14）・ヘッダー下の間隔（spacing.5）を除く。
+    // アプリ外枠の上下余白（spacing.6 ×2）・DesktopHeader の高さ（desktopHeader）・ヘッダー下の間隔（spacing.5）を除く。
     // ペイン内でスクロールさせる画面（シナリオ・セッションの2ペイン）が画面に収める高さに使う
     desktopContentHeight: {
-      value: 'calc(100dvh - {spacing.6} * 2 - {sizes.14} - {spacing.5})',
+      value:
+        'calc(100dvh - {spacing.6} * 2 - {sizes.desktopHeader} - {spacing.5})',
     },
     // PC で一覧の横に常設するサイドパネル（絞り込みなど）の幅（312px）
     sidePanelWidth: { value: '19.5rem' },

@@ -4,15 +4,17 @@ import { css } from '@/styled-system/css';
  * PC のアプリヘッダー。
  *
  * 背景（bg.page）の上に直接置く。面・影は持たない。
- * 高さは MainLayoutContent が使うビューポート高の計算（sizes.desktopContentHeight）と揃える。
+ * 高さは sizes.desktopHeader（上の余白 ＋ 主な操作のボタンの高さ）。画面に収める高さの計算（sizes.desktopContentHeight）も同じトークンを引くので、
+ * 余白やボタンの高さを変えるときはトークンを直す。
  */
 export const header = css({
   display: 'none',
   lg: { display: 'flex' },
   alignItems: 'center',
   gap: '4',
-  height: '14',
+  height: 'desktopHeader',
   px: '2',
+  // 上の余白は desktopHeader の計算（spacing.2.5）と同じ値にする
   pt: '2.5',
   flexShrink: '0',
 });
