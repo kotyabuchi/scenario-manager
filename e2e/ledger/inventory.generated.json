@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "50bab814a24f87fa422a438ddd57c2e612ad412e68cae10be5c24e085575a0f0",
+    "fingerprint": "67248a36ee0fb5c2e1e4b475d82dcedc7f1bd72dc2b1d50b82e7774545c48ea6",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -1978,7 +1978,7 @@
       },
       {
         "path": "src/workers/discord-bot/db.ts",
-        "hash": "8602a9721c68f284a1f364e3d26790cf1b67b2bb021aca2b6ef6fedf787ea543"
+        "hash": "5af671a036b74a2761b30302ff2fe4dcbb3e133e17c1adc8985983bbfa867569"
       },
       {
         "path": "src/workers/discord-bot/env.ts",
@@ -11148,8 +11148,8 @@
       "kind": "function",
       "source": {
         "file": "src/workers/discord-bot/db.ts",
-        "line": 19,
-        "column": 14
+        "line": 22,
+        "column": 16
       },
       "symbol": "fetch",
       "slots": []
@@ -34934,8 +34934,8 @@
       "kind": "contains",
       "source": {
         "file": "src/workers/discord-bot/db.ts",
-        "line": 19,
-        "column": 14
+        "line": 22,
+        "column": 16
       }
     },
     {
@@ -74874,8 +74874,8 @@
       "kind": "contains",
       "source": {
         "file": "src/workers/discord-bot/db.ts",
-        "line": 19,
-        "column": 14
+        "line": 22,
+        "column": 16
       }
     },
     {
