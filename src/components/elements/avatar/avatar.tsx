@@ -4,6 +4,8 @@ import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
+import { isAvatarPath } from '@/lib/storage/discordAvatarRules';
+
 const imageSizeMap = {
   xs: 24,
   sm: 28,
@@ -91,6 +93,9 @@ export const Avatar = ({
           className={styles.avatarImage()}
           width={imageSize}
           height={imageSize}
+          // R2 に写したアイコンは API の経路（/api/avatars/…）から返す。本番の画像の最適化は
+          // 相対パスを静的ファイルからしか取らないため、この経路だけ最適化を通さずブラウザに直接読ませる
+          unoptimized={isAvatarPath(src)}
         />
       ) : (
         <span

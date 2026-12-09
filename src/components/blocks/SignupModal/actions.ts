@@ -6,6 +6,7 @@ import { ulid } from 'ulid';
 import { signupFormSchema, signupStep2Schema } from './schema';
 
 import { getAppLogger } from '@/lib/logger';
+import { deleteAvatar, syncDiscordAvatar } from '@/lib/storage/discordAvatar';
 import { getDiscordAccountIdFromAuthUser } from '@/lib/supabase/discordAuth';
 import { createClient } from '@/lib/supabase/server';
 
@@ -47,6 +48,15 @@ export const registerUser = async (
     }
 
     const userId = ulid();
+    const avatarUrl: unknown = authUser.user_metadata?.avatar_url;
+    const discordAvatarUrl = typeof avatarUrl === 'string' ? avatarUrl : null;
+    // アイコンを写せなくても登録は止めず、Discord の URL のまま入れる（次のログインで写し直す）
+    const avatar = await syncDiscordAvatar({
+      userId,
+      discordAvatarUrl,
+      currentImage: null,
+    });
+    const image = avatar.success ? avatar.data : discordAvatarUrl;
 
     const { error } = await supabase.from('users').insert({
       user_id: userId,
@@ -56,10 +66,11 @@ export const registerUser = async (
       nickname,
       bio: bio || null,
       favorite_scenarios: favoriteScenarios || null,
-      image: authUser.user_metadata?.avatar_url ?? null,
+      image,
     });
 
     if (!isNil(error)) {
+      if (!isNil(image)) await deleteAvatar(image, userId);
       // ユーザーIDの一意制約だけを欄のエラーにする（auth_user_id などの重複は登録済みの扱いで、固定文にする）
       if (
         error.code === UNIQUE_VIOLATION_CODE &&

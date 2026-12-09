@@ -1,4 +1,41 @@
+import { isNil } from 'ramda';
+
+import { getAppLogger } from '@/lib/logger';
+import { deleteAvatar, syncDiscordAvatar } from '@/lib/storage/discordAvatar';
 import { createClient } from '@/lib/supabase/server';
+
+type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
+
+const logger = getAppLogger(['app', 'auth']);
+
+/**
+ * ログインのたびに、Discord のアイコンが変わっていれば R2 に写して users.image を差し替える。
+ * 失敗してもログインは止めず、前の画像のままにする。
+ */
+const refreshAvatar = async (
+  supabase: SupabaseClient,
+  user: { user_id: string; image: string | null },
+  discordAvatarUrl: string | null,
+) => {
+  const synced = await syncDiscordAvatar({
+    userId: user.user_id,
+    discordAvatarUrl,
+    currentImage: user.image,
+  });
+  if (!synced.success || synced.data === user.image) return;
+
+  const { error } = await supabase
+    .from('users')
+    .update({ image: synced.data, updated_at: new Date().toISOString() })
+    .eq('user_id', user.user_id);
+  if (!isNil(error)) {
+    logger.error`アイコンを更新できませんでした: ${error}`;
+    // 書き込めなかった新しい画像は使われないので消す
+    if (!isNil(synced.data)) await deleteAvatar(synced.data, user.user_id);
+    return;
+  }
+  if (!isNil(user.image)) await deleteAvatar(user.image, user.user_id);
+};
 
 export const GET = async (request: Request) => {
   const { searchParams } = new URL(request.url);
@@ -16,7 +53,7 @@ export const GET = async (request: Request) => {
       if (authUser) {
         const { data: existingUser } = await supabase
           .from('users')
-          .select('nickname')
+          .select('user_id, nickname, image')
           .eq('auth_user_id', authUser.id)
           .maybeSingle();
 
@@ -33,6 +70,11 @@ export const GET = async (request: Request) => {
         };
 
         if (existingUser) {
+          await refreshAvatar(
+            supabase,
+            existingUser,
+            discordMeta.avatarUrl ?? null,
+          );
           return createPopupResponse({
             type: 'success',
             redirectTo: '/home',
