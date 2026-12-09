@@ -248,3 +248,21 @@ export const listGuildChannels = async (
     }),
   );
 };
+
+/**
+ * 遅延応答（「考え中…」）を、処理結果のメッセージに置き換える。
+ * Interaction のトークンは15分有効
+ */
+export const editOriginalResponse = async (
+  env: DiscordBotEnv,
+  interactionToken: string,
+  content: string,
+): Promise<Result<void>> => {
+  const result = await requestJson(
+    env,
+    'PATCH',
+    `/webhooks/${env.DISCORD_APPLICATION_ID}/${interactionToken}/messages/@original`,
+    { content },
+  );
+  return result.success ? ok(undefined) : result;
+};

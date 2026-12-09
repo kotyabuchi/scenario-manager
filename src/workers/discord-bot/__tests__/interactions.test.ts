@@ -16,6 +16,7 @@ import { err, ok } from '@/types/result';
 import type { DiscordBotEnv } from '../env';
 
 vi.mock('../guildRepository', () => ({ saveGuildSettings: vi.fn() }));
+vi.mock('cloudflare:workers', () => ({ waitUntil: vi.fn() }));
 
 const saveMock = vi.mocked(saveGuildSettings);
 const env = {} as DiscordBotEnv;

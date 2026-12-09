@@ -6,7 +6,14 @@ import {
   InteractionType,
 } from 'discord-api-types/v10';
 
-import { SETUP_COMMAND_NAME } from './commands/definitions';
+import {
+  handleChannelsAutocomplete,
+  handleChannelsCommand,
+} from './commands/channels';
+import {
+  CHANNELS_COMMAND_NAME,
+  SETUP_COMMAND_NAME,
+} from './commands/definitions';
 import { handleSetupCommand } from './commands/setup';
 import { ephemeral } from './responses';
 
@@ -25,6 +32,12 @@ export const routeInteraction = async (
     return { type: InteractionResponseType.Pong };
   }
   if (
+    interaction.type === InteractionType.ApplicationCommandAutocomplete &&
+    interaction.data.name === CHANNELS_COMMAND_NAME
+  ) {
+    return handleChannelsAutocomplete(interaction, env);
+  }
+  if (
     interaction.type === InteractionType.ApplicationCommand &&
     interaction.data.type === ApplicationCommandType.ChatInput
   ) {
@@ -32,6 +45,9 @@ export const routeInteraction = async (
     const chatInput = { ...interaction, data: interaction.data };
     if (chatInput.data.name === SETUP_COMMAND_NAME) {
       return handleSetupCommand(chatInput, env);
+    }
+    if (chatInput.data.name === CHANNELS_COMMAND_NAME) {
+      return handleChannelsCommand(chatInput, env);
     }
   }
   return UNKNOWN_COMMAND_RESPONSE;
