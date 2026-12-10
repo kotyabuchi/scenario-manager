@@ -257,34 +257,35 @@
 
                 <hr style="margin: 0; border: 0; border-top: 1px solid #e6ebe8">
 
-                <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 10px">
-                  <legend style="padding: 0; margin-bottom: 10px; font-size: 14px; font-weight: 600; color: #151e18">見られる人</legend>
-                  <div style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #5f6962">
-                    <span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 6px; background: #cad2cc; color: #ffffff; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg></span>
-                    GM（いつも見られる）
-                  </div>
-                  <span style="font-size: 13px; font-weight: 600; color: #3f4942">PL</span>
-                  <div role="radiogroup" aria-label="見られるPL" style="display: flex; flex-direction: column; gap: 6px">
-                    <sc-for list="{{plModes}}" as="m" hint-placeholder-count="3">
-                      <button type="button" class="opt" role="radio" aria-checked="{{m.checked}}" onClick="{{m.pick}}" style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 14px; border-radius: 14px; text-align: left; color: #151e18">
-                        <span style="font-size: 14px; font-weight: 600">{{m.label}}</span>
-                        <span style="font-size: 12px; color: #5f6962">{{m.hint}}</span>
-                      </button>
-                    </sc-for>
-                  </div>
-                  <sc-if value="{{showPcs}}" hint-placeholder-val="{{ false }}">
-                    <div role="group" aria-label="見られるPC" style="display: flex; flex-wrap: wrap; gap: 6px; padding-left: 4px">
-                      <sc-for list="{{pcs}}" as="p" hint-placeholder-count="8">
-                        <button type="button" class="opt" aria-pressed="{{p.pressed}}" onClick="{{p.toggle}}" style="height: 36px; min-width: 52px; padding: 0 10px; border-radius: 12px; font-size: 13px; font-weight: 600; color: #151e18">{{p.label}}</button>
+                <div role="radiogroup" aria-labelledby="l-mode" aria-describedby="d-mode" style="display: flex; flex-direction: column; gap: 8px">
+                  <span id="l-mode" style="font-size: 14px; font-weight: 600; color: #151e18">権限</span>
+                  <span id="d-mode" style="font-size: 12px; line-height: 1.6; color: #5f6962">GMはどのチャンネルでも閲覧・投稿できる。対象はセッションの参加者だけ（サーバーの管理者は Discord 側の権限のまま）</span>
+                  <sc-for list="{{modes}}" as="m" hint-placeholder-count="3">
+                    <button type="button" class="opt" role="radio" aria-checked="{{m.checked}}" onClick="{{m.pick}}" style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 14px; border-radius: 14px; text-align: left; color: #151e18">
+                      <span style="font-size: 14px; font-weight: 600">{{m.label}}</span>
+                      <span style="font-size: 12px; color: #5f6962">{{m.hint}}</span>
+                    </button>
+                  </sc-for>
+                </div>
+
+                <sc-if value="{{showTarget}}" hint-placeholder-val="{{ true }}">
+                  <div role="radiogroup" aria-labelledby="l-target" style="display: flex; flex-direction: column; gap: 8px">
+                    <span id="l-target" style="font-size: 14px; font-weight: 600; color: #151e18">対象のPL</span>
+                    <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                      <sc-for list="{{targets}}" as="t" hint-placeholder-count="3">
+                        <button type="button" class="opt" role="radio" aria-checked="{{t.checked}}" onClick="{{t.pick}}" style="height: 40px; padding: 0 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #151e18">{{t.label}}</button>
                       </sc-for>
                     </div>
-                  </sc-if>
-                  <span style="margin-top: 4px; font-size: 13px; font-weight: 600; color: #3f4942">観戦者</span>
-                  <button type="button" role="checkbox" aria-checked="{{spOn}}" onClick="{{toggleSp}}" style="display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: transparent; font-size: 14px; color: #151e18; text-align: left">
-                    <span aria-hidden="true" style="width: 22px; height: 22px; box-sizing: border-box; border-radius: 6px; border: 1.5px solid {{spBorder}}; background: {{spBox}}; color: #ffffff; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg></span>
-                    観戦者も見られる
-                  </button>
-                </fieldset>
+                    <span style="font-size: 12px; line-height: 1.6; color: #5f6962">{{targetHint}}</span>
+                    <sc-if value="{{showPcs}}" hint-placeholder-val="{{ false }}">
+                      <div role="group" aria-label="対象のPC" style="display: flex; flex-wrap: wrap; gap: 6px">
+                        <sc-for list="{{pcs}}" as="p" hint-placeholder-count="8">
+                          <button type="button" class="opt" aria-pressed="{{p.pressed}}" onClick="{{p.toggle}}" style="height: 36px; min-width: 52px; padding: 0 10px; border-radius: 12px; font-size: 13px; font-weight: 600; color: #151e18">{{p.label}}</button>
+                        </sc-for>
+                      </div>
+                    </sc-if>
+                  </div>
+                </sc-if>
 
                 <hr style="margin: 0; border: 0; border-top: 1px solid #e6ebe8">
 
@@ -314,35 +315,35 @@
   </div>
 @@SCRIPT
 const SAVED = [
-  { id: 'a', name: '一般', kind: 'text', repeat: false, pl: 'all', pcs: [], sp: false },
-  { id: 'b', name: '共通情報', kind: 'text', repeat: false, pl: 'all', pcs: [], sp: false },
-  { id: 'c', name: 'PC', kind: 'text', repeat: true, pl: 'self', pcs: [], sp: false },
-  { id: 'd', name: '観戦', kind: 'text', repeat: false, pl: 'all', pcs: [], sp: true },
-  { id: 'e', name: '解説', kind: 'text', repeat: false, pl: 'all', pcs: [], sp: true },
-  { id: 'f', name: '全体会議', kind: 'voice', repeat: false, pl: 'all', pcs: [], sp: true },
-  { id: 'g', name: '密談 PC1・PC2', kind: 'voice', repeat: false, pl: 'pick', pcs: [1, 2], sp: false },
-  { id: 'h', name: '密談', kind: 'voice', repeat: true, pl: 'self', pcs: [], sp: false },
+  { id: 'a', name: '一般', kind: 'text', repeat: false, mode: 'write', target: 'all', pcs: [] },
+  { id: 'b', name: '共通情報', kind: 'text', repeat: false, mode: 'read', target: 'all', pcs: [] },
+  { id: 'c', name: 'PC', kind: 'text', repeat: true, mode: 'write', target: 'self', pcs: [] },
+  { id: 'd', name: '観戦', kind: 'text', repeat: false, mode: 'everyone', target: 'all', pcs: [] },
+  { id: 'e', name: '解説', kind: 'text', repeat: false, mode: 'everyone', target: 'all', pcs: [] },
+  { id: 'f', name: '全体会議', kind: 'voice', repeat: false, mode: 'everyone', target: 'all', pcs: [] },
+  { id: 'g', name: '密談 PC1・PC2', kind: 'voice', repeat: false, mode: 'write', target: 'pick', pcs: [1, 2] },
+  { id: 'h', name: '密談', kind: 'voice', repeat: true, mode: 'write', target: 'self', pcs: [] },
 ];
 const MAX_REPEAT = 8;
 const PL_OPTS = [2, 3, 4, 5, 6];
+const TPL_NAME = 'いつもの CoC 卓';
+const clone = (list) => list.map((c) => ({ ...c, pcs: [...c.pcs] }));
 
-const plText = (c) =>
-  c.pl === 'all' ? 'PL全員'
-  : c.pl === 'self' ? '担当のPL'
-  : c.pl === 'pick' ? (c.pcs.length > 0 ? c.pcs.map((n) => `PC${n}`).join('・') : 'PCを選んでいない')
-  : 'PLなし';
+const MODES = [
+  { v: 'everyone', label: '全員が閲覧・投稿できる', hint: 'GM・PL全員・観戦者。観戦者が投稿できるのはここだけ' },
+  { v: 'read', label: '特定のPLだけ閲覧できる（投稿はできない）', hint: 'GMが書いて対象のPLが読む（共通情報・HOなど）。ボイスは聞くだけ' },
+  { v: 'write', label: '特定のPLだけ閲覧・投稿できる', hint: '対象のPLとGMだけのやりとり（PC別・密談など）' },
+];
+
+const targetText = (c) =>
+  c.target === 'all' ? 'PL全員'
+  : c.target === 'self' ? '担当のPL'
+  : c.pcs.length > 0 ? c.pcs.map((n) => `PC${n}`).join('・') : 'PC未選択';
 
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = {
-      tplName: 'いつもの CoC 卓',
-      channels: SAVED.map((c) => ({ ...c, pcs: [...c.pcs] })),
-      sel: 'c',
-      pl: 4,
-      seq: 0,
-      justSaved: false,
-    };
+    this.state = { tplName: TPL_NAME, channels: clone(SAVED), sel: 'c', pl: 4, seq: 0, justSaved: false };
   }
   update(fn) {
     const channels = this.state.channels.map((c) => (c.id === this.state.sel ? fn({ ...c, pcs: [...c.pcs] }) : c));
@@ -353,44 +354,38 @@ class Component extends DCLogic {
     const { channels, sel, pl } = this.state;
     const idx = Math.max(0, channels.findIndex((c) => c.id === sel));
     const cur = channels[idx];
-    const dirty = JSON.stringify(channels) !== JSON.stringify(SAVED) || this.state.tplName !== 'いつもの CoC 卓';
+    const dirty = JSON.stringify(channels) !== JSON.stringify(SAVED) || this.state.tplName !== TPL_NAME;
     const shown = (c) => (c.repeat ? `${c.name || '名前なし'}1, ${c.name || '名前なし'}2 …` : c.name || '名前なし');
 
     const preview = channels.flatMap((c) => {
-      const mark = c.kind === 'voice' ? '[VC] ' : '# ';
-      const sp = c.sp ? '・観戦者' : '';
+      const mark = c.kind === 'voice' ? 'VC ' : '# ';
+      const nm = (n) => `${mark}${c.kind === 'text' ? n.toLowerCase() : n}`;
+      const suffix = c.mode === 'read' ? '（閲覧のみ）' : '';
+      const whoFor = (slot) => {
+        if (c.mode === 'everyone') return '全員（観戦者も投稿可）';
+        if (c.target === 'all') return `GM・PL全員${suffix}`;
+        if (c.target === 'self') return `GM・PC${slot}のPL${suffix}`;
+        const hit = c.pcs.filter((n) => n <= pl);
+        return hit.length > 0 ? `GM・${hit.map((n) => `PC${n}`).join('・')}のPL${suffix}` : 'GMのみ（該当するPCなし）';
+      };
       if (c.repeat) {
-        return Array.from({ length: Math.min(pl, MAX_REPEAT) }, (_, i) => ({
-          name: `${mark}${c.kind === 'text' ? (c.name + (i + 1)).toLowerCase() : c.name + (i + 1)}`,
-          who: `GM・PC${i + 1}のPL${sp}`,
-        }));
+        return Array.from({ length: Math.min(pl, MAX_REPEAT) }, (_, i) => ({ name: nm(c.name + (i + 1)), who: whoFor(i + 1) }));
       }
-      const who = c.pl === 'all' ? 'GM・PL全員'
-        : c.pl === 'pick' ? `GM・${c.pcs.filter((n) => n <= pl).map((n) => `PC${n}`).join('・') || '（該当するPCなし）'}のPL`
-        : 'GMのみ';
-      return [{ name: `${mark}${c.kind === 'text' ? c.name.toLowerCase() : c.name}`, who: who + sp }];
+      return [{ name: nm(c.name), who: whoFor(null) }];
     });
 
-    const plModes = (cur.repeat
-      ? [
-          { v: 'self', label: '担当のPLだけ', hint: 'PC1 は PC1 の PL だけが見られる' },
-          { v: 'all', label: 'PL全員', hint: 'どの番号のチャンネルもPL全員が見られる' },
-        ]
-      : [
-          { v: 'all', label: 'PL全員', hint: '確定したPL全員が見られる' },
-          { v: 'pick', label: '特定のPCだけ', hint: '選んだ番号のPCのPLだけが見られる（密談など）' },
-          { v: 'none', label: 'PLは見られない', hint: 'GMだけ（観戦者を足すこともできる）' },
-        ]
-    ).map((m) => ({
-      label: m.label,
-      hint: m.hint,
-      checked: cur.pl === m.v ? 'true' : 'false',
-      pick: () => this.update((c) => ({ ...c, pl: m.v })),
+    const targets = (cur.repeat
+      ? [{ v: 'self', label: '担当のPL' }, { v: 'all', label: 'PL全員' }]
+      : [{ v: 'all', label: 'PL全員' }, { v: 'pick', label: '特定のPC' }]
+    ).map((t) => ({
+      label: t.label,
+      checked: cur.target === t.v ? 'true' : 'false',
+      pick: () => this.update((c) => ({ ...c, target: t.v })),
     }));
 
     const add = (kind) => () => {
       const id = `n${this.state.seq}`;
-      const c = { id, name: kind === 'text' ? '新しいチャンネル' : '新しいボイス', kind, repeat: false, pl: 'all', pcs: [], sp: false };
+      const c = { id, name: kind === 'text' ? '新しいチャンネル' : '新しいボイス', kind, repeat: false, mode: 'write', target: 'all', pcs: [] };
       this.setState({ channels: [...channels, c], sel: id, seq: this.state.seq + 1, justSaved: false });
     };
     const move = (d) => () => {
@@ -400,7 +395,7 @@ class Component extends DCLogic {
       [next[idx], next[j]] = [next[j], next[idx]];
       this.setState({ channels: next, justSaved: false });
     };
-    const hasError = this.state.tplName.trim() === '' || channels.some((c) => c.name.trim() === '' || (c.pl === 'pick' && c.pcs.length === 0));
+    const hasError = this.state.tplName.trim() === '' || channels.some((c) => c.name.trim() === '' || (c.mode !== 'everyone' && c.target === 'pick' && c.pcs.length === 0));
     const blocked = hasError || !dirty;
     const maxCount = channels.reduce((n, c) => n + (c.repeat ? MAX_REPEAT : 1), 0);
 
@@ -421,8 +416,7 @@ class Component extends DCLogic {
       typeTplName: (e) => this.setState({ tplName: e.target.value, justSaved: false }),
       channels: channels.map((c) => {
         const on = c.id === sel;
-        const chips = [plText(c)];
-        if (c.sp) chips.push('観戦者');
+        const chips = c.mode === 'everyone' ? ['全員'] : [targetText(c), c.mode === 'read' ? '閲覧のみ' : '閲覧・投稿'];
         return {
           shownName: shown(c),
           isText: c.kind === 'text',
@@ -461,34 +455,40 @@ class Component extends DCLogic {
       repOn: cur.repeat ? 'true' : 'false',
       repTrack: cur.repeat ? accent : '#cad2cc',
       repAlign: cur.repeat ? 'flex-end' : 'flex-start',
-      toggleRep: () => this.update((c) => ({ ...c, repeat: !c.repeat, pl: !c.repeat ? 'self' : 'all', pcs: [] })),
-      plModes,
-      showPcs: !cur.repeat && cur.pl === 'pick',
+      toggleRep: () => this.update((c) => ({ ...c, repeat: !c.repeat, mode: !c.repeat && c.mode === 'everyone' ? 'write' : c.mode, target: !c.repeat ? 'self' : 'all', pcs: [] })),
+      modes: MODES.map((m) => ({
+        label: m.label,
+        hint: m.hint,
+        checked: cur.mode === m.v ? 'true' : 'false',
+        pick: () => this.update((c) => ({ ...c, mode: m.v })),
+      })),
+      showTarget: cur.mode !== 'everyone',
+      targets,
+      targetHint: cur.repeat
+        ? '担当のPL: PC1 のチャンネルは PC1 の PL だけが対象'
+        : '特定のPC: 選んだ番号のPCのPLだけが対象。PLがその人数に届かない番号は無視する',
+      showPcs: !cur.repeat && cur.target === 'pick',
       pcs: Array.from({ length: MAX_REPEAT }, (_, i) => i + 1).map((n) => ({
         label: `PC${n}`,
         pressed: cur.pcs.includes(n) ? 'true' : 'false',
         toggle: () => this.update((c) => ({ ...c, pcs: c.pcs.includes(n) ? c.pcs.filter((x) => x !== n) : [...c.pcs, n].sort((a, b) => a - b) })),
       })),
-      spOn: cur.sp ? 'true' : 'false',
-      spBox: cur.sp ? accent : '#ffffff',
-      spBorder: cur.sp ? accent : '#bec6c0',
-      toggleSp: () => this.update((c) => ({ ...c, sp: !c.sp })),
       selPos: idx + 1,
       total: channels.length,
       moveUp: move(-1),
       moveDown: move(1),
       upBlocked: idx === 0 ? 'true' : 'false',
       downBlocked: idx === channels.length - 1 ? 'true' : 'false',
-      status: hasError ? '名前が空のもの、PCを選んでいない「特定のPCだけ」があると保存できない'
+      status: hasError ? '名前が空のもの、PCを選んでいない「特定のPC」があると保存できない'
         : dirty ? '未保存の変更があります。保存しても、作成済みのチャンネルは変わらない'
         : this.state.justSaved ? '保存しました。次に作るチャンネルから使われる' : '変更はありません',
       statusDot: hasError ? '#812a37' : dirty ? '#b08a3e' : this.state.justSaved ? '#3f7a57' : '#bec6c0',
       resetBlocked: dirty ? 'false' : 'true',
-      reset: () => dirty && this.setState({ channels: SAVED.map((c) => ({ ...c, pcs: [...c.pcs] })), tplName: 'いつもの CoC 卓', sel: 'c', justSaved: false }),
+      reset: () => dirty && this.setState({ channels: clone(SAVED), tplName: TPL_NAME, sel: 'c', justSaved: false }),
       saveBlocked: blocked ? 'true' : 'false',
       saveBg: blocked ? '#dfe4e0' : accent,
       saveFg: blocked ? '#5f6962' : '#ffffff',
-      save: () => { if (!blocked) { SAVED.splice(0, SAVED.length, ...channels.map((c) => ({ ...c, pcs: [...c.pcs] }))); this.setState({ justSaved: true }); } },
+      save: () => { if (!blocked) { SAVED.splice(0, SAVED.length, ...clone(channels)); this.setState({ justSaved: true }); } },
     };
   }
 }
