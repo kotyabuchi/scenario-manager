@@ -55,6 +55,59 @@ export const resolveSurfaceCallbacks = ({
     routes.set(url, [...(routes.get(url) ?? []), id]);
   }
   const hashSyntax = createHashSyntax();
+  const isSegmentReference = (value: ts.Expression): boolean =>
+    ts.isIdentifier(value) ||
+    (ts.isPropertyAccessExpression(value) &&
+      !value.questionDotToken &&
+      isSegmentReference(value.expression));
+  /** 差し込みが変数や属性の参照だけで、値が文字列か数値に決まっているか。 */
+  const isSegmentValue = (expression: ts.Expression) => {
+    const value = unwrapExpression(expression);
+    if (!isSegmentReference(value)) return false;
+    const type = context.checker.getTypeAtLocation(value);
+    return (type.isUnion() ? type.types : [type]).every(
+      (part) =>
+        (part.flags & (ts.TypeFlags.StringLike | ts.TypeFlags.NumberLike)) !==
+        0,
+    );
+  };
+  /**
+   * `/sessions/${id}` のように、差し込みが区切り1つをまるごと占めるテンプレートを、
+   * その位置だけが動的な区切り（[id]）のページ1つに対応づける。
+   */
+  const templateRoute = (template: ts.TemplateExpression) => {
+    const SLOT = '\u0000';
+    const texts = [
+      template.head.text,
+      ...template.templateSpans.map(({ literal }) => literal.text),
+    ];
+    if (
+      texts.some((text) => /[?#[\]\\]/u.test(text)) ||
+      !template.templateSpans.every(({ expression }) =>
+        isSegmentValue(expression),
+      )
+    )
+      return undefined;
+    const pattern = texts.join(SLOT).split('/');
+    if (
+      pattern[0] !== '' ||
+      pattern.some((part) => part.includes(SLOT) && part !== SLOT)
+    )
+      return undefined;
+    const matched = [...routes].filter(([url]) => {
+      const segments = url.split('/');
+      return (
+        segments.length === pattern.length &&
+        segments.every((segment, position) =>
+          pattern[position] === SLOT
+            ? /^\[[^.[\]]+\]$/u.test(segment)
+            : segment === pattern[position],
+        )
+      );
+    });
+    const ids = matched.length === 1 ? matched[0]?.[1] : undefined;
+    return ids?.length === 1 ? ids[0] : undefined;
+  };
 
   const analyze = (candidate: Candidate): Draft => {
     const { site } = candidate;
@@ -196,6 +249,14 @@ export const resolveSurfaceCallbacks = ({
             return;
           }
         }
+      }
+      const id = ts.isTemplateExpression(value)
+        ? templateRoute(value)
+        : undefined;
+      if (!isNil(id)) {
+        trace.targets.add(id);
+        flow(trace, 'navigate-to', caller, nodeEndpoint(id), value);
+        return;
       }
       issue(trace, value, 'SURFACE_CALLBACK_NAVIGATION_UNKNOWN');
     };
