@@ -79,6 +79,18 @@ const drawerSlotFiles = new Map([
   ['Drawer.Content', 'drawer-content'],
   ['Drawer.Title', 'drawer-title'],
   ['Drawer.Description', 'drawer-description'],
+  ['Drawer.Trigger', 'drawer-trigger'],
+  ['Drawer.CloseTrigger', 'drawer-close-trigger'],
+  ['Drawer.Grabber', 'drawer-grabber'],
+  ['Drawer.GrabberIndicator', 'drawer-grabber-indicator'],
+]);
+
+/** 条件付きconstで Dialog の同じ役割と入れ替えて使う Drawer の部位。 */
+const conditionalDrawerSlots = new Set([
+  'Drawer.Title',
+  'Drawer.Description',
+  'Drawer.Trigger',
+  'Drawer.CloseTrigger',
 ]);
 
 const conditionalDialogSlots = new Set([
@@ -841,8 +853,7 @@ export const createSurfaceAdapters = (
         return undefined;
       const imported = importIdentity(context, member);
       const drawer = drawerTag(member, imported);
-      return drawer?.drawerSlot === 'Drawer.Title' ||
-        drawer?.drawerSlot === 'Drawer.Description'
+      return !isNil(drawer) && conditionalDrawerSlots.has(drawer.drawerSlot)
         ? drawer
         : arkTag(imported, conditionalDialogSlots);
     },

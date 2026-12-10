@@ -132,6 +132,23 @@ export const extractSurfaces = ({
     const symbol = context.checker.getSymbolAtLocation(node);
     return isNil(symbol) ? undefined : frame.arrayItem.get(symbol);
   };
+  // ハンドルを引いて閉じる操作はRootの開閉として届く。目印以外を置くと操作の受け手が増えるので認めない。
+  const holdsOnlyGrabberIndicators = (children: readonly ts.JsxChild[]) =>
+    children.every((child) => {
+      if (ts.isJsxText(child)) return /^[\t \r\n]*$/u.test(child.text);
+      if (!ts.isJsxSelfClosingElement(child)) return false;
+      const tag = adapters.tag(child);
+      return (
+        !isNil(tag) &&
+        'drawerSlot' in tag &&
+        tag.drawerSlot === 'Drawer.GrabberIndicator' &&
+        child.attributes.properties.every(
+          (property) =>
+            ts.isJsxAttribute(property) &&
+            jsxAttributeName(property.name) === 'className',
+        )
+      );
+    });
   const component = (opening: Opening) => {
     if (ts.isJsxNamespacedName(opening.tagName)) return undefined;
     const target = index.resolveFunction(opening.tagName);
@@ -643,6 +660,18 @@ export const extractSurfaces = ({
       if ('drawerSlot' in tag) {
         const isRoot = tag.drawerSlot === 'Drawer.Root';
         const isDescription = tag.drawerSlot === 'Drawer.Description';
+        // 開閉ボタンは押すとRootの開閉を呼ぶだけで、asChildなら唯一の子をそのまま描画する。
+        const isTrigger =
+          tag.drawerSlot === 'Drawer.Trigger' ||
+          tag.drawerSlot === 'Drawer.CloseTrigger';
+        const asChild = suppliedValue(supply, 'asChild');
+        const forwardsToChild =
+          asChild.kind === 'absent' ||
+          (asChild.kind === 'unknown' &&
+            ts.isJsxAttribute(asChild.node) &&
+            isNil(asChild.node.initializer)) ||
+          (asChild.kind === 'bound' &&
+            asChild.expression.kind === ts.SyntaxKind.TrueKeyword);
         if (
           (!isRoot && !state.inDrawer) ||
           !isNil(supply.unknownSource) ||
@@ -651,7 +680,11 @@ export const extractSurfaces = ({
           ) ||
           (isDescription
             ? !isPassiveDrawerDescription(opening, children)
-            : suppliedValue(supply, 'asChild').kind !== 'absent')
+            : isTrigger
+              ? !forwardsToChild
+              : asChild.kind !== 'absent') ||
+          (tag.drawerSlot === 'Drawer.Grabber' &&
+            !holdsOnlyGrabberIndicators(children))
         ) {
           diagnose(
             state,
