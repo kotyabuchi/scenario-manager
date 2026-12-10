@@ -54,8 +54,15 @@ const confirmedMembers = (participants: ParticipantRow[], sessionId: string) =>
       MEMBER_TYPES.includes(p.participant_type),
   );
 
-const discordIdOf = (users: UserRow[], userId: string): string | null =>
-  users.find((u) => u.user_id === userId)?.discord_account_id ?? null;
+/**
+ * DM の宛先。DM 通知に同意している（設定がオンの）人だけを返す。
+ * Discord 連携やサーバーの /setup だけでは同意扱いにしない
+ */
+const dmRecipientOf = (users: UserRow[], userId: string): string | null => {
+  const user = users.find((u) => u.user_id === userId);
+  if (isNil(user) || !user.discord_dm_enabled) return null;
+  return user.discord_account_id;
+};
 
 /**
  * 新着シナリオを、通知先を設定済みの各サーバーへ投稿する。
@@ -151,7 +158,7 @@ export const planUpcomingSessionNotifications = ({
 
     return confirmedMembers(participants, session.game_session_id).flatMap(
       (member) => {
-        const discordUserId = discordIdOf(users, member.user_id);
+        const discordUserId = dmRecipientOf(users, member.user_id);
         if (isNil(discordUserId)) return [];
         return [
           {
@@ -207,7 +214,7 @@ export const planScheduleReminders = ({
         linkLine(`${appBaseUrl}/sessions/${sessionId}/schedule/availability`),
       ].join('\n');
       return missing.flatMap((member) => {
-        const discordUserId = discordIdOf(users, member.user_id);
+        const discordUserId = dmRecipientOf(users, member.user_id);
         if (isNil(discordUserId)) return [];
         return [
           {
@@ -220,7 +227,7 @@ export const planScheduleReminders = ({
     }
 
     if (isNil(session.keeper_id)) return [];
-    const keeperDiscordId = discordIdOf(users, session.keeper_id);
+    const keeperDiscordId = dmRecipientOf(users, session.keeper_id);
     if (isNil(keeperDiscordId)) return [];
     const content = [
       `セッション「${session.session_name}」は全員のスケジュールが揃いました。`,

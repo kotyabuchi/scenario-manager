@@ -887,6 +887,8 @@ export type Database = {
           bio: string | null;
           created_at: string;
           discord_account_id: string | null;
+          discord_dm_answered_at: string | null;
+          discord_dm_enabled: boolean;
           favorite_scenarios: string | null;
           image: string | null;
           lastlogin_at: string | null;
@@ -901,6 +903,8 @@ export type Database = {
           bio?: string | null;
           created_at?: string;
           discord_account_id?: string | null;
+          discord_dm_answered_at?: string | null;
+          discord_dm_enabled?: boolean;
           favorite_scenarios?: string | null;
           image?: string | null;
           lastlogin_at?: string | null;
@@ -915,6 +919,8 @@ export type Database = {
           bio?: string | null;
           created_at?: string;
           discord_account_id?: string | null;
+          discord_dm_answered_at?: string | null;
+          discord_dm_enabled?: boolean;
           favorite_scenarios?: string | null;
           image?: string | null;
           lastlogin_at?: string | null;

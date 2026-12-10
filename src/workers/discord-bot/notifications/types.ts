@@ -31,7 +31,10 @@ type AvailabilityRow = Pick<
   Tables['session_availability_time_blocks']['Row'],
   'session_id' | 'user_id'
 >;
-type UserRow = Pick<Tables['users']['Row'], 'user_id' | 'discord_account_id'>;
+type UserRow = Pick<
+  Tables['users']['Row'],
+  'user_id' | 'discord_account_id' | 'discord_dm_enabled'
+>;
 
 /** 送信結果の記録1件 */
 type NotificationLogEntry = Pick<

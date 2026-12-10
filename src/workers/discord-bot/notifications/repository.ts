@@ -102,12 +102,12 @@ export const fetchAvailabilities = (env: DiscordBotEnv, sessionIds: string[]) =>
       .limit(MAX_DETAIL_ROWS),
   );
 
-/** ユーザーの Discord ID */
+/** ユーザーの Discord ID と DM 通知の同意 */
 export const fetchUsersByIds = (env: DiscordBotEnv, userIds: string[]) =>
   toCompleteResult<UserRow>(
     createBotDbClient(env)
       .from('users')
-      .select('user_id, discord_account_id')
+      .select('user_id, discord_account_id, discord_dm_enabled')
       .in('user_id', userIds)
       .limit(MAX_DETAIL_ROWS),
   );

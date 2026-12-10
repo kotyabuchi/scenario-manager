@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "90b1e3261f5ff07cd8ce21e0c2eae6a2ae96896491a62138a5b613470ddc409c",
+    "fingerprint": "e8c2b93f21799886c11856c94945a8d2450299f5ffa6bc3dbf6022b379f2395d",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -162,7 +162,7 @@
       },
       {
         "path": "src/app/(main)/home/_components/_mocks.ts",
-        "hash": "5227ff3c4db6f9a334ff85f1a06ccd9d38e26f0bdab5f3ac7692bdfe15206a1f"
+        "hash": "bfa49bd7644927e01595cd1253a815190ea44590760eb51498848053fa412b7a"
       },
       {
         "path": "src/app/(main)/home/adapter.ts",
@@ -1750,7 +1750,7 @@
       },
       {
         "path": "src/db/types.ts",
-        "hash": "4165a17f81fe264a035667257e0ae876926f3d4ac1a8b03e7b50d3f6c6514381"
+        "hash": "09a362875d47f799fd2d49a1d05ac0eec69b517ba76bdf115fe95fb78c1c7838"
       },
       {
         "path": "src/env.d.ts",
@@ -2082,11 +2082,11 @@
       },
       {
         "path": "src/workers/discord-bot/notifications/plan.ts",
-        "hash": "68c1f82230e708bddebdeb95c8057460729b45f3cbf97907754c1c76b163f5b8"
+        "hash": "aa806387b1889e32cd3b6ac052484aff3b7d255940361cefe183ebb2d4ba1b45"
       },
       {
         "path": "src/workers/discord-bot/notifications/repository.ts",
-        "hash": "57cd0f15915f236fea8832d48be02d4f865727accb1bc5a8b987c89b5f57e01e"
+        "hash": "a6e2a7d6d5a75d7bd99191d367b6b2cea6b56e6a83d93b0ec1f4e684b90c8dac"
       },
       {
         "path": "src/workers/discord-bot/notifications/run.ts",
@@ -2094,7 +2094,7 @@
       },
       {
         "path": "src/workers/discord-bot/notifications/types.ts",
-        "hash": "f9cb19aca2811353bb3c238984ff4fb3df4fe77d505da36295b0feecb8bbf28d"
+        "hash": "15eb47fe8e2c720b363da2cf18ab106fafd3688e6ffa0f7c58d302ae8ab708ca"
       },
       {
         "path": "src/workers/discord-bot/responses.ts",
@@ -12524,14 +12524,14 @@
       "slots": []
     },
     {
-      "id": "function:src/workers/discord-bot/notifications/plan.ts#discordIdOf",
+      "id": "function:src/workers/discord-bot/notifications/plan.ts#dmRecipientOf",
       "kind": "function",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 57,
-        "column": 21
+        "line": 61,
+        "column": 23
       },
-      "symbol": "discordIdOf",
+      "symbol": "dmRecipientOf",
       "slots": []
     },
     {
@@ -12561,7 +12561,7 @@
       "kind": "function",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 64,
+        "line": 71,
         "column": 45
       },
       "symbol": "planNewScenarioNotifications",
@@ -12572,7 +12572,7 @@
       "kind": "function",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 172,
+        "line": 179,
         "column": 38
       },
       "symbol": "planScheduleReminders",
@@ -12583,7 +12583,7 @@
       "kind": "function",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 113,
+        "line": 120,
         "column": 49
       },
       "symbol": "planUpcomingSessionNotifications",
@@ -39981,7 +39981,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 188,
+        "line": 195,
         "column": 19
       }
     },
@@ -39991,7 +39991,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 187,
+        "line": 194,
         "column": 7
       }
     },
@@ -82571,7 +82571,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 148,
+        "line": 155,
         "column": 14
       }
     },
@@ -82581,7 +82581,17 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 85,
+        "line": 104,
+        "column": 34
+      }
+    },
+    {
+      "from": "module:src/workers/discord-bot/notifications/plan.ts",
+      "to": "function:src/workers/discord-bot/notifications/format.ts#truncate",
+      "kind": "calls",
+      "source": {
+        "file": "src/workers/discord-bot/notifications/plan.ts",
+        "line": 92,
         "column": 22
       }
     },
@@ -82591,18 +82601,8 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 91,
+        "line": 98,
         "column": 29
-      }
-    },
-    {
-      "from": "module:src/workers/discord-bot/notifications/plan.ts",
-      "to": "function:src/workers/discord-bot/notifications/format.ts#truncate",
-      "kind": "calls",
-      "source": {
-        "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 97,
-        "column": 34
       }
     },
     {
@@ -82611,7 +82611,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 152,
+        "line": 159,
         "column": 12
       }
     },
@@ -82621,7 +82621,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 194,
+        "line": 201,
         "column": 21
       }
     },
@@ -82637,42 +82637,42 @@
     },
     {
       "from": "module:src/workers/discord-bot/notifications/plan.ts",
-      "to": "function:src/workers/discord-bot/notifications/plan.ts#discordIdOf",
+      "to": "function:src/workers/discord-bot/notifications/plan.ts#dmRecipientOf",
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 154,
+        "line": 161,
         "column": 31
       }
     },
     {
       "from": "module:src/workers/discord-bot/notifications/plan.ts",
-      "to": "function:src/workers/discord-bot/notifications/plan.ts#discordIdOf",
+      "to": "function:src/workers/discord-bot/notifications/plan.ts#dmRecipientOf",
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 210,
+        "line": 217,
         "column": 31
       }
     },
     {
       "from": "module:src/workers/discord-bot/notifications/plan.ts",
-      "to": "function:src/workers/discord-bot/notifications/plan.ts#discordIdOf",
+      "to": "function:src/workers/discord-bot/notifications/plan.ts#dmRecipientOf",
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 223,
+        "line": 230,
         "column": 29
       }
     },
     {
       "from": "module:src/workers/discord-bot/notifications/plan.ts",
-      "to": "function:src/workers/discord-bot/notifications/plan.ts#discordIdOf",
+      "to": "function:src/workers/discord-bot/notifications/plan.ts#dmRecipientOf",
       "kind": "contains",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 57,
-        "column": 21
+        "line": 61,
+        "column": 23
       }
     },
     {
@@ -82681,7 +82681,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 135,
+        "line": 142,
         "column": 8
       }
     },
@@ -82691,7 +82691,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 191,
+        "line": 198,
         "column": 52
       }
     },
@@ -82711,7 +82711,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 149,
+        "line": 156,
         "column": 7
       }
     },
@@ -82721,7 +82721,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 207,
+        "line": 214,
         "column": 9
       }
     },
@@ -82731,7 +82731,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 228,
+        "line": 235,
         "column": 7
       }
     },
@@ -82751,7 +82751,7 @@
       "kind": "contains",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 64,
+        "line": 71,
         "column": 45
       }
     },
@@ -82761,7 +82761,7 @@
       "kind": "contains",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 172,
+        "line": 179,
         "column": 38
       }
     },
@@ -82771,7 +82771,7 @@
       "kind": "contains",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 113,
+        "line": 120,
         "column": 49
       }
     },
@@ -82781,7 +82781,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 160,
+        "line": 167,
         "column": 22
       }
     },
@@ -82791,7 +82791,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 216,
+        "line": 223,
         "column": 22
       }
     },
@@ -82801,7 +82801,7 @@
       "kind": "calls",
       "source": {
         "file": "src/workers/discord-bot/notifications/plan.ts",
-        "line": 234,
+        "line": 241,
         "column": 18
       }
     },
@@ -139986,7 +139986,7 @@
         "message": "描画値を静的に解決できません。",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx",
-          "line": 237,
+          "line": 239,
           "column": 10
         },
         "anchor": {
@@ -144377,7 +144377,7 @@
         "message": "CSFの明示renderを解決できません。",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoSection.stories.tsx",
-          "line": 131,
+          "line": 133,
           "column": 14
         },
         "anchor": {
@@ -144396,7 +144396,7 @@
         "message": "CSFの明示renderを解決できません。",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoSection.stories.tsx",
-          "line": 142,
+          "line": 144,
           "column": 14
         },
         "anchor": {
@@ -144415,7 +144415,7 @@
         "message": "CSFの明示renderを解決できません。",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoSection.stories.tsx",
-          "line": 153,
+          "line": 155,
           "column": 14
         },
         "anchor": {
@@ -144586,7 +144586,7 @@
         "message": "CSFの明示renderを解決できません。",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx",
-          "line": 103,
+          "line": 105,
           "column": 14
         },
         "anchor": {
@@ -144605,7 +144605,7 @@
         "message": "CSFの明示renderを解決できません。",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx",
-          "line": 119,
+          "line": 121,
           "column": 14
         },
         "anchor": {
@@ -144624,7 +144624,7 @@
         "message": "CSFの明示renderを解決できません。",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx",
-          "line": 136,
+          "line": 138,
           "column": 14
         },
         "anchor": {
@@ -144643,7 +144643,7 @@
         "message": "CSFの明示renderを解決できません。",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx",
-          "line": 153,
+          "line": 155,
           "column": 14
         },
         "anchor": {
@@ -144662,7 +144662,7 @@
         "message": "CSFの明示renderを解決できません。",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx",
-          "line": 169,
+          "line": 171,
           "column": 14
         },
         "anchor": {
@@ -144681,7 +144681,7 @@
         "message": "CSFの明示renderを解決できません。",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx",
-          "line": 185,
+          "line": 187,
           "column": 14
         },
         "anchor": {
@@ -144700,7 +144700,7 @@
         "message": "CSFの明示renderを解決できません。",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx",
-          "line": 87,
+          "line": 89,
           "column": 14
         },
         "anchor": {
@@ -152696,7 +152696,7 @@
         "id": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx#StatusMatrix/render",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx",
-          "line": 203,
+          "line": 205,
           "column": 11
         },
         "kind": "symbol"
@@ -152705,7 +152705,7 @@
         "id": "function:src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx#createParticipant",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx",
-          "line": 39,
+          "line": 41,
           "column": 27
         },
         "kind": "symbol"
@@ -163100,7 +163100,7 @@
         "id": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoSection.stories.tsx#AsParticipant",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoSection.stories.tsx",
-          "line": 142,
+          "line": 144,
           "column": 14
         },
         "kind": "entry"
@@ -163109,7 +163109,7 @@
         "id": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoSection.stories.tsx#Default",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoSection.stories.tsx",
-          "line": 131,
+          "line": 133,
           "column": 14
         },
         "kind": "entry"
@@ -163118,7 +163118,7 @@
         "id": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoSection.stories.tsx#WithoutScenario",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoSection.stories.tsx",
-          "line": 153,
+          "line": 155,
           "column": 14
         },
         "kind": "entry"
@@ -163199,7 +163199,7 @@
         "id": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx#CreatorAsKeeper",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx",
-          "line": 87,
+          "line": 89,
           "column": 14
         },
         "kind": "entry"
@@ -163208,7 +163208,7 @@
         "id": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx#CreatorAsPlayerWithSubmittedCS",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx",
-          "line": 119,
+          "line": 121,
           "column": 14
         },
         "kind": "entry"
@@ -163217,7 +163217,7 @@
         "id": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx#CreatorAsPlayerWithoutCS",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx",
-          "line": 136,
+          "line": 138,
           "column": 14
         },
         "kind": "entry"
@@ -163226,7 +163226,7 @@
         "id": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx#KeeperNotCreator",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx",
-          "line": 103,
+          "line": 105,
           "column": 14
         },
         "kind": "entry"
@@ -163235,7 +163235,7 @@
         "id": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx#PlayerMissingCS",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx",
-          "line": 169,
+          "line": 171,
           "column": 14
         },
         "kind": "entry"
@@ -163244,7 +163244,7 @@
         "id": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx#PlayerSubmittedCS",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx",
-          "line": 153,
+          "line": 155,
           "column": 14
         },
         "kind": "entry"
@@ -163253,7 +163253,7 @@
         "id": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx#Spectator",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx",
-          "line": 185,
+          "line": 187,
           "column": 14
         },
         "kind": "entry"
@@ -163262,7 +163262,7 @@
         "id": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx#StatusMatrix",
         "source": {
           "file": "src/app/(main)/sessions/[id]/_components/ParticipantsSection/ParticipantCard.stories.tsx",
-          "line": 203,
+          "line": 205,
           "column": 11
         },
         "kind": "entry"

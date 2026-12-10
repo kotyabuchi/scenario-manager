@@ -11,6 +11,7 @@ import { environmentCatalogSchema } from './environmentCatalogSchema';
 // 2026-12-09: 20261209080000_add_discord_guilds.sql の discord_guilds（RLS有効・ポリシーなし）をmigration定義から追加。
 // 2026-12-09: 20261209130000_add_discord_notification_log.sql の discord_notification_log（RLS有効・ポリシーなし）を追加。local実行結果から期待値を生成しない。
 // 2026-12-09: 20261209150000_add_session_discord_channels.sql の session_discord_channels（RLS有効・ポリシーなし、FK2件）を追加。
+// 2026-12-10: 20261210090000_add_users_discord_dm_preference.sql の users.discord_dm_enabled / discord_dm_answered_at（列2件）を追加。
 // 自動bootstrap/更新は行わず、変更時はmigrationと期待値を同時にレビューする。
 const reviewed: unknown = JSON.parse(String.raw`{
 "schemaVersion": 1,
@@ -228,6 +229,8 @@ const reviewed: unknown = JSON.parse(String.raw`{
 {"table":"users","name":"favorite_scenarios","type":"text","notNull":false,"default":null,"identity":"","generated":""},
 {"table":"users","name":"auth_user_id","type":"uuid","notNull":true,"default":null,"identity":"","generated":""},
 {"table":"users","name":"discord_account_id","type":"text","notNull":false,"default":null,"identity":"","generated":""},
+{"table":"users","name":"discord_dm_enabled","type":"boolean","notNull":true,"default":"false","identity":"","generated":""},
+{"table":"users","name":"discord_dm_answered_at","type":"timestamp with time zone","notNull":false,"default":null,"identity":"","generated":""},
 {"table":"video_links","name":"video_link_id","type":"character varying(26)","notNull":true,"default":null,"identity":"","generated":""},
 {"table":"video_links","name":"scenario_id","type":"character varying(26)","notNull":true,"default":null,"identity":"","generated":""},
 {"table":"video_links","name":"session_id","type":"character varying(26)","notNull":true,"default":null,"identity":"","generated":""},

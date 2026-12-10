@@ -30,6 +30,8 @@ const baseSession = {
 const baseUser = {
   authUserId: '00000000-0000-4000-8000-000000000001',
   discordAccountId: null,
+  discordDmEnabled: false,
+  discordDmAnsweredAt: null,
   discordId: 'discord-001',
   bio: null,
   role: 'MEMBER' as const,
