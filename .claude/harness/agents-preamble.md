@@ -6,6 +6,10 @@ This file provides guidance to Codex agents working with code in this repository
 
 TRPG（テーブルトークRPG）のシナリオとセッションを管理するWebアプリケーション。
 
+## UIデザイン
+
+見た目の改修は、Claude で作った画面モック（Artifact）を元にした `docs/plans/` の計画に従い、Storybook で照合しながら実装する。
+
 ## Communication Style
 
 - ユーザーの提案や意見に対して、技術的に問題がある場合は明確に反論すること
