@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "4877391ccb64743b71c034f204d332d9016f95d810071ef3fe409ebf1f60e5ce",
+    "fingerprint": "99d05d9ea3c534b006cd9a5fef9cedcf340b1f694fad5cbca1c97c53b64e5f8c",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -14,7 +14,7 @@
       },
       {
         "path": "package.json",
-        "hash": "5df7064d9191fc67827d88ddb90e90f0651f9985a91814a4b7f6155ac32b12de"
+        "hash": "76eafb8af97c42b73ca3434b7383e3b638fa4d5f305ba082c95c0c1bb6a9e664"
       },
       {
         "path": "src/app/(auth)/auth/callback/route.ts",
