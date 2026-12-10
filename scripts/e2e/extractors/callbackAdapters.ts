@@ -34,7 +34,39 @@ const packages = {
   'next/navigation': /\/node_modules\/next\//u,
   '@tanstack/react-query':
     /\/node_modules\/@tanstack\/(?:react-query|query-core)\//u,
+  ramda: /\/node_modules\/(?:ramda|@types\/ramda|types-ramda)\//u,
 };
+
+/** 値を確かめるだけで、操作の到達先を持たない ramda の関数。 */
+const RAMDA_PREDICATES = ['isNil', 'isNotNil', 'isEmpty'];
+/**
+ * フォームの値・エラーの状態を変えるだけの react-hook-form のメソッド。
+ * 送信処理を走らせる handleSubmit は別に扱う。
+ */
+const RHF_STATE_METHODS = [
+  'reset',
+  'resetField',
+  'setError',
+  'clearErrors',
+  'setValue',
+];
+/**
+ * 呼んでもその値の中で完結し、操作の到達先を持たない標準ライブラリの型。
+ * DOM の要素・location・history のように、ほかの操作や遷移を起こしうる型は含めない。
+ */
+const PURE_LIBRARY_TYPES = [
+  'Array',
+  'ReadonlyArray',
+  'BooleanConstructor',
+  'Date',
+  'DateConstructor',
+  'ErrorConstructor',
+  'FormData',
+  'ReadonlySet',
+  'Set',
+  'SetConstructor',
+  'String',
+];
 
 /** 作成しても操作の到達先（Action・遷移）を持たない TanStack Query のクラス。 */
 const QUERY_CLASSES = ['QueryClient', 'QueryCache'];
@@ -417,6 +449,82 @@ export const createCallbackAdapters = (
       )
     );
   };
+  /** 実際に選ばれた宣言が、標準ライブラリの許可した型のものか。 */
+  const isPureLibrarySignature = (
+    node: ts.CallExpression | ts.NewExpression,
+  ) => {
+    const declaration = checker.getResolvedSignature(node)?.declaration;
+    if (
+      isNil(declaration) ||
+      ts.isJSDocSignature(declaration) ||
+      !program.isSourceFileDefaultLibrary(declaration.getSourceFile())
+    )
+      return false;
+    const owner = declaration.parent;
+    if (ts.isInterfaceDeclaration(owner))
+      return PURE_LIBRARY_TYPES.includes(owner.name.text);
+    // lib.dom の FormData のように、var の型に直接書いた構築シグネチャ
+    return (
+      ts.isConstructSignatureDeclaration(declaration) &&
+      ts.isTypeLiteralNode(owner) &&
+      ts.isVariableDeclaration(owner.parent) &&
+      ts.isIdentifier(owner.parent.name) &&
+      PURE_LIBRARY_TYPES.includes(owner.parent.name.text)
+    );
+  };
+  /** 関数を値として受け取らない（呼び先で何が走るか分からなくならない）引数か。 */
+  const isPlainArgument = (argument: ts.Expression) =>
+    !ts.isSpreadElement(argument) &&
+    checker.getTypeAtLocation(argument).getCallSignatures().length === 0;
+  const isPureConstruction = (node: ts.NewExpression) =>
+    isPureLibrarySignature(node) &&
+    (node.arguments ?? []).every(isPlainArgument);
+  const isRhfStateMethod = (value: ts.Expression) => {
+    const binding = bindingInfo(value);
+    if (!isNil(binding)) {
+      const pattern = binding.binding.parent;
+      return (
+        ts.isObjectBindingPattern(pattern) &&
+        RHF_STATE_METHODS.includes(
+          staticName(binding.binding.propertyName ?? binding.binding.name) ??
+            '',
+        ) &&
+        !isReassigned(value) &&
+        callsPackageExport(binding.initialized, 'react-hook-form', 'useForm')
+      );
+    }
+    if (!ts.isPropertyAccessExpression(value) || value.questionDotToken)
+      return false;
+    const receiver = ts.isIdentifier(value.expression)
+      ? alias(value.expression)
+      : undefined;
+    return (
+      RHF_STATE_METHODS.includes(value.name.text) &&
+      !isNil(receiver) &&
+      callsPackageExport(receiver, 'react-hook-form', 'useForm') &&
+      !hasPropertyWrite(value.expression, value.name.text)
+    );
+  };
+  /**
+   * その場の値の計算だけで、Action の呼出や遷移につながらない呼出か。
+   * 関数を受け取る引数は、その場で書いた関数に限り呼び元が中身をたどる。
+   */
+  const isPureCall = (call: ts.CallExpression) => {
+    const value = followAliases(call.expression);
+    if (isNil(value)) return false;
+    if (RAMDA_PREDICATES.some((name) => isPackageExport(value, 'ramda', name)))
+      return true;
+    if (isRhfStateMethod(value)) return true;
+    return (
+      isPureLibrarySignature(call) &&
+      call.arguments.every(
+        (argument) =>
+          ts.isArrowFunction(argument) ||
+          ts.isFunctionExpression(argument) ||
+          isPlainArgument(argument),
+      )
+    );
+  };
   const callKind = (input: ts.Expression) => {
     const value = followAliases(input);
     if (isNil(value)) return undefined;
@@ -502,6 +610,8 @@ export const createCallbackAdapters = (
     alias,
     actionTarget,
     callKind,
+    isPureCall,
+    isPureConstruction,
     isQueryConstruction,
     isDirectFormHandleSubmit: (value: ts.Expression) =>
       ts.isIdentifier(value) &&

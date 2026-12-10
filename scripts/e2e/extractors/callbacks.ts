@@ -397,6 +397,16 @@ export const resolveSurfaceCallbacks = ({
       const kind = adapters.callKind(call.expression);
       const argument = call.arguments[0];
       if (kind === 'local-state' || kind === 'query-cache') return;
+      if (isNil(kind) && adapters.isPureCall(call)) {
+        // 配列の some・sort などに渡したその場の関数は、その場で呼ばれるので中身もたどる。
+        for (const item of call.arguments)
+          if (
+            (ts.isArrowFunction(item) || ts.isFunctionExpression(item)) &&
+            !isNil(item.body)
+          )
+            walk(trace, item.body, frame, owner);
+        return;
+      }
       if (
         kind === 'transition' &&
         call.arguments.length === 1 &&
@@ -491,7 +501,11 @@ export const resolveSurfaceCallbacks = ({
         ts.forEachChild(node, (child) => {
           walk(trace, child, frame, owner);
         });
-      if (ts.isNewExpression(node) && !adapters.isQueryConstruction(node))
+      if (
+        ts.isNewExpression(node) &&
+        !adapters.isQueryConstruction(node) &&
+        !adapters.isPureConstruction(node)
+      )
         issue(trace, node, 'SURFACE_CALLBACK_CALL_UNKNOWN');
       return ts.isReturnStatement(node) || ts.isThrowStatement(node);
     }
