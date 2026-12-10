@@ -273,18 +273,92 @@ export const extractSurfaces = ({
     };
   };
 
+  const isRamdaIsNil = (callee: ts.Expression) => {
+    if (!ts.isIdentifier(callee)) return false;
+    const declaration =
+      context.checker.getSymbolAtLocation(callee)?.declarations?.[0];
+    if (isNil(declaration) || !ts.isImportSpecifier(declaration)) return false;
+    const module = declaration.parent.parent.parent.moduleSpecifier;
+    return (
+      ts.isStringLiteral(module) &&
+      module.text === 'ramda' &&
+      (declaration.propertyName ?? declaration.name).text === 'isNil'
+    );
+  };
+
+  /** 型が null・undefined を含まなければ false、それだけなら true。any・unknown は未知。 */
+  const typeIsNil = (expression: ts.Expression) => {
+    const value = unwrapExpression(expression);
+    if (value.kind === ts.SyntaxKind.NullKeyword) return true;
+    const type = context.checker.getTypeAtLocation(value);
+    const parts = type.isUnion() ? type.types : [type];
+    const nilFlags =
+      ts.TypeFlags.Null | ts.TypeFlags.Undefined | ts.TypeFlags.Void;
+    if (
+      parts.some(
+        (part) =>
+          (part.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown)) !== 0,
+      )
+    )
+      return undefined;
+    if (parts.every((part) => (part.flags & nilFlags) === 0)) return false;
+    if (parts.every((part) => (part.flags & nilFlags) !== 0)) return true;
+    return undefined;
+  };
+
+  /** ramdaのisNil(x)を、供給されたpropsまたは型から評価する。 */
+  const renderIsNil = (input: ts.Expression, frame: Frame) => {
+    const value = props.readProp(frame, unwrapExpression(input));
+    if (isNil(value)) return typeIsNil(input);
+    if (value.kind === 'absent') return true;
+    if (value.kind === 'unknown') return undefined;
+    return typeIsNil(value.expression);
+  };
+
   const renderCondition = (
     input: ts.Expression,
     frame: Frame,
+    seen: ReadonlySet<ts.Expression> = new Set(),
   ): boolean | undefined => {
     const condition = unwrapExpression(input);
+    if (seen.has(condition)) return undefined;
+    const visited = new Set(seen).add(condition);
     const local = readLocalCondition(frame, condition);
     if (!isNil(local)) return local.value;
+    if (
+      ts.isPrefixUnaryExpression(condition) &&
+      condition.operator === ts.SyntaxKind.ExclamationToken
+    ) {
+      const operand = renderCondition(condition.operand, frame, visited);
+      return isNil(operand) ? undefined : !operand;
+    }
+    const [argument] = ts.isCallExpression(condition)
+      ? condition.arguments
+      : [];
+    if (
+      ts.isCallExpression(condition) &&
+      !condition.questionDotToken &&
+      condition.arguments.length === 1 &&
+      !isNil(argument) &&
+      !ts.isSpreadElement(argument) &&
+      isRamdaIsNil(unwrapExpression(condition.expression))
+    )
+      return renderIsNil(argument, frame);
+    // 部品の中のconstは、同じframeで初期値の条件を読む。
+    if (ts.isIdentifier(condition) && isNil(props.readProp(frame, condition))) {
+      const initializer = constValue(condition);
+      if (!isNil(initializer))
+        return renderCondition(initializer, frame, visited);
+    }
     if (ts.isBinaryExpression(condition)) {
       const operator = condition.operatorToken.kind;
       if (operator === ts.SyntaxKind.AmpersandAmpersandToken) {
-        const left = renderCondition(condition.left, frame);
-        return left === true ? renderCondition(condition.right, frame) : left;
+        const left = renderCondition(condition.left, frame, visited);
+        if (left === false) return false;
+        const right = renderCondition(condition.right, frame, visited);
+        // 右が偽なら、左が何であっても偽になる。
+        if (right === false) return false;
+        return left === true ? right : undefined;
       }
       if (operator === ts.SyntaxKind.GreaterThanToken) {
         const left = renderLiteral(condition.left, frame);
