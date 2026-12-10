@@ -407,16 +407,33 @@ test(
     await expect(
       page.getByRole('heading', { name: 'GMメモ', exact: true }),
     ).toBeVisible();
-    await page.getByRole('button', { name: '基本情報を編集' }).click();
+    const originalName = '深淵の呼び声 - 第1回セッション';
+    const basicInfo = page.getByRole('region', {
+      name: '基本情報',
+      exact: true,
+    });
+    const edit = basicInfo.getByRole('button', {
+      name: '基本情報を編集',
+      exact: true,
+    });
+    const sessionName = basicInfo.getByRole('textbox', {
+      name: /セッション名/,
+    });
+
+    await edit.click();
+    await expect(sessionName).toBeVisible();
+    await sessionName.fill('保存前のセッション名');
+    await basicInfo
+      .getByRole('button', { name: 'キャンセル', exact: true })
+      .click();
+
+    await expect(sessionName).toBeHidden();
+    await expect(edit).toBeVisible();
     await expect(
-      page.getByRole('textbox', { name: /セッション名/ }),
+      page.getByRole('heading', { name: originalName, level: 1, exact: true }),
     ).toBeVisible();
-    await page.getByRole('button', { name: 'キャンセル', exact: true }).click();
-    await expect(
-      page.getByRole('heading', {
-        name: '深淵の呼び声 - 第1回セッション',
-        level: 1,
-      }),
-    ).toBeVisible();
+
+    await edit.click();
+    await expect(sessionName).toHaveValue(originalName);
   },
 );

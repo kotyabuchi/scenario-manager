@@ -111,6 +111,32 @@
     "notApplicable": []
   },
   {
+    "target": "surface:c30e1be7195f7963cf6219b660de71a67a8f3dcab896f80a87eb6711f022486e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "管理者のセッション詳細Storyの基本情報でセッション名を変更して「キャンセル」を押すと入力欄が閉じ、元の見出しが表示される。編集を開き直すと元のセッション名が入力欄に入っている。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx",
+          "src/app/(main)/sessions/[id]/SessionDetailPage.stories.tsx",
+          ".storybook/tests/recruitment-detail.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-edit-cancel",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
     "target": "function:src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx#GMNotesSection",
     "classification": "support",
     "requirements": [

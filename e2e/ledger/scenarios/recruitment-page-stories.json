@@ -152,6 +152,11 @@
             "layer": "storybook"
           },
           {
+            "target": "surface:c30e1be7195f7963cf6219b660de71a67a8f3dcab896f80a87eb6711f022486e",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
             "target": "function:src/app/(main)/sessions/[id]/_components/GMNotesSection.tsx#GMNotesSection",
             "aspect": "render",
             "layer": "storybook"
