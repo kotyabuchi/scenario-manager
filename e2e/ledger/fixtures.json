@@ -74,5 +74,9 @@
   {
     "id": "session-detail-dialog-stories",
     "actors": []
+  },
+  {
+    "id": "page-primary-action-stories",
+    "actors": []
   }
 ]
