@@ -14,3 +14,10 @@ pre-commit:
         - "scripts/gen-agents-md.mjs"
       run: node scripts/gen-agents-md.mjs && git add AGENTS.md
       fail_text: "AGENTS.md の再生成に失敗しました"
+
+    # スキルの正本（.skillshare/skills）を Claude Code と Codex の置き場に書き出す
+    - name: skills-sync
+      glob:
+        - ".skillshare/**"
+      run: skillshare sync -p && git add .claude/skills .agents/skills
+      fail_text: "スキルの同期に失敗しました。skillshare をインストールしてから pnpm skills:sync を実行してください"
