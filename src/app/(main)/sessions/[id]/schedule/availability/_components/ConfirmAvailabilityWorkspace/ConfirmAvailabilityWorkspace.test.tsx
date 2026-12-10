@@ -1,6 +1,6 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ScheduleConfirmContent } from '../../../confirm/_components/ScheduleConfirmContent';
 import meta, {
@@ -22,7 +22,17 @@ const getActionBar = () =>
 const getAddSchedulePanel = () =>
   screen.getByRole('region', { name: '日程を追加' });
 
+/** Storyの候補日は2026年12月で固定のため、実行した日で結果が変わらないよう今日を固定する。 */
+const STORY_TODAY = new Date('2026-12-01T12:00:00+09:00');
+
 describe('日程の確定の作業面', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, now: STORY_TODAY });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('ページ見出し、カレンダー、タイムラインと自由追加を表示する', () => {
     render(<ScheduleConfirmContent {...meta.args} />);
 
