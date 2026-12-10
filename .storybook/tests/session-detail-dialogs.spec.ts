@@ -38,7 +38,7 @@ const dismissTwice = async (
 };
 
 test(
-  '主催者はリンクの追加と削除、基本情報の編集、セッションの取り消しを確定できる',
+  '主催者はリンクの追加と削除、基本情報の編集、募集の締め切り、セッションの取り消しを確定できる',
   {
     tag: [
       '@case:storybook-session-detail-manager-dialogs',
@@ -127,7 +127,24 @@ test(
       await expect(save).toBeHidden({ timeout: 15_000 });
     });
 
-    await test.step('セッションの取り消しをEscで閉じ、確認の文字を入れて確定する', async () => {
+    await test.step('募集の締め切りをEsc・キャンセルで閉じ、締め切りを確定する', async () => {
+      const open = () =>
+        detail
+          .getByRole('button', { name: '募集を締め切る', exact: true })
+          .click();
+      const dialog = page.getByRole('alertdialog', {
+        name: '募集を締め切りますか？',
+      });
+      await dismissTwice(page, open, dialog, 'キャンセル');
+      await open();
+      await expect(dialog).toBeVisible();
+      await dialog
+        .getByRole('button', { name: '締め切る', exact: true })
+        .click();
+      await expect(dialog).toBeHidden({ timeout: 15_000 });
+    });
+
+    await test.step('セッションの取り消しをEsc・戻るで閉じ、確認の文字を入れて確定する', async () => {
       const menu = detail.getByRole('button', {
         name: 'セッションの操作',
         exact: true,
@@ -141,10 +158,7 @@ test(
           .getByRole('menuitem', { name: 'セッションを取り消す' })
           .click();
       };
-      await open();
-      await expect(dialog).toBeVisible();
-      await page.keyboard.press('Escape');
-      await expect(dialog).toBeHidden();
+      await dismissTwice(page, open, dialog, '戻る');
       await open();
       await expect(dialog).toBeVisible();
       await dialog
@@ -184,7 +198,7 @@ test(
 );
 
 test(
-  'ログイン済みで未参加の人は参加申請のダイアログをEsc・キャンセルで閉じられる',
+  'ログイン済みで未参加の人は参加申請のダイアログをEsc・キャンセルで閉じ、申請を送れる',
   {
     tag: [
       '@case:storybook-session-detail-participation-request',
@@ -194,18 +208,22 @@ test(
   },
   async ({ page }) => {
     const detail = await openStory(page, 'pages-sessions-詳細--as-visitor');
-    await dismissTwice(
-      page,
-      () =>
-        detail.getByRole('button', { name: '参加申請', exact: true }).click(),
-      page.getByRole('dialog', { name: 'セッションに参加申請' }),
-      'キャンセル',
-    );
+    const open = () =>
+      detail.getByRole('button', { name: '参加申請', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'セッションに参加申請' });
+    await dismissTwice(page, open, dialog, 'キャンセル');
+    await open();
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('radio').first().check();
+    await dialog
+      .getByRole('button', { name: '申請を送る', exact: true })
+      .click();
+    await expect(dialog).toBeHidden({ timeout: 15_000 });
   },
 );
 
 test(
-  '承認待ちの人は申請取り消しの確認をEsc・キャンセルで閉じられる',
+  '承認待ちの人は申請取り消しの確認をEsc・戻るで閉じ、取り消しを確定できる',
   {
     tag: [
       '@case:storybook-session-detail-cancel-application',
@@ -215,14 +233,17 @@ test(
   },
   async ({ page }) => {
     const detail = await openStory(page, 'pages-sessions-詳細--as-pending');
-    await dismissTwice(
-      page,
-      () =>
-        detail
-          .getByRole('button', { name: '申請取り消し', exact: true })
-          .click(),
-      page.getByRole('alertdialog', { name: '参加申請を取り消しますか？' }),
-      '戻る',
-    );
+    const open = () =>
+      detail.getByRole('button', { name: '申請取り消し', exact: true }).click();
+    const dialog = page.getByRole('alertdialog', {
+      name: '参加申請を取り消しますか？',
+    });
+    await dismissTwice(page, open, dialog, '戻る');
+    await open();
+    await expect(dialog).toBeVisible();
+    await dialog
+      .getByRole('button', { name: '申請を取り消す', exact: true })
+      .click();
+    await expect(dialog).toBeHidden({ timeout: 15_000 });
   },
 );

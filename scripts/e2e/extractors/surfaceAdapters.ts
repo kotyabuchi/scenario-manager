@@ -296,7 +296,9 @@ const isGeneratedStyled = (
   if (
     !ts.isImportDeclaration(statement) ||
     !ts.isStringLiteralLike(statement.moduleSpecifier) ||
-    statement.moduleSpecifier.text !== 'styled-system/jsx' ||
+    !['styled-system/jsx', '@/styled-system/jsx'].includes(
+      statement.moduleSpecifier.text,
+    ) ||
     !(symbol.flags & ts.SymbolFlags.Alias)
   )
     return false;
@@ -749,6 +751,83 @@ export const createSurfaceAdapters = (
       drawerSlot: imported.name,
     };
   };
+  // Ark の ark.div などは asChild でも子へ属性を合成するだけで、どちらでも子と渡した操作が描画される。
+  const arkElementName = (imported: ReturnType<typeof importIdentity>) =>
+    imported?.packageName === '@ark-ui/react'
+      ? /^ark\.([a-z][a-z0-9]*)$/u.exec(imported.name)?.[1]
+      : undefined;
+  const elementName = (target: ts.Expression | undefined) => {
+    if (isNil(target)) return undefined;
+    if (ts.isStringLiteral(target))
+      return /^[a-z][a-z0-9]*$/u.test(target.text) ? target.text : undefined;
+    return arkElementName(importIdentity(context, target));
+  };
+  let writtenProperties: Map<ts.Symbol, Set<string>> | undefined;
+  /** 部品に書き込まれたproperty名。defaultPropsなどで描画や操作を変えうる。 */
+  const propertyWrites = (symbol: ts.Symbol) => {
+    if (isNil(writtenProperties)) {
+      const found = new Map<ts.Symbol, Set<string>>();
+      const visit = (node: ts.Node) => {
+        if (
+          ts.isBinaryExpression(node) &&
+          node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
+          node.operatorToken.kind <= ts.SyntaxKind.LastAssignment &&
+          ts.isPropertyAccessExpression(node.left)
+        ) {
+          const target = context.checker.getSymbolAtLocation(
+            node.left.expression,
+          );
+          const owner =
+            !isNil(target) && target.flags & ts.SymbolFlags.Alias
+              ? context.checker.getAliasedSymbol(target)
+              : target;
+          if (!isNil(owner))
+            found.set(
+              owner,
+              new Set([...(found.get(owner) ?? []), node.left.name.text]),
+            );
+        }
+        ts.forEachChild(node, visit);
+      };
+      for (const { sourceFile } of context.files) visit(sourceFile);
+      writtenProperties = found;
+    }
+    return writtenProperties.get(symbol) ?? new Set<string>();
+  };
+  /** PandaCSS の styled で Ark の要素または要素名を包んだ部品を、その要素として扱う。 */
+  const styledElementTag = (declared: ts.Declaration | undefined) => {
+    if (
+      isNil(declared) ||
+      !ts.isVariableDeclaration(declared) ||
+      !ts.isIdentifier(declared.name) ||
+      !ts.isVariableDeclarationList(declared.parent) ||
+      (declared.parent.flags & ts.NodeFlags.Const) === 0
+    )
+      return undefined;
+    const path = index.filePath(declared);
+    const call = declared.initializer;
+    if (
+      isNil(path) ||
+      isNil(call) ||
+      !ts.isCallExpression(call) ||
+      call.arguments.some(ts.isSpreadElement) ||
+      !isGeneratedStyled(context, call.expression)
+    )
+      return undefined;
+    const element = elementName(call.arguments[0]);
+    const symbol = context.checker.getSymbolAtLocation(declared.name);
+    if (
+      isNil(element) ||
+      isNil(symbol) ||
+      [...propertyWrites(symbol)].some((name) => name !== 'displayName')
+    )
+      return undefined;
+    return {
+      id: `styled:${path}#${declared.name.text}`,
+      events: intrinsicTag(element).events,
+      rendersChildren: true,
+    };
+  };
   const tag = (opening: Opening) => {
     const name = opening.tagName;
     if (ts.isIdentifier(name) && /^[a-z]/u.test(name.text))
@@ -779,6 +858,8 @@ export const createSurfaceAdapters = (
           suppressesClickWhileLoading: known === 'guarded',
         };
     }
+    const styled = styledElementTag(declared);
+    if (!isNil(styled)) return styled;
     if (isLinkButton(opening, declared))
       return {
         id: `export:${LINK_BUTTON_PATH}#LinkButton`,
@@ -832,6 +913,13 @@ export const createSurfaceAdapters = (
       return {
         id: 'package:next/link#default',
         events: navigationEvents,
+        rendersChildren: true,
+      };
+    const element = arkElementName(imported);
+    if (!isNil(element) && !isNil(imported))
+      return {
+        id: `package:${imported.moduleName}#${imported.name}`,
+        events: intrinsicTag(element).events,
         rendersChildren: true,
       };
     return drawerTag(name, imported) ?? arkTag(imported);

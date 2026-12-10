@@ -78,5 +78,9 @@
   {
     "id": "page-primary-action-stories",
     "actors": []
+  },
+  {
+    "id": "detail-card-action-stories",
+    "actors": []
   }
 ]
