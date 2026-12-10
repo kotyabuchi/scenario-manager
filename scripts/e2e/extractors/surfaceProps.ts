@@ -4,7 +4,7 @@ import ts from 'typescript';
 import { unwrapExpression } from './dependencyProvenance';
 import {
   createObjectSpreadReader,
-  optionalObjectSpreadKey,
+  optionalObjectSpreadKeys,
 } from './surfaceObjectSpread';
 
 import type { FunctionNode, SourceIndex } from '../sourceIndex';
@@ -186,7 +186,6 @@ export const suppliedProps = (
   frame: Frame,
   index: SourceIndex,
   readSpread?: ReadSpread,
-  trustOptionalKeys = false,
 ): SuppliedProps => {
   const bind = (expression: ts.Expression, node: ts.Node): BoundExpression => ({
     kind: 'bound',
@@ -203,14 +202,14 @@ export const suppliedProps = (
         for (const [name, value] of forwarded) attributes.set(name, value);
         continue;
       }
-      const optionalKey = trustOptionalKeys
-        ? optionalObjectSpreadKey(property.expression)
-        : undefined;
-      if (isNil(optionalKey)) {
+      // 一方が空の条件付きliteralは、HTML要素でもコンポーネントでも追加し得るキーだけを未確定にする。
+      const optionalKeys = optionalObjectSpreadKeys(property.expression);
+      if (isNil(optionalKeys)) {
         attributes.clear();
         lastSpread = property;
       } else {
-        attributes.set(optionalKey, { kind: 'unknown', node: property });
+        for (const key of optionalKeys)
+          attributes.set(key, { kind: 'unknown', node: property });
       }
       continue;
     }

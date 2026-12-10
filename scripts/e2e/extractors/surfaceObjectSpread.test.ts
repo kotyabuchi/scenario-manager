@@ -344,4 +344,38 @@ export default function Page(){
       result.diagnostics.map(({ code, source }) => [code, source.line]),
     ).toEqual([['SURFACE_UNSUPPORTED_EVENT', 4]]);
   });
+
+  it('HTML要素への複数キー・文字列キーの条件付きspreadは、そのキーだけを未確定にしイベントを作らない', () => {
+    const result = inspect(`
+declare const labelled: boolean;
+declare const label: string;
+export default function Page() { return <>
+  <span id="avatar" {...(labelled ? { role: 'img', 'aria-label': label } : {})} />
+  <a id="row" href="/about" {...(labelled ? {} : { 'aria-current': 'page' as const })}>About</a>
+</>; }`);
+    expect(result.diagnostics).toEqual([]);
+    expect(
+      result.candidates.map(({ site }) => [site.locator.at(-1), site.event]),
+    ).toEqual([['id=row', 'navigate']]);
+    expect(
+      result.bindings.map(({ branches }) => branches[0]?.resolution),
+    ).toEqual([
+      { kind: 'resolved', targetIds: ['page:src/app/about/page.tsx'] },
+    ]);
+  });
+
+  it.each([
+    "{ role: 'img', onClick: () => {} }",
+    "{ title: '一', title: '二' }",
+    "{ 'aria-label': label, [dynamic]: '説明' }",
+  ])('HTML要素への条件付きspreadに読めないキーがあれば全体を未確定にする %s', (branch) => {
+    const result = inspect(`
+declare const include: boolean;
+declare const label: string;
+declare const dynamic: string;
+export default function Page() { return <span {...(include ? ${branch} : {})} />; }`);
+    expect(
+      result.candidates.map(({ site, value }) => [site.event, value.kind]),
+    ).toContainEqual(['click', 'unknown']);
+  });
 });

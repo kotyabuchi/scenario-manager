@@ -604,7 +604,6 @@ export const extractSurfaces = ({
       state.frame,
       index,
       isArkSwitchRoot ? readSwitchSpread : props.readSpread,
-      !isNil(target),
     );
     if (!isNil(tag)) {
       if ('drawerSlot' in tag) {

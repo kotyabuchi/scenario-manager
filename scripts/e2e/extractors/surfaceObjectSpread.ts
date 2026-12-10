@@ -26,8 +26,29 @@ const unwrap = (input: ts.Expression): ts.Expression => {
   return node;
 };
 
-/** インライン条件式が追加し得る通常のown propertyを1つだけ返す。値の由来は確定しない。 */
-export const optionalObjectSpreadKey = (input: ts.Expression) => {
+/** 追加されると描画内容や転送先が変わり、キー単位の未確定では表せないキー。 */
+const OPAQUE_KEYS = new Set(['__proto__', 'children', 'key', 'ref', 'render']);
+
+const plainKey = (property: ts.ObjectLiteralElementLike) => {
+  if (
+    (!ts.isPropertyAssignment(property) &&
+      !ts.isShorthandPropertyAssignment(property)) ||
+    (ts.isShorthandPropertyAssignment(property) &&
+      property.objectAssignmentInitializer)
+  )
+    return undefined;
+  const { name } = property;
+  if (!ts.isIdentifier(name) && !ts.isStringLiteral(name)) return undefined;
+  const key = name.text;
+  if (OPAQUE_KEYS.has(key) || /^on[A-Z]/u.test(key)) return undefined;
+  return key;
+};
+
+/**
+ * インライン条件式の一方が空のobject literalのとき、他方が追加し得る通常のown propertyを返す。
+ * キーだけを確定し、値の由来は確定しない。読めないキーが1つでもあれば全体を不明にする。
+ */
+export const optionalObjectSpreadKeys = (input: ts.Expression) => {
   const expression = unwrap(input);
   if (!ts.isConditionalExpression(expression)) return undefined;
   const whenTrue = unwrap(expression.whenTrue);
@@ -39,23 +60,15 @@ export const optionalObjectSpreadKey = (input: ts.Expression) => {
     return undefined;
   const populated = whenTrue.properties.length === 0 ? whenFalse : whenTrue;
   const empty = populated === whenTrue ? whenFalse : whenTrue;
-  const property = populated.properties[0];
-  if (
-    empty.properties.length !== 0 ||
-    populated.properties.length !== 1 ||
-    !property ||
-    (!ts.isPropertyAssignment(property) &&
-      !ts.isShorthandPropertyAssignment(property)) ||
-    (ts.isShorthandPropertyAssignment(property) &&
-      property.objectAssignmentInitializer) ||
-    !ts.isIdentifier(property.name) ||
-    ['__proto__', 'children', 'key', 'ref', 'render'].includes(
-      property.name.text,
-    ) ||
-    /^on[A-Z]/u.test(property.name.text)
-  )
+  if (empty.properties.length !== 0 || populated.properties.length === 0)
     return undefined;
-  return property.name.text;
+  const keys: string[] = [];
+  for (const property of populated.properties) {
+    const key = plainKey(property);
+    if (isNil(key) || keys.includes(key)) return undefined;
+    keys.push(key);
+  }
+  return keys;
 };
 
 const enclosingFunction = (node: ts.Node) => {
