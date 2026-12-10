@@ -10,6 +10,7 @@ import {
   collectStaticState,
 } from './staticGate';
 import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
+import { SurfaceRebaselineApprovalError } from './surfaceRebaseline';
 import { resolveRevisions } from './trustedRevision';
 
 vi.mock('./ledgerArtifacts', () => ({ writeArtifact: vi.fn() }));
@@ -159,6 +160,34 @@ describe('単独の静的台帳CLI', () => {
     expect(stdout).not.toHaveBeenCalled();
     expect(resolveRevisions).not.toHaveBeenCalled();
     expect(collectStaticState).not.toHaveBeenCalled();
+  });
+
+  it('承認の不一致を専用コードで報告し、承認値は表示しない', async () => {
+    const stderr = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+    const approval = 'fixture-approval';
+    const failure = 'UI_SURFACE_REBASELINE_APPROVAL_MISMATCH';
+    vi.mocked(checkStaticState).mockRejectedValueOnce(
+      new SurfaceRebaselineApprovalError(),
+    );
+
+    await expect(
+      runLedgerCheck(['--base', revisions.base], root, {
+        ...env,
+        E2E_SURFACE_REBASELINE_APPROVAL: approval,
+      }),
+    ).rejects.toThrow(failure);
+    expect(checkStaticState).toHaveBeenCalledWith(
+      expect.objectContaining({ surfaceRebaselineApproval: approval }),
+    );
+    expect(savedReport()).toEqual({
+      stage: 'M1-static',
+      status: 'failed',
+      ...revisions,
+      failure,
+    });
+    expect(stderr).toHaveBeenCalledExactlyOnceWith(
+      `[e2e-static] ${JSON.stringify({ failure, artifactPath })}\n`,
+    );
   });
 
   it('比較元解決の生エラーを証跡・CLIへ出さない', async () => {

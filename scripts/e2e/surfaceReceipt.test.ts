@@ -16,6 +16,7 @@ import {
 import { SURFACE_MIGRATION_INTRODUCTION } from './surfaceMigrationHistory';
 import { SURFACE_MIGRATION_V1_ORIGIN } from './surfaceMigrationObservation';
 import { surfaceObservationDigest } from './surfacePending';
+import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
 import { assertSurfaceReceipt, surfaceReceiptSchema } from './surfaceReceipt';
 import { readRevisionFile } from './trustedRevision';
 
@@ -138,6 +139,47 @@ describe('移行済みbaseのCI静的証跡', () => {
         },
       }),
     ).toThrow('初期移行として');
+  });
+
+  it('保留を作り直した証跡には静的比較元と固定HEADの承認が必要になる', () => {
+    save(base, fixture);
+    put(base, artifacts.inventory, inventory);
+    const pending: SavedSurfaceState['pending'] = {
+      schemaVersion: 1,
+      items: [
+        {
+          category: 'render-diagnostic',
+          entry: { kind: 'product', id: 'page:src/app/page.tsx' },
+          code: 'SURFACE_UNRESOLVED_RENDER_VALUE',
+          mountSiteIds: [],
+          anchor: {
+            ownerId: 'function:render',
+            syntaxHash: digest,
+            occurrence: 0,
+          },
+        },
+      ],
+    };
+    save(head, { ...fixture, pending });
+    const pendingDigest = surfacePendingDigest(pending);
+    const changed = {
+      ...input,
+      report: { ...report, surfacePendingDigest: pendingDigest },
+    };
+
+    expect(() => assertSurfaceReceipt(changed)).toThrow(
+      SurfacePendingSubsetError,
+    );
+    expect(() =>
+      assertSurfaceReceipt({
+        ...changed,
+        surfaceRebaselineApproval: JSON.stringify({
+          base,
+          head,
+          pendingDigest,
+        }),
+      }),
+    ).not.toThrow();
   });
 
   it.each([

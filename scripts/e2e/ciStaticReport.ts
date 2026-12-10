@@ -39,6 +39,7 @@ const reportSchema = z.object({
 
 type CiStaticReportOptions = {
   bootstrapApproval?: string | undefined;
+  surfaceRebaselineApproval?: string | undefined;
   inputs?: InputFingerprint;
 };
 
@@ -93,6 +94,9 @@ export const assertCiStaticReport = (
     report,
     artifacts: ARTIFACTS,
     ...options,
+    surfaceRebaselineApproval: isBootstrap
+      ? undefined
+      : options.surfaceRebaselineApproval,
   });
   return report;
 };

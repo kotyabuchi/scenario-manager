@@ -134,6 +134,7 @@ export const checkStaticState = async ({
   state,
   revisions,
   bootstrapApproval,
+  surfaceRebaselineApproval,
   directory,
   signal,
 }: {
@@ -141,6 +142,7 @@ export const checkStaticState = async ({
   state: StaticState;
   revisions: { base: string; head: string; eventPolicy?: GithubEventPolicy };
   bootstrapApproval?: string;
+  surfaceRebaselineApproval?: string | undefined;
   directory?: string;
   signal?: AbortSignal;
 }) => {
@@ -251,6 +253,9 @@ export const checkStaticState = async ({
     revisions,
     artifacts: ARTIFACTS,
     ...(bootstrapApproval ? { bootstrapApproval } : {}),
+    surfaceRebaselineApproval: isBootstrap
+      ? undefined
+      : surfaceRebaselineApproval,
     ...(isNil(directory) ? {} : { directory }),
     ...(isNil(signal) ? {} : { signal }),
   });

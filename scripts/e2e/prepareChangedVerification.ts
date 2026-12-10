@@ -69,6 +69,7 @@ export const prepareChangedVerification = async (input: {
       ...(env.E2E_LEDGER_BOOTSTRAP_APPROVAL
         ? { bootstrapApproval: env.E2E_LEDGER_BOOTSTRAP_APPROVAL }
         : {}),
+      surfaceRebaselineApproval: env.E2E_SURFACE_REBASELINE_APPROVAL,
     });
   } catch (error) {
     throw recordStaticLedgerFailure({

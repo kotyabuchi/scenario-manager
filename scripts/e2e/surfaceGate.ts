@@ -65,6 +65,7 @@ type SurfaceGateInput = {
   revisions: SurfaceMigrationRevisions;
   artifacts: SurfaceV1Artifacts;
   bootstrapApproval?: string;
+  surfaceRebaselineApproval?: string | undefined;
   directory?: string;
   signal?: AbortSignal;
 };
@@ -259,7 +260,10 @@ const checkHistoricalMigration = async (
 };
 
 /** 初期移行または通常更新のUI不足を静的ゲートで検査する。 */
-export const checkSurfaceState = async (input: SurfaceGateInput) => {
+export const checkSurfaceState = async ({
+  surfaceRebaselineApproval,
+  ...input
+}: SurfaceGateInput) => {
   const { root, revisions, artifacts, state } = input;
   const base = readSurfaceStateAtRevision(root, revisions.base);
   if (isNil(base)) {
@@ -283,7 +287,16 @@ export const checkSurfaceState = async (input: SurfaceGateInput) => {
   if (base.migration.ruleDigest !== SURFACE_RULE_DIGEST)
     throw new Error('移行時に固定したUI必須化の規則が変わっています。');
   const saved = parseSurfaceArtifacts((path) => readArtifact(root, path));
-  checkSurfacePending({ base, head: saved, current: state.surfacePending });
+  checkSurfacePending({
+    base,
+    head: saved,
+    current: state.surfacePending,
+    rebaseline: {
+      base: revisions.base,
+      head: revisions.head,
+      approval: surfaceRebaselineApproval,
+    },
+  });
   return migrationReceipt(saved, null, null);
 };
 

@@ -6,6 +6,7 @@ import {
   buildSurfacePendingDiagnostic,
   SurfacePendingSubsetError,
 } from './surfacePendingDiagnostic';
+import { SurfaceRebaselineApprovalError } from './surfaceRebaseline';
 import {
   createSurfaceReplayDiagnosticError,
   readSurfaceReplayDiagnostic,
@@ -41,11 +42,11 @@ export const recordStaticLedgerFailure = ({
       ? buildSurfacePendingDiagnostic(error, bindings)
       : undefined;
   const isInvalidArguments = error instanceof InvalidLedgerCheckArgumentsError;
-  const failure = !isNil(diagnostic)
-    ? 'UI_SURFACE_PENDING_ADDED'
-    : isInvalidArguments
-      ? 'INVALID_ARGUMENTS'
-      : 'STATIC_LEDGER_CHECK_FAILED';
+  let failure = 'STATIC_LEDGER_CHECK_FAILED';
+  if (!isNil(diagnostic)) failure = 'UI_SURFACE_PENDING_ADDED';
+  else if (error instanceof SurfaceRebaselineApprovalError)
+    failure = 'UI_SURFACE_REBASELINE_APPROVAL_MISMATCH';
+  else if (isInvalidArguments) failure = 'INVALID_ARGUMENTS';
   const report = {
     stage,
     status: 'failed',

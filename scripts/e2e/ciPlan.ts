@@ -83,6 +83,7 @@ export const planCiVerification = async (
     ...context,
     ...(await readCiLedgers(root, context.eventPolicy, staticReport, binding, {
       bootstrapApproval: env.E2E_LEDGER_BOOTSTRAP_APPROVAL,
+      surfaceRebaselineApproval: env.E2E_SURFACE_REBASELINE_APPROVAL,
       inputs: initial.inputs,
     })),
     snapshotDigest: initial.snapshot.digest,

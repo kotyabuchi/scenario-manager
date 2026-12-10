@@ -13,8 +13,11 @@ import {
   SURFACE_ARTIFACTS,
 } from './surfaceGate';
 import {
+  assertSurfaceMigrationUnchanged,
   checkSurfacePending,
   serializeSurfacePending,
+  surfacePendingDigest,
+  surfacePendingKey,
 } from './surfaceMigration';
 import {
   surfaceMigrationSchema,
@@ -76,10 +79,11 @@ const assertWriterUnchanged = async (
     throw new Error('台帳の候補生成中に固定入力が変化しました。');
 };
 
-/** v2の通常更新では固定HEADの不足だけを引き継ぎ、新規不足を保存しない。 */
+/** 固定HEADと作業ツリーを照合して、通常更新または作り直しの候補を保存する。 */
 export const refreshLedger = async (
   root: string,
-  mode: 'bootstrap' | 'update',
+  mode: 'bootstrap' | 'update' | 'rebaseline-surface',
+  base = 'HEAD',
 ) => {
   assertLocalWriter();
   const previous = readArtifact(root, ARTIFACTS.baseline);
@@ -94,7 +98,7 @@ export const refreshLedger = async (
   baselineSchema.parse(parseArtifact(previous, ARTIFACTS.baseline));
   const revisions = await resolveRevisions({
     root,
-    base: 'HEAD',
+    base,
     env: process.env,
   });
   const initial = await captureWriterState(root, revisions);
@@ -118,11 +122,29 @@ export const refreshLedger = async (
     throw new Error('固定HEADと作業ツリーのUI移行履歴が必要です。');
   if (history.migration.ruleDigest !== SURFACE_RULE_DIGEST)
     throw new Error('UI必須化の規則が変更されています');
-  checkSurfacePending({
-    base: history,
-    head: { pending: state.surfacePending, migration: working.migration },
-    current: state.surfacePending,
-  });
+  if (mode === 'rebaseline-surface') {
+    assertSurfaceMigrationUnchanged(history.migration, working.migration);
+    // 作り直しでも、比較元に無い契約不足は保存しない（ゲートも承認があっても拒否する）。
+    const compared = readSurfaceStateAtRevision(root, revisions.base);
+    if (isNil(compared))
+      throw new Error('作り直しの比較元にUI移行履歴がありません。');
+    const known = new Set(compared.pending.items.map(surfacePendingKey));
+    const addedDeficiencies = state.surfacePending.items.filter(
+      (item) =>
+        item.category === 'deficiency' && !known.has(surfacePendingKey(item)),
+    );
+    if (addedDeficiencies.length)
+      throw new Error(
+        `作り直しで契約不足を増やせません: ${addedDeficiencies.length}件`,
+      );
+  } else {
+    checkSurfacePending({
+      base: history,
+      head: { pending: state.surfacePending, migration: working.migration },
+      current: state.surfacePending,
+    });
+  }
+  const pending = serializeSurfacePending(state.surfacePending);
   const shouldCreateCoreMigrations = isNil(
     readArtifact(root, ARTIFACTS.migrations),
   );
@@ -135,11 +157,7 @@ export const refreshLedger = async (
     `${JSON.stringify(state.legacy, null, 2)}\n`,
   );
   writeArtifact(root, ARTIFACTS.baseline, serializeBaseline(state.baseline));
-  writeArtifact(
-    root,
-    SURFACE_ARTIFACTS.pending,
-    serializeSurfacePending(state.surfacePending),
-  );
+  writeArtifact(root, SURFACE_ARTIFACTS.pending, pending);
   if (shouldCreateCoreMigrations)
     writeArtifact(
       root,
@@ -150,7 +168,14 @@ export const refreshLedger = async (
     mode,
     pendingItems: state.baseline.items.length,
     baselineDigest: baselineDigest(state.baseline),
-    reviewRequired: false,
+    reviewRequired: mode === 'rebaseline-surface',
+    // 作り直しの承認（E2E_SURFACE_REBASELINE_APPROVAL）は、コミット後の head で組み立てる。
+    ...(mode === 'rebaseline-surface'
+      ? {
+          base: revisions.base,
+          pendingDigest: surfacePendingDigest(state.surfacePending),
+        }
+      : {}),
   };
 };
 
@@ -263,41 +288,35 @@ export const migrateSurfaceLedger = async (root: string, base: string) => {
   };
 };
 
+const runLedgerRefresh = async (root: string, args: string[]) => {
+  const [mode, flag, base] = args;
+  if (
+    args.length === 3 &&
+    flag === '--base' &&
+    !isNil(base) &&
+    base.length > 0 &&
+    !base.startsWith('-')
+  ) {
+    if (mode === 'migrate-surface') return migrateSurfaceLedger(root, base);
+    if (mode === 'rebaseline-surface') return refreshLedger(root, mode, base);
+  }
+  if (args.length === 1 && (mode === 'bootstrap' || mode === 'update'))
+    return refreshLedger(root, mode);
+  throw new Error(
+    '使用法: ledgerRefresh.ts bootstrap|update または ledgerRefresh.ts migrate-surface|rebaseline-surface --base <ref>',
+  );
+};
+
 if (
   process.argv[1] &&
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
-  const args = process.argv.slice(2);
-  const mode = args[0];
-  const base = args[2];
-  const isMigration =
-    mode === 'migrate-surface' &&
-    args.length === 3 &&
-    args[1] === '--base' &&
-    base &&
-    !base.startsWith('-');
-  if (
-    !isMigration &&
-    (args.length !== 1 || (mode !== 'bootstrap' && mode !== 'update'))
-  ) {
-    process.stderr.write(
-      '使用法: ledgerRefresh.ts bootstrap|update|migrate-surface --base <ref>\n',
-    );
-    process.exitCode = 1;
-  } else {
-    const result = isMigration
-      ? migrateSurfaceLedger(process.cwd(), base)
-      : refreshLedger(
-          process.cwd(),
-          mode === 'bootstrap' ? 'bootstrap' : 'update',
-        );
-    result
-      .then((result) => process.stdout.write(`${JSON.stringify(result)}\n`))
-      .catch((error: unknown) => {
-        process.stderr.write(
-          `${error instanceof Error ? error.message : '台帳の更新に失敗しました'}\n`,
-        );
-        process.exitCode = 1;
-      });
-  }
+  runLedgerRefresh(process.cwd(), process.argv.slice(2))
+    .then((result) => process.stdout.write(`${JSON.stringify(result)}\n`))
+    .catch((error: unknown) => {
+      process.stderr.write(
+        `${error instanceof Error ? error.message : '台帳の更新に失敗しました'}\n`,
+      );
+      process.exitCode = 1;
+    });
 }

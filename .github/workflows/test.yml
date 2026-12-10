@@ -32,6 +32,7 @@ jobs:
         run: pnpm e2e:ci plan
         env:
           E2E_LEDGER_BOOTSTRAP_APPROVAL: ${{ vars.E2E_LEDGER_BOOTSTRAP_APPROVAL }}
+          E2E_SURFACE_REBASELINE_APPROVAL: ${{ vars.E2E_SURFACE_REBASELINE_APPROVAL }}
       - uses: actions/upload-artifact@v4
         with:
           name: e2e-plan-${{ github.run_id }}-${{ github.run_attempt }}
@@ -131,6 +132,7 @@ jobs:
         run: pnpm e2e:ci shard required
         env:
           E2E_LEDGER_BOOTSTRAP_APPROVAL: ${{ vars.E2E_LEDGER_BOOTSTRAP_APPROVAL }}
+          E2E_SURFACE_REBASELINE_APPROVAL: ${{ vars.E2E_SURFACE_REBASELINE_APPROVAL }}
       - uses: actions/upload-artifact@v4
         with:
           name: e2e-required-${{ github.run_id }}-${{ github.run_attempt }}
@@ -171,6 +173,7 @@ jobs:
         run: pnpm e2e:ci shard legacy-local
         env:
           E2E_LEDGER_BOOTSTRAP_APPROVAL: ${{ vars.E2E_LEDGER_BOOTSTRAP_APPROVAL }}
+          E2E_SURFACE_REBASELINE_APPROVAL: ${{ vars.E2E_SURFACE_REBASELINE_APPROVAL }}
       - uses: actions/upload-artifact@v4
         with:
           name: e2e-legacy-local-${{ github.run_id }}-${{ github.run_attempt }}
@@ -222,6 +225,7 @@ jobs:
         run: pnpm e2e:ci aggregate
         env:
           E2E_LEDGER_BOOTSTRAP_APPROVAL: ${{ vars.E2E_LEDGER_BOOTSTRAP_APPROVAL }}
+          E2E_SURFACE_REBASELINE_APPROVAL: ${{ vars.E2E_SURFACE_REBASELINE_APPROVAL }}
           CI_PLANNER_RESULT: ${{ needs.planner.result }}
           CI_REQUIRED_RESULT: ${{ needs.e2e-required.result }}
           CI_LEGACY_RESULT: ${{ needs.e2e-legacy-local.result }}
