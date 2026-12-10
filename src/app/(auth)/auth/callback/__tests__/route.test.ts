@@ -4,8 +4,20 @@ import { GET } from '../route';
 
 import { Script } from 'node:vm';
 
-const { createClientMock } = vi.hoisted(() => ({
-  createClientMock: vi.fn(),
+const { createClientMock, syncDiscordAvatar, deleteAvatar } = vi.hoisted(
+  () => ({
+    createClientMock: vi.fn(),
+    syncDiscordAvatar: vi.fn(),
+    deleteAvatar: vi.fn(),
+  }),
+);
+
+vi.mock('@/lib/storage/discordAvatar', () => ({
+  syncDiscordAvatar,
+  deleteAvatar,
+}));
+vi.mock('@/lib/logger', () => ({
+  getAppLogger: () => ({ error: vi.fn() }),
 }));
 
 vi.mock('@/lib/supabase/server', () => ({
@@ -55,6 +67,14 @@ const createBrowserContext = (name: string, savedReturnTo: string | null) => {
 describe('認証コールバックHTML', () => {
   beforeEach(() => {
     createClientMock.mockReset();
+    syncDiscordAvatar.mockReset();
+    // アイコンは変わっていない扱いにする（HTML の確かめに関係しないため）
+    syncDiscordAvatar.mockImplementation(
+      async ({ currentImage }: { currentImage: string | null }) => ({
+        success: true,
+        data: currentImage,
+      }),
+    );
     createClientMock.mockResolvedValue({
       auth: {
         exchangeCodeForSession: vi.fn().mockResolvedValue({ error: null }),
@@ -126,5 +146,95 @@ describe('認証コールバックHTML', () => {
     expect(browser.browserWindow.location.replace).toHaveBeenCalledWith(
       '/scenarios',
     );
+  });
+});
+
+describe('ログインのたびのアイコンの写し直し', () => {
+  const USER_ID = '01JABCDEFGHJKMNPQRSTVWXYZ0';
+  const DISCORD_AVATAR_URL =
+    'https://cdn.discordapp.com/avatars/1/8c85bf4ea0a17e2ece14a747121ea01d.png';
+  const OLD_IMAGE = `/api/avatars/${USER_ID}/old.png`;
+  const NEW_IMAGE = `/api/avatars/${USER_ID}/new.png`;
+  const updateEq = vi.fn();
+  const update = vi.fn();
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    update.mockReturnValue({ eq: updateEq });
+    updateEq.mockResolvedValue({ error: null });
+    deleteAvatar.mockResolvedValue({ success: true, data: undefined });
+    createClientMock.mockResolvedValue({
+      auth: {
+        exchangeCodeForSession: vi.fn().mockResolvedValue({ error: null }),
+        getUser: vi.fn().mockResolvedValue({
+          data: {
+            user: {
+              id: 'auth-user',
+              user_metadata: { avatar_url: DISCORD_AVATAR_URL },
+            },
+          },
+        }),
+      },
+      from: vi.fn().mockReturnValue({
+        select: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            maybeSingle: vi.fn().mockResolvedValue({
+              data: { user_id: USER_ID, nickname: 'テスト', image: OLD_IMAGE },
+            }),
+          }),
+        }),
+        update,
+      }),
+    });
+  });
+
+  const login = () =>
+    GET(new Request('http://localhost:3000/auth/callback?code=test-code'));
+
+  it('アイコンが変わっていれば users.image を差し替え、前の画像を消す', async () => {
+    syncDiscordAvatar.mockResolvedValue({ success: true, data: NEW_IMAGE });
+
+    await login();
+
+    expect(syncDiscordAvatar).toHaveBeenCalledWith({
+      userId: USER_ID,
+      discordAvatarUrl: DISCORD_AVATAR_URL,
+      currentImage: OLD_IMAGE,
+    });
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({ image: NEW_IMAGE }),
+    );
+    expect(updateEq).toHaveBeenCalledWith('user_id', USER_ID);
+    expect(deleteAvatar).toHaveBeenCalledExactlyOnceWith(OLD_IMAGE, USER_ID);
+  });
+
+  it('アイコンが同じなら何も書き換えない', async () => {
+    syncDiscordAvatar.mockResolvedValue({ success: true, data: OLD_IMAGE });
+
+    await login();
+
+    expect(update).not.toHaveBeenCalled();
+    expect(deleteAvatar).not.toHaveBeenCalled();
+  });
+
+  it('写せなくてもログインは成功させ、users.image を変えない', async () => {
+    syncDiscordAvatar.mockResolvedValue({
+      success: false,
+      error: new Error('fetch failed'),
+    });
+
+    const response = await login();
+
+    expect(await response.text()).toContain('"type":"success"');
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('users.image を書き換えられなければ、新しく写した画像を消して前の画像を残す', async () => {
+    syncDiscordAvatar.mockResolvedValue({ success: true, data: NEW_IMAGE });
+    updateEq.mockResolvedValue({ error: { message: 'denied' } });
+
+    await login();
+
+    expect(deleteAvatar).toHaveBeenCalledExactlyOnceWith(NEW_IMAGE, USER_ID);
   });
 });

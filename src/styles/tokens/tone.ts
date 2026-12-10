@@ -121,11 +121,42 @@ const MIST_BASE = {
 
 const round = (value: number, digits: number) => Number(value.toFixed(digits));
 
-const toOklch = (lightness: number, chroma: number, hue: number) =>
-  `oklch(${round(lightness, 3)} ${round(chroma, 4)} ${hue})`;
+const toOklch = (
+  lightness: number,
+  chroma: number,
+  hue: number,
+  alphaPercent?: number,
+) =>
+  `oklch(${round(lightness, 3)} ${round(chroma, 4)} ${hue}${alphaPercent === undefined ? '' : ` / ${alphaPercent / 100}`})`;
 
 type MistStep = keyof typeof MIST_BASE;
 type AccentStep = 500 | 600 | 700;
+type AccentTintStep = 50 | 100 | 200 | 300;
+
+/**
+ * 主色の淡い段（選択中の項目の地・ホバーの地・淡い塗り）の明度と、主色の彩度に掛ける割合
+ *
+ * 主色と同じ色相で彩度を落とし、配色を切り替えると一緒に変わるようにする。
+ */
+const ACCENT_TINTS: Record<
+  AccentTintStep,
+  { lightness: number; chromaRatio: number }
+> = {
+  50: { lightness: 0.965, chromaRatio: 0.15 },
+  100: { lightness: 0.935, chromaRatio: 0.27 },
+  200: { lightness: 0.885, chromaRatio: 0.4 },
+  300: { lightness: 0.8, chromaRatio: 0.6 },
+};
+
+/** 主ボタンの影（主色を半透明にしたもの）の不透明度 */
+const ACCENT_SHADOW_ALPHAS = [25, 30] as const;
+
+/** カード・パネルの影の色（明度・彩度）と不透明度。色相はトーンの境界線の色相に合わせる */
+const SURFACE_SHADOW = {
+  lightness: 0.55,
+  chroma: 0.06,
+  alphas: [12, 18],
+} as const;
 
 /** 段階に応じた色相（境界線・文字だけ色相を変えるトーンのため） */
 const hueOfStep = (tone: Tone, step: string) => {
@@ -163,6 +194,46 @@ const buildFill = ({
   };
 };
 
+/** 主色の塗り・淡い段（主ボタン・選択中の項目の地・主色の文字） */
+const buildAccent = (accent: ToneConfig['accent']) => {
+  const tints = Object.fromEntries(
+    Object.entries(ACCENT_TINTS).map(([step, { lightness, chromaRatio }]) => [
+      step,
+      toOklch(lightness, accent.chroma * chromaRatio, accent.hue),
+    ]),
+  ) as Record<`${AccentTintStep}`, string>;
+  return { ...tints, ...buildFill(accent) };
+};
+
+/** 影の色（主ボタンの影・カードやパネルの影） */
+const buildShadow = (tone: Tone) => {
+  const { hue, chroma, lightness } = tone.accent;
+  const surfaceHue = tone.lineHue ?? tone.hue;
+  return {
+    ...Object.fromEntries(
+      ACCENT_SHADOW_ALPHAS.map((alpha) => [
+        `accent${alpha}`,
+        toOklch(lightness.default, chroma, hue, alpha),
+      ]),
+    ),
+    ...Object.fromEntries(
+      SURFACE_SHADOW.alphas.map((alpha) => [
+        `surface${alpha}`,
+        toOklch(
+          SURFACE_SHADOW.lightness,
+          SURFACE_SHADOW.chroma,
+          surfaceHue,
+          alpha,
+        ),
+      ]),
+    ),
+  } as Record<
+    | `accent${(typeof ACCENT_SHADOW_ALPHAS)[number]}`
+    | `surface${(typeof SURFACE_SHADOW.alphas)[number]}`,
+    string
+  >;
+};
+
 const toTokens = <K extends string | number>(values: Record<K, string>) =>
   Object.fromEntries(
     Object.entries(values).map(([key, value]) => [key, { value }]),
@@ -173,8 +244,11 @@ export const mistColorValues = toTokens(buildMist(TONES[DEFAULT_TONE]));
 
 /** 既定トーンのアクセント色（PandaCSS の token 形式） */
 export const accentColorValues = toTokens(
-  buildFill(TONES[DEFAULT_TONE].accent),
+  buildAccent(TONES[DEFAULT_TONE].accent),
 );
+
+/** 既定トーンの影の色（PandaCSS の token 形式） */
+export const shadowColorValues = toTokens(buildShadow(TONES[DEFAULT_TONE]));
 
 /** エラー・削除の赤（PandaCSS の token 形式） */
 export const dangerColorValues = toTokens(buildFill(DANGER));
@@ -197,8 +271,8 @@ export const statusColorValues = Object.fromEntries(
 /**
  * 既定以外のトーン（PandaCSS の `themes` 用）
  *
- * semantic トークンは `var(--colors-mist-*)` / `var(--colors-accent-*)` を参照しているため、
- * `<html data-panda-theme="<名前>">` で base の mist / accent を差し替えるだけで画面全体の色が切り替わる。
+ * semantic トークンは `var(--colors-mist-*)` / `var(--colors-accent-*)` / `var(--colors-shadow-*)` を参照しているため、
+ * `<html data-panda-theme="<名前>">` で base の mist / accent / shadow を差し替えるだけで画面全体の色が切り替わる。
  */
 export const toneThemes = Object.fromEntries(
   (Object.keys(TONES) as ToneName[])
@@ -209,7 +283,8 @@ export const toneThemes = Object.fromEntries(
         tokens: {
           colors: {
             mist: toTokens(buildMist(TONES[name])),
-            accent: toTokens(buildFill(TONES[name].accent)),
+            accent: toTokens(buildAccent(TONES[name].accent)),
+            shadow: toTokens(buildShadow(TONES[name])),
           },
         },
       },

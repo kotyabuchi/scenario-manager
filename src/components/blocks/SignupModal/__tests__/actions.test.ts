@@ -3,20 +3,37 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { registerUser } from '../actions';
 import { SIGNUP_DETAILS_MAX_LENGTH } from '../schema';
 
-const { createClient, getUser, from, insert, logError } = vi.hoisted(() => ({
+const {
+  createClient,
+  getUser,
+  from,
+  insert,
+  logError,
+  syncDiscordAvatar,
+  deleteAvatar,
+} = vi.hoisted(() => ({
   createClient: vi.fn(),
   getUser: vi.fn(),
   from: vi.fn(),
   insert: vi.fn(),
   logError: vi.fn(),
+  syncDiscordAvatar: vi.fn(),
+  deleteAvatar: vi.fn(),
 }));
 
 vi.mock('@/lib/supabase/server', () => ({ createClient }));
+vi.mock('@/lib/storage/discordAvatar', () => ({
+  syncDiscordAvatar,
+  deleteAvatar,
+}));
 vi.mock('@/lib/logger', () => ({
   getAppLogger: () => ({ error: logError }),
 }));
 
 const basicProfile = { userName: 'taro_trpg', nickname: '太郎' };
+const DISCORD_AVATAR_URL =
+  'https://cdn.discordapp.com/avatars/1/8c85bf4ea0a17e2ece14a747121ea01d.png';
+const COPIED_AVATAR = '/api/avatars/01JABCDEFGHJKMNPQRSTVWXYZ0/x.png';
 
 describe('registerUser', () => {
   beforeEach(() => {
@@ -25,6 +42,70 @@ describe('registerUser', () => {
     getUser.mockResolvedValue({ data: { user: { id: 'auth-user-123' } } });
     from.mockReturnValue({ insert });
     insert.mockResolvedValue({ error: null });
+    syncDiscordAvatar.mockResolvedValue({ success: true, data: null });
+    deleteAvatar.mockResolvedValue({ success: true, data: undefined });
+  });
+
+  describe('アイコン', () => {
+    beforeEach(() => {
+      getUser.mockResolvedValue({
+        data: {
+          user: {
+            id: 'auth-user-123',
+            user_metadata: { avatar_url: DISCORD_AVATAR_URL },
+          },
+        },
+      });
+    });
+
+    it('R2 に写したアイコンの経路を登録する', async () => {
+      syncDiscordAvatar.mockResolvedValue({
+        success: true,
+        data: COPIED_AVATAR,
+      });
+
+      const result = await registerUser(basicProfile);
+
+      expect(result.success).toBe(true);
+      expect(syncDiscordAvatar).toHaveBeenCalledWith({
+        userId: result.success ? result.userId : '',
+        discordAvatarUrl: DISCORD_AVATAR_URL,
+        currentImage: null,
+      });
+      expect(insert).toHaveBeenCalledWith(
+        expect.objectContaining({ image: COPIED_AVATAR }),
+      );
+    });
+
+    it('写せなくても登録は止めず、Discord の URL のまま登録する', async () => {
+      syncDiscordAvatar.mockResolvedValue({
+        success: false,
+        error: new Error('fetch failed'),
+      });
+
+      const result = await registerUser(basicProfile);
+
+      expect(result.success).toBe(true);
+      expect(insert).toHaveBeenCalledWith(
+        expect.objectContaining({ image: DISCORD_AVATAR_URL }),
+      );
+    });
+
+    it('登録に失敗したら、写したアイコンを消す', async () => {
+      syncDiscordAvatar.mockResolvedValue({
+        success: true,
+        data: COPIED_AVATAR,
+      });
+      insert.mockResolvedValue({ error: { code: '42501', message: 'denied' } });
+
+      const result = await registerUser(basicProfile);
+
+      expect(result.success).toBe(false);
+      expect(deleteAvatar).toHaveBeenCalledExactlyOnceWith(
+        COPIED_AVATAR,
+        expect.any(String),
+      );
+    });
   });
 
   it('基本情報だけで登録できる', async () => {

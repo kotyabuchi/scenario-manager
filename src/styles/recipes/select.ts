@@ -73,7 +73,7 @@ export const select = defineSlotRecipe({
       display: 'flex',
       flexDirection: 'column',
       zIndex: 'dropdown',
-      bg: 'white',
+      bg: 'bg.raised',
       borderRadius: 'lg',
       boxShadow: 'menu.default',
       p: '1',
