@@ -1,0 +1,84 @@
+@@META {"title":"セッションのダイアログ（淡い緑・参加する側）","nav":"session"}
+@@CSS
+.dlg-code{padding:1px 7px;border-radius:7px;background:#e5eae7;font-family:inherit;font-size:13px;font-weight:600;color:#303d34}
+.dlg-scroll{scrollbar-width:thin;scrollbar-color:#cad2cc transparent}
+@@BODY
+  <!-- 後ろの画面（幕の下になる） -->
+  <div aria-hidden="true" style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+    <header style="display: flex; align-items: center; gap: 16px; padding: 10px 8px 0">
+      <p style="margin: 0; font-size: 18px; font-weight: 700; color: #151e18">セッション</p>
+      <div style="flex-grow: 1"></div>
+      
+      <span style="width: 44px; height: 44px; border-radius: 50%; background: #f8faf9"></span>
+      <span style="width: 44px; height: 44px; border-radius: 50%; background: #f8faf9"></span>
+    </header>
+    <div style="flex: 1 1 0; display: flex; gap: 24px">
+      <div class="panel" style="flex: 0 0 312px; border-radius: 32px"></div>
+      <div class="panel" style="flex: 1 1 0; border-radius: 32px"></div>
+    </div>
+  </div>
+
+  <!-- 幕: 画面全体を覆う。参加申請・辞退・申請の取り消しを並べる（実際は1つずつ開く） -->
+  <div style="position: absolute; inset: 0; background: rgba(21, 31, 24, 0.28); display: flex; align-items: center; justify-content: center; gap: 40px">
+    <div style="display: flex; flex-direction: column; gap: 12px"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">参加申請 ・ 入力 ・ 幅 600 ・ 募集の詳細から開く</span><section role="dialog" aria-modal="true" aria-labelledby="pr-title" style="width: 600px; box-sizing: border-box; padding: 28px; border-radius: 28px; background: #fafbfa; box-shadow: 0 30px 80px rgba(21, 31, 24, 0.25); display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; align-items: center">
+          <h2 id="pr-title" style="margin: 0; flex-grow: 1; font-size: 21px; font-weight: 600">セッションに参加申請</h2>
+          <button type="button" aria-label="閉じる" class="iconbtn" style="width: 40px; height: 40px; border-radius: 12px; color: #303d34; display: flex; align-items: center; justify-content: center; "><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+        </div>
+        <p style="margin: -10px 0 0; font-size: 14px; color: #5f6962">希望する参加枠を選択してください</p>
+        <div style="display: flex; align-items: center; gap: 14px; padding: 10px 12px 10px 10px; border-radius: 20px; background: #f3f6f4">
+          <span aria-hidden="true" style="flex: 0 0 56px; height: 56px; box-sizing: border-box; border-radius: 14px; border: 2px solid #fafbfa; background: #cddce3"></span>
+          <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+            <span style="font-size: 12px; color: #5f6962">クトゥルフ神話TRPG</span>
+            <strong style="font-size: 15px; font-weight: 700">深海より還る声</strong>
+            <span style="font-size: 13px; color: #3f4942">現2人（GM募集中） ・ 12月6日（土）20:00〜</span>
+          </span>
+        </div>
+        <div role="radiogroup" aria-label="参加タイプ" style="display: flex; flex-direction: column; gap: 8px">
+          <sc-for list="{{roles}}" as="r" hint-placeholder-count="3">
+            <button type="button" role="radio" class="opt" aria-checked="{{r.checked}}" style="padding: 12px 16px; border-radius: 16px; display: flex; align-items: center; gap: 12px; text-align: left; color: #151e18">
+              <span aria-hidden="true" style="flex: 0 0 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: {{r.ring}}"></span>
+              <span style="display: flex; flex-direction: column; gap: 2px">
+                <strong style="font-size: 15px; font-weight: 600">{{r.label}}として参加</strong>
+                <span style="font-size: 13px; color: #3f4942">{{r.desc}}</span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+        <label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 600; color: #3f4942">一言メッセージ<span style="margin-left: 4px; font-size: 12px; font-weight: 400; color: #5f6962">任意</span></span><textarea rows="3" class="field" placeholder="よろしくお願いします！" style="padding: 12px 14px; font-size: 14px; line-height: 1.6; resize: none; "></textarea><span style="align-self: flex-end; font-size: 12px; color: #5f6962">0 / 200文字</span></label>
+        <div style="display: flex; justify-content: flex-end; gap: 10px"><button type="button" class="ghost u-host" style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34; "><span class="u">キャンセル</span></button><button type="button" class="u-host on-dark" style="height: 44px; padding: 0 22px; border: 0; border-radius: 14px; background: {{accent}}; color: #ffffff; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; "><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 3 10.5l7 2.5 2.5 7zM10 13 21 3"></path></svg><span class="u">申請を送る</span></button></div>
+      </section></div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">辞退 ・ 入力 ・ 幅 560 ・ 送信に失敗した見本</span><section role="dialog" aria-modal="true" aria-labelledby="wd-title" style="width: 560px; box-sizing: border-box; padding: 28px; border-radius: 28px; background: #fafbfa; box-shadow: 0 30px 80px rgba(21, 31, 24, 0.25); display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; align-items: center">
+          <h2 id="wd-title" style="margin: 0; flex-grow: 1; font-size: 21px; font-weight: 600">セッションから辞退しますか？</h2>
+          <button type="button" aria-label="閉じる" class="iconbtn" style="width: 40px; height: 40px; border-radius: 12px; color: #303d34; display: flex; align-items: center; justify-content: center; "><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+        </div>
+        <div role="note" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 16px; background: #fbf4f5; color: #8a2f3c"><span style="flex: 0 0 auto; display: flex; padding-top: 2px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20zM12 10v4M12 17h.01"></path></svg></span><span style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.6"><strong style="font-weight: 600">GMに参加辞退の連絡を送ります。</strong><span style="color: #3f4942">円滑なセッション運営のため、無断欠席は避けましょう。辞退の理由はGMにのみ通知されます。</span></span></div>
+        <label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 600; color: #3f4942">辞退の理由<span style="margin-left: 4px; font-size: 12px; color: #8a2f3c">必須</span></span><textarea rows="4" class="field" placeholder="体調不良のため、参加が難しくなりました..." style="padding: 12px 14px; font-size: 14px; line-height: 1.6; resize: none; outline: 2px solid #151f18; outline-offset: 2px; "></textarea><span style="align-self: flex-end; font-size: 12px; color: #5f6962">0 / 200文字</span></label>
+        <p role="alert" style="margin: 0; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px; background: #fbf4f5; font-size: 14px; color: #8a2f3c"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20zM12 10v4M12 17h.01"></path></svg>辞退できませんでした。時間をおいてもう一度お試しください。</p>
+        <div style="display: flex; justify-content: flex-end; gap: 10px"><button type="button" class="ghost u-host" style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34; "><span class="u">戻る</span></button><button type="button" class="danger u-host on-dark" style="height: 44px; padding: 0 20px; border-radius: 14px; font-size: 14px; font-weight: 600; "><span class="u">辞退する</span></button></div>
+      </section></div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">確認（否定） ・ 参加申請の取り消し</span><section role="alertdialog" aria-modal="true" aria-labelledby="ca-title" aria-describedby="ca-desc" style="width: 440px; box-sizing: border-box; padding: 28px; border-radius: 28px; background: #fafbfa; box-shadow: 0 30px 80px rgba(21, 31, 24, 0.25); display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; align-items: center">
+          <h2 id="ca-title" style="margin: 0; flex-grow: 1; font-size: 21px; font-weight: 600">参加申請を取り消しますか？</h2>
+          
+        </div>
+        <p id="ca-desc" style="margin: 0; font-size: 15px; line-height: 1.7; color: #3f4942">このセッションへの参加申請を取り消します。セッションが募集中なら、あとでもう一度申請できます。</p>
+        <div style="display: flex; justify-content: flex-end; gap: 10px"><button type="button" class="ghost u-host" style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34; outline: 2px solid #151f18; outline-offset: 2px; "><span class="u">戻る</span></button><button type="button" class="danger u-host on-dark" style="height: 44px; padding: 0 20px; border-radius: 14px; font-size: 14px; font-weight: 600; "><span class="u">申請を取り消す</span></button></div>
+      </section></div>
+  </div>
+@@SCRIPT
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#151f18';
+    // プレイヤーを選んだ状態
+    const roles = [
+      { label: 'GM', desc: 'このセッションの GM を担当します' },
+      { label: 'プレイヤー', desc: 'キャラクターを操作して参加します', on: true },
+      { label: '観戦者', desc: '席は使わず、観戦者として参加します' },
+    ].map((r) => ({ ...r, checked: r.on ? 'true' : 'false', ring: r.on ? '6px solid #151f18' : '2px solid #9aa59d' }));
+    return { accent, roles };
+  }
+}

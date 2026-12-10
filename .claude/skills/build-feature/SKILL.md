@@ -43,7 +43,7 @@ argument-hint: "[機能名 | PROGRESS.mdのタスク名]"
 
 1. **PROGRESS.md** — 該当タスクの状態、TODO リスト、関連ファイル
 2. **要件定義書** — `.claude/requirements/` 内の関連ドキュメント
-3. **モックデザイン** — `docs/designs/mocks/` 内の関連デザイン（UI タスクの場合）
+3. **画面モック** — Claude で作った画面モック（Artifact。URL は関連する計画書の Context）と `docs/designs/mocks/`（UI タスクの場合）
 4. **既存実装** — 関連する既存コードの探索（Explore エージェント使用）
 
 ### Step 1-3: スコープの確認

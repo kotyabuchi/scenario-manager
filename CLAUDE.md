@@ -99,11 +99,9 @@ src/
 | スキル | フェーズ | 用途 |
 |--------|---------|------|
 | `/requirements` | 要件定義 | 詳細仕様の策定 |
-| `/pencil-design` | UIデザイン | Pencilでデザイン作成 |
-| `/stitch-design` | UIデザイン | Google Stitch MCPでデザイン生成 |
+| `/mock-design` | 画面モック | フロストトーンの画面モックを、トーンと全画面の統一ルールに沿って作る・直す・点検する |
 | `/gen-test` | Red | 失敗するテストを生成 |
 | `/fix-bug` | バグ修正 | 再現テスト → 修正 |
-| `/redesign` | UI更新 | Pencilデザインからリデザイン |
 | `/review-fix` | レビュー | コード規約準拠チェック |
 | `/review-diff` | レビュー | 未コミット差分の多角的レビュー |
 | `/review-plan` | レビュー | 実装計画の多角的レビュー |
