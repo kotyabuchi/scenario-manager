@@ -131,5 +131,5 @@ Codex に渡すプロンプトのテンプレート（Codex は `AGENTS.md` を�
 ## 参照
 - モデルID: `.claude/harness/models.json`
 - Codex 規約ミラー: `AGENTS.md`（生成器 `scripts/gen-agents-md.mjs` / `pnpm gen:agents`）
-- レビュー: `/review-diff`（`.claude/skills/review-diff/`）
+- レビュー: `/review-diff`（正本は `.skillshare/skills/review-diff/`）
 - 計画・Batch: `plan-mode.md` / プロセス管理: `agent-strategy.md`
