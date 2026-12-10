@@ -62,5 +62,13 @@
   {
     "id": "session-history-detail-stories",
     "actors": []
+  },
+  {
+    "id": "detail-panel-stories",
+    "actors": []
+  },
+  {
+    "id": "scenario-compact-search-stories",
+    "actors": []
   }
 ]
