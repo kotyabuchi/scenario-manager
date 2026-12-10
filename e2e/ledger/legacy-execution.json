@@ -32,6 +32,26 @@
       }
     },
     {
+      "key": "[\"app\",\"chromium\",\"e2e/landing-guest.spec.ts\",[\"サービスについてのページから、フィードバックとシナリオ一覧へ移動できる\"],0]",
+      "fingerprint": "24c6d58b7e6b7d76158522705ed76947b14d641da1eeb59abb8f8201da2b329a",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "about-page-links",
+        "variant": "guest",
+        "binding": "main"
+      }
+    },
+    {
+      "key": "[\"app\",\"chromium\",\"e2e/landing-guest.spec.ts\",[\"未ログインでトップの3か所のログインからDiscordの認可へ進み、ロゴと「まずは見てみる」で移動できる\"],0]",
+      "fingerprint": "fff5b45881de5ae9ca2c0d8abe5ce12801719f21c1ea753a9303f3860d689dad",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "landing-guest-entry",
+        "variant": "guest",
+        "binding": "main"
+      }
+    },
+    {
       "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"「シナリオ」ナビリンクが /scenarios に遷移する\"],0]",
       "fingerprint": "25a31c431673111b99e4033547e5b4fd2b28775801b526221daa941024a6d785",
       "disposition": "local"
@@ -1798,6 +1818,16 @@
       "reason": "既存Tier 3が環境変数なしで固定Booth URL（items/99999999999）をServer Actionで解析するため、local互換では実行しない。"
     },
     {
+      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/landing.spec.ts\",[\"ログイン済みではトップの3か所が「ホームへ」になり、それぞれホームへ移動できる\"],0]",
+      "fingerprint": "605f302ad968b79b5d49ab1c1c9b0f7d3a3c81e52ce81607c187d37b4fc6af2a",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "landing-authenticated-home",
+        "variant": "member",
+        "binding": "main"
+      }
+    },
+    {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"アバタークリックでプロフィールに遷移する\"],0]",
       "fingerprint": "6ea76a33c28feaaba4900daa4782931035d5000945755148fd752cc1f80e6bb2",
       "disposition": "local"
@@ -3285,6 +3315,26 @@
       "registration": {
         "caseId": "guest-protected-route-prompts",
         "variant": "guest-direct-navigation",
+        "binding": "main"
+      }
+    },
+    {
+      "key": "[\"app\",\"mobile-chrome\",\"e2e/landing-guest.spec.ts\",[\"サービスについてのページから、フィードバックとシナリオ一覧へ移動できる\"],0]",
+      "fingerprint": "24c6d58b7e6b7d76158522705ed76947b14d641da1eeb59abb8f8201da2b329a",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "about-page-links",
+        "variant": "guest",
+        "binding": "main"
+      }
+    },
+    {
+      "key": "[\"app\",\"mobile-chrome\",\"e2e/landing-guest.spec.ts\",[\"未ログインでトップの3か所のログインからDiscordの認可へ進み、ロゴと「まずは見てみる」で移動できる\"],0]",
+      "fingerprint": "fff5b45881de5ae9ca2c0d8abe5ce12801719f21c1ea753a9303f3860d689dad",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "landing-guest-entry",
+        "variant": "guest",
         "binding": "main"
       }
     },
@@ -4843,6 +4893,16 @@
       "fingerprint": "bccd9c2a3961f42e29c86aac2cf7938e3c65139e5c487280a180faf19cea775c",
       "disposition": "deferred-live",
       "reason": "既存Tier 3が環境変数なしで固定Booth URL（items/99999999999）をServer Actionで解析するため、local互換では実行しない。"
+    },
+    {
+      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/landing.spec.ts\",[\"ログイン済みではトップの3か所が「ホームへ」になり、それぞれホームへ移動できる\"],0]",
+      "fingerprint": "605f302ad968b79b5d49ab1c1c9b0f7d3a3c81e52ce81607c187d37b4fc6af2a",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "landing-authenticated-home",
+        "variant": "member",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"アバタークリックでプロフィールに遷移する\"],0]",
