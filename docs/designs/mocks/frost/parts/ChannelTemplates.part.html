@@ -1,0 +1,494 @@
+@@META {"title":"チャンネル構成テンプレートの編集（淡い緑・Discord）","nav":"settings","h":1240}
+@@BODY
+  <div style="flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 20px">
+    <header style="display: flex; align-items: center; gap: 16px; padding: 10px 8px 0">
+      <p style="margin: 0; font-size: 18px; font-weight: 700; color: #151e18">設定</p>
+      <div style="flex-grow: 1"></div>
+      <!-- 簡易通知: 押すと新しい通知を5件まで開く。未読の件数をバッジで出し、0件なら出さない。10件以上は「9+」 -->
+      <details class="nbell" style="position: relative">
+        <summary aria-label="通知（未読 3件）" style="position: relative; width: 44px; height: 44px; border-radius: 50%; background: #f8faf9; box-shadow: 0 6px 18px rgba(74, 89, 78, 0.16); color: #303d34; display: flex; align-items: center; justify-content: center; cursor: pointer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg>
+          <span aria-hidden="true" style="position: absolute; top: -4px; right: -5px; min-width: 22px; height: 22px; box-sizing: border-box; padding: 0 6px; border-radius: 11px; border: 2px solid #e3e8e5; background: {{accent}}; color: #ffffff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span>
+        </summary>
+        <div role="dialog" aria-label="最近の通知" style="position: absolute; top: 56px; right: 0; z-index: 40; width: 400px; box-sizing: border-box; padding: 8px; border-radius: 24px; background: #f8faf9; box-shadow: 0 18px 40px rgba(74, 89, 78, 0.14); display: flex; flex-direction: column; gap: 4px">
+          <div style="display: flex; align-items: center; gap: 10px; padding: 8px 8px 6px 12px">
+            <p style="margin: 0; flex-grow: 1; font-size: 16px; font-weight: 600; color: #151e18">通知 <span style="font-size: 13px; font-weight: 500; color: #5f6962">未読 3件</span></p>
+            <button type="button" class="nbtn" style="height: 36px; padding: 0 12px; border-radius: 12px; font-size: 13px; font-weight: 600">すべて既読にする</button>
+          </div>
+          <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px">
+              <li>
+                <a href="Applications.dc.html" class="nrow u-host" style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #151e18">
+                  <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: #dbe6ee; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"></path></svg></span>
+                  <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                    <span style="font-size: 11px; font-weight: 600; color: #5f6962">参加申請</span>
+                    <span class="u" style="font-size: 13px; font-weight: 700; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">ゆずさんが「夜明けのない図書館 タイマン」に参加を申請しました</span>
+                  </span>
+                  <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
+                    <span style="font-size: 11px; color: #5f6962">10:24</span>
+                    <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #151e18"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}"></span>未読</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href="FeedbackDetail.dc.html" class="nrow u-host" style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #151e18">
+                  <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: #e6ebe8; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4 3.5V16h-.5A1.5 1.5 0 0 1 4 14.5z"></path></svg></span>
+                  <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                    <span style="font-size: 11px; font-weight: 600; color: #5f6962">フィードバック</span>
+                    <span class="u" style="font-size: 13px; font-weight: 700; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">「ダークモードに対応してほしい」が対応中になりました</span>
+                  </span>
+                  <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
+                    <span style="font-size: 11px; color: #5f6962">9:02</span>
+                    <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #151e18"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}"></span>未読</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href="ScheduleSubmit.dc.html" class="nrow u-host" style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #151e18">
+                  <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: #dbe6ee; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h17v13h-17zM3.5 10.5h17M8 4v4M16 4v4"></path></svg></span>
+                  <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                    <span style="font-size: 11px; font-weight: 600; color: #5f6962">スケジュール</span>
+                    <span class="u" style="font-size: 13px; font-weight: 700; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">「深海卓 第2回」のスケジュールを出してください</span>
+                  </span>
+                  <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
+                    <span style="font-size: 11px; color: #5f6962">昨日 21:40</span>
+                    <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #151e18"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}"></span>未読</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href="FeedbackDetail.dc.html" class="nrow u-host" style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #151e18">
+                  <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: #e6ebe8; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4 3.5V16h-.5A1.5 1.5 0 0 1 4 14.5zM8.5 9h7M8.5 12h4"></path></svg></span>
+                  <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                    <span style="font-size: 11px; font-weight: 600; color: #5f6962">フィードバック</span>
+                    <span class="u" style="font-size: 13px; font-weight: 500; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">「スマホで募集を絞り込みたい」に運営がコメントしました</span>
+                  </span>
+                  <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
+                    <span style="font-size: 11px; color: #5f6962">昨日 18:15</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href="SessionsDetail.dc.html" class="nrow u-host" style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; color: #151e18">
+                  <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: #d9eadf; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h17v13h-17zM3.5 10.5h17M8 4v4M16 4v4M9 15l2 2 4-4"></path></svg></span>
+                  <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                    <span style="font-size: 11px; font-weight: 600; color: #5f6962">日程</span>
+                    <span class="u" style="font-size: 13px; font-weight: 500; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">「廃線ラストトレイン卓」の日程が決まりました</span>
+                  </span>
+                  <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
+                    <span style="font-size: 11px; color: #5f6962">11月30日</span>
+                  </span>
+                </a>
+              </li>
+          </ul>
+          <a href="Notifications.dc.html" class="nrow u-host" style="height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 600; color: #303d34">
+            <span class="u">すべての通知を見る</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+          </a>
+        </div>
+      </details>
+      <span aria-label="ログイン中のユーザー" role="img" style="width: 44px; height: 44px; border-radius: 50%; background: #f8faf9; box-shadow: 0 6px 18px rgba(74, 89, 78, 0.16); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #303d34">{{initial}}</span>
+    </header>
+
+    <div style="display: flex; gap: 20px; flex-grow: 1; min-height: 0; align-items: stretch">
+
+      <!-- 左パネル: テンプレートの一覧 -->
+      <aside aria-labelledby="tpl-title" class="panel" style="flex: 0 0 312px; overflow-y: auto; box-sizing: border-box; padding: 24px 20px; border-radius: 28px; display: flex; flex-direction: column; gap: 14px">
+        <a href="Profile.dc.html" class="u-host" style="display: inline-flex; align-items: center; gap: 6px; padding: 0 6px; font-size: 14px; color: #3f4942">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+          <span class="u">設定に戻る</span>
+        </a>
+        <div style="display: flex; align-items: center; gap: 10px; padding: 0 6px">
+          <h2 id="tpl-title" style="margin: 0; flex-grow: 1; font-size: 24px; font-weight: 600">チャンネル構成</h2>
+          <span style="padding: 2px 9px; border-radius: 8px; background: #e5eae7; font-size: 14px; font-weight: 600">{{tplCount}}</span>
+        </div>
+        <p style="margin: 0; padding: 0 6px; font-size: 12px; line-height: 1.7; color: #5f6962">Discord でセッション用のチャンネルを作るときに選ぶ構成。自分で作ったものは自分だけが使える。</p>
+
+        <h3 style="margin: 6px 0 0; padding: 0 6px; font-size: 13px; font-weight: 600; color: #5f6962">自分のテンプレート</h3>
+        <nav aria-label="自分のテンプレート" style="display: flex; flex-direction: column; gap: 4px">
+          <sc-for list="{{mine}}" as="t" hint-placeholder-count="2">
+            <a href="#" class="row u-host" aria-current="{{t.current}}" style="display: flex; flex-direction: column; gap: 3px; padding: 12px; border-radius: 16px; color: #151e18">
+              <span class="u" style="font-size: 14px; font-weight: 600">{{t.name}}</span>
+              <span style="font-size: 12px; color: #5f6962">{{t.summary}}</span>
+            </a>
+          </sc-for>
+        </nav>
+
+        <h3 style="margin: 6px 0 0; padding: 0 6px; font-size: 13px; font-weight: 600; color: #5f6962">既定のテンプレート</h3>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px">
+          <sc-for list="{{presets}}" as="p" hint-placeholder-count="3">
+            <li style="display: flex; align-items: center; gap: 10px; padding: 10px 8px 10px 12px; border-radius: 16px">
+              <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                <span style="font-size: 14px; font-weight: 600; color: #151e18">{{p.name}}</span>
+                <span style="font-size: 12px; color: #5f6962">{{p.summary}}</span>
+              </span>
+              <button type="button" class="ghost u-host" aria-label="{{p.copyLabel}}" style="height: 36px; padding: 0 12px; border-radius: 12px; font-size: 13px; font-weight: 600; color: #303d34"><span class="u">複製</span></button>
+            </li>
+          </sc-for>
+        </ul>
+        <p style="margin: 0; padding: 0 6px; font-size: 12px; line-height: 1.7; color: #5f6962">既定のテンプレートは直せない。複製すると自分のテンプレートになる。</p>
+
+        <div style="flex-grow: 1"></div>
+        <button type="button" class="ghost u-host" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #303d34">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+          <span class="u">新しいテンプレートを作る</span>
+        </button>
+      </aside>
+
+      <main class="panel" style="flex: 1 1 0; min-width: 0; min-height: 0; box-sizing: border-box; border-radius: 28px; display: flex; flex-direction: column; overflow: hidden">
+        <form aria-labelledby="ed-title" style="flex: 1 1 0; min-height: 0; display: flex; flex-direction: column">
+          <div style="flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 32px; display: flex; flex-direction: column; gap: 20px">
+            <div style="display: flex; align-items: flex-end; gap: 16px">
+              <div style="flex: 1 1 0; display: flex; flex-direction: column; gap: 8px">
+                <h1 id="ed-title" style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em">テンプレートを編集</h1>
+                <label for="f-tname" style="font-size: 14px; font-weight: 500; color: #303d34">テンプレートの名前 <span style="margin-left: 4px; font-size: 12px; color: #812a37">必須</span></label>
+                <input id="f-tname" class="field" type="text" value="{{tplName}}" onInput="{{typeTplName}}" style="height: 48px; max-width: 520px; padding: 0 16px; font-size: 15px">
+              </div>
+              <button type="button" class="ghost u-host" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>
+                <span class="u">このテンプレートを削除</span>
+              </button>
+            </div>
+
+            <div style="display: flex; gap: 20px; align-items: flex-start">
+              <!-- チャンネルの並び（Discord のチャンネル一覧に似せた木） -->
+              <section aria-labelledby="h-tree" class="surface" style="flex: 1 1 0; min-width: 0; padding: 24px 26px; border-radius: 22px; display: flex; flex-direction: column; gap: 14px">
+                <div style="display: flex; align-items: center; gap: 10px">
+                  <h2 id="h-tree" style="margin: 0; flex-grow: 1; font-size: 20px; font-weight: 600">チャンネルの並び</h2>
+                  <span style="font-size: 12px; color: #5f6962">つまみをドラッグ、または右の「上へ・下へ」で並べ替え</span>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 8px; padding: 6px 4px; font-size: 13px; font-weight: 700; color: #3f4942">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                  カテゴリ: [12/19,20]セッション名
+                  <span style="font-weight: 500; color: #5f6962">（日程とセッション名から自動で付ける）</span>
+                </div>
+
+                <ol aria-label="作るチャンネル（上から順に作る）" style="list-style: none; margin: 0 0 0 10px; padding: 0 0 0 16px; border-left: 2px solid #e6ebe8; display: flex; flex-direction: column; gap: 6px">
+                  <sc-for list="{{channels}}" as="c" hint-placeholder-count="7">
+                    <li style="display: flex; align-items: center; gap: 4px; padding: 4px 6px 4px 4px; border-radius: 14px; border: 1px solid {{c.border}}; background: {{c.bg}}">
+                      <span role="img" aria-label="ドラッグして並べ替え" style="flex: 0 0 28px; height: 36px; display: flex; align-items: center; justify-content: center; color: #5f6962; cursor: grab">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"></circle><circle cx="15" cy="6" r="1.6"></circle><circle cx="9" cy="12" r="1.6"></circle><circle cx="15" cy="12" r="1.6"></circle><circle cx="9" cy="18" r="1.6"></circle><circle cx="15" cy="18" r="1.6"></circle></svg>
+                      </span>
+                      <button type="button" class="u-host" aria-pressed="{{c.pressed}}" onClick="{{c.pick}}" style="flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 8px; border: 0; border-radius: 10px; background: transparent; text-align: left; color: #151e18">
+                        <span role="img" aria-label="{{c.kindLabel}}" style="flex: 0 0 auto; display: flex; color: #3f4942">
+                          <sc-if value="{{c.isText}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"></path></svg></sc-if>
+                          <sc-if value="{{c.isVoice}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"></path><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"></path></svg></sc-if>
+                        </span>
+                        <span class="u" style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.shownName}}</span>
+                        <sc-if value="{{c.repeat}}" hint-placeholder-val="{{ false }}">
+                          <span style="flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 8px; background: #e6ebe8; font-size: 12px; font-weight: 600; color: #303d34">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"></path><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"></path><path d="M21 13v2a3 3 0 0 1-3 3H3"></path></svg>PLの数だけ
+                          </span>
+                        </sc-if>
+                        <span style="flex-grow: 1"></span>
+                        <span style="flex: 0 0 auto; display: flex; gap: 4px">
+                          <sc-for list="{{c.chips}}" as="ch" hint-placeholder-count="2">
+                            <span style="padding: 2px 8px; border-radius: 8px; background: #edf1ee; font-size: 12px; font-weight: 600; color: #303d34">{{ch}}</span>
+                          </sc-for>
+                        </span>
+                      </button>
+                      <button type="button" class="iconbtn" aria-label="{{c.delLabel}}" onClick="{{c.remove}}" style="flex: 0 0 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #5f6962">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>
+                      </button>
+                    </li>
+                  </sc-for>
+                </ol>
+
+                <div style="display: flex; gap: 10px; padding-left: 28px">
+                  <button type="button" class="ghost u-host" onClick="{{addText}}" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #303d34">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span class="u">テキストチャンネルを足す</span>
+                  </button>
+                  <button type="button" class="ghost u-host" onClick="{{addVoice}}" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #303d34">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span class="u">ボイスチャンネルを足す</span>
+                  </button>
+                  <span style="flex-grow: 1"></span>
+                  <span style="align-self: center; font-size: 12px; color: #5f6962">{{countNote}}</span>
+                </div>
+
+                <hr style="margin: 4px 0; border: 0; border-top: 1px solid #e6ebe8">
+
+                <!-- 見本: PL の人数を変えると、実際に作られるチャンネルと見られる人がわかる -->
+                <div style="display: flex; align-items: center; gap: 12px">
+                  <h3 id="h-prev" style="margin: 0; flex-grow: 1; font-size: 15px; font-weight: 600">作られるチャンネルの見本</h3>
+                  <span style="font-size: 13px; color: #3f4942">PLの人数</span>
+                  <div role="group" aria-label="見本のPLの人数" style="display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: #ebefec">
+                    <sc-for list="{{plOpts}}" as="o" hint-placeholder-count="4">
+                      <button type="button" class="seg" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="height: 38px; min-width: 44px; padding: 0 12px; border-radius: 12px; font-size: 13px; font-weight: 600; color: #303d34">{{o.label}}</button>
+                    </sc-for>
+                  </div>
+                </div>
+                <ul aria-labelledby="h-prev" style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; font-size: 13px">
+                  <sc-for list="{{preview}}" as="r" hint-placeholder-count="8">
+                    <li style="display: flex; gap: 12px; padding: 7px 8px; border-top: 1px solid #e6ebe8">
+                      <span style="flex: 0 0 140px; font-weight: 600; color: #151e18; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</span>
+                      <span style="flex: 1 1 0; color: #303d34">{{r.who}}</span>
+                    </li>
+                  </sc-for>
+                </ul>
+              </section>
+
+              <!-- 選んだチャンネルの設定 -->
+              <section aria-labelledby="h-ch" class="surface" style="flex: 0 0 400px; box-sizing: border-box; padding: 24px 26px; border-radius: 22px; display: flex; flex-direction: column; gap: 18px">
+                <h2 id="h-ch" style="margin: 0; font-size: 20px; font-weight: 600">「{{selShown}}」の設定</h2>
+
+                <div style="display: flex; flex-direction: column; gap: 8px">
+                  <label for="f-cname" style="font-size: 14px; font-weight: 500; color: #303d34">{{nameLabel}} <span style="margin-left: 4px; font-size: 12px; color: #812a37">必須</span></label>
+                  <input id="f-cname" class="field" type="text" value="{{selName}}" onInput="{{typeName}}" aria-describedby="cname-hint" style="height: 48px; padding: 0 16px; font-size: 15px">
+                  <span id="cname-hint" style="font-size: 12px; line-height: 1.6; color: #5f6962">{{nameHint}}</span>
+                </div>
+
+                <div role="radiogroup" aria-labelledby="l-kind" style="display: flex; flex-direction: column; gap: 8px">
+                  <span id="l-kind" style="font-size: 14px; font-weight: 500; color: #303d34">種類</span>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+                    <button type="button" class="opt" role="radio" aria-checked="{{kindText}}" onClick="{{setText}}" style="height: 44px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #151e18">テキスト</button>
+                    <button type="button" class="opt" role="radio" aria-checked="{{kindVoice}}" onClick="{{setVoice}}" style="height: 44px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #151e18">ボイス</button>
+                  </div>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 14px">
+                  <span style="flex: 1 1 0; display: flex; flex-direction: column; gap: 3px">
+                    <span id="l-rep" style="font-size: 14px; font-weight: 600; color: #151e18">PLの数だけ作る</span>
+                    <span id="d-rep" style="font-size: 12px; line-height: 1.6; color: #5f6962">PL 1人に1つずつ作り、名前の後ろに番号を付ける。最大8つ</span>
+                  </span>
+                  <button type="button" role="switch" aria-checked="{{repOn}}" aria-labelledby="l-rep" aria-describedby="d-rep" onClick="{{toggleRep}}" style="flex: 0 0 52px; height: 30px; padding: 3px; border: 0; border-radius: 15px; background: {{repTrack}}; display: flex; justify-content: {{repAlign}}">
+                    <span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 3px rgba(21, 30, 24, 0.25)"></span>
+                  </button>
+                </div>
+
+                <hr style="margin: 0; border: 0; border-top: 1px solid #e6ebe8">
+
+                <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 10px">
+                  <legend style="padding: 0; margin-bottom: 10px; font-size: 14px; font-weight: 600; color: #151e18">見られる人</legend>
+                  <div style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #5f6962">
+                    <span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 6px; background: #cad2cc; color: #ffffff; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg></span>
+                    GM（いつも見られる）
+                  </div>
+                  <span style="font-size: 13px; font-weight: 600; color: #3f4942">PL</span>
+                  <div role="radiogroup" aria-label="見られるPL" style="display: flex; flex-direction: column; gap: 6px">
+                    <sc-for list="{{plModes}}" as="m" hint-placeholder-count="3">
+                      <button type="button" class="opt" role="radio" aria-checked="{{m.checked}}" onClick="{{m.pick}}" style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 14px; border-radius: 14px; text-align: left; color: #151e18">
+                        <span style="font-size: 14px; font-weight: 600">{{m.label}}</span>
+                        <span style="font-size: 12px; color: #5f6962">{{m.hint}}</span>
+                      </button>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{showPcs}}" hint-placeholder-val="{{ false }}">
+                    <div role="group" aria-label="見られるPC" style="display: flex; flex-wrap: wrap; gap: 6px; padding-left: 4px">
+                      <sc-for list="{{pcs}}" as="p" hint-placeholder-count="8">
+                        <button type="button" class="opt" aria-pressed="{{p.pressed}}" onClick="{{p.toggle}}" style="height: 36px; min-width: 52px; padding: 0 10px; border-radius: 12px; font-size: 13px; font-weight: 600; color: #151e18">{{p.label}}</button>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                  <span style="margin-top: 4px; font-size: 13px; font-weight: 600; color: #3f4942">観戦者</span>
+                  <button type="button" role="checkbox" aria-checked="{{spOn}}" onClick="{{toggleSp}}" style="display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: transparent; font-size: 14px; color: #151e18; text-align: left">
+                    <span aria-hidden="true" style="width: 22px; height: 22px; box-sizing: border-box; border-radius: 6px; border: 1.5px solid {{spBorder}}; background: {{spBox}}; color: #ffffff; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg></span>
+                    観戦者も見られる
+                  </button>
+                </fieldset>
+
+                <hr style="margin: 0; border: 0; border-top: 1px solid #e6ebe8">
+
+                <div style="display: flex; align-items: center; gap: 8px">
+                  <span style="flex-grow: 1; font-size: 14px; color: #3f4942">並び {{selPos}} / {{total}}</span>
+                  <button type="button" class="ghost u-host" onClick="{{moveUp}}" aria-disabled="{{upBlocked}}" style="display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #303d34">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"></path></svg><span class="u">上へ</span>
+                  </button>
+                  <button type="button" class="ghost u-host" onClick="{{moveDown}}" aria-disabled="{{downBlocked}}" style="display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #303d34">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg><span class="u">下へ</span>
+                  </button>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <div style="flex: 0 0 auto; display: flex; align-items: center; gap: 14px; padding: 18px 32px; border-top: 1px solid rgba(255, 255, 255, 0.6); background: rgba(248, 250, 249, 0.6)">
+            <span role="status" style="flex-grow: 1; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #3f4942">
+              <span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: {{statusDot}}"></span>{{status}}
+            </span>
+            <button type="button" class="ghost u-host" onClick="{{reset}}" aria-disabled="{{resetBlocked}}" style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34"><span class="u">変更を取り消す</span></button>
+            <button type="button" class="u-host on-dark" onClick="{{save}}" aria-disabled="{{saveBlocked}}" style="height: 44px; padding: 0 24px; border: 0; border-radius: 14px; background: {{saveBg}}; color: {{saveFg}}; font-size: 14px; font-weight: 600"><span class="u">保存する</span></button>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+@@SCRIPT
+const SAVED = [
+  { id: 'a', name: '一般', kind: 'text', repeat: false, pl: 'all', pcs: [], sp: false },
+  { id: 'b', name: '共通情報', kind: 'text', repeat: false, pl: 'all', pcs: [], sp: false },
+  { id: 'c', name: 'PC', kind: 'text', repeat: true, pl: 'self', pcs: [], sp: false },
+  { id: 'd', name: '観戦', kind: 'text', repeat: false, pl: 'all', pcs: [], sp: true },
+  { id: 'e', name: '解説', kind: 'text', repeat: false, pl: 'all', pcs: [], sp: true },
+  { id: 'f', name: '全体会議', kind: 'voice', repeat: false, pl: 'all', pcs: [], sp: true },
+  { id: 'g', name: '密談 PC1・PC2', kind: 'voice', repeat: false, pl: 'pick', pcs: [1, 2], sp: false },
+  { id: 'h', name: '密談', kind: 'voice', repeat: true, pl: 'self', pcs: [], sp: false },
+];
+const MAX_REPEAT = 8;
+const PL_OPTS = [2, 3, 4, 5, 6];
+
+const plText = (c) =>
+  c.pl === 'all' ? 'PL全員'
+  : c.pl === 'self' ? '担当のPL'
+  : c.pl === 'pick' ? (c.pcs.length > 0 ? c.pcs.map((n) => `PC${n}`).join('・') : 'PCを選んでいない')
+  : 'PLなし';
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tplName: 'いつもの CoC 卓',
+      channels: SAVED.map((c) => ({ ...c, pcs: [...c.pcs] })),
+      sel: 'c',
+      pl: 4,
+      seq: 0,
+      justSaved: false,
+    };
+  }
+  update(fn) {
+    const channels = this.state.channels.map((c) => (c.id === this.state.sel ? fn({ ...c, pcs: [...c.pcs] }) : c));
+    this.setState({ channels, justSaved: false });
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#26593b';
+    const { channels, sel, pl } = this.state;
+    const idx = Math.max(0, channels.findIndex((c) => c.id === sel));
+    const cur = channels[idx];
+    const dirty = JSON.stringify(channels) !== JSON.stringify(SAVED) || this.state.tplName !== 'いつもの CoC 卓';
+    const shown = (c) => (c.repeat ? `${c.name || '名前なし'}1, ${c.name || '名前なし'}2 …` : c.name || '名前なし');
+
+    const preview = channels.flatMap((c) => {
+      const mark = c.kind === 'voice' ? '[VC] ' : '# ';
+      const sp = c.sp ? '・観戦者' : '';
+      if (c.repeat) {
+        return Array.from({ length: Math.min(pl, MAX_REPEAT) }, (_, i) => ({
+          name: `${mark}${c.kind === 'text' ? (c.name + (i + 1)).toLowerCase() : c.name + (i + 1)}`,
+          who: `GM・PC${i + 1}のPL${sp}`,
+        }));
+      }
+      const who = c.pl === 'all' ? 'GM・PL全員'
+        : c.pl === 'pick' ? `GM・${c.pcs.filter((n) => n <= pl).map((n) => `PC${n}`).join('・') || '（該当するPCなし）'}のPL`
+        : 'GMのみ';
+      return [{ name: `${mark}${c.kind === 'text' ? c.name.toLowerCase() : c.name}`, who: who + sp }];
+    });
+
+    const plModes = (cur.repeat
+      ? [
+          { v: 'self', label: '担当のPLだけ', hint: 'PC1 は PC1 の PL だけが見られる' },
+          { v: 'all', label: 'PL全員', hint: 'どの番号のチャンネルもPL全員が見られる' },
+        ]
+      : [
+          { v: 'all', label: 'PL全員', hint: '確定したPL全員が見られる' },
+          { v: 'pick', label: '特定のPCだけ', hint: '選んだ番号のPCのPLだけが見られる（密談など）' },
+          { v: 'none', label: 'PLは見られない', hint: 'GMだけ（観戦者を足すこともできる）' },
+        ]
+    ).map((m) => ({
+      label: m.label,
+      hint: m.hint,
+      checked: cur.pl === m.v ? 'true' : 'false',
+      pick: () => this.update((c) => ({ ...c, pl: m.v })),
+    }));
+
+    const add = (kind) => () => {
+      const id = `n${this.state.seq}`;
+      const c = { id, name: kind === 'text' ? '新しいチャンネル' : '新しいボイス', kind, repeat: false, pl: 'all', pcs: [], sp: false };
+      this.setState({ channels: [...channels, c], sel: id, seq: this.state.seq + 1, justSaved: false });
+    };
+    const move = (d) => () => {
+      const j = idx + d;
+      if (j < 0 || j >= channels.length) return;
+      const next = [...channels];
+      [next[idx], next[j]] = [next[j], next[idx]];
+      this.setState({ channels: next, justSaved: false });
+    };
+    const hasError = this.state.tplName.trim() === '' || channels.some((c) => c.name.trim() === '' || (c.pl === 'pick' && c.pcs.length === 0));
+    const blocked = hasError || !dirty;
+    const maxCount = channels.reduce((n, c) => n + (c.repeat ? MAX_REPEAT : 1), 0);
+
+    return {
+      accent,
+      initial: 'あ',
+      tplCount: 2,
+      mine: [
+        { name: this.state.tplName || '名前なし', summary: `${channels.length}種類・PL別あり`, current: 'page' },
+        { name: 'マダミス 6人用', summary: '5種類・PL別あり', current: 'false' },
+      ],
+      presets: [
+        { name: '標準', summary: '一般・共通情報・PC別・観戦・解説・VC2つ', copyLabel: '標準を複製' },
+        { name: 'シンプル', summary: '一般・PC別・VC1つ', copyLabel: 'シンプルを複製' },
+        { name: 'テキストのみ', summary: '一般・共通情報・PC別', copyLabel: 'テキストのみを複製' },
+      ],
+      tplName: this.state.tplName,
+      typeTplName: (e) => this.setState({ tplName: e.target.value, justSaved: false }),
+      channels: channels.map((c) => {
+        const on = c.id === sel;
+        const chips = [plText(c)];
+        if (c.sp) chips.push('観戦者');
+        return {
+          shownName: shown(c),
+          isText: c.kind === 'text',
+          isVoice: c.kind === 'voice',
+          kindLabel: c.kind === 'text' ? 'テキストチャンネル' : 'ボイスチャンネル',
+          repeat: c.repeat,
+          chips,
+          pressed: on ? 'true' : 'false',
+          bg: on ? '#ffffff' : '#f3f6f4',
+          border: on ? accent : 'transparent',
+          pick: () => this.setState({ sel: c.id }),
+          delLabel: `${c.name || '名前なし'}を削除`,
+          remove: () => {
+            const rest = channels.filter((x) => x.id !== c.id);
+            if (rest.length === 0) return;
+            this.setState({ channels: rest, sel: on ? rest[Math.min(idx, rest.length - 1)].id : sel, justSaved: false });
+          },
+        };
+      }),
+      addText: add('text'),
+      addVoice: add('voice'),
+      countNote: `最大 ${maxCount} チャンネル（Discord のカテゴリは50まで）`,
+      plOpts: PL_OPTS.map((n) => ({ label: `${n}人`, pressed: n === pl ? 'true' : 'false', pick: () => this.setState({ pl: n }) })),
+      preview,
+      selShown: cur.name || '名前なし',
+      nameLabel: cur.repeat ? '名前（番号の前）' : '名前',
+      nameHint: cur.repeat
+        ? `作るときは「${cur.name}1」「${cur.name}2」のように番号を付ける。テキストチャンネルの英字は Discord で小文字になる`
+        : 'テキストチャンネルの英字は Discord で小文字になり、空白は「-」になる。100文字まで',
+      selName: cur.name,
+      typeName: (e) => { const v = e.target.value; this.update((c) => ({ ...c, name: v })); },
+      kindText: cur.kind === 'text' ? 'true' : 'false',
+      kindVoice: cur.kind === 'voice' ? 'true' : 'false',
+      setText: () => this.update((c) => ({ ...c, kind: 'text' })),
+      setVoice: () => this.update((c) => ({ ...c, kind: 'voice' })),
+      repOn: cur.repeat ? 'true' : 'false',
+      repTrack: cur.repeat ? accent : '#cad2cc',
+      repAlign: cur.repeat ? 'flex-end' : 'flex-start',
+      toggleRep: () => this.update((c) => ({ ...c, repeat: !c.repeat, pl: !c.repeat ? 'self' : 'all', pcs: [] })),
+      plModes,
+      showPcs: !cur.repeat && cur.pl === 'pick',
+      pcs: Array.from({ length: MAX_REPEAT }, (_, i) => i + 1).map((n) => ({
+        label: `PC${n}`,
+        pressed: cur.pcs.includes(n) ? 'true' : 'false',
+        toggle: () => this.update((c) => ({ ...c, pcs: c.pcs.includes(n) ? c.pcs.filter((x) => x !== n) : [...c.pcs, n].sort((a, b) => a - b) })),
+      })),
+      spOn: cur.sp ? 'true' : 'false',
+      spBox: cur.sp ? accent : '#ffffff',
+      spBorder: cur.sp ? accent : '#bec6c0',
+      toggleSp: () => this.update((c) => ({ ...c, sp: !c.sp })),
+      selPos: idx + 1,
+      total: channels.length,
+      moveUp: move(-1),
+      moveDown: move(1),
+      upBlocked: idx === 0 ? 'true' : 'false',
+      downBlocked: idx === channels.length - 1 ? 'true' : 'false',
+      status: hasError ? '名前が空のもの、PCを選んでいない「特定のPCだけ」があると保存できない'
+        : dirty ? '未保存の変更があります。保存しても、作成済みのチャンネルは変わらない'
+        : this.state.justSaved ? '保存しました。次に作るチャンネルから使われる' : '変更はありません',
+      statusDot: hasError ? '#812a37' : dirty ? '#b08a3e' : this.state.justSaved ? '#3f7a57' : '#bec6c0',
+      resetBlocked: dirty ? 'false' : 'true',
+      reset: () => dirty && this.setState({ channels: SAVED.map((c) => ({ ...c, pcs: [...c.pcs] })), tplName: 'いつもの CoC 卓', sel: 'c', justSaved: false }),
+      saveBlocked: blocked ? 'true' : 'false',
+      saveBg: blocked ? '#dfe4e0' : accent,
+      saveFg: blocked ? '#5f6962' : '#ffffff',
+      save: () => { if (!blocked) { SAVED.splice(0, SAVED.length, ...channels.map((c) => ({ ...c, pcs: [...c.pcs] }))); this.setState({ justSaved: true }); } },
+    };
+  }
+}
