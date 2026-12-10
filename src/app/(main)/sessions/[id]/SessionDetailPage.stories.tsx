@@ -106,6 +106,11 @@ export const MobileLoading: Story = {
 };
 export const AsParticipant: Story = { ...ParticipantContent, name: '参加者' };
 export const AsGuest: Story = { ...GuestContent, name: 'ゲスト' };
+/** ログイン済みで、まだ参加していない人。参加申請のダイアログを開ける。 */
+export const AsVisitor: Story = {
+  name: '未参加',
+  args: { ...GuestContent.args, currentUserId: '01HVISITOR0000000000000001' },
+};
 export const AsPending: Story = {
   name: '承認待ち',
   args: {

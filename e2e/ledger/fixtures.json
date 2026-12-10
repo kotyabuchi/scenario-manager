@@ -70,5 +70,9 @@
   {
     "id": "scenario-compact-search-stories",
     "actors": []
+  },
+  {
+    "id": "session-detail-dialog-stories",
+    "actors": []
   }
 ]

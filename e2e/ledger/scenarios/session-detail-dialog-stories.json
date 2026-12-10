@@ -1,0 +1,168 @@
+[
+  {
+    "scenarioId": "session-detail-dialog-stories",
+    "title": "セッション詳細のダイアログの確定と閉じ方",
+    "cases": [
+      {
+        "caseId": "storybook-session-detail-manager-dialogs",
+        "title": "主催者はリンクの追加と削除、基本情報の編集、セッションの取り消しを確定できる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-detail-dialog-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:7454fd159cecd1b269b10f8bbcebbc57db858825a6ce3d7650e7e129a081713e",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:15ef9679f3f38e931f05a6ce4d8d0f8167d07500e9690c18cb535cc4b15a33b5",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:e7a59ab4c7831fb1cdec0ea9266718591b3829308e8a491e31f27dfcd49fae32",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:f2358b16deee83d49e25e3fed89ab90ab03aa7a05c58530e3df7107ecb66292b",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c0cb3726b450cc487f73e3588f482a6120fddccd1a46e260d8b7c9ca407f0fee",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:9d6670a71c41cd6251b08df2b1cd7fac38cbb6041c98af365f7200142bdfa058",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:9b76efecd6b67fc1ae7d34e9db50be7fb9e4173429cd39003e9c35cf351f6d9c",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c3336336ffe07ca48cfa281672901c35cf07351bed6ff16770b840c9bb3eb62b",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:8c61a7de648643487681da85d9d0181852b40b6325f3f89f353f593b1f992d78",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-detail-withdraw",
+        "title": "参加者は辞退の確認をEsc・戻るで閉じ、辞退を送信できる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-detail-dialog-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:39d765dbb3009e194632b240d1479244b87cf44a4a74b78ea9a158d24dcd4118",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:911f9dceeb8f9560db939500d7bf3b2b003db25ed68c87cea6ba0ff0c1f08459",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:adb754bc8bef50a1022517b20ba0a3282bf9b2c5eb0d3ade13d916068ee589a6",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "participant-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-detail-participation-request",
+        "title": "ログイン済みで未参加の人は参加申請のダイアログをEsc・キャンセルで閉じられる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-detail-dialog-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:af899de8a599c5835c979c7dc570320a1f3350ca95785f31236279c465871665",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c218a95c66df7eb038b99bd1fd1403b03823862b6161c19a724ef88371238e81",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "visitor-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-session-detail-cancel-application",
+        "title": "承認待ちの人は申請取り消しの確認をEsc・戻るで閉じられる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-detail-dialog-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:ea46200f87716637b023ef17174c11a3c94ed8b176be2ce983b702b41f163cae",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:14aee71b48b72c825afe6e78cb89ae3e44f763bd2524401d9ad4031ee60220df",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "pending-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]
