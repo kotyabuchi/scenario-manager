@@ -194,4 +194,31 @@ describe('ローカルconstで分割代入したpropsの描画と操作', () => 
       'SURFACE_CALLBACK_UNKNOWN',
     );
   });
+  it('値を書かない属性はtrueとして分岐を選び、使われない側の操作を作らない', () => {
+    const result = inspect(`
+      const Frame = ({ below = false, aside }) => {
+        const panel = <aside>{aside}</aside>;
+        return <article>
+          {below ? null : panel}
+          <p>本文</p>
+          {below ? panel : null}
+        </article>;
+      };
+      export default function Page() {
+        return <Frame below aside={<button id="save" onClick={confirm}>保存</button>} />;
+      }
+    `);
+    expect(result.diagnostics).toEqual([]);
+    // 本文の上と下の2経路のうち、below=trueで描かれる下の経路だけが残る。
+    const sites = new Map(result.sites.map((site) => [site.id, site]));
+    expect(
+      result.bindings.map(({ mountSiteIds }) =>
+        mountSiteIds.flatMap(
+          (id) =>
+            sites.get(id)?.locator.filter((part) => part.startsWith('when:')) ??
+            [],
+        ),
+      ),
+    ).toEqual([['when:true']]);
+  });
 });

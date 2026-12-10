@@ -215,7 +215,6 @@ export const extractSurfaces = ({
   const renderLiteral = (
     input: ts.Expression,
     frame: Frame,
-    readShorthand = false,
   ): boolean | number | string | undefined => {
     const seen = new Set<ts.Expression>();
     let expression: ts.Expression | undefined = input;
@@ -230,8 +229,8 @@ export const extractSurfaces = ({
       if (ts.isStringLiteralLike(node)) return node.text;
       if (ts.isNumericLiteral(node)) return Number(node.text);
       const value = props.readProp(origin, node);
+      // 値を書かないJSX属性はReactでは常にtrueになる。
       if (
-        readShorthand &&
         value?.kind === 'unknown' &&
         ts.isJsxAttribute(value.node) &&
         isNil(value.node.initializer)
@@ -274,38 +273,6 @@ export const extractSurfaces = ({
     };
   };
 
-  // 真のDrawerへ直ちにreturnする分岐に限り、呼び出し元の短縮属性を使う。
-  const returnsDrawer = (input: ts.Expression) => {
-    const statement = input.parent;
-    if (
-      !ts.isIdentifier(input) ||
-      !ts.isIfStatement(statement) ||
-      statement.expression !== input
-    )
-      return false;
-    const body = statement.thenStatement;
-    const result =
-      ts.isBlock(body) && body.statements.length === 1
-        ? body.statements[0]
-        : body;
-    if (
-      isNil(result) ||
-      !ts.isReturnStatement(result) ||
-      isNil(result.expression)
-    )
-      return false;
-    const jsx = unwrapExpression(result.expression);
-    const opening = ts.isJsxElement(jsx)
-      ? jsx.openingElement
-      : ts.isJsxSelfClosingElement(jsx)
-        ? jsx
-        : undefined;
-    const tag = opening && adapters.tag(opening);
-    return (
-      !isNil(tag) && 'drawerSlot' in tag && tag.drawerSlot === 'Drawer.Root'
-    );
-  };
-
   const renderCondition = (
     input: ts.Expression,
     frame: Frame,
@@ -337,7 +304,7 @@ export const extractSurfaces = ({
             : left !== right;
       }
     }
-    const literal = renderLiteral(condition, frame, returnsDrawer(input));
+    const literal = renderLiteral(condition, frame);
     return isNil(literal) ? undefined : Boolean(literal);
   };
 
@@ -563,15 +530,8 @@ export const extractSurfaces = ({
     const alias = isNil(knownTag)
       ? readConditionalArkAlias(opening)
       : undefined;
-    const drawerAlias = !isNil(alias)
-      ? adapters.conditionalArkTag(alias.whenTrue)
-      : undefined;
     const branch = !isNil(alias)
-      ? renderLiteral(
-          alias.condition,
-          parentState.frame,
-          !isNil(drawerAlias) && 'drawerSlot' in drawerAlias,
-        )
+      ? renderLiteral(alias.condition, parentState.frame)
       : undefined;
     const aliasTag =
       !isNil(alias) && typeof branch === 'boolean'

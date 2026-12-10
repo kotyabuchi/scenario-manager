@@ -355,7 +355,10 @@ export default function Page() { return <>
 </>; }`);
     expect(result.diagnostics).toEqual([]);
     expect(
-      result.candidates.map(({ site }) => [site.locator.at(-1), site.event]),
+      result.candidates.map(({ site }) => [
+        site.locator.at(-1),
+        site.kind === 'interaction' ? site.event : site.kind,
+      ]),
     ).toEqual([['id=row', 'navigate']]);
     expect(
       result.bindings.map(({ branches }) => branches[0]?.resolution),
@@ -375,7 +378,10 @@ declare const label: string;
 declare const dynamic: string;
 export default function Page() { return <span {...(include ? ${branch} : {})} />; }`);
     expect(
-      result.candidates.map(({ site, value }) => [site.event, value.kind]),
+      result.candidates.map(({ site, value }) => [
+        site.kind === 'interaction' ? site.event : site.kind,
+        value.kind,
+      ]),
     ).toContainEqual(['click', 'unknown']);
   });
 });
