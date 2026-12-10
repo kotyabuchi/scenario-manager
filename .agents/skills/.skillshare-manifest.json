@@ -12,7 +12,6 @@
     "review-plan": "5ef417a502d0b6dc84b3a68a138146fcdeeb8a0046d7d6e078fe117e09fb662b",
     "supabase-migrate": "d68439e0fa6f15a4b25d128dab5c32fe15351f2ca77ca777d75ce81871eacb09",
     "supabase-postgres-best-practices": "7a1deaff2ae715718d762cc43733ccbe9dd611b448e1ca6cdca7d2b7cf24c3a2",
-    "vercel-react-best-practices": "afbc0ee3cfeebfc3ad2217806c6b6b2bdc79dbec7e63de4ee2fcd2f9bc38a3b3",
     "web-design-guidelines": "b15e949ccc57b0e0d3e656c7b3c9b2675991f6ca06d47959956db20619569c44"
   },
   "mtimes": {
@@ -28,7 +27,6 @@
     "review-plan": 1796898103948019600,
     "supabase-migrate": 1796898103949020000,
     "supabase-postgres-best-practices": 1796898103970838900,
-    "vercel-react-best-practices": 1796898103999398300,
     "web-design-guidelines": 1796898103999398300
   },
   "naming": {
@@ -44,7 +42,6 @@
     "review-plan": "flat",
     "supabase-migrate": "flat",
     "supabase-postgres-best-practices": "flat",
-    "vercel-react-best-practices": "flat",
     "web-design-guidelines": "flat"
   },
   "origins": {
@@ -60,8 +57,7 @@
     "review-plan": "review-plan",
     "supabase-migrate": "supabase-migrate",
     "supabase-postgres-best-practices": "supabase-postgres-best-practices",
-    "vercel-react-best-practices": "vercel-react-best-practices",
     "web-design-guidelines": "web-design-guidelines"
   },
-  "updated_at": "2026-12-10T21:13:19.0087438+09:00"
+  "updated_at": "2026-12-10T21:13:51.6195643+09:00"
 }
