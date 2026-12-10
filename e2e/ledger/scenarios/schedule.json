@@ -50,6 +50,26 @@
             "target": "surface:febefcfd443e5f743a4c84d70ddf7828905e0458ac9d5a5983d5698b72cd3752",
             "aspect": "render",
             "layer": "browser"
+          },
+          {
+            "target": "api:src/app/api/sessions/calendar/route.ts#GET",
+            "aspect": "response",
+            "layer": "browser"
+          },
+          {
+            "target": "route:src/app/api/sessions/calendar/route.ts",
+            "aspect": "response",
+            "layer": "browser"
+          },
+          {
+            "target": "api:src/app/api/sessions/calendar/availability/route.ts#GET",
+            "aspect": "response",
+            "layer": "browser"
+          },
+          {
+            "target": "route:src/app/api/sessions/calendar/availability/route.ts",
+            "aspect": "response",
+            "layer": "browser"
           }
         ],
         "executions": [
