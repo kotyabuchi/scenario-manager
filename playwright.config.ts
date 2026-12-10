@@ -91,9 +91,12 @@ export default defineConfig({
   webServer: {
     /*
      * 既定（CI / test:e2e）: 本番ビルドを起動して決定論的に検証（dev サーバーのコンパイル遅延・HMRを排除）。
+     *   ビルドの入力が前回の成功時と同じなら作り直さない（CI と E2E_FORCE_BUILD=1 では必ず作る）。
      * 再利用モード（test:e2e:dev / :ui / :headed）: 既存の dev サーバー（3000）を再利用し高速に反復。
      */
-    command: E2E_REUSE ? 'pnpm dev' : `pnpm build && pnpm start -p ${E2E_PORT}`,
+    command: E2E_REUSE
+      ? 'pnpm dev'
+      : `node --import tsx scripts/e2e/cachedBuild.ts next && pnpm start -p ${E2E_PORT}`,
     env: E2E_REUSE ? {} : { SCENARIO_E2E_BUILD: '1' },
     url: BASE_URL,
     reuseExistingServer: E2E_REUSE,
