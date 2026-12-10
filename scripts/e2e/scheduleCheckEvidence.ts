@@ -93,10 +93,10 @@ const reportSchema = z.object({
   suites: z.array(z.unknown()),
   errors: z.array(z.unknown()).length(0),
   stats: z.object({
-    expected: z.number().int(),
-    unexpected: z.literal(0),
-    flaky: z.literal(0),
-    skipped: z.literal(0),
+    expected: z.number().int().nonnegative(),
+    unexpected: z.number().int().nonnegative(),
+    flaky: z.number().int().nonnegative(),
+    skipped: z.number().int().nonnegative(),
   }),
 });
 const actorsSchema = z.strictObject({
@@ -350,6 +350,8 @@ export const validateScheduleCheckEvidence = (input: {
     return { issues, counts };
   }
   const report = parsed.data;
+  if (report.stats.unexpected || report.stats.flaky || report.stats.skipped)
+    add('REPORT_TESTS_NOT_CLEAN_PASS', 'report');
   if (
     report.config.projects.length !== 2 ||
     PROJECTS.some(

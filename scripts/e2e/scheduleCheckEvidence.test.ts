@@ -65,7 +65,34 @@ describe('日程・参加申請・投票のbrowser実行証跡', () => {
       codes(input).filter((code) => code === 'TEST_NOT_CLEAN_PASS'),
     ).toHaveLength(2);
   });
-  it('retry成功、attempt追加、runner errorsと失敗statsを拒否する', () => {
+  it.each([
+    'unexpected',
+    'flaky',
+    'skipped',
+  ] as const)('集計の%sがある場合も実結果の内訳を返して失敗にする', (status) => {
+    const { input, data } = fixture();
+    const row = at(data, 0);
+    const attempt = at(row.result.results, 0);
+    input.report.stats[status] = 1;
+    input.report.stats.expected--;
+    attempt.status = 'failed';
+    const result = validateScheduleCheckEvidence(input);
+    expect(result.counts).toEqual({
+      expected: 8,
+      tests: 8,
+      passed: 7,
+      journals: 8,
+    });
+    expect(result.issues).toContainEqual({
+      code: 'TEST_NOT_CLEAN_PASS',
+      subject: row.entry.test.testId,
+    });
+    expect(result.issues).toContainEqual({
+      code: 'REPORT_TESTS_NOT_CLEAN_PASS',
+      subject: 'report',
+    });
+  });
+  it('retry成功、attempt追加、runner errorsを拒否する', () => {
     const { input, data } = fixture();
     at(at(data, 0).result.results, 0).retry = 1;
     at(data, 1).result.results.push(

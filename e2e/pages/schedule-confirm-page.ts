@@ -121,6 +121,9 @@ export class ScheduleConfirmPage extends BasePage {
 
   /** Asia/Tokyoの日時入力から、実際の追加ボタンで枠を追加する。 */
   async addTimeBlock(block: AvailabilityTimeBlockInput) {
+    // 初期表示の空欄が選択日の既定値に置き換わってから編集する。
+    await expect(this.startInput).not.toHaveValue('');
+    await expect(this.endInput).not.toHaveValue('');
     await this.startInput.fill(toScheduleInput(block.startAt));
     await this.endInput.fill(toScheduleInput(block.endAt));
     await this.addButton.click();
