@@ -55,19 +55,19 @@ Planエージェントは以下を実行する：
 ## TDDワークフローとの統合
 
 ```
-/requirements → [Plan] → /pencil-design → レビュー → /gen-test → ...
-        ↑
-   複雑な機能のみ
+/requirements → 画面モック（Claude Artifact） → [Plan] → /gen-test → ...
+                                                  ↑
+                                             複雑な機能のみ
 ```
 
 **使い分け**:
-- 単純な機能: `/requirements` → `/pencil-design` → 直接TDD
-- 複雑な機能: `/requirements` → `Plan` → `/pencil-design` → TDD
+- 単純な機能: `/requirements` → 画面モック → 直接TDD
+- 複雑な機能: `/requirements` → 画面モック → `Plan`（モックの URL を Context に記載） → TDD
 
 Planエージェントを挟むことで：
 - 要件の抜け漏れを発見
 - 実装アプローチを事前に検討
-- デザイン前に技術的制約を明確化
+- モックと既存実装の差分・技術的制約を明確化
 
 ## 計画書のフォーマット（必須）
 
