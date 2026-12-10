@@ -1233,6 +1233,16 @@
       "disposition": "local"
     },
     {
+      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail-author.spec.ts\",[\"削除確認は合言葉で有効になり、Escapeとキャンセルの後も投稿を表示できる\"],0]",
+      "fingerprint": "baa463cc15a3c93eb9a17726f7a217e56c92a136e545e596aa071199e5d2927f",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "feedback-detail-delete-dismissal",
+        "variant": "author",
+        "binding": "main"
+      }
+    },
+    {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック一覧の投票\",\"一覧で投票→取り消ししてもカウントが負にならない\"],0]",
       "fingerprint": "c808bad1bcd432f567f48b08a3d6021e9da1fa3b985c8ed841733ce974d7a420",
       "disposition": "local"
@@ -4268,6 +4278,16 @@
       "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"スモークテスト\",\"ランディングページが表示される\"],0]",
       "fingerprint": "a13268e2f980f88790901311507796d519a014bcf78e38b05ff3bdf0c2bbb42a",
       "disposition": "local"
+    },
+    {
+      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail-author.spec.ts\",[\"削除確認は合言葉で有効になり、Escapeとキャンセルの後も投稿を表示できる\"],0]",
+      "fingerprint": "baa463cc15a3c93eb9a17726f7a217e56c92a136e545e596aa071199e5d2927f",
+      "disposition": "registered",
+      "registration": {
+        "caseId": "feedback-detail-delete-dismissal",
+        "variant": "author",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback-detail.spec.ts\",[\"フィードバック一覧の投票\",\"一覧で投票→取り消ししてもカウントが負にならない\"],0]",
