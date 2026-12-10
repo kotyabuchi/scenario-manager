@@ -12,6 +12,11 @@
         "roles": [],
         "checks": [
           {
+            "target": "surface:c7fa71d265ecbdb49bf3c18164b07173381cecbc0d7c98ecd343ba667435ca64",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
             "target": "surface:7d5e117e9fd832608e466cb5571156e679506e77e8e7a3dfd953c1f8b337f5bb",
             "aspect": "render",
             "layer": "storybook"
