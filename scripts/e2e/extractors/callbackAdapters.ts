@@ -32,7 +32,17 @@ const packages = {
   react: /\/node_modules\/(?:react|@types\/react)\//u,
   'react-hook-form': /\/node_modules\/react-hook-form\//u,
   'next/navigation': /\/node_modules\/next\//u,
+  '@tanstack/react-query':
+    /\/node_modules\/@tanstack\/(?:react-query|query-core)\//u,
 };
+
+/** 作成しても操作の到達先（Action・遷移）を持たない TanStack Query のクラス。 */
+const QUERY_CLASSES = ['QueryClient', 'QueryCache'];
+/**
+ * 到達先を持たない QueryClient のメソッド。無効化は表示中の取得をやり直すだけで、
+ * 取得処理を直接呼ぶ fetchQuery などは queryFn を走らせうるので含めない。
+ */
+const QUERY_CACHE_METHODS = ['invalidateQueries'];
 
 /** 正規importとCheckerの実宣言が両方一致する限定adapterだけを認定する。 */
 export const createCallbackAdapters = (
@@ -363,6 +373,50 @@ export const createCallbackAdapters = (
     const initialized = constValue(binding.parent.parent);
     return isNil(initialized) ? undefined : { binding, initialized };
   };
+  const isQueryPackageMember = (name: ts.MemberName, className: string) => {
+    const origins = checker.getSymbolAtLocation(name)?.declarations ?? [];
+    return (
+      origins.length > 0 &&
+      origins.every(
+        (node) =>
+          ts.isMethodDeclaration(node) &&
+          ts.isClassDeclaration(node.parent) &&
+          node.parent.name?.text === className &&
+          packages['@tanstack/react-query'].test(
+            node.getSourceFile().fileName.replaceAll('\\', '/'),
+          ),
+      )
+    );
+  };
+  /** 実宣言が TanStack Query にあり、到達先を持たないと分かっている呼出か。 */
+  const isQueryCacheCall = (value: ts.Expression) => {
+    if (!ts.isPropertyAccessExpression(value) || value.questionDotToken)
+      return false;
+    const { name } = value;
+    if (QUERY_CACHE_METHODS.includes(name.text))
+      return isQueryPackageMember(name, 'QueryClient');
+    const receiver = unwrapExpression(value.expression);
+    return (
+      name.text === 'isServer' &&
+      ts.isIdentifier(receiver) &&
+      isPackageExport(
+        receiver,
+        '@tanstack/react-query',
+        'environmentManager',
+      ) &&
+      !hasPropertyWrite(receiver, name.text)
+    );
+  };
+  /** 作成しても到達先を持たない TanStack Query のクラスの new か。 */
+  const isQueryConstruction = (node: ts.NewExpression) => {
+    const value = followAliases(node.expression);
+    return (
+      !isNil(value) &&
+      QUERY_CLASSES.some((name) =>
+        isPackageExport(value, '@tanstack/react-query', name),
+      )
+    );
+  };
   const callKind = (input: ts.Expression) => {
     const value = followAliases(input);
     if (isNil(value)) return undefined;
@@ -390,6 +444,7 @@ export const createCallbackAdapters = (
       )
         return 'rhf';
     }
+    if (isQueryCacheCall(value)) return 'query-cache';
     if (ts.isPropertyAccessExpression(value) && !value.questionDotToken) {
       const receiver = ts.isIdentifier(value.expression)
         ? alias(value.expression)
@@ -447,6 +502,7 @@ export const createCallbackAdapters = (
     alias,
     actionTarget,
     callKind,
+    isQueryConstruction,
     isDirectFormHandleSubmit: (value: ts.Expression) =>
       ts.isIdentifier(value) &&
       !isNil(bindingInfo(value)) &&

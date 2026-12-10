@@ -396,7 +396,7 @@ export const resolveSurfaceCallbacks = ({
         walk(trace, argument, frame, owner);
       const kind = adapters.callKind(call.expression);
       const argument = call.arguments[0];
-      if (kind === 'local-state') return;
+      if (kind === 'local-state' || kind === 'query-cache') return;
       if (
         kind === 'transition' &&
         call.arguments.length === 1 &&
@@ -491,7 +491,7 @@ export const resolveSurfaceCallbacks = ({
         ts.forEachChild(node, (child) => {
           walk(trace, child, frame, owner);
         });
-      if (ts.isNewExpression(node))
+      if (ts.isNewExpression(node) && !adapters.isQueryConstruction(node))
         issue(trace, node, 'SURFACE_CALLBACK_CALL_UNKNOWN');
       return ts.isReturnStatement(node) || ts.isThrowStatement(node);
     }
