@@ -54,5 +54,13 @@
   {
     "id": "feedback-vote",
     "actors": ["creator-only", "outsider"]
+  },
+  {
+    "id": "compact-list-stories",
+    "actors": []
+  },
+  {
+    "id": "session-history-detail-stories",
+    "actors": []
   }
 ]
