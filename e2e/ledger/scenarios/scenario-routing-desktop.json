@@ -200,6 +200,11 @@
             "target": "layout:src/app/(main)/scenarios/(browse)/layout.tsx",
             "aspect": "render",
             "layer": "browser"
+          },
+          {
+            "target": "page:src/app/(main)/scenarios/(browse)/[id]/page.tsx",
+            "aspect": "render",
+            "layer": "browser"
           }
         ],
         "executions": [

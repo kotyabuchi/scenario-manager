@@ -67,6 +67,21 @@
             "target": "layout:src/app/(main)/sessions/history/layout.tsx",
             "aspect": "render",
             "layer": "browser"
+          },
+          {
+            "target": "page:src/app/(main)/sessions/history/page.tsx",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "api:src/app/api/sessions/history/overview/route.ts#GET",
+            "aspect": "response",
+            "layer": "browser"
+          },
+          {
+            "target": "route:src/app/api/sessions/history/overview/route.ts",
+            "aspect": "response",
+            "layer": "browser"
           }
         ],
         "executions": [

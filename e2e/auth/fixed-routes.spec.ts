@@ -111,9 +111,49 @@ test.describe('セッションの固定ルート', () => {
       await test.step('セッション一覧から過去のセッションを開ける', async () => {
         const sessions = new SessionsPage(page);
         await sessions.gotoPersonal('upcoming');
+        const origin = new URL(page.url()).origin;
+        const overviewResponse = page.waitForResponse((response) => {
+          const url = new URL(response.url());
+          return (
+            url.origin === origin &&
+            response.request().method() === 'GET' &&
+            url.pathname === '/api/sessions/history/overview'
+          );
+        });
         await (await sessions.showHistoryLink()).click();
 
         await expect(page).toHaveURL(/\/sessions\/history$/);
+        // 共有環境の履歴件数は変わるため、件数ではなく応答の形と集計の年を確かめる。
+        const overview = await overviewResponse;
+        expect(overview.status()).toBe(200);
+        expect(overview.headers()['cache-control']).toBe('private, no-store');
+        const tokyoYear = Number(
+          new Intl.DateTimeFormat('en', {
+            timeZone: 'Asia/Tokyo',
+            year: 'numeric',
+          }).format(new Date()),
+        );
+        expect(await overview.json()).toMatchObject({
+          year: tokyoYear,
+          summary: {
+            sessionCount: expect.any(Number),
+            keeperCount: expect.any(Number),
+            playMinutes: expect.any(Number),
+            companionCount: expect.any(Number),
+          },
+          facets: {
+            roles: {
+              keeper: expect.any(Number),
+              player: expect.any(Number),
+              spectator: expect.any(Number),
+            },
+            statuses: {
+              completed: expect.any(Number),
+              cancelled: expect.any(Number),
+            },
+            systems: expect.any(Array),
+          },
+        });
         await expect(
           page.getByRole('heading', {
             level: 1,

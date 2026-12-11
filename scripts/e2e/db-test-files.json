@@ -86,6 +86,10 @@
     {
       "path": "src/app/(main)/sessions/[id]/schedule/confirm/__tests__/rpc.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで日程確定RPCの認可と原子性を検証する。"
+    },
+    {
+      "path": "src/app/(main)/scenarios/[id]/__tests__/scenarioPreferences.integration.test.ts",
+      "reason": "専用fixtureと利用者JWTで、シナリオのお気に入り・遊んだActionの本人行の保存、未ログインと存在しないシナリオの拒否を検証する。"
     }
   ],
   "mockedFiles": [

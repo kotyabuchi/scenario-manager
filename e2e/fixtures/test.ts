@@ -141,6 +141,30 @@ export const test = withActors(createCaseActors).extend<{
   },
 });
 
+const HALF_HOUR_MS = 30 * 60_000;
+const ENDED_SESSION_AGE_MS = 14 * 24 * 60 * 60_000;
+
+/** 日程ケースのactorで、2週間前に開催して終わったセッションも用意する。 */
+export const endedSessionTest = test.extend<{
+  endedSessionFixture: Awaited<ReturnType<typeof createSessionFixture>>;
+}>({
+  endedSessionFixture: async (
+    { fixtureConnection, fixtureJournal, actors },
+    use,
+  ) => {
+    const startAt = new Date(
+      Math.floor((Date.now() - ENDED_SESSION_AGE_MS) / HALF_HOUR_MS) *
+        HALF_HOUR_MS,
+    ).toISOString();
+    await use(
+      await createSessionFixture(fixtureConnection, fixtureJournal, actors, {
+        phase: 'COMPLETED',
+        startAt,
+      }),
+    );
+  },
+});
+
 /** 申請行がない募集セッションを、申請者と主催者の独立contextで検証する。 */
 export const applicationTest = withActors(createApplicationActors).extend<{
   applicationFixture: Awaited<

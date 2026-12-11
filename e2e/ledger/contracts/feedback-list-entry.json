@@ -76,5 +76,47 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "layout:src/app/(main)/feedback/layout.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "/feedback を開くと、フィードバックの layout が一覧（件数とカード）を描き、カードを選ぶと同じ layout のまま詳細の見出しにカードの題名を表示する。",
+        "basis": [
+          "e2e/auth/feedback.spec.ts",
+          "src/app/(main)/feedback/layout.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "detail-navigation",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "detail-navigation",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

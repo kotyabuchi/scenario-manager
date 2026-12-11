@@ -199,5 +199,35 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "page:src/app/(main)/scenarios/(browse)/[id]/page.tsx",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "広い画面でシナリオ詳細の URL を直接開き、再読み込みしても、一覧で同じシナリオが選ばれたまま詳細ページが題名と目次を表示し、題名にフォーカスを移さない。",
+        "basis": [
+          "e2e/scenarios/routing.desktop.spec.ts",
+          "src/app/(main)/scenarios/(browse)/[id]/page.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "direct-detail",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

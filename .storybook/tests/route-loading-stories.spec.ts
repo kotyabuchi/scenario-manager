@@ -25,6 +25,11 @@ const groups = [
         story: 'pages-sessions-作成-components-newsessionloading',
         desktop: 'desktop',
       },
+      {
+        label: '読み込み中',
+        story: 'pages-sessions-共通-components-sessionsloading',
+        desktop: 'default',
+      },
     ],
   },
   {

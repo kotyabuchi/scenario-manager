@@ -68,7 +68,7 @@ test.describe('フィードバック一覧', () => {
     await expect(dialog.getByText('詳細を入力してください')).toBeVisible();
   });
 
-  test('対象の種類でスクリーンショットを選び、プレビューから外せる', async () => {
+  test('どの種類でもスクリーンショットを選び、プレビューから外せる', async () => {
     await feedbackPage.openPostDialog();
 
     const dialog = feedbackPage.postDialog;
@@ -80,13 +80,12 @@ test.describe('フィードバック一覧', () => {
     await expect(
       categories.getByRole('radio', { name: '機能要望' }),
     ).toBeChecked();
-    await expect(attach).toHaveCount(0);
-    await categories.getByText('画面・操作性', { exact: true }).click();
+    // 種類を切り替えても添付欄の有無で下の欄が動かないよう、どの種類でも出す。
     await expect(attach).toBeVisible();
-    await categories.getByText('その他', { exact: true }).click();
-    await expect(attach).toHaveCount(0);
-    await categories.getByText('不具合', { exact: true }).click();
-    await expect(attach).toBeVisible();
+    for (const category of ['画面・操作性', 'その他', '不具合']) {
+      await categories.getByText(category, { exact: true }).click();
+      await expect(attach).toBeVisible();
+    }
 
     await dialog.locator('input[type="file"]').setInputFiles({
       name: 'screenshot.png',
