@@ -17,7 +17,7 @@ import type { FixtureConnection } from './environmentCredentials';
 /** probeとNext runnerが共同で予約する専用アプリport。 */
 export const APP_PORT = ISOLATED_APP_PORT;
 const BASE_URL = `http://127.0.0.1:${APP_PORT}`;
-const NEXT_VERSION = '16.1.6';
+const NEXT_VERSION = '16.5.1';
 const BUILD_TIMEOUT_MS = 20 * 60_000;
 const READINESS_TIMEOUT_MS = 90_000;
 const OPERATION_TIMEOUT_MS = 20 * 60_000;
@@ -84,7 +84,7 @@ export const isolatedAppEnvironment = (
     NEXT_TELEMETRY_DISABLED: '1',
     SCENARIO_E2E_BUILD: '1',
     SCENARIO_E2E_RUN_ID: connection.manifest.runId,
-    // Next 16.1.6のloadEnvConfig/processEnv境界。版固定と実@next/env回帰で保証する。
+    // Next 16.5.1のloadEnvConfig/processEnv境界。版固定と実@next/env回帰で保証する。
     __NEXT_PROCESSED_ENV: 'true',
     NEXT_PUBLIC_SUPABASE_URL: connection.manifest.apiUrl,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: connection.anonKey,
