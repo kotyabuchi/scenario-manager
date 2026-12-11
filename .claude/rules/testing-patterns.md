@@ -21,6 +21,8 @@ PR前の標準入口は `pnpm quality:changed --base <比較元ref>`。readonly 
 | `pnpm test:unit` / `pnpm test:e2e-tools` | DB不要のunit / 抽出・台帳・runner基盤の回帰 |
 | `pnpm e2e:ledger:staged` | index上の台帳schema・ID・参照だけを検査 |
 
+台帳（契約・case・spec の tag・旧 test の扱い）の書き換え方とエラーコードごとの直し方は `docs/testing/e2e-ledger-howto.md` を参照する。
+
 - ownerが専用local SupabaseとNext productionを起動する。Next 23100、Supabase 27321/27322（shadow 27320）、Storybook 6007（`e2e/isolatedRuntime.ts`で一元管理）を使い、既存プロセスを流用・killしない。終了後は所有runのprocess/container/network/volume/lockと認証情報を回収する。復旧は `docs/testing/e2e-environment.md` を参照。
 - `test:e2e` / `test:e2e:dev` / `:ui` / `:headed` は旧設定の個別調査用であり、品質ゲートの成功証拠にしない。共通ゲートに共有cloud key/email/passwordを渡さない。
 - `test-results/quality/changed.json` は最新品質サマリー。照合にはunique ID配下のplan/receipt/inputs-start/inputs-endを使い、latestの成功を流用しない。
