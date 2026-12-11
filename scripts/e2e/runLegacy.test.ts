@@ -15,9 +15,21 @@ import {
   validateLegacyDiscovery,
 } from './legacySelection';
 import { assertLegacySources, captureLegacySources } from './legacySourceGuard';
-import { parseLegacyArguments, runLegacy } from './runLegacy';
+import {
+  describeLegacyResult,
+  LEGACY_FAILURE_LOG,
+  parseLegacyArguments,
+  runLegacy,
+} from './runLegacy';
 
-import { mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -206,6 +218,7 @@ const setup = async () => {
     signals,
     receipt,
     hasReceipt: () => written.has('test-results/quality/legacy-run.json'),
+    written: (file: string) => written.get(file),
   };
 };
 beforeEach(() => {
@@ -229,6 +242,36 @@ afterEach(() => {
       throw new Error('テスト所有外は削除しません。');
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+describe('legacy実行の結果の案内', () => {
+  it('projectごとの結果と、原因のログがある場所だけを示す', () => {
+    const root = realpathSync(
+      mkdtempSync(join(realpathSync(tmpdir()), 'e2e-isolated-app-')),
+    );
+    roots.push(root);
+    const log = join(
+      root,
+      'test-results/environments/run-b/legacy-failure.log',
+    );
+    mkdirSync(join(log, '..'), { recursive: true });
+    writeFileSync(log, 'x');
+    const text = describeLegacyResult(root, {
+      status: 'failed',
+      projects: [
+        { project: 'chromium', status: 'passed', runId: 'a' },
+        { project: 'mobile-chrome', status: 'failed', runId: 'b' },
+      ],
+    });
+    expect(text).toContain('旧 E2E: 失敗');
+    expect(text).toContain(
+      'chromium: 成功（環境の記録: test-results/environments/run-a/）',
+    );
+    expect(text).toContain(
+      '失敗の原因: test-results/environments/run-b/legacy-failure.log',
+    );
+    expect(text).not.toContain(LEGACY_FAILURE_LOG);
+  });
 });
 
 describe('legacy実行CLIの引数', () => {
@@ -272,6 +315,16 @@ describe('legacy実行の集約と中断', () => {
     expect(JSON.stringify(value.receipt())).not.toContain(
       'private-origin-error',
     );
+    // 公開receiptに出さない原因は、非公開のログで追える
+    expect(value.written(LEGACY_FAILURE_LOG)).toContain('private-origin-error');
+  });
+  it('成功した実行は、前回の失敗のログを残さない', async () => {
+    const value = await setup();
+    mkdirSync(join(value.root, 'test-results', 'quality'), { recursive: true });
+    writeFileSync(join(value.root, LEGACY_FAILURE_LOG), 'stale');
+    const result = await runLegacy(value.root);
+    expect(result.status).toBe('passed');
+    expect(existsSync(join(value.root, LEGACY_FAILURE_LOG))).toBe(false);
   });
   it('guard列挙と全348登録を照合してから4projectを順に実行し330件を集約する', async () => {
     const value = await setup();

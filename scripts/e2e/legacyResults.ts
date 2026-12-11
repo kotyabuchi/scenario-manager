@@ -113,7 +113,12 @@ const checkProject = (
     results,
   });
   if (validation.issues.length > 0)
-    throw new Error('project結果が旧test実行先と一致しません。');
+    // どの登録が食い違ったかを、台帳の key と code で示す（テスト名だけで秘密は含まない）
+    throw new Error(
+      `project結果が旧test実行先と一致しません。\n${validation.issues
+        .map((issue) => `${issue.code} ${issue.key}: ${issue.message}`)
+        .join('\n')}`,
+    );
 };
 
 /**

@@ -4077,7 +4077,7 @@
       "binding": "main"
     },
     {
-      "file": "e2e/auth/session-routing.spec.ts",
+      "file": "e2e/auth/session-routing.desktop.spec.ts",
       "titlePath": [
         "セッション一覧と詳細のルーティング",
         "一覧から開くと2ペインで詳細を表示し、リロード後も保つ"
@@ -4086,16 +4086,16 @@
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-routing.spec.ts\",[\"セッション一覧と詳細のルーティング\",\"一覧から開くと2ペインで詳細を表示し、リロード後も保つ\"],0]",
+      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-routing.desktop.spec.ts\",[\"セッション一覧と詳細のルーティング\",\"一覧から開くと2ペインで詳細を表示し、リロード後も保つ\"],0]",
       "profile": "app",
-      "fingerprint": "1bc87400f439de90cfe93cf6d7716d2947f77fb9353910504198173fd4aac50c",
+      "fingerprint": "9e2290b90ad7f2e8cfe9abf78a76d6842f181ef5ace6b020fedcde59a2c2da5b",
       "serialGroup": null,
       "caseId": "redesign-auth-session-routing",
       "variant": "two-pane-reload",
       "binding": "main"
     },
     {
-      "file": "e2e/auth/session-routing.spec.ts",
+      "file": "e2e/auth/session-routing.desktop.spec.ts",
       "titlePath": [
         "セッション一覧と詳細のルーティング",
         "主催者が募集の詳細URLを直接開くとセッション詳細に移る"
@@ -4104,16 +4104,16 @@
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-routing.spec.ts\",[\"セッション一覧と詳細のルーティング\",\"主催者が募集の詳細URLを直接開くとセッション詳細に移る\"],0]",
+      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-routing.desktop.spec.ts\",[\"セッション一覧と詳細のルーティング\",\"主催者が募集の詳細URLを直接開くとセッション詳細に移る\"],0]",
       "profile": "app",
-      "fingerprint": "1b8d761a946f367cd5867ed08039d4fc23add3c1a17b5d73e7c8b59eea23ac4c",
+      "fingerprint": "dfc27967d6268f00f0135fe230679f0018a2a9838e51e001f7151d3eef6a0bbb",
       "serialGroup": null,
       "caseId": "redesign-auth-session-routing",
       "variant": "owner-recruitment-redirect",
       "binding": "main"
     },
     {
-      "file": "e2e/auth/session-routing.spec.ts",
+      "file": "e2e/auth/session-routing.desktop.spec.ts",
       "titlePath": [
         "セッション一覧と詳細のルーティング",
         "左の一覧から別の詳細へ移っても一覧取得APIを呼び直さない"
@@ -4122,16 +4122,16 @@
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-routing.spec.ts\",[\"セッション一覧と詳細のルーティング\",\"左の一覧から別の詳細へ移っても一覧取得APIを呼び直さない\"],0]",
+      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-routing.desktop.spec.ts\",[\"セッション一覧と詳細のルーティング\",\"左の一覧から別の詳細へ移っても一覧取得APIを呼び直さない\"],0]",
       "profile": "app",
-      "fingerprint": "0d653fa6bf2a6c270e087db0c0d92e299438a024b5a85f7438986e1fd6ad3eef",
+      "fingerprint": "a886a5b149558d2fe532caf3c979107295f4a9ecb5cda48afdc8590149d314b8",
       "serialGroup": null,
       "caseId": "redesign-auth-session-routing",
       "variant": "switch-detail-cache",
       "binding": "main"
     },
     {
-      "file": "e2e/auth/session-routing.spec.ts",
+      "file": "e2e/auth/session-routing.desktop.spec.ts",
       "titlePath": [
         "セッション一覧と詳細のルーティング",
         "終わっていないセッションを履歴の詳細URLで開くと通常の詳細に移る"
@@ -4140,16 +4140,16 @@
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-routing.spec.ts\",[\"セッション一覧と詳細のルーティング\",\"終わっていないセッションを履歴の詳細URLで開くと通常の詳細に移る\"],0]",
+      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-routing.desktop.spec.ts\",[\"セッション一覧と詳細のルーティング\",\"終わっていないセッションを履歴の詳細URLで開くと通常の詳細に移る\"],0]",
       "profile": "app",
-      "fingerprint": "30baad54e317f1433c3f4b5891f61ab42feb833b66de9cdf67ced7a7f741ea23",
+      "fingerprint": "c330f1c7345e369916e7359d00de462c438ed5eacf12b4b38c86863a317bccd3",
       "serialGroup": null,
       "caseId": "redesign-auth-session-routing",
       "variant": "history-redirect",
       "binding": "main"
     },
     {
-      "file": "e2e/auth/session-routing.spec.ts",
+      "file": "e2e/auth/session-routing.desktop.spec.ts",
       "titlePath": [
         "セッション一覧と詳細のルーティング",
         "詳細から一覧へ戻ると一覧の viewport の位置とカードのフォーカスを復元する"
@@ -4158,9 +4158,9 @@
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-routing.spec.ts\",[\"セッション一覧と詳細のルーティング\",\"詳細から一覧へ戻ると一覧の viewport の位置とカードのフォーカスを復元する\"],0]",
+      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/session-routing.desktop.spec.ts\",[\"セッション一覧と詳細のルーティング\",\"詳細から一覧へ戻ると一覧の viewport の位置とカードのフォーカスを復元する\"],0]",
       "profile": "app",
-      "fingerprint": "8600ecf9dddf7a2e3b70b22c2996d875fa813fc01dc2b97ffe4fb8932ff572e2",
+      "fingerprint": "94270616eb5e30e817a2d5244709b597a9136a8afa670e7e1f931e6773718bf5",
       "serialGroup": null,
       "caseId": "redesign-auth-session-routing",
       "variant": "return-focus",
@@ -7057,96 +7057,6 @@
       "serialGroup": "serial:1f7b4f6ac4eb0320397bd587021a0e4b76e30439b879e903e74f7bb77dde70a1",
       "caseId": "legacy-session-preparation-confirm-page",
       "variant": "calendar",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/session-routing.spec.ts",
-      "titlePath": [
-        "セッション一覧と詳細のルーティング",
-        "一覧から開くと2ペインで詳細を表示し、リロード後も保つ"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-routing.spec.ts\",[\"セッション一覧と詳細のルーティング\",\"一覧から開くと2ペインで詳細を表示し、リロード後も保つ\"],0]",
-      "profile": "app",
-      "fingerprint": "1bc87400f439de90cfe93cf6d7716d2947f77fb9353910504198173fd4aac50c",
-      "serialGroup": null,
-      "caseId": "redesign-auth-session-routing",
-      "variant": "two-pane-reload",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/session-routing.spec.ts",
-      "titlePath": [
-        "セッション一覧と詳細のルーティング",
-        "主催者が募集の詳細URLを直接開くとセッション詳細に移る"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-routing.spec.ts\",[\"セッション一覧と詳細のルーティング\",\"主催者が募集の詳細URLを直接開くとセッション詳細に移る\"],0]",
-      "profile": "app",
-      "fingerprint": "1b8d761a946f367cd5867ed08039d4fc23add3c1a17b5d73e7c8b59eea23ac4c",
-      "serialGroup": null,
-      "caseId": "redesign-auth-session-routing",
-      "variant": "owner-recruitment-redirect",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/session-routing.spec.ts",
-      "titlePath": [
-        "セッション一覧と詳細のルーティング",
-        "左の一覧から別の詳細へ移っても一覧取得APIを呼び直さない"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-routing.spec.ts\",[\"セッション一覧と詳細のルーティング\",\"左の一覧から別の詳細へ移っても一覧取得APIを呼び直さない\"],0]",
-      "profile": "app",
-      "fingerprint": "0d653fa6bf2a6c270e087db0c0d92e299438a024b5a85f7438986e1fd6ad3eef",
-      "serialGroup": null,
-      "caseId": "redesign-auth-session-routing",
-      "variant": "switch-detail-cache",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/session-routing.spec.ts",
-      "titlePath": [
-        "セッション一覧と詳細のルーティング",
-        "終わっていないセッションを履歴の詳細URLで開くと通常の詳細に移る"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-routing.spec.ts\",[\"セッション一覧と詳細のルーティング\",\"終わっていないセッションを履歴の詳細URLで開くと通常の詳細に移る\"],0]",
-      "profile": "app",
-      "fingerprint": "30baad54e317f1433c3f4b5891f61ab42feb833b66de9cdf67ced7a7f741ea23",
-      "serialGroup": null,
-      "caseId": "redesign-auth-session-routing",
-      "variant": "history-redirect",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/auth/session-routing.spec.ts",
-      "titlePath": [
-        "セッション一覧と詳細のルーティング",
-        "詳細から一覧へ戻ると一覧の viewport の位置とカードのフォーカスを復元する"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-routing.spec.ts\",[\"セッション一覧と詳細のルーティング\",\"詳細から一覧へ戻ると一覧の viewport の位置とカードのフォーカスを復元する\"],0]",
-      "profile": "app",
-      "fingerprint": "8600ecf9dddf7a2e3b70b22c2996d875fa813fc01dc2b97ffe4fb8932ff572e2",
-      "serialGroup": null,
-      "caseId": "redesign-auth-session-routing",
-      "variant": "return-focus",
       "binding": "main"
     },
     {

@@ -573,7 +573,7 @@
           "docs/plans/session-availability-confirmation-redesign.md:789",
           "docs/plans/session-availability-confirmation-redesign.md:1245",
           "docs/plans/e2e-ledger-quality-gates.md#step-9-1-ui操作と永続化",
-          "e2e/auth/session-routing.spec.ts"
+          "e2e/auth/session-routing.desktop.spec.ts"
         ],
         "executions": [
           {
@@ -654,31 +654,7 @@
           },
           {
             "profile": "app",
-            "project": "mobile-chrome-auth",
-            "runtime": "next-production",
-            "variant": "two-pane-reload",
-            "actorBindings": [
-              {
-                "role": "operator",
-                "actor": "creator-only"
-              }
-            ]
-          },
-          {
-            "profile": "app",
             "project": "chromium-auth",
-            "runtime": "next-production",
-            "variant": "owner-recruitment-redirect",
-            "actorBindings": [
-              {
-                "role": "operator",
-                "actor": "creator-only"
-              }
-            ]
-          },
-          {
-            "profile": "app",
-            "project": "mobile-chrome-auth",
             "runtime": "next-production",
             "variant": "owner-recruitment-redirect",
             "actorBindings": [
@@ -702,18 +678,6 @@
           },
           {
             "profile": "app",
-            "project": "mobile-chrome-auth",
-            "runtime": "next-production",
-            "variant": "switch-detail-cache",
-            "actorBindings": [
-              {
-                "role": "operator",
-                "actor": "creator-only"
-              }
-            ]
-          },
-          {
-            "profile": "app",
             "project": "chromium-auth",
             "runtime": "next-production",
             "variant": "history-redirect",
@@ -726,31 +690,7 @@
           },
           {
             "profile": "app",
-            "project": "mobile-chrome-auth",
-            "runtime": "next-production",
-            "variant": "history-redirect",
-            "actorBindings": [
-              {
-                "role": "operator",
-                "actor": "creator-only"
-              }
-            ]
-          },
-          {
-            "profile": "app",
             "project": "chromium-auth",
-            "runtime": "next-production",
-            "variant": "return-focus",
-            "actorBindings": [
-              {
-                "role": "operator",
-                "actor": "creator-only"
-              }
-            ]
-          },
-          {
-            "profile": "app",
-            "project": "mobile-chrome-auth",
             "runtime": "next-production",
             "variant": "return-focus",
             "actorBindings": [

@@ -41,11 +41,7 @@ test.describe('セッション一覧と詳細のルーティング', () => {
   const fixtures = [firstSession, secondSession];
   const listUrl = '/sessions?upcomingSort=created_desc';
 
-  test.beforeAll(async ({ browser }, testInfo) => {
-    test.skip(
-      testInfo.project.name !== 'chromium-auth',
-      'ビューポート幅を明示した認証済みPC検証',
-    );
+  test.beforeAll(async ({ browser }) => {
     const context = await browser.newContext({
       storageState: 'e2e/.auth/user.json',
     });

@@ -37,31 +37,7 @@
           },
           {
             "profile": "app",
-            "project": "mobile-chrome-auth",
-            "runtime": "next-production",
-            "variant": "two-pane-reload",
-            "actorBindings": [
-              {
-                "role": "operator",
-                "actor": "creator-only"
-              }
-            ]
-          },
-          {
-            "profile": "app",
             "project": "chromium-auth",
-            "runtime": "next-production",
-            "variant": "owner-recruitment-redirect",
-            "actorBindings": [
-              {
-                "role": "operator",
-                "actor": "creator-only"
-              }
-            ]
-          },
-          {
-            "profile": "app",
-            "project": "mobile-chrome-auth",
             "runtime": "next-production",
             "variant": "owner-recruitment-redirect",
             "actorBindings": [
@@ -85,18 +61,6 @@
           },
           {
             "profile": "app",
-            "project": "mobile-chrome-auth",
-            "runtime": "next-production",
-            "variant": "switch-detail-cache",
-            "actorBindings": [
-              {
-                "role": "operator",
-                "actor": "creator-only"
-              }
-            ]
-          },
-          {
-            "profile": "app",
             "project": "chromium-auth",
             "runtime": "next-production",
             "variant": "history-redirect",
@@ -109,31 +73,7 @@
           },
           {
             "profile": "app",
-            "project": "mobile-chrome-auth",
-            "runtime": "next-production",
-            "variant": "history-redirect",
-            "actorBindings": [
-              {
-                "role": "operator",
-                "actor": "creator-only"
-              }
-            ]
-          },
-          {
-            "profile": "app",
             "project": "chromium-auth",
-            "runtime": "next-production",
-            "variant": "return-focus",
-            "actorBindings": [
-              {
-                "role": "operator",
-                "actor": "creator-only"
-              }
-            ]
-          },
-          {
-            "profile": "app",
-            "project": "mobile-chrome-auth",
             "runtime": "next-production",
             "variant": "return-focus",
             "actorBindings": [

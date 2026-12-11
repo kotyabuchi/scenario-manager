@@ -1,3 +1,5 @@
+import { expect } from '@playwright/test';
+
 import { legacyContextFromEnvironment } from '../fixtures/legacyContext';
 import { BasePage } from './base-page';
 
@@ -46,8 +48,10 @@ export class FeedbackPage extends BasePage {
     this.resultCount = results.getByText(/^\d+件$/);
   }
 
+  /** 一覧は読み込み後に描画されるので、件数の表示（0件を含む）が出るまで待つ */
   async goto() {
     await this.navigate('/feedback');
+    await expect(this.resultCount).toBeVisible();
   }
 
   async openQuickActions() {

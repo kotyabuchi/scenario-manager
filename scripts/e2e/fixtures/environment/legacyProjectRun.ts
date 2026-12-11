@@ -9,7 +9,10 @@ import {
 import { withLegacyContext } from '../../../../e2e/fixtures/legacyContext';
 import { legacyContextSchema } from '../../../../e2e/fixtures/legacySchema';
 import { prepareLegacySeed } from '../../../../e2e/fixtures/legacySeed';
-import { cleanupLegacySessions } from '../../../../e2e/fixtures/legacySessionCleanup';
+import {
+  cleanupLegacyPreferences,
+  cleanupLegacySessions,
+} from '../../../../e2e/fixtures/legacySessionCleanup';
 import { runLocalCommand } from '../../environmentCommands';
 import {
   readEnvironmentCredentials,
@@ -208,6 +211,10 @@ export const setupLegacyProjectRun = async () => {
     expect(events).toContain('app-close');
     expect(events).not.toContain('context-close');
     if (control.uiFailure) throw new Error('private-ui-cleanup');
+  });
+  // 設定行の後始末も、app 終了後・context 破棄前に、UI 行の後始末に続けて行う
+  vi.mocked(cleanupLegacyPreferences).mockImplementation(async () => {
+    expect(events.at(-1)).toBe('ui-cleanup');
   });
   vi.mocked(cleanupFixture).mockImplementation(async () => {
     events.push('fixture-cleanup');

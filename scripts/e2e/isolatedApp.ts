@@ -223,6 +223,7 @@ export const withIsolatedApp = async (
   let hasCapturedInputs = false;
   let nextEnvChanged: boolean | null = null;
   const failures: string[] = [];
+  const causes: unknown[] = [];
   const controller = new AbortController();
   const serverController = new AbortController();
   const abort = () => {
@@ -354,8 +355,9 @@ export const withIsolatedApp = async (
     });
     await operationResult;
     controller.signal.throwIfAborted();
-  } catch {
+  } catch (error) {
     failures.push(phase);
+    causes.push(error);
   } finally {
     clearTimeout(deadline);
     isStopping = true;
@@ -378,8 +380,14 @@ export const withIsolatedApp = async (
     }
   }
   if (failures.length > 0)
+    // 段階名だけでは追えないため、捕まえた例外を原因として付ける（公開の記録には載せない）
     throw new Error(
       `専用appの処理に失敗しました: ${[...new Set(failures)].join(', ')}`,
+      causes.length === 0
+        ? undefined
+        : {
+            cause: causes.length === 1 ? causes[0] : new AggregateError(causes),
+          },
     );
 };
 

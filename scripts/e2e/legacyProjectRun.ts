@@ -3,9 +3,15 @@ import { z } from 'zod';
 
 import { cleanupFixture } from '../../e2e/fixtures/fixtureCleanup';
 import { createFixtureJournal } from '../../e2e/fixtures/fixtureManifest';
-import { withLegacyContext } from '../../e2e/fixtures/legacyContext';
+import {
+  assertNoLeftoverLegacyState,
+  withLegacyContext,
+} from '../../e2e/fixtures/legacyContext';
 import { prepareLegacySeed } from '../../e2e/fixtures/legacySeed';
-import { cleanupLegacySessions } from '../../e2e/fixtures/legacySessionCleanup';
+import {
+  cleanupLegacyPreferences,
+  cleanupLegacySessions,
+} from '../../e2e/fixtures/legacySessionCleanup';
 import {
   localCommandEnvironment,
   runLocalCommand,
@@ -15,6 +21,7 @@ import {
   writeEnvironmentCredentials,
 } from './environmentCredentials';
 import { probeEnvironment } from './environmentProbe';
+import { writeFailureLog } from './failureLog';
 import { APP_PORT, withIsolatedApp } from './isolatedApp';
 import { readArtifact } from './ledgerArtifacts';
 import { parseLegacyProjectResults } from './legacyResults';
@@ -100,6 +107,7 @@ export const runLegacyProject = async (
       // 表示失敗で所有stackの後始末を中断しない。
     }
   };
+  assertNoLeftoverLegacyState(root);
   await verification?.checkpoint('before-environment');
   const environment = await probeEnvironment(
     root,
@@ -244,11 +252,16 @@ export const runLegacyProject = async (
                 operationFailures.push(error);
               } finally {
                 progress('ui-cleanup');
-                try {
-                  await cleanupLegacySessions(connection, context);
-                } catch (error) {
-                  state.failurePhases.push(state.phase);
-                  operationFailures.push(error);
+                for (const cleanup of [
+                  cleanupLegacySessions,
+                  cleanupLegacyPreferences,
+                ]) {
+                  try {
+                    await cleanup(connection, context);
+                  } catch (error) {
+                    state.failurePhases.push(state.phase);
+                    operationFailures.push(error);
+                  }
                 }
               }
               if (operationFailures.length > 0) {
@@ -291,11 +304,19 @@ export const runLegacyProject = async (
           failures.push(error);
         }
       }
-      if (failures.length > 0)
-        throw new AggregateError(
+      if (failures.length > 0) {
+        const failure = new AggregateError(
           failures,
           'legacy projectの実行または後始末に失敗しました。',
         );
+        // 環境の管理側は例外を失敗として丸めるため、ここで原因を残してから投げる
+        writeFailureLog(
+          root,
+          relative(root, join(manifest.workdir, 'legacy-failure.log')),
+          failure,
+        );
+        throw failure;
+      }
     },
     [APP_PORT],
   );

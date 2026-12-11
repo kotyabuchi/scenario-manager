@@ -12,8 +12,26 @@ describe('失敗の原因の記録', () => {
       new Error('外側', { cause: new TypeError('内側') }),
     );
     expect(text).toContain('Error: 外側');
-    expect(text).toContain('--- cause 1 ---');
+    expect(text).toContain('--- cause ---');
     expect(text).toContain('TypeError: 内側');
+  });
+
+  it('まとめて投げられた失敗は、中の失敗を1つずつ残す', () => {
+    const text = formatFailure(
+      new AggregateError(
+        [
+          new Error('起動に失敗', { cause: new Error('ポートが使用中') }),
+          'cleanup',
+        ],
+        'まとめた失敗',
+      ),
+    );
+    expect(text).toContain('AggregateError: まとめた失敗');
+    expect(text).toContain('--- error 1 ---');
+    expect(text).toContain('Error: 起動に失敗');
+    expect(text).toContain('--- error 1 / cause ---');
+    expect(text).toContain('Error: ポートが使用中');
+    expect(text).toContain('--- error 2 ---\ncleanup');
   });
 
   it('Error でない値も文字列で残す', () => {

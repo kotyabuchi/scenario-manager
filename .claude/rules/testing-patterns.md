@@ -20,6 +20,7 @@ PR前の標準入口は `pnpm quality:changed --base <比較元ref>`。readonly 
 | `pnpm e2e:verify:all` | runtime単独の全件検証。lint/型/静的M1の代替ではない |
 | `pnpm test:unit` / `pnpm test:e2e-tools` | DB不要のunit / 抽出・台帳・runner基盤の回帰 |
 | `pnpm test:integration:local` | 専用のローカル Supabase を起動し、統合テストだけを全件流す（数分）。失敗の原因は `test-results/quality/integration-failure.log`、実行ログと fixture の記録は終了時に表示する場所にある。手元の確認用で、品質ゲートの成功証拠にしない。品質ゲートの実行中は使うポートが重なるので流さない |
+| `pnpm test:e2e:legacy:local [--project <名前>]` | 専用の環境で旧 E2E を流す。`--project` で4構成（`chromium` / `mobile-chrome` / `chromium-auth` / `mobile-chrome-auth`）の1つだけを流せる。結果と原因のログ（`test-results/environments/run-<ID>/legacy-failure.log` など）の場所を終了時に表示する。`e2e/.auth/user.json`（旧設定の `test:e2e` が作るログイン状態）が残っていると起動前に止まるので、旧設定の E2E が動いていないことを確かめてから消す。手元の確認用で品質ゲートの成功証拠にしない。品質ゲートの実行中は流さない |
 | `pnpm e2e:ledger:staged` | index上の台帳schema・ID・参照だけを検査 |
 
 台帳（契約・case・spec の tag・旧 test の扱い）の書き換え方とエラーコードごとの直し方は `docs/testing/e2e-ledger-howto.md` を参照する。

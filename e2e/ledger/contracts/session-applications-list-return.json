@@ -120,7 +120,7 @@
         "expectation": "個人一覧から開いた自分のセッションで申請管理を往復した後、詳細から一覧へ戻ると、URLに登録日降順（upcomingSort=created_desc）が復元され、同じセッションカードが表示されてフォーカスを受ける。 作成者がセッション一覧から詳細を開くと2ペインで表示し、再読込後も保つ。左の一覧で別の詳細へ移っても一覧取得APIを呼び直さず、詳細から一覧へ戻るとスクロール位置とカードのフォーカスを戻す。主催者が募集の詳細URLを開くとセッション詳細へ、終わっていないセッションを履歴の詳細URLで開くと通常の詳細へ移る。",
         "basis": [
           "e2e/auth/session-subpages.spec.ts",
-          "e2e/auth/session-routing.spec.ts"
+          "e2e/auth/session-routing.desktop.spec.ts"
         ],
         "executions": [
           {
@@ -161,31 +161,7 @@
           },
           {
             "profile": "app",
-            "project": "mobile-chrome-auth",
-            "runtime": "next-production",
-            "variant": "two-pane-reload",
-            "actorBindings": [
-              {
-                "role": "operator",
-                "actor": "creator-only"
-              }
-            ]
-          },
-          {
-            "profile": "app",
             "project": "chromium-auth",
-            "runtime": "next-production",
-            "variant": "owner-recruitment-redirect",
-            "actorBindings": [
-              {
-                "role": "operator",
-                "actor": "creator-only"
-              }
-            ]
-          },
-          {
-            "profile": "app",
-            "project": "mobile-chrome-auth",
             "runtime": "next-production",
             "variant": "owner-recruitment-redirect",
             "actorBindings": [
@@ -209,18 +185,6 @@
           },
           {
             "profile": "app",
-            "project": "mobile-chrome-auth",
-            "runtime": "next-production",
-            "variant": "switch-detail-cache",
-            "actorBindings": [
-              {
-                "role": "operator",
-                "actor": "creator-only"
-              }
-            ]
-          },
-          {
-            "profile": "app",
             "project": "chromium-auth",
             "runtime": "next-production",
             "variant": "history-redirect",
@@ -233,31 +197,7 @@
           },
           {
             "profile": "app",
-            "project": "mobile-chrome-auth",
-            "runtime": "next-production",
-            "variant": "history-redirect",
-            "actorBindings": [
-              {
-                "role": "operator",
-                "actor": "creator-only"
-              }
-            ]
-          },
-          {
-            "profile": "app",
             "project": "chromium-auth",
-            "runtime": "next-production",
-            "variant": "return-focus",
-            "actorBindings": [
-              {
-                "role": "operator",
-                "actor": "creator-only"
-              }
-            ]
-          },
-          {
-            "profile": "app",
-            "project": "mobile-chrome-auth",
             "runtime": "next-production",
             "variant": "return-focus",
             "actorBindings": [
