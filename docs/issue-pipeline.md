@@ -18,6 +18,8 @@ GitHub の issue に付けたラベルを合図に、Claude（GitHub Actions 上
 
 状態ラベル（上の8つ）は1つの issue に1つだけ付く。付け替えはワークフローが行う。
 
+このほかに `前提待ち` がある。前提の issue / PR が片付いていない間、`起票` / `承認済み` と一緒に付き、Claude はその issue を後回しにする（下の「前提」参照）。
+
 ```
 起票 ─▶ 調査中 ─▶ 調査済み ─(人が承認)─▶ 承認済み ─▶ 作業中 ─▶ レビュー中 ─(マージ)─▶ 完了
           │                                     │                  │
@@ -35,18 +37,45 @@ GitHub の issue に付けたラベルを合図に、Claude（GitHub Actions 上
 `要確認` になったら、Claude のコメントに回答を書いてから、調査からやり直すなら `起票`、実装からなら `承認済み` を付け直す。
 調査を飛ばしていきなり `承認済み` を付けてもよい（その場合は実装の中で調べる）。
 
+### 前提（先に片付いている必要がある issue / PR）
+
+次のどちらか（両方でもよい）で指定する。
+
+- **本文の「前提」欄**: issue フォーム「タスク」の「前提」欄に、番号を1行に1つ書く（例: `#36`）。フォームを使わない場合も、本文に `### 前提` という見出しを作り、その下に書けば同じく読む。PR も指定できる
+- **GitHub の Blocked by**: issue 右側の Relationships から設定する依存関係
+
+解決とみなす条件は、PR なら「マージ済み」、issue なら「完了としてクローズ済み」。「対応しない」でクローズされた issue や、マージされずに閉じた PR は解決とみなさない（前提から外すか、別の前提に書き換える）。
+
+本体は issue を選ぶたびに、`起票` / `承認済み` が付いたすべての issue の前提を確認する。未解決があれば `前提待ち` を付けて、何を待っているかを1回だけコメントし、その issue を飛ばして次へ進む。片付けば `前提待ち` を自動で外し、順番に入れる。タイトルに「（PR #36 マージ後）」と書いただけでは判定しないので、前提欄か Blocked by に書くこと。
+
 ## 仕組み
 
 | ファイル | 役割 |
 |---------|------|
 | `.github/workflows/issue-pipeline.yml` | 本体。待ち行列から1件選び、調査または実装をする |
-| `.github/workflows/issue-pipeline-kick.yml` | `起票` / `承認済み` が付いたら本体を起動する |
+| `.github/workflows/issue-pipeline-kick.yml` | `起票` / `承認済み` が付いたとき、issue のクローズ、PR のマージで本体を起動する |
 | `.github/workflows/issue-pipeline-pr.yml` | パイプラインの PR が閉じたら issue のラベルを更新する |
 | `.github/workflows/claude.yml` | コメントの `@claude` に応える（PR のレビュー指摘の修正など） |
-| `.github/scripts/issue-pipeline/` | 本体から呼ぶスクリプト（ラベル定義・選択・結果の反映） |
+| `.github/scripts/issue-pipeline/` | 本体から呼ぶスクリプト（ラベル定義・選択・前提の判定・結果の反映） |
+| `.github/ISSUE_TEMPLATE/task.yml` | issue フォーム「タスク」（前提欄つき） |
 | `scripts/issue-pipeline/setup-labels.sh` | ラベルを作る |
 
 - **1件ずつ**: 本体は `concurrency: issue-pipeline` で同時に1つしか動かない。1件終えるたびに自分をもう一度起動し、待ち行列が空になるまで続ける。取りこぼし対策として3時間おきにも起動する。
+
+#### きっかけと連鎖
+
+| きっかけ | 動くワークフロー | すること | 操作に使うトークン |
+|---------|-----------------|---------|------------------|
+| 人が `起票` / `承認済み` を付ける | kick | 本体を起動する | GITHUB_TOKEN |
+| issue がクローズされる / PR がマージされる | kick | 本体を起動する（前提待ちが動けるようになったかもしれないため） | GITHUB_TOKEN |
+| 本体: 選ぶ | 本体 | 前提を確かめ、`前提待ち` を付け外しし、1件選ぶ | GITHUB_TOKEN |
+| 本体: 開始・終了 | 本体 | 状態ラベルの付け替え、結果のコメント | GITHUB_TOKEN |
+| 本体: 実装 | 本体 | push と PR の作成 | Claude GitHub App のトークン |
+| 本体: 1件終えた | 本体 | 自分をもう一度起動する | GITHUB_TOKEN |
+| パイプラインの PR が閉じる | PR 連動 | `完了` / `要確認` にする | GITHUB_TOKEN |
+| 3時間ごと | 本体 | 選び直す（取りこぼし対策） | GITHUB_TOKEN |
+
+GitHub の仕様で、GITHUB_TOKEN で行ったラベル変更やクローズでは他のワークフローが起動しない（無限ループ防止）。そのため本体が付けたラベルで kick が動くことはなく、続きは「本体が自分を起動し直す」ことで進める（`workflow_dispatch` だけは GITHUB_TOKEN でも起動できる）。PR を GITHUB_TOKEN で作ると CI も動かないので、PR だけは Claude GitHub App のトークンで作る。フォークからの PR のマージでは kick が起動できないが、3時間ごとの定期実行で拾う。
 - **順番**: `承認済み`（実装）を `起票`（調査）より先に、同じ段階なら `priority:high` → `mid` → `low` → なし、同じ優先度なら古い順。
 - **権限**: `起票` / `承認済み` を付けたのが書き込み権限のある人（admin / maintain / write）の場合だけ処理する。Claude に渡す issue のコメントも、書き込み権限のある人とパイプライン自身のものだけに絞る（公開リポジトリなので、他人のコメントによるプロンプトインジェクションを防ぐため）。
 - **ラベルとコメントはワークフローが付ける**: Claude には gh での issue 編集を禁止し、結果を JSON（`--json-schema`）で返させる。実装段階では PR が本当にできたかを GitHub に問い合わせてから `レビュー中` にする。
@@ -60,7 +89,7 @@ GitHub の issue に付けたラベルを合図に、Claude（GitHub Actions 上
 3. **API キーを作る**: Console の API keys で新しいキーを作る（名前は例えば `scenario-manager-actions`）。
 4. **GitHub に登録する**: リポジトリの Settings → Secrets and variables → Actions → New repository secret で、名前 `ANTHROPIC_API_KEY`、値に 3 のキーを入れる。
 5. **Claude GitHub App**: https://github.com/apps/claude がこのリポジトリに入っていることを確かめる（入っていなければインストールする）。
-6. **ラベル**: このリポジトリには作成済み。作り直すときや別のリポジトリで使うときは `bash scripts/issue-pipeline/setup-labels.sh` を実行する。
+6. **ラベル**: このリポジトリには作成済み（`前提待ち` を含む9つ）。作り直すときや別のリポジトリで使うときは `bash scripts/issue-pipeline/setup-labels.sh` を実行する。
 
 任意: リポジトリの Variables に `CLAUDE_ISSUE_MODEL` を作るとモデルを変えられる（既定は `claude-opus-5-5`）。安く済ませたいなら `claude-sonnet-5-5`。
 

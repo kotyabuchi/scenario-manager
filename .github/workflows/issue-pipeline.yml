@@ -32,7 +32,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      issues: read
+      issues: write # 「前提待ち」の付け外しとコメント
     outputs:
       issue_number: ${{ steps.pick.outputs.issue_number }}
       stage: ${{ steps.pick.outputs.stage }}

@@ -18,5 +18,6 @@ create "作業中"     "fbca04" "Claude が実装している"
 create "レビュー中" "5319e7" "Claude が PR を作った。レビューとマージ待ち"
 create "完了"       "0e8a16" "PR がマージされた"
 create "要確認"     "d93f0b" "Claude が止まった。コメントを読んで回答・指示が必要"
+create "前提待ち"   "bfd4f2" "前提の issue / PR が片付くまで待っている（自動で付け外しする）"
 
 echo "ラベルを用意しました: $REPO"

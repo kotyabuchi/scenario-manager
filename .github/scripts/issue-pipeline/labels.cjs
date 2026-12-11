@@ -14,10 +14,21 @@ const LABELS = {
 // パイプラインの状態ラベル（1つの issue に同時に付くのは1つだけ）
 const STATE_LABELS = Object.values(LABELS);
 
+// 前提の issue / PR が片付くまで待っている印（状態ラベルとは別に、起票・承認済みと一緒に付く）
+const WAITING_LABEL = '前提待ち';
+
 // 優先度ラベル（上ほど先に処理する）
 const PRIORITY_ORDER = ['priority:high', 'priority:mid', 'priority:low'];
 
 // Claude の調査レポートなど、ワークフローが投稿するコメントの目印
 const REPORT_MARKER = '<!-- issue-pipeline:report -->';
+const WAITING_MARKER = '<!-- issue-pipeline:waiting -->';
 
-module.exports = { LABELS, STATE_LABELS, PRIORITY_ORDER, REPORT_MARKER };
+module.exports = {
+  LABELS,
+  STATE_LABELS,
+  WAITING_LABEL,
+  PRIORITY_ORDER,
+  REPORT_MARKER,
+  WAITING_MARKER,
+};
