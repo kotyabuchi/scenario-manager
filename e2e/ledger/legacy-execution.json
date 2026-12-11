@@ -22,7 +22,7 @@
       "disposition": "replacement",
       "reason": "刷新で「参加予定」のタブは無くなり、未ログインで個人のセッション一覧を開くとその場でログイン案内を出すようになった。案内を開いて閉じられることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/guest-prompt.spec.ts",
           "titlePath": [
@@ -127,7 +127,7 @@
       "disposition": "replacement",
       "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/redirect.spec.ts",
           "titlePath": [
@@ -157,7 +157,7 @@
       "disposition": "replacement",
       "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/redirect.spec.ts",
           "titlePath": [
@@ -187,7 +187,7 @@
       "disposition": "replacement",
       "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/redirect.spec.ts",
           "titlePath": [
@@ -227,7 +227,7 @@
       "disposition": "replacement",
       "reason": "従来の基本情報と数字で表示する人数をPC・モバイルの公開ゲストで確認する。隔離データでは対象シナリオの1〜4人を照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
           "titlePath": ["シナリオ詳細", "シナリオの基本情報が表示される"],
@@ -253,7 +253,7 @@
       "disposition": "replacement",
       "reason": "公開詳細のプレイ動画見出しが表示される旧来の検査をPC・モバイルで維持する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
           "titlePath": ["シナリオ詳細", "プレイ動画セクションが表示される"],
@@ -279,7 +279,7 @@
       "disposition": "replacement",
       "reason": "従来の想定時間の数字表示を両プロジェクトで維持する。隔離データでは対象シナリオの2〜4時間を照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
           "titlePath": ["シナリオ詳細", "プレイ時間が表示される"],
@@ -305,7 +305,7 @@
       "disposition": "replacement",
       "reason": "旧見出し『コメント』と刷新版の『レビュー』は同じレビュー欄を表示する。セクション見出しの可視性を公開ゲストのPC・モバイルで確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
           "titlePath": ["シナリオ詳細", "レビューセクションが表示される"],
@@ -331,7 +331,7 @@
       "disposition": "replacement",
       "reason": "公開ゲストが一覧の実カードをクリックし、従来と同じシナリオの詳細URLと見出しをPC・モバイルで照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
           "titlePath": [
@@ -360,7 +360,7 @@
       "disposition": "replacement",
       "reason": "刷新で目次は、広いPCでは右列に、1360pxの2ペインとスマホでは目次ボタンから開くダイアログに出すようになった。目次ボタンから目次を開いて閉じられることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
           "titlePath": ["シナリオ詳細", "目次は単独ページだけに表示する"],
@@ -397,7 +397,7 @@
       "disposition": "replacement",
       "reason": "刷新で詳細ペインの「閉じる」「シナリオ一覧に戻る」を外した（ScenarioDetailPanel.test.tsx の「閉じる・戻る操作を表示しない」）。PCは2ペイン左の一覧の「一覧に戻る」、スマホは下のナビの「シナリオ」で一覧の単独表示へ戻ることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
           "titlePath": ["シナリオ詳細", "閉じる・戻るで一覧に戻る"],
@@ -424,7 +424,7 @@
       "disposition": "replacement",
       "reason": "公開詳細の関連セッション見出しが表示される旧来の検査をPC・モバイルで維持する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
           "titlePath": ["シナリオ詳細", "関連セッションセクションが表示される"],
@@ -480,7 +480,7 @@
       "disposition": "replacement",
       "reason": "確定した検索語を現行の絞り込みから通常操作でクリアし、URLと検索欄から消えることを公開ゲストで確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/filter.spec.ts",
           "titlePath": [
@@ -539,7 +539,7 @@
       "disposition": "replacement",
       "reason": "刷新版の検索欄は独立した検索ボタンを廃止した。従来の操作入口を公開ゲストのPC・モバイル双方で確認し、入力だけで検索条件が確定せず、Enterで正確な検索語がURLへ確定することを検査する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/filter.spec.ts",
           "titlePath": ["シナリオの検索条件", "検索入力と確定ボタンを表示する"],
@@ -596,7 +596,7 @@
       "disposition": "replacement",
       "reason": "刷新版では詳細フィルターがPCの常設パネルとモバイルの絞り込みシートに分かれる。公開ゲストの両実行条件を維持し、両端末のシステム・タグ・人数欄と、モバイルでの見えるボタンによる開閉を検査する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/filter.spec.ts",
           "titlePath": ["シナリオの検索条件", "詳細フィルターを開閉できる"],
@@ -623,7 +623,7 @@
       "disposition": "replacement",
       "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。配布URLのクエリは初回と再表示の両方で保持する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/import-redirect.spec.ts",
           "titlePath": [
@@ -683,7 +683,7 @@
       "disposition": "replacement",
       "reason": "刷新版の一覧コンテナ幅1072pxでの表示切替と、サイドメニューが重なって展開してもペインの幅と表示が保たれることを検査する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/routing.spec.ts",
           "titlePath": [
@@ -713,7 +713,7 @@
       "disposition": "replacement",
       "reason": "1360pxの公開ゲストの履歴、ソート、両ペインの検査を維持し、PC専用実行ファイルへ移す。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/routing.spec.ts",
           "titlePath": [
@@ -743,7 +743,7 @@
       "disposition": "replacement",
       "reason": "単独一覧の余白とスクロール面が刷新され、絞り込みと一覧が別々にスクロールする。カードの先頭・途中・末尾と全表示時のぼかしを照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/routing.spec.ts",
           "titlePath": [
@@ -773,7 +773,7 @@
       "disposition": "replacement",
       "reason": "動きを抑える設定、1360px、公開ゲストの操作とアニメーションなしの検査を維持する。PC専用実行ファイルへ移す。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/routing.spec.ts",
           "titlePath": [
@@ -803,7 +803,7 @@
       "disposition": "replacement",
       "reason": "左のコンパクト一覧を280〜330px、右に詳細とする現行の2ペインを検査する。通常クリック後の見出しフォーカス、独立スクロール、一覧への戻りを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/routing.spec.ts",
           "titlePath": [
@@ -833,7 +833,7 @@
       "disposition": "replacement",
       "reason": "検索条件は詳細URLに直接継承する。リンク経由と直接表示・再読み込みの両方で、実リンクのhrefと戻り先の一覧URL・ソートを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/routing.spec.ts",
           "titlePath": [
@@ -863,7 +863,7 @@
       "disposition": "replacement",
       "reason": "900pxで詳細だけが表示され、目次が開閉できる。刷新版の狭幅には詳細専用の戻るボタンがなく、通常のブラウザー履歴で検索一覧へ戻りURLと表示を確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/routing.spec.ts",
           "titlePath": [
@@ -893,7 +893,7 @@
       "disposition": "replacement",
       "reason": "広い画面の直リンクと再読み込みでは刷新版の一覧と詳細を共に表示する。選択行と目次の導線が表示され、クリック時の強制フォーカスが発生しないことを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/routing.spec.ts",
           "titlePath": [
@@ -923,7 +923,7 @@
       "disposition": "replacement",
       "reason": "詳細表示中はコンパクト一覧が選択行を保つ。閉じた後は旧条件と同じく正確な検索URL、追加読込した40件、スクロール位置、発火リンクへのフォーカス復帰を検査する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/routing.spec.ts",
           "titlePath": [
@@ -953,7 +953,7 @@
       "disposition": "replacement",
       "reason": "公開ゲストのPC・モバイルでURLの並び替えを指定して一覧を開き、従来の選択状態の復元を確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
           "titlePath": ["URLパラメータの復元", "ソートパラメータが復元される"],
@@ -979,7 +979,7 @@
       "disposition": "replacement",
       "reason": "刷新後の検索欄は、URLから戻したキーワードの後ろに区切りの空白を付けるため、期待値を合わせた。URLのキーワードが検索欄に戻ることを確かめる内容は変えない。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
           "titlePath": ["URLパラメータの復元", "検索キーワードが復元される"],
@@ -1005,7 +1005,7 @@
       "disposition": "replacement",
       "reason": "公開ゲストの追加読込を隔離seedで再現し、最初の20件に実検索APIから1件が追加されること、すべて表示した後にボタンが消えることをPC・モバイルで必須とする。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
           "titlePath": [
@@ -1034,7 +1034,7 @@
       "disposition": "replacement",
       "reason": "刷新版の詳細リンクでも旧検査の先頭カードの可視性を維持し、そのリンク内のシナリオ名で識別できる独立したお気に入りボタンの可視性も検査する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
           "titlePath": ["シナリオ検索", "シナリオカードが表示される"],
@@ -1061,7 +1061,7 @@
       "disposition": "replacement",
       "reason": "両プロジェクトの公開ゲストが一覧のカードをクリックし、従来どおりシナリオの詳細ページへ遷移する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
           "titlePath": [
@@ -1090,7 +1090,7 @@
       "disposition": "replacement",
       "reason": "公開ゲストのPC・モバイルでシナリオ一覧を開き、従来と同じ文書タイトルを照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
           "titlePath": ["シナリオ検索", "シナリオ一覧ページが表示される"],
@@ -1116,7 +1116,7 @@
       "disposition": "replacement",
       "reason": "公開ゲストの名前検索を現在の検索欄で実行し、確定条件・実応答・表示結果を同じ名前とIDで照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
           "titlePath": ["シナリオ検索", "シナリオ名で検索できる"],
@@ -1142,7 +1142,7 @@
       "disposition": "replacement",
       "reason": "両プロジェクトの公開一覧で並び替え操作とURLの状態を確認する従来の条件を維持する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
           "titlePath": ["シナリオ検索", "ソートを変更するとURLに反映される"],
@@ -1168,7 +1168,7 @@
       "disposition": "replacement",
       "reason": "従来と同じ該当しない検索条件からゼロ件の案内を確認する。公開ゲストのPC・モバイルの義務を維持する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
           "titlePath": [
@@ -1197,7 +1197,7 @@
       "disposition": "replacement",
       "reason": "公開ゲストの一覧に検索結果の件数が表示される従来の検査を両プロジェクトで継続する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
           "titlePath": ["シナリオ検索", "検索結果の件数が表示される"],
@@ -1223,7 +1223,7 @@
       "disposition": "replacement",
       "reason": "76a45613 で公開卓一覧を募集へ移した。匿名のPC・モバイルで件数を読み、結果があれば詳細リンク、0件なら空メッセージが表示されることを検証する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/sessions/public.spec.ts",
           "titlePath": [
@@ -1253,7 +1253,7 @@
       "disposition": "replacement",
       "reason": "刷新で公開卓は「募集」の画面に分かれた。募集の画面がタイトルと見出しを持って表示されることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/sessions/public.spec.ts",
           "titlePath": ["セッション公開卓", "セッション一覧ページが表示される"],
@@ -1280,7 +1280,7 @@
       "disposition": "replacement",
       "reason": "刷新で並び替えはセレクトからラジオボタンの組に変わった。並び替えを変えるとURLの publicSort に反映され、既定に戻すと消えることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/sessions/public.spec.ts",
           "titlePath": [
@@ -1310,7 +1310,7 @@
       "disposition": "replacement",
       "reason": "刷新で「公開卓を探す」タブは無くなり、募集の画面が最初から一覧を表示する。タブを置かずに一覧を表示することを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/sessions/public.spec.ts",
           "titlePath": [
@@ -1340,7 +1340,7 @@
       "disposition": "replacement",
       "reason": "刷新で公開卓は「募集」の画面に分かれた。募集の画面で検索結果の件数が表示されることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/sessions/public.spec.ts",
           "titlePath": ["セッション公開卓", "検索結果の件数が表示される"],
@@ -1377,7 +1377,7 @@
       "disposition": "replacement",
       "reason": "刷新でセッション一覧のタブは無くなり、旧公開タブのURLは募集の画面へ移す。検索条件を保ったまま移ることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/sessions/tabs.spec.ts",
           "titlePath": [
@@ -1407,7 +1407,7 @@
       "disposition": "replacement",
       "reason": "刷新で「公開卓を探す」タブは無くなり、公開卓は /recruitments の募集の画面になった。旧公開タブのURLを開くと募集の画面へ移ることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/sessions/tabs.spec.ts",
           "titlePath": [
@@ -1437,7 +1437,7 @@
       "disposition": "replacement",
       "reason": "セッションの個人画面を独立したルートへ移した。旧URLの互換処理と移動先専用のログイン案内を匿名のPC・モバイルで検証する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/sessions/tabs.spec.ts",
           "titlePath": [
@@ -1467,7 +1467,7 @@
       "disposition": "replacement",
       "reason": "セッションの個人画面を独立したルートへ移した。旧URLの互換処理と移動先専用のログイン案内を匿名のPC・モバイルで検証する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/sessions/tabs.spec.ts",
           "titlePath": [
@@ -1497,7 +1497,7 @@
       "disposition": "replacement",
       "reason": "本文は変わっていないが、同じファイルの import が変わり指紋が変わった。シナリオ一覧にアクセシビリティ違反が無いことを case として確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/smoke.spec.ts",
           "titlePath": [
@@ -1526,7 +1526,7 @@
       "disposition": "replacement",
       "reason": "刷新で詳細の読み込み中にスケルトンを出すようになり、読み込み途中を検査すると違反が出る。詳細のURLへ移り、読み込み中の表示が消えてから検査する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/smoke.spec.ts",
           "titlePath": [
@@ -1555,7 +1555,7 @@
       "disposition": "replacement",
       "reason": "本文は変わっていないが、同じファイルの import が変わり指紋が変わった。セッション一覧にアクセシビリティ違反が無いことを case として確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/smoke.spec.ts",
           "titlePath": [
@@ -1584,7 +1584,7 @@
       "disposition": "replacement",
       "reason": "本文は変わっていないが、同じファイルの import が変わり指紋が変わった。ランディングにアクセシビリティ違反が無いことを case として確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/smoke.spec.ts",
           "titlePath": [
@@ -1613,7 +1613,7 @@
       "disposition": "replacement",
       "reason": "刷新でランディングの上部ナビに「サービスについて」が PC とスマホの2か所に出るようになり、名前だけでは1つに決まらない。PC 幅で「サイト内」ナビのリンクから開き、権利表記を表示しフッターが無いことを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/smoke.spec.ts",
           "titlePath": [
@@ -1642,7 +1642,7 @@
       "disposition": "replacement",
       "reason": "本文は変わっていないが、同じファイルの import が変わり指紋が変わった。シナリオ一覧のタイトル表示を case として確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/smoke.spec.ts",
           "titlePath": ["スモークテスト", "シナリオ一覧ページが表示される"],
@@ -1668,7 +1668,7 @@
       "disposition": "replacement",
       "reason": "刷新でランディングのフッターの有無の確認をこのテストから外した（フッターの確認は権利表記のテストへ移した）。ランディングのタイトル表示を case として確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/smoke.spec.ts",
           "titlePath": ["スモークテスト", "ランディングページが表示される"],
@@ -1729,7 +1729,7 @@
       "disposition": "replacement",
       "reason": "認証済みの同じ一覧で、専用実行が所有する投稿のカードに投票ボタンが見えることを確認する。書き込みの連鎖から表示を分離し、固定mainのPC・モバイル双方で実行する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
           "titlePath": [
@@ -1782,7 +1782,7 @@
       "disposition": "replacement",
       "reason": "詳細の見出しを待ってから、旧条件と同じheader・mainのaxe検査を実行する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
           "titlePath": ["フィードバック詳細", "アクセシビリティ違反がない"],
@@ -1808,7 +1808,7 @@
       "disposition": "replacement",
       "reason": "フィードバック詳細で認証済み閲覧者にコメントの入力欄が表示されることを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
           "titlePath": [
@@ -1837,7 +1837,7 @@
       "disposition": "replacement",
       "reason": "詳細の見出しが空でなく、一覧で選択した投稿のタイトルと一致することを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
           "titlePath": ["フィードバック詳細", "タイトルが表示される"],
@@ -1863,7 +1863,7 @@
       "disposition": "replacement",
       "reason": "現行の一覧に戻るリンクを使い、詳細から一覧へ戻るための操作が表示されることを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
           "titlePath": ["フィードバック詳細", "戻るボタンが表示される"],
@@ -1889,7 +1889,7 @@
       "disposition": "replacement",
       "reason": "現行の一覧に戻るリンクをクリックし、フィードバック一覧に遷移することを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
           "titlePath": ["フィードバック詳細", "戻るボタンで一覧に戻れる"],
@@ -1915,7 +1915,7 @@
       "disposition": "replacement",
       "reason": "フィードバック詳細の投票ボタンが閲覧時に表示されることを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
           "titlePath": ["フィードバック詳細", "投票ボタンが表示される"],
@@ -1941,7 +1941,7 @@
       "disposition": "replacement",
       "reason": "閲覧時に投票ボタン内の表示が非負の整数になっていることを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
           "titlePath": [
@@ -1985,7 +1985,7 @@
       "disposition": "replacement",
       "reason": "認証済みの一覧にある投稿のカードを実際に選び、同じ投稿の詳細URLと見出しへ進むことを両端末で確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/feedback.spec.ts",
           "titlePath": [
@@ -2014,7 +2014,7 @@
       "disposition": "replacement",
       "reason": "一覧の件数表示が出るまで待ってからカードを数えるようにした。データがあればカードが表示されることを確かめる内容は変えない。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/feedback.spec.ts",
           "titlePath": [
@@ -2073,7 +2073,7 @@
       "disposition": "replacement",
       "reason": "刷新で一覧の「新規投稿」ボタンは、PCではヘッダーの投稿ボタン、スマホでは一覧の投稿入口に置き換わった。どちらの幅でも投稿の入口が表示されることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/feedback.spec.ts",
           "titlePath": ["フィードバック一覧", "新規投稿ボタンが表示される"],
@@ -2145,7 +2145,7 @@
       "disposition": "replacement",
       "reason": "刷新で「すべて見る」は「予定されているセッション」のセクションに1つだけ置かれ、行き先がタブ付きのURLから /sessions に変わった。行き先が個人のセッション一覧であることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/home.spec.ts",
           "titlePath": [
@@ -2184,7 +2184,7 @@
       "disposition": "replacement",
       "reason": "刷新でホームの「参加予定のセッション」は「予定されているセッション」に名前が変わった。同じセクションが表示されることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/home.spec.ts",
           "titlePath": [
@@ -2214,7 +2214,7 @@
       "disposition": "replacement",
       "reason": "刷新でホームの「新着シナリオ」は「新着おすすめシナリオ」に名前が変わった。同じセクションが表示されることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/home.spec.ts",
           "titlePath": [
@@ -2279,7 +2279,7 @@
       "disposition": "replacement",
       "reason": "認証済みでインポート画面を開き、同じ画面の刷新後のページ表題とURLを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/import.spec.ts",
           "titlePath": [
@@ -2308,7 +2308,7 @@
       "disposition": "replacement",
       "reason": "認証済みの配布ページ読み込み画面で、案内領域にある現行のH1を確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/import.spec.ts",
           "titlePath": [
@@ -2342,7 +2342,7 @@
       "disposition": "replacement",
       "reason": "刷新で送信ボタンの名前が「取り込む」から「読み込む」に変わった。URL入力の送信ボタンが表示されることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/import.spec.ts",
           "titlePath": [
@@ -2372,7 +2372,7 @@
       "disposition": "replacement",
       "reason": "認証済みのインポート案内内に、BOOTHとTALTOが操作前から読み込めるサイトとして表示されることを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/import.spec.ts",
           "titlePath": [
@@ -2488,7 +2488,7 @@
       "disposition": "replacement",
       "reason": "刷新でアバターは、PCではユーザーメニュー、スマホではマイページへの入口になった。どちらからもプロフィールの設定へ移れることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/navigation.spec.ts",
           "titlePath": [
@@ -2518,7 +2518,7 @@
       "disposition": "replacement",
       "reason": "認証済みのシナリオ一覧で、PCのユーザーメニューとモバイルのマイページに対応したアバターの導線を表示する。端末別の実表示を確認するテスト名へ移行する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/navigation.spec.ts",
           "titlePath": [
@@ -2558,7 +2558,7 @@
       "disposition": "replacement",
       "reason": "認証済みのシナリオ一覧で、ゲスト向けのログインボタンが表示されず、端末別のアバター導線が表示されることを維持する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/navigation.spec.ts",
           "titlePath": [
@@ -2597,7 +2597,7 @@
       "disposition": "replacement",
       "reason": "刷新でユーザーIDを空にすると更新ボタンが押せなくなり、送信前に検証エラーを出すようになった。空のユーザーIDでは更新できないことを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/profile-edit.spec.ts",
           "titlePath": [
@@ -2627,7 +2627,7 @@
       "disposition": "replacement",
       "reason": "前の送信の成功メッセージが残ることがあり文言だけでは区別できないため、送信の応答を待ってから成功を確かめ、失敗しても元の表示名に必ず戻すようにした。表示名を更新すると成功が通知されることを確かめる内容は変えない。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/profile-edit.spec.ts",
           "titlePath": [
@@ -2656,7 +2656,7 @@
       "disposition": "replacement",
       "reason": "プロフィール設定で本人の公開プロフィールへのリンクが表示されることを現行の表示名で確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/profile.spec.ts",
           "titlePath": [
@@ -2700,7 +2700,7 @@
       "disposition": "replacement",
       "reason": "公開プロフィールへのリンクを通常操作し、リンク先の本人ページと編集へ戻る導線を確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/profile.spec.ts",
           "titlePath": ["プロフィール設定", "公開プロフィールに遷移できる"],
@@ -2770,7 +2770,7 @@
       "disposition": "replacement",
       "reason": "シナリオ詳細の刷新に合わせ、ボタン名を完全一致で照合するようにした。確かめる内容は変えない。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/scenario-detail-actions.spec.ts",
           "titlePath": [
@@ -2828,7 +2828,7 @@
       "disposition": "replacement",
       "reason": "シナリオ詳細の刷新に合わせ、お気に入りボタンを詳細の本文から完全一致の名前で取るようにした。確かめる内容は変えない。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/scenario-detail-actions.spec.ts",
           "titlePath": [
@@ -2857,7 +2857,7 @@
       "disposition": "replacement",
       "reason": "シナリオ詳細の刷新に合わせ、読み込み中の表示が消えてから検査するようにした。確かめる内容は変えない。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/scenario-detail-actions.spec.ts",
           "titlePath": [
@@ -2886,7 +2886,7 @@
       "disposition": "replacement",
       "reason": "シナリオ詳細の刷新に合わせ、セッション作成のリンクをページオブジェクトから取るようにした。確かめる内容は変えない。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/scenario-detail-actions.spec.ts",
           "titlePath": [
@@ -2915,7 +2915,7 @@
       "disposition": "replacement",
       "reason": "BOOTHの配布URLで現行の案内と入力を保持するリンク先を確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/scenario-new-banner.spec.ts",
           "titlePath": [
@@ -2944,7 +2944,7 @@
       "disposition": "replacement",
       "reason": "対応URLで表示した案内が、入力のクリアで消えることを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/scenario-new-banner.spec.ts",
           "titlePath": [
@@ -2973,7 +2973,7 @@
       "disposition": "replacement",
       "reason": "TALTOの配布URLで現行の案内と入力を保持するリンク先を確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/scenario-new-banner.spec.ts",
           "titlePath": [
@@ -3002,7 +3002,7 @@
       "disposition": "replacement",
       "reason": "刷新でリンクの名前が「インポートへ移動」から「URLから読み込む」に変わった。リンクを押すと読み込みページが外部サイトを取りに行くため、押さずにリンク先の URL がクエリ付きの配布 URL を崩さず渡すことを確かめ、CI で流す case に移した。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/scenario-new-banner.spec.ts",
           "titlePath": [
@@ -3037,7 +3037,7 @@
       "disposition": "replacement",
       "reason": "対応URLで表示した案内が、非対応URLへの変更で消えることを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/scenario-new-banner.spec.ts",
           "titlePath": [
@@ -3134,7 +3134,7 @@
       "disposition": "replacement",
       "reason": "テストの本文は変えていないが、同じファイルの共通部分（import や前処理）が刷新で変わったため、旧テストの指紋が変わった。確かめる内容は変えない。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-flow.spec.ts",
           "titlePath": [
@@ -3194,7 +3194,7 @@
       "disposition": "replacement",
       "reason": "元の作成者が自分のセッション詳細から申請管理へ実際に移れることを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-flow.spec.ts",
           "titlePath": [
@@ -3224,7 +3224,7 @@
       "disposition": "replacement",
       "reason": "テストの本文は変えていないが、同じファイルの共通部分（import や前処理）が刷新で変わったため、旧テストの指紋が変わった。確かめる内容は変えない。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-flow.spec.ts",
           "titlePath": [
@@ -3254,7 +3254,7 @@
       "disposition": "replacement",
       "reason": "元の作成者が自分のセッション詳細でGMメモの領域と主催者向けのバッジを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-flow.spec.ts",
           "titlePath": [
@@ -3284,7 +3284,7 @@
       "disposition": "replacement",
       "reason": "元の作成者が自分のセッション詳細で基本情報の編集ボタンを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-flow.spec.ts",
           "titlePath": [
@@ -3314,7 +3314,7 @@
       "disposition": "replacement",
       "reason": "元の作成者が自分のセッション詳細を開いて同じセッション名の見出しを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-flow.spec.ts",
           "titlePath": [
@@ -3404,7 +3404,7 @@
       "disposition": "replacement",
       "reason": "刷新で参加者の表示がカードになったため、主催者のカードに「主催」「GM」のバッジと40pxのアバターが出ることまで確かめるようにした。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-flow.spec.ts",
           "titlePath": [
@@ -3464,7 +3464,7 @@
       "disposition": "replacement",
       "reason": "刷新で詳細の戻るリンクはスマホの幅で表示するため、スマホの幅にしてから押すようにした。セッション一覧へ戻ることを確かめる内容は変えない。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-flow.spec.ts",
           "titlePath": [
@@ -3524,7 +3524,7 @@
       "disposition": "replacement",
       "reason": "募集中の所有セッションで操作メニューを開き、セッションを取り消す項目が表示されることを刷新後の表記で同じPC・モバイルの直列手順から確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-lifecycle.spec.ts",
           "titlePath": [
@@ -3555,7 +3555,7 @@
       "disposition": "replacement",
       "reason": "募集中の所有セッションで募集を終えるボタンが見えることを従来どおり照合する。刷新後のボタン名へ更新し、両認証プロジェクトの同じ直列手順を維持する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-lifecycle.spec.ts",
           "titlePath": [
@@ -3586,7 +3586,7 @@
       "disposition": "replacement",
       "reason": "作成者が自分の募集中セッションを開いた際の申請管理リンクとスケジュール提出メニューの表示を、認証済みPC・モバイルで照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-lifecycle.spec.ts",
           "titlePath": [
@@ -3616,7 +3616,7 @@
       "disposition": "replacement",
       "reason": "作成者自身のセッションで募集中が現在の段階として表示されることを、同じPC・モバイルの直列手順で照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-lifecycle.spec.ts",
           "titlePath": [
@@ -3646,7 +3646,7 @@
       "disposition": "replacement",
       "reason": "同じ作成者が操作メニューから取消を選び、確認の言葉を入力して確定した後にキャンセル案内を表示する一連の検査をPC・モバイルで維持する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-lifecycle.spec.ts",
           "titlePath": [
@@ -3681,7 +3681,7 @@
       "disposition": "replacement",
       "reason": "募集を終える確認操作、成功通知、準備中への更新を同じPC・モバイルの直列手順で維持する。タイトルは刷新版の募集終了ボタン表記に合わせる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-lifecycle.spec.ts",
           "titlePath": [
@@ -3712,7 +3712,7 @@
       "disposition": "replacement",
       "reason": "募集終了後に既存の提出日時をおすすめ候補から選び、確定できた表示までを同じ作成者・直列手順で照合する。モバイルでは表示されたおすすめドロワーを開く。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-lifecycle.spec.ts",
           "titlePath": [
@@ -3742,7 +3742,7 @@
       "disposition": "replacement",
       "reason": "募集を締め切った所有セッションの日程確定画面へ進み、ページタイトルと同じセッションへ戻るリンクを両認証プロジェクトで確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-lifecycle.spec.ts",
           "titlePath": [
@@ -3772,7 +3772,7 @@
       "disposition": "replacement",
       "reason": "募集を締め切った所有セッションの日程確定画面でカレンダー見出しを表示する従来の検査を、同じPC・モバイルの直列手順で維持する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-lifecycle.spec.ts",
           "titlePath": [
@@ -3852,7 +3852,7 @@
       "disposition": "replacement",
       "reason": "作成者自身のセッションの提出画面で、従来と同じ対象範囲・除外ルールでのAxe検査を認証済みPC・モバイルの既存の直列手順から照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": ["スケジュール提出ページ", "a11y違反がない"],
@@ -3878,7 +3878,7 @@
       "disposition": "replacement",
       "reason": "作成者自身のセッションの提出画面で、スケジュールの提出の見出しと同じセッション詳細へ戻るリンクを認証済みPC・モバイルの既存の直列手順から照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": ["スケジュール提出ページ", "ページタイトルが表示される"],
@@ -3905,7 +3905,7 @@
       "disposition": "replacement",
       "reason": "作成者自身のセッションの提出画面で、スケジュールを保存した後の成功メッセージを認証済みPC・モバイルの既存の直列手順から照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": [
@@ -3934,7 +3934,7 @@
       "disposition": "replacement",
       "reason": "作成者自身のセッションの提出画面で、保存したスケジュールの再表示とリロード後の件数を認証済みPC・モバイルの既存の直列手順から照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": [
@@ -3963,7 +3963,7 @@
       "disposition": "replacement",
       "reason": "作成者自身のセッションの提出画面で、時間帯を追加した後の選択件数を認証済みPC・モバイルの既存の直列手順から照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": [
@@ -3992,7 +3992,7 @@
       "disposition": "replacement",
       "reason": "作成者自身のセッションの提出画面で、未提出時の空状態メッセージを認証済みPC・モバイルの既存の直列手順から照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": [
@@ -4021,7 +4021,7 @@
       "disposition": "replacement",
       "reason": "作成者自身のセッションの提出画面で、開始・終了の入力欄と追加ボタンを認証済みPC・モバイルの既存の直列手順から照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": ["スケジュール提出ページ", "追加フォームが表示される"],
@@ -4067,7 +4067,7 @@
       "disposition": "replacement",
       "reason": "テストの本文は変えていないが、同じファイルの共通部分（import や前処理）が刷新で変わったため、旧テストの指紋が変わった。確かめる内容は変えない。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": [
@@ -4106,7 +4106,7 @@
       "disposition": "replacement",
       "reason": "刷新で申請管理の一覧は、作成者を「自動参加者」ではなく承認済みの参加者として表示するようになった。作成者が参加者として表示されることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": [
@@ -4136,7 +4136,7 @@
       "disposition": "replacement",
       "reason": "作成者の申請管理ページのヘッダーとメイン領域を、従来と同じ除外ルールで検査し、違反がないことを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": ["申請管理ページ", "a11y違反がない"],
@@ -4162,7 +4162,7 @@
       "disposition": "replacement",
       "reason": "刷新された申請管理の用語に合わせてテスト名を移す。旧来の状態選択肢3個をPC・モバイルの認証済み作成者で検査し、見える各ラベルも照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": [
@@ -4192,7 +4192,7 @@
       "disposition": "replacement",
       "reason": "刷新で申請管理の絞り込みの初期値が「すべて」から「承認待ち」に変わった。開いたときの絞り込みの初期値を確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": ["申請管理ページ", "フィルターは初期状態で「すべて」"],
@@ -4219,7 +4219,7 @@
       "disposition": "replacement",
       "reason": "刷新された申請管理の用語に合わせてテスト名を移す。従来の承認待ち選択が実際に操作できる条件と、全件から承認待ちへの選択・URL反映を両認証プロジェクトで確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": ["申請管理ページ", "フィルター切り替えが動作する"],
@@ -4246,7 +4246,7 @@
       "disposition": "replacement",
       "reason": "作成者のセッションの申請管理URLで、刷新後の「参加申請」の見出しと従来の文書タイトル「参加申請管理」を確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": ["申請管理ページ", "ページタイトルが表示される"],
@@ -4272,7 +4272,7 @@
       "disposition": "replacement",
       "reason": "刷新でセッション一覧のタブは無くなり、参加予定と履歴の切り替えは個人一覧から履歴へ移る導線に置き換わった。その導線が使えることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/sessions.spec.ts",
           "titlePath": [
@@ -4302,7 +4302,7 @@
       "disposition": "replacement",
       "reason": "旧来の参加予定の並び替えを同じ認証済みPC・モバイルで検査する。刷新版ではセッション一覧の各グループ内の並び替えとして、登録日順を選びURLへ設定が反映されることを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/sessions.spec.ts",
           "titlePath": [
@@ -4332,7 +4332,7 @@
       "disposition": "replacement",
       "reason": "刷新でセッション一覧のタブは無くなり、個人の一覧に参加予定と日程調整がそのまま並ぶようになった。参加予定の内容が表示されることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/sessions.spec.ts",
           "titlePath": [
@@ -4362,7 +4362,7 @@
       "disposition": "replacement",
       "reason": "刷新で参加履歴はタブではなく別の画面になった。履歴の画面を開いて内容を表示し、個人一覧へ戻れることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/sessions.spec.ts",
           "titlePath": [
@@ -4392,7 +4392,7 @@
       "disposition": "replacement",
       "reason": "旧来の「セッションを作成」の見出しを保ち、刷新版でセッション名と募集文の入力、4節の順を確認する。PC・モバイルで認証済みの同じ作成画面を実行する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/sessions.spec.ts",
           "titlePath": [
@@ -4421,7 +4421,7 @@
       "disposition": "replacement",
       "reason": "認証済みPC・モバイルでセッション作成ページへ進み、旧来の文書タイトル「新規セッション」を確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/sessions.spec.ts",
           "titlePath": [
@@ -4450,7 +4450,7 @@
       "disposition": "replacement",
       "reason": "認証済みPC・モバイルのセッション作成で、従来と同じheaderとmainを対象とし、color-contrastのみを除外したAxe検査を維持する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/sessions.spec.ts",
           "titlePath": [
@@ -4514,7 +4514,7 @@
       "disposition": "replacement",
       "reason": "刷新で「参加予定」のタブは無くなり、未ログインで個人のセッション一覧を開くとその場でログイン案内を出すようになった。案内を開いて閉じられることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/guest-prompt.spec.ts",
           "titlePath": [
@@ -4619,7 +4619,7 @@
       "disposition": "replacement",
       "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/redirect.spec.ts",
           "titlePath": [
@@ -4649,7 +4649,7 @@
       "disposition": "replacement",
       "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/redirect.spec.ts",
           "titlePath": [
@@ -4679,7 +4679,7 @@
       "disposition": "replacement",
       "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/redirect.spec.ts",
           "titlePath": [
@@ -4709,7 +4709,7 @@
       "disposition": "replacement",
       "reason": "従来の基本情報と数字で表示する人数をPC・モバイルの公開ゲストで確認する。隔離データでは対象シナリオの1〜4人を照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
           "titlePath": ["シナリオ詳細", "シナリオの基本情報が表示される"],
@@ -4735,7 +4735,7 @@
       "disposition": "replacement",
       "reason": "公開詳細のプレイ動画見出しが表示される旧来の検査をPC・モバイルで維持する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
           "titlePath": ["シナリオ詳細", "プレイ動画セクションが表示される"],
@@ -4761,7 +4761,7 @@
       "disposition": "replacement",
       "reason": "従来の想定時間の数字表示を両プロジェクトで維持する。隔離データでは対象シナリオの2〜4時間を照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
           "titlePath": ["シナリオ詳細", "プレイ時間が表示される"],
@@ -4787,7 +4787,7 @@
       "disposition": "replacement",
       "reason": "旧見出し『コメント』と刷新版の『レビュー』は同じレビュー欄を表示する。セクション見出しの可視性を公開ゲストのPC・モバイルで確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
           "titlePath": ["シナリオ詳細", "レビューセクションが表示される"],
@@ -4813,7 +4813,7 @@
       "disposition": "replacement",
       "reason": "公開ゲストが一覧の実カードをクリックし、従来と同じシナリオの詳細URLと見出しをPC・モバイルで照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
           "titlePath": [
@@ -4842,7 +4842,7 @@
       "disposition": "replacement",
       "reason": "刷新で目次は、広いPCでは右列に、1360pxの2ペインとスマホでは目次ボタンから開くダイアログに出すようになった。目次ボタンから目次を開いて閉じられることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
           "titlePath": ["シナリオ詳細", "目次は単独ページだけに表示する"],
@@ -4879,7 +4879,7 @@
       "disposition": "replacement",
       "reason": "刷新で詳細ペインの「閉じる」「シナリオ一覧に戻る」を外した（ScenarioDetailPanel.test.tsx の「閉じる・戻る操作を表示しない」）。PCは2ペイン左の一覧の「一覧に戻る」、スマホは下のナビの「シナリオ」で一覧の単独表示へ戻ることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
           "titlePath": ["シナリオ詳細", "閉じる・戻るで一覧に戻る"],
@@ -4906,7 +4906,7 @@
       "disposition": "replacement",
       "reason": "公開詳細の関連セッション見出しが表示される旧来の検査をPC・モバイルで維持する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/detail.spec.ts",
           "titlePath": ["シナリオ詳細", "関連セッションセクションが表示される"],
@@ -4962,7 +4962,7 @@
       "disposition": "replacement",
       "reason": "確定した検索語を現行の絞り込みから通常操作でクリアし、URLと検索欄から消えることを公開ゲストで確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/filter.spec.ts",
           "titlePath": [
@@ -5021,7 +5021,7 @@
       "disposition": "replacement",
       "reason": "刷新版の検索欄は独立した検索ボタンを廃止した。従来の操作入口を公開ゲストのPC・モバイル双方で確認し、入力だけで検索条件が確定せず、Enterで正確な検索語がURLへ確定することを検査する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/filter.spec.ts",
           "titlePath": ["シナリオの検索条件", "検索入力と確定ボタンを表示する"],
@@ -5078,7 +5078,7 @@
       "disposition": "replacement",
       "reason": "刷新版では詳細フィルターがPCの常設パネルとモバイルの絞り込みシートに分かれる。公開ゲストの両実行条件を維持し、両端末のシステム・タグ・人数欄と、モバイルでの見えるボタンによる開閉を検査する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/filter.spec.ts",
           "titlePath": ["シナリオの検索条件", "詳細フィルターを開閉できる"],
@@ -5105,7 +5105,7 @@
       "disposition": "replacement",
       "reason": "既存仕様の変更 84cfcf5403d8867216072cc98c939a1d7fa7c1c8 に従い、匿名で保護画面を開く場合にその場でログイン案内を出す。PC・モバイルで同じURLと画面固有の案内、再表示、利用者によるトップへの遷移を確認する。配布URLのクエリは初回と再表示の両方で保持する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/import-redirect.spec.ts",
           "titlePath": [
@@ -5225,7 +5225,7 @@
       "disposition": "replacement",
       "reason": "公開ゲストのPC・モバイルでURLの並び替えを指定して一覧を開き、従来の選択状態の復元を確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
           "titlePath": ["URLパラメータの復元", "ソートパラメータが復元される"],
@@ -5251,7 +5251,7 @@
       "disposition": "replacement",
       "reason": "刷新後の検索欄は、URLから戻したキーワードの後ろに区切りの空白を付けるため、期待値を合わせた。URLのキーワードが検索欄に戻ることを確かめる内容は変えない。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
           "titlePath": ["URLパラメータの復元", "検索キーワードが復元される"],
@@ -5277,7 +5277,7 @@
       "disposition": "replacement",
       "reason": "公開ゲストの追加読込を隔離seedで再現し、最初の20件に実検索APIから1件が追加されること、すべて表示した後にボタンが消えることをPC・モバイルで必須とする。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
           "titlePath": [
@@ -5306,7 +5306,7 @@
       "disposition": "replacement",
       "reason": "刷新版の詳細リンクでも旧検査の先頭カードの可視性を維持し、そのリンク内のシナリオ名で識別できる独立したお気に入りボタンの可視性も検査する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
           "titlePath": ["シナリオ検索", "シナリオカードが表示される"],
@@ -5333,7 +5333,7 @@
       "disposition": "replacement",
       "reason": "両プロジェクトの公開ゲストが一覧のカードをクリックし、従来どおりシナリオの詳細ページへ遷移する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
           "titlePath": [
@@ -5362,7 +5362,7 @@
       "disposition": "replacement",
       "reason": "公開ゲストのPC・モバイルでシナリオ一覧を開き、従来と同じ文書タイトルを照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
           "titlePath": ["シナリオ検索", "シナリオ一覧ページが表示される"],
@@ -5388,7 +5388,7 @@
       "disposition": "replacement",
       "reason": "公開ゲストの名前検索を現在の検索欄で実行し、確定条件・実応答・表示結果を同じ名前とIDで照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
           "titlePath": ["シナリオ検索", "シナリオ名で検索できる"],
@@ -5414,7 +5414,7 @@
       "disposition": "replacement",
       "reason": "両プロジェクトの公開一覧で並び替え操作とURLの状態を確認する従来の条件を維持する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
           "titlePath": ["シナリオ検索", "ソートを変更するとURLに反映される"],
@@ -5440,7 +5440,7 @@
       "disposition": "replacement",
       "reason": "従来と同じ該当しない検索条件からゼロ件の案内を確認する。公開ゲストのPC・モバイルの義務を維持する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
           "titlePath": [
@@ -5469,7 +5469,7 @@
       "disposition": "replacement",
       "reason": "公開ゲストの一覧に検索結果の件数が表示される従来の検査を両プロジェクトで継続する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/scenarios/search.spec.ts",
           "titlePath": ["シナリオ検索", "検索結果の件数が表示される"],
@@ -5495,7 +5495,7 @@
       "disposition": "replacement",
       "reason": "76a45613 で公開卓一覧を募集へ移した。匿名のPC・モバイルで件数を読み、結果があれば詳細リンク、0件なら空メッセージが表示されることを検証する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/sessions/public.spec.ts",
           "titlePath": [
@@ -5525,7 +5525,7 @@
       "disposition": "replacement",
       "reason": "刷新で公開卓は「募集」の画面に分かれた。募集の画面がタイトルと見出しを持って表示されることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/sessions/public.spec.ts",
           "titlePath": ["セッション公開卓", "セッション一覧ページが表示される"],
@@ -5552,7 +5552,7 @@
       "disposition": "replacement",
       "reason": "刷新で並び替えはセレクトからラジオボタンの組に変わった。並び替えを変えるとURLの publicSort に反映され、既定に戻すと消えることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/sessions/public.spec.ts",
           "titlePath": [
@@ -5582,7 +5582,7 @@
       "disposition": "replacement",
       "reason": "刷新で「公開卓を探す」タブは無くなり、募集の画面が最初から一覧を表示する。タブを置かずに一覧を表示することを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/sessions/public.spec.ts",
           "titlePath": [
@@ -5612,7 +5612,7 @@
       "disposition": "replacement",
       "reason": "刷新で公開卓は「募集」の画面に分かれた。募集の画面で検索結果の件数が表示されることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/sessions/public.spec.ts",
           "titlePath": ["セッション公開卓", "検索結果の件数が表示される"],
@@ -5649,7 +5649,7 @@
       "disposition": "replacement",
       "reason": "刷新でセッション一覧のタブは無くなり、旧公開タブのURLは募集の画面へ移す。検索条件を保ったまま移ることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/sessions/tabs.spec.ts",
           "titlePath": [
@@ -5679,7 +5679,7 @@
       "disposition": "replacement",
       "reason": "刷新で「公開卓を探す」タブは無くなり、公開卓は /recruitments の募集の画面になった。旧公開タブのURLを開くと募集の画面へ移ることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/sessions/tabs.spec.ts",
           "titlePath": [
@@ -5709,7 +5709,7 @@
       "disposition": "replacement",
       "reason": "セッションの個人画面を独立したルートへ移した。旧URLの互換処理と移動先専用のログイン案内を匿名のPC・モバイルで検証する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/sessions/tabs.spec.ts",
           "titlePath": [
@@ -5739,7 +5739,7 @@
       "disposition": "replacement",
       "reason": "セッションの個人画面を独立したルートへ移した。旧URLの互換処理と移動先専用のログイン案内を匿名のPC・モバイルで検証する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/sessions/tabs.spec.ts",
           "titlePath": [
@@ -5769,7 +5769,7 @@
       "disposition": "replacement",
       "reason": "本文は変わっていないが、同じファイルの import が変わり指紋が変わった。シナリオ一覧にアクセシビリティ違反が無いことを case として確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/smoke.spec.ts",
           "titlePath": [
@@ -5798,7 +5798,7 @@
       "disposition": "replacement",
       "reason": "刷新で詳細の読み込み中にスケルトンを出すようになり、読み込み途中を検査すると違反が出る。詳細のURLへ移り、読み込み中の表示が消えてから検査する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/smoke.spec.ts",
           "titlePath": [
@@ -5827,7 +5827,7 @@
       "disposition": "replacement",
       "reason": "本文は変わっていないが、同じファイルの import が変わり指紋が変わった。セッション一覧にアクセシビリティ違反が無いことを case として確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/smoke.spec.ts",
           "titlePath": [
@@ -5856,7 +5856,7 @@
       "disposition": "replacement",
       "reason": "本文は変わっていないが、同じファイルの import が変わり指紋が変わった。ランディングにアクセシビリティ違反が無いことを case として確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/smoke.spec.ts",
           "titlePath": [
@@ -5885,7 +5885,7 @@
       "disposition": "replacement",
       "reason": "刷新でランディングの上部ナビに「サービスについて」が PC とスマホの2か所に出るようになり、名前だけでは1つに決まらない。PC 幅で「サイト内」ナビのリンクから開き、権利表記を表示しフッターが無いことを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/smoke.spec.ts",
           "titlePath": [
@@ -5914,7 +5914,7 @@
       "disposition": "replacement",
       "reason": "本文は変わっていないが、同じファイルの import が変わり指紋が変わった。シナリオ一覧のタイトル表示を case として確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/smoke.spec.ts",
           "titlePath": ["スモークテスト", "シナリオ一覧ページが表示される"],
@@ -5940,7 +5940,7 @@
       "disposition": "replacement",
       "reason": "刷新でランディングのフッターの有無の確認をこのテストから外した（フッターの確認は権利表記のテストへ移した）。ランディングのタイトル表示を case として確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/smoke.spec.ts",
           "titlePath": ["スモークテスト", "ランディングページが表示される"],
@@ -6001,7 +6001,7 @@
       "disposition": "replacement",
       "reason": "認証済みの同じ一覧で、専用実行が所有する投稿のカードに投票ボタンが見えることを確認する。書き込みの連鎖から表示を分離し、固定mainのPC・モバイル双方で実行する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
           "titlePath": [
@@ -6054,7 +6054,7 @@
       "disposition": "replacement",
       "reason": "詳細の見出しを待ってから、旧条件と同じheader・mainのaxe検査を実行する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
           "titlePath": ["フィードバック詳細", "アクセシビリティ違反がない"],
@@ -6080,7 +6080,7 @@
       "disposition": "replacement",
       "reason": "フィードバック詳細で認証済み閲覧者にコメントの入力欄が表示されることを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
           "titlePath": [
@@ -6109,7 +6109,7 @@
       "disposition": "replacement",
       "reason": "詳細の見出しが空でなく、一覧で選択した投稿のタイトルと一致することを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
           "titlePath": ["フィードバック詳細", "タイトルが表示される"],
@@ -6135,7 +6135,7 @@
       "disposition": "replacement",
       "reason": "現行の一覧に戻るリンクを使い、詳細から一覧へ戻るための操作が表示されることを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
           "titlePath": ["フィードバック詳細", "戻るボタンが表示される"],
@@ -6161,7 +6161,7 @@
       "disposition": "replacement",
       "reason": "現行の一覧に戻るリンクをクリックし、フィードバック一覧に遷移することを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
           "titlePath": ["フィードバック詳細", "戻るボタンで一覧に戻れる"],
@@ -6187,7 +6187,7 @@
       "disposition": "replacement",
       "reason": "フィードバック詳細の投票ボタンが閲覧時に表示されることを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
           "titlePath": ["フィードバック詳細", "投票ボタンが表示される"],
@@ -6213,7 +6213,7 @@
       "disposition": "replacement",
       "reason": "閲覧時に投票ボタン内の表示が非負の整数になっていることを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/feedback-detail.spec.ts",
           "titlePath": [
@@ -6257,7 +6257,7 @@
       "disposition": "replacement",
       "reason": "認証済みの一覧にある投稿のカードを実際に選び、同じ投稿の詳細URLと見出しへ進むことを両端末で確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/feedback.spec.ts",
           "titlePath": [
@@ -6286,7 +6286,7 @@
       "disposition": "replacement",
       "reason": "一覧の件数表示が出るまで待ってからカードを数えるようにした。データがあればカードが表示されることを確かめる内容は変えない。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/feedback.spec.ts",
           "titlePath": [
@@ -6345,7 +6345,7 @@
       "disposition": "replacement",
       "reason": "刷新で一覧の「新規投稿」ボタンは、PCではヘッダーの投稿ボタン、スマホでは一覧の投稿入口に置き換わった。どちらの幅でも投稿の入口が表示されることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/feedback.spec.ts",
           "titlePath": ["フィードバック一覧", "新規投稿ボタンが表示される"],
@@ -6417,7 +6417,7 @@
       "disposition": "replacement",
       "reason": "刷新で「すべて見る」は「予定されているセッション」のセクションに1つだけ置かれ、行き先がタブ付きのURLから /sessions に変わった。行き先が個人のセッション一覧であることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/home.spec.ts",
           "titlePath": [
@@ -6456,7 +6456,7 @@
       "disposition": "replacement",
       "reason": "刷新でホームの「参加予定のセッション」は「予定されているセッション」に名前が変わった。同じセクションが表示されることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/home.spec.ts",
           "titlePath": [
@@ -6486,7 +6486,7 @@
       "disposition": "replacement",
       "reason": "刷新でホームの「新着シナリオ」は「新着おすすめシナリオ」に名前が変わった。同じセクションが表示されることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/home.spec.ts",
           "titlePath": [
@@ -6551,7 +6551,7 @@
       "disposition": "replacement",
       "reason": "認証済みでインポート画面を開き、同じ画面の刷新後のページ表題とURLを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/import.spec.ts",
           "titlePath": [
@@ -6580,7 +6580,7 @@
       "disposition": "replacement",
       "reason": "認証済みの配布ページ読み込み画面で、案内領域にある現行のH1を確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/import.spec.ts",
           "titlePath": [
@@ -6614,7 +6614,7 @@
       "disposition": "replacement",
       "reason": "刷新で送信ボタンの名前が「取り込む」から「読み込む」に変わった。URL入力の送信ボタンが表示されることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/import.spec.ts",
           "titlePath": [
@@ -6644,7 +6644,7 @@
       "disposition": "replacement",
       "reason": "認証済みのインポート案内内に、BOOTHとTALTOが操作前から読み込めるサイトとして表示されることを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/import.spec.ts",
           "titlePath": [
@@ -6750,7 +6750,7 @@
       "disposition": "replacement",
       "reason": "刷新でアバターは、PCではユーザーメニュー、スマホではマイページへの入口になった。どちらからもプロフィールの設定へ移れることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/navigation.spec.ts",
           "titlePath": [
@@ -6780,7 +6780,7 @@
       "disposition": "replacement",
       "reason": "認証済みのシナリオ一覧で、PCのユーザーメニューとモバイルのマイページに対応したアバターの導線を表示する。端末別の実表示を確認するテスト名へ移行する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/navigation.spec.ts",
           "titlePath": [
@@ -6820,7 +6820,7 @@
       "disposition": "replacement",
       "reason": "認証済みのシナリオ一覧で、ゲスト向けのログインボタンが表示されず、端末別のアバター導線が表示されることを維持する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/navigation.spec.ts",
           "titlePath": [
@@ -6859,7 +6859,7 @@
       "disposition": "replacement",
       "reason": "刷新でユーザーIDを空にすると更新ボタンが押せなくなり、送信前に検証エラーを出すようになった。空のユーザーIDでは更新できないことを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/profile-edit.spec.ts",
           "titlePath": [
@@ -6889,7 +6889,7 @@
       "disposition": "replacement",
       "reason": "前の送信の成功メッセージが残ることがあり文言だけでは区別できないため、送信の応答を待ってから成功を確かめ、失敗しても元の表示名に必ず戻すようにした。表示名を更新すると成功が通知されることを確かめる内容は変えない。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/profile-edit.spec.ts",
           "titlePath": [
@@ -6918,7 +6918,7 @@
       "disposition": "replacement",
       "reason": "プロフィール設定で本人の公開プロフィールへのリンクが表示されることを現行の表示名で確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/profile.spec.ts",
           "titlePath": [
@@ -6962,7 +6962,7 @@
       "disposition": "replacement",
       "reason": "公開プロフィールへのリンクを通常操作し、リンク先の本人ページと編集へ戻る導線を確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/profile.spec.ts",
           "titlePath": ["プロフィール設定", "公開プロフィールに遷移できる"],
@@ -7022,7 +7022,7 @@
       "disposition": "replacement",
       "reason": "シナリオ詳細の刷新に合わせ、ボタン名を完全一致で照合するようにした。確かめる内容は変えない。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/scenario-detail-actions.spec.ts",
           "titlePath": [
@@ -7080,7 +7080,7 @@
       "disposition": "replacement",
       "reason": "シナリオ詳細の刷新に合わせ、お気に入りボタンを詳細の本文から完全一致の名前で取るようにした。確かめる内容は変えない。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/scenario-detail-actions.spec.ts",
           "titlePath": [
@@ -7109,7 +7109,7 @@
       "disposition": "replacement",
       "reason": "シナリオ詳細の刷新に合わせ、読み込み中の表示が消えてから検査するようにした。確かめる内容は変えない。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/scenario-detail-actions.spec.ts",
           "titlePath": [
@@ -7138,7 +7138,7 @@
       "disposition": "replacement",
       "reason": "シナリオ詳細の刷新に合わせ、セッション作成のリンクをページオブジェクトから取るようにした。確かめる内容は変えない。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/scenario-detail-actions.spec.ts",
           "titlePath": [
@@ -7167,7 +7167,7 @@
       "disposition": "replacement",
       "reason": "BOOTHの配布URLで現行の案内と入力を保持するリンク先を確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/scenario-new-banner.spec.ts",
           "titlePath": [
@@ -7196,7 +7196,7 @@
       "disposition": "replacement",
       "reason": "対応URLで表示した案内が、入力のクリアで消えることを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/scenario-new-banner.spec.ts",
           "titlePath": [
@@ -7225,7 +7225,7 @@
       "disposition": "replacement",
       "reason": "TALTOの配布URLで現行の案内と入力を保持するリンク先を確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/scenario-new-banner.spec.ts",
           "titlePath": [
@@ -7254,7 +7254,7 @@
       "disposition": "replacement",
       "reason": "刷新でリンクの名前が「インポートへ移動」から「URLから読み込む」に変わった。リンクを押すと読み込みページが外部サイトを取りに行くため、押さずにリンク先の URL がクエリ付きの配布 URL を崩さず渡すことを確かめ、CI で流す case に移した。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/scenario-new-banner.spec.ts",
           "titlePath": [
@@ -7289,7 +7289,7 @@
       "disposition": "replacement",
       "reason": "対応URLで表示した案内が、非対応URLへの変更で消えることを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/scenario-new-banner.spec.ts",
           "titlePath": [
@@ -7386,7 +7386,7 @@
       "disposition": "replacement",
       "reason": "テストの本文は変えていないが、同じファイルの共通部分（import や前処理）が刷新で変わったため、旧テストの指紋が変わった。確かめる内容は変えない。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-flow.spec.ts",
           "titlePath": [
@@ -7446,7 +7446,7 @@
       "disposition": "replacement",
       "reason": "元の作成者が自分のセッション詳細から申請管理へ実際に移れることを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-flow.spec.ts",
           "titlePath": [
@@ -7476,7 +7476,7 @@
       "disposition": "replacement",
       "reason": "テストの本文は変えていないが、同じファイルの共通部分（import や前処理）が刷新で変わったため、旧テストの指紋が変わった。確かめる内容は変えない。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-flow.spec.ts",
           "titlePath": [
@@ -7506,7 +7506,7 @@
       "disposition": "replacement",
       "reason": "元の作成者が自分のセッション詳細でGMメモの領域と主催者向けのバッジを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-flow.spec.ts",
           "titlePath": [
@@ -7536,7 +7536,7 @@
       "disposition": "replacement",
       "reason": "元の作成者が自分のセッション詳細で基本情報の編集ボタンを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-flow.spec.ts",
           "titlePath": [
@@ -7566,7 +7566,7 @@
       "disposition": "replacement",
       "reason": "元の作成者が自分のセッション詳細を開いて同じセッション名の見出しを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-flow.spec.ts",
           "titlePath": [
@@ -7656,7 +7656,7 @@
       "disposition": "replacement",
       "reason": "刷新で参加者の表示がカードになったため、主催者のカードに「主催」「GM」のバッジと40pxのアバターが出ることまで確かめるようにした。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-flow.spec.ts",
           "titlePath": [
@@ -7716,7 +7716,7 @@
       "disposition": "replacement",
       "reason": "刷新で詳細の戻るリンクはスマホの幅で表示するため、スマホの幅にしてから押すようにした。セッション一覧へ戻ることを確かめる内容は変えない。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-flow.spec.ts",
           "titlePath": [
@@ -7776,7 +7776,7 @@
       "disposition": "replacement",
       "reason": "募集中の所有セッションで操作メニューを開き、セッションを取り消す項目が表示されることを刷新後の表記で同じPC・モバイルの直列手順から確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-lifecycle.spec.ts",
           "titlePath": [
@@ -7807,7 +7807,7 @@
       "disposition": "replacement",
       "reason": "募集中の所有セッションで募集を終えるボタンが見えることを従来どおり照合する。刷新後のボタン名へ更新し、両認証プロジェクトの同じ直列手順を維持する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-lifecycle.spec.ts",
           "titlePath": [
@@ -7838,7 +7838,7 @@
       "disposition": "replacement",
       "reason": "作成者が自分の募集中セッションを開いた際の申請管理リンクとスケジュール提出メニューの表示を、認証済みPC・モバイルで照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-lifecycle.spec.ts",
           "titlePath": [
@@ -7868,7 +7868,7 @@
       "disposition": "replacement",
       "reason": "作成者自身のセッションで募集中が現在の段階として表示されることを、同じPC・モバイルの直列手順で照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-lifecycle.spec.ts",
           "titlePath": [
@@ -7898,7 +7898,7 @@
       "disposition": "replacement",
       "reason": "同じ作成者が操作メニューから取消を選び、確認の言葉を入力して確定した後にキャンセル案内を表示する一連の検査をPC・モバイルで維持する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-lifecycle.spec.ts",
           "titlePath": [
@@ -7933,7 +7933,7 @@
       "disposition": "replacement",
       "reason": "募集を終える確認操作、成功通知、準備中への更新を同じPC・モバイルの直列手順で維持する。タイトルは刷新版の募集終了ボタン表記に合わせる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-lifecycle.spec.ts",
           "titlePath": [
@@ -7964,7 +7964,7 @@
       "disposition": "replacement",
       "reason": "募集終了後に既存の提出日時をおすすめ候補から選び、確定できた表示までを同じ作成者・直列手順で照合する。モバイルでは表示されたおすすめドロワーを開く。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-lifecycle.spec.ts",
           "titlePath": [
@@ -7994,7 +7994,7 @@
       "disposition": "replacement",
       "reason": "募集を締め切った所有セッションの日程確定画面へ進み、ページタイトルと同じセッションへ戻るリンクを両認証プロジェクトで確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-lifecycle.spec.ts",
           "titlePath": [
@@ -8024,7 +8024,7 @@
       "disposition": "replacement",
       "reason": "募集を締め切った所有セッションの日程確定画面でカレンダー見出しを表示する従来の検査を、同じPC・モバイルの直列手順で維持する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-lifecycle.spec.ts",
           "titlePath": [
@@ -8104,7 +8104,7 @@
       "disposition": "replacement",
       "reason": "作成者自身のセッションの提出画面で、従来と同じ対象範囲・除外ルールでのAxe検査を認証済みPC・モバイルの既存の直列手順から照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": ["スケジュール提出ページ", "a11y違反がない"],
@@ -8130,7 +8130,7 @@
       "disposition": "replacement",
       "reason": "作成者自身のセッションの提出画面で、スケジュールの提出の見出しと同じセッション詳細へ戻るリンクを認証済みPC・モバイルの既存の直列手順から照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": ["スケジュール提出ページ", "ページタイトルが表示される"],
@@ -8157,7 +8157,7 @@
       "disposition": "replacement",
       "reason": "作成者自身のセッションの提出画面で、スケジュールを保存した後の成功メッセージを認証済みPC・モバイルの既存の直列手順から照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": [
@@ -8186,7 +8186,7 @@
       "disposition": "replacement",
       "reason": "作成者自身のセッションの提出画面で、保存したスケジュールの再表示とリロード後の件数を認証済みPC・モバイルの既存の直列手順から照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": [
@@ -8215,7 +8215,7 @@
       "disposition": "replacement",
       "reason": "作成者自身のセッションの提出画面で、時間帯を追加した後の選択件数を認証済みPC・モバイルの既存の直列手順から照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": [
@@ -8244,7 +8244,7 @@
       "disposition": "replacement",
       "reason": "作成者自身のセッションの提出画面で、未提出時の空状態メッセージを認証済みPC・モバイルの既存の直列手順から照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": [
@@ -8273,7 +8273,7 @@
       "disposition": "replacement",
       "reason": "作成者自身のセッションの提出画面で、開始・終了の入力欄と追加ボタンを認証済みPC・モバイルの既存の直列手順から照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": ["スケジュール提出ページ", "追加フォームが表示される"],
@@ -8319,7 +8319,7 @@
       "disposition": "replacement",
       "reason": "テストの本文は変えていないが、同じファイルの共通部分（import や前処理）が刷新で変わったため、旧テストの指紋が変わった。確かめる内容は変えない。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": [
@@ -8358,7 +8358,7 @@
       "disposition": "replacement",
       "reason": "刷新で申請管理の一覧は、作成者を「自動参加者」ではなく承認済みの参加者として表示するようになった。作成者が参加者として表示されることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": [
@@ -8388,7 +8388,7 @@
       "disposition": "replacement",
       "reason": "作成者の申請管理ページのヘッダーとメイン領域を、従来と同じ除外ルールで検査し、違反がないことを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": ["申請管理ページ", "a11y違反がない"],
@@ -8414,7 +8414,7 @@
       "disposition": "replacement",
       "reason": "刷新された申請管理の用語に合わせてテスト名を移す。旧来の状態選択肢3個をPC・モバイルの認証済み作成者で検査し、見える各ラベルも照合する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": [
@@ -8444,7 +8444,7 @@
       "disposition": "replacement",
       "reason": "刷新で申請管理の絞り込みの初期値が「すべて」から「承認待ち」に変わった。開いたときの絞り込みの初期値を確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": ["申請管理ページ", "フィルターは初期状態で「すべて」"],
@@ -8471,7 +8471,7 @@
       "disposition": "replacement",
       "reason": "刷新された申請管理の用語に合わせてテスト名を移す。従来の承認待ち選択が実際に操作できる条件と、全件から承認待ちへの選択・URL反映を両認証プロジェクトで確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": ["申請管理ページ", "フィルター切り替えが動作する"],
@@ -8498,7 +8498,7 @@
       "disposition": "replacement",
       "reason": "作成者のセッションの申請管理URLで、刷新後の「参加申請」の見出しと従来の文書タイトル「参加申請管理」を確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/session-subpages.spec.ts",
           "titlePath": ["申請管理ページ", "ページタイトルが表示される"],
@@ -8524,7 +8524,7 @@
       "disposition": "replacement",
       "reason": "刷新でセッション一覧のタブは無くなり、参加予定と履歴の切り替えは個人一覧から履歴へ移る導線に置き換わった。その導線が使えることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/sessions.spec.ts",
           "titlePath": [
@@ -8554,7 +8554,7 @@
       "disposition": "replacement",
       "reason": "旧来の参加予定の並び替えを同じ認証済みPC・モバイルで検査する。刷新版ではセッション一覧の各グループ内の並び替えとして、登録日順を選びURLへ設定が反映されることを確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/sessions.spec.ts",
           "titlePath": [
@@ -8584,7 +8584,7 @@
       "disposition": "replacement",
       "reason": "刷新でセッション一覧のタブは無くなり、個人の一覧に参加予定と日程調整がそのまま並ぶようになった。参加予定の内容が表示されることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/sessions.spec.ts",
           "titlePath": [
@@ -8614,7 +8614,7 @@
       "disposition": "replacement",
       "reason": "刷新で参加履歴はタブではなく別の画面になった。履歴の画面を開いて内容を表示し、個人一覧へ戻れることを確かめる。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/sessions.spec.ts",
           "titlePath": [
@@ -8644,7 +8644,7 @@
       "disposition": "replacement",
       "reason": "旧来の「セッションを作成」の見出しを保ち、刷新版でセッション名と募集文の入力、4節の順を確認する。PC・モバイルで認証済みの同じ作成画面を実行する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/sessions.spec.ts",
           "titlePath": [
@@ -8673,7 +8673,7 @@
       "disposition": "replacement",
       "reason": "認証済みPC・モバイルでセッション作成ページへ進み、旧来の文書タイトル「新規セッション」を確認する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/sessions.spec.ts",
           "titlePath": [
@@ -8702,7 +8702,7 @@
       "disposition": "replacement",
       "reason": "認証済みPC・モバイルのセッション作成で、従来と同じheaderとmainを対象とし、color-contrastのみを除外したAxe検査を維持する。",
       "origin": {
-        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "revision": "42fa4ae554c5f4eedfda7124a3d4de0bbf95530a",
         "registration": {
           "file": "e2e/auth/sessions.spec.ts",
           "titlePath": [
