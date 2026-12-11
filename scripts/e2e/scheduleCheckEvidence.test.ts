@@ -324,6 +324,60 @@ describe('日程の必要登録集合', () => {
     ).toBe(true);
   });
 
+  it.each([
+    ['表示だけの case は確定した参加者の操作を認める', 'render', false],
+    [
+      '書き込みを伴う case は確定した参加者の操作を拒否する',
+      'validation',
+      true,
+    ],
+  ] as const)('%s', (_label, aspect, shouldThrow) => {
+    const { ledger, discovery } = fixture();
+    const cases = at(ledger.scenarios, 0).cases;
+    const original = at(cases, 0);
+    cases.push({
+      ...structuredClone(original),
+      caseId: 'schedule-history-read',
+      roles: ['operator'],
+      checks: [{ ...structuredClone(at(original.checks, 0)), aspect }],
+      executions: original.executions
+        .filter(({ variant }) => variant === 'creator-only')
+        .map((execution) => ({
+          ...execution,
+          variant: 'confirmed-player',
+          actorBindings: [{ role: 'operator', actor: 'confirmed-player' }],
+        })),
+    });
+    for (const project of ['chromium', 'mobile-chrome']) {
+      discovery.tests.push({
+        ...structuredClone(at(discovery.tests, 0)),
+        testId: `history-${project}`,
+        project,
+        line: 40,
+        titlePath: ['日程', 'history'],
+        tags: [
+          '@case:schedule-history-read',
+          '@variant:confirmed-player',
+          '@binding:main',
+        ],
+      });
+    }
+    if (shouldThrow) {
+      expect(() => createScheduleExpectations(ledger, discovery)).toThrow(
+        'isolatedの実actor条件が不正です。',
+      );
+      return;
+    }
+    expect(
+      createScheduleExpectations(ledger, discovery)
+        .filter(({ caseId }) => caseId === 'schedule-history-read')
+        .map(({ operator, observer }) => [operator, observer]),
+    ).toEqual([
+      ['confirmed-player', undefined],
+      ['confirmed-player', undefined],
+    ]);
+  });
+
   it('後続implemented caseも必要集合へ含め、未登録なら拒否する', () => {
     const { ledger, discovery } = fixture();
     const cases = at(ledger.scenarios, 0).cases;

@@ -26,6 +26,8 @@ const APPLICATION_RENDER_SURFACES = new Set([
   'surface:6daf1657e38e81d2547e0cb644e1fbf3ba9db78b2a959a1446143562b5bc5afd',
   'surface:e1a27e0df0dda8c37b22ba00fd938979d029102d60d536c8fcf4451fd9dc44a3',
 ]);
+/** 日程の fixture で、表示だけを確かめる case の操作に使える立場。 */
+const READ_ONLY_OPERATORS = ['creator-only', 'keeper-only', 'confirmed-player'];
 const control = (values: { type: string }[]) =>
   values.some(({ type }) => ['skip', 'fixme', 'fail'].includes(type));
 type ScheduleExpectation = {
@@ -132,6 +134,10 @@ export const createScheduleExpectations = (
         ))
     )
       throw new Error('投票の両端末の登録または表示の検証が不足しています。');
+    // 表示だけを確かめる case は、日程を変えないので参加者の立場でも開ける
+    const isReadOnly =
+      item.checks.length > 0 &&
+      item.checks.every(({ aspect }) => aspect === 'render');
     for (const execution of item.executions.filter(
       ({ profile }) => profile === 'isolated',
     )) {
@@ -150,8 +156,11 @@ export const createScheduleExpectations = (
             ? operator === 'outsider' &&
               isNil(observer) &&
               execution.variant === 'voter'
-            : ['creator-only', 'keeper-only'].includes(operator ?? '') &&
-              (isNil(observer) || observer === 'confirmed-player') &&
+            : (isReadOnly
+                ? READ_ONLY_OPERATORS.includes(operator ?? '')
+                : ['creator-only', 'keeper-only'].includes(operator ?? '')) &&
+              (isNil(observer) ||
+                (observer === 'confirmed-player' && operator !== observer)) &&
               (item.caseId !== 'schedule-confirm-persist' || !isNil(observer));
       if (
         !hasExpectedActors ||
