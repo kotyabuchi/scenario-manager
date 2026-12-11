@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/runkids/skillshare/main/schemas/project-config.schema.json
+
+targets:
+  - name: claude
+    skills:
+      mode: copy
+      # PR の説明の書き方（pr-writing）は Codex 向け。Claude Code は自前の手順で書く
+      exclude:
+        - pr-writing
+  - name: codex
+    skills:
+      mode: copy
+      # Codex を動かす側の手順（codex-implement）と、Claude の Artifact を使う手順（mock-design）は Codex では使えない
+      exclude:
+        - codex-implement
+        - mock-design
+
+ignore:
+  - .DS_Store
+  - .git/
+  - __pycache__/
+
+audit:
+  block_threshold: CRITICAL

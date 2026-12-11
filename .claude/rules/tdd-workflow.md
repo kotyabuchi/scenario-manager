@@ -18,13 +18,14 @@
 **UIを含む機能開発では、Claude で作った画面モック（Artifact）を元に計画を立て、Storybook で照合しながら実装する。**
 
 1. **要件定義** (`/requirements`) - ユーザーと対話しながら詳細仕様を策定
-2. **画面モック** - Claude の Artifact で画面モックを作り、ユーザーに確認・承認してもらう
+2. **画面モック** (`/mock-design`) - Claude の Artifact で画面モックを作り、ユーザーに確認・承認してもらう
 3. **計画** - モックの URL を計画書（`docs/plans/`）の Context に記載し、モックとの差分を Batch / Step に分解する
 4. **実装** - Storybook でモックと見比べながら1ユニットずつ実装する（TDD: `/gen-test` → `/implement-tests` → `/refactor`）
 
 ## デザインの管理
 
-- 正本は **Claude の Artifact で作った画面モック**（現行はフロストトーン）。モックの URL は、それを使う計画書（例: `docs/plans/sessions-mock-redesign.md`）の Context に書く。
+- 正本は **Claude の Artifact で作った画面モック**（現行はフロストトーン: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92）。作る・直す・点検するときは `/mock-design` スキルを使う。
+- モックの URL は、それを使う計画書の Context に書く。
 - 実装の見た目の確認は Storybook（ページ全体の Story を含む。`react-rules.md`）で行い、モックと照合する。
 - 静的なモックの HTML をリポジトリに置く場合は `docs/designs/mocks/` 配下に置く。
 
@@ -33,6 +34,7 @@
 | 名前 | 種別 | フェーズ | 説明 |
 |------|------|---------|------|
 | `/requirements` | スキル | 要件定義 | ユーザーと対話しながら詳細仕様を策定 |
+| `/mock-design` | スキル | 画面モック | Artifact の画面モックをトーンと統一ルールに沿って作る・直す・点検する |
 | `Plan` | エージェント | 計画 | 複雑な機能の実装計画を設計（3ファイル以上、100行以上の変更） |
 | `/gen-test` | スキル | Red | 要件定義書から失敗するテストを生成 |
 | `tdd-implementer` | エージェント | Green | テストを通過させる最小限の実装（自律実行） |

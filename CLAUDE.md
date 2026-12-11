@@ -97,6 +97,13 @@ src/
 
 ## Skills Reference
 
+プロジェクトのスキルは [skillshare](https://github.com/runkids/skillshare) で Claude Code と Codex に配る。
+
+- **正本は `.skillshare/skills/`**。スキルを足す・直すときはここを編集し、`pnpm skills:sync`（`skillshare sync -p`）で配る。
+- `.claude/skills/`（Claude Code）と `.agents/skills/`（Codex）は copy モードで書き出した生成物。直接編集しない。どちらもコミットする（クラウドのセッションは clone したものをそのまま読むため）。
+- Codex に配らないスキルは `.skillshare/config.yaml` の codex の `exclude` に書く。
+- `.skillshare/` 配下をコミットすると、lefthook が同期して生成物をステージに足す。
+
 | スキル | フェーズ | 用途 |
 |--------|---------|------|
 | `/requirements` | 要件定義 | 詳細仕様の策定 |
