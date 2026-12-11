@@ -1,0 +1,27 @@
+# 「起票」「承認済み」ラベルが付いたら、パイプライン本体（issue-pipeline.yml）を起動する
+#
+# 本体は同時に1件しか動かないので、ここでは起動を頼むだけにする。
+# どの issue を処理するかは本体が待ち行列から選び直す（ラベルを付けた人の権限もそこで確かめる）。
+name: Issue Pipeline Kick
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  kick:
+    if: >-
+      github.event.sender.type == 'User' &&
+      (github.event.label.name == '起票' || github.event.label.name == '承認済み')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: パイプラインを起動する
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run issue-pipeline.yml --repo "$GITHUB_REPOSITORY"
