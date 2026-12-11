@@ -31,60 +31,64 @@ test.describe('認証済みナビゲーション', () => {
     },
   );
 
-  test('アバターからプロフィール設定に遷移する', async ({ page }) => {
-    await page.goto('/scenarios');
-    await page.waitForLoadState('domcontentloaded');
-    const control = userControl(page);
-    const isUserMenu = (
-      (await control.getAttribute('aria-label')) ?? ''
-    ).startsWith('ユーザーメニュー');
-    await control.click();
-    if (isUserMenu) {
-      await page.getByRole('menuitem', { name: 'プロフィール設定' }).click();
-    } else {
-      // モバイルはアバターでマイページを開き、そこから設定へ進む
-      await page.getByRole('link', { name: 'プロフィールを編集' }).click();
-    }
-    await expect(page).toHaveURL(/\/profile$/);
-    await expect(
-      page.getByRole('heading', { name: 'プロフィール設定', level: 1 }),
-    ).toBeVisible();
-  });
+  test(
+    'アバターからプロフィール設定に遷移する',
+    {
+      tag: [
+        '@case:redesign-auth-navigation',
+        '@variant:avatar-to-profile',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await page.goto('/scenarios');
+      await page.waitForLoadState('domcontentloaded');
+      const control = userControl(page);
+      const isUserMenu = (
+        (await control.getAttribute('aria-label')) ?? ''
+      ).startsWith('ユーザーメニュー');
+      await control.click();
+      if (isUserMenu) {
+        await page.getByRole('menuitem', { name: 'プロフィール設定' }).click();
+      } else {
+        // モバイルはアバターでマイページを開き、そこから設定へ進む
+        await page.getByRole('link', { name: 'プロフィールを編集' }).click();
+      }
+      await expect(page).toHaveURL(/\/profile$/);
+      await expect(
+        page.getByRole('heading', { name: 'プロフィール設定', level: 1 }),
+      ).toBeVisible();
+    },
+  );
 
-  test('マイページは本人の公開プロフィールを開き、現在地になる', async ({
-    page,
-  }) => {
-    await page.goto('/profile');
-    const publicProfile = page.getByRole('link', {
-      name: '公開プロフィールを開く',
-    });
-    const profileHref = (await publicProfile.getAttribute('href')) ?? '';
-    expect(profileHref).toMatch(/^\/users\/[^/]+$/);
-    const profileUrl = new URL(profileHref, page.url());
+  test(
+    'マイページは本人の公開プロフィールを開き、現在地になる',
+    {
+      tag: [
+        '@case:redesign-auth-navigation',
+        '@variant:my-page',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await page.goto('/profile');
+      const publicProfile = page.getByRole('link', {
+        name: '公開プロフィールを開く',
+      });
+      const profileHref = (await publicProfile.getAttribute('href')) ?? '';
+      expect(profileHref).toMatch(/^\/users\/[^/]+$/);
+      const profileUrl = new URL(profileHref, page.url());
 
-    // PC=サイドメニュー / モバイル=ヘッダーのアバター
-    const myPage = page
-      .getByRole('link', { name: 'マイページ', exact: true })
-      .filter({ visible: true });
-    await expect(myPage).toHaveAttribute('href', profileUrl.pathname);
-    await myPage.click();
-    await expect(page).toHaveURL(profileUrl.href);
-    await expect(myPage).toHaveAttribute('aria-current', 'page');
-  });
-
-  test('PCのユーザーメニューにログアウトがある', async ({ page }) => {
-    test.skip(
-      (page.viewportSize()?.width ?? 1280) < 1024,
-      'ユーザーメニューはPC（lg以上）のヘッダーのみ',
-    );
-    await page.goto('/scenarios');
-    await page.getByRole('button', { name: /^ユーザーメニュー: / }).click();
-    await expect(
-      page.getByRole('menuitem', { name: 'ログアウト' }),
-    ).toBeVisible();
-    // 共有のテストユーザーのセッションを壊さないよう、ログアウトは実行しない
-    await page.keyboard.press('Escape');
-  });
+      // PC=サイドメニュー / モバイル=ヘッダーのアバター
+      const myPage = page
+        .getByRole('link', { name: 'マイページ', exact: true })
+        .filter({ visible: true });
+      await expect(myPage).toHaveAttribute('href', profileUrl.pathname);
+      await myPage.click();
+      await expect(page).toHaveURL(profileUrl.href);
+      await expect(myPage).toHaveAttribute('aria-current', 'page');
+    },
+  );
 
   test(
     'ログインボタンの代わりにアバターが表示される',
@@ -107,27 +111,35 @@ test.describe('認証済みナビゲーション', () => {
     },
   );
 
-  test('認証済みでも募集を探す導線と既存の募集作成が使える', async ({
-    page,
-  }) => {
-    await page.goto('/scenarios');
-    const nav = page
-      .getByRole('navigation')
-      .getByRole('link', { name: '募集', exact: true })
-      .filter({ visible: true });
-    if (await nav.count()) {
-      await nav.click();
-    } else {
-      await page.getByRole('button', { name: 'メニューを開く' }).click();
-      const menu = page.getByRole('region', { name: 'クイック操作' });
+  test(
+    '認証済みでも募集を探す導線と既存の募集作成が使える',
+    {
+      tag: [
+        '@case:redesign-auth-navigation',
+        '@variant:recruitment-links',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await page.goto('/scenarios');
+      const nav = page
+        .getByRole('navigation')
+        .getByRole('link', { name: '募集', exact: true })
+        .filter({ visible: true });
+      if (await nav.count()) {
+        await nav.click();
+      } else {
+        await page.getByRole('button', { name: 'メニューを開く' }).click();
+        const menu = page.getByRole('region', { name: 'クイック操作' });
+        await expect(
+          menu.getByRole('button', { name: 'セッション募集' }),
+        ).toBeVisible();
+        await menu.getByRole('button', { name: '募集を探す' }).click();
+      }
+      await expect(page).toHaveURL(/\/recruitments$/);
       await expect(
-        menu.getByRole('button', { name: 'セッション募集' }),
+        page.getByRole('heading', { name: '募集', level: 1 }),
       ).toBeVisible();
-      await menu.getByRole('button', { name: '募集を探す' }).click();
-    }
-    await expect(page).toHaveURL(/\/recruitments$/);
-    await expect(
-      page.getByRole('heading', { name: '募集', level: 1 }),
-    ).toBeVisible();
-  });
+    },
+  );
 });

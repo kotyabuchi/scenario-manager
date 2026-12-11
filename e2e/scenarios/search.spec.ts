@@ -229,9 +229,19 @@ test.describe('URLパラメータの復元', () => {
     },
   );
 
-  test('検索キーワードが復元される', async ({ page }) => {
-    const scenariosPage = new ScenariosPage(page);
-    await scenariosPage.goto('?q=テスト');
-    await expect(scenariosPage.searchInput).toHaveValue('テスト ');
-  });
+  test(
+    '検索キーワードが復元される',
+    {
+      tag: [
+        '@case:redesign-scenario-search-restore',
+        '@variant:keyword',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      const scenariosPage = new ScenariosPage(page);
+      await scenariosPage.goto('?q=テスト');
+      await expect(scenariosPage.searchInput).toHaveValue('テスト ');
+    },
+  );
 });

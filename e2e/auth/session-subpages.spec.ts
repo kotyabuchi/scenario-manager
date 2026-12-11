@@ -72,40 +72,49 @@ test(
 test.describe('未ログインの募集詳細', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
-  test('募集本文と申請カードが表示され、主催者向けの操作は表示されない', async ({
-    page,
-  }) => {
-    const { detailPane, detailToc, recruitmentApplyHeading } = new SessionsPage(
-      page,
-    );
-    await page.goto(`/recruitments/${sessionId}`);
-    await expect(page).toHaveURL(`/recruitments/${sessionId}`);
-    await expect(detailPane.getByRole('heading', { level: 1 })).toContainText(
-      'subpages',
-    );
-    for (const [label, heading] of [
-      ['募集文', '募集文'],
-      ['参加者', /^参加者\s+\d+\s*\/\s*\d+人$/],
-      ['参加までの流れ', '参加までの流れ'],
-    ] as const) {
+  test(
+    '募集本文と申請カードが表示され、主催者向けの操作は表示されない',
+    {
+      tag: [
+        '@case:redesign-auth-recruitment-guest-view',
+        '@variant:anonymous',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      const { detailPane, detailToc, recruitmentApplyHeading } =
+        new SessionsPage(page);
+      await page.goto(`/recruitments/${sessionId}`);
+      await expect(page).toHaveURL(`/recruitments/${sessionId}`);
+      await expect(detailPane.getByRole('heading', { level: 1 })).toContainText(
+        'subpages',
+      );
+      for (const [label, heading] of [
+        ['募集文', '募集文'],
+        ['参加者', /^参加者\s+\d+\s*\/\s*\d+人$/],
+        ['参加までの流れ', '参加までの流れ'],
+      ] as const) {
+        await expect(
+          detailPane.getByRole('heading', {
+            level: 2,
+            name: heading,
+            exact: true,
+          }),
+        ).toBeVisible();
+        await expect(
+          detailToc.getByRole('link', { name: label, exact: true }),
+        ).toBeVisible();
+      }
+      await expect(recruitmentApplyHeading).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'GMメモ' })).toHaveCount(
+        0,
+      );
       await expect(
-        detailPane.getByRole('heading', {
-          level: 2,
-          name: heading,
-          exact: true,
-        }),
-      ).toBeVisible();
-      await expect(
-        detailToc.getByRole('link', { name: label, exact: true }),
-      ).toBeVisible();
-    }
-    await expect(recruitmentApplyHeading).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'GMメモ' })).toHaveCount(0);
-    await expect(
-      page.getByRole('button', { name: '基本情報を編集' }),
-    ).toHaveCount(0);
-    await expect(page.getByRole('link', { name: '申請管理' })).toHaveCount(0);
-  });
+        page.getByRole('button', { name: '基本情報を編集' }),
+      ).toHaveCount(0);
+      await expect(page.getByRole('link', { name: '申請管理' })).toHaveCount(0);
+    },
+  );
 });
 
 test(
@@ -192,9 +201,19 @@ test.describe('申請管理ページ', () => {
     },
   );
 
-  test('絞り込みは初期状態で「承認待ち」', async () => {
-    await expect(applicationsPage.statusOption('承認待ち')).toBeChecked();
-  });
+  test(
+    '絞り込みは初期状態で「承認待ち」',
+    {
+      tag: [
+        '@case:redesign-auth-session-subpages',
+        '@variant:default-filter',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      await expect(applicationsPage.statusOption('承認待ち')).toBeChecked();
+    },
+  );
 
   test(
     '絞り込みを切り替えると URL に反映される',
@@ -227,14 +246,24 @@ test.describe('申請管理ページ', () => {
     },
   );
 
-  test('GM（セッション作成者）が承認済みの参加者として表示される', async () => {
-    // セッション作成者はGMとして自動的に参加者になり、承認済みに並ぶ
-    await applicationsPage.selectStatus('承認済み');
-    await expect(applicationsPage.statusOption('承認済み')).toBeChecked();
-    const firstCard = applicationsPage.applicationCards.first();
-    await expect(firstCard).toBeVisible();
-    await expect(firstCard.getByText('承認済み')).toBeVisible();
-  });
+  test(
+    'GM（セッション作成者）が承認済みの参加者として表示される',
+    {
+      tag: [
+        '@case:redesign-auth-session-subpages',
+        '@variant:gm-approved',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      // セッション作成者はGMとして自動的に参加者になり、承認済みに並ぶ
+      await applicationsPage.selectStatus('承認済み');
+      await expect(applicationsPage.statusOption('承認済み')).toBeChecked();
+      const firstCard = applicationsPage.applicationCards.first();
+      await expect(firstCard).toBeVisible();
+      await expect(firstCard.getByText('承認済み')).toBeVisible();
+    },
+  );
 
   test(
     'a11y違反がない',
@@ -402,10 +431,18 @@ test.describe('スケジュール提出ページ', () => {
 });
 
 test.describe('日程確定ページ', () => {
-  test('RECRUITINGフェーズでアクセスするとリダイレクトされる', async ({
-    page,
-  }) => {
-    await page.goto(`/sessions/${sessionId}/schedule/confirm`);
-    await expect(page).toHaveURL(`/sessions/${sessionId}`);
-  });
+  test(
+    'RECRUITINGフェーズでアクセスするとリダイレクトされる',
+    {
+      tag: [
+        '@case:redesign-auth-session-subpages',
+        '@variant:confirm-redirect',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await page.goto(`/sessions/${sessionId}/schedule/confirm`);
+      await expect(page).toHaveURL(`/sessions/${sessionId}`);
+    },
+  );
 });

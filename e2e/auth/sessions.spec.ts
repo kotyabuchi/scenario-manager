@@ -14,42 +14,70 @@ test.describe('セッション認証済み機能', () => {
     await sessionsPage.gotoPersonal('upcoming');
   });
 
-  test('個人セッション一覧に参加予定と日程調整が表示される', async ({
-    page,
-  }) => {
-    const scheduled = page.getByRole('region', {
-      name: '参加予定',
-      exact: true,
-    });
-    await expect(
-      scheduled.getByRole('heading', { name: '参加予定', level: 2 }),
-    ).toBeVisible();
-    await expect(
-      scheduled.getByRole('button', { name: '参加予定', exact: true }),
-    ).toHaveAttribute('aria-expanded', 'true');
-    await expect(
-      page
-        .getByRole('region', { name: '日程調整・募集中', exact: true })
-        .getByRole('heading', { name: '日程調整・募集中', level: 2 }),
-    ).toBeVisible();
-  });
+  test(
+    '個人セッション一覧に参加予定と日程調整が表示される',
+    {
+      tag: [
+        '@case:redesign-auth-personal-sessions',
+        '@variant:upcoming-and-scheduling',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      const scheduled = page.getByRole('region', {
+        name: '参加予定',
+        exact: true,
+      });
+      await expect(
+        scheduled.getByRole('heading', { name: '参加予定', level: 2 }),
+      ).toBeVisible();
+      await expect(
+        scheduled.getByRole('button', { name: '参加予定', exact: true }),
+      ).toHaveAttribute('aria-expanded', 'true');
+      await expect(
+        page
+          .getByRole('region', { name: '日程調整・募集中', exact: true })
+          .getByRole('heading', { name: '日程調整・募集中', level: 2 }),
+      ).toBeVisible();
+    },
+  );
 
-  test('個人一覧に履歴への導線がある', async ({ page }) => {
-    const historyLink = await sessionsPage.showHistoryLink();
-    await expect(historyLink).toHaveCount(1);
-    await expect(historyLink).toBeVisible();
-    await expect(page.getByRole('tablist')).toHaveCount(0);
-  });
+  test(
+    '個人一覧に履歴への導線がある',
+    {
+      tag: [
+        '@case:redesign-auth-personal-sessions',
+        '@variant:history-link',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      const historyLink = await sessionsPage.showHistoryLink();
+      await expect(historyLink).toHaveCount(1);
+      await expect(historyLink).toBeVisible();
+      await expect(page.getByRole('tablist')).toHaveCount(0);
+    },
+  );
 
-  test('履歴へ移動して個人一覧に戻れる', async ({ page }) => {
-    await (await sessionsPage.showHistoryLink()).click();
-    await expect(page).toHaveURL(/\/sessions\/history$/);
-    await expect(
-      page.getByRole('heading', { name: '過去のセッション', level: 1 }),
-    ).toBeVisible();
-    await (await sessionsPage.upcomingGroupLink('すべて')).click();
-    await expect(page).toHaveURL(/\/sessions$/);
-  });
+  test(
+    '履歴へ移動して個人一覧に戻れる',
+    {
+      tag: [
+        '@case:redesign-auth-personal-sessions',
+        '@variant:history-round-trip',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await (await sessionsPage.showHistoryLink()).click();
+      await expect(page).toHaveURL(/\/sessions\/history$/);
+      await expect(
+        page.getByRole('heading', { name: '過去のセッション', level: 1 }),
+      ).toBeVisible();
+      await (await sessionsPage.upcomingGroupLink('すべて')).click();
+      await expect(page).toHaveURL(/\/sessions$/);
+    },
+  );
 
   test(
     '個人一覧のソートを変更するとURLに反映される',
@@ -80,20 +108,30 @@ test.describe('セッション認証済み機能', () => {
     },
   );
 
-  test('旧履歴URLからフィルターを保持して履歴へ移行する', async ({ page }) => {
-    await page.goto(
-      '/sessions?tab=history&roles=player&statuses=completed&historySort=date_asc',
-    );
-    await expect(page).toHaveURL(/\/sessions\/history\?/);
-    const query = new URL(page.url()).searchParams;
-    expect(query.get('roles')).toBe('player');
-    expect(query.get('statuses')).toBe('completed');
-    expect(query.get('historySort')).toBe('date_asc');
-    expect(query.has('tab')).toBe(false);
-    await expect(
-      page.getByRole('heading', { name: '過去のセッション', level: 1 }),
-    ).toBeVisible();
-  });
+  test(
+    '旧履歴URLからフィルターを保持して履歴へ移行する',
+    {
+      tag: [
+        '@case:redesign-auth-personal-sessions',
+        '@variant:legacy-history-url',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await page.goto(
+        '/sessions?tab=history&roles=player&statuses=completed&historySort=date_asc',
+      );
+      await expect(page).toHaveURL(/\/sessions\/history\?/);
+      const query = new URL(page.url()).searchParams;
+      expect(query.get('roles')).toBe('player');
+      expect(query.get('statuses')).toBe('completed');
+      expect(query.get('historySort')).toBe('date_asc');
+      expect(query.has('tab')).toBe(false);
+      await expect(
+        page.getByRole('heading', { name: '過去のセッション', level: 1 }),
+      ).toBeVisible();
+    },
+  );
 });
 
 // 作成画面の検査は個人セッション一覧へ移動せず開始する。

@@ -180,14 +180,65 @@
       {
         "aspect": "render",
         "layers": ["browser"],
-        "expectation": "公開ゲストのサイドメニューはキーボードでフォーカスすると展開し、閉じた状態でもアイコンのリンク名を維持する。",
-        "basis": ["e2e/scenarios/routing.desktop.spec.ts"],
+        "expectation": "公開ゲストのサイドメニューはキーボードでフォーカスすると展開し、閉じた状態でもアイコンのリンク名を維持する。 未ログインの利用者の募集への入口は公開募集へ移る。スマホでは検索とログイン、PCでは募集とフィードバックの入口が表示される。",
+        "basis": [
+          "e2e/scenarios/routing.desktop.spec.ts",
+          "e2e/navigation.spec.ts"
+        ],
         "executions": [
           {
             "profile": "app",
             "project": "chromium",
             "runtime": "next-production",
             "variant": "sidebar-keyboard",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recruitment-entry",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "recruitment-entry",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "entries-by-device",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "entries-by-device",
             "actorBindings": [
               {
                 "role": "visitor",

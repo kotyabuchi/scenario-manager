@@ -6,7 +6,7 @@
       {
         "aspect": "render",
         "layers": ["browser"],
-        "expectation": "作成者がPCまたはモバイルでシナリオ取込を開くと、取込画面のURLに留まり、「取り込みの案内」が表示された状態でブラウザーのページタイトルに「配布ページから読み込む」が含まれる。",
+        "expectation": "作成者がPCまたはモバイルでシナリオ取込を開くと、取込画面のURLに留まり、「取り込みの案内」が表示された状態でブラウザーのページタイトルに「配布ページから読み込む」が含まれる。 刷新後の読み込みページでは、URL入力の送信ボタン「読み込む」が表示される。",
         "basis": [
           "e2e/auth/import.spec.ts",
           "src/app/(main)/scenarios/import/page.tsx"
@@ -29,6 +29,30 @@
             "project": "mobile-chrome-auth",
             "runtime": "next-production",
             "variant": "page-title",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "submit-button",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "submit-button",
             "actorBindings": [
               {
                 "role": "operator",

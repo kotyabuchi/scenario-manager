@@ -34,26 +34,36 @@ test.describe('セッションフロー', () => {
   });
 
   test.describe('セッション作成 → 詳細ページ', () => {
-    test('セッションを作成して詳細ページに遷移する', async ({ page }) => {
-      const sessionNewPage = new SessionNewPage(page);
-      await sessionNewPage.goto();
+    test(
+      'セッションを作成して詳細ページに遷移する',
+      {
+        tag: [
+          '@case:redesign-auth-session-flow',
+          '@variant:create-to-detail',
+          '@binding:main',
+        ],
+      },
+      async ({ page }) => {
+        const sessionNewPage = new SessionNewPage(page);
+        await sessionNewPage.goto();
 
-      const name = generateE2ESessionName('フローテスト');
-      await sessionNewPage.fillMinimum(
-        name,
-        'E2Eテスト用のセッション。セッションフローの検証を行います。',
-      );
-      await sessionNewPage.submit();
+        const name = generateE2ESessionName('フローテスト');
+        await sessionNewPage.fillMinimum(
+          name,
+          'E2Eテスト用のセッション。セッションフローの検証を行います。',
+        );
+        await sessionNewPage.submit();
 
-      // 詳細ページにリダイレクトされる
-      await expect(page).toHaveURL(/\/sessions\/[A-Z0-9]{26}$/);
-      await expect(page).toHaveTitle(/セッション詳細/);
+        // 詳細ページにリダイレクトされる
+        await expect(page).toHaveURL(/\/sessions\/[A-Z0-9]{26}$/);
+        await expect(page).toHaveTitle(/セッション詳細/);
 
-      // セッションIDを保存
-      const url = page.url();
-      const match = url.match(/\/sessions\/([A-Z0-9]{26})$/);
-      createdSessionId = match?.[1] ?? null;
-    });
+        // セッションIDを保存
+        const url = page.url();
+        const match = url.match(/\/sessions\/([A-Z0-9]{26})$/);
+        createdSessionId = match?.[1] ?? null;
+      },
+    );
   });
 
   test.describe('セッション詳細ページ（GMビュー）', () => {
@@ -81,12 +91,22 @@ test.describe('セッションフロー', () => {
       },
     );
 
-    test('戻るリンクが機能する', async ({ page }) => {
-      await page.setViewportSize(MOBILE_DEVICE.viewport);
-      const detailPage = new SessionDetailPage(page);
-      await detailPage.backLink.click();
-      await expect(page).toHaveURL(/\/sessions/);
-    });
+    test(
+      '戻るリンクが機能する',
+      {
+        tag: [
+          '@case:redesign-auth-session-flow',
+          '@variant:back-link',
+          '@binding:main',
+        ],
+      },
+      async ({ page }) => {
+        await page.setViewportSize(MOBILE_DEVICE.viewport);
+        const detailPage = new SessionDetailPage(page);
+        await detailPage.backLink.click();
+        await expect(page).toHaveURL(/\/sessions/);
+      },
+    );
 
     test(
       'GM用の編集ボタンが表示される',
@@ -166,17 +186,27 @@ test.describe('セッションフロー', () => {
       },
     );
 
-    test('参加者セクションが表示される', async ({ page }) => {
-      // 作成者が参加者として表示される
-      const detailPage = new SessionDetailPage(page);
-      const hostCard = detailPage.participantsSection
-        .getByRole('listitem')
-        .filter({ has: page.getByText('主催', { exact: true }) });
-      const roles = hostCard.getByTestId('badge');
-      await expect(roles.filter({ hasText: /^主催$/ })).toBeVisible();
-      await expect(roles.filter({ hasText: /^GM$/ })).toBeVisible();
-      await expect(hostCard.getByTestId('avatar')).toHaveCSS('width', '40px');
-    });
+    test(
+      '参加者セクションが表示される',
+      {
+        tag: [
+          '@case:redesign-auth-session-flow',
+          '@variant:participants',
+          '@binding:main',
+        ],
+      },
+      async ({ page }) => {
+        // 作成者が参加者として表示される
+        const detailPage = new SessionDetailPage(page);
+        const hostCard = detailPage.participantsSection
+          .getByRole('listitem')
+          .filter({ has: page.getByText('主催', { exact: true }) });
+        const roles = hostCard.getByTestId('badge');
+        await expect(roles.filter({ hasText: /^主催$/ })).toBeVisible();
+        await expect(roles.filter({ hasText: /^GM$/ })).toBeVisible();
+        await expect(hostCard.getByTestId('avatar')).toHaveCSS('width', '40px');
+      },
+    );
 
     test(
       'GMメモセクションが表示される',
@@ -293,19 +323,29 @@ test.describe('セッションフロー', () => {
   });
 
   test.describe('アクセシビリティ', () => {
-    test('セッション詳細ページのa11y違反がない', async ({ page }) => {
-      test.skip(
-        !createdSessionId,
-        'セッション作成テストが先に成功する必要があります',
-      );
-      const detailPage = new SessionDetailPage(page);
-      await detailPage.goto(createdSessionId ?? '');
+    test(
+      'セッション詳細ページのa11y違反がない',
+      {
+        tag: [
+          '@case:redesign-auth-session-flow',
+          '@variant:detail-a11y',
+          '@binding:main',
+        ],
+      },
+      async ({ page }) => {
+        test.skip(
+          !createdSessionId,
+          'セッション作成テストが先に成功する必要があります',
+        );
+        const detailPage = new SessionDetailPage(page);
+        await detailPage.goto(createdSessionId ?? '');
 
-      const results = await new AxeBuilder({ page })
-        .include('main')
-        .disableRules(['color-contrast'])
-        .analyze();
-      expect(results.violations).toEqual([]);
-    });
+        const results = await new AxeBuilder({ page })
+          .include('main')
+          .disableRules(['color-contrast'])
+          .analyze();
+        expect(results.violations).toEqual([]);
+      },
+    );
   });
 });

@@ -42,7 +42,7 @@
           "reference": "e2e/ledger/scenarios/schedule.json#schedule-save-error"
         },
         {
-          "deltaId": "8633537cd57665c4032749416540d5e29e1de5210134f4f5214ca283c4a68a95",
+          "deltaId": "11f90c19c6ae00d399da4f61ab031947310987c7e1bba8705280515ea8379a9e",
           "reason": "PCとモバイルで別々だったボタンが共通操作バーに移り、閲覧先も新しい詳細ページへ移った。同じ主催者・GM・別参加者の条件で、両画面幅の初回保存・再編集・DB保存値・詳細への再表示を確認する。 実行済みの同じケースで、おすすめの表示・終了と候補の追加の実画面の検査を追加する。",
           "reference": "e2e/ledger/scenarios/schedule.json#schedule-confirm-persist"
         },
@@ -82,18 +82,18 @@
           "reference": "e2e/ledger/contracts/schedule.json"
         },
         {
-          "deltaId": "d13b106abc2a4ad00d41eb5f21fa300c38958497aad3bbb0ecf663fa29c773d1",
-          "reason": "既存の合成データを使うStorybookの表示検査を保持し、同じ一覧で公開ゲストのPC・モバイルのフィルター表示、件数、並び替え、追加読込、ログイン案内の実ブラウザー検査を追加する。",
+          "deltaId": "14c29adbc3b5e9a4c9d08712e7a0709c663d81f009932e13f0f1ccbc12aec540",
+          "reason": "既存の合成データを使うStorybookの表示検査を保持し、同じ一覧で公開ゲストのPC・モバイルのフィルター表示、件数、並び替え、追加読込、ログイン案内の実ブラウザー検査を追加する。 刷新で旧E2Eを case へ移した際、URLのキーワードを検索欄に戻す確認をこの要件の実行条件と期待に加えた。",
           "reference": "e2e/ledger/contracts/scenarios.json#ScenarioListPanel"
         },
         {
-          "deltaId": "dd8eadebea147e74c81a32766d973852b8ee19aea3761c4c446e613cdfccaffb",
-          "reason": "既存Storybookの画面幅・表示検査を保持し、公開ゲストが一覧から詳細へ進んで、タイトル、基本情報、人数と時間、各セクションの実表示をPC・モバイルで照合する。",
+          "deltaId": "60ce73e86ba7303c119c8024ba5990abd2dba8948ea84549cd73b70be8ca06b9",
+          "reason": "既存Storybookの画面幅・表示検査を保持し、公開ゲストが一覧から詳細へ進んで、タイトル、基本情報、人数と時間、各セクションの実表示をPC・モバイルで照合する。 刷新で旧E2Eを case へ移した際、認証済みの操作・プレイ済みの保存・目次・出典名・閉じる操作の確認をこの要件の実行条件と期待に加えた。",
           "reference": "e2e/ledger/contracts/scenarios.json#ScenarioDetailPanel"
         },
         {
-          "deltaId": "dce9575c120f42206087b23bc338b8e9c2f55400d6b08831897b4501c0a817c8",
-          "reason": "認証済みの作成画面から実ブラウザーで詳細へ遷移してタイトルを照合する既存要件を保持し、Storybookのモックで1920pxと390pxの見出し表示を追加検証する。",
+          "deltaId": "ccd472df6d61d4a4ac2cf8b8ddf26fb0e503dd80a195427f7a43746d1c429f91",
+          "reason": "認証済みの作成画面から実ブラウザーで詳細へ遷移してタイトルを照合する既存要件を保持し、Storybookのモックで1920pxと390pxの見出し表示を追加検証する。 刷新で旧E2Eを case へ移した際、セッションフローの参加者表示・戻るリンク・アクセシビリティの確認をこの要件の実行条件と期待に加えた。",
           "reference": "e2e/ledger/scenarios/responsive-page-stories.json#storybook-session-detail-shell"
         }
       ],
@@ -322,6 +322,206 @@
           "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"セッションカードまたは空メッセージが表示される\"],0]",
           "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"募集カードまたは空メッセージが表示される\"],0]",
           "reason": "76a45613 で公開卓一覧を募集へ移した。匿名のPC・モバイルで件数を読み、結果があれば詳細リンク、0件なら空メッセージが表示されることを検証する。"
+        },
+        {
+          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"新規投稿ボタンが表示される\"],0]",
+          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"フィードバック投稿の入口が表示される\"],0]",
+          "reason": "刷新で一覧の「新規投稿」ボタンは、PCではヘッダーの投稿ボタン、スマホでは一覧の投稿入口に置き換わった。どちらの幅でも投稿の入口が表示されることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"新規投稿ボタンが表示される\"],0]",
+          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/feedback.spec.ts\",[\"フィードバック一覧\",\"フィードバック投稿の入口が表示される\"],0]",
+          "reason": "刷新で一覧の「新規投稿」ボタンは、PCではヘッダーの投稿ボタン、スマホでは一覧の投稿入口に置き換わった。どちらの幅でも投稿の入口が表示されることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「参加予定のセッション」セクションが表示される\"],0]",
+          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「予定されているセッション」セクションが表示される\"],0]",
+          "reason": "刷新でホームの「参加予定のセッション」は「予定されているセッション」に名前が変わった。同じセクションが表示されることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「参加予定のセッション」セクションが表示される\"],0]",
+          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「予定されているセッション」セクションが表示される\"],0]",
+          "reason": "刷新でホームの「参加予定のセッション」は「予定されているセッション」に名前が変わった。同じセクションが表示されることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「新着シナリオ」セクションが表示される\"],0]",
+          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「新着おすすめシナリオ」セクションが表示される\"],0]",
+          "reason": "刷新でホームの「新着シナリオ」は「新着おすすめシナリオ」に名前が変わった。同じセクションが表示されることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「新着シナリオ」セクションが表示される\"],0]",
+          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/home.spec.ts\",[\"ホームダッシュボード\",\"「新着おすすめシナリオ」セクションが表示される\"],0]",
+          "reason": "刷新でホームの「新着シナリオ」は「新着おすすめシナリオ」に名前が変わった。同じセクションが表示されることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"取り込むボタンが表示される\"],0]",
+          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"読み込むボタンが表示される\"],0]",
+          "reason": "刷新で送信ボタンの名前が「取り込む」から「読み込む」に変わった。URL入力の送信ボタンが表示されることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"取り込むボタンが表示される\"],0]",
+          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 1: ページ構造・バリデーション\",\"読み込むボタンが表示される\"],0]",
+          "reason": "刷新で送信ボタンの名前が「取り込む」から「読み込む」に変わった。URL入力の送信ボタンが表示されることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/profile-edit.spec.ts\",[\"プロフィール編集\",\"空のユーザーIDで送信するとバリデーションエラー\"],0]",
+          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/profile-edit.spec.ts\",[\"プロフィール編集\",\"ユーザーIDを空にするとバリデーションエラーになり更新できない\"],0]",
+          "reason": "刷新でユーザーIDを空にすると更新ボタンが押せなくなり、送信前に検証エラーを出すようになった。空のユーザーIDでは更新できないことを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile-edit.spec.ts\",[\"プロフィール編集\",\"空のユーザーIDで送信するとバリデーションエラー\"],0]",
+          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile-edit.spec.ts\",[\"プロフィール編集\",\"ユーザーIDを空にするとバリデーションエラーになり更新できない\"],0]",
+          "reason": "刷新でユーザーIDを空にすると更新ボタンが押せなくなり、送信前に検証エラーを出すようになった。空のユーザーIDでは更新できないことを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"GM（セッション作成者）が自動参加者として表示される\"],0]",
+          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"GM（セッション作成者）が承認済みの参加者として表示される\"],0]",
+          "reason": "刷新で申請管理の一覧は、作成者を「自動参加者」ではなく承認済みの参加者として表示するようになった。作成者が参加者として表示されることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"GM（セッション作成者）が自動参加者として表示される\"],0]",
+          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"GM（セッション作成者）が承認済みの参加者として表示される\"],0]",
+          "reason": "刷新で申請管理の一覧は、作成者を「自動参加者」ではなく承認済みの参加者として表示するようになった。作成者が参加者として表示されることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"フィルターは初期状態で「すべて」\"],0]",
+          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"絞り込みは初期状態で「承認待ち」\"],0]",
+          "reason": "刷新で申請管理の絞り込みの初期値が「すべて」から「承認待ち」に変わった。開いたときの絞り込みの初期値を確かめる。"
+        },
+        {
+          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"フィルターは初期状態で「すべて」\"],0]",
+          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/session-subpages.spec.ts\",[\"申請管理ページ\",\"絞り込みは初期状態で「承認待ち」\"],0]",
+          "reason": "刷新で申請管理の絞り込みの初期値が「すべて」から「承認待ち」に変わった。開いたときの絞り込みの初期値を確かめる。"
+        },
+        {
+          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"アバタークリックでプロフィールに遷移する\"],0]",
+          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"アバターからプロフィール設定に遷移する\"],0]",
+          "reason": "刷新でアバターは、PCではユーザーメニュー、スマホではマイページへの入口になった。どちらからもプロフィールの設定へ移れることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"アバタークリックでプロフィールに遷移する\"],0]",
+          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"アバターからプロフィール設定に遷移する\"],0]",
+          "reason": "刷新でアバターは、PCではユーザーメニュー、スマホではマイページへの入口になった。どちらからもプロフィールの設定へ移れることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加予定」タブ切替でコンテンツが表示される\"],0]",
+          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"個人セッション一覧に参加予定と日程調整が表示される\"],0]",
+          "reason": "刷新でセッション一覧のタブは無くなり、個人の一覧に参加予定と日程調整がそのまま並ぶようになった。参加予定の内容が表示されることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加予定」タブ切替でコンテンツが表示される\"],0]",
+          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"個人セッション一覧に参加予定と日程調整が表示される\"],0]",
+          "reason": "刷新でセッション一覧のタブは無くなり、個人の一覧に参加予定と日程調整がそのまま並ぶようになった。参加予定の内容が表示されることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加予定」タブがクリック可能\"],0]",
+          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"個人一覧に履歴への導線がある\"],0]",
+          "reason": "刷新でセッション一覧のタブは無くなり、参加予定と履歴の切り替えは個人一覧から履歴へ移る導線に置き換わった。その導線が使えることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加予定」タブがクリック可能\"],0]",
+          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"個人一覧に履歴への導線がある\"],0]",
+          "reason": "刷新でセッション一覧のタブは無くなり、参加予定と履歴の切り替えは個人一覧から履歴へ移る導線に置き換わった。その導線が使えることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加履歴」タブ切替でコンテンツが表示される\"],0]",
+          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"履歴へ移動して個人一覧に戻れる\"],0]",
+          "reason": "刷新で参加履歴はタブではなく別の画面になった。履歴の画面を開いて内容を表示し、個人一覧へ戻れることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"「参加履歴」タブ切替でコンテンツが表示される\"],0]",
+          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/sessions.spec.ts\",[\"セッション認証済み機能\",\"履歴へ移動して個人一覧に戻れる\"],0]",
+          "reason": "刷新で参加履歴はタブではなく別の画面になった。履歴の画面を開いて内容を表示し、個人一覧へ戻れることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"chromium\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"参加予定を押すとページを離れずに認証案内を表示する\"],0]",
+          "to": "[\"app\",\"chromium\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"個人セッションのログイン案内を開閉できる\"],0]",
+          "reason": "刷新で「参加予定」のタブは無くなり、未ログインで個人のセッション一覧を開くとその場でログイン案内を出すようになった。案内を開いて閉じられることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"mobile-chrome\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"参加予定を押すとページを離れずに認証案内を表示する\"],0]",
+          "to": "[\"app\",\"mobile-chrome\",\"e2e/guest-prompt.spec.ts\",[\"未ログイン操作の認証案内\",\"個人セッションのログイン案内を開閉できる\"],0]",
+          "reason": "刷新で「参加予定」のタブは無くなり、未ログインで個人のセッション一覧を開くとその場でログイン案内を出すようになった。案内を開いて閉じられることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"chromium\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"目次は単独ページだけに表示する\"],0]",
+          "to": "[\"app\",\"chromium\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"1360pxの2ペインとスマホでは目次ボタンから開く\"],0]",
+          "reason": "刷新で目次は、広いPCでは右列に、1360pxの2ペインとスマホでは目次ボタンから開くダイアログに出すようになった。目次ボタンから目次を開いて閉じられることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"目次は単独ページだけに表示する\"],0]",
+          "to": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"1360pxの2ペインとスマホでは目次ボタンから開く\"],0]",
+          "reason": "刷新で目次は、広いPCでは右列に、1360pxの2ペインとスマホでは目次ボタンから開くダイアログに出すようになった。目次ボタンから目次を開いて閉じられることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"chromium\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"閉じる・戻るで一覧に戻る\"],0]",
+          "to": "[\"app\",\"chromium\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"PCは左の一覧の「一覧に戻る」、スマホは下のナビの「シナリオ」で一覧に戻る\"],0]",
+          "reason": "刷新で詳細ペインの「閉じる」「シナリオ一覧に戻る」を外した（ScenarioDetailPanel.test.tsx の「閉じる・戻る操作を表示しない」）。PCは2ペイン左の一覧の「一覧に戻る」、スマホは下のナビの「シナリオ」で一覧の単独表示へ戻ることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"閉じる・戻るで一覧に戻る\"],0]",
+          "to": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/detail.spec.ts\",[\"シナリオ詳細\",\"PCは左の一覧の「一覧に戻る」、スマホは下のナビの「シナリオ」で一覧に戻る\"],0]",
+          "reason": "刷新で詳細ペインの「閉じる」「シナリオ一覧に戻る」を外した（ScenarioDetailPanel.test.tsx の「閉じる・戻る操作を表示しない」）。PCは2ペイン左の一覧の「一覧に戻る」、スマホは下のナビの「シナリオ」で一覧の単独表示へ戻ることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"セッション一覧ページが表示される\"],0]",
+          "to": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"募集一覧ページが表示される\"],0]",
+          "reason": "刷新で公開卓は「募集」の画面に分かれた。募集の画面がタイトルと見出しを持って表示されることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"セッション一覧ページが表示される\"],0]",
+          "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"募集一覧ページが表示される\"],0]",
+          "reason": "刷新で公開卓は「募集」の画面に分かれた。募集の画面がタイトルと見出しを持って表示されることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"デフォルトで「公開卓を探す」タブがアクティブ\"],0]",
+          "to": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"公開卓のタブを置かず、募集の一覧をそのまま表示する\"],0]",
+          "reason": "刷新で「公開卓を探す」タブは無くなり、募集の画面が最初から一覧を表示する。タブを置かずに一覧を表示することを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"デフォルトで「公開卓を探す」タブがアクティブ\"],0]",
+          "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"公開卓のタブを置かず、募集の一覧をそのまま表示する\"],0]",
+          "reason": "刷新で「公開卓を探す」タブは無くなり、募集の画面が最初から一覧を表示する。タブを置かずに一覧を表示することを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"検索結果の件数が表示される\"],0]",
+          "to": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"検索結果の件数が表示される\"],0]",
+          "reason": "刷新で公開卓は「募集」の画面に分かれた。募集の画面で検索結果の件数が表示されることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"検索結果の件数が表示される\"],0]",
+          "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"検索結果の件数が表示される\"],0]",
+          "reason": "刷新で公開卓は「募集」の画面に分かれた。募集の画面で検索結果の件数が表示されることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"ソートを変更するとURLに反映される\"],0]",
+          "to": "[\"app\",\"chromium\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"並び替えを変更するとURLに反映される\"],0]",
+          "reason": "刷新で並び替えはセレクトからラジオボタンの組に変わった。並び替えを変えるとURLの publicSort に反映され、既定に戻すと消えることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"セッション公開卓\",\"ソートを変更するとURLに反映される\"],0]",
+          "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/public.spec.ts\",[\"募集一覧\",\"並び替えを変更するとURLに反映される\"],0]",
+          "reason": "刷新で並び替えはセレクトからラジオボタンの組に変わった。並び替えを変えるとURLの publicSort に反映され、既定に戻すと消えることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"URLパラメータ ?tab=public でタブが復元される\"],0]",
+          "to": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧公開URLは検索条件を保持して募集へ移行する\"],0]",
+          "reason": "刷新でセッション一覧のタブは無くなり、旧公開タブのURLは募集の画面へ移す。検索条件を保ったまま移ることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"URLパラメータ ?tab=public でタブが復元される\"],0]",
+          "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧公開URLは検索条件を保持して募集へ移行する\"],0]",
+          "reason": "刷新でセッション一覧のタブは無くなり、旧公開タブのURLは募集の画面へ移す。検索条件を保ったまま移ることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"「公開卓を探す」タブでURLにtab=publicが含まれる\"],0]",
+          "to": "[\"app\",\"chromium\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧公開タブのURLは募集一覧に移る\"],0]",
+          "reason": "刷新で「公開卓を探す」タブは無くなり、公開卓は /recruitments の募集の画面になった。旧公開タブのURLを開くと募集の画面へ移ることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"「公開卓を探す」タブでURLにtab=publicが含まれる\"],0]",
+          "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧公開タブのURLは募集一覧に移る\"],0]",
+          "reason": "刷新で「公開卓を探す」タブは無くなり、公開卓は /recruitments の募集の画面になった。旧公開タブのURLを開くと募集の画面へ移ることを確かめる。"
         }
       ]
     }

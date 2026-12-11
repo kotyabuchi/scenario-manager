@@ -63,7 +63,8 @@ export default defineConfig({
       testIgnore: [
         /auth/,
         /isolated/,
-        /[\\/]e2e[\\/]scenarios[\\/]routing\.desktop\.spec\.ts$/,
+        // PC（lg以上）の表示だけを確かめるテストはスマホで流さない
+        /\.desktop\.spec\.ts$/,
       ],
     },
 
@@ -84,6 +85,7 @@ export default defineConfig({
         storageState: 'e2e/.auth/user.json',
       },
       testDir: 'e2e/auth',
+      testIgnore: /\.desktop\.spec\.ts$/,
       dependencies: ['auth-setup'],
     },
   ],

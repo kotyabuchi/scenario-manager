@@ -63,9 +63,19 @@ test.describe('インポートページ - Tier 1: ページ構造・バリデー
     await expect(importPage.urlInput).toBeVisible();
   });
 
-  test('読み込むボタンが表示される', async () => {
-    await expect(importPage.submitButton).toBeVisible();
-  });
+  test(
+    '読み込むボタンが表示される',
+    {
+      tag: [
+        '@case:redesign-auth-import-page',
+        '@variant:submit-button',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      await expect(importPage.submitButton).toBeVisible();
+    },
+  );
 
   test(
     '対応サイト情報が表示される',

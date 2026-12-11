@@ -4,21 +4,64 @@ import { createPublicSession } from '../../src/app/(main)/sessions/__mocks__/ses
 import { SessionsPage } from '../pages/sessions-page';
 
 test.describe('募集一覧', () => {
-  test('募集の見出しと検索結果が表示される', async ({ page }) => {
-    const sessionsPage = new SessionsPage(page);
-    await sessionsPage.goto();
+  test(
+    '募集一覧ページが表示される',
+    {
+      tag: [
+        '@case:redesign-guest-recruitment-page',
+        '@variant:title-and-heading',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      const sessionsPage = new SessionsPage(page);
+      await sessionsPage.goto();
 
-    await expect(page).toHaveTitle(/募集/);
-    await expect(sessionsPage.resultCount).toBeVisible();
-    await expect(
-      sessionsPage.listPane.getByRole('heading', {
-        name: '募集',
-        level: 1,
-        exact: true,
-      }),
-    ).toBeVisible();
-    await expect(page.getByRole('tablist')).toHaveCount(0);
-  });
+      await expect(page).toHaveTitle(/募集/);
+      await expect(
+        sessionsPage.listPane.getByRole('heading', {
+          name: '募集',
+          level: 1,
+          exact: true,
+        }),
+      ).toBeVisible();
+    },
+  );
+
+  test(
+    '公開卓のタブを置かず、募集の一覧をそのまま表示する',
+    {
+      tag: [
+        '@case:redesign-guest-recruitment-page',
+        '@variant:without-tabs',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      const sessionsPage = new SessionsPage(page);
+      await sessionsPage.goto();
+
+      await expect(sessionsPage.listPane).toBeVisible();
+      await expect(page.getByRole('tablist')).toHaveCount(0);
+    },
+  );
+
+  test(
+    '検索結果の件数が表示される',
+    {
+      tag: [
+        '@case:redesign-guest-recruitment-page',
+        '@variant:result-count',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      const sessionsPage = new SessionsPage(page);
+      await sessionsPage.goto();
+
+      await expect(sessionsPage.resultCount).toHaveText(/^\d+件$/);
+    },
+  );
 
   test(
     '募集カードまたは空メッセージが表示される',
@@ -90,39 +133,51 @@ test.describe('募集一覧', () => {
     },
   );
 
-  test('並び替えを変更するとURLに反映される', async ({ page }) => {
-    // 募集が0件の環境でも並び替えを操作できるようにする。
-    await page.route('**/api/sessions/search?**', (route) =>
-      route.fulfill({
-        json: { sessions: [createPublicSession()], totalCount: 1 },
-      }),
-    );
-    const sessionsPage = new SessionsPage(page);
-    await sessionsPage.goto();
+  test(
+    '並び替えを変更するとURLに反映される',
+    {
+      tag: [
+        '@case:redesign-guest-recruitment-page',
+        '@variant:sort',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      // 募集が0件の環境でも並び替えを操作できるようにする。
+      await page.route('**/api/sessions/search?**', (route) =>
+        route.fulfill({
+          json: { sessions: [createPublicSession()], totalCount: 1 },
+        }),
+      );
+      const sessionsPage = new SessionsPage(page);
+      await sessionsPage.goto();
 
-    const dateOrder = sessionsPage.sortGroup.getByRole('radio', {
-      name: '開催日順',
-      exact: true,
-    });
-    await expect(dateOrder).toBeChecked();
-
-    for (const [label, value] of [
-      ['新着順', 'created_desc'],
-      ['残り席順', 'seats_desc'],
-    ] as const) {
-      const option = sessionsPage.sortGroup.getByRole('radio', {
-        name: label,
+      const dateOrder = sessionsPage.sortGroup.getByRole('radio', {
+        name: '開催日順',
         exact: true,
       });
-      await option.click();
-      await expect(page).toHaveURL(
-        (url) => url.searchParams.get('publicSort') === value,
-      );
-      await expect(option).toBeChecked();
-    }
+      await expect(dateOrder).toBeChecked();
 
-    await dateOrder.click();
-    await expect(page).toHaveURL((url) => !url.searchParams.has('publicSort'));
-    await expect(dateOrder).toBeChecked();
-  });
+      for (const [label, value] of [
+        ['新着順', 'created_desc'],
+        ['残り席順', 'seats_desc'],
+      ] as const) {
+        const option = sessionsPage.sortGroup.getByRole('radio', {
+          name: label,
+          exact: true,
+        });
+        await option.click();
+        await expect(page).toHaveURL(
+          (url) => url.searchParams.get('publicSort') === value,
+        );
+        await expect(option).toBeChecked();
+      }
+
+      await dateOrder.click();
+      await expect(page).toHaveURL(
+        (url) => !url.searchParams.has('publicSort'),
+      );
+      await expect(dateOrder).toBeChecked();
+    },
+  );
 });

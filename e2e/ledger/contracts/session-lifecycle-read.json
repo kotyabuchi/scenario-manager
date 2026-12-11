@@ -108,8 +108,11 @@
       {
         "aspect": "render",
         "layers": ["browser"],
-        "expectation": "募集を締め切った作成者自身のセッションの日程確定ページに、見出しと元のセッション詳細へのリンク、日程確定カレンダーが表示される。",
-        "basis": ["e2e/auth/session-lifecycle.spec.ts"],
+        "expectation": "募集を締め切った作成者自身のセッションの日程確定ページに、見出しと元のセッション詳細へのリンク、日程確定カレンダーが表示される。 作成者が申請管理を開くと、作成者が承認済みの参加者として表示され、絞り込みの初期値は「承認待ち」になる。募集中のセッションの日程確定ページを開くと、セッションの詳細へ移る。",
+        "basis": [
+          "e2e/auth/session-lifecycle.spec.ts",
+          "e2e/auth/session-subpages.spec.ts"
+        ],
         "executions": [
           {
             "profile": "app",
@@ -152,6 +155,78 @@
             "project": "mobile-chrome-auth",
             "runtime": "next-production",
             "variant": "calendar",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "confirm-redirect",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "confirm-redirect",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "gm-approved",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "gm-approved",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium-auth",
+            "runtime": "next-production",
+            "variant": "default-filter",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome-auth",
+            "runtime": "next-production",
+            "variant": "default-filter",
             "actorBindings": [
               {
                 "role": "operator",

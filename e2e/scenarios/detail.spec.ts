@@ -132,88 +132,98 @@ test.describe('シナリオ詳細', () => {
     },
   );
 
-  test('配布URLがあるときに基本情報に出典名を表示する', async () => {
-    await expect(detailPage.basicInfoHeading).toBeVisible();
-    const distribution = detailPage.article
-      .getByRole('region', { name: '基本情報', exact: true })
-      .getByRole('term')
-      .filter({ hasText: /^配布$/ });
-    const externalLink = detailPage.article.getByRole('link', {
-      name: '配布ページを開く',
-      exact: true,
-    });
-    if ((await externalLink.count()) === 0) {
-      await expect(distribution).toHaveCount(0);
-      return;
-    }
-
-    const href = await externalLink.getAttribute('href');
-    if (isNil(href)) throw new Error('配布ページのURLがありません');
-    const { hostname } = new URL(href);
-    let source = '外部サイト';
-    if (hostname === 'booth.pm' || hostname.endsWith('.booth.pm')) {
-      source = 'BOOTH';
-    } else if (hostname === 'talto.cc') {
-      source = 'TALTO';
-    }
-    const sourceLink = distribution
-      .locator('..')
-      .getByRole('link', { name: `${source}（別タブで開く）`, exact: true });
-    await expect(sourceLink).toHaveText(source);
-    await expect(sourceLink).toHaveAttribute('href', href);
-  });
-
-  test('1440pxの2ペインでは右列に目次と次回の開催を表示する', async ({
-    page,
-  }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile-chrome', 'PCの2ペイン表示');
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await expect(scenariosPage.listPane).toBeVisible();
-    const aside = detailPage.pane;
-    const toc = aside.getByRole('navigation', { name: '目次', exact: true });
-    await expect(toc).toBeVisible();
-    await expect(detailPage.tocTrigger).toBeHidden();
-    await expect(
-      toc.getByRole('link', { name: '基本情報', exact: true }),
-    ).toHaveAttribute('href', '#info');
-    const overviewLink = toc.getByRole('link', { name: '概要', exact: true });
-    if (await detailPage.overviewHeading.isVisible()) {
-      await expect(overviewLink).toHaveAttribute('href', '#overview');
-    } else {
-      await expect(overviewLink).toHaveCount(0);
-    }
-
-    const upcomingSession = detailPage.article
-      .getByRole('region', { name: '関連セッション', exact: true })
-      .getByRole('link', { name: /開催予定/ })
-      .first();
-    if (await upcomingSession.isVisible()) {
-      await expect(detailPage.nextSessionHeading).toBeVisible();
-      const nextSession = aside.getByRole('region', {
-        name: '次回の開催',
+  test(
+    '配布URLがあるときに基本情報に出典名を表示する',
+    {
+      tag: [
+        '@case:redesign-scenario-detail-source',
+        '@variant:source-name',
+        '@binding:main',
+      ],
+    },
+    async () => {
+      await expect(detailPage.basicInfoHeading).toBeVisible();
+      const distribution = detailPage.article
+        .getByRole('region', { name: '基本情報', exact: true })
+        .getByRole('term')
+        .filter({ hasText: /^配布$/ });
+      const externalLink = detailPage.article.getByRole('link', {
+        name: '配布ページを開く',
         exact: true,
       });
-      const href = await upcomingSession.getAttribute('href');
-      if (isNil(href)) throw new Error('開催予定のセッションのURLがありません');
-      await expect(nextSession.getByRole('link')).toHaveAttribute('href', href);
-    } else {
-      await expect(detailPage.nextSessionHeading).toHaveCount(0);
-    }
-  });
+      if ((await externalLink.count()) === 0) {
+        await expect(distribution).toHaveCount(0);
+        return;
+      }
 
-  test('1360pxの2ペインとスマホでは目次ボタンから開く', async ({ page }) => {
-    await expect(detailPage.toc).toHaveCount(0);
-    await expect(detailPage.nextSessionHeading).toBeHidden();
-    await detailPage.tocTrigger.click();
-    const dialog = page.getByRole('dialog', { name: '目次', exact: true });
-    await expect(dialog).toBeVisible();
-    const reviewLink = dialog
-      .getByRole('navigation', { name: '目次', exact: true })
-      .getByRole('link', { name: 'レビュー', exact: true });
-    await expect(reviewLink).toHaveAttribute('href', '#reviews');
-    await dialog
-      .getByRole('button', { name: '目次を閉じる', exact: true })
-      .click();
-    await expect(dialog).toBeHidden();
-  });
+      const href = await externalLink.getAttribute('href');
+      if (isNil(href)) throw new Error('配布ページのURLがありません');
+      const { hostname } = new URL(href);
+      let source = '外部サイト';
+      if (hostname === 'booth.pm' || hostname.endsWith('.booth.pm')) {
+        source = 'BOOTH';
+      } else if (hostname === 'talto.cc') {
+        source = 'TALTO';
+      }
+      const sourceLink = distribution
+        .locator('..')
+        .getByRole('link', { name: `${source}（別タブで開く）`, exact: true });
+      await expect(sourceLink).toHaveText(source);
+      await expect(sourceLink).toHaveAttribute('href', href);
+    },
+  );
+
+  test(
+    'PCは左の一覧の「一覧に戻る」、スマホは下のナビの「シナリオ」で一覧に戻る',
+    {
+      tag: [
+        '@case:redesign-scenario-detail-close',
+        '@variant:return-to-list',
+        '@binding:main',
+      ],
+    },
+    async ({ page }, testInfo) => {
+      // 刷新で詳細ペインの「閉じる」は無くなり、PCは2ペイン左の一覧、スマホは下のナビから戻る
+      if (testInfo.project.name === 'mobile-chrome') {
+        await page
+          .getByRole('navigation')
+          .getByRole('link', { name: 'シナリオ', exact: true })
+          .filter({ visible: true })
+          .click();
+      } else {
+        await scenariosPage.listPane
+          .getByRole('link', { name: '一覧に戻る', exact: true })
+          .click();
+      }
+      await expect(page).toHaveURL(/\/scenarios(?:\?.*)?$/);
+      await expect(scenariosPage.listPane).toBeVisible();
+      await expect(scenariosPage.detailPane).toBeHidden();
+    },
+  );
+
+  test(
+    '1360pxの2ペインとスマホでは目次ボタンから開く',
+    {
+      tag: [
+        '@case:redesign-scenario-detail-toc',
+        '@variant:toc-button',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await expect(detailPage.toc).toHaveCount(0);
+      await expect(detailPage.nextSessionHeading).toBeHidden();
+      await detailPage.tocTrigger.click();
+      const dialog = page.getByRole('dialog', { name: '目次', exact: true });
+      await expect(dialog).toBeVisible();
+      const reviewLink = dialog
+        .getByRole('navigation', { name: '目次', exact: true })
+        .getByRole('link', { name: 'レビュー', exact: true });
+      await expect(reviewLink).toHaveAttribute('href', '#reviews');
+      await dialog
+        .getByRole('button', { name: '目次を閉じる', exact: true })
+        .click();
+      await expect(dialog).toBeHidden();
+    },
+  );
 });

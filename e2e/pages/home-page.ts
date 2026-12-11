@@ -19,7 +19,7 @@ export class HomePage extends BasePage {
     super(page);
 
     this.welcomeMessage = page.getByRole('heading', {
-      level: 1,
+      level: 2,
       name: /^ようこそ、.+さん$/,
     });
     this.upcomingSessionsHeading = page.getByRole('heading', {
