@@ -29,6 +29,8 @@ if (typeof process === 'undefined' || process.env.VITEST !== 'true') {
   sb.mock(import('../src/app/(main)/sessions/new/actions.ts'));
   sb.mock(import('../src/components/blocks/FeedbackModal/actions.ts'));
   sb.mock(import('../src/components/blocks/SignupModal/actions.ts'));
+  // 未ログインの画面でも、本物の Supabase クライアントを作らない（接続先の環境変数が無くても描画できる）
+  sb.mock(import('../src/lib/supabase/client.ts'));
 }
 
 // globals.css でアプリと同じフォントと CSS 変数を読み込む。

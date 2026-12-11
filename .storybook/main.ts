@@ -46,10 +46,6 @@ const config: StorybookConfig = {
       resolve: {
         ...config.resolve,
         alias: {
-          '@/lib/supabase/client': path.resolve(
-            __dirname,
-            './mocks/supabase-client.ts',
-          ),
           ...config.resolve?.alias,
           'styled-system': path.resolve(__dirname, '../styled-system'),
           '@/styled-system/css': path.resolve(
