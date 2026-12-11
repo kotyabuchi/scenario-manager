@@ -192,22 +192,31 @@ app の test のうち tag の無いもの（旧 test）は、本文の fingerpr
 | --- | --- | --- |
 | tag の無い test を新しく足す | `NEW_LEGACY` | 足さない。case を作って tag を付ける（手順1） |
 | 旧 test の本文を直す | `CHANGED_LEGACY`、`FINGERPRINT_MISMATCH` | case へ移す。下の「旧 test を case へ移す」 |
-| 旧 test を消す | `REMOVED_LEGACY`、`EXECUTION_MISSING` | 黙っては消せない。同じ内容を確かめる case の test へ移す（下の「旧 test を case へ移す」） |
+| 旧 test を消す | `REMOVED_LEGACY`、`EXECUTION_MISSING` | 黙っては消せない。同じ内容を確かめる case の test へ移す（下の「旧 test を case へ移す」の B） |
 | 旧 test の名前・場所だけ変える（本文は同じ） | `REMOVED_LEGACY` と `NEW_LEGACY` | `migrations.json` の `legacy` に `{ "from": 旧key, "to": 新key, "reason" }`。本文も変えると `CHANGED_LEGACY` |
 | `legacy-execution.json` に無い app の test がある | `UNKNOWN_ENTRY` | 行を足す（手順1の5） |
 
 ### 旧 test を case へ移す
 
-仕様が変わって旧 test が成り立たなくなったときは、新しい case の test に置き換える。書き換えるのは3か所。
+仕様が変わって旧 test を直すときは、tag を付けた case の test にして、`legacy-execution.json` の旧 test の行を `replacement` にする。test の名前（key）を変えるかどうかで、書き方が2通りある。
 
-1. spec: 旧 test を、tag を付けた新しい test に書き換える（手順1の4）。名前を変えてよい。
-2. `migrations.json` の `legacy`（比較元の `base` の記録）に、旧 key から新 key への移動を書く。書かないと `REMOVED_LEGACY` で止まる。
+**A. 同じ名前のまま直す**（spec の test 名・describe・ファイルを変えない）
+
+1. spec: 旧 test の本文を直し、tag を付ける（手順1の4）。
+2. `legacy-execution.json` の旧 test の行を、`targetKey` の無い `replacement` にする。
+3. `migrations.json` の `legacy` には書かない（旧 key が今も残るので `UNUSED_LEGACY_MIGRATION` になる）。
+
+**B. 名前や場所を変える**
+
+1. spec: 旧 test を、新しい名前の tag 付き test に書き換える。
+2. `legacy-execution.json` の旧 test の行を、`targetKey` に新しい key を書いた `replacement` にする。
+3. `migrations.json` の `legacy`（比較元の `base` の記録）に、旧 key から新 key への移動を書く。書かないと `REMOVED_LEGACY`、`LEGACY_MOVE_PROOF_MISSING` で止まる。
 
 ```json
 { "from": "<旧testのkey>", "to": "<新しいtestのkey>", "reason": "仕様変更のコミットと、新しいtestで何を確かめるか" }
 ```
 
-3. `legacy-execution.json` の旧 test の行を `replacement` にする。
+`replacement` の行（A では `targetKey` を省く）:
 
 ```json
 {
@@ -220,11 +229,16 @@ app の test のうち tag の無いもの（旧 test）は、本文の fingerpr
 }
 ```
 
-- 旧 test に同じ名前のまま tag を付け、行を `registered` に変えることはできない（`REGISTERED_BASELINE_CHANGED`）。必ず新しい key の test にして `replacement` にする。
+守ること:
+
+- 同じ名前のまま行を `registered` に変えることはできない（`REGISTERED_BASELINE_CHANGED`）。A の形の `replacement` にする。
+- 置き換え先は、旧 test と project・`repeatEachIndex`・`serialGroup` が同じで、skip せずに合格する登録であること（`REPLACEMENT_TARGET_MISMATCH`）。PC だけで skip する test は、スマホの旧 test の置き換え先にできない。
+- B では、旧 key の test を残したままにできない（`REPLACEMENT_ORIGIN_STILL_REGISTERED`）。
 - `local` から `replacement` へは変えられる。`replacement` の `origin` と `replacement` は、一度書いたら変えられない（`REPLACEMENT_BASELINE_CHANGED`）。
 - skip・fixme を足す、`local` を外す、といった「実行しない方向」の変更は認められない（`NEW_EXCLUSION`）。
-- key は project ごとに別なので、PC とスマホの両方で流す test は、2と3を project の数だけ書く。
-- 実例は `e2e/redirect.spec.ts` の行（`legacy-execution.json` と `migrations.json` の両方にある）。
+- `deferred-live` と `existing-fixme` の行は、`replacement` にも `registered` にもできず、本文を変えると `BASELINE_FINGERPRINT_CHANGED` で止まる。実質凍結されている。
+- key は project ごとに別なので、PC とスマホの両方で流す test は、project の数だけ書く。
+- B の実例は `e2e/redirect.spec.ts` の行（`legacy-execution.json` と `migrations.json` の両方にある）。
 
 ### `disposition` の意味
 
@@ -296,6 +310,7 @@ pnpm e2e:ledger:rebaseline --base <比較元の完全なSHA>
 | `DUPLICATE_REGISTRATION` | 同じ test・binding が重複 | tag を直す |
 | `NEW_LEGACY`・`CHANGED_LEGACY`・`REMOVED_LEGACY` | 旧 test を足した・直した・消した | 手順2 |
 | `UNKNOWN_ENTRY`・`EXECUTION_MISSING`・`FINGERPRINT_MISMATCH` | `legacy-execution.json` と app の test が合わない | 手順2 |
+| `REPLACEMENT_TARGET_MISMATCH`・`LEGACY_MOVE_PROOF_MISSING`・`REGISTERED_BASELINE_CHANGED` | 置き換え先が旧 test と合わない、移動の記録が無い、同じ名前のまま `registered` にした | 手順2の「旧 test を case へ移す」 |
 | `REGISTERED_APP_UNMAPPED`・`REGISTERED_APP_MISMATCH` | case に結んだ app の test の行が無い・古い | 手順1の5 |
 | `MISSING_POLICY_MIGRATION`・`UNUSED_POLICY_MIGRATION` | 縮めた理由が無い・余っている | 手順3 |
 | `UNUSED_EXCEPTION` | 使われていない例外 | `exceptions.json` から消す |
