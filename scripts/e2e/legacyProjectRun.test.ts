@@ -3,7 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { cleanupFixture } from '../../e2e/fixtures/fixtureCleanup';
 import { createFixtureJournal } from '../../e2e/fixtures/fixtureManifest';
-import { withLegacyContext } from '../../e2e/fixtures/legacyContext';
+import {
+  assertNoLeftoverLegacyState,
+  withLegacyContext,
+} from '../../e2e/fixtures/legacyContext';
+import { prepareLegacySeed } from '../../e2e/fixtures/legacySeed';
+import { cleanupLegacyPreferences } from '../../e2e/fixtures/legacySessionCleanup';
 import { runLocalCommand } from './environmentCommands';
 import { probeEnvironment } from './environmentProbe';
 import {
@@ -11,8 +16,10 @@ import {
   setupLegacyProjectRun as setup,
 } from './fixtures/environment/legacyProjectRun';
 import { runLegacyProject } from './legacyProjectRun';
+import { createLegacySelection } from './legacySelection';
 
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 vi.mock('../../e2e/fixtures/fixtureCleanup', () => ({
   cleanupFixture: vi.fn(),
@@ -22,12 +29,14 @@ vi.mock('../../e2e/fixtures/fixtureManifest', async (original) => ({
   createFixtureJournal: vi.fn(),
 }));
 vi.mock('../../e2e/fixtures/legacyContext', () => ({
+  assertNoLeftoverLegacyState: vi.fn(),
   withLegacyContext: vi.fn(),
 }));
 vi.mock('../../e2e/fixtures/legacySeed', () => ({
   prepareLegacySeed: vi.fn(),
 }));
 vi.mock('../../e2e/fixtures/legacySessionCleanup', () => ({
+  cleanupLegacyPreferences: vi.fn(),
   cleanupLegacySessions: vi.fn(),
 }));
 vi.mock('./playwrightSourceMaps', () => ({
@@ -54,6 +63,52 @@ beforeEach(() => vi.resetAllMocks());
 afterEach(cleanupLegacyProjectRuns);
 
 describe('legacy projectの障害伝播と後始末', () => {
+  it.each([
+    ['filter.spec.ts', 'scenario-filter-tag-query-sync', true],
+    ['filter.spec.ts', 'scenario-filter-tag-ui-exclusion', true],
+    ['filter.spec.ts', 'scenario-filter-tag-query-exclusion', true],
+    ['filter.spec.ts', 'scenario-filter-tag-name-completion', true],
+    ['filter.spec.ts', 'scenario-filter-controls-layout', true],
+    ['filter.spec.ts', 'scenario-filter-search-entry', false],
+    ['filter.spec.ts', 'scenario-filter-missing-tag', false],
+    ['filter.spec.ts', undefined, false],
+    ['search.spec.ts', 'scenario-filter-tag-query-sync', false],
+  ] as const)('%s の登録 %s にだけタグseedを選ぶ', async (file, caseId, expected) => {
+    const value = await setup();
+    const selection = createLegacySelection(value.input);
+    const entry = {
+      key: 'selected',
+      profile: 'app',
+      file: `e2e/scenarios/${file}`,
+      project: value.input.project,
+      titlePath: ['selected'],
+      repeatEachIndex: 0,
+      expectedStatus: 'passed' as const,
+      annotations: [],
+      fingerprint: 'a'.repeat(64),
+      serialGroup: null,
+    };
+    const selectedEntry =
+      caseId === undefined
+        ? entry
+        : { ...entry, caseId, variant: 'default', binding: 'main' };
+    vi.mocked(createLegacySelection).mockReturnValue({
+      ...selection,
+      entries: [selectedEntry],
+    });
+    const result = await runLegacyProject(
+      value.root,
+      value.input,
+      new AbortController().signal,
+    );
+    expect(result.status).toBe('passed');
+    expect(prepareLegacySeed).toHaveBeenCalledExactlyOnceWith(
+      value.connection,
+      value.journal,
+      { shouldSeedScenarioFilterTag: expected },
+    );
+  });
+
   it('外側AbortSignal単独の中断を伝え、実close前に後始末へ進まない', async () => {
     const value = await setup();
     const primary = new AbortController();
@@ -288,6 +343,25 @@ describe('legacy projectの障害伝播と後始末', () => {
       'environment-close',
     ]);
     expect(existsSync(value.credentials)).toBe(false);
+    // 環境の管理側に丸められる前に、原因を作業フォルダーへ残す
+    const log = readFileSync(
+      join(value.connection.manifest.workdir, 'legacy-failure.log'),
+      'utf8',
+    );
+    expect(log).toContain('legacy projectの実行または後始末に失敗しました。');
+    expect(log).toContain('--- error 1 ---');
+  });
+
+  it('前の実行のログイン状態が残っていれば、環境を起動せずに止める', async () => {
+    const value = await setup();
+    vi.mocked(assertNoLeftoverLegacyState).mockImplementationOnce(() => {
+      throw new Error('e2e/.auth/user.json が既にあります。');
+    });
+    await expect(
+      runLegacyProject(value.root, value.input, new AbortController().signal),
+    ).rejects.toThrow('e2e/.auth/user.json が既にあります。');
+    expect(assertNoLeftoverLegacyState).toHaveBeenCalledWith(value.root);
+    expect(probeEnvironment).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -335,6 +409,8 @@ describe('legacy projectの障害伝播と後始末', () => {
       results: null,
       failurePhases: ['browser', 'evidence', 'ui-cleanup'],
     });
+    // セッションの後始末が失敗しても、設定行の後始末は行う
+    expect(cleanupLegacyPreferences).toHaveBeenCalledOnce();
     expect(value.events.slice(-5)).toEqual([
       'app-close',
       'ui-cleanup',

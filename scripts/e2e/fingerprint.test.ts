@@ -49,7 +49,7 @@ const fixture = () => {
   return { root, write };
 };
 const nextEnv = (dist = '.next') =>
-  `/// <reference types="next" />\n/// <reference types="next/image-types/global" />\nimport "./${dist}/types/routes.d.ts";\n\n// NOTE: This file should not be edited\n// see https://nextjs.org/docs/app/api-reference/config/typescript for more information.\n`;
+  `/// <reference types="next" />\n/// <reference types="next/image-types/global" />\nimport "./${dist}/types/routes.d.ts";\nimport "./${dist}/types/root-params.d.ts";\n\n// NOTE: This file should not be edited\n// see https://nextjs.org/docs/app/api-reference/config/typescript for more information.\n`;
 
 afterEach(() => {
   hooks.beforeOpen = undefined;
@@ -209,6 +209,11 @@ describe('captureInputs', () => {
     nextEnv().replace('types="next"', 'types="arbitrary"'),
     nextEnv().replace('app/api-reference', 'pages/api-reference'),
     nextEnv().replace('import ', 'export '),
+    nextEnv().replace('import "./.next/types/root-params.d.ts";\n', ''),
+    nextEnv().replace(
+      './.next/types/root-params.d.ts',
+      './.next-e2e/types/root-params.d.ts',
+    ),
     '',
   ])('未知next-env内容をfail closedする %#', async (contents) => {
     const { root, write } = fixture();

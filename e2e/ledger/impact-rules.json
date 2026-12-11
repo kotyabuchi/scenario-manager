@@ -35,9 +35,9 @@
         "action:src/app/(main)/sessions/[id]/schedule/confirm/page.tsx#ScheduleConfirmPage/confirmTimeBlocksServerAction",
         "action:src/app/(main)/sessions/[id]/schedule/confirm/actions.ts#confirmScheduleTimeBlocksAction",
         "rpc:replace_confirmed_schedule_time_blocks",
-        "function:src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmAvailabilityWorkspace.tsx#ConfirmAvailabilityWorkspace",
-        "function:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor.tsx#AvailabilityTimeBlockEditor/handleAdd",
-        "function:src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmAvailabilityWorkspace.tsx#ConfirmAvailabilityWorkspace/handleConfirm"
+        "function:src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmAvailabilityWorkspace/ConfirmAvailabilityWorkspace.tsx#ConfirmAvailabilityWorkspace",
+        "function:src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx#AvailabilityTimeBlockEditor/handleAdd",
+        "function:src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmAvailabilityWorkspace/ConfirmAvailabilityWorkspace.tsx#ConfirmAvailabilityWorkspace/handleConfirm"
       ],
       "caseIds": [],
       "legacyPaths": [
@@ -70,7 +70,7 @@
       "id": "sessions",
       "reason": "セッション一覧・詳細・作成は画面遷移を介するため、登録済の画面ケースと旧testの両方に関連する。",
       "paths": [{ "kind": "directory", "path": "src/app/(main)/sessions" }],
-      "targets": ["page:src/app/(main)/sessions/[id]/page.tsx"],
+      "targets": ["page:src/app/(main)/sessions/(browse)/[id]/page.tsx"],
       "caseIds": [
         "legacy-session-timeline-created",
         "legacy-session-basic-info",

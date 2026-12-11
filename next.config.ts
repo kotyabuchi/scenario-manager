@@ -1,3 +1,4 @@
+import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
 import { isNil } from 'ramda';
 
 import type { NextConfig } from 'next';
@@ -40,6 +41,7 @@ const nextConfig: NextConfig = {
     ];
   },
   experimental: {
+    serverActions: { bodySizeLimit: '6mb' },
     optimizePackageImports: [
       '@phosphor-icons/react',
       '@phosphor-icons/react/ssr',
@@ -64,3 +66,7 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+if (process.env.NODE_ENV === 'development' && !isE2eBuild) {
+  void initOpenNextCloudflareForDev();
+}

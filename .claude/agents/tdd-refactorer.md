@@ -175,5 +175,4 @@ const result = z.string().min(1).max(TITLE_MAX_LENGTH)
 ## 参照ファイル
 
 - `CLAUDE.md` - コーディング規約
-- `.claude/PROGRESS.md` - 進捗管理
 - `vitest.config.ts` - Vitest設定

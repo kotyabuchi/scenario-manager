@@ -11,7 +11,12 @@ import { join } from 'node:path';
 
 const CHECKS = [
   ['check:ci', '@biomejs/biome/bin/biome', ['check'], 'biome check'],
-  ['typecheck', 'typescript/bin/tsc', ['--noEmit'], 'tsc --noEmit'],
+  [
+    'typecheck',
+    'typescript/bin/tsc',
+    ['--noEmit'],
+    'next typegen && tsc --noEmit',
+  ],
   [
     'test:unit',
     'vitest/vitest.mjs',
@@ -54,6 +59,19 @@ export const runQualityChecks = async (input: {
     onStage?.(name, 'running');
     try {
       try {
+        if (name === 'typecheck') {
+          // 別ワークツリーの型や古いビルド結果を参照しないよう、この検査で生成する。
+          await runLocalCommand(
+            'node',
+            [require.resolve('next/dist/bin/next'), 'typegen'],
+            {
+              cwd: root,
+              env,
+              signal,
+              log: join(directory, 'next-typegen.log'),
+            },
+          );
+        }
         await runLocalCommand('node', [require.resolve(entry), ...args], {
           cwd: root,
           env,

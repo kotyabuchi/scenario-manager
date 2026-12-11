@@ -26,7 +26,7 @@
 
 - 正本は **Claude の Artifact で作った画面モック**（現行はフロストトーン: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92）。作る・直す・点検するときは `/mock-design` スキルを使う。
 - モックの URL は、それを使う計画書の Context に書く。
-- 実装の見た目の確認は Storybook（`react-rules.md`）で行い、モックと照合する。
+- 実装の見た目の確認は Storybook（ページ全体の Story を含む。`react-rules.md`）で行い、モックと照合する。
 - 静的なモックの HTML をリポジトリに置く場合は `docs/designs/mocks/` 配下に置く。
 
 ## TDDスキル・エージェント一覧
@@ -59,13 +59,7 @@
 
 ## 進捗追跡
 
-TDD進捗は `.claude/PROGRESS.md` の「TDD進捗」セクションで追跡する:
-
-```markdown
-| 対象 | 要件定義 | テスト設計 | テスト実装 | 機能実装 | リファクタ | 状態 |
-|------|:-------:|:--------:|:--------:|:-------:|:---------:|------|
-| searchFormSchema | ✅ | ✅ | ✅ | ✅ | ⬜ | 機能実装済 |
-```
+未実装の機能・技術的な課題は GitHub Issue（`gh issue list`）で管理する。進行中の実装は `docs/plans/` の計画書のチェックボックスで追跡し、完了した計画は `docs/plans/done/` に移す。
 
 ## バグ修正フロー
 

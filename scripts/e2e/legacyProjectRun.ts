@@ -3,9 +3,15 @@ import { z } from 'zod';
 
 import { cleanupFixture } from '../../e2e/fixtures/fixtureCleanup';
 import { createFixtureJournal } from '../../e2e/fixtures/fixtureManifest';
-import { withLegacyContext } from '../../e2e/fixtures/legacyContext';
+import {
+  assertNoLeftoverLegacyState,
+  withLegacyContext,
+} from '../../e2e/fixtures/legacyContext';
 import { prepareLegacySeed } from '../../e2e/fixtures/legacySeed';
-import { cleanupLegacySessions } from '../../e2e/fixtures/legacySessionCleanup';
+import {
+  cleanupLegacyPreferences,
+  cleanupLegacySessions,
+} from '../../e2e/fixtures/legacySessionCleanup';
 import {
   localCommandEnvironment,
   runLocalCommand,
@@ -15,6 +21,7 @@ import {
   writeEnvironmentCredentials,
 } from './environmentCredentials';
 import { probeEnvironment } from './environmentProbe';
+import { writeFailureLog } from './failureLog';
 import { APP_PORT, withIsolatedApp } from './isolatedApp';
 import { readArtifact } from './ledgerArtifacts';
 import { parseLegacyProjectResults } from './legacyResults';
@@ -46,6 +53,13 @@ import type { LegacyExecutionResult } from './legacyExecutionSchema';
 import type { LegacySelectionInput } from './legacySelection';
 
 const runtimeSchema = z.object({ dockerHost: z.string() });
+const SCENARIO_FILTER_TAG_CASES = new Set([
+  'scenario-filter-tag-query-sync',
+  'scenario-filter-tag-ui-exclusion',
+  'scenario-filter-tag-query-exclusion',
+  'scenario-filter-tag-name-completion',
+  'scenario-filter-controls-layout',
+]);
 
 type LegacyProgress = { project: LegacyProject; phase: string; runId?: string };
 
@@ -93,6 +107,7 @@ export const runLegacyProject = async (
       // 表示失敗で所有stackの後始末を中断しない。
     }
   };
+  assertNoLeftoverLegacyState(root);
   await verification?.checkpoint('before-environment');
   const environment = await probeEnvironment(
     root,
@@ -132,7 +147,15 @@ export const runLegacyProject = async (
             caseId: 'legacy-suite',
             retry: 0,
           });
-          const seed = await prepareLegacySeed(connection, journal);
+          const seed = await prepareLegacySeed(connection, journal, {
+            shouldSeedScenarioFilterTag: selection.entries.some(
+              (entry) =>
+                entry.file === 'e2e/scenarios/filter.spec.ts' &&
+                'caseId' in entry &&
+                typeof entry.caseId === 'string' &&
+                SCENARIO_FILTER_TAG_CASES.has(entry.caseId),
+            ),
+          });
           state.actor = seed.actor.identity;
           await withLegacyContext(
             connection,
@@ -229,11 +252,16 @@ export const runLegacyProject = async (
                 operationFailures.push(error);
               } finally {
                 progress('ui-cleanup');
-                try {
-                  await cleanupLegacySessions(connection, context);
-                } catch (error) {
-                  state.failurePhases.push(state.phase);
-                  operationFailures.push(error);
+                for (const cleanup of [
+                  cleanupLegacySessions,
+                  cleanupLegacyPreferences,
+                ]) {
+                  try {
+                    await cleanup(connection, context);
+                  } catch (error) {
+                    state.failurePhases.push(state.phase);
+                    operationFailures.push(error);
+                  }
                 }
               }
               if (operationFailures.length > 0) {
@@ -276,11 +304,19 @@ export const runLegacyProject = async (
           failures.push(error);
         }
       }
-      if (failures.length > 0)
-        throw new AggregateError(
+      if (failures.length > 0) {
+        const failure = new AggregateError(
           failures,
           'legacy projectの実行または後始末に失敗しました。',
         );
+        // 環境の管理側は例外を失敗として丸めるため、ここで原因を残してから投げる
+        writeFailureLog(
+          root,
+          relative(root, join(manifest.workdir, 'legacy-failure.log')),
+          failure,
+        );
+        throw failure;
+      }
     },
     [APP_PORT],
   );

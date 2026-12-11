@@ -73,6 +73,7 @@ Planエージェントを挟むことで：
 
 **テンプレート**: `.claude/templates/plan-template.md`
 **出力先**: `docs/plans/{機能名}.md`
+**完了した計画**: すべての Batch が終わった計画書は `docs/plans/done/` に移す（`git mv`）
 
 ### 構造ルール
 

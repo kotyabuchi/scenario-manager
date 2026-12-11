@@ -64,7 +64,7 @@ describe('isolated appの環境境界', () => {
       expect(env).not.toHaveProperty(key);
   });
 
-  it('実Next16.1.6のloadEnvConfigで合成.env.production.localの秘密を読み込ませない', () => {
+  it('実Next16.5.1のloadEnvConfigで合成.env.production.localの秘密を読み込ませない', () => {
     const { connection } = fixtureContext();
     const root = realpathSync(mkdtempSync(join(tmpdir(), 'e2e-next-env-')));
     roots.push(root);
@@ -80,7 +80,7 @@ describe('isolated appの環境境界', () => {
     const require = createRequire(import.meta.url);
     const packagePath = require.resolve('next/package.json');
     expect(JSON.parse(readFileSync(packagePath, 'utf8'))).toMatchObject({
-      version: '16.1.6',
+      version: '16.5.1',
     });
     const nextEnv = createRequire(packagePath).resolve('@next/env');
     const script = `const module = require(process.argv[1]);

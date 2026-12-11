@@ -75,6 +75,7 @@ src/
 
 | ルールファイル | 内容 |
 |---------------|------|
+| `engineering-principles.md` | 開発の原則（後方互換を残さない、最小実装、段階的成長、暫定案禁止、既存依存・成熟ライブラリ優先）。他のルールより優先 |
 | `coding-standards.md` | 命名規則、Import順序、コメント、Git |
 | `typescript-rules.md` | 型厳格さ、Single Source of Truth |
 | `react-rules.md` | コンポーネント定義、楽観的更新 |
@@ -130,18 +131,11 @@ Serenaメモリ（`.serena/memories/`）:
 
 ## Progress Management
 
-**進捗管理ファイル**: `.claude/PROGRESS.md`
-
-| 状態 | マーク | 用途 |
-|------|--------|------|
-| 未着手 | `[ ]` | タスク未開始、テスト不在 |
-| 作業中 | `[→]` | タスク着手中 |
-| 一部完了 | `[-]` | テストskip/偽陽性（コードは存在） |
-| 完了 | `[x]` | タスク完了、テスト通過 |
+進捗と未実装の機能は GitHub Issue（`gh issue list`）で管理する。計画は `docs/plans/`（完了したものは `docs/plans/done/`）。
 
 ## Database Schema
 
-主要テーブル: `users`, `scenarios`, `scenario_systems`, `tags`, `game_sessions`, `game_schedules`, `session_participants`, `user_reviews`
+主要テーブル: `users`, `scenarios`, `scenario_systems`, `tags`, `game_sessions`, `session_participants`, `user_reviews`
 
 - ID生成: ULID（26文字）
 - タイムスタンプ: `created_at`, `updated_at` は自動設定
