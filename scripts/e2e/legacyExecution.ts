@@ -19,7 +19,13 @@ type LegacyExecutionInput = {
   legacy: unknown;
   execution: unknown;
   baselineExecution?: unknown;
+  /** 比較元で延期した旧testのうち、記録で本文変更・廃止を認めた key。 */
+  deferredLiveChanges?: DeferredLiveChanges;
   results?: unknown;
+};
+type DeferredLiveChanges = {
+  rebaselined: ReadonlySet<string>;
+  retired: ReadonlySet<string>;
 };
 type AddIssue = (code: string, key: string, message: string) => void;
 type LegacyEntry = LegacyManifest['tests'][number];
@@ -59,6 +65,7 @@ const checkBaseline = (
   baseline: LegacyExecution,
   current: Map<string, LegacyExecutionEntry>,
   add: AddIssue,
+  deferredLive: DeferredLiveChanges,
 ) => {
   const previous = entriesByKey(baseline, 'DUPLICATE_BASELINE', add);
   for (const entry of current.values()) {
@@ -84,7 +91,14 @@ const checkBaseline = (
         );
       continue;
     }
-    if (old.fingerprint !== entry.fingerprint)
+    if (
+      old.fingerprint !== entry.fingerprint &&
+      !(
+        old.disposition === 'deferred-live' &&
+        entry.disposition === 'deferred-live' &&
+        deferredLive.rebaselined.has(entry.key)
+      )
+    )
       add(
         'BASELINE_FINGERPRINT_CHANGED',
         entry.key,
@@ -103,7 +117,11 @@ const checkBaseline = (
       );
     if (
       entry.disposition !== 'local' &&
-      !(entry.disposition === 'replacement' && old.disposition === 'local') &&
+      // 延期・local から置き換えへは、CI で流す側へ移るので認める
+      !(
+        entry.disposition === 'replacement' &&
+        (old.disposition === 'local' || old.disposition === 'deferred-live')
+      ) &&
       (old.disposition !== entry.disposition ||
         ('expectedAnnotation' in entry &&
           (!('expectedAnnotation' in old) ||
@@ -119,7 +137,7 @@ const checkBaseline = (
       );
   }
   for (const key of previous.keys())
-    if (!current.has(key))
+    if (!current.has(key) && !deferredLive.retired.has(key))
       add('REMOVED_EXECUTION_ENTRY', key, '旧testの実行先が失われています。');
 };
 
@@ -408,6 +426,10 @@ export const validateLegacyExecution = (input: LegacyExecutionInput) => {
       legacyExecutionSchema.parse(input.baselineExecution),
       entries,
       add,
+      input.deferredLiveChanges ?? {
+        rebaselined: new Set(),
+        retired: new Set(),
+      },
     );
   const resultsChecked = 'results' in input;
   if (resultsChecked)

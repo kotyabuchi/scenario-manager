@@ -522,6 +522,72 @@
           "from": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション タブナビゲーション\",\"「公開卓を探す」タブでURLにtab=publicが含まれる\"],0]",
           "to": "[\"app\",\"mobile-chrome\",\"e2e/sessions/tabs.spec.ts\",[\"セッション一覧のURL互換\",\"旧公開タブのURLは募集一覧に移る\"],0]",
           "reason": "刷新で「公開卓を探す」タブは無くなり、公開卓は /recruitments の募集の画面になった。旧公開タブのURLを開くと募集の画面へ移ることを確かめる。"
+        },
+        {
+          "from": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「インポートへ移動」リンクが正しいURLに遷移する\"],0]",
+          "to": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「URLから読み込む」リンクは、クエリ付きの配布URLも崩さずに渡す\"],0]",
+          "reason": "刷新でリンクの名前が「インポートへ移動」から「URLから読み込む」に変わった。リンクを押すと読み込みページが外部サイトを取りに行くため、押さずにリンク先の URL がクエリ付きの配布 URL を崩さず渡すことを確かめ、CI で流す case に移した。"
+        },
+        {
+          "from": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「インポートへ移動」リンクが正しいURLに遷移する\"],0]",
+          "to": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「URLから読み込む」リンクは、クエリ付きの配布URLも崩さずに渡す\"],0]",
+          "reason": "刷新でリンクの名前が「インポートへ移動」から「URLから読み込む」に変わった。リンクを押すと読み込みページが外部サイトを取りに行くため、押さずにリンク先の URL がクエリ付きの配布 URL を崩さず渡すことを確かめ、CI で流す case に移した。"
+        }
+      ],
+      "deferredLive": [
+        {
+          "kind": "rebaseline",
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"Booth URL解析後にフォームが表示される\"],0]",
+          "from": "d22f5b088c211ce93bc39116a995a39205f495124467ba9aac08ed1a8a3ea4f6",
+          "to": "e76b495f4a142ff0896c5dbf1b5352b527a93752fe1ffaef23f391b40220ae84",
+          "reason": "刷新で読み込み元の表記が「Booth」から「BOOTH」に変わったため、表示の確かめる文字を合わせた。外部サイトに接続するため CI では流さない延期のまま残す。"
+        },
+        {
+          "kind": "rebaseline",
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"戻るボタンでURL入力ステップに戻れる\"],0]",
+          "from": "3383e3f6515282b149e4b9f84cf56ce4183feb9ce1d93930a531e0fee27b123a",
+          "to": "9bcd4d647393e0e46ad1d8e8879ca59d0c69a4f2fd84e2759c6a6e18c8e62296",
+          "reason": "刷新で段階が変わったときに URL の段階の見出しへフォーカスを移すようにしたため、その確認を足した。外部サイトに接続するため CI では流さない延期のまま残す。"
+        },
+        {
+          "kind": "rebaseline",
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"有効なBooth URLクエリで自動解析→フォーム表示される\"],0]",
+          "from": "4e85c9659a054b6a2e34a8b746688f466b80ba6e49462e786ef8f60804a78324",
+          "to": "823feffdf12addcc4ca2e5a090ea2cfd5ad6280a2879a4928628fad490fcdde5",
+          "reason": "刷新で読み込み元の表記が「Booth」から「BOOTH」に変わったため、表示の確かめる文字を合わせた。外部サイトに接続するため CI では流さない延期のまま残す。"
+        },
+        {
+          "kind": "retire",
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"高信頼度フィールドにreadOnly属性が付与されている\"],0]",
+          "fingerprint": "c4762672b3c7d29f9af687403e5ecba5491c542f69b0a5d7449e6448809d6063",
+          "reason": "刷新で、読み込んだ項目を読み取り専用にする機能を外し、すべての項目を編集できるようにした。確かめる対象の機能が無くなったため廃止する。"
+        },
+        {
+          "kind": "rebaseline",
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"Booth URL解析後にフォームが表示される\"],0]",
+          "from": "d22f5b088c211ce93bc39116a995a39205f495124467ba9aac08ed1a8a3ea4f6",
+          "to": "e76b495f4a142ff0896c5dbf1b5352b527a93752fe1ffaef23f391b40220ae84",
+          "reason": "刷新で読み込み元の表記が「Booth」から「BOOTH」に変わったため、表示の確かめる文字を合わせた。外部サイトに接続するため CI では流さない延期のまま残す。"
+        },
+        {
+          "kind": "rebaseline",
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"戻るボタンでURL入力ステップに戻れる\"],0]",
+          "from": "3383e3f6515282b149e4b9f84cf56ce4183feb9ce1d93930a531e0fee27b123a",
+          "to": "9bcd4d647393e0e46ad1d8e8879ca59d0c69a4f2fd84e2759c6a6e18c8e62296",
+          "reason": "刷新で段階が変わったときに URL の段階の見出しへフォーカスを移すようにしたため、その確認を足した。外部サイトに接続するため CI では流さない延期のまま残す。"
+        },
+        {
+          "kind": "rebaseline",
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"有効なBooth URLクエリで自動解析→フォーム表示される\"],0]",
+          "from": "4e85c9659a054b6a2e34a8b746688f466b80ba6e49462e786ef8f60804a78324",
+          "to": "823feffdf12addcc4ca2e5a090ea2cfd5ad6280a2879a4928628fad490fcdde5",
+          "reason": "刷新で読み込み元の表記が「Booth」から「BOOTH」に変わったため、表示の確かめる文字を合わせた。外部サイトに接続するため CI では流さない延期のまま残す。"
+        },
+        {
+          "kind": "retire",
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"高信頼度フィールドにreadOnly属性が付与されている\"],0]",
+          "fingerprint": "c4762672b3c7d29f9af687403e5ecba5491c542f69b0a5d7449e6448809d6063",
+          "reason": "刷新で、読み込んだ項目を読み取り専用にする機能を外し、すべての項目を編集できるようにした。確かめる対象の機能が無くなったため廃止する。"
         }
       ]
     }

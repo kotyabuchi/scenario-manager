@@ -123,24 +123,39 @@ test.describe('シナリオ新規登録 - インポート誘導バナー', () =>
     await expect(banner).not.toBeVisible();
   });
 
-  test('バナーの「URLから読み込む」リンクが正しいURLに遷移する', async ({
-    page,
-  }) => {
-    const boothUrl = 'https://booth.pm/ja/items/12345';
-    const urlInput = page.getByRole('textbox', { name: '配布URL' });
-    await urlInput.fill(boothUrl);
+  test(
+    'バナーの「URLから読み込む」リンクは、クエリ付きの配布URLも崩さずに渡す',
+    {
+      tag: [
+        '@case:legacy-scenario-import-banner',
+        '@variant:import-link',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      const distribution = page.getByRole('region', {
+        name: '配布',
+        exact: true,
+      });
+      const urlInput = distribution.getByRole('textbox', {
+        name: '配布URL',
+        exact: true,
+      });
+      // 遷移すると読み込みページが外部サイトを取りに行くため、リンク先の URL だけを確かめる
+      const distributeUrl =
+        'https://booth.pm/ja/items/12345?utm_source=share&ref=a%20b';
+      await urlInput.fill(distributeUrl);
 
-    const banner = page.getByRole('note');
-    await expect(banner).toBeVisible({ timeout: 5_000 });
-
-    const importLink = banner.getByRole('link', { name: 'URLから読み込む' });
-    await expect(importLink).toBeVisible();
-    await importLink.click();
-
-    await expect(page).toHaveURL(
-      `/scenarios/import?url=${encodeURIComponent(boothUrl)}`,
-    );
-  });
+      const importLink = distribution
+        .getByRole('note')
+        .getByRole('link', { name: 'URLから読み込む', exact: true });
+      await expect(importLink).toBeVisible();
+      await expect(importLink).toHaveAttribute(
+        'href',
+        `/scenarios/import?url=${encodeURIComponent(distributeUrl)}`,
+      );
+    },
+  );
 
   test(
     'BOOTH URLを入力後に削除するとバナーが消える',

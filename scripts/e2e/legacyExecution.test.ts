@@ -297,6 +297,31 @@ describe('信頼するbaseからの変更', () => {
     );
   });
 
+  it('延期から置き換えへの変更は、新しい除外として扱わない', () => {
+    const input = fixture();
+    const baselineExecution = structuredClone(input.execution);
+    const deferred = at(input.execution.entries, 3);
+    input.execution.entries[3] = {
+      key: deferred.key,
+      fingerprint: deferred.fingerprint,
+      disposition: 'replacement',
+      reason: '外部依存を外した置き換え',
+      origin: {
+        revision: 'f'.repeat(40),
+        registration: at(input.legacy.tests, 3),
+      },
+      replacement: { caseId: 'case', variant: 'variant', binding: 'main' },
+    };
+    const { legacy, execution } = input;
+    expect(
+      validateLegacyExecution({
+        legacy,
+        execution,
+        baselineExecution,
+      }).issues.map(({ code }) => code),
+    ).not.toContain('NEW_EXCLUSION');
+  });
+
   it('外部依存の解消によるlocal化は許容し、理由文の改善だけでは条件を変えない', () => {
     const input = fixture();
     const baselineExecution = structuredClone(input.execution);

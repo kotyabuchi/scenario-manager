@@ -564,21 +564,6 @@
       "file": "e2e/auth/scenario-new-banner.spec.ts",
       "titlePath": [
         "シナリオ新規登録 - インポート誘導バナー",
-        "バナーの「URLから読み込む」リンクが正しいURLに遷移する"
-      ],
-      "project": "chromium-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「URLから読み込む」リンクが正しいURLに遷移する\"],0]",
-      "profile": "app",
-      "fingerprint": "167c57e2a075c032f4354dd4d250fa0a7fb7e31aac921cb1d90370c182919a18",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/scenario-new-banner.spec.ts",
-      "titlePath": [
-        "シナリオ新規登録 - インポート誘導バナー",
         "空の状態ではバナーは表示されない"
       ],
       "project": "chromium-auth",
@@ -1328,21 +1313,6 @@
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/profile.spec.ts\",[\"プロフィール設定\",\"現在のプロフィール情報がプリセットされている\"],0]",
       "profile": "app",
       "fingerprint": "307ba5d17c12484434af533de5273845ca82237f1d711d7b994cad92410395f0",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/auth/scenario-new-banner.spec.ts",
-      "titlePath": [
-        "シナリオ新規登録 - インポート誘導バナー",
-        "バナーの「URLから読み込む」リンクが正しいURLに遷移する"
-      ],
-      "project": "mobile-chrome-auth",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「URLから読み込む」リンクが正しいURLに遷移する\"],0]",
-      "profile": "app",
-      "fingerprint": "167c57e2a075c032f4354dd4d250fa0a7fb7e31aac921cb1d90370c182919a18",
       "serialGroup": null
     },
     {
@@ -3614,6 +3584,24 @@
       "serialGroup": null,
       "caseId": "legacy-scenario-import-banner",
       "variant": "talto",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/auth/scenario-new-banner.spec.ts",
+      "titlePath": [
+        "シナリオ新規登録 - インポート誘導バナー",
+        "バナーの「URLから読み込む」リンクは、クエリ付きの配布URLも崩さずに渡す"
+      ],
+      "project": "chromium-auth",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「URLから読み込む」リンクは、クエリ付きの配布URLも崩さずに渡す\"],0]",
+      "profile": "app",
+      "fingerprint": "9dce3bc2b5fb0e7b731bd46e4eeb788efbdbe4928e1b577886881e75078167f1",
+      "serialGroup": null,
+      "caseId": "legacy-scenario-import-banner",
+      "variant": "import-link",
       "binding": "main"
     },
     {
@@ -6579,6 +6567,24 @@
       "serialGroup": null,
       "caseId": "legacy-scenario-import-banner",
       "variant": "talto",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/auth/scenario-new-banner.spec.ts",
+      "titlePath": [
+        "シナリオ新規登録 - インポート誘導バナー",
+        "バナーの「URLから読み込む」リンクは、クエリ付きの配布URLも崩さずに渡す"
+      ],
+      "project": "mobile-chrome-auth",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「URLから読み込む」リンクは、クエリ付きの配布URLも崩さずに渡す\"],0]",
+      "profile": "app",
+      "fingerprint": "9dce3bc2b5fb0e7b731bd46e4eeb788efbdbe4928e1b577886881e75078167f1",
+      "serialGroup": null,
+      "caseId": "legacy-scenario-import-banner",
+      "variant": "import-link",
       "binding": "main"
     },
     {

@@ -2412,7 +2412,7 @@
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"Booth URL解析後にフォームが表示される\"],0]",
-      "fingerprint": "d22f5b088c211ce93bc39116a995a39205f495124467ba9aac08ed1a8a3ea4f6",
+      "fingerprint": "e76b495f4a142ff0896c5dbf1b5352b527a93752fe1ffaef23f391b40220ae84",
       "disposition": "deferred-live",
       "reason": "既存Tier 2のlive import経路。E2E_LIVE_IMPORTと外部URLを必要とするためlocal互換では実行しない。登録済みURLの重複検査も、local fixtureへの明示移行まではこの経路として保留する。"
     },
@@ -2430,19 +2430,13 @@
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"戻るボタンでURL入力ステップに戻れる\"],0]",
-      "fingerprint": "3383e3f6515282b149e4b9f84cf56ce4183feb9ce1d93930a531e0fee27b123a",
+      "fingerprint": "9bcd4d647393e0e46ad1d8e8879ca59d0c69a4f2fd84e2759c6a6e18c8e62296",
       "disposition": "deferred-live",
       "reason": "既存Tier 2のlive import経路。E2E_LIVE_IMPORTと外部URLを必要とするためlocal互換では実行しない。登録済みURLの重複検査も、local fixtureへの明示移行まではこの経路として保留する。"
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"登録済みURLを送信するとエラーが表示される\"],0]",
       "fingerprint": "663d60b5fafc61871d898eccd8a6debf2d4d8e065066aab6a2295c3bc5982a6c",
-      "disposition": "deferred-live",
-      "reason": "既存Tier 2のlive import経路。E2E_LIVE_IMPORTと外部URLを必要とするためlocal互換では実行しない。登録済みURLの重複検査も、local fixtureへの明示移行まではこの経路として保留する。"
-    },
-    {
-      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"高信頼度フィールドにreadOnly属性が付与されている\"],0]",
-      "fingerprint": "c4762672b3c7d29f9af687403e5ecba5491c542f69b0a5d7449e6448809d6063",
       "disposition": "deferred-live",
       "reason": "既存Tier 2のlive import経路。E2E_LIVE_IMPORTと外部URLを必要とするためlocal互換では実行しない。登録済みURLの重複検査も、local fixtureへの明示移行まではこの経路として保留する。"
     },
@@ -2458,7 +2452,7 @@
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"有効なBooth URLクエリで自動解析→フォーム表示される\"],0]",
-      "fingerprint": "4e85c9659a054b6a2e34a8b746688f466b80ba6e49462e786ef8f60804a78324",
+      "fingerprint": "823feffdf12addcc4ca2e5a090ea2cfd5ad6280a2879a4928628fad490fcdde5",
       "disposition": "deferred-live",
       "reason": "既存Tier 3はE2E_TEST_BOOTH_URLだけで外部Booth自動解析を開始する。E2E_LIVE_IMPORT未設定でも通信するためlocal互換では実行しない。"
     },
@@ -3005,8 +2999,32 @@
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「インポートへ移動」リンクが正しいURLに遷移する\"],0]",
       "fingerprint": "4eb73fc872f258d8bb02cacd0da09a9d00dcbaeeeb49837344879e0ea312dc91",
-      "disposition": "deferred-live",
-      "reason": "固定Booth URL（items/12345）付きimport画面への遷移により、URL確認中でもmount時のServer Action自動解析が始まり得るためlocal互換では実行しない。"
+      "disposition": "replacement",
+      "reason": "刷新でリンクの名前が「インポートへ移動」から「URLから読み込む」に変わった。リンクを押すと読み込みページが外部サイトを取りに行くため、押さずにリンク先の URL がクエリ付きの配布 URL を崩さず渡すことを確かめ、CI で流す case に移した。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/scenario-new-banner.spec.ts",
+          "titlePath": [
+            "シナリオ新規登録 - インポート誘導バナー",
+            "バナーの「インポートへ移動」リンクが正しいURLに遷移する"
+          ],
+          "project": "chromium-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「インポートへ移動」リンクが正しいURLに遷移する\"],0]",
+          "profile": "app",
+          "fingerprint": "4eb73fc872f258d8bb02cacd0da09a9d00dcbaeeeb49837344879e0ea312dc91",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-import-banner",
+        "variant": "import-link",
+        "binding": "main",
+        "targetKey": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「URLから読み込む」リンクは、クエリ付きの配布URLも崩さずに渡す\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"chromium-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"空の状態ではバナーは表示されない\"],0]",
@@ -6666,7 +6684,7 @@
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"Booth URL解析後にフォームが表示される\"],0]",
-      "fingerprint": "d22f5b088c211ce93bc39116a995a39205f495124467ba9aac08ed1a8a3ea4f6",
+      "fingerprint": "e76b495f4a142ff0896c5dbf1b5352b527a93752fe1ffaef23f391b40220ae84",
       "disposition": "deferred-live",
       "reason": "既存Tier 2のlive import経路。E2E_LIVE_IMPORTと外部URLを必要とするためlocal互換では実行しない。登録済みURLの重複検査も、local fixtureへの明示移行まではこの経路として保留する。"
     },
@@ -6684,19 +6702,13 @@
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"戻るボタンでURL入力ステップに戻れる\"],0]",
-      "fingerprint": "3383e3f6515282b149e4b9f84cf56ce4183feb9ce1d93930a531e0fee27b123a",
+      "fingerprint": "9bcd4d647393e0e46ad1d8e8879ca59d0c69a4f2fd84e2759c6a6e18c8e62296",
       "disposition": "deferred-live",
       "reason": "既存Tier 2のlive import経路。E2E_LIVE_IMPORTと外部URLを必要とするためlocal互換では実行しない。登録済みURLの重複検査も、local fixtureへの明示移行まではこの経路として保留する。"
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"登録済みURLを送信するとエラーが表示される\"],0]",
       "fingerprint": "663d60b5fafc61871d898eccd8a6debf2d4d8e065066aab6a2295c3bc5982a6c",
-      "disposition": "deferred-live",
-      "reason": "既存Tier 2のlive import経路。E2E_LIVE_IMPORTと外部URLを必要とするためlocal互換では実行しない。登録済みURLの重複検査も、local fixtureへの明示移行まではこの経路として保留する。"
-    },
-    {
-      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 2: URL解析フロー\",\"高信頼度フィールドにreadOnly属性が付与されている\"],0]",
-      "fingerprint": "c4762672b3c7d29f9af687403e5ecba5491c542f69b0a5d7449e6448809d6063",
       "disposition": "deferred-live",
       "reason": "既存Tier 2のlive import経路。E2E_LIVE_IMPORTと外部URLを必要とするためlocal互換では実行しない。登録済みURLの重複検査も、local fixtureへの明示移行まではこの経路として保留する。"
     },
@@ -6712,7 +6724,7 @@
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/import.spec.ts\",[\"インポートページ - Tier 3: URLクエリパラメータ自動解析\",\"有効なBooth URLクエリで自動解析→フォーム表示される\"],0]",
-      "fingerprint": "4e85c9659a054b6a2e34a8b746688f466b80ba6e49462e786ef8f60804a78324",
+      "fingerprint": "823feffdf12addcc4ca2e5a090ea2cfd5ad6280a2879a4928628fad490fcdde5",
       "disposition": "deferred-live",
       "reason": "既存Tier 3はE2E_TEST_BOOTH_URLだけで外部Booth自動解析を開始する。E2E_LIVE_IMPORT未設定でも通信するためlocal互換では実行しない。"
     },
@@ -7239,8 +7251,32 @@
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「インポートへ移動」リンクが正しいURLに遷移する\"],0]",
       "fingerprint": "4eb73fc872f258d8bb02cacd0da09a9d00dcbaeeeb49837344879e0ea312dc91",
-      "disposition": "deferred-live",
-      "reason": "固定Booth URL（items/12345）付きimport画面への遷移により、URL確認中でもmount時のServer Action自動解析が始まり得るためlocal互換では実行しない。"
+      "disposition": "replacement",
+      "reason": "刷新でリンクの名前が「インポートへ移動」から「URLから読み込む」に変わった。リンクを押すと読み込みページが外部サイトを取りに行くため、押さずにリンク先の URL がクエリ付きの配布 URL を崩さず渡すことを確かめ、CI で流す case に移した。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/auth/scenario-new-banner.spec.ts",
+          "titlePath": [
+            "シナリオ新規登録 - インポート誘導バナー",
+            "バナーの「インポートへ移動」リンクが正しいURLに遷移する"
+          ],
+          "project": "mobile-chrome-auth",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「インポートへ移動」リンクが正しいURLに遷移する\"],0]",
+          "profile": "app",
+          "fingerprint": "4eb73fc872f258d8bb02cacd0da09a9d00dcbaeeeb49837344879e0ea312dc91",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "legacy-scenario-import-banner",
+        "variant": "import-link",
+        "binding": "main",
+        "targetKey": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"バナーの「URLから読み込む」リンクは、クエリ付きの配布URLも崩さずに渡す\"],0]"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/scenario-new-banner.spec.ts\",[\"シナリオ新規登録 - インポート誘導バナー\",\"空の状態ではバナーは表示されない\"],0]",

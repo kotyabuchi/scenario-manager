@@ -234,11 +234,28 @@ app の test のうち tag の無いもの（旧 test）は、本文の fingerpr
 - 同じ名前のまま行を `registered` に変えることはできない（`REGISTERED_BASELINE_CHANGED`）。A の形の `replacement` にする。
 - 置き換え先は、旧 test と project・`repeatEachIndex`・`serialGroup` が同じで、skip せずに合格する登録であること（`REPLACEMENT_TARGET_MISMATCH`）。PC だけで skip する test は、スマホの旧 test の置き換え先にできない。
 - B では、旧 key の test を残したままにできない（`REPLACEMENT_ORIGIN_STILL_REGISTERED`）。
-- `local` から `replacement` へは変えられる。`replacement` の `origin` と `replacement` は、一度書いたら変えられない（`REPLACEMENT_BASELINE_CHANGED`）。
+- `local` と `deferred-live` から `replacement` へは変えられる（CI で流す側へ移るため）。`replacement` の `origin` と `replacement` は、一度書いたら変えられない（`REPLACEMENT_BASELINE_CHANGED`）。
 - skip・fixme を足す、`local` を外す、といった「実行しない方向」の変更は認められない（`NEW_EXCLUSION`）。
-- `deferred-live` と `existing-fixme` の行は、`replacement` にも `registered` にもできず、本文を変えると `BASELINE_FINGERPRINT_CHANGED` で止まる。実質凍結されている。
+- `existing-fixme` の行は、`replacement` にも `registered` にもできず、本文を変えると `BASELINE_FINGERPRINT_CHANGED` で止まる。
+- `deferred-live` の行は CI で流れないので case にはできない。本文を変えたときと、機能が無くなって消したときは、下の「延期した旧 test を直す・消す」の記録を書く。
 - key は project ごとに別なので、PC とスマホの両方で流す test は、project の数だけ書く。
 - B の実例は `e2e/redirect.spec.ts` の行（`legacy-execution.json` と `migrations.json` の両方にある）。
+
+### 延期した旧 test を直す・消す
+
+外部サイトに接続する `deferred-live` の旧 test は、`migrations.json` の比較元の行の `deferredLive` に記録を書いたときだけ、本文の変更と削除が通る。
+
+```jsonc
+"deferredLive": [
+  // 本文を変えた。legacy-execution.json の行の fingerprint も to に揃える
+  { "kind": "rebaseline", "key": "<旧testのkey>", "from": "<比較元の指紋>", "to": "<今の指紋>", "reason": "何を変えたか" },
+  // 確かめる機能が無くなったので消した。legacy-execution.json の行も消す
+  { "kind": "retire", "key": "<旧testのkey>", "fingerprint": "<比較元の指紋>", "reason": "どの機能が無くなったか" }
+]
+```
+
+- 比較元で `deferred-live` だった行にしか使えない。指紋が合わない、`rebaseline` で skip などの実行状態まで変えた、`retire` した行が実行台帳に残っている、といった記録は `UNUSED_DEFERRED_LIVE_MIGRATION` になる。
+- 外部へ出ずに確かめられるなら（リンク先の URL だけを見る、など）、`rebaseline` より case への `replacement` を選ぶ。実例は `e2e/auth/scenario-new-banner.spec.ts` の `import-link`。
 
 ### `disposition` の意味
 
@@ -312,6 +329,7 @@ pnpm e2e:ledger:rebaseline --base <比較元の完全なSHA>
 | `UNKNOWN_ENTRY`・`EXECUTION_MISSING`・`FINGERPRINT_MISMATCH` | `legacy-execution.json` と app の test が合わない | 手順2 |
 | `REPLACEMENT_TARGET_MISMATCH`・`LEGACY_MOVE_PROOF_MISSING`・`REGISTERED_BASELINE_CHANGED` | 置き換え先が旧 test と合わない、移動の記録が無い、同じ名前のまま `registered` にした | 手順2の「旧 test を case へ移す」 |
 | `REGISTERED_APP_UNMAPPED`・`REGISTERED_APP_MISMATCH` | case に結んだ app の test の行が無い・古い | 手順1の5 |
+| `UNUSED_DEFERRED_LIVE_MIGRATION`・`DUPLICATE_DEFERRED_LIVE_MIGRATION` | 延期した旧 test の記録が合わない・重複 | 手順2の「延期した旧 test を直す・消す」 |
 | `MISSING_POLICY_MIGRATION`・`UNUSED_POLICY_MIGRATION` | 縮めた理由が無い・余っている | 手順3 |
 | `UNUSED_EXCEPTION` | 使われていない例外 | `exceptions.json` から消す |
 

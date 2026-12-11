@@ -24,6 +24,7 @@ import {
   verifyLedgerRebaselineApproval,
 } from './ledgerRebaseline';
 import { buildLegacy, checkLegacy, legacyManifestSchema } from './legacy';
+import { checkDeferredLiveMigrations } from './legacyDeferredLive';
 import { validateLegacyExecution } from './legacyExecution';
 import { legacyExecutionSchema } from './legacyExecutionSchema';
 import { checkAppLegacyMoves } from './legacyMigrationAudit';
@@ -393,11 +394,6 @@ export const checkStaticState = async ({
     const baseLegacy = legacyManifestSchema.parse(
       parseArtifact(baseLegacyText, ARTIFACTS.legacy),
     );
-    issues.push(
-      ...checkLegacy(baseLegacy, state.legacy, migration?.legacy ?? []).map(
-        ({ key, ...issue }) => ({ ...issue, subject: key }),
-      ),
-    );
     const comparisonSha = historyBase ?? revisions.base;
     const previousExecution = readRevisionFile(
       root,
@@ -405,7 +401,41 @@ export const checkStaticState = async ({
       LEGACY_EXECUTION,
     );
     const currentExecution = readArtifact(root, LEGACY_EXECUTION);
-    if (isNil(currentExecution)) {
+    const execution = isNil(currentExecution)
+      ? null
+      : legacyExecutionSchema.parse(
+          parseArtifact(currentExecution, LEGACY_EXECUTION),
+        );
+    const baselineExecution = isNil(previousExecution)
+      ? null
+      : legacyExecutionSchema.parse(
+          parseArtifact(previousExecution, LEGACY_EXECUTION),
+        );
+    // 延期した旧testは case に移せないため、本文変更と廃止は記録があるときだけ認める
+    const deferredLive = isNil(execution)
+      ? {
+          issues: [],
+          rebaselined: new Set<string>(),
+          retired: new Set<string>(),
+        }
+      : checkDeferredLiveMigrations({
+          base: baseLegacy,
+          current: state.legacy,
+          baseExecution: baselineExecution,
+          execution,
+          migrations: migration?.deferredLive ?? [],
+        });
+    issues.push(
+      ...checkLegacy(baseLegacy, state.legacy, migration?.legacy ?? [])
+        .filter(
+          ({ code, key }) =>
+            !(code === 'CHANGED_LEGACY' && deferredLive.rebaselined.has(key)) &&
+            !(code === 'REMOVED_LEGACY' && deferredLive.retired.has(key)),
+        )
+        .map(({ key, ...issue }) => ({ ...issue, subject: key })),
+      ...deferredLive.issues,
+    );
+    if (isNil(execution)) {
       if (!isNil(previousExecution))
         issues.push({
           code: 'MISSING_LEGACY_EXECUTION',
@@ -413,20 +443,11 @@ export const checkStaticState = async ({
           message: '既存の旧テスト実行台帳が必要です。',
         });
     } else {
-      const execution = legacyExecutionSchema.parse(
-        parseArtifact(currentExecution, LEGACY_EXECUTION),
-      );
       const validation = validateLegacyExecution({
         legacy: state.legacy,
         execution,
-        ...(isNil(previousExecution)
-          ? {}
-          : {
-              baselineExecution: parseArtifact(
-                previousExecution,
-                LEGACY_EXECUTION,
-              ),
-            }),
+        deferredLiveChanges: deferredLive,
+        ...(isNil(baselineExecution) ? {} : { baselineExecution }),
       });
       const moveIssues = checkAppLegacyMoves({
         base: baseLegacy,
@@ -435,7 +456,11 @@ export const checkStaticState = async ({
         migrations,
         execution,
       });
-      if (validation.issues.length === 0 && moveIssues.length === 0)
+      if (
+        validation.issues.length === 0 &&
+        moveIssues.length === 0 &&
+        deferredLive.issues.length === 0
+      )
         await verifyLegacyOrigins(root, execution);
       issues.push(
         ...validation.issues.map(({ key, ...issue }) => ({
