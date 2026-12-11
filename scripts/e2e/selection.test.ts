@@ -11,7 +11,11 @@ import {
   snapshotFixture,
 } from './fixtures/selection';
 import { mergeImpactGraphs, traceImpact } from './impactGraph';
-import { loadImpactRules } from './loadImpactRules';
+import { impactRulesSchema } from './impactRulesSchema';
+import {
+  findUnknownImpactReferences,
+  loadImpactRules,
+} from './loadImpactRules';
 import { projectSelection, selectImpacts } from './select';
 import { assertNoOpDecision } from './selectionNoOp';
 import {
@@ -194,6 +198,19 @@ describe('差分影響選択', () => {
         ledger: input.ledger,
       }),
     ).toThrow(/現行台帳/u);
+    // 静的検査で指摘できるよう、参照切れの規則の ID を返す
+    expect(
+      findUnknownImpactReferences(
+        impactRulesSchema.parse(oldRules),
+        input.ledger,
+      ),
+    ).not.toHaveLength(0);
+    expect(
+      findUnknownImpactReferences(
+        impactRulesSchema.parse(JSON.parse(input.rawRules)),
+        input.ledger,
+      ),
+    ).toEqual([]);
   });
 });
 

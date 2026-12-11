@@ -15,6 +15,7 @@ import {
   type GithubEventPolicy,
   githubEventPolicySchema,
 } from './githubEventSchema';
+import { impactRulesSchema } from './impactRulesSchema';
 import { buildInventory, serializeInventory } from './inventory';
 import { loadLedger } from './ledger';
 import { parseArtifact, readArtifact } from './ledgerArtifacts';
@@ -29,6 +30,10 @@ import { validateLegacyExecution } from './legacyExecution';
 import { legacyExecutionSchema } from './legacyExecutionSchema';
 import { checkAppLegacyMoves } from './legacyMigrationAudit';
 import { verifyLegacyOrigins } from './legacyOrigin';
+import {
+  findUnknownImpactReferences,
+  IMPACT_RULES_PATH,
+} from './loadImpactRules';
 import { comparePolicy, validatePolicyMigrations } from './policy';
 import { validateLedger } from './requirements';
 import { loadSource } from './source';
@@ -390,6 +395,20 @@ export const checkStaticState = async ({
   issues.push(
     ...validatePolicyMigrations(policyDeltas, migration?.policy ?? []),
   );
+  // 変更影響規則の参照切れは差分検証の途中まで気づけないため、ここで検出する
+  const impactRulesText = readArtifact(root, IMPACT_RULES_PATH);
+  if (!isNil(impactRulesText))
+    issues.push(
+      ...findUnknownImpactReferences(
+        impactRulesSchema.parse(JSON.parse(impactRulesText)),
+        state.ledger,
+      ).map((id) => ({
+        code: 'IMPACT_RULE_UNKNOWN_REFERENCE',
+        subject: id,
+        message:
+          '変更影響規則が、台帳に無い契約の対象または case を参照しています。',
+      })),
+    );
   if (!isNil(baseLegacyText)) {
     const baseLegacy = legacyManifestSchema.parse(
       parseArtifact(baseLegacyText, ARTIFACTS.legacy),

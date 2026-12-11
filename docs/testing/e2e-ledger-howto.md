@@ -311,6 +311,7 @@ pnpm e2e:ledger:rebaseline --base <比較元の完全なSHA>
 | コード | 原因 | 直し方 |
 | --- | --- | --- |
 | `STALE_ARTIFACT` | 生成物がコードと合わない | `pnpm e2e:ledger:update` |
+| `IMPACT_RULE_UNKNOWN_REFERENCE` | `impact-rules.json` の規則が、台帳に無い契約の対象・case を指している（部品の移動・改名の後に起きやすい） | 規則の `targets`・`caseIds` を今の台帳の ID に直す |
 | `NEW_PENDING_ITEM` | core の不足が比較元より増えた | 増えた入口に契約とテストを足す |
 | `UI_SURFACE_PENDING_ADDED` | UI の不足・診断が比較元より増えた | 手順4 |
 | `LEDGER_REBASELINE_APPROVAL_MISMATCH` | 承認値が対象と一致しない | 承認値を作り直す |
