@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { appendGitFixtureConfig } from './fixtures/gitFixtureConfig';
 import { createLedgerFixture } from './fixtures/ledger';
+import { MAX_GIT_FILE_BYTES } from './gitObjects';
 import {
   readRevisionFile,
   readRevisionLedger,
@@ -242,7 +243,7 @@ describe('Git objectからの比較元読込', () => {
   it('symlink自身とその配下、directory、上限超過blobを拒否する', async () => {
     const { root, git, write, commit } = fixture();
     write('folder/item.json', '[]');
-    write('large.json', 'x'.repeat(8 * 1024 * 1024 + 1));
+    write('large.json', 'x'.repeat(MAX_GIT_FILE_BYTES + 1));
     const revision = commit();
     expect(() => readRevisionFile(root, revision, 'folder')).toThrow(
       'ファイルでは',
