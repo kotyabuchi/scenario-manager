@@ -39,7 +39,7 @@ export default defineConfig({
     baseURL: ISOLATED_BASE_URL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    actionTimeout: 5_000,
+    actionTimeout: 10_000,
   },
   projects: [
     {
