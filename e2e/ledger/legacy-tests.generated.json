@@ -92,111 +92,6 @@
       "serialGroup": null
     },
     {
-      "file": "e2e/smoke.spec.ts",
-      "titlePath": [
-        "アクセシビリティ",
-        "シナリオ一覧ページにa11y違反がない"
-      ],
-      "project": "chromium",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"シナリオ一覧ページにa11y違反がない\"],0]",
-      "profile": "app",
-      "fingerprint": "d12f80b816e5e1b68f3afc554da1351f67e09b294b653addfc5e93483f648c71",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/smoke.spec.ts",
-      "titlePath": [
-        "アクセシビリティ",
-        "シナリオ詳細ページにa11y違反がない"
-      ],
-      "project": "chromium",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"シナリオ詳細ページにa11y違反がない\"],0]",
-      "profile": "app",
-      "fingerprint": "a98264eb40e2c8b59fcd80ff82f5802819974887ef702bb27af03cc0f60095ed",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/smoke.spec.ts",
-      "titlePath": [
-        "アクセシビリティ",
-        "セッション一覧ページにa11y違反がない"
-      ],
-      "project": "chromium",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"セッション一覧ページにa11y違反がない\"],0]",
-      "profile": "app",
-      "fingerprint": "f7a8a1c3f48cfbba5290cad954c7ebae744aaf6df823a953c2c7c16a9f5e35a6",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/smoke.spec.ts",
-      "titlePath": [
-        "アクセシビリティ",
-        "ランディングページにa11y違反がない"
-      ],
-      "project": "chromium",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"ランディングページにa11y違反がない\"],0]",
-      "profile": "app",
-      "fingerprint": "30f3a94ac0d883086ed93f22bedd5fa6be6638bff52f737f97595612b5035784",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/smoke.spec.ts",
-      "titlePath": [
-        "スモークテスト",
-        "サービスについてのページに権利表記を表示する"
-      ],
-      "project": "chromium",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"スモークテスト\",\"サービスについてのページに権利表記を表示する\"],0]",
-      "profile": "app",
-      "fingerprint": "6b1779e6cb9c55c8c064e045696b8333686543cefa93aa81d6d977989c1eedd0",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/smoke.spec.ts",
-      "titlePath": [
-        "スモークテスト",
-        "シナリオ一覧ページが表示される"
-      ],
-      "project": "chromium",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"スモークテスト\",\"シナリオ一覧ページが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "e74ab66e496e6bd3fd2f9e6a3ef164f12794d84915a81552c42754de83a34020",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/smoke.spec.ts",
-      "titlePath": [
-        "スモークテスト",
-        "ランディングページが表示される"
-      ],
-      "project": "chromium",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"スモークテスト\",\"ランディングページが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "b27b7d25f0c78d9dc09e7fd99a383005f0c26880692d41d0b7146fb9353f139c",
-      "serialGroup": null
-    },
-    {
       "file": "e2e/auth/feedback-detail.spec.ts",
       "titlePath": [
         "フィードバック一覧の投票",
@@ -964,111 +859,6 @@
       "key": "[\"app\",\"mobile-chrome\",\"e2e/scenarios/routing.spec.ts\",[\"シナリオ一覧と詳細のルーティング\",\"閉じた後も検索、追加読込、スクロール、発火元フォーカスを保持する\"],0]",
       "profile": "app",
       "fingerprint": "52ea62197258f70809929e14ad9db7079685fbd437521a36ca1b2f2343dbd9de",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/smoke.spec.ts",
-      "titlePath": [
-        "アクセシビリティ",
-        "シナリオ一覧ページにa11y違反がない"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"シナリオ一覧ページにa11y違反がない\"],0]",
-      "profile": "app",
-      "fingerprint": "d12f80b816e5e1b68f3afc554da1351f67e09b294b653addfc5e93483f648c71",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/smoke.spec.ts",
-      "titlePath": [
-        "アクセシビリティ",
-        "シナリオ詳細ページにa11y違反がない"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"シナリオ詳細ページにa11y違反がない\"],0]",
-      "profile": "app",
-      "fingerprint": "a98264eb40e2c8b59fcd80ff82f5802819974887ef702bb27af03cc0f60095ed",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/smoke.spec.ts",
-      "titlePath": [
-        "アクセシビリティ",
-        "セッション一覧ページにa11y違反がない"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"セッション一覧ページにa11y違反がない\"],0]",
-      "profile": "app",
-      "fingerprint": "f7a8a1c3f48cfbba5290cad954c7ebae744aaf6df823a953c2c7c16a9f5e35a6",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/smoke.spec.ts",
-      "titlePath": [
-        "アクセシビリティ",
-        "ランディングページにa11y違反がない"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"ランディングページにa11y違反がない\"],0]",
-      "profile": "app",
-      "fingerprint": "30f3a94ac0d883086ed93f22bedd5fa6be6638bff52f737f97595612b5035784",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/smoke.spec.ts",
-      "titlePath": [
-        "スモークテスト",
-        "サービスについてのページに権利表記を表示する"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"スモークテスト\",\"サービスについてのページに権利表記を表示する\"],0]",
-      "profile": "app",
-      "fingerprint": "6b1779e6cb9c55c8c064e045696b8333686543cefa93aa81d6d977989c1eedd0",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/smoke.spec.ts",
-      "titlePath": [
-        "スモークテスト",
-        "シナリオ一覧ページが表示される"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"スモークテスト\",\"シナリオ一覧ページが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "e74ab66e496e6bd3fd2f9e6a3ef164f12794d84915a81552c42754de83a34020",
-      "serialGroup": null
-    },
-    {
-      "file": "e2e/smoke.spec.ts",
-      "titlePath": [
-        "スモークテスト",
-        "ランディングページが表示される"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"スモークテスト\",\"ランディングページが表示される\"],0]",
-      "profile": "app",
-      "fingerprint": "b27b7d25f0c78d9dc09e7fd99a383005f0c26880692d41d0b7146fb9353f139c",
       "serialGroup": null
     },
     {
@@ -2782,6 +2572,132 @@
       "serialGroup": null,
       "caseId": "redesign-guest-legacy-public-tab-url",
       "variant": "tab-only",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/smoke.spec.ts",
+      "titlePath": [
+        "アクセシビリティ",
+        "シナリオ一覧ページにa11y違反がない"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"シナリオ一覧ページにa11y違反がない\"],0]",
+      "profile": "app",
+      "fingerprint": "b6062aaf6639d72b6b8f4cedf4ff1c4aafe2b060fd04a2395e4aa92d84838df6",
+      "serialGroup": null,
+      "caseId": "app-smoke",
+      "variant": "a11y-scenario-list",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/smoke.spec.ts",
+      "titlePath": [
+        "アクセシビリティ",
+        "シナリオ詳細ページにa11y違反がない"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"シナリオ詳細ページにa11y違反がない\"],0]",
+      "profile": "app",
+      "fingerprint": "afd661fa072e1c904370be1b97f7ea89d13d3079880a216db421e435c7dd472e",
+      "serialGroup": null,
+      "caseId": "app-smoke",
+      "variant": "a11y-scenario-detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/smoke.spec.ts",
+      "titlePath": [
+        "アクセシビリティ",
+        "セッション一覧ページにa11y違反がない"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"セッション一覧ページにa11y違反がない\"],0]",
+      "profile": "app",
+      "fingerprint": "1798fb14ab716d348c6cbce954c784195e1b9f8d77696b5e341eda7bf4e6c8d9",
+      "serialGroup": null,
+      "caseId": "app-smoke",
+      "variant": "a11y-session-list",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/smoke.spec.ts",
+      "titlePath": [
+        "アクセシビリティ",
+        "ランディングページにa11y違反がない"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"ランディングページにa11y違反がない\"],0]",
+      "profile": "app",
+      "fingerprint": "615bd2e3e82aa7b7168909e9dbfe7f92622a782023d5d475443ac712b61d6116",
+      "serialGroup": null,
+      "caseId": "app-smoke",
+      "variant": "a11y-landing",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/smoke.spec.ts",
+      "titlePath": [
+        "スモークテスト",
+        "サービスについてのページに権利表記を表示する"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"スモークテスト\",\"サービスについてのページに権利表記を表示する\"],0]",
+      "profile": "app",
+      "fingerprint": "879bb48505560fa764271b40774c24ea1ce298a6348b701fc1f191378fa1774e",
+      "serialGroup": null,
+      "caseId": "app-smoke",
+      "variant": "about-rights",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/smoke.spec.ts",
+      "titlePath": [
+        "スモークテスト",
+        "シナリオ一覧ページが表示される"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"スモークテスト\",\"シナリオ一覧ページが表示される\"],0]",
+      "profile": "app",
+      "fingerprint": "e84347deca7fb96aad8b385ac0577092a60cc09377b0436cb33d37477ab9e5f4",
+      "serialGroup": null,
+      "caseId": "app-smoke",
+      "variant": "scenario-list",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/smoke.spec.ts",
+      "titlePath": [
+        "スモークテスト",
+        "ランディングページが表示される"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"スモークテスト\",\"ランディングページが表示される\"],0]",
+      "profile": "app",
+      "fingerprint": "f85764e1463f28cca98ca7aed1df2314a01a14adfc1151916b4f095cffb349a3",
+      "serialGroup": null,
+      "caseId": "app-smoke",
+      "variant": "landing",
       "binding": "main"
     },
     {
@@ -5657,6 +5573,132 @@
       "serialGroup": null,
       "caseId": "redesign-guest-legacy-public-tab-url",
       "variant": "tab-only",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/smoke.spec.ts",
+      "titlePath": [
+        "アクセシビリティ",
+        "シナリオ一覧ページにa11y違反がない"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"シナリオ一覧ページにa11y違反がない\"],0]",
+      "profile": "app",
+      "fingerprint": "b6062aaf6639d72b6b8f4cedf4ff1c4aafe2b060fd04a2395e4aa92d84838df6",
+      "serialGroup": null,
+      "caseId": "app-smoke",
+      "variant": "a11y-scenario-list",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/smoke.spec.ts",
+      "titlePath": [
+        "アクセシビリティ",
+        "シナリオ詳細ページにa11y違反がない"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"シナリオ詳細ページにa11y違反がない\"],0]",
+      "profile": "app",
+      "fingerprint": "afd661fa072e1c904370be1b97f7ea89d13d3079880a216db421e435c7dd472e",
+      "serialGroup": null,
+      "caseId": "app-smoke",
+      "variant": "a11y-scenario-detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/smoke.spec.ts",
+      "titlePath": [
+        "アクセシビリティ",
+        "セッション一覧ページにa11y違反がない"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"セッション一覧ページにa11y違反がない\"],0]",
+      "profile": "app",
+      "fingerprint": "1798fb14ab716d348c6cbce954c784195e1b9f8d77696b5e341eda7bf4e6c8d9",
+      "serialGroup": null,
+      "caseId": "app-smoke",
+      "variant": "a11y-session-list",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/smoke.spec.ts",
+      "titlePath": [
+        "アクセシビリティ",
+        "ランディングページにa11y違反がない"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"ランディングページにa11y違反がない\"],0]",
+      "profile": "app",
+      "fingerprint": "615bd2e3e82aa7b7168909e9dbfe7f92622a782023d5d475443ac712b61d6116",
+      "serialGroup": null,
+      "caseId": "app-smoke",
+      "variant": "a11y-landing",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/smoke.spec.ts",
+      "titlePath": [
+        "スモークテスト",
+        "サービスについてのページに権利表記を表示する"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"スモークテスト\",\"サービスについてのページに権利表記を表示する\"],0]",
+      "profile": "app",
+      "fingerprint": "879bb48505560fa764271b40774c24ea1ce298a6348b701fc1f191378fa1774e",
+      "serialGroup": null,
+      "caseId": "app-smoke",
+      "variant": "about-rights",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/smoke.spec.ts",
+      "titlePath": [
+        "スモークテスト",
+        "シナリオ一覧ページが表示される"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"スモークテスト\",\"シナリオ一覧ページが表示される\"],0]",
+      "profile": "app",
+      "fingerprint": "e84347deca7fb96aad8b385ac0577092a60cc09377b0436cb33d37477ab9e5f4",
+      "serialGroup": null,
+      "caseId": "app-smoke",
+      "variant": "scenario-list",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/smoke.spec.ts",
+      "titlePath": [
+        "スモークテスト",
+        "ランディングページが表示される"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"スモークテスト\",\"ランディングページが表示される\"],0]",
+      "profile": "app",
+      "fingerprint": "f85764e1463f28cca98ca7aed1df2314a01a14adfc1151916b4f095cffb349a3",
+      "serialGroup": null,
+      "caseId": "app-smoke",
+      "variant": "landing",
       "binding": "main"
     },
     {

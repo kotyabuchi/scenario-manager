@@ -7,6 +7,8 @@ export class ScenarioDetailPage extends BasePage {
   readonly pane: Locator;
   readonly title: Locator;
   /** 旧モバイル登録が参照する、刷新前の詳細操作。 */
+  readonly closeControl: Locator;
+  readonly backControl: Locator;
   readonly article: Locator;
   readonly playerCount: Locator;
   readonly playTime: Locator;
@@ -31,6 +33,12 @@ export class ScenarioDetailPage extends BasePage {
       .filter({ visible: true });
     this.scrollArea = this.pane.locator('[data-can-scroll-down]').first();
     this.title = this.pane.getByRole('heading', { level: 1 });
+    this.closeControl = this.pane
+      .getByRole('button', { name: '閉じる' })
+      .or(this.pane.getByRole('link', { name: '閉じる' }));
+    this.backControl = this.pane
+      .getByRole('button', { name: 'シナリオ一覧に戻る' })
+      .or(this.pane.getByRole('link', { name: 'シナリオ一覧に戻る' }));
     this.article = this.pane.getByRole('article');
     this.playerCount = this.article
       .getByRole('term')

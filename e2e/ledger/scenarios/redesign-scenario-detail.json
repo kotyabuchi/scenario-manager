@@ -89,7 +89,7 @@
       },
       {
         "caseId": "redesign-scenario-detail-close",
-        "title": "詳細を閉じて一覧へ戻る",
+        "title": "詳細から一覧へ戻る",
         "status": "implemented",
         "layer": "browser",
         "fixture": "legacy-guest-seed",

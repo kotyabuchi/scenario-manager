@@ -219,12 +219,13 @@
       {
         "aspect": "render",
         "layers": ["browser"],
-        "expectation": "未ログインで旧URL /sessions?tab=upcoming にアクセスすると、互換処理で /sessions に遷移し、参加予定のログイン案内を表示する。 作成者の個人のセッション一覧には参加予定と日程調整が表示され、履歴への導線から履歴を開いて一覧へ戻れる。旧履歴URLはフィルターを保ったまま履歴へ移る。 未ログインで個人のセッション一覧を開くと、その場でログイン案内を開き、閉じられる。",
+        "expectation": "未ログインで旧URL /sessions?tab=upcoming にアクセスすると、互換処理で /sessions に遷移し、参加予定のログイン案内を表示する。 作成者の個人のセッション一覧には参加予定と日程調整が表示され、履歴への導線から履歴を開いて一覧へ戻れる。旧履歴URLはフィルターを保ったまま履歴へ移る。 未ログインで個人のセッション一覧を開くと、その場でログイン案内を開き、閉じられる。 未ログインでランディングとシナリオ一覧を開くとタイトルが表示され、PC 幅のランディングの「サイト内」ナビから「サービスについて」を開くと権利表記が表示されフッターは無い。ランディング・シナリオ一覧・セッション一覧と、読み込みを終えたシナリオ詳細のヘッダーと本文にアクセシビリティ違反が無い（色のコントラストを除く）。",
         "basis": [
           "e2e/sessions/tabs.spec.ts",
           "src/app/(main)/sessions/(browse)/page.tsx",
           "e2e/auth/sessions.spec.ts",
-          "e2e/guest-prompt.spec.ts"
+          "e2e/guest-prompt.spec.ts",
+          "e2e/smoke.spec.ts"
         ],
         "executions": [
           {
@@ -364,6 +365,174 @@
             "project": "mobile-chrome",
             "runtime": "next-production",
             "variant": "open-close",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "landing",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "landing",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "about-rights",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "about-rights",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "scenario-list",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "scenario-list",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "a11y-landing",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "a11y-landing",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "a11y-scenario-list",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "a11y-scenario-list",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "a11y-session-list",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "a11y-session-list",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "a11y-scenario-detail",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "a11y-scenario-detail",
             "actorBindings": [
               {
                 "role": "visitor",

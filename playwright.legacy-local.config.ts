@@ -57,7 +57,8 @@ export default defineConfig({
       testIgnore: [
         /auth/,
         /isolated/,
-        /[\\/]e2e[\\/]scenarios[\\/]routing\.desktop\.spec\.ts$/,
+        // PC（lg以上）の表示だけを確かめるテストはスマホで流さない
+        /\.desktop\.spec\.ts$/,
       ],
     },
     {
@@ -68,6 +69,7 @@ export default defineConfig({
     {
       name: 'mobile-chrome-auth',
       testDir: './e2e/auth',
+      testIgnore: /\.desktop\.spec\.ts$/,
       use: { ...MOBILE_DEVICE, storageState: LEGACY_STATE_FILE },
     },
   ].filter((value) => isNil(selected) || value.name === selected),

@@ -1494,37 +1494,199 @@
     {
       "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"シナリオ一覧ページにa11y違反がない\"],0]",
       "fingerprint": "187d47afc25611936ec69e56be7bedd6ecc8af80eac7a2ff78e4300bbee8eae8",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "本文は変わっていないが、同じファイルの import が変わり指紋が変わった。シナリオ一覧にアクセシビリティ違反が無いことを case として確かめる。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/smoke.spec.ts",
+          "titlePath": [
+            "アクセシビリティ",
+            "シナリオ一覧ページにa11y違反がない"
+          ],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"シナリオ一覧ページにa11y違反がない\"],0]",
+          "profile": "app",
+          "fingerprint": "187d47afc25611936ec69e56be7bedd6ecc8af80eac7a2ff78e4300bbee8eae8",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "app-smoke",
+        "variant": "a11y-scenario-list",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"シナリオ詳細ページにa11y違反がない\"],0]",
       "fingerprint": "7ad255d99905e759cd5c1c239c9426492f41f28845cd2369b89fd76ffcb3b0e3",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "刷新で詳細の読み込み中にスケルトンを出すようになり、読み込み途中を検査すると違反が出る。詳細のURLへ移り、読み込み中の表示が消えてから検査する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/smoke.spec.ts",
+          "titlePath": [
+            "アクセシビリティ",
+            "シナリオ詳細ページにa11y違反がない"
+          ],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"シナリオ詳細ページにa11y違反がない\"],0]",
+          "profile": "app",
+          "fingerprint": "7ad255d99905e759cd5c1c239c9426492f41f28845cd2369b89fd76ffcb3b0e3",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "app-smoke",
+        "variant": "a11y-scenario-detail",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"セッション一覧ページにa11y違反がない\"],0]",
       "fingerprint": "b67aaa9c8648ab4d415ffdfe4e6dd0c8dcdec34fa22c9df2da735b387fab886e",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "本文は変わっていないが、同じファイルの import が変わり指紋が変わった。セッション一覧にアクセシビリティ違反が無いことを case として確かめる。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/smoke.spec.ts",
+          "titlePath": [
+            "アクセシビリティ",
+            "セッション一覧ページにa11y違反がない"
+          ],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"セッション一覧ページにa11y違反がない\"],0]",
+          "profile": "app",
+          "fingerprint": "b67aaa9c8648ab4d415ffdfe4e6dd0c8dcdec34fa22c9df2da735b387fab886e",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "app-smoke",
+        "variant": "a11y-session-list",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"ランディングページにa11y違反がない\"],0]",
       "fingerprint": "1fe87bb3f0e9ea7760e876ac129cba8a36233837af22ba0fc065f870171d341d",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "本文は変わっていないが、同じファイルの import が変わり指紋が変わった。ランディングにアクセシビリティ違反が無いことを case として確かめる。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/smoke.spec.ts",
+          "titlePath": [
+            "アクセシビリティ",
+            "ランディングページにa11y違反がない"
+          ],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"ランディングページにa11y違反がない\"],0]",
+          "profile": "app",
+          "fingerprint": "1fe87bb3f0e9ea7760e876ac129cba8a36233837af22ba0fc065f870171d341d",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "app-smoke",
+        "variant": "a11y-landing",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"スモークテスト\",\"サービスについてのページに権利表記を表示する\"],0]",
       "fingerprint": "1d7f31bc764579374d6ba944b427b62916c4c9b158db86cdbaeb67f2df01acf1",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "刷新でランディングの上部ナビに「サービスについて」が PC とスマホの2か所に出るようになり、名前だけでは1つに決まらない。PC 幅で「サイト内」ナビのリンクから開き、権利表記を表示しフッターが無いことを確かめる。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/smoke.spec.ts",
+          "titlePath": [
+            "スモークテスト",
+            "サービスについてのページに権利表記を表示する"
+          ],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"スモークテスト\",\"サービスについてのページに権利表記を表示する\"],0]",
+          "profile": "app",
+          "fingerprint": "1d7f31bc764579374d6ba944b427b62916c4c9b158db86cdbaeb67f2df01acf1",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "app-smoke",
+        "variant": "about-rights",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"スモークテスト\",\"シナリオ一覧ページが表示される\"],0]",
       "fingerprint": "ed9ba7061d537a7b2becd63074af1d1e84fbd605c804517900ef889fa5836acc",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "本文は変わっていないが、同じファイルの import が変わり指紋が変わった。シナリオ一覧のタイトル表示を case として確かめる。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/smoke.spec.ts",
+          "titlePath": ["スモークテスト", "シナリオ一覧ページが表示される"],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"スモークテスト\",\"シナリオ一覧ページが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "ed9ba7061d537a7b2becd63074af1d1e84fbd605c804517900ef889fa5836acc",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "app-smoke",
+        "variant": "scenario-list",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"スモークテスト\",\"ランディングページが表示される\"],0]",
       "fingerprint": "a13268e2f980f88790901311507796d519a014bcf78e38b05ff3bdf0c2bbb42a",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "刷新でランディングのフッターの有無の確認をこのテストから外した（フッターの確認は権利表記のテストへ移した）。ランディングのタイトル表示を case として確かめる。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/smoke.spec.ts",
+          "titlePath": ["スモークテスト", "ランディングページが表示される"],
+          "project": "chromium",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"chromium\",\"e2e/smoke.spec.ts\",[\"スモークテスト\",\"ランディングページが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "a13268e2f980f88790901311507796d519a014bcf78e38b05ff3bdf0c2bbb42a",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "app-smoke",
+        "variant": "landing",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"chromium\",\"e2e/storage-routes.spec.ts\",[\"画像の配信 API（未ログイン）\",\"アイコンの配信は形式に合わないキーを 404 で断る\"],0]",
@@ -5586,37 +5748,199 @@
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"シナリオ一覧ページにa11y違反がない\"],0]",
       "fingerprint": "187d47afc25611936ec69e56be7bedd6ecc8af80eac7a2ff78e4300bbee8eae8",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "本文は変わっていないが、同じファイルの import が変わり指紋が変わった。シナリオ一覧にアクセシビリティ違反が無いことを case として確かめる。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/smoke.spec.ts",
+          "titlePath": [
+            "アクセシビリティ",
+            "シナリオ一覧ページにa11y違反がない"
+          ],
+          "project": "mobile-chrome",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"シナリオ一覧ページにa11y違反がない\"],0]",
+          "profile": "app",
+          "fingerprint": "187d47afc25611936ec69e56be7bedd6ecc8af80eac7a2ff78e4300bbee8eae8",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "app-smoke",
+        "variant": "a11y-scenario-list",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"シナリオ詳細ページにa11y違反がない\"],0]",
       "fingerprint": "7ad255d99905e759cd5c1c239c9426492f41f28845cd2369b89fd76ffcb3b0e3",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "刷新で詳細の読み込み中にスケルトンを出すようになり、読み込み途中を検査すると違反が出る。詳細のURLへ移り、読み込み中の表示が消えてから検査する。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/smoke.spec.ts",
+          "titlePath": [
+            "アクセシビリティ",
+            "シナリオ詳細ページにa11y違反がない"
+          ],
+          "project": "mobile-chrome",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"シナリオ詳細ページにa11y違反がない\"],0]",
+          "profile": "app",
+          "fingerprint": "7ad255d99905e759cd5c1c239c9426492f41f28845cd2369b89fd76ffcb3b0e3",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "app-smoke",
+        "variant": "a11y-scenario-detail",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"セッション一覧ページにa11y違反がない\"],0]",
       "fingerprint": "b67aaa9c8648ab4d415ffdfe4e6dd0c8dcdec34fa22c9df2da735b387fab886e",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "本文は変わっていないが、同じファイルの import が変わり指紋が変わった。セッション一覧にアクセシビリティ違反が無いことを case として確かめる。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/smoke.spec.ts",
+          "titlePath": [
+            "アクセシビリティ",
+            "セッション一覧ページにa11y違反がない"
+          ],
+          "project": "mobile-chrome",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"セッション一覧ページにa11y違反がない\"],0]",
+          "profile": "app",
+          "fingerprint": "b67aaa9c8648ab4d415ffdfe4e6dd0c8dcdec34fa22c9df2da735b387fab886e",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "app-smoke",
+        "variant": "a11y-session-list",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"ランディングページにa11y違反がない\"],0]",
       "fingerprint": "1fe87bb3f0e9ea7760e876ac129cba8a36233837af22ba0fc065f870171d341d",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "本文は変わっていないが、同じファイルの import が変わり指紋が変わった。ランディングにアクセシビリティ違反が無いことを case として確かめる。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/smoke.spec.ts",
+          "titlePath": [
+            "アクセシビリティ",
+            "ランディングページにa11y違反がない"
+          ],
+          "project": "mobile-chrome",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"アクセシビリティ\",\"ランディングページにa11y違反がない\"],0]",
+          "profile": "app",
+          "fingerprint": "1fe87bb3f0e9ea7760e876ac129cba8a36233837af22ba0fc065f870171d341d",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "app-smoke",
+        "variant": "a11y-landing",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"スモークテスト\",\"サービスについてのページに権利表記を表示する\"],0]",
       "fingerprint": "1d7f31bc764579374d6ba944b427b62916c4c9b158db86cdbaeb67f2df01acf1",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "刷新でランディングの上部ナビに「サービスについて」が PC とスマホの2か所に出るようになり、名前だけでは1つに決まらない。PC 幅で「サイト内」ナビのリンクから開き、権利表記を表示しフッターが無いことを確かめる。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/smoke.spec.ts",
+          "titlePath": [
+            "スモークテスト",
+            "サービスについてのページに権利表記を表示する"
+          ],
+          "project": "mobile-chrome",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"スモークテスト\",\"サービスについてのページに権利表記を表示する\"],0]",
+          "profile": "app",
+          "fingerprint": "1d7f31bc764579374d6ba944b427b62916c4c9b158db86cdbaeb67f2df01acf1",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "app-smoke",
+        "variant": "about-rights",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"スモークテスト\",\"シナリオ一覧ページが表示される\"],0]",
       "fingerprint": "ed9ba7061d537a7b2becd63074af1d1e84fbd605c804517900ef889fa5836acc",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "本文は変わっていないが、同じファイルの import が変わり指紋が変わった。シナリオ一覧のタイトル表示を case として確かめる。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/smoke.spec.ts",
+          "titlePath": ["スモークテスト", "シナリオ一覧ページが表示される"],
+          "project": "mobile-chrome",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"スモークテスト\",\"シナリオ一覧ページが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "ed9ba7061d537a7b2becd63074af1d1e84fbd605c804517900ef889fa5836acc",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "app-smoke",
+        "variant": "scenario-list",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"スモークテスト\",\"ランディングページが表示される\"],0]",
       "fingerprint": "a13268e2f980f88790901311507796d519a014bcf78e38b05ff3bdf0c2bbb42a",
-      "disposition": "local"
+      "disposition": "replacement",
+      "reason": "刷新でランディングのフッターの有無の確認をこのテストから外した（フッターの確認は権利表記のテストへ移した）。ランディングのタイトル表示を case として確かめる。",
+      "origin": {
+        "revision": "e9427ba2fb1fbeb8ead90970d45bd24c47bf9fa0",
+        "registration": {
+          "file": "e2e/smoke.spec.ts",
+          "titlePath": ["スモークテスト", "ランディングページが表示される"],
+          "project": "mobile-chrome",
+          "repeatEachIndex": 0,
+          "expectedStatus": "passed",
+          "annotations": [],
+          "key": "[\"app\",\"mobile-chrome\",\"e2e/smoke.spec.ts\",[\"スモークテスト\",\"ランディングページが表示される\"],0]",
+          "profile": "app",
+          "fingerprint": "a13268e2f980f88790901311507796d519a014bcf78e38b05ff3bdf0c2bbb42a",
+          "serialGroup": null
+        }
+      },
+      "replacement": {
+        "caseId": "app-smoke",
+        "variant": "landing",
+        "binding": "main"
+      }
     },
     {
       "key": "[\"app\",\"mobile-chrome\",\"e2e/storage-routes.spec.ts\",[\"画像の配信 API（未ログイン）\",\"アイコンの配信は形式に合わないキーを 404 で断る\"],0]",

@@ -82,13 +82,13 @@
           "reference": "e2e/ledger/contracts/schedule.json"
         },
         {
-          "deltaId": "14c29adbc3b5e9a4c9d08712e7a0709c663d81f009932e13f0f1ccbc12aec540",
-          "reason": "既存の合成データを使うStorybookの表示検査を保持し、同じ一覧で公開ゲストのPC・モバイルのフィルター表示、件数、並び替え、追加読込、ログイン案内の実ブラウザー検査を追加する。 刷新で旧E2Eを case へ移した際、URLのキーワードを検索欄に戻す確認をこの要件の実行条件と期待に加えた。",
+          "deltaId": "367bde3ea2ebe2388268b8491e81236edeee9a04b6d0deaf217d9cbaef98f96f",
+          "reason": "既存の合成データを使うStorybookの表示検査を保持し、同じ一覧で公開ゲストのPC・モバイルのフィルター表示、件数、並び替え、追加読込、ログイン案内の実ブラウザー検査を追加する。 刷新で旧E2Eを case へ移した際、URLのキーワードを検索欄に戻す確認をこの要件の実行条件と期待に加えた。 固定の smoke を app-smoke の case に結んだ際、公開ページのスモークとアクセシビリティの確認も期待に加えた。",
           "reference": "e2e/ledger/contracts/scenarios.json#ScenarioListPanel"
         },
         {
-          "deltaId": "60ce73e86ba7303c119c8024ba5990abd2dba8948ea84549cd73b70be8ca06b9",
-          "reason": "既存Storybookの画面幅・表示検査を保持し、公開ゲストが一覧から詳細へ進んで、タイトル、基本情報、人数と時間、各セクションの実表示をPC・モバイルで照合する。 刷新で旧E2Eを case へ移した際、認証済みの操作・プレイ済みの保存・目次・出典名・閉じる操作の確認をこの要件の実行条件と期待に加えた。",
+          "deltaId": "caa519473a5e3e6fd4df7a1c81e901c7c302b149bd43b845c8e5e9409705a0a6",
+          "reason": "既存Storybookの画面幅・表示検査を保持し、公開ゲストが一覧から詳細へ進んで、タイトル、基本情報、人数と時間、各セクションの実表示をPC・モバイルで照合する。 刷新で旧E2Eを case へ移した際、認証済みの操作・プレイ済みの保存・目次・出典名・閉じる操作の確認をこの要件の実行条件と期待に加えた。 固定の smoke を app-smoke の case に結んだ際、公開ページのスモークとアクセシビリティの確認も期待に加えた。",
           "reference": "e2e/ledger/contracts/scenarios.json#ScenarioDetailPanel"
         },
         {
