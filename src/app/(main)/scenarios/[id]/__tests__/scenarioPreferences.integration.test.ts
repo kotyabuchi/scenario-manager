@@ -61,6 +61,10 @@ const row = (userId: string, values: Partial<Preference>): Preference => ({
   ...values,
 });
 
+/** Actionが作る設定行を、fixtureのcleanupで消せるよう記録する。 */
+const preferenceResource = (scenarioId: string, userId: string) =>
+  ({ kind: 'user_scenario_preferences', scenarioId, userId }) as const;
+
 describe.sequential('シナリオのお気に入り・遊んだActionの利用者JWT境界', () => {
   test(
     '本人のお気に入りだけを保存・解除し、遊んだ状態を保つ',
@@ -81,6 +85,8 @@ describe.sequential('シナリオのお気に入り・遊んだActionの利用�
           const { scenarioId, playerId } = session;
           const operator = actors['confirmed-player'];
           expect(await readPreferences(scenarioId)).toEqual([]);
+          const resource = preferenceResource(scenarioId, playerId);
+          await journal.reserve(resource);
 
           await withIntegrationRequest(operator, journal.ownerTag, () =>
             setFavoriteForCurrentUserAction(scenarioId, true),
@@ -88,6 +94,7 @@ describe.sequential('シナリオのお気に入り・遊んだActionの利用�
           expect(await readPreferences(scenarioId)).toEqual([
             row(playerId, { is_like: true }),
           ]);
+          await journal.record(resource);
           expect(revalidatePath).toHaveBeenCalledWith(
             `/scenarios/${scenarioId}`,
           );
@@ -128,6 +135,8 @@ describe.sequential('シナリオのお気に入り・遊んだActionの利用�
         async ({ actors, session, journal }, evidence) => {
           const { scenarioId, playerId } = session;
           const operator = actors['confirmed-player'];
+          const resource = preferenceResource(scenarioId, playerId);
+          await journal.reserve(resource);
 
           await withIntegrationRequest(operator, journal.ownerTag, () =>
             togglePlayedForCurrentUserAction(scenarioId),
@@ -135,6 +144,7 @@ describe.sequential('シナリオのお気に入り・遊んだActionの利用�
           expect(await readPreferences(scenarioId)).toEqual([
             row(playerId, { is_played: true }),
           ]);
+          await journal.record(resource);
           expect(revalidatePath).toHaveBeenCalledExactlyOnceWith(
             `/scenarios/${scenarioId}`,
           );
