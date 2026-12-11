@@ -105,7 +105,9 @@ jobs:
 
   e2e-required:
     name: E2E required
-    runs-on: ubuntu-24.04
+    # 専用のローカル Supabase（Docker）と Playwright を使う重いジョブだけ Blacksmith で動かす（#45）。
+    # 4 vCPU は GitHub の公開リポジトリ向け標準 runner と同じ数で、Docker のイメージは Blacksmith 側で自動的にキャッシュされる。
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 45
     needs: planner
     steps:
@@ -159,7 +161,7 @@ jobs:
 
   e2e-legacy-local:
     name: E2E legacy-local
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 60
     needs: planner
     steps:
