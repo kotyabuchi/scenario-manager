@@ -1,22 +1,34 @@
 import { isNil } from 'ramda';
 
 import { writeArtifact } from './ledgerArtifacts';
+import { LedgerRebaselineApprovalError } from './ledgerRebaseline';
 import { writeProgressStderr } from './progressStderr';
 import {
   buildSurfacePendingDiagnostic,
   SurfacePendingSubsetError,
 } from './surfacePendingDiagnostic';
-import { SurfaceRebaselineApprovalError } from './surfaceRebaseline';
 import {
   createSurfaceReplayDiagnosticError,
   readSurfaceReplayDiagnostic,
 } from './surfaceReplayFailure';
 
+import type { LedgerIssue } from '../../e2e/ledger/schema';
 import type { SurfaceAnalysis } from './surfaceSchema';
 import type { resolveRevisions } from './trustedRevision';
 
 const LEDGER_CHECK_USAGE =
   '使用法: e2e:ledger:check --base <比較ref>（CIでは引数なし）';
+
+/** UI側の例外で中断したときにも、core側で見つけた不一致を証跡へ渡す。 */
+export class StaticCoreIssuesError extends Error {
+  constructor(
+    readonly coreIssues: LedgerIssue[],
+    readonly surfaceError: unknown,
+  ) {
+    super('core台帳の不一致がある状態でUI台帳の検査が失敗しました。');
+    this.name = 'StaticCoreIssuesError';
+  }
+}
 
 /** 単独CLIの引数検査に限り、固定の使用法を案内する。 */
 export class InvalidLedgerCheckArgumentsError extends Error {}
@@ -37,6 +49,9 @@ export const recordStaticLedgerFailure = ({
   stage?: 'M1-static';
   revisions?: Awaited<ReturnType<typeof resolveRevisions>>;
 }) => {
+  const coreIssues =
+    error instanceof StaticCoreIssuesError ? error.coreIssues : undefined;
+  if (error instanceof StaticCoreIssuesError) error = error.surfaceError;
   const diagnostic =
     error instanceof SurfacePendingSubsetError
       ? buildSurfacePendingDiagnostic(error, bindings)
@@ -44,8 +59,8 @@ export const recordStaticLedgerFailure = ({
   const isInvalidArguments = error instanceof InvalidLedgerCheckArgumentsError;
   let failure = 'STATIC_LEDGER_CHECK_FAILED';
   if (!isNil(diagnostic)) failure = 'UI_SURFACE_PENDING_ADDED';
-  else if (error instanceof SurfaceRebaselineApprovalError)
-    failure = 'UI_SURFACE_REBASELINE_APPROVAL_MISMATCH';
+  else if (error instanceof LedgerRebaselineApprovalError)
+    failure = 'LEDGER_REBASELINE_APPROVAL_MISMATCH';
   else if (isInvalidArguments) failure = 'INVALID_ARGUMENTS';
   const report = {
     stage,
@@ -53,6 +68,7 @@ export const recordStaticLedgerFailure = ({
     ...revisions,
     failure,
     ...(isNil(diagnostic) ? {} : { details: diagnostic.details }),
+    ...(isNil(coreIssues) ? {} : { coreIssues }),
   };
   writeArtifact(root, artifactPath, `${JSON.stringify(report, null, 2)}\n`);
   writeProgressStderr(
@@ -60,6 +76,7 @@ export const recordStaticLedgerFailure = ({
       failure,
       artifactPath,
       ...diagnostic?.summary,
+      ...(isNil(coreIssues) ? {} : { coreIssues: coreIssues.length }),
       ...(isInvalidArguments ? { usage: LEDGER_CHECK_USAGE } : {}),
     })}\n`,
   );

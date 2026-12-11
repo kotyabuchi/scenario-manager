@@ -44,7 +44,7 @@ export const aggregateCiVerification = async (
     manifest,
     {
       bootstrapApproval: env.E2E_LEDGER_BOOTSTRAP_APPROVAL,
-      surfaceRebaselineApproval: env.E2E_SURFACE_REBASELINE_APPROVAL,
+      ledgerRebaselineApproval: env.E2E_LEDGER_REBASELINE_APPROVAL,
       inputs: initial.inputs,
     },
   );

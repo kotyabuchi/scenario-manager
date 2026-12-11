@@ -1,12 +1,17 @@
 import { isNil } from 'ramda';
 
-import { baselineSchema, checkBaseline, serializeBaseline } from './baseline';
+import {
+  baselineDigest,
+  baselineSchema,
+  checkBaseline,
+  serializeBaseline,
+} from './baseline';
 import { captureInputs, compareInputs } from './fingerprint';
 import { captureGitSnapshot } from './gitSnapshot';
 import { serializeInventory } from './inventory';
 import { parseArtifact, readArtifact, writeArtifact } from './ledgerArtifacts';
 import { legacyManifestSchema } from './legacy';
-import { ARTIFACTS, baselineDigest, collectStaticState } from './staticGate';
+import { ARTIFACTS, collectStaticState } from './staticGate';
 import {
   prepareSurfaceMigration,
   readSurfaceStateAtRevision,
@@ -82,7 +87,7 @@ const assertWriterUnchanged = async (
 /** 固定HEADと作業ツリーを照合して、通常更新または作り直しの候補を保存する。 */
 export const refreshLedger = async (
   root: string,
-  mode: 'bootstrap' | 'update' | 'rebaseline-surface',
+  mode: 'bootstrap' | 'update' | 'rebaseline',
   base = 'HEAD',
 ) => {
   assertLocalWriter();
@@ -102,18 +107,29 @@ export const refreshLedger = async (
     env: process.env,
   });
   const initial = await captureWriterState(root, revisions);
-  const coreAtHead = baselineSchema.parse(
+  // 作り直しは比較元と、通常更新は固定HEADと比べる。ゲートの比較相手と揃える。
+  const coreCompared = baselineSchema.parse(
     parseArtifact(
-      readRevisionFile(root, revisions.head, ARTIFACTS.baseline),
+      readRevisionFile(
+        root,
+        mode === 'rebaseline' ? revisions.base : revisions.head,
+        ARTIFACTS.baseline,
+      ),
       ARTIFACTS.baseline,
     ),
   );
   const state = await collectStaticState(root);
   const issues = checkBaseline({
-    base: coreAtHead,
+    base: coreCompared,
     head: state.baseline,
     current: state.baseline.items,
-  });
+  }).filter(
+    // 作り直しでは、解析器が呼び先を確定できない診断の入れ替えだけを受け入れる。
+    (issue) =>
+      mode !== 'rebaseline' ||
+      issue.code !== 'NEW_PENDING_ITEM' ||
+      !issue.subject.startsWith('["source-diagnostic"'),
+  );
   if (issues.length)
     throw new Error(`不足を増やす更新はできません: ${JSON.stringify(issues)}`);
   const history = readSurfaceStateAtRevision(root, revisions.head);
@@ -122,7 +138,7 @@ export const refreshLedger = async (
     throw new Error('固定HEADと作業ツリーのUI移行履歴が必要です。');
   if (history.migration.ruleDigest !== SURFACE_RULE_DIGEST)
     throw new Error('UI必須化の規則が変更されています');
-  if (mode === 'rebaseline-surface') {
+  if (mode === 'rebaseline') {
     assertSurfaceMigrationUnchanged(history.migration, working.migration);
     // 作り直しでも、比較元に無い契約不足は保存しない（ゲートも承認があっても拒否する）。
     const compared = readSurfaceStateAtRevision(root, revisions.base);
@@ -168,9 +184,9 @@ export const refreshLedger = async (
     mode,
     pendingItems: state.baseline.items.length,
     baselineDigest: baselineDigest(state.baseline),
-    reviewRequired: mode === 'rebaseline-surface',
-    // 作り直しの承認（E2E_SURFACE_REBASELINE_APPROVAL）は、コミット後の head で組み立てる。
-    ...(mode === 'rebaseline-surface'
+    reviewRequired: mode === 'rebaseline',
+    // 作り直しの承認（E2E_LEDGER_REBASELINE_APPROVAL）は、コミット後の head で組み立てる。
+    ...(mode === 'rebaseline'
       ? {
           base: revisions.base,
           pendingDigest: surfacePendingDigest(state.surfacePending),
@@ -298,12 +314,12 @@ const runLedgerRefresh = async (root: string, args: string[]) => {
     !base.startsWith('-')
   ) {
     if (mode === 'migrate-surface') return migrateSurfaceLedger(root, base);
-    if (mode === 'rebaseline-surface') return refreshLedger(root, mode, base);
+    if (mode === 'rebaseline') return refreshLedger(root, mode, base);
   }
   if (args.length === 1 && (mode === 'bootstrap' || mode === 'update'))
     return refreshLedger(root, mode);
   throw new Error(
-    '使用法: ledgerRefresh.ts bootstrap|update または ledgerRefresh.ts migrate-surface|rebaseline-surface --base <ref>',
+    '使用法: ledgerRefresh.ts bootstrap|update または ledgerRefresh.ts migrate-surface|rebaseline --base <ref>',
   );
 };
 

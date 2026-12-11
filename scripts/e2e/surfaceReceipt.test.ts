@@ -1,13 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { baselineSchema } from './baseline';
+import { baselineDigest, baselineSchema } from './baseline';
 import { inventoryFixture } from './fixtures/selection';
 import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
 import { assertGitCommit, gitRead } from './gitObjects';
 import { captureGitSnapshot } from './gitSnapshot';
 import { gitSnapshotSchema } from './gitSnapshotSchema';
 import { projectInventoryV1 } from './inventory';
-import { baselineDigest } from './staticGate';
 import { SURFACE_ARTIFACTS } from './surfaceGate';
 import {
   surfaceMigrationDigest,
@@ -173,10 +172,11 @@ describe('移行済みbaseのCI静的証跡', () => {
     expect(() =>
       assertSurfaceReceipt({
         ...changed,
-        surfaceRebaselineApproval: JSON.stringify({
+        ledgerRebaselineApproval: JSON.stringify({
           base,
           head,
           pendingDigest,
+          baselineDigest: report.baselineDigest,
         }),
       }),
     ).not.toThrow();

@@ -1,13 +1,13 @@
 import { isNil } from 'ramda';
 
 import { deficiencyKey, orderedBindings } from './ledgerIdentity';
+import { verifyLedgerRebaselineApproval } from './ledgerRebaseline';
 import {
   surfaceMigrationSchema,
   surfacePendingItemSchema,
   surfacePendingSchema,
 } from './surfaceMigrationSchema';
 import { SurfacePendingSubsetError } from './surfacePendingDiagnostic';
-import { verifySurfaceRebaselineApproval } from './surfaceRebaseline';
 
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
@@ -186,7 +186,13 @@ export const checkSurfacePending = ({
   base: SavedSurfaceState;
   head: SavedSurfaceState;
   current: SurfacePending;
-  rebaseline?: { base: string; head: string; approval: string | undefined };
+  rebaseline?: {
+    base: string;
+    head: string;
+    /** 承認を照合するときだけ読む。 */
+    readBaselineDigest: () => string;
+    approval: string | undefined;
+  };
 }) => {
   assertSurfaceMigrationUnchanged(base.migration, head.migration);
   const { added } = comparePending(base.pending, current);
@@ -194,11 +200,12 @@ export const checkSurfacePending = ({
     const approval = rebaseline?.approval;
     if (isNil(rebaseline) || isNil(approval) || !approval.trim())
       throw new SurfacePendingSubsetError(added);
-    verifySurfaceRebaselineApproval(
+    verifyLedgerRebaselineApproval(
       {
         base: rebaseline.base,
         head: rebaseline.head,
         pendingDigest: surfacePendingDigest(head.pending),
+        baselineDigest: rebaseline.readBaselineDigest(),
       },
       approval,
     );

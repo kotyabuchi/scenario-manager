@@ -1,11 +1,8 @@
 import { isNil } from 'ramda';
 
+import { baselineDigest } from './baseline';
 import { writeArtifact } from './ledgerArtifacts';
-import {
-  baselineDigest,
-  checkStaticState,
-  collectStaticState,
-} from './staticGate';
+import { checkStaticState, collectStaticState } from './staticGate';
 import {
   InvalidLedgerCheckArgumentsError,
   recordStaticLedgerFailure,
@@ -52,7 +49,7 @@ export const runLedgerCheck = async (
       ...(env.E2E_LEDGER_BOOTSTRAP_APPROVAL
         ? { bootstrapApproval: env.E2E_LEDGER_BOOTSTRAP_APPROVAL }
         : {}),
-      surfaceRebaselineApproval: env.E2E_SURFACE_REBASELINE_APPROVAL,
+      ledgerRebaselineApproval: env.E2E_LEDGER_REBASELINE_APPROVAL,
     });
   } catch (error) {
     throw recordStaticLedgerFailure({

@@ -56,6 +56,61 @@
 
 - コミット後の HEAD で承認を組み立て、`pnpm e2e:ledger:check --base e9427ba2…` と `pnpm quality:changed --base e9427ba2… --all` を流す。
 
+## 追記（2026-12-12）: core 不足一覧の食い違い
+
+Batch 2 の書き出しは、保留一覧より前の core 不足一覧（`e2e/ledger/pending-baseline.json`）の比較で止まった。core 不足一覧も main のままで、刷新後の観測と比べて新しい項目が337件（契約不足13・`UNRESOLVED_CALL` 324）、もう無い項目が210件ある。利用者は 2026-12-12 に「契約不足13件はテストを書いて解消し、未解決の呼び出しだけを承認で入れ替える」と決めた。Batch 2 は Batch 3〜6 のあとに行う。
+
+## Batch 3: 既存のテストに結ぶ（Storybook・app）
+
+### Step 3-1. 既存の case に check を足す
+
+- `layout:src/app/(main)/feedback/layout.tsx`: `legacy-feedback-list-detail-link`（`/feedback` の一覧と詳細を開く）。
+- `page:src/app/(main)/scenarios/(browse)/[id]/page.tsx`: `scenario-routing-direct-detail`（詳細の URL を直接開く）。
+- `page:src/app/(main)/sessions/history/page.tsx`: `legacy-guest-session-history-login`（未ログインの案内）と `auth-session-personal-routes`（ログイン済み）。
+- `api`・`route:src/app/api/sessions/history/overview/route.ts`: `auth-session-personal-routes` で履歴を開いたときの概要の応答（200・`private, no-store`・JSON の形）を待って確かめる。
+
+### Step 3-2. セッションの loading の Story
+
+- `src/app/(main)/sessions/loading.stories.tsx`（`Pages/Sessions/共通/Components/SessionsLoading`）を足し、`route-loading-stories.spec.ts` の forms 群に加えて `loading:src/app/(main)/sessions/loading.tsx` を結ぶ。
+
+## Batch 4: 新しい app の E2E（配信 API の応答）
+
+- `api`・`route:src/app/api/avatars/[...key]/route.ts`: 形式に合わないキーに 404 を返す。R2 は `next start` に無いため、成功の応答は単体テストで確かめる（無ければ足す）。
+- `api`・`route:src/app/api/feedback/screenshots/[...key]/route.ts`: 未ログインに 401、ログイン済みでも形式に合わないキーに 404 を返す。成功の応答は単体テストで確かめる。
+
+## Batch 5: isolated の E2E（終わったセッションの履歴詳細）
+
+- `createSessionFixture` の `phase: 'COMPLETED'` と過去の `startAt` で終わったセッションを作り、確定した参加者が `/sessions/history/<id>` を開くと終わったセッションの見出しを表示する。終わっていないセッションは `/sessions/<id>` に移る。`page:src/app/(main)/sessions/history/[id]/page.tsx` に結ぶ。
+
+## Batch 6: integration（お気に入り・遊んだの Action）
+
+- `setFavoriteForCurrentUserAction` と `togglePlayedForCurrentUserAction` を write として、保存（本人の行だけが変わる）・権限（未ログインは拒否し行を作らない）・入力検証（存在しないシナリオは拒否し行を作らない）を、実 DB の integration テスト（`verifiedFiles`）で確かめる。
+
+## Batch 7: core 不足一覧も同じ承認で入れ替える
+
+### Step 7-1. 承認を台帳全体の作り直しにする
+
+- 承認は保留一覧だけのものではなくなるため、名前を台帳の作り直しに揃える（後方互換は残さない）。環境変数 `E2E_LEDGER_REBASELINE_APPROVAL`、`surfaceRebaseline.ts` → `ledgerRebaseline.ts`、失敗コード `LEDGER_REBASELINE_APPROVAL_MISMATCH`、コマンド `pnpm e2e:ledger:rebaseline --base <sha>`（`ledgerRefresh.ts rebaseline`）。
+- 承認の内容に `baselineDigest`（`baselineDigest(head の core 不足一覧)`）を足す: `{ base, head, pendingDigest, baselineDigest }`。
+
+### Step 7-2. 静的ゲートで core の新しい未解決の呼び出しを許す
+
+- `checkStaticState` の通常の比較（比較元に core 不足一覧がある経路）で、承認が一致するときだけ、`NEW_PENDING_ITEM` のうち `source-diagnostic` のものを外す。`deficiency` の `NEW_PENDING_ITEM`、`MISSING_BASELINE_ITEM`、`STALE_BASELINE_ITEM`、重複は承認があっても残す。承認が無ければ従来どおり。bootstrap と初期移行の経路には渡さない。
+- 承認の照合は、core に入れ替えがあるときにも保留一覧と同じ値で行う（片方だけ入れ替えるときも、承認は両方のハッシュを含む）。
+
+### Step 7-3. 書き出し
+
+- `rebaseline` は、比較元の core 不足一覧と保留一覧に無い `deficiency` を含むときは保存しない。それ以外は通常更新と同じ検査のあと、core 不足一覧と保留一覧を両方書き、出力に `base`・`pendingDigest`・`baselineDigest` を出す。
+
+### Step 7-4. 失敗の記録から core の結果が消えないようにする
+
+- `checkStaticState` で、core の issues を積んだあと保留一覧の検査が例外で止まると、`static-gate.json` には保留一覧の詳細しか残らない。両方の結果が記録に残るようにする。
+
+### Step 7-5. テストと文書
+
+- 単体テスト: 承認ありで core の新しい `source-diagnostic` が通る／新しい `deficiency` は承認があっても失敗する／承認の `baselineDigest` が違えば不一致／承認なしは従来どおり／保留一覧の例外があっても core の issues が記録に残る。
+- `docs/testing/e2e-surface.md` の「保留一覧の作り直し」を台帳全体の作り直しの手順に直す。
+
 ## ファイル一覧
 
 | ファイル | 種別 | 内容 |

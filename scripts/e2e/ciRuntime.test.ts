@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { baselineDigest } from './baseline';
 import { aggregateCiVerification } from './ciAggregate';
 import {
   assertCiUnchanged,
@@ -16,7 +17,7 @@ import { inventoryFixture } from './fixtures/selection';
 import { surfaceLedgerFixture } from './fixtures/surfaceLedger';
 import { readArtifact } from './ledgerArtifacts';
 import { prepareVerificationDetails } from './prepareVerification';
-import { ARTIFACTS, baselineDigest } from './staticGate';
+import { ARTIFACTS } from './staticGate';
 import { SURFACE_ARTIFACTS } from './surfaceGate';
 import { readRevisionFile } from './trustedRevision';
 import {
