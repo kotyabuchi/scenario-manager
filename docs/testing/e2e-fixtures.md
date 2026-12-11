@@ -112,7 +112,7 @@ Step 8-3の合成seed、legacy-local config/runner、旧認証・cleanup helper�
 
 build出力は`.next-e2e/run-<runId>`、Nextが更新するtsconfigはrun配下の`app/tsconfig.json`へ分離する。Windows上のTurbopackは絶対drive pathのextendsを解決できなかったため、extends/include/excludeはこの設定fileからの相対pathにする。元のtsconfigは無変更。ignoredのnext-env.d.ts生成更新はapp/status.jsonへ記録する。
 
-Next 16.1.6を検査し、子envはallowlistとlocal URL/anon keyで構成する。既存.envの値を取り込まないことは同版の@next/envで回帰検証する。service roleはNextへ渡さない。readinessは起動前port検査に加え、run専用response headerの一致を要求する。失敗・中断でもtestと所有serverの終了を確認してからDBの後始末へ進む。
+Next 16.5.1を検査し、子envはallowlistとlocal URL/anon keyで構成する。既存.envの値を取り込まないことは同版の@next/envで回帰検証する。service roleはNextへ渡さない。readinessは起動前port検査に加え、run専用response headerの一致を要求する。失敗・中断でもtestと所有serverの終了を確認してからDBの後始末へ進む。
 
 ## 既存suiteの移行台帳
 

@@ -62,7 +62,7 @@ export const appFixture = () => {
   mkdirSync(dirname(nextPackage), { recursive: true });
   writeFileSync(
     nextPackage,
-    JSON.stringify({ name: 'next', version: '16.1.6' }),
+    JSON.stringify({ name: 'next', version: '16.5.1' }),
   );
   const nextCLI = join(dirname(nextPackage), 'dist', 'bin', 'next');
   mkdirSync(dirname(nextCLI), { recursive: true });

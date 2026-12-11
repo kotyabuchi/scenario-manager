@@ -42,7 +42,7 @@ TRPG（テーブルトークRPG）のシナリオとセッションを管理す�
 - **Database**: PostgreSQL (Supabase) — Supabase JS Client
 - **Styling**: PandaCSS（`@/styled-system/*`）
 - **UI**: Ark UI + 自作コンポーネント
-- **Linter/Formatter**: Biome（インデント2スペース、シングルクォート、セミコロンなし）
+- **Linter/Formatter**: Biome（インデント2スペース、シングルクォート、セミコロンあり）
 - **Testing**: Vitest + Storybook + Playwright
 - **Hosting**: Cloudflare Pages (via OpenNext)
 
@@ -71,7 +71,7 @@ src/
 
 ## Key Patterns
 
-| パターン | 概要 | 詳細（下記ミラー） |
+| パターン | 概要 | 詳細（`.claude/rules/`） |
 |---------|------|---------|
 | DBアクセス | `createClient()` + Supabase生成型（`src/db/types.ts`） | - |
 | 型安全ルーティング | `typedRoutes: true` | - |

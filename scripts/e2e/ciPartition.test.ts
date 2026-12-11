@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 import { describe, expect, it } from 'vitest';
 
+import { APP_SMOKE_CASE } from './ciBootstrap';
 import {
   createCiPartitionManifest,
   validateCiPartitionManifest,
@@ -229,6 +230,68 @@ describe('CI固定smokeの完全性', () => {
     );
     expect(input.legacy.tests).toHaveLength(14);
     expect(() => createCiPartitionManifest(input)).toThrow(/exact key/u);
+  });
+
+  it('比較元が旧testのままでも、同じ14キーをapp smokeのcaseに結べば必須caseとして流す', () => {
+    const input = ciPartitionFixture(false, 'case');
+    const { manifest, plans } = createCiPartitionManifest(input);
+    const smokeKeys = input.fullPlan.requirements
+      .filter(({ claim }) => claim?.caseId === APP_SMOKE_CASE)
+      .map(({ key }) => key);
+    expect(smokeKeys).toHaveLength(14);
+    // 差分が docs だけでも、app smoke の14件はどれかの実行計画に必ず入る
+    expect(
+      [...plans.required.requirements, ...plans['legacy-local'].requirements]
+        .map(({ key }) => key)
+        .filter((key) => smokeKeys.includes(key))
+        .sort(),
+    ).toEqual([...smokeKeys].sort());
+    expect(manifest.fixedSmoke.requiredCaseIds).toEqual([
+      'scenario-search-reset',
+      APP_SMOKE_CASE,
+    ]);
+    expect(manifest.fixedSmoke.legacyKeys).toEqual(
+      input.smokeReference.legacy.tests.map(({ key }) => key).sort(),
+    );
+  });
+
+  it.each([
+    'partial',
+    'skip',
+    'missing-row',
+    'planned',
+  ] as const)('app smokeのcaseが%sなら拒否する', (failure) => {
+    const input = ciPartitionFixture(false, 'case');
+    const smokeCase = input.ledger.scenarios[0]?.cases.find(
+      ({ caseId }) => caseId === APP_SMOKE_CASE,
+    );
+    const registered = input.legacy.registered.find(
+      ({ caseId }) => caseId === APP_SMOKE_CASE,
+    );
+    const row = input.fullPlan.requirements.find(
+      ({ claim }) => claim?.caseId === APP_SMOKE_CASE,
+    );
+    if (isNil(smokeCase) || isNil(registered) || isNil(row))
+      throw new Error('fixture不足');
+    if (failure === 'partial') {
+      // 一部だけ旧testに戻した混在は認めない
+      input.legacy.registered.splice(
+        input.legacy.registered.indexOf(registered),
+        1,
+      );
+      const { caseId: _c, variant: _v, binding: _b, ...entry } = registered;
+      input.legacy.tests.push(entry);
+    } else if (failure === 'skip') row.test.annotations.push({ type: 'skip' });
+    else if (failure === 'missing-row')
+      input.fullPlan.requirements.splice(
+        input.fullPlan.requirements.indexOf(row),
+        1,
+      );
+    else smokeCase.status = 'planned';
+    input.changeDecision.fullPlanDigest = digestVerificationPlan(
+      input.fullPlan,
+    );
+    expect(() => createCiPartitionManifest(input)).toThrow(/legacy smoke/u);
   });
 
   it.each([

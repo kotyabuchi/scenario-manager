@@ -4,6 +4,9 @@ targets:
   - name: claude
     skills:
       mode: copy
+      # PR の説明の書き方（pr-writing）は Codex 向け。Claude Code は自前の手順で書く
+      exclude:
+        - pr-writing
   - name: codex
     skills:
       mode: copy

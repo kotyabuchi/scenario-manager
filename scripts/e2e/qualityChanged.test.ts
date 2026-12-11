@@ -214,6 +214,7 @@ it('readonly lint、型、unit、toolsの順で実行し、部分・全件receip
       ]),
   ).toEqual([
     ['node', ['check'], join(DIRECTORY, 'check-ci.log')],
+    ['node', ['typegen'], join(DIRECTORY, 'next-typegen.log')],
     ['node', ['--noEmit'], join(DIRECTORY, 'typecheck.log')],
     [
       'node',
@@ -428,7 +429,7 @@ it('入力またはGitが初期snapshotと違えば次の段階を起動しな�
   expect(runChangedVerification).not.toHaveBeenCalled();
 });
 
-it('コマンド失敗では次を実行せず、例外の本文をreceiptに出さない', async () => {
+it('コマンド失敗では次を実行せず、例外の本文はreceiptでなくfailure.logに残す', async () => {
   vi.mocked(runLocalCommand).mockRejectedValueOnce(new Error(PRIVATE));
   const result = await runQualityChanged(ROOT, { base: 'HEAD' });
   expect(result).toMatchObject({
@@ -437,9 +438,18 @@ it('コマンド失敗では次を実行せず、例外の本文をreceiptに出
   });
   expect(runLocalCommand).toHaveBeenCalledOnce();
   expect(runChangedVerification).not.toHaveBeenCalled();
-  expect(JSON.stringify(vi.mocked(writeArtifact).mock.calls)).not.toContain(
-    PRIVATE,
+  const calls = vi.mocked(writeArtifact).mock.calls;
+  const isFailureLog = ([, file]: (typeof calls)[number]) =>
+    file.endsWith('/failure.log');
+  expect(
+    JSON.stringify(calls.filter((call) => !isFailureLog(call))),
+  ).not.toContain(PRIVATE);
+  const logs = calls.filter(isFailureLog);
+  expect(logs).toHaveLength(1);
+  expect(logs[0]?.[1]).toMatch(
+    /^test-results\/verification\/[^/]+\/failure\.log$/u,
   );
+  expect(logs[0]?.[2]).toContain(PRIVATE);
 });
 
 it('中断をコマンドへ伝え、コマンドが終了するまでrunを完了しない', async () => {

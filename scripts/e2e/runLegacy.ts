@@ -3,6 +3,7 @@ import { isNil } from 'ramda';
 import { legacyProjectSchema } from '../../e2e/fixtures/legacySchema';
 import { discover } from './discover';
 import { summarizeEnvironmentFailure } from './environmentDiagnostic';
+import { writeFailureLog } from './failureLog';
 import { readArtifact, writeArtifact } from './ledgerArtifacts';
 import { buildLegacy } from './legacy';
 import { verifyLegacyOrigins } from './legacyOrigin';
@@ -15,8 +16,9 @@ import {
 import { assertLegacySources, captureLegacySources } from './legacySourceGuard';
 import { writeProgressStderr } from './progressStderr';
 
+import { existsSync, rmSync } from 'node:fs';
 import { realpath } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import type { LegacyProject } from '../../e2e/fixtures/legacySchema';
@@ -25,6 +27,7 @@ import type { LegacyProgress } from './legacyProjectRun';
 import type { VerificationStageHooks } from './verificationContext';
 
 const RECEIPT = 'test-results/quality/legacy-run.json';
+export const LEGACY_FAILURE_LOG = 'test-results/quality/legacy-failure.log';
 const DISCOVERY = 'test-results/quality/legacy-run-discovery.json';
 const LOCAL_VARIABLES = [
   'SCENARIO_E2E_RUN_ID',
@@ -39,6 +42,27 @@ export const parseLegacyArguments = (args: string[]): LegacyProject[] => {
   if (args.length !== 2 || args[0] !== '--project')
     throw new Error('使用法: runLegacy.ts [--project <project>]');
   return [legacyProjectSchema.parse(args[1])];
+};
+
+/** 手元で流したときに、結果と原因を読む場所を示す。 */
+export const describeLegacyResult = (
+  root: string,
+  result: {
+    status: string;
+    projects: { project: string; status: string; runId?: string }[];
+  },
+) => {
+  const lines = [
+    `旧 E2E: ${result.status === 'failed' ? '失敗' : '成功'}`,
+    ...result.projects.map(({ project, status, runId }) => {
+      const workdir = `test-results/environments/run-${runId ?? '?'}`;
+      const log = `${workdir}/legacy-failure.log`;
+      return `  ${project}: ${status === 'passed' ? '成功' : '失敗'}（環境の記録: ${workdir}/${existsSync(join(root, log)) ? `、失敗の原因: ${log}` : ''}）`;
+    }),
+  ];
+  if (existsSync(join(root, LEGACY_FAILURE_LOG)))
+    lines.push(`失敗の原因: ${LEGACY_FAILURE_LOG}`);
+  return `${lines.join('\n')}\n`;
 };
 
 /** 現在の登録を照合した上で、4 projectを別の所有環境で順に実行する。 */
@@ -91,6 +115,7 @@ export const runLegacy = async (
   };
   process.once('SIGINT', interrupt);
   process.once('SIGTERM', interrupt);
+  rmSync(join(worktreeRoot, LEGACY_FAILURE_LOG), { force: true });
   try {
     save();
     if (LOCAL_VARIABLES.some((key) => !isNil(process.env[key])))
@@ -166,6 +191,8 @@ export const runLegacy = async (
       error,
       state.phase === 'locking',
     );
+    // 公開receiptには載せない原因を、非公開のログに残す
+    writeFailureLog(worktreeRoot, LEGACY_FAILURE_LOG, error);
     state.status = 'failed';
   } finally {
     process.removeListener('SIGINT', interrupt);
@@ -180,7 +207,10 @@ if (
   import.meta.url === pathToFileURL(resolve(process.argv[1])).href
 ) {
   runLegacy(process.cwd(), process.argv.slice(2))
-    .then((result) => {
+    .then(async (result) => {
+      writeProgressStderr(
+        describeLegacyResult(await realpath(process.cwd()), result),
+      );
       process.stdout.write(
         `${JSON.stringify({
           status: result.status,

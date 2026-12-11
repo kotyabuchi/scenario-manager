@@ -20,7 +20,7 @@
 - **ツール**: Biome
 - **インデント**: スペース2つ
 - **クォート**: シングルクォート
-- **セミコロン**: なし
+- **セミコロン**: あり（`biome.json` で指定せず Biome の既定 `always` を使う。`pnpm check` が付ける）
 
 ```bash
 pnpm check    # lint + format を一括実行

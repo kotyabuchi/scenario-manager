@@ -1,12 +1,14 @@
 import { isNil } from 'ramda';
 
 import {
+  APP_SMOKE_CASE,
   BOOTSTRAP_SMOKE_KEY_DIGEST,
   BOOTSTRAP_SMOKE_REVISION,
   type CiSmokeReference,
   digestLegacySmokeKeys,
   LEGACY_SMOKE_FILE,
   legacySmokeKeys,
+  legacySmokeMode,
   smokeControlAnnotations,
 } from './ciBootstrap';
 import {
@@ -66,6 +68,43 @@ export const digestCiFullCollection = (
   integrationCollection: unknown,
 ) => digest([discoveries, integrationCollection]);
 
+/** app の smoke を case に結んだ場合は、同じ14キーを業務登録として必ず流す。 */
+const fixedAppSmokeCase = (input: PartitionInput, legacyKeys: string[]) => {
+  const { fullPlan, ledger } = input;
+  const item = ledger.scenarios
+    .flatMap(({ cases }) => cases)
+    .find(({ caseId }) => caseId === APP_SMOKE_CASE);
+  const rows = fullPlan.requirements.filter(
+    ({ claim }) => claim?.caseId === APP_SMOKE_CASE,
+  );
+  if (
+    item?.status !== 'implemented' ||
+    rows.some(
+      ({ kind, profile, test }) =>
+        kind !== 'business' ||
+        profile !== 'app' ||
+        test.isSetup ||
+        test.expectedStatus !== 'passed' ||
+        test.annotations.some(({ type }) => smokeControlAnnotations.has(type)),
+    ) ||
+    !isDeepStrictEqual(
+      legacyKeys,
+      rows.map(({ profile, test }) => legacyKey(profile, test)).sort(),
+    ) ||
+    fullPlan.allowedExtraTests.some(
+      ({ test }) => test.file === LEGACY_SMOKE_FILE,
+    ) ||
+    fullPlan.requirements.some(
+      ({ claim, test }) =>
+        test.file === LEGACY_SMOKE_FILE && claim?.caseId !== APP_SMOKE_CASE,
+    )
+  )
+    throw new Error(
+      '固定legacy smokeのexact keyまたは実行区分が一致しません。',
+    );
+  return { requiredCaseIds: [SMOKE_CASE, APP_SMOKE_CASE], legacyKeys };
+};
+
 const fixedPrSmoke = (input: PartitionInput, reference: CiSmokeReference) => {
   const { fullPlan, ledger, legacy } = input;
   const item = ledger.scenarios
@@ -89,11 +128,16 @@ const fixedPrSmoke = (input: PartitionInput, reference: CiSmokeReference) => {
     throw new Error('固定Storybook smokeの業務登録がありません。');
 
   const legacyKeys = legacySmokeKeys(reference.legacy);
+  if (!isDeepStrictEqual(legacyKeys, legacySmokeKeys(legacy)))
+    throw new Error(
+      '固定legacy smokeのexact keyまたは実行区分が一致しません。',
+    );
+  if (legacySmokeMode(legacy) === 'case')
+    return fixedAppSmokeCase(input, legacyKeys);
   const selected = fullPlan.allowedExtraTests.filter(
     ({ test }) => test.file === LEGACY_SMOKE_FILE,
   );
   if (
-    !isDeepStrictEqual(legacyKeys, legacySmokeKeys(legacy)) ||
     !isDeepStrictEqual(
       legacyKeys,
       selected.map(({ legacy }) => legacy.key).sort(),

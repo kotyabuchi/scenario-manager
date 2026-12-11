@@ -24,6 +24,7 @@
     "baseUrl": ".",
     "paths": {
       "@/styled-system/*": ["./styled-system/*"],
+      "@storybook-mocks/*": ["./.storybook/mocks/*"],
       "@/*": ["./src/*"]
     }
   },
@@ -36,6 +37,7 @@
   ],
   "exclude": [
     "node_modules",
+    "tools",
     "test-results",
     "styled-system/**/*.d.ts",
     "styled-system/**/*.js",
