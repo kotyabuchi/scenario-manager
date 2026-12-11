@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 
 import { ciSnapshotOptions } from './ciSnapshotOptions';
+import { writeFailureLog } from './failureLog';
 import { captureInputs } from './fingerprint';
 import { captureGitSnapshot } from './gitSnapshot';
 import { writeArtifact } from './ledgerArtifacts';
@@ -311,6 +312,12 @@ export const runQualityChanged = async (
     state.phase = 'complete';
   } catch (error) {
     state.status = 'failed';
+    if (hasDirectory)
+      writeFailureLog(
+        worktreeRoot,
+        `test-results/verification/${qualityId}/failure.log`,
+        error,
+      );
     state.failure = signal.aborted
       ? 'INTERRUPTED'
       : error instanceof InputUnstableError
