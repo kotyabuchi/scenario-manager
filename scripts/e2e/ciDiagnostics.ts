@@ -14,7 +14,6 @@ const ciPhaseSchema = z.enum([
   'arguments',
   'context',
   'inputs',
-  'quality',
   'static-ledger',
   'selection',
   'manifest',
@@ -24,15 +23,8 @@ const ciPhaseSchema = z.enum([
   'aggregate',
   'artifacts',
 ]);
-const qualityCheckSchema = z.enum([
-  'check:ci',
-  'typecheck',
-  'test:unit',
-  'test:e2e-tools',
-]);
 const ciProgressSchema = z.strictObject({
   phase: ciPhaseSchema,
-  qualityCheck: qualityCheckSchema.optional(),
   verificationId: verificationContextSchema.shape.verificationId.optional(),
   issueCount: z.number().int().nonnegative().optional(),
   // 確認できた場合だけcompleteとする。unknownは回収漏れの断定を含まない。
@@ -52,10 +44,6 @@ const phaseFailure = {
   inputs: [
     'CI_INPUTS_INVALID',
     '固定入力とGit snapshotの一致を確認してください。',
-  ],
-  quality: [
-    'CI_QUALITY_CHECK_FAILED',
-    '失敗した品質チェックを確認してください。',
   ],
   'static-ledger': [
     'CI_STATIC_LEDGER_FAILED',
@@ -95,11 +83,9 @@ export const advanceCiProgress = (
 ): CiProgressUpdate => {
   const next = ciProgressSchema.safeParse(rawUpdate);
   if (!next.success) return previous;
-  const { phase, qualityCheck, verificationId, issueCount, cleanup } =
-    next.data;
+  const { phase, verificationId, issueCount, cleanup } = next.data;
   return {
     phase,
-    ...(phase === 'quality' && qualityCheck ? { qualityCheck } : {}),
     verificationId: verificationId ?? previous.verificationId,
     issueCount: issueCount ?? previous.issueCount,
     cleanup: cleanup ?? previous.cleanup,

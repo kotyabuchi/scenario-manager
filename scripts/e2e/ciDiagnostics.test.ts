@@ -24,14 +24,16 @@ it('自由記述・不正なID・未知段階を公開診断に受け入れな�
     { phase: 'private-token' },
     { phase: 'receipt', verificationId: '../../private' },
     { phase: 'receipt', message: 'secret-token' },
-    { phase: 'quality', qualityCheck: 'custom-command --secret' },
+    // 品質検査はplannerの外で流すため、plannerの段階として受け入れない。
+    { phase: 'quality' },
+    { phase: 'static-ledger', qualityCheck: 'typecheck' },
     { phase: 'receipt', cleanup: 'credential-value' },
   ]) {
     expect(advanceCiProgress(previous, update)).toBe(previous);
   }
 });
 
-it('有効なrunとattempt、固定コードと品質段階だけを公開する', () => {
+it('有効なrunとattempt、固定コードと段階だけを公開する', () => {
   const env = {
     ...process.env,
     GITHUB_RUN_ID: '123456',
@@ -40,7 +42,7 @@ it('有効なrunとattempt、固定コードと品質段階だけを公開する
   };
   const report = createCiFailure({
     job: 'plan',
-    progress: { phase: 'quality', qualityCheck: 'typecheck' },
+    progress: { phase: 'static-ledger' },
     env,
     interrupted: false,
   });
@@ -48,9 +50,8 @@ it('有効なrunとattempt、固定コードと品質段階だけを公開する
     schemaVersion: 1,
     status: 'failed',
     job: 'plan',
-    phase: 'quality',
-    qualityCheck: 'typecheck',
-    code: 'CI_QUALITY_CHECK_FAILED',
+    phase: 'static-ledger',
+    code: 'CI_STATIC_LEDGER_FAILED',
     workflow: { runId: '123456', attempt: 2 },
   });
   expect(JSON.stringify(report)).not.toContain('fixture-secret');

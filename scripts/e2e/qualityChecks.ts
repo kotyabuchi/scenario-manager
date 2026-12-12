@@ -35,12 +35,19 @@ const packageScripts = z.object({ scripts: z.record(z.string(), z.string()) });
 type QualityCheck = (typeof CHECKS)[number][0];
 type QualityCheckStatus = 'running' | 'passed' | 'failed';
 
-/** package scriptsと同じreadonly lint・型・純粋testをshellなしで順に実行する。 */
+/** 固定の検査名。CLIの引数とCIのquality jobのmatrixはこの名前と一致させる。 */
+export const QUALITY_CHECK_NAMES = CHECKS.map(([name]) => name);
+
+/**
+ * package scriptsと同じreadonly lint・型・純粋testをshellなしで順に実行する。
+ * `checks` で一部だけ流す場合も、全検査のpackage scriptが固定コマンドであることは照合する。
+ */
 export const runQualityChecks = async (input: {
   root: string;
   directory: string;
   signal: AbortSignal;
   env?: NodeJS.ProcessEnv;
+  checks?: readonly QualityCheck[];
   checkpoint?: (name: QualityCheck) => Promise<void>;
   onStage?: (name: QualityCheck, status: QualityCheckStatus) => void;
 }) => {
@@ -54,7 +61,9 @@ export const runQualityChecks = async (input: {
     throw new Error('quality用のpackage scriptsが固定コマンドと一致しません。');
   const require = createRequire(manifest);
   const env = localCommandEnvironment(input.env ?? process.env);
+  const selected = new Set(input.checks ?? QUALITY_CHECK_NAMES);
   for (const [name, entry, args] of CHECKS) {
+    if (!selected.has(name)) continue;
     signal.throwIfAborted();
     onStage?.(name, 'running');
     try {

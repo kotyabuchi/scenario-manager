@@ -483,6 +483,40 @@ it('中断をコマンドへ伝え、コマンドが終了するまでrunを完�
   expect(runChangedVerification).not.toHaveBeenCalled();
 });
 
+it('指定した検査だけを固定順で実行し、未指定の検査も固定コマンドを照合する', async () => {
+  await runQualityChecks({
+    root: ROOT,
+    directory: DIRECTORY,
+    signal: new AbortController().signal,
+    checks: ['typecheck', 'check:ci'],
+  });
+  expect(
+    vi.mocked(runLocalCommand).mock.calls.map(([, args]) => args.slice(1)),
+  ).toEqual([['check'], ['typegen'], ['--noEmit']]);
+  vi.mocked(runLocalCommand).mockClear();
+  const root = temporaryRoot();
+  writeFileSync(
+    join(root, 'package.json'),
+    JSON.stringify({
+      scripts: {
+        'check:ci': 'biome check',
+        typecheck: 'next typegen && tsc --noEmit',
+        'test:unit': 'vitest run --passWithNoTests',
+        'test:e2e-tools': 'vitest run --config scripts/e2e/vitest.config.ts',
+      },
+    }),
+  );
+  await expect(
+    runQualityChecks({
+      root,
+      directory: root,
+      signal: new AbortController().signal,
+      checks: ['check:ci'],
+    }),
+  ).rejects.toThrow('固定コマンド');
+  expect(runLocalCommand).not.toHaveBeenCalled();
+});
+
 it('package scriptが固定のreadonlyコマンドから逸脱した場合は実行しない', async () => {
   const root = temporaryRoot();
   writeFileSync(
