@@ -1,5 +1,5 @@
-import { expect, fn, within } from '@storybook/test';
 import { isNil } from 'ramda';
+import { expect, fn, within } from 'storybook/test';
 
 import { pageStoryUser } from '../../../../../.storybook/components/PageStoryFrame';
 import { SessionBrowseStoryFrame } from '../__mocks__/SessionBrowseStoryFrame';
