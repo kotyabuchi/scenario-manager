@@ -109,6 +109,15 @@ Biomeの設定により自動整理される。手動で書く場合は以下の
 | `test` | テスト追加・修正 |
 | `chore` | ビルドプロセスやツールの変更 |
 
+### push 前に最新の main を取り込む
+main のルールセットは「最新の main を取り込んでいること」を必須にしている（strict）。古いまま push すると、取り込みと CI の流し直しで二度手間になるため、PR のブランチに push する前に毎回確かめる。
+
+1. push の直前に `git fetch origin` を実行する
+2. `git merge-base --is-ancestor origin/main HEAD` で、origin/main が HEAD に入っているかを確かめる（終了コード 0 なら取り込み済み）
+3. 入っていなければ origin/main をマージする（rebase・force-push はしない）。マージのあと、`pnpm quality:changed` などの検査を流し直してから push する
+4. 台帳が変わった場合は、マージ後の head で E2E の承認値を作り直す
+5. 別のセッションやサブエージェントに push を任せるときも、依頼文にこの手順を書く
+
 ---
 
 ## 6. テスト
