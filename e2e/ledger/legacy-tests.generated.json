@@ -8623,7 +8623,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/pages.spec.ts\",[\"スマホのセッション詳細では参加申請ボタンが下部ナビに隠れずに押せる\"],0]",
       "profile": "storybook",
-      "fingerprint": "83e1d38527644b32f413338ccfde910d93a57691860898a8169e36ef9fcc1882",
+      "fingerprint": "853ea29464f31a22bf46847e39650d3f90194357fca1d1099cf54917655cd2a3",
       "serialGroup": null,
       "caseId": "storybook-pages-session-detail-apply-viewport",
       "variant": "guest-apply-390",
