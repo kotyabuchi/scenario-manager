@@ -1,4 +1,4 @@
-import { expect, within } from '@storybook/test';
+import { expect, within } from 'storybook/test';
 
 import { pageStoryUser } from '../../../../.storybook/components/PageStoryFrame';
 import { SessionBrowseStoryFrame } from './__mocks__/SessionBrowseStoryFrame';
