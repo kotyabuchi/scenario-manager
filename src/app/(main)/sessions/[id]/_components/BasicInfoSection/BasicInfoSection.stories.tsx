@@ -1,4 +1,4 @@
-import { fn, userEvent, within } from '@storybook/test';
+import { fn, userEvent, within } from 'storybook/test';
 
 import { createScenarioSystem } from '../../../__mocks__/sessionMocks';
 import { BasicInfoSection } from './BasicInfoSection';

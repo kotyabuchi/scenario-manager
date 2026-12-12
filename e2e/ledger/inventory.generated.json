@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "extractorVersion": "2",
   "source": {
-    "fingerprint": "2401ca4cc73ea1f5e3f81a3296c72260aed7cce3f48b7f9089e83f69cb0c20b9",
+    "fingerprint": "ffd421208ce1f8d2ec42534dfb3ede1a143ec2343e414d35b80d24224fbf148e",
     "files": [
       {
         "path": "node_modules/.pnpm/@tsconfig+strictest@2.0.8/node_modules/@tsconfig/strictest/tsconfig.json",
@@ -14,7 +14,7 @@
       },
       {
         "path": "package.json",
-        "hash": "b47191a092455bcb96fc28556ca2d0e9f6ef9f8896c44f260183a459a2a459f0"
+        "hash": "b5949ed63a3815ccefd86667186ddda995a1fd0feba2bcdaf2614d9675ab233c"
       },
       {
         "path": "src/app/(auth)/auth/callback/route.ts",
@@ -194165,7 +194165,7 @@
         "message": "ButtonのasChild転送は確定できません。",
         "source": {
           "file": "src/components/elements/button/button.stories.tsx",
-          "line": 115,
+          "line": 112,
           "column": 21
         },
         "anchor": {
@@ -194184,7 +194184,7 @@
         "message": "ButtonのasChild転送は確定できません。",
         "source": {
           "file": "src/components/elements/button/button.stories.tsx",
-          "line": 55,
+          "line": 52,
           "column": 21
         },
         "anchor": {
@@ -194203,7 +194203,7 @@
         "message": "ButtonのasChild転送は確定できません。",
         "source": {
           "file": "src/components/elements/button/button.stories.tsx",
-          "line": 61,
+          "line": 58,
           "column": 21
         },
         "anchor": {
@@ -194222,7 +194222,7 @@
         "message": "ButtonのasChild転送は確定できません。",
         "source": {
           "file": "src/components/elements/button/button.stories.tsx",
-          "line": 67,
+          "line": 64,
           "column": 21
         },
         "anchor": {
@@ -194241,7 +194241,7 @@
         "message": "ButtonのasChild転送は確定できません。",
         "source": {
           "file": "src/components/elements/button/button.stories.tsx",
-          "line": 73,
+          "line": 70,
           "column": 21
         },
         "anchor": {
@@ -197429,7 +197429,7 @@
         "message": "JSXのコンポーネント実体を確定できません。",
         "source": {
           "file": "src/components/elements/menu/menu.stories.tsx",
-          "line": 121,
+          "line": 120,
           "column": 5
         },
         "anchor": {
@@ -197448,7 +197448,7 @@
         "message": "JSXのコンポーネント実体を確定できません。",
         "source": {
           "file": "src/components/elements/menu/menu.stories.tsx",
-          "line": 153,
+          "line": 152,
           "column": 5
         },
         "anchor": {
@@ -197467,7 +197467,7 @@
         "message": "JSXのコンポーネント実体を確定できません。",
         "source": {
           "file": "src/components/elements/menu/menu.stories.tsx",
-          "line": 182,
+          "line": 181,
           "column": 5
         },
         "anchor": {
@@ -197486,7 +197486,7 @@
         "message": "JSXのコンポーネント実体を確定できません。",
         "source": {
           "file": "src/components/elements/menu/menu.stories.tsx",
-          "line": 40,
+          "line": 39,
           "column": 5
         },
         "anchor": {
@@ -197505,7 +197505,7 @@
         "message": "JSXのコンポーネント実体を確定できません。",
         "source": {
           "file": "src/components/elements/menu/menu.stories.tsx",
-          "line": 77,
+          "line": 76,
           "column": 5
         },
         "anchor": {
@@ -203148,7 +203148,7 @@
         "message": "描画値を静的に解決できません。",
         "source": {
           "file": "src/components/elements/button/button.stories.tsx",
-          "line": 83,
+          "line": 80,
           "column": 12
         },
         "anchor": {
@@ -203167,7 +203167,7 @@
         "message": "描画値を静的に解決できません。",
         "source": {
           "file": "src/components/elements/button/button.stories.tsx",
-          "line": 91,
+          "line": 88,
           "column": 10
         },
         "anchor": {
@@ -239543,7 +239543,7 @@
         "id": "function:src/components/elements/button/button.stories.tsx#AllVariants/render",
         "source": {
           "file": "src/components/elements/button/button.stories.tsx",
-          "line": 78,
+          "line": 75,
           "column": 11
         },
         "kind": "symbol"
@@ -239552,7 +239552,7 @@
         "id": "function:src/components/elements/button/button.stories.tsx#Default/render",
         "source": {
           "file": "src/components/elements/button/button.stories.tsx",
-          "line": 55,
+          "line": 52,
           "column": 11
         },
         "kind": "symbol"
@@ -239561,7 +239561,7 @@
         "id": "function:src/components/elements/button/button.stories.tsx#Expanded/render",
         "source": {
           "file": "src/components/elements/button/button.stories.tsx",
-          "line": 115,
+          "line": 112,
           "column": 11
         },
         "kind": "symbol"
@@ -239570,7 +239570,7 @@
         "id": "function:src/components/elements/button/button.stories.tsx#PrimaryOutline/render",
         "source": {
           "file": "src/components/elements/button/button.stories.tsx",
-          "line": 61,
+          "line": 58,
           "column": 11
         },
         "kind": "symbol"
@@ -239579,7 +239579,7 @@
         "id": "function:src/components/elements/button/button.stories.tsx#SecondaryOutline/render",
         "source": {
           "file": "src/components/elements/button/button.stories.tsx",
-          "line": 67,
+          "line": 64,
           "column": 11
         },
         "kind": "symbol"
@@ -239588,7 +239588,7 @@
         "id": "function:src/components/elements/button/button.stories.tsx#Text/render",
         "source": {
           "file": "src/components/elements/button/button.stories.tsx",
-          "line": 73,
+          "line": 70,
           "column": 11
         },
         "kind": "symbol"
@@ -239966,7 +239966,7 @@
         "id": "function:src/components/elements/menu/menu.stories.tsx#Basic/render",
         "source": {
           "file": "src/components/elements/menu/menu.stories.tsx",
-          "line": 39,
+          "line": 38,
           "column": 11
         },
         "kind": "symbol"
@@ -239975,7 +239975,7 @@
         "id": "function:src/components/elements/menu/menu.stories.tsx#LargeSize/render",
         "source": {
           "file": "src/components/elements/menu/menu.stories.tsx",
-          "line": 181,
+          "line": 180,
           "column": 11
         },
         "kind": "symbol"
@@ -239984,7 +239984,7 @@
         "id": "function:src/components/elements/menu/menu.stories.tsx#SmallSize/render",
         "source": {
           "file": "src/components/elements/menu/menu.stories.tsx",
-          "line": 152,
+          "line": 151,
           "column": 11
         },
         "kind": "symbol"
@@ -239993,7 +239993,7 @@
         "id": "function:src/components/elements/menu/menu.stories.tsx#WithDisabledItems/render",
         "source": {
           "file": "src/components/elements/menu/menu.stories.tsx",
-          "line": 120,
+          "line": 119,
           "column": 11
         },
         "kind": "symbol"
@@ -240002,7 +240002,7 @@
         "id": "function:src/components/elements/menu/menu.stories.tsx#WithGroups/render",
         "source": {
           "file": "src/components/elements/menu/menu.stories.tsx",
-          "line": 76,
+          "line": 75,
           "column": 11
         },
         "kind": "symbol"
@@ -262394,7 +262394,7 @@
         "id": "src/components/elements/button/button.stories.tsx#AllVariants",
         "source": {
           "file": "src/components/elements/button/button.stories.tsx",
-          "line": 78,
+          "line": 75,
           "column": 11
         },
         "kind": "entry"
@@ -262403,7 +262403,7 @@
         "id": "src/components/elements/button/button.stories.tsx#Default",
         "source": {
           "file": "src/components/elements/button/button.stories.tsx",
-          "line": 55,
+          "line": 52,
           "column": 11
         },
         "kind": "entry"
@@ -262412,7 +262412,7 @@
         "id": "src/components/elements/button/button.stories.tsx#Expanded",
         "source": {
           "file": "src/components/elements/button/button.stories.tsx",
-          "line": 115,
+          "line": 112,
           "column": 11
         },
         "kind": "entry"
@@ -262421,7 +262421,7 @@
         "id": "src/components/elements/button/button.stories.tsx#PrimaryOutline",
         "source": {
           "file": "src/components/elements/button/button.stories.tsx",
-          "line": 61,
+          "line": 58,
           "column": 11
         },
         "kind": "entry"
@@ -262430,7 +262430,7 @@
         "id": "src/components/elements/button/button.stories.tsx#SecondaryOutline",
         "source": {
           "file": "src/components/elements/button/button.stories.tsx",
-          "line": 67,
+          "line": 64,
           "column": 11
         },
         "kind": "entry"
@@ -262439,7 +262439,7 @@
         "id": "src/components/elements/button/button.stories.tsx#Text",
         "source": {
           "file": "src/components/elements/button/button.stories.tsx",
-          "line": 73,
+          "line": 70,
           "column": 11
         },
         "kind": "entry"
@@ -262997,7 +262997,7 @@
         "id": "src/components/elements/menu/menu.stories.tsx#Basic",
         "source": {
           "file": "src/components/elements/menu/menu.stories.tsx",
-          "line": 39,
+          "line": 38,
           "column": 11
         },
         "kind": "entry"
@@ -263006,7 +263006,7 @@
         "id": "src/components/elements/menu/menu.stories.tsx#LargeSize",
         "source": {
           "file": "src/components/elements/menu/menu.stories.tsx",
-          "line": 181,
+          "line": 180,
           "column": 11
         },
         "kind": "entry"
@@ -263015,7 +263015,7 @@
         "id": "src/components/elements/menu/menu.stories.tsx#SmallSize",
         "source": {
           "file": "src/components/elements/menu/menu.stories.tsx",
-          "line": 152,
+          "line": 151,
           "column": 11
         },
         "kind": "entry"
@@ -263024,7 +263024,7 @@
         "id": "src/components/elements/menu/menu.stories.tsx#WithDisabledItems",
         "source": {
           "file": "src/components/elements/menu/menu.stories.tsx",
-          "line": 120,
+          "line": 119,
           "column": 11
         },
         "kind": "entry"
@@ -263033,7 +263033,7 @@
         "id": "src/components/elements/menu/menu.stories.tsx#WithGroups",
         "source": {
           "file": "src/components/elements/menu/menu.stories.tsx",
-          "line": 76,
+          "line": 75,
           "column": 11
         },
         "kind": "entry"
