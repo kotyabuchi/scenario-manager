@@ -9,6 +9,7 @@ import {
 import {
   digestCiFullCollection,
   digestCiPartitionManifest,
+  isEmptyPlan,
   validateCiPartitionManifest,
 } from './ciPartition';
 import {
@@ -66,6 +67,9 @@ export const runCiShard = async (
       },
     )),
   });
+  // 空のshardはjobごと起動しない約束のため、起動されたら計画の取り違えとして止める。
+  if (isEmptyPlan(plans[shard]))
+    throw new Error(`plannerが空のshardを実行しようとしました: ${shard}`);
   onProgress?.({ phase: 'collection' });
   const prepared = await prepareVerificationDetails(root);
   if (

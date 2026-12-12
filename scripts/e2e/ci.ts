@@ -25,7 +25,8 @@ const identifyJob = (args: string[]): CiJob | null => {
   return null;
 };
 
-const markDiagnosticWritten = (env: NodeJS.ProcessEnv) => {
+/** GitHub Actionsのstep出力に1行を追記する（後続jobの起動条件やartifactの保存に使う）。 */
+const writeStepOutput = (env: NodeJS.ProcessEnv, line: string) => {
   const output = env.GITHUB_OUTPUT;
   if (env.GITHUB_ACTIONS !== 'true' || !output) return;
   const fd = openSync(
@@ -33,7 +34,7 @@ const markDiagnosticWritten = (env: NodeJS.ProcessEnv) => {
     constants.O_WRONLY | constants.O_APPEND | (constants.O_NOFOLLOW ?? 0),
   );
   try {
-    writeFileSync(fd, 'diagnostic_written=true\n');
+    writeFileSync(fd, `${line}\n`);
   } finally {
     closeSync(fd);
   }
@@ -50,10 +51,8 @@ export const runCiCli = async (
   const shouldLogTiming = job === 'plan' && env.GITHUB_ACTIONS === 'true';
   let phaseStartedAt = performance.now();
   const writeTimingSpan = (endedAt: number) => {
-    // 品質チェックの区間にはログ保存と入力checkpointも含まれる。
     const timing = {
       phase: progress.phase,
-      qualityCheck: progress.qualityCheck,
       elapsedMs: Math.round(endedAt - phaseStartedAt),
     };
     writeProgressStderr(`[ci-timing] ${JSON.stringify(timing)}\n`);
@@ -64,11 +63,7 @@ export const runCiCli = async (
   }
   const onProgress: CiProgress = (update) => {
     const next = advanceCiProgress(progress, update);
-    if (
-      shouldLogTiming &&
-      (next.phase !== progress.phase ||
-        next.qualityCheck !== progress.qualityCheck)
-    ) {
+    if (shouldLogTiming && next.phase !== progress.phase) {
       const now = performance.now();
       writeTimingSpan(now);
       phaseStartedAt = now;
@@ -84,13 +79,17 @@ export const runCiCli = async (
   process.once('SIGTERM', interrupt);
   try {
     directory = await realpath(root);
-    if (job === 'plan')
-      return await planCiVerification(
+    if (job === 'plan') {
+      const result = await planCiVerification(
         directory,
         env,
         controller.signal,
         onProgress,
       );
+      // 空のlegacy-localはjobを起動しない。最終ゲートが計画を作り直して照合する。
+      writeStepOutput(env, `legacy_local=${result.legacyLocal}`);
+      return result;
+    }
     if (job === 'aggregate')
       return await aggregateCiVerification(
         directory,
@@ -110,7 +109,7 @@ export const runCiCli = async (
     if (directory) {
       try {
         writeCiArtifact(directory, `${job}/failure.json`, report);
-        markDiagnosticWritten(env);
+        writeStepOutput(env, 'diagnostic_written=true');
       } catch {
         // 保存・通知できなかった場合も、今回の結果をstdoutで返す。
       }
